@@ -345,8 +345,8 @@
   //   (1) หาส่วนหางจากรูปทรง (ผิวที่อยู่สูงกว่าแผ่นหลัง) แล้ว "รีด" ให้แนบเป็นแผ่นหลังเรียบ ๆ สีเดียวกับขนหลัง
   //   (2) สร้างหางใหม่เป็นพวงกลมฟู ม้วนขึ้นมาบนหลังแล้วพาดไปด้านข้าง (ตำแหน่งเดียวกับหางเดิม ใช้สีจากหางเดิม)
   //   หางใหม่หมุนรอบโคนหางได้อิสระ → ส่ายแล้วปลายหางยกหลุดจากหลังตามธรรมชาติ
-  // v163: หางกับขนหลังช่วงล่างกลับไปแบบ farm-v143 (หางเดิมของโมเดลม้วนบนหลัง ไม่รีดรอยหาง ไม่ทาสีสะโพกใหม่ ไม่มีหางแยกชิ้น)
-  //   เก็บเฉพาะการแก้สีจุดอ่อนเหนือตา (คิ้ว v160)
+  // v164: หางเดิมของโมเดล (พวงม้วนแบบ farm-v143) ตัดออกมาเป็นชิ้นแยก แกว่งเป็นอิสระ ยกลอยจากหลังตอนสะบัด
+  //   ใต้หางรีดให้เรียบเป็นแผ่นหลัง ใช้สีขนหลังรอบ ๆ · ไม่ทาสีสะโพกขวาจากฝั่งซ้ายแล้ว (เคยทำให้ก้นเป็นปื้นเข้ม)
   var CCS_TAIL143 = !0;
   function ccsTailPrep(g, H, L, map, eyes) {
     try {
@@ -400,7 +400,35 @@
       let dFp = (x, z) => { let gx = Math.floor(x / fc), gz = Math.floor(z / fc), m = 1e9; for (let a2 = -3; a2 <= 3; a2++) for (let b2 = -3; b2 <= 3; b2++) { let l2 = fg.get(gx + a2 + "," + (gz + b2)); if (l2) for (let j of l2) m = Math.min(m, (P.getX(j) - x) ** 2 + (P.getZ(j) - z) ** 2); } return Math.sqrt(m); },
         sst = (a2, b2, x) => { let t = Math.min(1, Math.max(0, (x - a2) / (b2 - a2))); return t * t * (3 - 2 * t); },
         fixI = [], fixK = [];
-      if (!CCS_TAIL143) for (let i = 0; i < n; i++) {
+      // v164: ชิ้นหางเดิม (ตำแหน่ง/ผิว/UV เดิมทั้งหมด) — คัดลอกก่อนรีดหลัง
+      let tailGeo = null, tailRoot = null;
+      if (CCS_TAIL143) {
+        let zmn = 9;
+        for (let i of comp) zmn = Math.min(zmn, P.getZ(i));
+        let rs = [0, 9, 0], rc = 0;
+        for (let i of comp) if (P.getZ(i) < zmn + 0.07 * sc) ((rs[0] += P.getX(i)), (rs[1] = Math.min(rs[1], P.getY(i))), (rs[2] += P.getZ(i)), rc++);
+        tailRoot = [rs[0] / rc, rs[1], rs[2] / rc];
+        let map2 = new Map(), tp = [], tn = [], tu = [], ta = [], ti = [], dmx = 1e-6;
+        for (let i of comp) dmx = Math.max(dmx, Math.hypot(P.getX(i) - tailRoot[0], P.getY(i) - tailRoot[1], P.getZ(i) - tailRoot[2]));
+        let vid = (v) => {
+          let j = map2.get(v);
+          if (j !== void 0) return j;
+          j = tp.length / 3;
+          let x = P.getX(v), y = P.getY(v), z = P.getZ(v);
+          (tp.push(x, y, z), tn.push(N.getX(v), N.getY(v), N.getZ(v)), tu.push(UV.getX(v), UV.getY(v)), ta.push(Math.min(1, Math.hypot(x - tailRoot[0], y - tailRoot[1], z - tailRoot[2]) / dmx)), map2.set(v, j));
+          return j;
+        };
+        for (let t = 0; t < I.count; t += 3) {
+          let a = I.getX(t), b = I.getX(t + 1), c = I.getX(t + 2);
+          if (w[a] < 0 || w[b] < 0 || w[c] < 0 || !comp.has(w[a]) || !comp.has(w[b]) || !comp.has(w[c])) continue;
+          ti.push(vid(a), vid(b), vid(c));
+        }
+        if (ti.length > 300) {
+          tailGeo = new qe();
+          (tailGeo.setAttribute("position", new Fe(tp, 3)), tailGeo.setAttribute("normal", new Fe(tn, 3)), tailGeo.setAttribute("uv", new Fe(tu, 2)), tailGeo.setAttribute("aT", new Fe(ta, 1)), tailGeo.setIndex(ti), tailGeo.computeBoundingSphere());
+        }
+      }
+      if (!CCS_TAIL143 || tailGeo) for (let i = 0; i < n; i++) {
         let x = P.getX(i), y = P.getY(i), z = P.getZ(i), inC = w[i] >= 0 && comp.has(w[i]);
         if (!inC && (z > -0.05 * sc || z < -0.75 * sc || y < yb(x, z) - 0.05 * sc)) continue;
         let k = inC ? 1 : 1 - sst(0.01 * sc, 0.075 * sc, dFp(x, z));
@@ -431,7 +459,7 @@
                 for (let a2 = -rr; a2 <= rr; a2++) for (let b2 = -rr; b2 <= rr; b2++) for (let c2 = -rr; c2 <= rr; c2++) { let l3 = g3.get(gx + a2 + "," + (gy + b2) + "," + (gz + c2)); if (l3) for (let j of l3) { let e = (P.getX(j) - mx) ** 2 + (P.getY(j) - y) ** 2 + (P.getZ(j) - z) ** 2; e < bd3 && ((bd3 = e), (best = j)); } }
               return best < 0 ? null : smp(best);
             },
-            col = (j) => { let x = P.getX(j), y = P.getY(j), z = P.getZ(j), m = mirW(x, y, z), c0 = smp(j); if (m <= 0) return c0; let c1 = mirC(x, y, z); return c1 ? c0.map((v, q) => v + (c1[q] - v) * m) : c0; };
+            col = (j) => { let x = P.getX(j), y = P.getY(j), z = P.getZ(j), m = CCS_TAIL143 ? 0 : mirW(x, y, z), c0 = smp(j); if (m <= 0) return c0; let c1 = mirC(x, y, z); return c1 ? c0.map((v, q) => v + (c1[q] - v) * m) : c0; };
           for (let lst of g2.values()) for (let j of lst) srcs.push([P.getX(j), P.getZ(j), col(j)]);
           let FC = new Float32Array(n * 3), FW = new Float32Array(n), R2 = (0.09 * sc) ** 2;
           fixI.forEach((i, q) => {
@@ -472,7 +500,7 @@
         }
       } catch (e) { console.warn("backfix", e); }
       ((P.needsUpdate = !0), (N.needsUpdate = !0), (UV.needsUpdate = !0));
-      if (CCS_TAIL143) return null;
+      if (CCS_TAIL143) return tailGeo ? { geo: tailGeo, root: tailRoot } : null;
       // หางใหม่: ท่อโค้งตามแนวหางเดิม ปลายมนกลม
       let C = [[0, 0.72, -0.53], [0, 0.9, -0.56], [0, 1.0, -0.5], [0.03, 1.05, -0.4], [0.09, 1.04, -0.3], [0.17, 0.99, -0.26], [0.24, 0.93, -0.3]].map((p) => p.map((v) => v * sc)),
         cr = (t) => {

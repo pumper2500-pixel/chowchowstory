@@ -754,6 +754,7 @@ vObj = position;`,
         uFlop: { value: 0 },
         uFlopR: { value: 1.25 },
         uFlopF: { value: 0.08 },
+        uFlopP: { value: new Kt(0.5, 0.5, 1, 0) },
         uHeadT: { value: { x: 0, y: 0 } },
       },
       h = o0[i] ?? o0.orange,
@@ -1094,20 +1095,23 @@ attribute float aT;
 #ifdef FUR_SHELL
 varying float vFm, vRear;
 #endif
-uniform float uChow, uPhase, uAmp, uWag, uJaw, uHip, uZF, uZB, uZMid, uTailZ, uTailY, uTailY1, uTailPZ, uNoseY, uNoseZ, uH, uL, uHeadY, uHeadX, uHeadZ, uFrontC, uRearC, uScr, uScrPh, uGal, uFootOn, uPawF, uPuff, uFurLen, uShellK, uFurT, uHX, uTailSep; uniform vec3 uNeck, uFurVel, uTailRoot, uNose3, uEyeL, uEyeR; uniform mat4 uFootM; uniform vec4 uLegA[4]; uniform float uFlop, uFlopR, uFlopF; uniform vec2 uHeadT;
+uniform float uChow, uPhase, uAmp, uWag, uJaw, uHip, uZF, uZB, uZMid, uTailZ, uTailY, uTailY1, uTailPZ, uNoseY, uNoseZ, uH, uL, uHeadY, uHeadX, uHeadZ, uFrontC, uRearC, uScr, uScrPh, uGal, uFootOn, uPawF, uPuff, uFurLen, uShellK, uFurT, uHX, uTailSep; uniform vec3 uNeck, uFurVel, uTailRoot, uNose3, uEyeL, uEyeR; uniform mat4 uFootM; uniform vec4 uLegA[4]; uniform float uFlop, uFlopR, uFlopF; uniform vec2 uHeadT; uniform vec4 uFlopP;
 // v162: นอนหมอบ (แพนเค้ก) — พับขาลงราบกับพื้น: ขาหน้าเหยียดไปข้างหน้า ขาหลังเหยียดไปข้างหลัง (หมุนรอบข้อศอก/ข้อเข่าของขาแต่ละข้าง)
+float ccsFS = 1.0, ccsFX = 0.0;   // v164: ขาหลังหดเก็บเข้าใต้ตัว (สเกลเข้าหาจุดพับ)
 vec4 ccsFoldQ(vec3 p) {
   if (uFlop < 0.001 || uChow < 0.5) return vec4(0.0);
   bool fr = p.z > uZMid;
-  float yP = uHip * 0.5;
-  float w = 1.0 - smoothstep(yP - 0.16 * uHip, yP + 0.16 * uHip, p.y);
+  float yP = uHip * (fr ? uFlopP.x : uFlopP.y);
+  float w = 1.0 - smoothstep(yP - 0.13 * uHip, yP + 0.13 * uHip, p.y);
   if (w <= 0.0) return vec4(0.0);
   int li = (fr ? 0 : 2) + (p.x > 0.0 ? 1 : 0);
   vec4 la = li == 0 ? uLegA[0] : li == 1 ? uLegA[1] : li == 2 ? uLegA[2] : uLegA[3];
   vec2 lc = mix(la.xy, la.zw, clamp((p.y - uHip * 0.12) / (uHip * 0.48), 0.0, 1.0));
   float rM = mix(0.24, 0.1, smoothstep(uHip * 0.25, uHip * 0.45, p.y)) * uH;   // อุ้งเท้าใหญ่กว่าขา → รัศมีกว้างกว่า (ปลายนิ้วไม่ค้างเป็นแผ่นยืด)
   w *= 1.0 - smoothstep(rM, rM * 1.5, length(p.xz - lc));   // เฉพาะขา (ไม่ดึงท้อง/อก)
-  float zP = mix(la.y, la.w, (yP - uHip * 0.12) / (uHip * 0.48));
+  float lfP = (yP - uHip * 0.12) / (uHip * 0.48);
+  float zP = mix(la.y, la.w, lfP);
+  ccsFX = mix(la.x, la.z, lfP); ccsFS = fr ? 1.0 : mix(1.0, uFlopP.z, uFlop * w);
   return vec4((fr ? -1.5 : uFlopR) * uFlop * w, yP, zP, w);
 }
 vec4 ccsWristQ(vec3 p, vec4 f) {   // อุ้งเท้าหน้าพับกลับให้ฝ่าเท้าราบกับพื้น (ไม่หงายฝ่าเท้าไปข้างหน้า)
@@ -1118,6 +1122,7 @@ vec4 ccsWristQ(vec3 p, vec4 f) {   // อุ้งเท้าหน้าพั
   return vec4(1.5 * uFlop * ww, yW, la.y - 0.02 * uL, ww);
 }
 vec3 ccsFoldV(vec3 t, vec4 f) { float c = cos(f.x), s = sin(f.x); vec2 q = t.yz - f.yz; return vec3(t.x, f.y + q.x * c - q.y * s, f.z + q.x * s + q.y * c); }
+vec3 ccsFoldS(vec3 t, vec4 f) { return vec3(ccsFX + (t.x - ccsFX) * ccsFS, f.y + (t.y - f.y) * ccsFS, f.z + (t.z - f.z) * ccsFS); }
 vec3 ccsFoldN(vec3 n, vec4 f) { float c = cos(f.x), s = sin(f.x); return vec3(n.x, n.y * c - n.z * s, n.y * s + n.z * c); }
 ` +
             v.vertexShader.replace(
@@ -1202,7 +1207,10 @@ vec3 ccsFoldN(vec3 n, vec4 f) { float c = cos(f.x), s = sin(f.x); return vec3(n.
         { // v163: ขนหลังช่วงล่าง (ก้น/สะโพก/กางเกงขน) และหาง: ยาวฟูปลายเรียวแบบ farm-v143
           float rearM = (1.0 - smoothstep(uZB + 0.1 * uL, uZMid, position.z)) * smoothstep(uHip * 0.3, uHip * 0.65, position.y);
           float tw3 = (1.0 - smoothstep(uTailZ - 0.08, uTailZ, position.z)) * smoothstep(uTailY, uTailY1, position.y);
-          rearM = max(rearM, tw3) * uChow * (1.0 - uTailSep);
+          rearM = max(rearM, tw3) * uChow;
+          #ifdef CCS_TAIL
+          rearM = 1.0;   // v164: หางแยกชิ้น = หางเดิมแบบ v143 ขนยาวฟูปลายเรียว
+          #endif
           fm = mix(fm, (0.25 + 0.75 * legM + 0.5 * mane) * (0.05 / 0.03), rearM);
           vRear = rearM;
         }
@@ -1284,13 +1292,13 @@ vec3 ccsFoldN(vec3 n, vec4 f) { float c = cos(f.x), s = sin(f.x); return vec3(n.
           float a = sin(uWag) * 0.6 * wt;
           vec3 q = transformed - piv;
           q = q * cos(a) + cross(ax, q) * sin(a) + ax * dot(ax, q) * (1.0 - cos(a));
-          float b = -(0.1 + 0.16 * abs(sin(uWag))) * wt;      // ยกหางขึ้น/ไปด้านหลัง (หมุนรอบแกน x)
+          float b = -(0.03 + 0.2 * abs(sin(uWag))) * wt;      // ยกหางขึ้น/ไปด้านหลัง (หมุนรอบแกน x) · v164: ตอนนิ่งวางเกือบแนบที่เดิม ปัดแล้วยกลอยจากหลัง
           q = vec3(q.x, q.y * cos(b) - q.z * sin(b), q.y * sin(b) + q.z * cos(b));
           transformed = piv + q;
         }
         #endif
       }
-      if (ccsFq.w > 0.0) { if (ccsWq.w > 0.0) transformed = ccsFoldV(transformed, ccsWq); transformed = ccsFoldV(transformed, ccsFq); if (position.z > uZMid) transformed.z += uFlopF * uL * uFlop * ccsFq.w; }   // v162: พับขาราบ (นอนหมอบ)
+      if (ccsFq.w > 0.0) { if (ccsWq.w > 0.0) transformed = ccsFoldV(transformed, ccsWq); if (ccsFS < 1.0) transformed = ccsFoldS(transformed, ccsFq); transformed = ccsFoldV(transformed, ccsFq); if (position.z > uZMid) { transformed.z += uFlopF * uL * uFlop * ccsFq.w; transformed.x += sign(position.x) * uFlopP.w * uL * uFlop * ccsFq.w; } }   // v162: พับขาราบ (นอนหมอบ)
       { // เท้าติดพื้นตอนนั่ง/หมอบ/ก้ม: ปลายเท้าคืนสู่ตำแหน่งเดิมบนพื้น ไล่น้ำหนักขึ้นไปถึงสะโพก (ขาที่กำลังเกาไม่ดึง)
         float wf = uFootOn * (1.0 - clamp((position.y - uHip * 0.1) / (uHip * 0.95), 0.0, 1.0));
         if (position.z < uZMid && position.x > 0.0) wf *= 1.0 - clamp(uScr, 0.0, 1.0);
@@ -2802,7 +2810,7 @@ ${ccsLifeGL}
       t
     );
   }
-  var CCS_FLOP = { f: 0.32, r: 0.42, hx: 0.08, rr: 1.55, dy: -0.2, dz: 0.1, pf: 0.12 };
+  var CCS_FLOP = { f: 0.7, r: 0.5, hx: 0.22, rr: 0, dy: -0.205, dz: 0.22, pf: 0, yF: 0.64, yR: 0.55, sR: 0.2, sp: 0.05 };
   function L7(i, e, t) {
     let n = i,
       s = n.uni,
@@ -2881,7 +2889,7 @@ ${ccsLifeGL}
     ((s.uScr.value = 1.1 * l.scr), (s.uScrPh.value = i.t * 26));
     let w = Math.min(1, l.sit + l.lie + l.bow + l.crouch + Math.abs(l.raise) + l.shake + l.tremble + l.bounce + l.roll);
     s.uHeadT && ((s.uHeadT.value.x = CCS_FLOP.dy * (l.flop ?? 0)), (s.uHeadT.value.y = CCS_FLOP.dz * (l.flop ?? 0)));
-    s.uFlop && ((s.uFlop.value = l.flop), (s.uFlopR.value = CCS_FLOP.rr), (s.uFlopF.value = CCS_FLOP.pf), l.flop > 0.01 && (i.body.position.y += Math.sin(i.t * 1.7) * 0.003 * l.flop));   // หายใจช้า ๆ
+    s.uFlop && ((s.uFlop.value = l.flop), (s.uFlopR.value = CCS_FLOP.rr), (s.uFlopF.value = CCS_FLOP.pf), s.uFlopP.value.set(CCS_FLOP.yF, CCS_FLOP.yR, CCS_FLOP.sR, CCS_FLOP.sp), l.flop > 0.01 && (i.body.position.y += Math.sin(i.t * 1.7) * 0.003 * l.flop));   // หายใจช้า ๆ
     ((s.uFootOn.value = w > 0.002 ? (1 - Math.min(1, l.roll * 1.6)) * (1 - l.flop) : 0),
       (s.uPawF.value = 0.2 * l.lie + 0.09 * l.bow + 0.05 * l.crouch),
       w > 0.002 &&
@@ -2980,13 +2988,17 @@ ${ccsLifeGL}
       let FL = n.uFlop?.value ?? 0;
       if (FL > 0.001 && n.uLegA) { // v162: นอนหมอบ — ของที่ใส่ที่เท้าพับตามขา (เหมือนใน shader)
         let la = n.uLegA.value[(E ? 0 : 2) + (m.x > 0 ? 1 : 0)],
-          yP = s.hip * 0.5,
-          zP = la.y + (la.w - la.y) * (0.38 / 0.48),
+          fp = n.uFlopP?.value,
+          yP = s.hip * (fp ? (E ? fp.x : fp.y) : 0.5),
+          lfP = (yP - s.hip * 0.12) / (s.hip * 0.48),
+          zP = la.y + (la.w - la.y) * lfP,
+          xP = la.x + (la.z - la.x) * lfP,
           yW = s.hip * 0.17,
           zW = la.y - 0.02 * (s.L ?? 1.3);
         E && lp.premultiply(Wg.makeTranslation(0, yW, zW).multiply(Ay.makeRotationX(1.5 * FL)).multiply(ccsFoldT.makeTranslation(0, -yW, -zW)));
+        if (!E && fp) { let sr = 1 + (fp.z - 1) * FL; lp.premultiply(Wg.makeTranslation(xP, yP, zP).multiply(Ay.makeScale(sr, sr, sr)).multiply(ccsFoldT.makeTranslation(-xP, -yP, -zP))); }
         lp.premultiply(Wg.makeTranslation(0, yP, zP).multiply(Ay.makeRotationX((E ? -1.5 : n.uFlopR.value) * FL)).multiply(ccsFoldT.makeTranslation(0, -yP, -zP)));
-        E && lp.premultiply(Ay.makeTranslation(0, 0, (n.uFlopF?.value ?? 0) * (s.L ?? 1.3) * FL));
+        E && lp.premultiply(Ay.makeTranslation(Math.sign(m.x) * (fp?.w ?? 0) * (s.L ?? 1.3) * FL, 0, (n.uFlopF?.value ?? 0) * (s.L ?? 1.3) * FL));
       }
       (e[p].matrix.copy(lp), (e[p].matrixWorldNeedsUpdate = !0));
     }
