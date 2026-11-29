@@ -418,27 +418,31 @@
           let px = cx.getImageData(0, 0, cv.width, cv.height).data, Wd = cv.width, Hd = cv.height,
             smp = (j) => { let u = ((UV.getX(j) % 1) + 1) % 1, v = ((UV.getY(j) % 1) + 1) % 1, o2 = (Math.min(Hd - 1, (v * Hd) | 0) * Wd + Math.min(Wd - 1, (u * Wd) | 0)) * 4; return [px[o2], px[o2 + 1], px[o2 + 2]].map((c) => Math.pow(c / 255, 2.2)); },
             srcs = [];
-          for (let lst of g2.values()) for (let j of lst) srcs.push([P.getX(j), P.getZ(j), smp(j)]);
+          // v157: ครึ่งหลังของตัวฝั่งขวา (ที่หางเดิมพาดลงมา) ภาพผิวมีลายครีม/เส้นแปลก ๆ → ใช้สีจากฝั่งซ้ายแบบกระจกทั้งหมด (ก่อนนำไปเฉลี่ยด้วย)
+          let gc = 0.03 * sc, g3 = new Map(), k3 = (x, y, z) => Math.floor(x / gc) + "," + Math.floor(y / gc) + "," + Math.floor(z / gc);
+          for (let j = 0; j < n; j++) { let x = P.getX(j), z = P.getZ(j); if (x < 0.005 * sc && z < 0.05 * sc && !cand[j]) { let kk = k3(x, P.getY(j), z); (g3.get(kk) ?? g3.set(kk, []).get(kk)).push(j); } }
+          let mirW = (x, y, z) => sst(0.0, 0.02 * sc, x) * sst(0.0, -0.1 * sc, z) * sst(0.25 * sc, 0.38 * sc, y),
+            mirC = (x, y, z) => {
+              let best = -1, bd3 = 1e9, mx = -x, gx = Math.floor(mx / gc), gy = Math.floor(y / gc), gz = Math.floor(z / gc);
+              for (let rr = 1; rr <= 4 && best < 0; rr++)   // ตัวโมเดลไม่สมมาตรเป๊ะ → ขยายรัศมีค้นหาจนเจอ
+                for (let a2 = -rr; a2 <= rr; a2++) for (let b2 = -rr; b2 <= rr; b2++) for (let c2 = -rr; c2 <= rr; c2++) { let l3 = g3.get(gx + a2 + "," + (gy + b2) + "," + (gz + c2)); if (l3) for (let j of l3) { let e = (P.getX(j) - mx) ** 2 + (P.getY(j) - y) ** 2 + (P.getZ(j) - z) ** 2; e < bd3 && ((bd3 = e), (best = j)); } }
+              return best < 0 ? null : smp(best);
+            },
+            col = (j) => { let x = P.getX(j), y = P.getY(j), z = P.getZ(j), m = mirW(x, y, z), c0 = smp(j); if (m <= 0) return c0; let c1 = mirC(x, y, z); return c1 ? c0.map((v, q) => v + (c1[q] - v) * m) : c0; };
+          for (let lst of g2.values()) for (let j of lst) srcs.push([P.getX(j), P.getZ(j), col(j)]);
           let FC = new Float32Array(n * 3), FW = new Float32Array(n), R2 = (0.09 * sc) ** 2;
           fixI.forEach((i, q) => {
             let x = P.getX(i), z = P.getZ(i), acc = [0, 0, 0], ws = 0;
-            for (let sr of srcs) { let e = (sr[0] - x) ** 2 + (sr[1] - z) ** 2; if (e > R2 * 4) continue; let wt = 1 / (e + R2 * 0.15); ((acc[0] += sr[2][0] * wt), (acc[1] += sr[2][1] * wt), (acc[2] += sr[2][2] * wt), (ws += wt)); }
+            for (let sr of srcs) { let e = (sr[0] - x) ** 2 + (sr[1] - z) ** 2, wt = 1 / (e + R2 * 0.15) ** 2; ((acc[0] += sr[2][0] * wt), (acc[1] += sr[2][1] * wt), (acc[2] += sr[2][2] * wt), (ws += wt)); }
             ws > 0 && (FC.set([acc[0] / ws, acc[1] / ws, acc[2] / ws], i * 3), (FW[i] = fixK[q]));
           });
-          // สะโพกฝั่งขวา (ที่หางเดิมพาดลงมา) มีลายครีมแปลก ๆ ติดภาพผิว → ใช้สีจากสะโพกฝั่งซ้าย (สะท้อนกระจก) ให้สองข้างเหมือนกัน
-          let gc = 0.03 * sc, g3 = new Map(), k3 = (x, y, z) => Math.floor(x / gc) + "," + Math.floor(y / gc) + "," + Math.floor(z / gc);
-          for (let j = 0; j < n; j++) { let x = P.getX(j), z = P.getZ(j); if (x < -0.01 * sc && z < -0.05 * sc && !cand[j]) { let kk = k3(x, P.getY(j), z); (g3.get(kk) ?? g3.set(kk, []).get(kk)).push(j); } }
           for (let i = 0; i < n; i++) {
-            let x = P.getX(i), y = P.getY(i), z = P.getZ(i);
-            if (x < 0.015 * sc || z > -0.08 * sc || y < 0.3 * sc) continue;
-            let wm = sst(0.015 * sc, 0.06 * sc, x) * sst(-0.08 * sc, -0.2 * sc, z) * sst(0.3 * sc, 0.45 * sc, y);
-            if (wm <= FW[i]) continue;
-            let best = -1, bd3 = 1e9, mx = -x, gx = Math.floor(mx / gc), gy = Math.floor(y / gc), gz = Math.floor(z / gc);
-            for (let a2 = -1; a2 <= 1; a2++) for (let b2 = -1; b2 <= 1; b2++) for (let c2 = -1; c2 <= 1; c2++) { let l3 = g3.get(gx + a2 + "," + (gy + b2) + "," + (gz + c2)); if (l3) for (let j of l3) { let e = (P.getX(j) - mx) ** 2 + (P.getY(j) - y) ** 2 + (P.getZ(j) - z) ** 2; e < bd3 && ((bd3 = e), (best = j)); } }
-            if (best < 0) continue;
-            let cc = smp(best), ow = FW[i];
-            FC.set([0, 1, 2].map((q) => FC[i * 3 + q] * ow + cc[q] * (1 - ow) ), i * 3);
-            FW[i] = Math.max(ow, wm);
+            let x = P.getX(i), y = P.getY(i), z = P.getZ(i), m = mirW(x, y, z);
+            if (m <= 0 || cand[i] && w[i] >= 0 && comp.has(w[i])) continue;
+            let c1 = mirC(x, y, z); if (!c1) continue;
+            let ow = FW[i], nw = Math.max(ow, m);
+            FC.set([0, 1, 2].map((q) => (FC[i * 3 + q] * ow + c1[q] * (nw - ow)) / nw), i * 3);
+            FW[i] = nw;
           }
           (g.setAttribute("aFixC", new Je(FC, 3)), g.setAttribute("aFixW", new Je(FW, 1)));
         }
