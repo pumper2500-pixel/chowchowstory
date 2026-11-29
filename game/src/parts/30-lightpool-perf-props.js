@@ -676,6 +676,7 @@
     n6 = !0,
     _r = [],
     S0 = new Mp(dn);
+  try { dn.capabilities.isWebGL2 && (S0.renderTarget1.samples = S0.renderTarget2.samples = 4); } catch (e) {}   // v153: โหมดภาพสูงก็มี MSAA (ขอบขนฟูนุ่ม ไม่เป็นเกล็ด)
   S0.addPass(new Tp(K, Lt));
   var $E = new zc(new me(256, 256), 0.32, 0.55, 0.86);
   S0.addPass($E);
