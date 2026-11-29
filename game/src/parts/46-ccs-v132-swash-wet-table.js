@@ -345,7 +345,7 @@
   //   (1) หาส่วนหางจากรูปทรง (ผิวที่อยู่สูงกว่าแผ่นหลัง) แล้ว "รีด" ให้แนบเป็นแผ่นหลังเรียบ ๆ สีเดียวกับขนหลัง
   //   (2) สร้างหางใหม่เป็นพวงกลมฟู ม้วนขึ้นมาบนหลังแล้วพาดไปด้านข้าง (ตำแหน่งเดียวกับหางเดิม ใช้สีจากหางเดิม)
   //   หางใหม่หมุนรอบโคนหางได้อิสระ → ส่ายแล้วปลายหางยกหลุดจากหลังตามธรรมชาติ
-  function ccsTailPrep(g, H, L) {
+  function ccsTailPrep(g, H, L, map) {
     try {
       let P = g.getAttribute("position"), N = g.getAttribute("normal"), UV = g.getAttribute("uv"), I = g.index, n = P.count, sc = H / 1.15;
       if (!I || !UV) return null;
@@ -390,29 +390,59 @@
       }
       let bu = 0, bv = 0, bd = 1e9, bx = 0, bz = -0.3 * sc, byy = yb(bx, bz);
       for (let i = 0; i < n; i++) { if (cand[i]) continue; let d = (P.getX(i) - bx) ** 2 + (P.getY(i) - byy) ** 2 + (P.getZ(i) - bz) ** 2; d < bd && ((bd = d), (bu = UV.getX(i)), (bv = UV.getY(i))); }
-      // v149: รีดทั้ง "รอยเท้า" ของหางเดิมบนหลัง (รวมใต้หางที่แนบหลัง) ไม่ให้เหลือสันเล็ก ๆ เป็นรอยสีครีม · ขอบค่อย ๆ กลืนกับผิวเดิม
-      let cell = 0.025 * sc, fp = new Map(), ck = (x, z) => Math.floor(x / cell) + "," + Math.floor(z / cell);
-      for (let i of comp) { let cx = Math.floor(P.getX(i) / cell), cz = Math.floor(P.getZ(i) / cell); fp.set(cx + "," + cz, 0); }
-      for (let r = 1; r <= 2; r++) for (let [k0, v0] of [...fp]) { if (v0 !== r - 1) continue; let [cx, cz] = k0.split(",").map(Number); for (let a2 = -1; a2 <= 1; a2++) for (let b2 = -1; b2 <= 1; b2++) { let kk = cx + a2 + "," + (cz + b2); fp.has(kk) || fp.set(kk, r); } }
+      // v156: รีดรอยเท้าหางเดิมให้เรียบ — น้ำหนักไล่ตามระยะจริง (ไม่เป็นช่องสี่เหลี่ยม) · UV เดิมไม่แตะ
+      //   สีบริเวณนั้นคำนวณจากสีขนหลังรอบ ๆ แบบเฉลี่ยถ่วงระยะ (เนียนต่อเนื่อง ไม่เป็นปื้น/ขอบเหลี่ยม) → ใส่ไว้ใน aFixC / aFixW
+      let fc = 0.03 * sc, fg = new Map();
+      for (let i of comp) { let kk = Math.floor(P.getX(i) / fc) + "," + Math.floor(P.getZ(i) / fc); (fg.get(kk) ?? fg.set(kk, []).get(kk)).push(i); }
+      let dFp = (x, z) => { let gx = Math.floor(x / fc), gz = Math.floor(z / fc), m = 1e9; for (let a2 = -3; a2 <= 3; a2++) for (let b2 = -3; b2 <= 3; b2++) { let l2 = fg.get(gx + a2 + "," + (gz + b2)); if (l2) for (let j of l2) m = Math.min(m, (P.getX(j) - x) ** 2 + (P.getZ(j) - z) ** 2); } return Math.sqrt(m); },
+        sst = (a2, b2, x) => { let t = Math.min(1, Math.max(0, (x - a2) / (b2 - a2))); return t * t * (3 - 2 * t); },
+        fixI = [], fixK = [];
       for (let i = 0; i < n; i++) {
-        let x = P.getX(i), y = P.getY(i), z = P.getZ(i), ring = fp.get(ck(x, z)), inC = w[i] >= 0 && comp.has(w[i]);
-        if (!inC && (ring === void 0 || y < yb(x, z) - 0.05 * sc)) continue;
-        let s0 = Math.min(1, Math.max(0, (-z / sc - 0.5) / 0.15)), nx = 4.6 * (x / sc), nz = -2.667 * s0, l = Math.hypot(nx, 1, nz),
-          k = inC || ring === 0 ? 1 : ring === 1 ? 0.6 : 0.25, ty = yb(x, z) + 0.012 * sc;
+        let x = P.getX(i), y = P.getY(i), z = P.getZ(i), inC = w[i] >= 0 && comp.has(w[i]);
+        if (!inC && (z > -0.05 * sc || z < -0.75 * sc || y < yb(x, z) - 0.05 * sc)) continue;
+        let k = inC ? 1 : 1 - sst(0.01 * sc, 0.075 * sc, dFp(x, z));
+        if (k <= 0) continue;
+        let s0 = Math.min(1, Math.max(0, (-z / sc - 0.5) / 0.15)), nx = 4.6 * (x / sc), nz = -2.667 * s0, l = Math.hypot(nx, 1, nz), ty = yb(x, z) + 0.012 * sc;
         P.setY(i, y + (ty - y) * k);
         let ox = N.getX(i), oy = N.getY(i), oz = N.getZ(i), mx2 = ox + (nx / l - ox) * k, my2 = oy + (1 / l - oy) * k, mz2 = oz + (nz / l - oz) * k, l2 = Math.hypot(mx2, my2, mz2) || 1;
         N.setXYZ(i, mx2 / l2, my2 / l2, mz2 / l2);
-        if (inC || ring !== void 0) {   // v155: สีผิวตรงนั้น = สีขนหลังจริงข้าง ๆ (ไล่ตามตำแหน่ง ไม่ใช่สีเดียวทั้งแผ่น → ไม่เป็นปื้น/รอย)
-          let best = -1, bd2 = 1e9, gx = Math.floor(x / g2c), gz = Math.floor(z / g2c);
-          for (let rr = 0; rr <= 6 && best < 0; rr++)
-            for (let a2 = -rr; a2 <= rr; a2++) for (let b2 = -rr; b2 <= rr; b2++) {
-              if (Math.max(Math.abs(a2), Math.abs(b2)) !== rr) continue;
-              let lst = g2.get(gx + a2 + "," + (gz + b2));
-              if (lst) for (let j of lst) { let e = (P.getX(j) - x) ** 2 + (P.getZ(j) - z) ** 2; e < bd2 && ((bd2 = e), (best = j)); }
-            }
-          best >= 0 ? UV.setXY(i, UV.getX(best), UV.getY(best)) : UV.setXY(i, bu, bv);
-        }
+        (fixI.push(i), fixK.push(Math.min(1, k * 1.25)));
       }
+      // สีจากภาพผิวจริงของขนหลังรอบ ๆ
+      try {
+        let img = map?.image, cv = img && document.createElement("canvas");
+        if (cv && img.width) {
+          ((cv.width = img.width), (cv.height = img.height));
+          let cx = cv.getContext("2d", { willReadFrequently: !0 });
+          cx.drawImage(img, 0, 0);
+          let px = cx.getImageData(0, 0, cv.width, cv.height).data, Wd = cv.width, Hd = cv.height,
+            smp = (j) => { let u = ((UV.getX(j) % 1) + 1) % 1, v = ((UV.getY(j) % 1) + 1) % 1, o2 = (Math.min(Hd - 1, (v * Hd) | 0) * Wd + Math.min(Wd - 1, (u * Wd) | 0)) * 4; return [px[o2], px[o2 + 1], px[o2 + 2]].map((c) => Math.pow(c / 255, 2.2)); },
+            srcs = [];
+          for (let lst of g2.values()) for (let j of lst) srcs.push([P.getX(j), P.getZ(j), smp(j)]);
+          let FC = new Float32Array(n * 3), FW = new Float32Array(n), R2 = (0.09 * sc) ** 2;
+          fixI.forEach((i, q) => {
+            let x = P.getX(i), z = P.getZ(i), acc = [0, 0, 0], ws = 0;
+            for (let sr of srcs) { let e = (sr[0] - x) ** 2 + (sr[1] - z) ** 2; if (e > R2 * 4) continue; let wt = 1 / (e + R2 * 0.15); ((acc[0] += sr[2][0] * wt), (acc[1] += sr[2][1] * wt), (acc[2] += sr[2][2] * wt), (ws += wt)); }
+            ws > 0 && (FC.set([acc[0] / ws, acc[1] / ws, acc[2] / ws], i * 3), (FW[i] = fixK[q]));
+          });
+          // สะโพกฝั่งขวา (ที่หางเดิมพาดลงมา) มีลายครีมแปลก ๆ ติดภาพผิว → ใช้สีจากสะโพกฝั่งซ้าย (สะท้อนกระจก) ให้สองข้างเหมือนกัน
+          let gc = 0.03 * sc, g3 = new Map(), k3 = (x, y, z) => Math.floor(x / gc) + "," + Math.floor(y / gc) + "," + Math.floor(z / gc);
+          for (let j = 0; j < n; j++) { let x = P.getX(j), z = P.getZ(j); if (x < -0.01 * sc && z < -0.05 * sc && !cand[j]) { let kk = k3(x, P.getY(j), z); (g3.get(kk) ?? g3.set(kk, []).get(kk)).push(j); } }
+          for (let i = 0; i < n; i++) {
+            let x = P.getX(i), y = P.getY(i), z = P.getZ(i);
+            if (x < 0.015 * sc || z > -0.08 * sc || y < 0.3 * sc) continue;
+            let wm = sst(0.015 * sc, 0.06 * sc, x) * sst(-0.08 * sc, -0.2 * sc, z) * sst(0.3 * sc, 0.45 * sc, y);
+            if (wm <= FW[i]) continue;
+            let best = -1, bd3 = 1e9, mx = -x, gx = Math.floor(mx / gc), gy = Math.floor(y / gc), gz = Math.floor(z / gc);
+            for (let a2 = -1; a2 <= 1; a2++) for (let b2 = -1; b2 <= 1; b2++) for (let c2 = -1; c2 <= 1; c2++) { let l3 = g3.get(gx + a2 + "," + (gy + b2) + "," + (gz + c2)); if (l3) for (let j of l3) { let e = (P.getX(j) - mx) ** 2 + (P.getY(j) - y) ** 2 + (P.getZ(j) - z) ** 2; e < bd3 && ((bd3 = e), (best = j)); } }
+            if (best < 0) continue;
+            let cc = smp(best), ow = FW[i];
+            FC.set([0, 1, 2].map((q) => FC[i * 3 + q] * ow + cc[q] * (1 - ow) ), i * 3);
+            FW[i] = Math.max(ow, wm);
+          }
+          (g.setAttribute("aFixC", new Je(FC, 3)), g.setAttribute("aFixW", new Je(FW, 1)));
+        }
+      } catch (e) { console.warn("backfix", e); }
       ((P.needsUpdate = !0), (N.needsUpdate = !0), (UV.needsUpdate = !0));
       // หางใหม่: ท่อโค้งตามแนวหางเดิม ปลายมนกลม
       let C = [[0, 0.72, -0.53], [0, 0.9, -0.56], [0, 1.0, -0.5], [0.03, 1.05, -0.4], [0.09, 1.04, -0.3], [0.17, 0.99, -0.26], [0.24, 0.93, -0.3]].map((p) => p.map((v) => v * sc)),
