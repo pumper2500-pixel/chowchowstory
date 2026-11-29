@@ -934,8 +934,8 @@ uniform float uRecolor, uChow, uNoseY, uNoseZ, uH, uL, uHip, uZF, uZB, uZMid, uT
           for (int e = 0; e < 2; e++) {   // v156: ร่องใต้คิ้วโค้งตามแนวคิ้ว
             vec3 ey = e == 0 ? uEyeL : uEyeR; float sg = e == 0 ? 1.0 : -1.0;
             float uu = (vPosM.x - ey.x + sg * 0.008 * uH) * sg / (0.05 * uH);
-            float yc = ey.y + uH * (0.018 + 0.04 * uu * uu);
-            cr += 1.3 * exp(-uu * uu / 1.5) * exp(-pow((vPosM.y - yc) / (0.0075 * uH), 2.0));   // ร่องคิ้วชัด ๆ
+            float yc = ey.y + uH * (0.02 + 0.016 * uu * uu);
+            cr += 0.9 * exp(-pow(uu * uu / 0.9, 2.0)) * exp(-pow((vPosM.y - yc) / (0.009 * uH), 2.0));   // v159: ร่องคิ้วนุ่ม ปลายจางแบบมน ไม่แหลม
           }
           vec2 f1 = (vPosM.xy - (em.xy + vec2(-0.012 * uH, 0.075 * uH))) / vec2(0.006 * uH, 0.035 * uH);
           vec2 f2 = (vPosM.xy - (em.xy + vec2(0.012 * uH, 0.075 * uH))) / vec2(0.006 * uH, 0.035 * uH);
@@ -1117,9 +1117,9 @@ uniform float uChow, uPhase, uAmp, uWag, uJaw, uHip, uZF, uZB, uZMid, uTailZ, uT
           for (int e = 0; e < 2; e++) {
             vec3 ey = e == 0 ? uEyeL : uEyeR; float sg = e == 0 ? 1.0 : -1.0;
             float uu = (position.x - ey.x) * sg / (0.05 * uH);
-            float yc = ey.y + uH * (0.034 + 0.04 * uu * uu);   // v158: คิ้วโค้งลงแบบชาม (ตรงกลางต่ำ ปลายสองข้างโค้งขึ้น) ตามที่ปั๊มวาด
+            float yc = ey.y + uH * (0.036 + 0.016 * uu * uu);   // v159: โค้งลงแบบตื้น นุ่ม ปลายมน   // v158: คิ้วโค้งลงแบบชาม (ตรงกลางต่ำ ปลายสองข้างโค้งขึ้น) ตามที่ปั๊มวาด
             float dz = position.z - ey.z;
-            bw += exp(-uu * uu / 1.6) * exp(-pow(position.y - yc, 2.0) / (2.0 * pow(0.016 * uH, 2.0))) * exp(-dz * dz / (2.0 * pow(0.04 * uH, 2.0)));
+            bw += exp(-pow(uu * uu / 1.2, 2.0)) * exp(-pow(position.y - yc, 2.0) / (2.0 * pow(0.016 * uH, 2.0))) * exp(-dz * dz / (2.0 * pow(0.04 * uH, 2.0)));
           }
           vec3 c1 = (position - (uNose3 + vec3(-0.07 * uH, -0.06 * uH, -0.04 * uL))), c2 = (position - (uNose3 + vec3(0.07 * uH, -0.06 * uH, -0.04 * uL)));
           float cw = exp(-dot(c1, c1) / (2.0 * pow(0.035 * uH, 2.0))) + exp(-dot(c2, c2) / (2.0 * pow(0.035 * uH, 2.0)));
