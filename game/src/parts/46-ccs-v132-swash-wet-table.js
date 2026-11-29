@@ -480,6 +480,18 @@
         N.setXYZ(i, ox * c + oz * s2, N.getY(i), -ox * s2 + oz * c);
       }
       ((P.needsUpdate = !0), (N.needsUpdate = !0), g.computeBoundingBox(), g.computeBoundingSphere());
+      // v152: ชิ้นในปาก (ลิ้น ฟัน เหงือก = ชิ้นเล็กแยกจากตัว ใต้ตา กลางหน้า) → aMouth = 1 ใช้ย้อมม่วงดำทั้งปาก
+      let em = [(fix.eyes[0][0] + fix.eyes[1][0]) / 2, (fix.eyes[0][1] + fix.eyes[1][1]) / 2, (fix.eyes[0][2] + fix.eyes[1][2]) / 2],
+        mouthR = new Set(), am = new Float32Array(n);
+      for (let [r, q] of cm) {
+        if (q[3] < 100 || q[3] > 3000) continue;
+        let cx = q[0] / q[3], cy = q[1] / q[3], cz = q[2] / q[3], k = ccsHeadFixK(fix, cy, cz), a2 = ph * k, qz = cz - pz,
+          rx = cx * Math.cos(a2) + qz * Math.sin(a2), rz = pz - cx * Math.sin(a2) + qz * Math.cos(a2);
+        Math.abs(rx) < 0.12 * H && cy < em[1] - 0.06 * H && cy > em[1] - 0.3 * H && rz > em[2] - 0.2 * H && mouthR.add(r);
+      }
+      for (let i = 0; i < n; i++) mouthR.has(fd(w[i])) && (am[i] = 1);
+      g.setAttribute("aMouth", new Je(am, 1));
+      fix.mouth = mouthR.size;
       return fix;
     } catch (e) { console.warn("head", e); return null; }
   }
