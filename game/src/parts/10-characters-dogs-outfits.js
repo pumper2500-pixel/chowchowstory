@@ -909,7 +909,15 @@ uniform float uRecolor, uChow, uNoseY, uNoseZ, uH, uL, uHip, uZF, uZB, uZMid, uT
             v.fragmentShader.replace(
               "#include <map_fragment>",
               `#include <map_fragment>
-      diffuseColor.rgb = mix(diffuseColor.rgb, vFix.rgb, clamp(vFix.a, 0.0, 1.0));   // v156: หลังใต้หางเดิม = สีขนหลังรอบ ๆ (เนียน)
+      { // v156: หลังใต้หางเดิม = สีขนหลังรอบ ๆ (เนียน) · v166: ใส่ลายเส้นขนเหมือนผิวส่วนอื่น ไม่เป็นปื้นเรียบ
+        vec3 fc = vFix.rgb;
+        if (vPosM.z < 0.0) {
+          vec3 sp = vPosM / uH;
+          float st = 0.55 * vnoise(vec3(sp.x * 140.0, sp.y * 38.0, sp.z * 140.0)) + 0.3 * vnoise(vec3(sp.x * 300.0, sp.y * 80.0, sp.z * 300.0)) + 0.15 * vnoise(sp * 24.0);
+          fc *= 0.8 + 0.4 * st;
+        }
+        diffuseColor.rgb = mix(diffuseColor.rgb, fc, clamp(vFix.a, 0.0, 1.0));
+      }
       { vec3 c0 = diffuseColor.rgb;
         float l = dot(c0, vec3(0.3, 0.59, 0.11));
         // v91: ปาก/ลิ้นสะอาดทุกสีขน — ลิ้นม่วงอมดำผสมแบบนุ่ม (ไม่เป็นจุดกระดำกระด่าง), ริมฝีปาก/เส้นปากเก็บสีเข้มเดิมไว้ ไม่โดนย้อมสีขน
@@ -1102,9 +1110,10 @@ attribute float aT;
 #ifdef FUR_SHELL
 varying float vFm, vRear;
 #endif
-uniform float uChow, uPhase, uAmp, uWag, uJaw, uHip, uZF, uZB, uZMid, uTailZ, uTailY, uTailY1, uTailPZ, uNoseY, uNoseZ, uH, uL, uHeadY, uHeadX, uHeadZ, uFrontC, uRearC, uScr, uScrPh, uGal, uFootOn, uPawF, uPuff, uFurLen, uShellK, uFurT, uHX, uTailSep; uniform vec3 uNeck, uFurVel, uTailRoot, uNose3, uEyeL, uEyeR; uniform mat4 uFootM; uniform vec4 uLegA[4]; uniform float uFlop, uFlopR, uFlopF; uniform vec2 uHeadT; uniform vec4 uFlopP, uGnd;
+uniform float uChow, uPhase, uAmp, uWag, uJaw, uHip, uZF, uZB, uZMid, uTailZ, uTailY, uTailY1, uTailPZ, uNoseY, uNoseZ, uH, uL, uHeadY, uHeadX, uHeadZ, uFrontC, uRearC, uScr, uScrPh, uGal, uFootOn, uPawF, uPuff, uFurLen, uShellK, uFurT, uHX, uTailSep; uniform vec3 uNeck, uFurVel, uTailRoot, uNose3, uEyeL, uEyeR; uniform mat4 uFootM; uniform vec4 uLegA[4]; uniform float uFlop, uFlopR, uFlopF; uniform vec2 uHeadT; uniform vec4 uFlopP, uGnd; varying float vGndH;
 // v162: นอนหมอบ (แพนเค้ก) — พับขาลงราบกับพื้น: ขาหน้าเหยียดไปข้างหน้า ขาหลังเหยียดไปข้างหลัง (หมุนรอบข้อศอก/ข้อเข่าของขาแต่ละข้าง)
 float ccsFS = 1.0, ccsFX = 0.0;   // v164: ขาหลังหดเก็บเข้าใต้ตัว (สเกลเข้าหาจุดพับ)
+float ccsYb(vec2 xz) { float sc = uH / 1.15, s0 = clamp((-xz.y / sc - 0.5) / 0.15, 0.0, 1.0); return (0.895 - 2.3 * pow(xz.x / sc, 2.0) - 0.2 * s0 * s0) * sc; }   // แนวผิวหลัง (เดียวกับตอนเตรียมหาง)
 vec4 ccsFoldQ(vec3 p) {
   if (uFlop < 0.001 || uChow < 0.5) return vec4(0.0);
   bool fr = p.z > uZMid;
@@ -1140,7 +1149,7 @@ vec3 ccsFoldN(vec3 n, vec4 f) { float c = cos(f.x), s = sin(f.x); return vec3(n.
             ).replace(
               "#include <begin_vertex>",
               `#include <begin_vertex>
-      vPosM = position; vMouth = aMouth; vFix = vec4(aFixC, aFixW);
+      vPosM = position; vGndH = 1.0; vMouth = aMouth; vFix = vec4(aFixC, aFixW);
       { // v142: น้องอ้วนฟู — ขยายตัวออกจาก "แกนกลางลำตัว" (เส้นจากโคนหางถึงคอ) และหัวขยายจากจุดกลางหัว ไล่ต่อเนื่องกัน
         //        (ไม่ใช้ทิศ normal → ไม่มีรอยหัก/รอยพับตอนขยับ) · ขาฟูออกด้านข้าง ไม่ยืดลงพื้น · หน้าไม่มีขนชั้นนอก (เรียบร้อยแบบหมาจริง)
         vec3 hc = vec3(uHX, uNeck.y + 0.19 * uH, uNeck.z + 0.07 * uL);                       // จุดกลางหัว (v145: โมเดลหัวเอียงไปทางซ้ายนิดนึง → ใช้กึ่งกลางจริง หัวฟูกลมเท่ากันสองข้าง)
@@ -1299,12 +1308,15 @@ vec3 ccsFoldN(vec3 n, vec4 f) { float c = cos(f.x), s = sin(f.x); return vec3(n.
           float wt = smoothstep(0.12, 0.4, aT);
           vec3 piv = uTailRoot + vec3(0.0, 0.05 * uH, -0.03 * uL) * uChow;
           vec3 ax = normalize(vec3(0.0, 0.5, -1.0));
-          float a = sin(uWag) * 0.6 * wt;
+          float a = (sin(uWag) * 0.45 - 0.18) * wt;   // v166: ปัดรอบแนวกลางหลัง (หางเดิมพักเอียงไปทางขวา) ไม่ห้อยลงข้างสะโพก
           vec3 q = transformed - piv;
           q = q * cos(a) + cross(ax, q) * sin(a) + ax * dot(ax, q) * (1.0 - cos(a));
-          float b = -(0.03 + 0.2 * abs(sin(uWag))) * wt;      // ยกหางขึ้น/ไปด้านหลัง (หมุนรอบแกน x) · v164: ตอนนิ่งวางเกือบแนบที่เดิม ปัดแล้วยกลอยจากหลัง
+          float b = -(0.07 * abs(sin(uWag))) * wt;      // ยกหางขึ้นนิด ๆ ตอนปัด (หมุนรอบแกน x)
           q = vec3(q.x, q.y * cos(b) - q.z * sin(b), q.y * sin(b) + q.z * cos(b));
           transformed = piv + q;
+          // v166: หางปัดไปข้าง ๆ แล้ว "วางตามแนวหลัง" (หลังโค้งลงด้านข้าง → หางลดระดับตาม) ไม่ลอยเว้นช่อง ไม่ขาดจากตัว
+          float dyb = ccsYb(transformed.xz) - ccsYb(position.xz);
+          transformed.y += clamp(dyb, -0.07 * uH, 0.1 * uH) * wt * 0.85;
         }
         #endif
       }
@@ -1318,8 +1330,9 @@ vec3 ccsFoldN(vec3 n, vec4 f) { float c = cos(f.x), s = sin(f.x); return vec3(n.
         float gl2 = dot(uGnd.xyz, uGnd.xyz);
         if (gl2 > 1e-8) {
           float hg = dot(uGnd.xyz, transformed) + uGnd.w, m = 0.022;
-          float hn = hg > 4.0 * m ? hg : m * log(1.0 + exp(hg / m));
+          float hn = hg > 0.012 + 4.0 * m ? hg : 0.012 + m * log(1.0 + exp((hg - 0.012) / m));   // ยกพ้นพื้น 1 ซม. (ไม่ซ้อนกับพื้นจนเห็นขอบเงาส้ม)
           transformed += uGnd.xyz / gl2 * (hn - hg) * uFlop;
+          vGndH = mix(hg, hn, uFlop);   // ความสูงจากพื้น (ใช้ซ่อนเงาเอ็กซเรย์ตรงที่แนบพื้น)
         }
       }`,
             )));
@@ -2829,7 +2842,7 @@ ${ccsLifeGL}
     );
   }
   var ccsGM = new Oe();
-  var CCS_FLOP = { f: 0.8, r: 0.38, hx: 0.32, rr: 0, dy: -0.1, dz: 0.07, pf: 0.04, yF: 0.64, yR: 0.55, sR: 0.2, sp: 0.075 };
+  var CCS_FLOP = { f: 0.9, r: 0.78, hx: 0.32, rr: 0, dy: -0.1, dz: 0.07, pf: 0.04, yF: 0.64, yR: 0.55, sR: 0.2, sp: 0.075 };
   function L7(i, e, t) {
     let n = i,
       s = n.uni,

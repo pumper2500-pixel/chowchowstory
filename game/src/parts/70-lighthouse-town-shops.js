@@ -3095,7 +3095,7 @@
           (c.uniforms.uXCol = { value: tC }),
           (c.fragmentShader =
             `uniform vec3 uXCol;
-` + (c.uniforms.uFlop && c.fragmentShader.includes("varying vec3 vPosM") ? "uniform float uFlop;\n" : "") + c.fragmentShader.replace(/}\s*$/, (c.fragmentShader.includes("varying vec3 vPosM") ? (c.uniforms.uFlop ? " if (vPosM.y < uHip * (0.3 + 0.75 * uFlop)) discard;" : " if (vPosM.y < uHip * 0.3) discard;") : "") + " gl_FragColor = vec4(uXCol, 0.55); }")));   // v145: อุ้งเท้าที่จมพื้นนิด ๆ ไม่ขึ้นเงาเอ็กซเรย์สีส้ม (ขอบส้มใต้เท้า)
+` + (c.uniforms.uFlop && c.fragmentShader.includes("varying vec3 vPosM") ? "uniform float uFlop; varying float vGndH;\n" : "") + c.fragmentShader.replace(/}\s*$/, (c.fragmentShader.includes("varying vec3 vPosM") ? (c.uniforms.uFlop ? " if (vPosM.y < uHip * (0.3 + 0.75 * uFlop) || (uFlop > 0.01 && vGndH < 0.06)) discard;" : " if (vPosM.y < uHip * 0.3) discard;") : "") + " gl_FragColor = vec4(uXCol, 0.55); }")));   // v145: อุ้งเท้าที่จมพื้นนิด ๆ ไม่ขึ้นเงาเอ็กซเรย์สีส้ม (ขอบส้มใต้เท้า)
       }),
         (s.customProgramCacheKey = () => r + "|xray"),
         (s.depthFunc = rc),
