@@ -486,7 +486,7 @@
       for (let k = 0; k <= NS; k++) {
         let t = k / NS, T = nrm(sub(pts[Math.min(NS, k + 1)], pts[Math.max(0, k - 1)]));
         U = nrm(sub(U, T.map((v) => v * dot(U, T)))); V = crs(T, U);
-        let r = 0.1 * sc * (0.8 + 0.35 * Math.sin(Math.PI * Math.min(1, t * 1.1))), cap = t > 0.86 ? Math.sqrt(Math.max(0, 1 - ((t - 0.86) / 0.14) ** 2)) : 1;
+        let r = 0.1 * sc * (0.8 + 0.35 * Math.sin(Math.PI * Math.min(1, t * 1.1)) + 0.3 * Math.min(1, Math.max(0, (t - 0.55) / 0.3))), cap = t > 0.86 ? Math.sqrt(Math.max(0, 1 - ((t - 0.86) / 0.14) ** 2)) : 1;
         r *= Math.max(cap, 0.02);
         for (let j = 0; j <= NR; j++) {
           let an = (j / NR) * Math.PI * 2, d = [0, 1, 2].map((q) => U[q] * Math.cos(an) + V[q] * Math.sin(an)),
