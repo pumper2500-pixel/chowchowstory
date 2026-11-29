@@ -755,6 +755,7 @@ vObj = position;`,
         uFlopR: { value: 1.25 },
         uFlopF: { value: 0.08 },
         uFlopP: { value: new Kt(0.5, 0.5, 1, 0) },
+        uGnd: { value: new Kt(0, 0, 0, 0) },
         uHeadT: { value: { x: 0, y: 0 } },
       },
       h = o0[i] ?? o0.orange,
@@ -1062,11 +1063,17 @@ uniform float uRecolor, uChow, uNoseY, uNoseZ, uH, uL, uHip, uZF, uZB, uZMid, uT
           // v152: ขนนุ่มฟูแบบปุยฝ้าย ไม่เป็นเส้นแหลม — ชั้นนอกรวมเป็นกระจุกใหญ่ขึ้น (ตารางหยาบลง) ปลายไม่เรียวแหลม + ม้วนหยักเล็กน้อยตามชั้น
           // v154: ขนเนียนเป็นธรรมชาติ — เส้นละเอียดขึ้น คมขึ้น (ไม่มัวเป็นหมอก) ปลายเรียวพอดี ไม่แหลม + โค้งพลิ้วนิด ๆ
           float den = uFurDen * 1.6 / uH * (1.0 - 0.2 * uShellK * (1.0 - vRear));
+          #ifdef CCS_TAIL
+          den *= 0.8;
+          #endif
           vec3 q = vPosM * den + vec3(sin(uShellK * 5.0 + vPosM.y * 40.0 / uH), cos(uShellK * 4.0 + vPosM.x * 40.0 / uH), sin(uShellK * 3.0 + vPosM.z * 40.0 / uH)) * 0.18 * uShellK * (1.0 - vRear);
           vec3 ci = floor(q), cf = fract(q) - 0.5;
           vec3 jit = vec3(hsh(ci), hsh(ci + 3.1), hsh(ci + 7.7)) - 0.5;
           float r = length(cf - jit * (0.45 + 0.05 * vRear));
-          float rad = mix(0.58 * (1.0 - uShellK * 0.7) * (0.8 + 0.4 * hsh(ci + 1.9)), 0.62 * (1.0 - uShellK * 0.85) * (0.75 + 0.5 * hsh(ci + 1.9)), vRear);   // v163: ก้น/หาง ปลายขนเรียวฟูแบบ v143   // v155: ชั้นนอกเส้นน้อยลง ขอบตัวคมขึ้น
+          float rad = mix(0.58 * (1.0 - uShellK * 0.7) * (0.8 + 0.4 * hsh(ci + 1.9)), 0.62 * (1.0 - uShellK * 0.85) * (0.75 + 0.5 * hsh(ci + 1.9)), vRear);   // v163: ก้น/หาง ปลายขนเรียวฟูแบบ v143
+          #ifdef CCS_TAIL
+          rad = 0.66 * (1.0 - uShellK * 0.93) * (0.7 + 0.6 * hsh(ci + 1.9));   // v165: หาง ปลายขนเรียวแหลมเป็นเส้น ๆ
+          #endif   // v155: ชั้นนอกเส้นน้อยลง ขอบตัวคมขึ้น
           #ifdef FUR_A2C
           float fa = 1.0 - smoothstep(rad * 0.8, rad * 1.02, r);   // ขอบเส้นคม ไม่โปร่งเป็นหมอก
           if (fa < 0.04) discard;
@@ -1095,7 +1102,7 @@ attribute float aT;
 #ifdef FUR_SHELL
 varying float vFm, vRear;
 #endif
-uniform float uChow, uPhase, uAmp, uWag, uJaw, uHip, uZF, uZB, uZMid, uTailZ, uTailY, uTailY1, uTailPZ, uNoseY, uNoseZ, uH, uL, uHeadY, uHeadX, uHeadZ, uFrontC, uRearC, uScr, uScrPh, uGal, uFootOn, uPawF, uPuff, uFurLen, uShellK, uFurT, uHX, uTailSep; uniform vec3 uNeck, uFurVel, uTailRoot, uNose3, uEyeL, uEyeR; uniform mat4 uFootM; uniform vec4 uLegA[4]; uniform float uFlop, uFlopR, uFlopF; uniform vec2 uHeadT; uniform vec4 uFlopP;
+uniform float uChow, uPhase, uAmp, uWag, uJaw, uHip, uZF, uZB, uZMid, uTailZ, uTailY, uTailY1, uTailPZ, uNoseY, uNoseZ, uH, uL, uHeadY, uHeadX, uHeadZ, uFrontC, uRearC, uScr, uScrPh, uGal, uFootOn, uPawF, uPuff, uFurLen, uShellK, uFurT, uHX, uTailSep; uniform vec3 uNeck, uFurVel, uTailRoot, uNose3, uEyeL, uEyeR; uniform mat4 uFootM; uniform vec4 uLegA[4]; uniform float uFlop, uFlopR, uFlopF; uniform vec2 uHeadT; uniform vec4 uFlopP, uGnd;
 // v162: นอนหมอบ (แพนเค้ก) — พับขาลงราบกับพื้น: ขาหน้าเหยียดไปข้างหน้า ขาหลังเหยียดไปข้างหลัง (หมุนรอบข้อศอก/ข้อเข่าของขาแต่ละข้าง)
 float ccsFS = 1.0, ccsFX = 0.0;   // v164: ขาหลังหดเก็บเข้าใต้ตัว (สเกลเข้าหาจุดพับ)
 vec4 ccsFoldQ(vec3 p) {
@@ -1213,6 +1220,9 @@ vec3 ccsFoldN(vec3 n, vec4 f) { float c = cos(f.x), s = sin(f.x); return vec3(n.
           #endif
           fm = mix(fm, (0.25 + 0.75 * legM + 0.5 * mane) * (0.05 / 0.03), rearM);
           vRear = rearM;
+          #ifdef CCS_TAIL
+          fm *= 1.55 * (1.0 + 0.45 * smoothstep(0.35, 1.0, aT));   // v165: หางพวงขนยาวฟูเป็นเส้นแหลม ๆ (ยาวขึ้นไปทางปลาย)
+          #endif
         }
         vFm = fm;
         float fl = uShellK * uFurLen * uH * fm;
@@ -1303,6 +1313,14 @@ vec3 ccsFoldN(vec3 n, vec4 f) { float c = cos(f.x), s = sin(f.x); return vec3(n.
         float wf = uFootOn * (1.0 - clamp((position.y - uHip * 0.1) / (uHip * 0.95), 0.0, 1.0));
         if (position.z < uZMid && position.x > 0.0) wf *= 1.0 - clamp(uScr, 0.0, 1.0);
         if (wf > 0.0) { transformed = mix(transformed, (uFootM * vec4(transformed, 1.0)).xyz, wf); if (position.z > uZMid) transformed.z += uPawF * wf; }   // หมอบ: เหยียดขาหน้าไปข้างหน้า
+      }
+      if (uFlop > 0.001 && uChow > 0.5) { // v165: นอนหมอบ — ส่วนที่จะจมพื้น (อก ท้อง ก้น ขน) ถูกกดแผ่ราบบนพื้นแทน ไม่จม ไม่ทะลุ
+        float gl2 = dot(uGnd.xyz, uGnd.xyz);
+        if (gl2 > 1e-8) {
+          float hg = dot(uGnd.xyz, transformed) + uGnd.w, m = 0.022;
+          float hn = hg > 4.0 * m ? hg : m * log(1.0 + exp(hg / m));
+          transformed += uGnd.xyz / gl2 * (hn - hg) * uFlop;
+        }
       }`,
             )));
       }));
@@ -2810,7 +2828,8 @@ ${ccsLifeGL}
       t
     );
   }
-  var CCS_FLOP = { f: 0.7, r: 0.5, hx: 0.22, rr: 0, dy: -0.205, dz: 0.22, pf: 0, yF: 0.64, yR: 0.55, sR: 0.2, sp: 0.05 };
+  var ccsGM = new Oe();
+  var CCS_FLOP = { f: 0.8, r: 0.38, hx: 0.32, rr: 0, dy: -0.1, dz: 0.07, pf: 0.04, yF: 0.64, yR: 0.55, sR: 0.2, sp: 0.075 };
   function L7(i, e, t) {
     let n = i,
       s = n.uni,
@@ -2889,6 +2908,7 @@ ${ccsLifeGL}
     ((s.uScr.value = 1.1 * l.scr), (s.uScrPh.value = i.t * 26));
     let w = Math.min(1, l.sit + l.lie + l.bow + l.crouch + Math.abs(l.raise) + l.shake + l.tremble + l.bounce + l.roll);
     s.uHeadT && ((s.uHeadT.value.x = CCS_FLOP.dy * (l.flop ?? 0)), (s.uHeadT.value.y = CCS_FLOP.dz * (l.flop ?? 0)));
+    s.uGnd && l.flop > 0.001 && (i.body.updateMatrix(), r.updateMatrix(), ccsGM.multiplyMatrices(i.body.matrix, r.matrix), s.uGnd.value.set(ccsGM.elements[1], ccsGM.elements[5], ccsGM.elements[9], ccsGM.elements[13]));   // v165: พื้นในพิกัดตัวหมา
     s.uFlop && ((s.uFlop.value = l.flop), (s.uFlopR.value = CCS_FLOP.rr), (s.uFlopF.value = CCS_FLOP.pf), s.uFlopP.value.set(CCS_FLOP.yF, CCS_FLOP.yR, CCS_FLOP.sR, CCS_FLOP.sp), l.flop > 0.01 && (i.body.position.y += Math.sin(i.t * 1.7) * 0.003 * l.flop));   // หายใจช้า ๆ
     ((s.uFootOn.value = w > 0.002 ? (1 - Math.min(1, l.roll * 1.6)) * (1 - l.flop) : 0),
       (s.uPawF.value = 0.2 * l.lie + 0.09 * l.bow + 0.05 * l.crouch),

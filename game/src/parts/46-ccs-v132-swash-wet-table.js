@@ -424,8 +424,23 @@
           ti.push(vid(a), vid(b), vid(c));
         }
         if (ti.length > 300) {
+          // v165: ฐานหาง/ชายหางที่เคยแนบหลังและสะโพกเป็นแผ่นบาง (โผล่เป็นแผ่นตอนสะบัด) → ดึงทุกจุดที่ห่างแกนหางเกินรัศมีพวงหางกลับเข้ามา
+          //   แกนหาง = เส้นโค้งตามแนวหางเดิม · ได้พวงหางกลมฟูรอบแกน ไม่มีแผ่น/ครีบ
+          let nv = tp.length / 3, CC = [[0, 0.72, -0.53], [0, 0.9, -0.56], [0, 1.0, -0.5], [0.03, 1.05, -0.4], [0.09, 1.04, -0.3], [0.17, 0.99, -0.26], [0.24, 0.93, -0.3]].map((q) => q.map((v) => v * sc)), cv = [];
+          for (let k = 0; k < CC.length - 1; k++) for (let u = 0; u < 16; u++) { let f = u / 16, A = CC[k], B = CC[k + 1]; cv.push([A[0] + (B[0] - A[0]) * f, A[1] + (B[1] - A[1]) * f, A[2] + (B[2] - A[2]) * f, (k + f) / (CC.length - 1)]); }
+          cv.push([...CC[CC.length - 1], 1]);
+          let np = tp.slice();
+          for (let j = 0; j < nv; j++) {
+            let x = tp[j * 3], y = tp[j * 3 + 1], z = tp[j * 3 + 2], bd = 1e9, bc = cv[0];
+            for (let c of cv) { let e = (c[0] - x) ** 2 + (c[1] - y) ** 2 + (c[2] - z) ** 2; e < bd && ((bd = e), (bc = c)); }
+            let t = bc[3], rm = 0.115 * sc * (0.8 + 0.35 * Math.sin(Math.PI * Math.min(1, t * 1.1)) + 0.3 * Math.min(1, Math.max(0, (t - 0.55) / 0.3))), dist = Math.sqrt(bd);
+            if (dist <= rm) continue;
+            let nd = rm + (dist - rm) * 0.12, f = nd / dist;
+            ((np[j * 3] = bc[0] + (x - bc[0]) * f), (np[j * 3 + 1] = bc[1] + (y - bc[1]) * f), (np[j * 3 + 2] = bc[2] + (z - bc[2]) * f));
+          }
+          tp = np;
           tailGeo = new qe();
-          (tailGeo.setAttribute("position", new Fe(tp, 3)), tailGeo.setAttribute("normal", new Fe(tn, 3)), tailGeo.setAttribute("uv", new Fe(tu, 2)), tailGeo.setAttribute("aT", new Fe(ta, 1)), tailGeo.setIndex(ti), tailGeo.computeBoundingSphere());
+          (tailGeo.setAttribute("position", new Fe(tp, 3)), tailGeo.setAttribute("normal", new Fe(tn, 3)), tailGeo.setAttribute("uv", new Fe(tu, 2)), tailGeo.setAttribute("aT", new Fe(ta, 1)), tailGeo.setIndex(ti), tailGeo.computeVertexNormals(), tailGeo.computeBoundingSphere());   // v165: ผิวใต้หางหันลงจริง (ขนงอกลงล่าง ไม่เป็นแผ่นโล้น)
         }
       }
       if (!CCS_TAIL143 || tailGeo) for (let i = 0; i < n; i++) {
@@ -544,7 +559,7 @@
       }),
       (tm.customProgramCacheKey = () => "ccsTail"));
     let m = new R(s.tail.geo, tm);
-    ((m.castShadow = !0), (m.receiveShadow = !0), p.add(m), ccsFurShells(m, tm, d));
+    ((m.castShadow = !0), (m.receiveShadow = !0), p.add(m), ccsFurShells(m, tm, d, 16));   // v165: หางขนยาวฟู ใช้ชั้นขนถี่ขึ้น (ไม่เห็นเป็นชั้น ๆ)
     return m;
   }
 
@@ -614,9 +629,8 @@
     let x = o.position.x, y = o.position.y, z = o.position.z, a = f.ph * ccsHeadFixK(f, y, z), c = Math.cos(a), s2 = Math.sin(a), qz = z - f.pz;
     (o.position.set(x * c + qz * s2, y, f.pz - x * s2 + qz * c), (o.rotation.y = 0));
   }
-  function ccsFurShells(p, u, d) {
+  function ccsFurShells(p, u, d, n = 8) {
     let base = u.onBeforeCompile,
-      n = 8,
       list = [],
       a2c = !1;
     try { a2c = !!dn?.getContextAttributes?.()?.antialias; } catch (e) {}   // v145: มี MSAA → ขอบขนนุ่ม
