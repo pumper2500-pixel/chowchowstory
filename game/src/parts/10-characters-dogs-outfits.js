@@ -672,7 +672,7 @@ vObj = position;`,
         S.map || (r.deleteAttribute("color"), (S = new X({ color: 14200968 }))),
         r.getAttribute("normal") || r.computeVertexNormals(),
         t === "chow" && ccsEarMask(r, e, a.max.z - a.min.z, hx1 > hx0 ? (hx0 + hx1) / 2 : 0),
-        (tl0 = t === "chow" ? ccsTailPrep(r, e, a.max.z - a.min.z, S.map) : null),
+        (tl0 = t === "chow" ? ccsTailPrep(r, e, a.max.z - a.min.z, S.map, hf0?.eyes) : null),
         (S.roughness = 0.9),
         (S.metalness = 0),
         (jg[t] = {
@@ -806,7 +806,7 @@ vObj = position;`,
             `#ifdef FUR_SHELL
 varying float vFm;
 #endif
-uniform float uRecolor, uChow, uNoseY, uNoseZ, uH, uL, uHip, uZF, uZB, uZMid, uTailZ, uTailY, uTailY1, uPat, uShoeOn, uShoeStyle, uDirt, uWet, uWetY, uShellK, uFurDen, uFurFlat; uniform vec3 uDark, uLight, uShirt, uShirt2, uShoe, uNose3, uEyeL, uEyeR; varying vec3 vPosM; varying float vMouth; varying vec4 vFix;
+uniform float uRecolor, uChow, uNoseY, uNoseZ, uH, uL, uHip, uZF, uZB, uZMid, uTailZ, uTailY, uTailY1, uPat, uShoeOn, uShoeStyle, uDirt, uWet, uWetY, uShellK, uFurDen, uFurFlat; uniform vec3 uDark, uLight, uShirt, uShirt2, uShoe, uNose3, uEyeL, uEyeR; varying vec3 vPosM; varying float vMouth; varying vec4 vFix; float browShV = 0.0;
       // ลายผ้า 2 มิติ (ใช้คู่กับการฉาย 3 แกน): 0 = สีหลัก, 1 = สีรอง
       float wearPat(vec2 u, float st, float ax) {
         if (st < 1.5) return 0.0;
@@ -934,8 +934,8 @@ uniform float uRecolor, uChow, uNoseY, uNoseZ, uH, uL, uHip, uZF, uZB, uZMid, uT
           for (int e = 0; e < 2; e++) {   // v156: ร่องใต้คิ้วโค้งตามแนวคิ้ว
             vec3 ey = e == 0 ? uEyeL : uEyeR; float sg = e == 0 ? 1.0 : -1.0;
             float uu = (vPosM.x - ey.x + sg * 0.008 * uH) * sg / (0.05 * uH);
-            float yc = ey.y + uH * (0.02 + 0.016 * uu * uu);
-            cr += 0.9 * exp(-pow(uu * uu / 0.9, 2.0)) * exp(-pow((vPosM.y - yc) / (0.009 * uH), 2.0));   // v159: ร่องคิ้วนุ่ม ปลายจางแบบมน ไม่แหลม
+            float yc = ey.y + uH * (0.014 + 0.02 * uu * uu);
+            cr += 0.9 * (1.0 - smoothstep(0.85, 1.25, abs(uu))) * exp(-pow((vPosM.y - yc) / (0.009 * uH), 2.0));   // v160: ปลายคิ้วมนทื่อ (หนาเท่ากันแล้วค่อยจาง) ไม่เรียวแหลม   // v159: ร่องคิ้วนุ่ม ปลายจางแบบมน ไม่แหลม
           }
           vec2 f1 = (vPosM.xy - (em.xy + vec2(-0.012 * uH, 0.075 * uH))) / vec2(0.006 * uH, 0.035 * uH);
           vec2 f2 = (vPosM.xy - (em.xy + vec2(0.012 * uH, 0.075 * uH))) / vec2(0.006 * uH, 0.035 * uH);
@@ -945,6 +945,13 @@ uniform float uRecolor, uChow, uNoseY, uNoseZ, uH, uL, uHip, uZF, uZB, uZMid, uT
           cr += 0.6 * exp(-dot(h1, h1)) + 0.45 * exp(-dot(h2, h2));
           float rn = length(vPosM.xy - uNose3.xy), ring = (rn - 0.088 * uH) / (0.009 * uH);
           cr += 0.0 * exp(-ring * ring) * smoothstep(uNose3.y + 0.03 * uH, uNose3.y - 0.01 * uH, vPosM.y) * smoothstep(0.02 * uH, 0.05 * uH, abs(vPosM.x - uNose3.x)) * step(uNose3.z - 0.12 * uL, vPosM.z);
+          { // v160: สันคิ้ว — ไม่มีจุดสว่าง/เงาวาว (กดสีที่สว่างเกินให้เท่าขนรอบ ๆ)
+            float bz = 0.0;
+            for (int e = 0; e < 2; e++) { vec3 ey = e == 0 ? uEyeL : uEyeR; vec2 q = (vPosM.xy - (ey.xy + vec2(0.0, 0.03 * uH))) / vec2(0.065 * uH, 0.03 * uH); bz = max(bz, exp(-dot(q, q))); }
+            float lc = dot(diffuseColor.rgb, vec3(0.3, 0.59, 0.11)), tl = min(lc, 0.3);
+            diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * (tl / max(lc, 1e-3)), bz * fr);
+            browShV = bz * fr;
+          }
           diffuseColor.rgb *= 1.0 - 0.62 * clamp(cr * fr, 0.0, 1.0);
         }
         float shade = 0.78 + 0.3 * smoothstep(0.03, 0.55, l);
@@ -1071,6 +1078,7 @@ uniform float uRecolor, uChow, uNoseY, uNoseZ, uH, uL, uHip, uZF, uZB, uZMid, uT
             ).replace(
               "#include <roughnessmap_fragment>",
               `#include <roughnessmap_fragment>
+      roughnessFactor = mix(roughnessFactor, 1.0, browShV);   // v160: สันคิ้วไม่เงาวาว
       if (uWet > 0.01) { float lv2 = uWetY * uH; roughnessFactor = mix(roughnessFactor, 0.38, 0.8 * uWet * (1.0 - smoothstep(lv2 - 0.04 * uH, lv2 + 0.04 * uH, vPosM.y))); }`,
             )),
           (v.vertexShader =
@@ -1117,9 +1125,9 @@ uniform float uChow, uPhase, uAmp, uWag, uJaw, uHip, uZF, uZB, uZMid, uTailZ, uT
           for (int e = 0; e < 2; e++) {
             vec3 ey = e == 0 ? uEyeL : uEyeR; float sg = e == 0 ? 1.0 : -1.0;
             float uu = (position.x - ey.x) * sg / (0.05 * uH);
-            float yc = ey.y + uH * (0.036 + 0.016 * uu * uu);   // v159: โค้งลงแบบตื้น นุ่ม ปลายมน   // v158: คิ้วโค้งลงแบบชาม (ตรงกลางต่ำ ปลายสองข้างโค้งขึ้น) ตามที่ปั๊มวาด
+            float yc = ey.y + uH * (0.029 + 0.02 * uu * uu);   // v160: ใกล้ตาขึ้น โค้งตามรูปตา   // v158: คิ้วโค้งลงแบบชาม (ตรงกลางต่ำ ปลายสองข้างโค้งขึ้น) ตามที่ปั๊มวาด
             float dz = position.z - ey.z;
-            bw += exp(-pow(uu * uu / 1.2, 2.0)) * exp(-pow(position.y - yc, 2.0) / (2.0 * pow(0.016 * uH, 2.0))) * exp(-dz * dz / (2.0 * pow(0.04 * uH, 2.0)));
+            bw += (1.0 - smoothstep(0.95, 1.35, abs(uu))) * exp(-pow(position.y - yc, 2.0) / (2.0 * pow(0.016 * uH, 2.0))) * exp(-dz * dz / (2.0 * pow(0.04 * uH, 2.0)));
           }
           vec3 c1 = (position - (uNose3 + vec3(-0.07 * uH, -0.06 * uH, -0.04 * uL))), c2 = (position - (uNose3 + vec3(0.07 * uH, -0.06 * uH, -0.04 * uL)));
           float cw = exp(-dot(c1, c1) / (2.0 * pow(0.035 * uH, 2.0))) + exp(-dot(c2, c2) / (2.0 * pow(0.035 * uH, 2.0)));
@@ -1143,8 +1151,8 @@ uniform float uChow, uPhase, uAmp, uWag, uJaw, uHip, uZF, uZB, uZMid, uTailZ, uT
         float fm = min(1.15, 0.8 + 0.2 * legM + 0.2 * mane + 0.25 * hw * top * (1.0 - front)) * face;   // v158: ความยาวขนเท่า ๆ กันทั้งตัว (ไม่ยาวพิเศษจนลอย)   // v149: ขาขนแน่นยาวเกือบเท่าตัว   // v144: ขนบนหัวยาวขึ้น
         fm *= 1.0 - 0.45 * aEar;   // v157: หูมีขนปกคลุม (เหมือนเชาเชาจริง หูจมในขน)
         { // v150: ไม่มีขนชั้นนอกเฉพาะ ตา(+คิ้วบางลง) จมูก ริมฝีปาก — แทนการตัดตามสีเข้ม (ที่เคยกินขนบนกระหม่อมจนแหว่ง)
-          vec3 e1 = (position - uEyeL) / vec3(1.0, 1.25, 1.0), e2 = (position - uEyeR) / vec3(1.0, 1.25, 1.0);
-          float eyeM = 1.0 - smoothstep(0.04 * uH, 0.075 * uH, min(length(e1), length(e2)));
+          vec3 e1 = (position - uEyeL) / vec3(1.0, 0.6, 1.0), e2 = (position - uEyeR) / vec3(1.0, 0.6, 1.0);   // v160: เว้นขนเฉพาะช่องตา (แบน) คิ้วที่ลงมาใกล้ตายังมีขน ไม่เป็นผิวเงาวาว
+          float eyeM = 1.0 - smoothstep(0.035 * uH, 0.06 * uH, min(length(e1), length(e2)));
           vec3 mq = position - uNose3;
           float noseM = 1.0 - smoothstep(0.06 * uH, 0.09 * uH, length(mq * vec3(1.0, 1.0, 0.8)));
           float lipM = (1.0 - smoothstep(0.06 * uL, 0.1 * uL, abs(mq.x))) * (1.0 - smoothstep(-0.03 * uH, 0.0, mq.y)) * smoothstep(-0.13 * uH, -0.1 * uH, mq.y) * smoothstep(-0.1 * uL, -0.06 * uL, mq.z);   // v151: เฉพาะริมฝีปาก (คาง/ใต้ปากมีขนปิดเหมือนเดิม ไม่เลอะดำ)

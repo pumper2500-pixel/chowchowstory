@@ -1131,7 +1131,7 @@ void main(){ float y = vUv.y, x = (vUv.x-0.5)*2.0;
     kH =
       "varying float vV; varying float vEdge; void main(){ vV = uv.y; vec4 wp = modelMatrix * vec4(position,1.0); vec3 N = normalize(mat3(modelMatrix) * normal); vec3 V = normalize(cameraPosition - wp.xyz); vEdge = abs(dot(N, V)); gl_Position = projectionMatrix * viewMatrix * wp; }",
     PH =
-      "uniform vec3 uCol; uniform float uOp; varying float vV; varying float vEdge; void main(){ float a = pow(vV, 1.6) * pow(vEdge, 1.4) * uOp; gl_FragColor = vec4(uCol * a, 1.0); }";
+      "uniform vec3 uCol; uniform float uOp; varying float vV; varying float vEdge; void main(){ float a = pow(clamp(vV, 0.0, 1.0), 1.6) * pow(clamp(vEdge, 0.0, 1.0), 1.4) * uOp; gl_FragColor = vec4(uCol * a, 1.0); }";
   function ZE(i, e, t, n, s) {
     let o = new R(
       new re(e, t, i, 24, 1, !0),

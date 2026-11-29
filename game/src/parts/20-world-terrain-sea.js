@@ -452,7 +452,7 @@ vec4 brk(vec2 xz, float t, float sh){
         return vec4(inS * (1.0 - 0.35*back*smoothstep(0.0, 1.0, 1.0 - clamp(dz, 0.0, 1.0))), clamp(lip + lip2*0.7, 0.0, 1.0), lace, wet);
       }
       void main(){
-        float sandY = vW.z - (uShore - 1.35) <= 0.0 ? 0.0 : -min(3.0, (vW.z - uShore + 1.35)*0.085 + pow(vW.z - uShore + 1.35, 2.0)*0.004);
+        float sandY = vW.z - (uShore - 1.35) <= 0.0 ? 0.0 : -min(3.0, (vW.z - uShore + 1.35)*0.085 + (vW.z - uShore + 1.35)*(vW.z - uShore + 1.35)*0.004);
         float edge0 = uShore + 1.2;
         // คลื่นซ้อนสองลูก: ลูกใหม่ซัดขึ้นมาตอนลูกเก่ายังไหลกลับ (เห็นเส้นฟองตัดกันแบบหาดจริง)
         vec4 s1 = swashL(vW.xz, uT, 0.0, edge0);

@@ -345,7 +345,7 @@
   //   (1) หาส่วนหางจากรูปทรง (ผิวที่อยู่สูงกว่าแผ่นหลัง) แล้ว "รีด" ให้แนบเป็นแผ่นหลังเรียบ ๆ สีเดียวกับขนหลัง
   //   (2) สร้างหางใหม่เป็นพวงกลมฟู ม้วนขึ้นมาบนหลังแล้วพาดไปด้านข้าง (ตำแหน่งเดียวกับหางเดิม ใช้สีจากหางเดิม)
   //   หางใหม่หมุนรอบโคนหางได้อิสระ → ส่ายแล้วปลายหางยกหลุดจากหลังตามธรรมชาติ
-  function ccsTailPrep(g, H, L, map) {
+  function ccsTailPrep(g, H, L, map, eyes) {
     try {
       let P = g.getAttribute("position"), N = g.getAttribute("normal"), UV = g.getAttribute("uv"), I = g.index, n = P.count, sc = H / 1.15;
       if (!I || !UV) return null;
@@ -443,6 +443,27 @@
             let ow = FW[i], nw = Math.max(ow, m);
             FC.set([0, 1, 2].map((q) => (FC[i * 3 + q] * ow + c1[q] * (nw - ow)) / nw), i * 3);
             FW[i] = nw;
+          }
+          // v160: จุดสีอ่อนในภาพผิวเหนือตา (โผล่บนสันคิ้วที่ลงมาใกล้ตา) → ใช้สีขนหน้าผากเหนือขึ้นไปแทน
+          if (eyes && eyes.length === 2) {
+            for (let ey of eyes) {
+              let acc = [0, 0, 0], ws = 0;
+              for (let j = 0; j < n; j++) {
+                let dx = P.getX(j) - ey[0], dy = P.getY(j) - ey[1], dz = P.getZ(j) - ey[2];
+                if (Math.abs(dx) < 0.06 * H && dy > 0.085 * H && dy < 0.12 * H && Math.abs(dz) < 0.08 * H) { let c3 = smp(j); ((acc[0] += c3[0]), (acc[1] += c3[1]), (acc[2] += c3[2]), ws++); }
+              }
+              if (!ws) continue;
+              let fc3 = acc.map((v) => v / ws);
+              for (let i = 0; i < n; i++) {
+                let dx = (P.getX(i) - ey[0]) / (0.07 * H), dy = (P.getY(i) - ey[1] - 0.035 * H) / (0.032 * H), dz = P.getZ(i) - ey[2];
+                if (Math.abs(dz) > 0.08 * H) continue;
+                let wb = Math.exp(-(dx * dx + dy * dy) * 1.2) * (P.getY(i) > ey[1] + 0.012 * H ? 1 : 0);
+                if (wb < 0.02) continue;
+                let ow = FW[i], nw = Math.max(ow, wb);
+                FC.set([0, 1, 2].map((q) => (FC[i * 3 + q] * ow + fc3[q] * (nw - ow)) / nw), i * 3);
+                FW[i] = nw;
+              }
+            }
           }
           (g.setAttribute("aFixC", new Je(FC, 3)), g.setAttribute("aFixW", new Je(FW, 1)));
         }
