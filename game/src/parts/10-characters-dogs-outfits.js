@@ -770,8 +770,8 @@ vObj = position;`,
         uWet: { value: 0 },
         uWetY: { value: 1.2 },
         uPuff: { value: o ? 0.075 : 0 },
-        uFurLen: { value: 0.052 },
-        uFurDen: { value: 125 },
+        uFurLen: { value: 0.045 },
+        uFurDen: { value: 150 },
         uFurT: { value: Math.random() * 50 },
         uFurFlat: { value: 0 },
         uFurVel: { value: new H() },
@@ -1050,9 +1050,9 @@ uniform float uRecolor, uChow, uNoseY, uNoseZ, uH, uL, uHip, uZF, uZB, uZMid, uT
           vec3 ci = floor(q), cf = fract(q) - 0.5;
           vec3 jit = vec3(hsh(ci), hsh(ci + 3.1), hsh(ci + 7.7)) - 0.5;
           float r = length(cf - jit * 0.45);
-          float rad = 0.6 * (1.0 - uShellK * 0.62) * (0.8 + 0.4 * hsh(ci + 1.9));
+          float rad = 0.58 * (1.0 - uShellK * 0.7) * (0.8 + 0.4 * hsh(ci + 1.9));   // v155: ชั้นนอกเส้นน้อยลง ขอบตัวคมขึ้น
           #ifdef FUR_A2C
-          float fa = (1.0 - smoothstep(rad * 0.7, rad * 1.05, r)) * (1.0 - uShellK * 0.2);   // ขอบเส้นคม ไม่โปร่งเป็นหมอก
+          float fa = 1.0 - smoothstep(rad * 0.8, rad * 1.02, r);   // ขอบเส้นคม ไม่โปร่งเป็นหมอก
           if (fa < 0.04) discard;
           diffuseColor.a = fa;
           #else
