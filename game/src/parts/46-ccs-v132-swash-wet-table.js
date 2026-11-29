@@ -622,7 +622,7 @@
   var ccsFurQ = new At(),
     ccsFurS = new H();
   // ดีบัก: puff = ความอ้วน (สัดส่วนความสูงตัว), shells = เปิด/ปิดชั้นขน, len = ความยาวขน
-  function ccsFluff(puff = 0.075, shells = !0, len = 0.045) {
+  function ccsFluff(puff = 0.075, shells = !0, len = 0.03) {
     ccsFurOff = !shells;
     for (let f of ccsFurList) ((f.d.uPuff.value = puff), (f.d.uFurLen.value = len));
     return { puff, shells, len, dogs: ccsFurList.length, mobile: ccsFurMobile };
