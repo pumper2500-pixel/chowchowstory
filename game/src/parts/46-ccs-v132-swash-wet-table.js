@@ -470,6 +470,7 @@
         pz = Math.min(nz + 0.05 * sc, Math.max(nz - 0.25 * sc, mz + (mx * Math.cos(ph)) / Math.sin(ph))),
         ss = (a, b, x) => { let t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
       let fix = { ph, pz, ny, nz, H, L };
+      fix.eyes = eyes.map((e) => { let qz = e[2] - pz, c = Math.cos(ph), s2 = Math.sin(ph); return [e[0] * c + qz * s2, e[1], pz - e[0] * s2 + qz * c]; });   // ตำแหน่งตาหลังหมุนหัวตรง
       for (let i = 0; i < n; i++) {
         let x = P.getX(i), y = P.getY(i), z = P.getZ(i), k = ccsHeadFixK(fix, y, z);
         if (k <= 0) continue;
