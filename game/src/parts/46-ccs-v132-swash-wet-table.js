@@ -345,6 +345,9 @@
   //   (1) หาส่วนหางจากรูปทรง (ผิวที่อยู่สูงกว่าแผ่นหลัง) แล้ว "รีด" ให้แนบเป็นแผ่นหลังเรียบ ๆ สีเดียวกับขนหลัง
   //   (2) สร้างหางใหม่เป็นพวงกลมฟู ม้วนขึ้นมาบนหลังแล้วพาดไปด้านข้าง (ตำแหน่งเดียวกับหางเดิม ใช้สีจากหางเดิม)
   //   หางใหม่หมุนรอบโคนหางได้อิสระ → ส่ายแล้วปลายหางยกหลุดจากหลังตามธรรมชาติ
+  // v163: หางกับขนหลังช่วงล่างกลับไปแบบ farm-v143 (หางเดิมของโมเดลม้วนบนหลัง ไม่รีดรอยหาง ไม่ทาสีสะโพกใหม่ ไม่มีหางแยกชิ้น)
+  //   เก็บเฉพาะการแก้สีจุดอ่อนเหนือตา (คิ้ว v160)
+  var CCS_TAIL143 = !0;
   function ccsTailPrep(g, H, L, map, eyes) {
     try {
       let P = g.getAttribute("position"), N = g.getAttribute("normal"), UV = g.getAttribute("uv"), I = g.index, n = P.count, sc = H / 1.15;
@@ -397,7 +400,7 @@
       let dFp = (x, z) => { let gx = Math.floor(x / fc), gz = Math.floor(z / fc), m = 1e9; for (let a2 = -3; a2 <= 3; a2++) for (let b2 = -3; b2 <= 3; b2++) { let l2 = fg.get(gx + a2 + "," + (gz + b2)); if (l2) for (let j of l2) m = Math.min(m, (P.getX(j) - x) ** 2 + (P.getZ(j) - z) ** 2); } return Math.sqrt(m); },
         sst = (a2, b2, x) => { let t = Math.min(1, Math.max(0, (x - a2) / (b2 - a2))); return t * t * (3 - 2 * t); },
         fixI = [], fixK = [];
-      for (let i = 0; i < n; i++) {
+      if (!CCS_TAIL143) for (let i = 0; i < n; i++) {
         let x = P.getX(i), y = P.getY(i), z = P.getZ(i), inC = w[i] >= 0 && comp.has(w[i]);
         if (!inC && (z > -0.05 * sc || z < -0.75 * sc || y < yb(x, z) - 0.05 * sc)) continue;
         let k = inC ? 1 : 1 - sst(0.01 * sc, 0.075 * sc, dFp(x, z));
@@ -436,7 +439,7 @@
             for (let sr of srcs) { let e = (sr[0] - x) ** 2 + (sr[1] - z) ** 2, wt = 1 / (e + R2 * 0.15) ** 2; ((acc[0] += sr[2][0] * wt), (acc[1] += sr[2][1] * wt), (acc[2] += sr[2][2] * wt), (ws += wt)); }
             ws > 0 && (FC.set([acc[0] / ws, acc[1] / ws, acc[2] / ws], i * 3), (FW[i] = fixK[q]));
           });
-          for (let i = 0; i < n; i++) {
+          if (!CCS_TAIL143) for (let i = 0; i < n; i++) {
             let x = P.getX(i), y = P.getY(i), z = P.getZ(i), m = mirW(x, y, z);
             if (m <= 0 || cand[i] && w[i] >= 0 && comp.has(w[i])) continue;
             let c1 = mirC(x, y, z); if (!c1) continue;
@@ -469,6 +472,7 @@
         }
       } catch (e) { console.warn("backfix", e); }
       ((P.needsUpdate = !0), (N.needsUpdate = !0), (UV.needsUpdate = !0));
+      if (CCS_TAIL143) return null;
       // หางใหม่: ท่อโค้งตามแนวหางเดิม ปลายมนกลม
       let C = [[0, 0.72, -0.53], [0, 0.9, -0.56], [0, 1.0, -0.5], [0.03, 1.05, -0.4], [0.09, 1.04, -0.3], [0.17, 0.99, -0.26], [0.24, 0.93, -0.3]].map((p) => p.map((v) => v * sc)),
         cr = (t) => {

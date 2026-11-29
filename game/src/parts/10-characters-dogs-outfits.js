@@ -808,7 +808,7 @@ vObj = position;`,
         }),
           (v.fragmentShader =
             `#ifdef FUR_SHELL
-varying float vFm;
+varying float vFm, vRear;
 #endif
 uniform float uRecolor, uChow, uNoseY, uNoseZ, uH, uL, uHip, uZF, uZB, uZMid, uTailZ, uTailY, uTailY1, uPat, uShoeOn, uShoeStyle, uDirt, uWet, uWetY, uShellK, uFurDen, uFurFlat; uniform vec3 uDark, uLight, uShirt, uShirt2, uShoe, uNose3, uEyeL, uEyeR; varying vec3 vPosM; varying float vMouth; varying vec4 vFix; float browShV = 0.0;
       // ลายผ้า 2 มิติ (ใช้คู่กับการฉาย 3 แกน): 0 = สีหลัก, 1 = สีรอง
@@ -1060,12 +1060,12 @@ uniform float uRecolor, uChow, uNoseY, uNoseZ, uH, uL, uHip, uZF, uZB, uZMid, uT
           if (vFm < 0.05) discard;   // ไม่มีขน (หู/ปลายจมูก): ไม่วาดชั้นขนทับผิว
           // v152: ขนนุ่มฟูแบบปุยฝ้าย ไม่เป็นเส้นแหลม — ชั้นนอกรวมเป็นกระจุกใหญ่ขึ้น (ตารางหยาบลง) ปลายไม่เรียวแหลม + ม้วนหยักเล็กน้อยตามชั้น
           // v154: ขนเนียนเป็นธรรมชาติ — เส้นละเอียดขึ้น คมขึ้น (ไม่มัวเป็นหมอก) ปลายเรียวพอดี ไม่แหลม + โค้งพลิ้วนิด ๆ
-          float den = uFurDen * 1.6 / uH * (1.0 - 0.2 * uShellK);
-          vec3 q = vPosM * den + vec3(sin(uShellK * 5.0 + vPosM.y * 40.0 / uH), cos(uShellK * 4.0 + vPosM.x * 40.0 / uH), sin(uShellK * 3.0 + vPosM.z * 40.0 / uH)) * 0.18 * uShellK;
+          float den = uFurDen * 1.6 / uH * (1.0 - 0.2 * uShellK * (1.0 - vRear));
+          vec3 q = vPosM * den + vec3(sin(uShellK * 5.0 + vPosM.y * 40.0 / uH), cos(uShellK * 4.0 + vPosM.x * 40.0 / uH), sin(uShellK * 3.0 + vPosM.z * 40.0 / uH)) * 0.18 * uShellK * (1.0 - vRear);
           vec3 ci = floor(q), cf = fract(q) - 0.5;
           vec3 jit = vec3(hsh(ci), hsh(ci + 3.1), hsh(ci + 7.7)) - 0.5;
-          float r = length(cf - jit * 0.45);
-          float rad = 0.58 * (1.0 - uShellK * 0.7) * (0.8 + 0.4 * hsh(ci + 1.9));   // v155: ชั้นนอกเส้นน้อยลง ขอบตัวคมขึ้น
+          float r = length(cf - jit * (0.45 + 0.05 * vRear));
+          float rad = mix(0.58 * (1.0 - uShellK * 0.7) * (0.8 + 0.4 * hsh(ci + 1.9)), 0.62 * (1.0 - uShellK * 0.85) * (0.75 + 0.5 * hsh(ci + 1.9)), vRear);   // v163: ก้น/หาง ปลายขนเรียวฟูแบบ v143   // v155: ชั้นนอกเส้นน้อยลง ขอบตัวคมขึ้น
           #ifdef FUR_A2C
           float fa = 1.0 - smoothstep(rad * 0.8, rad * 1.02, r);   // ขอบเส้นคม ไม่โปร่งเป็นหมอก
           if (fa < 0.04) discard;
@@ -1075,7 +1075,7 @@ uniform float uRecolor, uChow, uNoseY, uNoseZ, uH, uL, uHip, uZF, uZB, uZMid, uT
           #endif
           float fz = 1.0 - smoothstep(0.16 * uL, 0.3 * uL, distance(vPosM.yz, vec2(uNoseY, uNoseZ)));   // โซนหน้า (ตา จมูก ปาก)
           if (uPat > 0.5 || uFurFlat > 0.5 || vPosM.y < uHip * 0.07) discard;   // v150: ตา/จมูก/ปาก ตัดตามตำแหน่งแล้ว (ใน vertex) ไม่ตัดตามสีเข้ม → กระหม่อมขนเต็ม   // v144: ใส่เสื้อ/ตัวเปียกโชก/อุ้งเท้า/ตา-จมูก-ปาก: ไม่มีขนฟู · ส่วนอื่นสีเข้มก็มีขน
-          diffuseColor.rgb *= mix(0.82, 1.1, uShellK);   // โคนเข้ม ปลายสว่าง → เห็นเป็นเส้นขนมีมิติ
+          diffuseColor.rgb *= mix(mix(0.82, 1.1, uShellK), mix(0.9, 1.12, uShellK), vRear);   // โคนเข้ม ปลายสว่าง → เห็นเป็นเส้นขนมีมิติ
         }
         #endif
       }`,
@@ -1092,7 +1092,7 @@ attribute float aEar, aMouth, aFixW; attribute vec3 aFixC; varying float vMouth;
 attribute float aT;
 #endif
 #ifdef FUR_SHELL
-varying float vFm;
+varying float vFm, vRear;
 #endif
 uniform float uChow, uPhase, uAmp, uWag, uJaw, uHip, uZF, uZB, uZMid, uTailZ, uTailY, uTailY1, uTailPZ, uNoseY, uNoseZ, uH, uL, uHeadY, uHeadX, uHeadZ, uFrontC, uRearC, uScr, uScrPh, uGal, uFootOn, uPawF, uPuff, uFurLen, uShellK, uFurT, uHX, uTailSep; uniform vec3 uNeck, uFurVel, uTailRoot, uNose3, uEyeL, uEyeR; uniform mat4 uFootM; uniform vec4 uLegA[4]; uniform float uFlop, uFlopR, uFlopF; uniform vec2 uHeadT;
 // v162: นอนหมอบ (แพนเค้ก) — พับขาลงราบกับพื้น: ขาหน้าเหยียดไปข้างหน้า ขาหลังเหยียดไปข้างหลัง (หมุนรอบข้อศอก/ข้อเข่าของขาแต่ละข้าง)
@@ -1199,6 +1199,13 @@ vec3 ccsFoldN(vec3 n, vec4 f) { float c = cos(f.x), s = sin(f.x); return vec3(n.
         #ifdef CCS_TAIL
         fm *= 1.9 * (1.0 + 0.9 * smoothstep(0.55, 0.95, aT));   // หางพวงฟู · v161: ปลายหางขนฟูยาวเป็นพู่
         #endif   // v145: หู (หาจากรูปทรงตอนโหลด แล้วเกลี่ยให้เนียน) ไม่มีขนชั้นนอก → ไม่มีขนแหลมเป็นกระจุก/เส้นโด่ ๆ
+        { // v163: ขนหลังช่วงล่าง (ก้น/สะโพก/กางเกงขน) และหาง: ยาวฟูปลายเรียวแบบ farm-v143
+          float rearM = (1.0 - smoothstep(uZB + 0.1 * uL, uZMid, position.z)) * smoothstep(uHip * 0.3, uHip * 0.65, position.y);
+          float tw3 = (1.0 - smoothstep(uTailZ - 0.08, uTailZ, position.z)) * smoothstep(uTailY, uTailY1, position.y);
+          rearM = max(rearM, tw3) * uChow * (1.0 - uTailSep);
+          fm = mix(fm, (0.25 + 0.75 * legM + 0.5 * mane) * (0.05 / 0.03), rearM);
+          vRear = rearM;
+        }
         vFm = fm;
         float fl = uShellK * uFurLen * uH * fm;
         transformed += nn * fl;
@@ -1251,9 +1258,9 @@ vec3 ccsFoldN(vec3 n, vec4 f) { float c = cos(f.x), s = sin(f.x); return vec3(n.
         transformed.yz += uHeadT * hw;   // v162: นอนหมอบ — ยื่นคอ วางคางลงพื้น
       }
       { // หางกระดิก: หมุนทั้งพวงรอบโคนหาง (ไม่ลากหลังให้เบี้ยว)
-        float tw = (1.0 - smoothstep(uTailZ - 0.08, uTailZ, position.z)) * mix(smoothstep(uTailY, uTailY1, position.y), smoothstep(uTailY - 0.05 * uH, uTailY + 0.02 * uH, position.y), uChow);   // v143: ใช้ตำแหน่งเดิม — ขนกลางหลังที่ฟูขึ้นไม่หมุนตามหาง
+        float tw = (1.0 - smoothstep(uTailZ - 0.08, uTailZ, position.z)) * mix(smoothstep(uTailY, uTailY1, position.y), smoothstep(uTailY - 0.05 * uH, uTailY + 0.02 * uH, position.y), uChow * uTailSep);   // v163: ไม่มีหางแยก → ส่วนหางแบบ v143   // v143: ใช้ตำแหน่งเดิม — ขนกลางหลังที่ฟูขึ้นไม่หมุนตามหาง
         if (tw > 0.0) {
-          if (uChow < 0.5) {
+          if (uChow < 0.5 || uTailSep < 0.5) {   // v163: หางเดิมของโมเดลแกว่งทั้งพวงรอบโคนหาง (แบบ farm-v143)
             float a = sin(uWag) * 0.42 * tw;
             vec2 q = vec2(transformed.x, transformed.z - uTailPZ);
             float ca = cos(a), sa = sin(a);
@@ -1267,7 +1274,7 @@ vec3 ccsFoldN(vec3 n, vec4 f) { float c = cos(f.x), s = sin(f.x); return vec3(n.
             transformed.x += h * sin(b);
             transformed.y -= h * (1.0 - cos(b));
           }
-          transformed.y += abs(sin(uWag)) * 0.012 * tw * (1.0 - uChow);
+          transformed.y += abs(sin(uWag)) * 0.012 * tw * (1.0 - uChow * uTailSep);
         }
         #ifdef CCS_TAIL
         { // v147: หางแยกชิ้น — ส่ายรอบแกนตามแนวสะโพก (โคนหางอยู่กับที่ ไล่น้ำหนักไปปลาย) + ยกขึ้นนิด ๆ ตอนปัดสุด → ปลายหางหลุดจากหลัง
