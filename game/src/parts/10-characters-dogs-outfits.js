@@ -770,7 +770,7 @@ vObj = position;`,
         uWet: { value: 0 },
         uWetY: { value: 1.2 },
         uPuff: { value: o ? 0.075 : 0 },
-        uFurLen: { value: 0.07 },
+        uFurLen: { value: 0.052 },
         uFurDen: { value: 125 },
         uFurT: { value: Math.random() * 50 },
         uFurFlat: { value: 0 },
@@ -1044,14 +1044,15 @@ uniform float uRecolor, uChow, uNoseY, uNoseZ, uH, uL, uHip, uZF, uZB, uZMid, uT
           // เส้นขนกลม ปลายเรียว: แต่ละช่องมีขน 1 เส้น (ตำแหน่งสุ่ม) รัศมีเล็กลงเรื่อย ๆ ตามชั้น
           if (vFm < 0.05) discard;   // ไม่มีขน (หู/ปลายจมูก): ไม่วาดชั้นขนทับผิว
           // v152: ขนนุ่มฟูแบบปุยฝ้าย ไม่เป็นเส้นแหลม — ชั้นนอกรวมเป็นกระจุกใหญ่ขึ้น (ตารางหยาบลง) ปลายไม่เรียวแหลม + ม้วนหยักเล็กน้อยตามชั้น
-          float den = uFurDen * 1.6 / uH * (1.0 - 0.5 * uShellK);
-          vec3 q = vPosM * den + vec3(sin(uShellK * 5.0 + vPosM.y * 40.0 / uH), cos(uShellK * 4.0 + vPosM.x * 40.0 / uH), sin(uShellK * 3.0 + vPosM.z * 40.0 / uH)) * 0.35 * uShellK;
+          // v154: ขนเนียนเป็นธรรมชาติ — เส้นละเอียดขึ้น คมขึ้น (ไม่มัวเป็นหมอก) ปลายเรียวพอดี ไม่แหลม + โค้งพลิ้วนิด ๆ
+          float den = uFurDen * 1.6 / uH * (1.0 - 0.2 * uShellK);
+          vec3 q = vPosM * den + vec3(sin(uShellK * 5.0 + vPosM.y * 40.0 / uH), cos(uShellK * 4.0 + vPosM.x * 40.0 / uH), sin(uShellK * 3.0 + vPosM.z * 40.0 / uH)) * 0.18 * uShellK;
           vec3 ci = floor(q), cf = fract(q) - 0.5;
           vec3 jit = vec3(hsh(ci), hsh(ci + 3.1), hsh(ci + 7.7)) - 0.5;
-          float r = length(cf - jit * 0.4);
-          float rad = 0.66 * (1.0 - uShellK * 0.42) * (0.8 + 0.4 * hsh(ci + 1.9));
+          float r = length(cf - jit * 0.45);
+          float rad = 0.6 * (1.0 - uShellK * 0.62) * (0.8 + 0.4 * hsh(ci + 1.9));
           #ifdef FUR_A2C
-          float fa = (1.0 - smoothstep(rad * 0.35, rad * 1.2, r)) * (1.0 - uShellK * 0.55);   // v145/v152: ขอบปุยนุ่ม (MSAA alpha-to-coverage) ชั้นนอกโปร่งขึ้น
+          float fa = (1.0 - smoothstep(rad * 0.7, rad * 1.05, r)) * (1.0 - uShellK * 0.2);   // ขอบเส้นคม ไม่โปร่งเป็นหมอก
           if (fa < 0.04) discard;
           diffuseColor.a = fa;
           #else
@@ -1059,7 +1060,7 @@ uniform float uRecolor, uChow, uNoseY, uNoseZ, uH, uL, uHip, uZF, uZB, uZMid, uT
           #endif
           float fz = 1.0 - smoothstep(0.16 * uL, 0.3 * uL, distance(vPosM.yz, vec2(uNoseY, uNoseZ)));   // โซนหน้า (ตา จมูก ปาก)
           if (uPat > 0.5 || uFurFlat > 0.5 || vPosM.y < uHip * 0.07) discard;   // v150: ตา/จมูก/ปาก ตัดตามตำแหน่งแล้ว (ใน vertex) ไม่ตัดตามสีเข้ม → กระหม่อมขนเต็ม   // v144: ใส่เสื้อ/ตัวเปียกโชก/อุ้งเท้า/ตา-จมูก-ปาก: ไม่มีขนฟู · ส่วนอื่นสีเข้มก็มีขน
-          diffuseColor.rgb *= mix(0.9, 1.12, uShellK);
+          diffuseColor.rgb *= mix(0.82, 1.1, uShellK);   // โคนเข้ม ปลายสว่าง → เห็นเป็นเส้นขนมีมิติ
         }
         #endif
       }`,
@@ -1139,7 +1140,7 @@ uniform float uChow, uPhase, uAmp, uWag, uJaw, uHip, uZF, uZB, uZMid, uTailZ, uT
           fm *= (1.0 - eyeM) * (1.0 - noseM) * (1.0 - lipM * uChow);
         }
         #ifdef CCS_TAIL
-        fm *= 1.3;   // หางพวงฟู
+        fm *= 0.85;   // หางพวงฟู (v154: ไม่ฟุ้งเป็นหมอก)
         #endif   // v145: หู (หาจากรูปทรงตอนโหลด แล้วเกลี่ยให้เนียน) ไม่มีขนชั้นนอก → ไม่มีขนแหลมเป็นกระจุก/เส้นโด่ ๆ
         vFm = fm;
         float fl = uShellK * uFurLen * uH * fm;
