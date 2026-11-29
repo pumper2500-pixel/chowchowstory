@@ -433,7 +433,7 @@
           for (let j = 0; j < nv; j++) {
             let x = tp[j * 3], y = tp[j * 3 + 1], z = tp[j * 3 + 2], bd = 1e9, bc = cv[0];
             for (let c of cv) { let e = (c[0] - x) ** 2 + (c[1] - y) ** 2 + (c[2] - z) ** 2; e < bd && ((bd = e), (bc = c)); }
-            let t = bc[3], rm = 0.14 * sc * (0.8 + 0.35 * Math.sin(Math.PI * Math.min(1, t * 1.1)) + 0.3 * Math.min(1, Math.max(0, (t - 0.55) / 0.3))), dist = Math.sqrt(bd);
+            let t = bc[3], rm = 0.14 * sc * (1 + 0.5 * Math.min(1, Math.max(0, (t - 0.12) / 0.25)) * (y < bc[1] ? 1 : 0)) * (0.8 + 0.35 * Math.sin(Math.PI * Math.min(1, t * 1.1)) + 0.3 * Math.min(1, Math.max(0, (t - 0.55) / 0.3))), dist = Math.sqrt(bd);
             if (dist <= rm) continue;
             let nd = rm + (dist - rm) * 0.2, f = nd / dist;
             ((np[j * 3] = bc[0] + (x - bc[0]) * f), (np[j * 3 + 1] = bc[1] + (y - bc[1]) * f), (np[j * 3 + 2] = bc[2] + (z - bc[2]) * f));
