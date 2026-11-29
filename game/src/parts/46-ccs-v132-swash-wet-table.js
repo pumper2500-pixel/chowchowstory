@@ -522,9 +522,12 @@
     ccsFurW = new H();
   function ccsFurTick(e) {
     if (!ccsFurList.length) return;
-    let cam = Lt.position,
-      near = [];
+    let cam = Lt.position;
     for (let f of ccsFurList) {
+      // v151: หมาที่ไม่ได้อยู่ในฉาก (เช่นรูปตัวอย่างในร้าน) ข้ามไป
+      let top = f.p;
+      while (top.parent) top = top.parent;
+      if (!top.isScene) continue;
       f.p.getWorldPosition(ccsFurW);
       let vis = !ccsFurOff;
       for (let o = f.p; o && vis; o = o.parent) o.visible || (vis = !1);
@@ -539,15 +542,14 @@
       ((f.last = (f.last ?? new H()).copy(ccsFurW)), (f.d.uFurT.value += e));
       let me = !1;
       for (let o = f.p; o; o = o.parent) o === Le[0]?.rig?.root && (me = !0);
-      vis && (me || dd < (ccsFurMobile ? 12 : 22)) && near.push([me ? -1 : dd, f]);   // v144: น้องของเรามีขนฟูเสมอ (ไม่หายตามระยะกล้อง)
-    }
-    near.sort((a, b) => a[0] - b[0]);
-    let cap = ccsFurMobile ? 3 : 5,
-      keep = new Set(near.slice(0, cap).map((x) => x[1]));
-    for (let f of ccsFurList)
+      // v151: เชาเชาทุกตัว (ตัวเล็ก/ในคอก/ตามเมือง) มีขนฟูตลอด เหมือนตัวหลัก — ไม่มีจำกัดจำนวนแล้ว (เดิมสลับกันติด ๆ ดับ ๆ)
+      //   ไกลมาก ๆ ใช้ชั้นขนครึ่งเดียว (ขนยังอยู่ ทรงเท่าเดิม) จะได้ไม่หนักเครื่อง · กันกระพริบด้วยช่วงระยะสองค่า
+      let lim = ccsFurMobile ? 16 : 30;
+      f.far = me ? !1 : f.far ? dd > lim - 3 : dd > lim;
       f.list.forEach((m, i) => {
-        m.visible = keep.has(f) && (!ccsFurMobile || i % 2 === 1);
+        m.visible = vis && (ccsFurMobile ? i % 2 === 1 && (!f.far || i % 4 === 3) : !f.far || i % 2 === 1);
       });
+    }
   }
   var ccsFurQ = new At(),
     ccsFurS = new H();

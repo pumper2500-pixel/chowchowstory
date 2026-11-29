@@ -909,10 +909,10 @@ uniform float uRecolor, uChow, uNoseY, uNoseZ, uH, uL, uHip, uZF, uZB, uZMid, uT
         vec3 mq = vPosM - uNose3;
         float muz = uChow > 0.5 ? smoothstep(-0.26 * uL, -0.2 * uL, mq.z) * (1.0 - smoothstep(0.0, 0.04 * uH, mq.y)) : 0.0;   // v103: อิงตำแหน่งจมูกจริง
         // v92: ลิ้นทั้งลิ้นม่วงอมดำ (ทุกเฉดชมพู/แดงในช่องปาก) + จมูกดำสนิทเรียบทั้งก้อน
-        float pinkish = smoothstep(0.0, 0.05, c0.r - c0.g) * smoothstep(-0.12, -0.03, c0.b - c0.g) * smoothstep(0.12, 0.22, c0.r);
+        float pinkish = smoothstep(0.0, 0.05, c0.r - c0.g) * smoothstep(-0.07, -0.02, c0.b - c0.g) * smoothstep(0.12, 0.22, c0.r);   // v151: ชมพูแท้ (น้ำเงิน≈เขียว) — ผิว/ขนคางสีเบจ (น้ำเงินน้อยกว่าเขียวมาก) ไม่โดนย้อมดำ
         float mouthZone = uChow > 0.5 ? (1.0 - smoothstep(0.05 * uL, 0.075 * uL, abs(mq.x))) * (1.0 - smoothstep(-0.075 * uH, -0.05 * uH, mq.y)) * smoothstep(-0.22 * uH, -0.18 * uH, mq.y) * smoothstep(-0.24 * uL, -0.2 * uL, mq.z) : 0.0;
         float redish = smoothstep(0.015, 0.06, c0.r - max(c0.g, c0.b)) * smoothstep(-0.07, -0.02, c0.b - c0.g) * (1.0 - smoothstep(0.45, 0.6, l));   // แดง/ชมพูอมม่วง (ขนส้ม b<<g ไม่โดน)   // v150: ลิ้นทุกส่วน (กลางลิ้นสีแดงเข้ม/เงา) ไม่ใช่แค่ชมพู · ฟันขาวไม่โดน
-        float tgw = clamp(max(pinkish * 3.0, redish * 3.0), 0.0, 1.0) * mouthZone;
+        float tgw = clamp(max(pinkish * 2.5, redish * 2.5), 0.0, 1.0) * mouthZone;
         vec3 nd = (vPosM - uNose3) / vec3(0.07 * uL, 0.065 * uH, 0.07 * uL);
         float noseM = uChow > 0.5 ? (1.0 - smoothstep(0.85, 1.0, length(nd))) * smoothstep(-0.05, 0.2, nd.y) * (1.0 - smoothstep(0.14, 0.26, l)) : 0.0;
         vec3 base = c0;
@@ -1110,7 +1110,7 @@ uniform float uChow, uPhase, uAmp, uWag, uJaw, uHip, uZF, uZB, uZMid, uTailZ, uT
           float eyeM = 1.0 - smoothstep(0.04 * uH, 0.075 * uH, min(length(e1), length(e2)));
           vec3 mq = position - uNose3;
           float noseM = 1.0 - smoothstep(0.06 * uH, 0.09 * uH, length(mq * vec3(1.0, 1.0, 0.8)));
-          float lipM = (1.0 - smoothstep(0.08 * uL, 0.12 * uL, abs(mq.x))) * (1.0 - smoothstep(-0.03 * uH, 0.0, mq.y)) * smoothstep(-0.22 * uH, -0.17 * uH, mq.y) * smoothstep(-0.12 * uL, -0.07 * uL, mq.z);
+          float lipM = (1.0 - smoothstep(0.06 * uL, 0.1 * uL, abs(mq.x))) * (1.0 - smoothstep(-0.03 * uH, 0.0, mq.y)) * smoothstep(-0.13 * uH, -0.1 * uH, mq.y) * smoothstep(-0.1 * uL, -0.06 * uL, mq.z);   // v151: เฉพาะริมฝีปาก (คาง/ใต้ปากมีขนปิดเหมือนเดิม ไม่เลอะดำ)
           fm *= (1.0 - eyeM) * (1.0 - noseM) * (1.0 - lipM * uChow);
         }
         #ifdef CCS_TAIL
