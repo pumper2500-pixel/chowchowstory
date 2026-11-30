@@ -1118,8 +1118,27 @@ void main(){ float y = vUv.y, x = (vUv.x-0.5)*2.0;
       let n = new ut(i);
       return ((n.colorSpace = Ye), n);
     })(),
-    p4 = (i = 1) =>
-      new be({
+    // v171: แสงไฟบนพื้น (แผ่นอยู่สูงจากพื้น 9 ซม.) เคยทับตัวน้องที่นอนหมอบ/ส่วนล่างของตัว → ดูเหมือนตัวจมในแสง
+    //   ตรงที่มีน้องอยู่ ตัดแสงบนพื้นออกแบบนุ่ม ๆ (กลายเป็นเงาใต้ตัวแทน) ทุกตัวในเมือง
+    ccsPoolDogs = { value: [new Kt(), new Kt(), new Kt(), new Kt(), new Kt(), new Kt(), new Kt(), new Kt()] },
+    ccsPoolF = -1,
+    ccsPoolUpd = () => {
+      let f = performance.now();
+      if (f === ccsPoolF) return;
+      ccsPoolF = f;
+      let v = ccsPoolDogs.value, k = 0;
+      for (let L of [typeof Le < "u" ? Le : [], typeof ml < "u" ? ml : [], typeof Pr < "u" ? Pr : []])
+        for (let d of L) {
+          if (k >= v.length) break;
+          let r = d?.rig, p = r?.root?.position ?? d?.pos;
+          if (!p || r?.root?.visible === !1) continue;
+          let sc = r?.root?.scale?.x ?? 1, fl = r?.pose?.k?.flop ?? 0;
+          v[k++].set(p.x, p.z, 0.62 * sc * (1 + 0.35 * fl), 0.45 + 0.55 * fl);
+        }
+      for (; k < v.length; k++) v[k].w = 0;
+    },
+    p4 = (i = 1) => {
+      let m = new be({
         map: CH,
         transparent: !0,
         opacity: i * 0.55,
@@ -1127,7 +1146,20 @@ void main(){ float y = vUv.y, x = (vUv.x-0.5)*2.0;
         blending: $i,
         polygonOffset: !0,
         polygonOffsetFactor: -4,
+      });
+      ((m.onBeforeCompile = (v) => {
+        ((v.uniforms.uDogs = ccsPoolDogs),
+          (v.vertexShader = "varying vec3 vWPp;\n" + v.vertexShader.replace("#include <project_vertex>", "#include <project_vertex>\n vWPp = (modelMatrix * vec4(transformed, 1.0)).xyz;")),
+          (v.fragmentShader =
+            "varying vec3 vWPp; uniform vec4 uDogs[8];\n" +
+            v.fragmentShader.replace(
+              "#include <opaque_fragment>",
+              "{ float mk = 1.0; for (int q = 0; q < 8; q++) { vec4 g = uDogs[q]; if (g.w > 0.0) mk *= 1.0 - g.w * (1.0 - smoothstep(g.z * 0.5, g.z * 1.15, distance(vWPp.xz, g.xy))); } diffuseColor.a *= mk; }\n#include <opaque_fragment>",
+            )));
       }),
+        (m.customProgramCacheKey = () => "ccsPool"));
+      return m;
+    },
     kH =
       "varying float vV; varying float vEdge; void main(){ vV = uv.y; vec4 wp = modelMatrix * vec4(position,1.0); vec3 N = normalize(mat3(modelMatrix) * normal); vec3 V = normalize(cameraPosition - wp.xyz); vEdge = abs(dot(N, V)); gl_Position = projectionMatrix * viewMatrix * wp; }",
     PH =
@@ -1153,6 +1185,7 @@ void main(){ float y = vUv.y, x = (vUv.x-0.5)*2.0;
     return (
       (s.rotation.x = -Math.PI / 2),
       s.position.set(i, 0.09, e),
+      (s.onBeforeRender = ccsPoolUpd),
       (s.visible = !1),
       (s.renderOrder = 2),
       K.add(s),

@@ -345,6 +345,32 @@
   //   (1) หาส่วนหางจากรูปทรง (ผิวที่อยู่สูงกว่าแผ่นหลัง) แล้ว "รีด" ให้แนบเป็นแผ่นหลังเรียบ ๆ สีเดียวกับขนหลัง
   //   (2) สร้างหางใหม่เป็นพวงกลมฟู ม้วนขึ้นมาบนหลังแล้วพาดไปด้านข้าง (ตำแหน่งเดียวกับหางเดิม ใช้สีจากหางเดิม)
   //   หางใหม่หมุนรอบโคนหางได้อิสระ → ส่ายแล้วปลายหางยกหลุดจากหลังตามธรรมชาติ
+  // v171: ความสูงผิวพื้นจริงใต้ตัวน้อง (ถนน/ทางเท้า/ลานปูสูงกว่าพื้นดิน 1–7 ซม.) — ใช้ตอนนอนหมอบไม่ให้ตัวจมลงในผิวถนน
+  var ccsGndList = null, ccsGndRC = null;
+  function ccsGroundUnder(p) {
+    try {
+      if (!ccsGndList) {
+        ccsGndList = [];
+        let bb = new p.constructor(), b2 = new p.constructor();
+        K.updateMatrixWorld(!0);
+        K.traverse((o) => {
+          if (!o.isMesh || o.isInstancedMesh || o.isSkinnedMesh || !o.geometry?.attributes?.position) return;
+          let m = Array.isArray(o.material) ? o.material[0] : o.material;
+          if (!m || m.transparent || m.isShaderMaterial || m.isMeshBasicMaterial) return;
+          o.geometry.boundingBox || o.geometry.computeBoundingBox();
+          let g = o.geometry.boundingBox;
+          (bb.copy(g.min).applyMatrix4(o.matrixWorld), b2.copy(g.max).applyMatrix4(o.matrixWorld));
+          let lo = Math.min(bb.y, b2.y), hi = Math.max(bb.y, b2.y);
+          hi < 0.25 && lo > -0.3 && Math.max(Math.abs(b2.x - bb.x), Math.abs(b2.z - bb.z)) > 0.8 && ccsGndList.push(o);
+        });
+        ccsGndRC = { ray: { origin: new p.constructor(), direction: new p.constructor(0, -1, 0) }, near: 0, far: 3, layers: { test: () => !0 }, params: { Mesh: {}, Line: { threshold: 0.1 }, Points: { threshold: 0.1 }, LOD: {}, Sprite: {} }, camera: null };
+      }
+      ccsGndRC.ray.origin.set(p.x, p.y + 0.5, p.z);
+      let best = -9, h = [];
+      for (let o of ccsGndList) { if (!o.visible) continue; h.length = 0; o.raycast(ccsGndRC, h); for (let q of h) q.point.y < p.y + 0.3 && q.point.y > best && (best = q.point.y); }
+      return best > -9 ? best : p.y;
+    } catch (e) { return p.y; }
+  }
   // v164: หางเดิมของโมเดล (พวงม้วนแบบ farm-v143) ตัดออกมาเป็นชิ้นแยก แกว่งเป็นอิสระ ยกลอยจากหลังตอนสะบัด
   //   ใต้หางรีดให้เรียบเป็นแผ่นหลัง ใช้สีขนหลังรอบ ๆ · ไม่ทาสีสะโพกขวาจากฝั่งซ้ายแล้ว (เคยทำให้ก้นเป็นปื้นเข้ม)
   var CCS_TAIL143 = !0;

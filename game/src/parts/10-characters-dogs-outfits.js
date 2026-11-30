@@ -1338,7 +1338,7 @@ vec3 ccsFoldN(vec3 n, vec4 f) { float c = cos(f.x), s = sin(f.x); return vec3(n.
         float gl2 = dot(uGnd.xyz, uGnd.xyz);
         if (gl2 > 1e-8) {
           float hg = dot(uGnd.xyz, transformed) + uGnd.w, m = 0.022;
-          float hn = hg > 0.012 + 4.0 * m ? hg : 0.012 + m * log(1.0 + exp((hg - 0.012) / m));   // ยกพ้นพื้น 1 ซม. (ไม่ซ้อนกับพื้นจนเห็นขอบเงาส้ม)
+          float gf = uFlopQ.z, hn = hg > gf + 4.0 * m ? hg : gf + m * log(1.0 + exp((hg - gf) / m));   // v171: วางบนผิวถนน/ทางเท้า/แผ่นแสงไฟ (สูงกว่าพื้นดินนิดหน่อย) ไม่จม
           transformed += uGnd.xyz / gl2 * (hn - hg) * uFlop;
           vGndH = mix(hg, hn, uFlop);   // ความสูงจากพื้น (ใช้ซ่อนเงาเอ็กซเรย์ตรงที่แนบพื้น)
         }
@@ -2850,7 +2850,14 @@ ${ccsLifeGL}
     );
   }
   var ccsGM = new Oe();
-  var CCS_FLOP = { f: 1.05, r: 0.85, hx: 0.12, rr: -1.45, dy: -0.04, dz: 0.04, pf: 0.04, yF: 0.64, yR: 0.55, sR: 1, sp: 0.075, rs: 0.07, lt: 0.08 };
+  function ccsLieFloor(i, fl) {   // v171: ระดับผิวพื้นใต้ตัว (พิกัดตัวหมา) + 1.2 ซม.
+    if (fl < 0.001) return 0.012;
+    let rp = i.root.position, now = performance.now();
+    if (!i.ccsGT || now - i.ccsGT > 700 || Math.abs(rp.x - i.ccsGX) + Math.abs(rp.z - i.ccsGZ) > 0.2)
+      ((i.ccsGT = now), (i.ccsGX = rp.x), (i.ccsGZ = rp.z), (i.ccsGF = Math.min(0.15, Math.max(0, ccsGroundUnder(rp) - rp.y)) / (i.root.scale.y || 1)));
+    return 0.012 + (i.ccsGF ?? 0);
+  }
+  var CCS_FLOP = { f: 1.05, r: 0.85, hx: 0.12, rr: -1.45, dy: -0.04, dz: 0.04, pf: 0.04, yF: 0.64, yR: 0.55, sR: 1, sp: 0.075, rs: 0.07, lt: 0.08, gf: 0.045 };
   function L7(i, e, t) {
     let n = i,
       s = n.uni,
@@ -2930,7 +2937,7 @@ ${ccsLifeGL}
     let w = Math.min(1, l.sit + l.lie + l.bow + l.crouch + Math.abs(l.raise) + l.shake + l.tremble + l.bounce + l.roll);
     s.uHeadT && ((s.uHeadT.value.x = CCS_FLOP.dy * (l.flop ?? 0)), (s.uHeadT.value.y = CCS_FLOP.dz * (l.flop ?? 0)));
     s.uGnd && l.flop > 0.001 && (i.body.updateMatrix(), r.updateMatrix(), ccsGM.multiplyMatrices(i.body.matrix, r.matrix), s.uGnd.value.set(ccsGM.elements[1], ccsGM.elements[5], ccsGM.elements[9], ccsGM.elements[13]));   // v165: พื้นในพิกัดตัวหมา
-    s.uFlop && ((s.uFlop.value = l.flop), (s.uFlopR.value = CCS_FLOP.rr), (s.uFlopF.value = CCS_FLOP.pf), s.uFlopP.value.set(CCS_FLOP.yF, CCS_FLOP.yR, CCS_FLOP.sR, CCS_FLOP.sp), s.uFlopQ.value.set(CCS_FLOP.rs, CCS_FLOP.lt, 0, 0), l.flop > 0.01 && (i.body.position.y += Math.sin(i.t * 1.7) * 0.003 * l.flop));   // หายใจช้า ๆ
+    s.uFlop && ((s.uFlop.value = l.flop), (s.uFlopR.value = CCS_FLOP.rr), (s.uFlopF.value = CCS_FLOP.pf), s.uFlopP.value.set(CCS_FLOP.yF, CCS_FLOP.yR, CCS_FLOP.sR, CCS_FLOP.sp), ((i.ccsLF = ccsLieFloor(i, l.flop)), s.uFlopQ.value.set(CCS_FLOP.rs, CCS_FLOP.lt + i.ccsLF - 0.012, i.ccsLF, 0)), l.flop > 0.01 && (i.body.position.y += Math.sin(i.t * 1.7) * 0.003 * l.flop));   // หายใจช้า ๆ
     ((s.uFootOn.value = w > 0.002 ? (1 - Math.min(1, l.roll * 1.6)) * (1 - l.flop) : 0),
       (s.uPawF.value = 0.2 * l.lie + 0.09 * l.bow + 0.05 * l.crouch),
       w > 0.002 &&
