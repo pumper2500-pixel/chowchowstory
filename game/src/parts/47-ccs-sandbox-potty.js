@@ -205,3 +205,11 @@
     }
     console.log("ccsChunkInst", before, "→", made);
   }
+  // v186: ต่อจอยแล้วบอกให้รู้ (ปุ่มทุกปุ่มใช้จอยได้)
+  try {
+    window.addEventListener("gamepadconnected", (e) => {
+      try {
+        typeof De == "function" && De("🎮 เชื่อมต่อจอยแล้ว · ใช้ปุ่มจอยเล่นได้ทุกเมนู", 2600);
+      } catch (_) {}
+    });
+  } catch (_) {}

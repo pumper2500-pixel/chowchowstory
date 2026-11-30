@@ -2471,6 +2471,7 @@ vec4 brk(vec2 xz, float t, float sh){
     return ((t.colorSpace = Ye), t);
   }
   function nH() {
+    // v186: ป้ายหน้าร้านขนมปัง — ใช้ emoji 🥨 แทนรูปเพรทเซลที่วาดเส้นเอง
     let i = document.createElement("canvas");
     i.width = i.height = 256;
     let e = i.getContext("2d");
@@ -2480,45 +2481,11 @@ vec4 brk(vec2 xz, float t, float sh){
       e.fill(),
       (e.lineWidth = 12),
       (e.strokeStyle = "#8a5a2b"),
-      e.stroke());
-    let t = () => {
-      (e.beginPath(),
-        e.moveTo(70, 196),
-        e.bezierCurveTo(40, 150, 40, 70, 98, 64),
-        e.bezierCurveTo(140, 60, 150, 120, 128, 140),
-        e.bezierCurveTo(106, 120, 116, 60, 158, 64),
-        e.bezierCurveTo(216, 70, 216, 150, 186, 196),
-        e.moveTo(70, 196),
-        e.bezierCurveTo(100, 170, 156, 150, 186, 120),
-        e.moveTo(186, 196),
-        e.bezierCurveTo(156, 170, 100, 150, 70, 120));
-    };
-    ((e.lineCap = "round"),
-      (e.lineJoin = "round"),
-      t(),
-      (e.strokeStyle = "#6b3a12"),
-      (e.lineWidth = 40),
       e.stroke(),
-      t());
-    let n = e.createLinearGradient(0, 60, 0, 200);
-    (n.addColorStop(0, "#d8853f"),
-      n.addColorStop(1, "#a85a22"),
-      (e.strokeStyle = n),
-      (e.lineWidth = 30),
-      e.stroke(),
-      (e.fillStyle = "#ffffff"));
-    for (let [o, r] of [
-      [78, 110],
-      [96, 80],
-      [168, 84],
-      [184, 120],
-      [128, 150],
-      [150, 178],
-      [104, 176],
-      [62, 150],
-      [198, 156],
-    ])
-      e.fillRect(o - 3, r - 3, 6, 6);
+      (e.font = '170px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif'),
+      (e.textAlign = "center"),
+      (e.textBaseline = "middle"),
+      e.fillText("🥨", 128, 140));
     let s = new ut(i);
     return ((s.colorSpace = Ye), s);
   }

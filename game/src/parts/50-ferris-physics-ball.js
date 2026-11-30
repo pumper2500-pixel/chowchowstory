@@ -1310,7 +1310,7 @@
         })
         .join("");
     (Gi(
-      "สมุดสะสมตุ๊กตา 📒",
+      "สมุดสะสมตุ๊กตา 🧸",
       `<p class="note">สะสมแล้ว <b>${t}/${i.length}</b> แบบ · ตู้โชว์ ${ccsCabN()} ใบ (โชว์ได้ ${ccsCabN() * 15} แบบ)${ccsCabN() < 3 ? ` · ตู้ใบที่ ${ccsCabN() + 1} ซื้อได้ที่ร้านสัตว์เลี้ยง` : ""}</p><div class="abar"><i style="width:${Math.round((t / i.length) * 100)}%"></i></div><div class="agoals">${o}</div><div class="pgrid">${r}</div>`,
     ),
       document.querySelectorAll("[data-goal]").forEach((a) =>

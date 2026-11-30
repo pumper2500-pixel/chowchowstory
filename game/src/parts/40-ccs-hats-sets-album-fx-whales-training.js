@@ -356,7 +356,7 @@
     if (sel >= 0 && i[sel]) {
       let e = i[sel];
       (Gi(
-        "📷 อัลบั้มรูป",
+        "🖼️ อัลบั้มรูป",
         `<div class="phview"><img src="${e.img}" alt=""><p><b>${e.cap}</b><br><small>วันที่ ${e.day} ในเกม · ${new Date(e.ts).toLocaleDateString("th-TH")}</small></p></div><div class="offerBtns"><button class="bigbtn" data-phback>⬅ กลับ</button><button class="bigbtn ghost" data-phsave>💾 บันทึกลงเครื่อง</button><button class="bigbtn ghost" data-phdel>🗑 ลบรูปนี้</button></div>`,
       ),
         document.querySelector("[data-phback]")?.addEventListener("click", () => ccsPhotoAlbum()),
@@ -370,7 +370,7 @@
       return;
     }
     (Gi(
-      "📷 อัลบั้มรูป",
+      "🖼️ อัลบั้มรูป",
       `<p class="note">เกมจะถ่ายเก็บให้เองตอนสำคัญ (ได้ 3 ดาว, ชนะจุดโทษ, ออร์กากระโดดใกล้ ๆ, ป้อนปลาเข้าปาก, แต่งชุดเซ็ตครบ, อาบน้ำหอม) · เก็บได้ ${36} รูปล่าสุด</p><button class="bigbtn" data-phsnap>📸 ถ่ายรูปตอนนี้</button><div class="phgrid">${
         i.length ? i.map((e, t) => `<button data-ph="${t}"><img src="${e.img}" alt=""><small>${e.cap}</small></button>`).join("") : '<p class="note">ยังไม่มีรูป ลองกด 📸 ถ่ายรูปตอนนี้ดูสิ</p>'
       }</div>`,
@@ -1447,7 +1447,7 @@ varying float vJz;
     ccsTREndClose();
     let s = i > 0;
     ccsTREndEl.className = s ? (i === 3 ? "win3" : "win") : "fail";
-    ccsTREndEl.innerHTML = `<div class="card"><div class="big">${s ? (i === 3 ? "🏆" : "✅") : "❌"}</div><h2>${s ? (i === 3 ? "สมบูรณ์แบบ!" : "ผ่าน!") : "ไม่ผ่าน"}</h2><div class="who">${e.icon} ${e.name}</div><div class="stars">${[0, 1, 2].map(() => "<span>★</span>").join("")}</div><div class="det">${t}</div><div class="trhint">${s ? (n ? `พลาด ${n} จุด · ฝึกอีกเพื่อ ⭐⭐⭐` : "ไม่พลาดเลย! เก่งมาก") : "ลองใหม่นะ ดูแถบพลัง/จังหวะให้ดี"}</div><small>แตะเพื่อปิด</small></div>${i === 3 ? '<div class="conf">' + Array.from({ length: 46 }, (o, r) => `<i style="left:${(r * 37) % 100}%;background:hsl(${(r * 47) % 360} 90% 60%);animation-delay:${(r % 9) * 0.07 + 1.3}s;animation-duration:${1.6 + (r % 5) * 0.25}s"></i>`).join("") + "</div>" : ""}`;
+    ccsTREndEl.innerHTML = `<div class="card"><div class="big">${s ? (i === 3 ? "🏆" : i === 2 ? "🏅" : "✅") : "❌"}</div><h2>${s ? (i === 3 ? "สมบูรณ์แบบ!" : "ผ่าน!") : "ไม่ผ่าน"}</h2><div class="who">${e.icon} ${e.name}</div><div class="stars">${[0, 1, 2].map(() => "<span>★</span>").join("")}</div><div class="det">${t}</div><div class="trhint">${s ? (n ? `พลาด ${n} จุด · ฝึกอีกเพื่อ ⭐⭐⭐` : "ไม่พลาดเลย! เก่งมาก") : "ลองใหม่นะ ดูแถบพลัง/จังหวะให้ดี"}</div><small>แตะเพื่อปิด</small></div>${i === 3 ? '<div class="conf">' + Array.from({ length: 46 }, (o, r) => `<i style="left:${(r * 37) % 100}%;background:hsl(${(r * 47) % 360} 90% 60%);animation-delay:${(r % 9) * 0.07 + 1.3}s;animation-duration:${1.6 + (r % 5) * 0.25}s"></i>`).join("") + "</div>" : ""}`;
     (void ccsTREndEl.offsetWidth, ccsTREndEl.classList.add("on"), (window.ccsTREndOn = !0));
     if (!s) {
       (ke("trFail"), typeof ccsDogSay == "function" && ccsDogSay("whine"));

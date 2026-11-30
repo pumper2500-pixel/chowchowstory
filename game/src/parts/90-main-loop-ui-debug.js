@@ -550,9 +550,32 @@
       o = Math.round(z.potty ?? 0),
       r = Math.round(z.clean ?? 100),
       a = Ma(),
-      c = `${t}|${n}|${s}|${o}|${r}|${a.lvl}|${a.xp}|${j.sleeping}`;
+      wetK = (typeof ccsWet != "undefined" && ccsWet.v > 0.3) | 0,
+      c = `${t}|${n}|${s}|${o}|${r}|${a.lvl}|${a.xp}|${j.sleeping}|${wetK}`;
     if (c === Q6) return;
     Q6 = c;
+    // v186: รูปหน้าน้องบนแถบสถานะ บอกอารมณ์/สิ่งที่น้องต้องการตอนนี้
+    {
+      let nav = document.querySelector(".nhead .nav");
+      nav &&
+        (nav.innerHTML = emoHTML(
+          j.sleeping
+            ? "💤"
+            : o >= 70
+              ? "💩"
+              : t < 20 || n < 20
+                ? "🥺"
+                : s < 15
+                  ? "🥴"
+                  : wetK
+                    ? "💦"
+                    : r < 25
+                      ? "😬"
+                      : t >= 85 && n >= 85 && s >= 70 && r >= 70
+                        ? "🥰"
+                        : "🐶",
+        ));
+    }
     let l = document.getElementById("poopBtn");
     l && l.classList.toggle("on", o >= 30 && !Se && !j.sleeping);
     let h = (p, m, E, g) =>
@@ -721,7 +744,7 @@
         if (h) {
           let f = ccsAlbAll(),
             d = new Set(z.plush ?? []);
-          return nt(`📒 สมุดสะสมตุ๊กตา (${f.filter((u) => d.has(u)).length}/${f.length})`, ccsAlbum);
+          return nt(`🧸 สมุดสะสมตุ๊กตา (${f.filter((u) => d.has(u)).length}/${f.length})`, ccsAlbum);
         }
       }
       return e.distanceTo(Rn.bowls) < 1.4 && ya() > 0 && k0("cook") < ul.cook && (z.hunger ?? 100) < 90
@@ -3485,7 +3508,6 @@
       },
       {
         icon: "🐟",
-        pic: "saba",
         name: "ปลาทูนึ่ง (แกะก้าง)",
         price: 30,
         food: 45,
@@ -3511,7 +3533,6 @@
       },
       {
         icon: "🐠",
-        pic: "tilapia",
         name: "ปลานิลนึ่ง",
         price: 25,
         food: 40,
@@ -3524,7 +3545,6 @@
       },
       {
         icon: "🦐",
-        pic: "shrimp",
         name: "กุ้งลวก",
         price: 40,
         food: 30,
@@ -3537,7 +3557,6 @@
       },
       {
         icon: "🍲",
-        pic: "fishsoup",
         name: "ซุปปลา",
         price: 20,
         food: 25,
@@ -3551,7 +3570,7 @@
     ],
     DE = [
       {
-        icon: "🥖",
+        icon: "🍞",
         name: "ขนมปังแถว",
         price: 20,
         food: 35,
@@ -3628,7 +3647,7 @@
   }
   function Kk() {
     let i = ul.trade - k0("trade");
-    return `<div class="row"><span class="ic"><span class="emo">🥚</span></span><div><b>เอาไข่ 3 ฟองแลกขนมปังอบใหม่</b><small>ฟรี! +45🍖 +10⚡ \xB7 วันนี้แลกได้อีก ${Math.max(0, i)} ครั้ง \xB7 มี ${ya()} ฟอง</small></div><button data-egg="trade" ${i <= 0 || ya() < 3 ? "disabled" : ""}>แลก</button></div>`;
+    return `<div class="row"><span class="ic"><span class="emo">🥚</span></span><div><b>เอาไข่ 3 ฟองแลกขนมปังอบใหม่</b><small>🆓 ฟรี! +45🍖 +10⚡ \xB7 วันนี้แลกได้อีก ${Math.max(0, i)} ครั้ง \xB7 มี ${ya()} ฟอง</small></div><button data-egg="trade" ${i <= 0 || ya() < 3 ? "disabled" : ""}>แลก</button></div>`;
   }
   function ST(i, e) {
     document.querySelectorAll("[data-egg]").forEach((t) =>
@@ -3676,7 +3695,7 @@
     let s = e
         .map(
           (r, a) =>
-            `<div class="row"><span class="ic">${r.pic ? `<img src="${RT(r.pic)}" alt="" style="width:40px;height:40px;display:block">` : `<span class="emo">${r.icon}</span>`}</span><div><b>${r.name}</b><small>${ccsPriceF(e, r) < 1 ? `<s>${r.price}</s> ${Math.round(r.price * ccsPriceF(e, r))}` : r.price} 💰 \xB7 ${r.bait ? `เหยื่อ ×${r.n} (มี ${z.bait?.[r.bait] ?? 0})` : `+${r.food}🍖${r.energy ? " +" + r.energy + "⚡" : ""}`} \xB7 ${r.note}</small></div><button data-food="${a}" ${z.money < r.price ? "disabled" : ""}>ซื้อ</button></div>`,
+            `<div class="row"><span class="ic">${r.pic ? `<img src="${RT(r.pic)}" alt="" style="width:46px;height:46px;display:block;object-fit:contain">` : `<span class="emo">${r.icon}</span>`}</span><div><b>${r.name}</b><small>${ccsPriceF(e, r) < 1 ? `<s>${r.price}</s> ${Math.round(r.price * ccsPriceF(e, r))}` : r.price} 💰 \xB7 ${r.bait ? `เหยื่อ ×${r.n} (มี ${z.bait?.[r.bait] ?? 0})` : `+${r.food}🍖${r.energy ? " +" + r.energy + "⚡" : ""}`} \xB7 ${r.note}</small></div><button data-food="${a}" ${z.money < r.price ? "disabled" : ""}>ซื้อ</button></div>`,
         )
         .join(""),
       o = n === "sell" ? _T(i) : n === "trade" ? Kk() : n === "beach" ? ccsBeachSellHTML() : "";
@@ -3982,9 +4001,9 @@
       document.getElementById("toToys")?.addEventListener("click", () => v1(i, !0)));
   }
   var ccsMartEmo = {
-    kibble: "🥣", can: "🥫", beef: "🥩", chicken: "🍗", "dk:bento": "🍱", "dk:ramen": "🍜", "dk:chips": "🍟", "dk:bread": "🍞", "dk:milk": "🥛",
+    kibble: "🥣", can: "🥫", beef: "🥩", chicken: "🍗", salmon: "🐟", chick: "🐣", "dk:bento": "🍱", "dk:ramen": "🍜", "dk:chips": "🍟", "dk:bread": "🍞", "dk:milk": "🥛",
     "dk:sushi": "🍣", "dk:icecream": "🍨", "dk:sandw": "🥪", "dk:cookie": "🍪", "dk:seafood": "🍤", "dk:kitkat": "🍫",
-    "dk:tbone": "🍖", "dk:shabu": "🍲", "dk:sausage": "🌭",
+    "dk:tbone": "🍖", "dk:shabu": "🍲", "dk:sausage": "🌭", "dk:porkpk": "🐖", "dk:chkpk": "🐔", "dk:wholechk": "🐓",
   };
   function v1(i, e = !1) {
     if (i.def.id === "petshop" && !e) return gb(i);
@@ -4001,7 +4020,7 @@
             m = p ? (pb(u) ? "ถอด" : "ใส่") : "ซื้อ";
           // v185: ถูกจังมาร์ท — ใช้ emoji อาหารแทนภาพเรนเดอร์ตัวเล็กสำหรับของที่มี emoji ตรงตัว (ไม่ซ้ำกันในเมนู)
           ccsMartEmo[a.key] ? (f = `<span class="emo">${ccsMartEmo[a.key]}</span>`) : (a.thumb || a.make) && (f = ccsThumb("w:" + a.key, a.thumb || a.make) || f);
-          return `<div class="row"><span class="ic">${f}</span><div><b>${h}</b><small>${p ? "มีแล้ว" : a.price + " 💰"}${d ? " \xB7 " + d : ""}</small></div><button data-ware="${c}" ${!p && z.money < a.price ? "disabled" : ""}>${m}</button></div>`;
+          return `<div class="row"><span class="ic">${f}</span><div><b>${h}</b><small>${p ? "✅ มีแล้ว" : a.price + " 💰"}${d ? " \xB7 " + d : ""}</small></div><button data-ware="${c}" ${!p && z.money < a.price ? "disabled" : ""}>${m}</button></div>`;
         })
         .join(""),
       o =
@@ -4699,7 +4718,7 @@
         rip: () => ccsRipGet(),
         ripDrop: (x, z, r, a) => ccsRipDrop(x, z, r, a),
         ripFeed: (dt, t) => ccsRipFeed(dt, t),
-        cloudInfo: () => ({ ...ccsCloudInfo, ver: "farm-v185" }),
+        cloudInfo: () => ({ ...ccsCloudInfo, ver: "farm-v186" }),
         fluff: (a, b, c) => ccsFluff(a, b, c),
         swashAt: (x, z) => ccsSwashAt(x, z),
         wet: () => ccsWet,
