@@ -1127,17 +1127,11 @@ float ccsWrk(vec3 p, out float cav) {
   float r = length(m);
   float eyeD = min(length((p - uEyeL) * vec3(1.0, 1.3, 1.0)), length((p - uEyeR) * vec3(1.0, 1.3, 1.0)));
   float fade = (1.0 - smoothstep(em.y + 0.0 * uH, em.y + 0.03 * uH, p.y)) * smoothstep(uNose3.y - 0.15 * uH, uNose3.y - 0.11 * uH, p.y) * smoothstep(0.04 * uH, 0.07 * uH, eyeD);   // ไม่ยุ่งรอบตา (ตายังลึกในขน)
-  float g1 = exp(-pow((r - 1.0) / 0.075, 2.0)), roll = exp(-pow((r - 1.17) / 0.11, 2.0));
-  float pad = (1.0 - smoothstep(0.6, 0.97, r)) * smoothstep(0.03 * uH, 0.065 * uH, length(q.xy));
-  float g2 = exp(-pow((r - 0.8) / 0.055, 2.0)) * smoothstep(0.012 * uH, 0.035 * uH, q.y) * (1.0 - smoothstep(0.035 * uH, 0.06 * uH, abs(q.x)));
-  float h = (-0.016 * g1 + 0.014 * roll + 0.008 * pad - 0.008 * g2) * fade;
-  float yr = smoothstep(em.y - 0.01 * uH, em.y + 0.02 * uH, p.y) * (1.0 - smoothstep(em.y + 0.06 * uH, em.y + 0.1 * uH, p.y));
-  float ax = abs(p.x - em.x);
-  float fv = exp(-pow((ax - 0.022 * uH) / 0.011 * uH / uH, 2.0)) * 0.0;
-  float rv = exp(-pow((ax - 0.022 * uH) / (0.011 * uH), 2.0)), gv = exp(-pow(ax / (0.007 * uH), 2.0));
-  h += (0.007 * rv - 0.006 * gv) * yr;
-  cav = (g1 * fade + 0.7 * g2 * fade + 0.6 * gv * yr) * front;
-  return h * uH * front + fv;
+  // v173: เหลือเฉพาะรอยด้านใน — ร่องบาง ๆ โค้งข้างจมูก 2 ข้าง (จากเหนือปีกจมูกลงข้างปากกระบอก) · รอยด้านนอก/ก้อนแก้ม/ปากอวบ เอาออก (กลับแบบเดิม)
+  float gi = exp(-pow((r - 0.72) / 0.03, 2.0)) * smoothstep(0.012 * uH, 0.025 * uH, abs(q.x))
+    * smoothstep(-0.055 * uH, -0.035 * uH, q.y) * (1.0 - smoothstep(0.02 * uH, 0.035 * uH, q.y)) * fade;
+  cav = gi * front;
+  return -0.004 * gi * uH * front;
 }
 float ccsYb(vec2 xz) { float sc = uH / 1.15, s0 = clamp((-xz.y / sc - 0.5) / 0.15, 0.0, 1.0); return (0.895 - 2.3 * pow(xz.x / sc, 2.0) - 0.2 * s0 * s0) * sc; }   // แนวผิวหลัง (เดียวกับตอนเตรียมหาง)
 vec4 ccsFoldQ(vec3 p) {
