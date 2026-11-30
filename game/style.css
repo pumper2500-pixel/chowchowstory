@@ -350,3 +350,5 @@ body.trshake canvas{animation:trShake .4s}
 #trEnd small{display:block;margin-top:8px;font-size:12px;opacity:.5}
 #trEnd .conf i{position:absolute;top:-20px;width:10px;height:16px;border-radius:2px;animation:trConf 2s linear forwards;opacity:0}
 @keyframes trConf{0%{opacity:1;transform:translateY(0) rotate(0)}100%{opacity:1;transform:translateY(110vh) rotate(720deg)}}
+/* v185: emoji อาหารในเมนูร้านขนมปัง/ถูกจังมาร์ท ขนาดเท่าภาพสินค้า */
+.ic .emo{display:block;width:46px;height:46px;font-size:36px;line-height:46px;text-align:center;filter:drop-shadow(0 2px 2px rgba(0,0,0,.18))}

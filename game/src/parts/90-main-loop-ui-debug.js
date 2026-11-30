@@ -3552,7 +3552,6 @@
     DE = [
       {
         icon: "🥖",
-        pic: "baguette",
         name: "ขนมปังแถว",
         price: 20,
         food: 35,
@@ -3565,7 +3564,6 @@
       },
       {
         icon: "🥨",
-        pic: "pretzel",
         name: "เพรทเซลเนยสด",
         price: 25,
         food: 30,
@@ -3578,7 +3576,6 @@
       },
       {
         icon: "🍰",
-        pic: "cheesecake",
         name: "ชีสเค้กสูตรน้องหมา",
         price: 45,
         food: 40,
@@ -3591,7 +3588,6 @@
       },
       {
         icon: "🧇",
-        pic: "waffle",
         name: "วาฟเฟิล",
         price: 35,
         food: 35,
@@ -3604,7 +3600,6 @@
       },
       {
         icon: "🥧",
-        pic: "pie",
         name: "พายไก่",
         price: 40,
         food: 55,
@@ -3633,7 +3628,7 @@
   }
   function Kk() {
     let i = ul.trade - k0("trade");
-    return `<div class="row"><span class="ic">🥚</span><div><b>เอาไข่ 3 ฟองแลกขนมปังอบใหม่</b><small>ฟรี! +45🍖 +10⚡ \xB7 วันนี้แลกได้อีก ${Math.max(0, i)} ครั้ง \xB7 มี ${ya()} ฟอง</small></div><button data-egg="trade" ${i <= 0 || ya() < 3 ? "disabled" : ""}>แลก</button></div>`;
+    return `<div class="row"><span class="ic"><span class="emo">🥚</span></span><div><b>เอาไข่ 3 ฟองแลกขนมปังอบใหม่</b><small>ฟรี! +45🍖 +10⚡ \xB7 วันนี้แลกได้อีก ${Math.max(0, i)} ครั้ง \xB7 มี ${ya()} ฟอง</small></div><button data-egg="trade" ${i <= 0 || ya() < 3 ? "disabled" : ""}>แลก</button></div>`;
   }
   function ST(i, e) {
     document.querySelectorAll("[data-egg]").forEach((t) =>
@@ -3681,7 +3676,7 @@
     let s = e
         .map(
           (r, a) =>
-            `<div class="row"><span class="ic">${r.pic ? `<img src="${RT(r.pic)}" alt="" style="width:40px;height:40px;display:block">` : r.icon}</span><div><b>${r.name}</b><small>${ccsPriceF(e, r) < 1 ? `<s>${r.price}</s> ${Math.round(r.price * ccsPriceF(e, r))}` : r.price} 💰 \xB7 ${r.bait ? `เหยื่อ ×${r.n} (มี ${z.bait?.[r.bait] ?? 0})` : `+${r.food}🍖${r.energy ? " +" + r.energy + "⚡" : ""}`} \xB7 ${r.note}</small></div><button data-food="${a}" ${z.money < r.price ? "disabled" : ""}>ซื้อ</button></div>`,
+            `<div class="row"><span class="ic">${r.pic ? `<img src="${RT(r.pic)}" alt="" style="width:40px;height:40px;display:block">` : `<span class="emo">${r.icon}</span>`}</span><div><b>${r.name}</b><small>${ccsPriceF(e, r) < 1 ? `<s>${r.price}</s> ${Math.round(r.price * ccsPriceF(e, r))}` : r.price} 💰 \xB7 ${r.bait ? `เหยื่อ ×${r.n} (มี ${z.bait?.[r.bait] ?? 0})` : `+${r.food}🍖${r.energy ? " +" + r.energy + "⚡" : ""}`} \xB7 ${r.note}</small></div><button data-food="${a}" ${z.money < r.price ? "disabled" : ""}>ซื้อ</button></div>`,
         )
         .join(""),
       o = n === "sell" ? _T(i) : n === "trade" ? Kk() : n === "beach" ? ccsBeachSellHTML() : "";
@@ -3986,6 +3981,11 @@
       ),
       document.getElementById("toToys")?.addEventListener("click", () => v1(i, !0)));
   }
+  var ccsMartEmo = {
+    kibble: "🥣", can: "🥫", beef: "🥩", chicken: "🍗", "dk:bento": "🍱", "dk:ramen": "🍜", "dk:chips": "🍟", "dk:bread": "🍞", "dk:milk": "🥛",
+    "dk:sushi": "🍣", "dk:icecream": "🍨", "dk:sandw": "🥪", "dk:cookie": "🍪", "dk:seafood": "🍤", "dk:kitkat": "🍫",
+    "dk:tbone": "🍖", "dk:shabu": "🍲", "dk:sausage": "🌭",
+  };
   function v1(i, e = !1) {
     if (i.def.id === "petshop" && !e) return gb(i);
     let t = g4(i.def.id),
@@ -3999,7 +3999,8 @@
             u = a.key.startsWith("hat:") ? a.key.slice(4) : "",
             p = !!u && n.includes(u),
             m = p ? (pb(u) ? "ถอด" : "ใส่") : "ซื้อ";
-          (a.thumb || a.make) && (f = ccsThumb("w:" + a.key, a.thumb || a.make) || f);
+          // v185: ถูกจังมาร์ท — ใช้ emoji อาหารแทนภาพเรนเดอร์ตัวเล็กสำหรับของที่มี emoji ตรงตัว (ไม่ซ้ำกันในเมนู)
+          ccsMartEmo[a.key] ? (f = `<span class="emo">${ccsMartEmo[a.key]}</span>`) : (a.thumb || a.make) && (f = ccsThumb("w:" + a.key, a.thumb || a.make) || f);
           return `<div class="row"><span class="ic">${f}</span><div><b>${h}</b><small>${p ? "มีแล้ว" : a.price + " 💰"}${d ? " \xB7 " + d : ""}</small></div><button data-ware="${c}" ${!p && z.money < a.price ? "disabled" : ""}>${m}</button></div>`;
         })
         .join(""),
@@ -4621,6 +4622,8 @@
         chunk: () => [ccsChunked, ccsPerfT],
         perfInit: () => ccsChunkInst(),
         nightS: (v) => (v == null ? ccsNightS : (ccsNightS = v)),
+        menuBakery: () => dd("ลุงปั้ม Bakery 🥨", DE, ni.clone().setY(2.4), "trade"),
+        shopMenu: (id) => v1(zn.find((s) => s.def.id === id)),
         wrkP: ccsWrkP,
         leaveShop: TT,
         camGuardState: () => ({ lost: Jh, fixes: l4 }),
@@ -4696,7 +4699,7 @@
         rip: () => ccsRipGet(),
         ripDrop: (x, z, r, a) => ccsRipDrop(x, z, r, a),
         ripFeed: (dt, t) => ccsRipFeed(dt, t),
-        cloudInfo: () => ({ ...ccsCloudInfo, ver: "farm-v184" }),
+        cloudInfo: () => ({ ...ccsCloudInfo, ver: "farm-v185" }),
         fluff: (a, b, c) => ccsFluff(a, b, c),
         swashAt: (x, z) => ccsSwashAt(x, z),
         wet: () => ccsWet,
