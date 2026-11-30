@@ -814,7 +814,7 @@ vObj = position;`,
             `#ifdef FUR_SHELL
 varying float vFm, vRear;
 #endif
-uniform float uRecolor, uChow, uNoseY, uNoseZ, uH, uL, uHip, uZF, uZB, uZMid, uTailZ, uTailY, uTailY1, uPat, uShoeOn, uShoeStyle, uDirt, uWet, uWetY, uShellK, uFurDen, uFurFlat; uniform vec3 uDark, uLight, uShirt, uShirt2, uShoe, uNose3, uEyeL, uEyeR; varying float vCav; varying vec3 vPosM; varying float vMouth; varying vec4 vFix; float browShV = 0.0;
+uniform float uRecolor, uChow, uNoseY, uNoseZ, uH, uL, uHip, uZF, uZB, uZMid, uTailZ, uTailY, uTailY1, uPat, uShoeOn, uShoeStyle, uDirt, uWet, uWetY, uShellK, uFurDen, uFurFlat; uniform vec3 uDark, uLight, uShirt, uShirt2, uShoe, uNose3, uEyeL, uEyeR; varying float vCav; uniform vec3 uWrk; varying vec3 vPosM; varying float vMouth; varying vec4 vFix; float browShV = 0.0;
       // ลายผ้า 2 มิติ (ใช้คู่กับการฉาย 3 แกน): 0 = สีหลัก, 1 = สีรอง
       float wearPat(vec2 u, float st, float ax) {
         if (st < 1.5) return 0.0;
@@ -960,7 +960,17 @@ uniform float uRecolor, uChow, uNoseY, uNoseZ, uH, uL, uHip, uZF, uZB, uZMid, uT
           vec2 h2 = (vPosM.xy - (em.xy + vec2(0.0, 0.145 * uH))) / vec2(0.045 * uH, 0.006 * uH);
           cr += 0.6 * exp(-dot(h1, h1)) + 0.45 * exp(-dot(h2, h2));
           float rn = length(vPosM.xy - uNose3.xy), ring = (rn - 0.088 * uH) / (0.009 * uH);
-          cr += 0.55 * vCav;   // v172: เงาในร่องรอยพับรอบปากกระบอก/สันจมูก
+          cr += 0.55 * vCav;
+          { // v178: รอยย่นเหนือจมูก — เส้นโค้งบาง ๆ ต่อเนื่อง 2 ข้าง (เริ่มเหนือจมูกโค้งออกข้าง จบแถวระดับจมูก) คำนวณต่อพิกเซล
+            vec3 q = vPosM - uNose3;
+            vec2 wq = (q.xy - vec2(0.0, -0.005 * uH)) / vec2(uWrk.x * uH, (q.y > -0.005 * uH ? uWrk.y : uWrk.z) * uH);
+            float wr = length(wq), aa = max(fwidth(wr), 1e-4);
+            float eyeD = min(length((vPosM - uEyeL) * vec3(1.0, 1.3, 1.0)), length((vPosM - uEyeR) * vec3(1.0, 1.3, 1.0)));
+            float ln = (1.0 - smoothstep(0.016, 0.016 + aa * 1.5, abs(wr - 1.0))) * smoothstep(0.02 * uH, 0.032 * uH, abs(q.x))
+              * smoothstep(-0.006 * uH, 0.01 * uH, q.y) * (1.0 - smoothstep(0.045 * uH, 0.06 * uH, q.y)) * smoothstep(0.018 * uH, 0.03 * uH, eyeD)
+              * smoothstep(em.z - 0.11 * uH, em.z - 0.05 * uH, vPosM.z);
+            cr += 1.3 * ln;
+          }   // v172: เงาในร่องรอยพับรอบปากกระบอก/สันจมูก
           cr += 0.0 * exp(-ring * ring) * smoothstep(uNose3.y + 0.03 * uH, uNose3.y - 0.01 * uH, vPosM.y) * smoothstep(0.02 * uH, 0.05 * uH, abs(vPosM.x - uNose3.x)) * step(uNose3.z - 0.12 * uL, vPosM.z);
           { // v160: สันคิ้ว — ไม่มีจุดสว่าง/เงาวาว (กดสีที่สว่างเกินให้เท่าขนรอบ ๆ)
             float bz = 0.0;
@@ -1122,6 +1132,7 @@ varying float vCav;
 //   + ปากกระบอกอวบนุ่ม + รอยพับซ้อนบนสันจมูก + สันพับแนวตั้งระหว่างคิ้ว · คืนค่าความสูงตามแนวตั้งฉากผิว (หน่วย uH) และความลึกร่อง (cav)
 float ccsWrk(vec3 p, out float cav) {
   cav = 0.0;
+  if (uChow > -1.0) return 0.0;   // v178: รอยพับปากกระบอกย้ายไปวาดต่อพิกเซลใน fragment (เส้นต่อเนื่อง ไม่เป็นจุดประ)
   vec3 q = p - uNose3, em = (uEyeL + uEyeR) * 0.5;
   if (uEyeL.y < -5.0 || length(q) > 0.26 * uH || p.z < em.z - 0.13 * uH) return 0.0;
   float front = smoothstep(em.z - 0.11 * uH, em.z - 0.05 * uH, p.z);
