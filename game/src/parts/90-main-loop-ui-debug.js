@@ -4615,6 +4615,7 @@
       (window.__ccs = {
         resetCamera: ud,
         flopCfg: CCS_FLOP,
+        wrkP: ccsWrkP,
         leaveShop: TT,
         camGuardState: () => ({ lost: Jh, fixes: l4 }),
         save: z,
@@ -4689,7 +4690,7 @@
         rip: () => ccsRipGet(),
         ripDrop: (x, z, r, a) => ccsRipDrop(x, z, r, a),
         ripFeed: (dt, t) => ccsRipFeed(dt, t),
-        cloudInfo: () => ({ ...ccsCloudInfo, ver: "farm-v173" }),
+        cloudInfo: () => ({ ...ccsCloudInfo, ver: "farm-v174" }),
         fluff: (a, b, c) => ccsFluff(a, b, c),
         swashAt: (x, z) => ccsSwashAt(x, z),
         wet: () => ccsWet,

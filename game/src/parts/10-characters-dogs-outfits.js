@@ -793,6 +793,7 @@ vObj = position;`,
           uNoseY: { value: s.noseY },
           uNoseZ: { value: s.noseZ },
           uNose3: { value: new H(...(s.nose3 || [0, 0, -9])) },
+          uWrk: { value: ccsWrkP },
           uH: { value: s.H },
           uL: { value: s.L },
           uHip: { value: s.hip },
@@ -1115,6 +1116,7 @@ varying float vFm, vRear;
 uniform float uChow, uPhase, uAmp, uWag, uJaw, uHip, uZF, uZB, uZMid, uTailZ, uTailY, uTailY1, uTailPZ, uNoseY, uNoseZ, uH, uL, uHeadY, uHeadX, uHeadZ, uFrontC, uRearC, uScr, uScrPh, uGal, uFootOn, uPawF, uPuff, uFurLen, uShellK, uFurT, uHX, uTailSep; uniform vec3 uNeck, uFurVel, uTailRoot, uNose3, uEyeL, uEyeR; uniform mat4 uFootM; uniform vec4 uLegA[4]; uniform float uFlop, uFlopR, uFlopF; uniform vec2 uHeadT; uniform vec4 uFlopP, uGnd, uFlopQ; varying float vGndH;
 // v162: นอนหมอบ (แพนเค้ก) — พับขาลงราบกับพื้น: ขาหน้าเหยียดไปข้างหน้า ขาหลังเหยียดไปข้างหลัง (หมุนรอบข้อศอก/ข้อเข่าของขาแต่ละข้าง)
 float ccsFS = 1.0, ccsFX = 0.0;   // v164: ขาหลังหดเก็บเข้าใต้ตัว (สเกลเข้าหาจุดพับ)
+uniform vec3 uWrk;
 varying float vCav;
 // v172: รอยพับหน้าแบบเชาเชาจริง — ร่องโค้งล้อมปากกระบอก (จากหัวตา ข้ามสันจมูก ลงข้างแก้มถึงมุมปาก) + ก้อนแก้มนูนนอกร่อง
 //   + ปากกระบอกอวบนุ่ม + รอยพับซ้อนบนสันจมูก + สันพับแนวตั้งระหว่างคิ้ว · คืนค่าความสูงตามแนวตั้งฉากผิว (หน่วย uH) และความลึกร่อง (cav)
@@ -1127,11 +1129,13 @@ float ccsWrk(vec3 p, out float cav) {
   float r = length(m);
   float eyeD = min(length((p - uEyeL) * vec3(1.0, 1.3, 1.0)), length((p - uEyeR) * vec3(1.0, 1.3, 1.0)));
   float fade = (1.0 - smoothstep(em.y + 0.0 * uH, em.y + 0.03 * uH, p.y)) * smoothstep(uNose3.y - 0.15 * uH, uNose3.y - 0.11 * uH, p.y) * smoothstep(0.04 * uH, 0.07 * uH, eyeD);   // ไม่ยุ่งรอบตา (ตายังลึกในขน)
-  // v173: เหลือเฉพาะรอยด้านใน — ร่องบาง ๆ โค้งข้างจมูก 2 ข้าง (จากเหนือปีกจมูกลงข้างปากกระบอก) · รอยด้านนอก/ก้อนแก้ม/ปากอวบ เอาออก (กลับแบบเดิม)
-  float gi = exp(-pow((r - 0.72) / 0.03, 2.0)) * smoothstep(0.012 * uH, 0.025 * uH, abs(q.x))
-    * smoothstep(-0.055 * uH, -0.035 * uH, q.y) * (1.0 - smoothstep(0.02 * uH, 0.035 * uH, q.y)) * fade;
+  // v174: รอยพับแบบของจริง — โค้ง ( ) ล้อมขอบปากกระบอก เริ่มเหนือจมูก (ห่างรูจมูก) โค้งออกข้างแล้วลงไปจบใต้ระดับจมูก ไม่ข้ามสันจมูก
+  vec2 wq = (q.xy - vec2(0.0, -0.005 * uH)) / vec2(uWrk.x * uH, (q.y > -0.005 * uH ? uWrk.y : uWrk.z) * uH);
+  float wr = length(wq);
+  float gi = exp(-pow((wr - 1.0) / 0.045, 2.0)) * smoothstep(0.02 * uH, 0.032 * uH, abs(q.x))
+    * smoothstep(-0.078 * uH, -0.062 * uH, q.y) * (1.0 - smoothstep(0.045 * uH, 0.06 * uH, q.y)) * smoothstep(0.018 * uH, 0.03 * uH, eyeD);
   cav = gi * front;
-  return -0.004 * gi * uH * front;
+  return -0.006 * gi * uH * front;
 }
 float ccsYb(vec2 xz) { float sc = uH / 1.15, s0 = clamp((-xz.y / sc - 0.5) / 0.15, 0.0, 1.0); return (0.895 - 2.3 * pow(xz.x / sc, 2.0) - 0.2 * s0 * s0) * sc; }   // แนวผิวหลัง (เดียวกับตอนเตรียมหาง)
 vec4 ccsFoldQ(vec3 p) {
@@ -2884,6 +2888,7 @@ ${ccsLifeGL}
     );
   }
   var ccsGM = new Oe();
+  var ccsWrkP = new H(0.088, 0.06, 0.08);   // v174: รูปโค้งรอยพับปากกระบอก (กว้าง, สูงบน, สูงล่าง) หน่วย uH
   function ccsLieFloor(i, fl) {   // v171: ระดับผิวพื้นใต้ตัว (พิกัดตัวหมา) + 1.2 ซม.
     if (fl < 0.001) return 0.012;
     let rp = i.root.position, now = performance.now();
