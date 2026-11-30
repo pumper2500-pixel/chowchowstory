@@ -1745,6 +1745,7 @@ varying float vJz;
   function b4(i, e) {
     return Math.max(
       Cr ? Cr.heightAt(i, e) : 0,
+      ccsSurfY(i, e),
       KH(i, e),
       ba(i, e) ?? 0,
       Rd(i, e) ?? 0,

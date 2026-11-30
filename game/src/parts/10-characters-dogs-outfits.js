@@ -1093,7 +1093,7 @@ uniform float uRecolor, uChow, uNoseY, uNoseZ, uH, uL, uHip, uZF, uZB, uZMid, uT
           float r = length(cf - jit * (0.45 + 0.05 * vRear));
           float rad = mix(0.58 * (1.0 - uShellK * 0.7) * (0.8 + 0.4 * hsh(ci + 1.9)), 0.62 * (1.0 - uShellK * 0.85) * (0.75 + 0.5 * hsh(ci + 1.9)), vRear);   // v163: ก้น/หาง ปลายขนเรียวฟูแบบ v143
           #ifdef CCS_TAIL
-          rad = 0.68 * (1.0 - uShellK * 0.88) * (0.75 + 0.5 * hsh(ci + 1.9));   // v165: หาง ปลายขนเรียวแหลมเป็นเส้น ๆ
+          rad = 0.72 * (1.0 - uShellK * 0.8) * (0.8 + 0.4 * hsh(ci + 1.9));   // v165: หาง ปลายขนเรียวแหลมเป็นเส้น ๆ
           #endif   // v155: ชั้นนอกเส้นน้อยลง ขอบตัวคมขึ้น
           #ifdef FUR_A2C
           float fa = 1.0 - smoothstep(rad * 0.8, rad * 1.02, r);   // ขอบเส้นคม ไม่โปร่งเป็นหมอก
@@ -1281,7 +1281,7 @@ vec3 ccsFoldN(vec3 n, vec4 f) { float c = cos(f.x), s = sin(f.x); return vec3(n.
           fm = mix(fm, (0.25 + 0.75 * legM + 0.5 * mane) * (0.05 / 0.03), rearM);
           vRear = rearM;
           #ifdef CCS_TAIL
-          fm *= 1.85 * (1.0 + 0.4 * smoothstep(0.35, 1.0, aT));   // v165: หางพวงขนยาวฟูเป็นเส้นแหลม ๆ (ยาวขึ้นไปทางปลาย)
+          fm *= 2.15 * (1.0 + 0.15 * smoothstep(0.35, 1.0, aT));   // v180: ขนหางยาวเท่า ๆ กันทั้งพวง เต็มฟู (ไม่แหลมเฉพาะปลาย)   // v165: หางพวงขนยาวฟูเป็นเส้นแหลม ๆ (ยาวขึ้นไปทางปลาย)
           #endif
         }
         vFm = fm;
@@ -1312,7 +1312,11 @@ vec3 ccsFoldN(vec3 n, vec4 f) { float c = cos(f.x), s = sin(f.x); return vec3(n.
         float offG = front ? (side > 0.0 ? 0.0 : 0.55) : (side > 0.0 ? 3.14159 : 3.7);            // วิ่งควบ: ขาหน้าคู่ ขาหลังคู่ สลับกัน
         off = mix(off, offG, uGal);
         float a = sin(uPhase + off) * uAmp * legW + (front ? -0.1 : 0.12) * uGal * uAmp * legW;   // วิ่งแล้วขาหน้ายื่น ขาหลังถีบ
-        if (!front && side > 0.0) a += uScr * (0.95 + 0.45 * sin(uScrPh)) * legW;   // ขาหลังเกาหู
+        if (!front && side > 0.0 && uScr > 0.001) {   // ขาหลังเกาหู · v180: เชาเชาขยับเฉพาะขาหลังขวา (ไม่ดึงขนท้อง/ขนกลางตัวเป็นแผ่น)
+          float sw = legW;
+          if (uChow > 0.5) { vec4 la = uLegA[3]; vec2 lc = mix(la.xy, la.zw, clamp((position.y - uHip * 0.12) / (uHip * 0.48), 0.0, 1.0)); sw *= 1.0 - smoothstep(0.08 * uH, 0.15 * uH, length(position.xz - lc)); }
+          a += uScr * (0.95 + 0.45 * sin(uScrPh)) * sw * (uChow > 0.5 ? 0.75 : 1.0);
+        }
         vec3 piv = vec3(transformed.x, uHip, front ? uZF : uZB);
         vec3 q = transformed - piv;
         float ca = cos(a), sa = sin(a);
@@ -1388,9 +1392,9 @@ vec3 ccsFoldN(vec3 n, vec4 f) { float c = cos(f.x), s = sin(f.x); return vec3(n.
           float hg = dot(uGnd.xyz, transformed) + uGnd.w, m = 0.022;
           float gf = uFlopQ.z, hn = hg > gf + 4.0 * m ? hg : gf + m * log(1.0 + exp((hg - gf) / m));   // v171: วางบนผิวถนน/ทางเท้า/แผ่นแสงไฟ (สูงกว่าพื้นดินนิดหน่อย) ไม่จม
           transformed += uGnd.xyz / gl2 * (hn - hg) * uFlop;
-          vGndH = mix(hg, hn, uFlop);   // ความสูงจากพื้น (ใช้ซ่อนเงาเอ็กซเรย์ตรงที่แนบพื้น)
         }
-      }`,
+      }
+      if (uChow > 0.5) { float gl3 = dot(uGnd.xyz, uGnd.xyz); if (gl3 > 1e-8) vGndH = dot(uGnd.xyz, transformed) + uGnd.w; }   // v180: ความสูงจากพื้นทุกท่า (ซ่อนเงาเอ็กซเรย์ตรงที่แตะพื้น)`,
             )));
       }));
     let p = new R(s.geo, u);
@@ -2986,7 +2990,7 @@ ${ccsLifeGL}
     ((s.uScr.value = 1.1 * l.scr), (s.uScrPh.value = i.t * 26));
     let w = Math.min(1, l.sit + l.lie + l.bow + l.crouch + Math.abs(l.raise) + l.shake + l.tremble + l.bounce + l.roll);
     s.uHeadT && ((s.uHeadT.value.x = CCS_FLOP.dy * (l.flop ?? 0)), (s.uHeadT.value.y = CCS_FLOP.dz * (l.flop ?? 0)));
-    s.uGnd && l.flop > 0.001 && (i.body.updateMatrix(), r.updateMatrix(), ccsGM.multiplyMatrices(i.body.matrix, r.matrix), s.uGnd.value.set(ccsGM.elements[1], ccsGM.elements[5], ccsGM.elements[9], ccsGM.elements[13]));   // v165: พื้นในพิกัดตัวหมา
+    s.uGnd && (i.body.updateMatrix(), r.updateMatrix(), ccsGM.multiplyMatrices(i.body.matrix, r.matrix), s.uGnd.value.set(ccsGM.elements[1], ccsGM.elements[5], ccsGM.elements[9], ccsGM.elements[13]));   // v165: พื้นในพิกัดตัวหมา
     s.uFlop && ((s.uFlop.value = l.flop), (s.uFlopR.value = CCS_FLOP.rr), (s.uFlopF.value = CCS_FLOP.pf), s.uFlopP.value.set(CCS_FLOP.yF, CCS_FLOP.yR, CCS_FLOP.sR, CCS_FLOP.sp), ((i.ccsLF = ccsLieFloor(i, l.flop)), s.uFlopQ.value.set(CCS_FLOP.rs, CCS_FLOP.lt + i.ccsLF - 0.012, i.ccsLF, 0)), l.flop > 0.01 && (i.body.position.y += Math.sin(i.t * 1.7) * 0.003 * l.flop));   // หายใจช้า ๆ
     ((s.uFootOn.value = w > 0.002 ? (1 - Math.min(1, l.roll * 1.6)) * (1 - l.flop) : 0),
       (s.uPawF.value = 0.2 * l.lie + 0.09 * l.bow + 0.05 * l.crouch),

@@ -1133,7 +1133,7 @@ void main(){ float y = vUv.y, x = (vUv.x-0.5)*2.0;
           let r = d?.rig, p = r?.root?.position ?? d?.pos;
           if (!p || r?.root?.visible === !1) continue;
           let sc = r?.root?.scale?.x ?? 1, fl = r?.pose?.k?.flop ?? 0;
-          v[k++].set(p.x, p.z, 0.62 * sc * (1 + 0.35 * fl), 0.45 + 0.55 * fl);
+          v[k++].set(p.x, p.z, 0.6 * sc * (1 + 0.4 * fl), 0.9 + 0.1 * fl);   // v180: ตรงที่น้องยืน/นอน แสงบนพื้นจางลงเป็นเงาใต้ตัว (ไม่ทับเท้า)
         }
       for (; k < v.length; k++) v[k].w = 0;
     },
@@ -1185,7 +1185,15 @@ void main(){ float y = vUv.y, x = (vUv.x-0.5)*2.0;
     return (
       (s.rotation.x = -Math.PI / 2),
       s.position.set(i, 0.09, e),
-      (s.onBeforeRender = ccsPoolUpd),
+      (s.onBeforeRender = function () {
+        ccsPoolUpd();
+        if (!this.ccsYd && (this.ccsYt = (this.ccsYt ?? 0) + 1) > 30) {   // v180: วางแสงบนพื้นแนบผิวจริง (1 ซม.) ไม่ลอยเหนือเท้าน้อง
+          this.ccsYd = 1;
+          let y = Math.max(ccsSurfY(this.position.x, this.position.z), ccsSurfY(this.position.x + t * 0.5, this.position.z), ccsSurfY(this.position.x - t * 0.5, this.position.z), ccsSurfY(this.position.x, this.position.z + t * 0.5), ccsSurfY(this.position.x, this.position.z - t * 0.5));
+          this.position.y = y + 0.012;
+          this.updateMatrix();
+        }
+      }),
       (s.visible = !1),
       (s.renderOrder = 2),
       K.add(s),

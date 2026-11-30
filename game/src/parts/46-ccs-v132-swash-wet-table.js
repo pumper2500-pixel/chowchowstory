@@ -347,6 +347,21 @@
   //   หางใหม่หมุนรอบโคนหางได้อิสระ → ส่ายแล้วปลายหางยกหลุดจากหลังตามธรรมชาติ
   // v171: ความสูงผิวพื้นจริงใต้ตัวน้อง (ถนน/ทางเท้า/ลานปูสูงกว่าพื้นดิน 1–7 ซม.) — ใช้ตอนนอนหมอบไม่ให้ตัวจมลงในผิวถนน
   var ccsGndList = null, ccsGndRC = null;
+  var ccsGndN = -1, ccsSurfC = new Map(), ccsSurfV = null;
+  // v180: ความสูงผิวทางเท้า/ถนน/ลานปู ที่ตำแหน่ง x,z (เก็บแคชเป็นช่อง 25 ซม.) — น้องเดินบนผิวจริง ไม่จมเท้าลงในทางเท้า
+  function ccsSurfY(x, z) {
+    try {
+      if (K.children.length !== ccsGndN) ((ccsGndN = K.children.length), (ccsGndList = null), ccsSurfC.clear());
+      let key = Math.round(x * 4) + "," + Math.round(z * 4), v = ccsSurfC.get(key);
+      if (v !== void 0) return v;
+      ccsSurfV ??= new H();
+      v = Math.max(0, ccsGroundUnder(ccsSurfV.set(Math.round(x * 4) / 4, -0.05, Math.round(z * 4) / 4)));
+      v = v > 0.2 ? 0 : v;
+      ccsSurfC.size > 20000 && ccsSurfC.clear();
+      ccsSurfC.set(key, v);
+      return v;
+    } catch (e) { return 0; }
+  }
   function ccsGroundUnder(p) {
     try {
       if (!ccsGndList) {
@@ -567,16 +582,18 @@
       let pts = [], tuv = [0, 0], tyy = -9;
       for (let s2 of src) s2[1] > tyy && ((tyy = s2[1]), (tuv = [s2[3], s2[4]]));
       for (let k = 0; k <= NS; k++) pts.push(cr(k / NS));
+      let sL = [0]; for (let k = 1; k <= NS; k++) sL.push(sL[k - 1] + Math.hypot(...sub(pts[k], pts[k - 1])));
+      let Ltot = sL[NS], rEnd = 0.112 * sc * 1.3, cS = Ltot - rEnd;   // v180: ปลายหางเป็นครึ่งทรงกลมจริง (ยาวเท่ารัศมี) → ขอบมนกลม ไม่เหลี่ยม
       let T0 = nrm(sub(pts[1], pts[0])), U = nrm(crs(T0, [1, 0, 0])), V;
       for (let k = 0; k <= NS; k++) {
         let t = k / NS, T = nrm(sub(pts[Math.min(NS, k + 1)], pts[Math.max(0, k - 1)]));
         U = nrm(sub(U, T.map((v) => v * dot(U, T)))); V = crs(T, U);
-        let r = 0.112 * sc * (0.8 + 0.3 * Math.min(1, t / 0.45) + 0.15 * Math.min(1, Math.max(0, (t - 0.45) / 0.3))), cap = t > 0.7 ? Math.sqrt(Math.max(0, 1 - ((t - 0.7) / 0.3) ** 2)) : 1;   // v170: พวงเดียวกลมบนหลัง   // v169: พวงเล็กลงสมส่วนแบบหางเดิม ปลายมนกลม
+        let r = 0.112 * sc * (0.85 + 0.3 * Math.min(1, t / 0.4) + 0.15 * Math.min(1, Math.max(0, (t - 0.4) / 0.3))), cx = Math.max(0, (sL[k] - cS) / rEnd), cap = sL[k] > cS ? Math.sqrt(Math.max(0, 1 - cx * cx)) : 1;   // v170: พวงเดียวกลมบนหลัง   // v169: พวงเล็กลงสมส่วนแบบหางเดิม ปลายมนกลม
         r *= Math.max(cap, 0.02);
         for (let j = 0; j <= NR; j++) {
           let an = (j / NR) * Math.PI * 2, d = [0, 1, 2].map((q) => U[q] * Math.cos(an) + V[q] * Math.sin(an)),
             p = [0, 1, 2].map((q) => pts[k][q] + d[q] * r),
-            nn = t > 0.7 ? nrm([0, 1, 2].map((q) => d[q] * cap + T[q] * (1 - cap) * 1.2)) : d;
+            nn = sL[k] > cS ? nrm([0, 1, 2].map((q) => d[q] * cap + T[q] * cx)) : d;
           pos.push(...p); nor.push(...nn); at.push(t);
           uv.push(tuv[0], tuv[1]);
           if (tailCol && src.length) {   // สีจากหางเดิมจุดที่ใกล้ที่สุด 8 จุด (เฉลี่ยให้เนียน)
