@@ -4619,6 +4619,7 @@
         flopCfg: CCS_FLOP,
         wfx: { shake: () => ccsDoShake(Le[0]), splash: (e) => tl.burst(Le[0].pos.clone(), dE(Le[0].pos), e), t: () => ccsWT, hold: (v) => (ccsWHold = v), emit: (...a) => ccsWEmit(...a), wet: ccsWet, W: () => ccsW },
         chunk: () => [ccsChunked, ccsPerfT],
+        perfInit: () => ccsChunkInst(),
         wrkP: ccsWrkP,
         leaveShop: TT,
         camGuardState: () => ({ lost: Jh, fixes: l4 }),
@@ -4694,7 +4695,7 @@
         rip: () => ccsRipGet(),
         ripDrop: (x, z, r, a) => ccsRipDrop(x, z, r, a),
         ripFeed: (dt, t) => ccsRipFeed(dt, t),
-        cloudInfo: () => ({ ...ccsCloudInfo, ver: "farm-v182" }),
+        cloudInfo: () => ({ ...ccsCloudInfo, ver: "farm-v183" }),
         fluff: (a, b, c) => ccsFluff(a, b, c),
         swashAt: (x, z) => ccsSwashAt(x, z),
         wet: () => ccsWet,
@@ -4836,6 +4837,7 @@
           (s.receiveShadow = !0));
       }),
       ZC(),
+      ccsSafe(ccsWInit),   // v183: สร้างระบบหยดน้ำก่อนคอมไพล์ shader ล่วงหน้า → กระโดดลงน้ำครั้งแรกไม่กระตุก
       ek(),
       document.body.classList.add("ready"));
     {

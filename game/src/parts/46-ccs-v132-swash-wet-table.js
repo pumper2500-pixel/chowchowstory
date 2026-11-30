@@ -29,8 +29,7 @@
   }
   function ccsReach(x, t) {
     let st = Math.max(0, Math.min(1, (ccsSeaV - 0.75) / 1.1)),
-      per = 8.5 + (6 - 8.5) * st,
-      ph = t / per + 0.35 * ccsVn2(x * 0.018, 3.1) + 0.15 * Math.sin(x * 0.07),
+      ph = t + 0.35 * ccsVn2(x * 0.018, 3.1) + 0.15 * Math.sin(x * 0.07),   // v183: t = เฟสสะสม (รอบ) ตรงกับ shader
       k = Math.floor(ph),
       u = ph - k,
       big = 0.45 + 0.9 * Math.pow(ccsHs2(k, 7.3), 1.5),
@@ -43,7 +42,7 @@
     let e0 = Rt + 1.2,
       best = { in: 0, up: !1, big: 0, k: -1, dz: -9 };
     for (let off of [0, 0.5]) {
-      let r = ccsReach(x + off * 37 + (ccsFb2(x * 0.6 + off, z * 0.6 + off) - 0.5) * 1.2, ccsSeaT + off * 7.3),
+      let r = ccsReach(x + off * 37 + (ccsFb2(x * 0.6 + off, z * 0.6 + off) - 0.5) * 1.2, ccsSwPh + off * 0.86),
         dz = z - (e0 - r.R);
       dz > best.dz && (best = { in: Math.max(0, Math.min(1, (dz + 0.04) / 0.5)), up: r.u < 0.32, big: r.big, k: r.k + off * 1e3, dz });
     }
@@ -52,38 +51,9 @@
   var ccsWet = { flat: 0, v: 0, y: 0, src: 0, prevIn: 0, k: -1, msgT: 0, hopT: 0, outT: 0, shakes: 0, shakeT: 0, applied: -1, appliedY: -1 },
     ccsShakeFx = null;
   function ccsShakeDrops(p, h, yaw) {
-    if (!0) return ccsWShake(p, h, yaw ?? 0);   // v182: หยดน้ำ GPU แบบใหม่
-    if (!ccsShakeFx) {
-      let g = new we(0.03, 5, 4),
-        m = new be({ color: 15662335, transparent: !0, opacity: 0.8 });
-      ccsShakeFx = Array.from({ length: 48 }, () => {
-        let d = new R(g, m);
-        return ((d.visible = !1), (d.frustumCulled = !1), K.add(d), { m: d, v: new H(), t: 9 });
-      });
-    }
-    let n = 0;
-    for (let d of ccsShakeFx) {
-      if (d.t < 1.1 || n > 34) continue;
-      n++;
-      let a = Math.random() * Math.PI * 2,
-        y = h * (0.35 + Math.random() * 0.5),
-        sp = 2.2 + Math.random() * 2.4;
-      // หยดน้ำสะบัดออกด้านข้างตามแนวหมุนตัว (สัมผัสวง) ขึ้นนิดหน่อยแล้วตกพื้น
-      (d.m.position.set(p.x + Math.cos(a) * 0.25, p.y + y, p.z + Math.sin(a) * 0.25),
-        d.v.set(Math.cos(a) * sp - Math.sin(a) * sp * 0.6, 0.8 + Math.random() * 1.8, Math.sin(a) * sp + Math.cos(a) * sp * 0.6),
-        (d.t = -Math.random() * 0.45),
-        (d.y0 = p.y),
-        (d.m.visible = !1));
-    }
+    ccsWShake(p, h, yaw ?? 0);   // v182: หยดน้ำ GPU (ลูกกลม low-poly แบบเดิมถูกลบแล้ว)
   }
-  function ccsShakeFxTick(e) {
-    if (ccsShakeFx)
-      for (let d of ccsShakeFx) {
-        if (d.t >= 1.1) continue;
-        if (((d.t += e), d.t < 0)) continue;
-        ((d.m.visible = !0), (d.v.y -= 9.8 * e), d.m.position.addScaledVector(d.v, e), (d.m.position.y < d.y0 || d.t >= 1.1) && ((d.t = 9), (d.m.visible = !1)));
-      }
-  }
+  function ccsShakeFxTick(e) {}
   function ccsWetTick(e, n) {
     if (!n || !n.rig) return;
     ccsShakeFxTick(e);

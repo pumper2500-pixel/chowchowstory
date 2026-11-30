@@ -78,14 +78,14 @@ void main(){
   vec3 hi = mix(vec3(1.0), vec3(0.62, 0.7, 0.85), uNight), body = mix(vec3(0.72, 0.86, 0.94), vec3(0.2, 0.27, 0.36), uNight);
   if (vK < 0.5) {
     // หัวหยด (ด้านหน้า +y) กลม · หางเรียวโปร่ง · ขอบหักเหแสงเข้ม ไฮไลต์จุดเล็กสะท้อนฟ้า
-    float y = q.y, w = mix(0.18, 1.0, smoothstep(-1.0, 1.0 - vTh * 1.6, y));
+    float y = q.y, w = mix(0.55, 1.0, smoothstep(-1.0, 1.0 - vTh * 1.6, y));
     float hd = 1.0 - smoothstep(1.0 - vTh * 2.0, 1.0, y);
     float d = abs(q.x) / w;
     a = (1.0 - smoothstep(0.55, 1.0, d)) * hd * smoothstep(-1.0, -0.6, y);
     float rim = smoothstep(0.35, 0.9, d);
     float sp = exp(-dot(q - vec2(-0.25, 0.55), q - vec2(-0.25, 0.55)) * 9.0);
-    col = mix(body, hi, clamp(0.72 + rim * 0.3 + sp, 0.0, 1.0));
-    a *= (0.5 + 0.35 * rim + 0.5 * sp + 0.25 * smoothstep(0.0, 1.0, y)) * mix(0.12, 1.0, smoothstep(-1.0, 0.5, y));
+    col = mix(body, hi, clamp(0.85 + rim * 0.2 + sp, 0.0, 1.0));
+    a *= (0.5 + 0.35 * rim + 0.5 * sp + 0.25 * smoothstep(0.0, 1.0, y)) * mix(0.05, 1.0, smoothstep(-1.0, 0.7, y));
   } else if (vK < 1.5) {
     float n = n2(q * 2.2 + vSeed * 17.0) * 0.6 + n2(q * 4.7 - vSeed * 9.0) * 0.4;
     a = exp(-dot(q, q) * 2.6) * (0.55 + 0.75 * n);
@@ -357,4 +357,125 @@ void main(){
     }
     let u = tb.mesh.material.uniforms;
     ((u.uT.value = T), (u.uB.value = B), typeof yE == "number" && (u.uNight.value = yE));
+  }
+  // ===== v183: ผิวน้ำในอ่างน้ำพุ (แทนลายสแกนภาพถ่ายที่มีรอยต่อหยัก/แผ่นสีฟ้าแบน) =====
+  //   หาขอบในของขอบอ่างจากเรขาคณิตของโมเดลเอง (มุมละ 2°) แล้วปูผิวน้ำเรียบเต็มอ่าง ใต้ขอบหินพอดี
+  var ccsFtnWaterM = null;
+  function ccsFtnWater(model, cx, cz, wy, rimY) {
+    try {
+      ccsFtnWaterM && (ccsFtnWaterM.parent?.remove(ccsFtnWaterM), ccsFtnWaterM.geometry.dispose());
+      model.updateWorldMatrix(!0, !0);   // รวม transform ของกลุ่มแม่ด้วย (ตอนโหลดยังไม่เคย render)
+      let NB = 180,
+        rin = new Float32Array(NB).fill(99),
+        a = new H(),
+        b = new H(),
+        c = new H();
+      model.traverse((m) => {
+        if (!m.isMesh || !m.geometry?.attributes?.position) return;
+        let P = m.geometry.attributes.position;
+        // ใช้จุดยอด (ไม่ใช่สามเหลี่ยม) — ขอบในของขอบอ่าง = จุดแรกนอกร่องน้ำที่สูงกว่าระดับน้ำ
+        for (let i = 0; i < P.count; i++) {
+          a.fromBufferAttribute(P, i).applyMatrix4(m.matrixWorld);
+          if (a.y < rimY) continue;
+          let dx = a.x - cx,
+            dz = a.z - cz,
+            r = Math.hypot(dx, dz);
+          if (r < 2.85 || r > 5) continue; // ข้ามอ่างกลางยกสูง และของไกล
+          let k = Math.floor(((Math.atan2(dz, dx) + Math.PI) / (Math.PI * 2)) * NB) % NB;
+          r < rin[k] && (rin[k] = r);
+        }
+      });
+      // เติมช่องที่ไม่มีข้อมูล + เกลี่ยให้โค้งนุ่ม
+      for (let k = 0; k < NB; k++) if (rin[k] > 90) rin[k] = rin[(k + NB - 1) % NB] < 90 ? rin[(k + NB - 1) % NB] : 3.4;
+      let sm = new Float32Array(NB);
+      for (let k = 0; k < NB; k++) {
+        let m = 99;
+        for (let o = -2; o <= 2; o++) m = Math.min(m, rin[(k + o + NB) % NB]);
+        sm[k] = m;
+      }
+      let pos = [0, 0, 0],
+        idx = [];
+      for (let k = 0; k < NB; k++) {
+        let an = ((k + 0.5) / NB) * Math.PI * 2 - Math.PI,
+          r = sm[k] + 0.06; // ซ่อนขอบไว้ใต้ผนังขอบอ่าง
+        pos.push(Math.cos(an) * r, 0, Math.sin(an) * r);
+        idx.push(0, 1 + k, 1 + ((k + 1) % NB));
+      }
+      let g = new qe();
+      (g.setAttribute("position", new Je(new Float32Array(pos), 3)), g.setIndex(idx), g.computeBoundingSphere());
+      let u = Y7();
+      rM.push(u);
+      let mat = new Qt({
+        transparent: !0,
+        depthWrite: !1,
+        side: Ke,
+        uniforms: u,
+        vertexShader: `varying vec3 vW; void main(){ vec4 w = modelMatrix * vec4(position, 1.0); vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }`,
+        fragmentShader: `uniform float uT, uNight; uniform vec3 uSun, uSky, uFog, uCam; varying vec3 vW;
+float h1(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+float n2(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.0 - 2.0*f);
+  return mix(mix(h1(i), h1(i + vec2(1, 0)), f.x), mix(h1(i + vec2(0, 1)), h1(i + vec2(1, 1)), f.x), f.y); }
+float hgt(vec2 p){
+  // ระลอกเล็กจากน้ำที่ตกลงอ่างตลอดเวลา: คลื่นสั้นหลายทิศ + noise ไหลช้า ๆ
+  float h = sin(dot(p, vec2(7.1, 3.3)) + uT*3.1)*0.25 + sin(dot(p, vec2(-4.2, 8.4)) - uT*2.6)*0.22 + sin(dot(p, vec2(9.7, -6.1)) + uT*3.9)*0.12;
+  h += (n2(p*3.0 + vec2(uT*0.6, -uT*0.4)) + n2(p*6.5 - vec2(uT*0.9, uT*0.7))*0.5)*0.7;
+  return h;
+}
+void main(){
+  vec2 p = vW.xz;
+  float e = 0.03, h0 = hgt(p);
+  vec3 N = normalize(vec3(-(hgt(p + vec2(e, 0.0)) - h0) / e * 0.035, 1.0, -(hgt(p + vec2(0.0, e)) - h0) / e * 0.035));
+  vec3 V = normalize(uCam - vW), L = normalize(uSun);
+  float fr = 0.03 + 0.97 * pow(1.0 - max(dot(N, V), 0.0), 5.0);
+  vec3 R = reflect(-V, N);
+  vec3 sky = mix(uFog, uSky, clamp(R.y * 1.4, 0.0, 1.0));
+  // สีน้ำใสในอ่างหิน: ฟ้าอมเขียวใส + ลาย caustic แสงหักเหที่พื้นอ่าง
+  vec2 q = p * 2.2;
+  float ca = pow(1.0 - abs(n2(q*1.6 + vec2(uT*0.35, uT*0.2)) - n2(q*2.1 - vec2(uT*0.3, -uT*0.25))), 9.0);
+  vec3 deep = vec3(0.09, 0.42, 0.5), shal = vec3(0.32, 0.72, 0.74);
+  vec3 base = mix(deep, shal, 0.35 + 0.3 * n2(p*0.8)) + ca * vec3(0.16, 0.2, 0.18) * (1.0 - uNight*0.8);
+  vec3 col = mix(base, sky, fr * 0.85);
+  float sp = pow(max(dot(R, L), 0.0), 180.0) * 3.0 * (1.0 - uNight) + pow(max(dot(R, L), 0.0), 18.0) * 0.12 * (1.0 - uNight);
+  col += vec3(1.0, 0.97, 0.9) * sp;
+  col *= mix(1.0, 0.32, uNight);
+  gl_FragColor = vec4(col, 0.9);
+}`,
+      });
+      let m = new R(g, mat);
+      (m.position.set(cx, wy, cz), (m.renderOrder = 2), (m.userData.noOcc = !0), (m.name = "ccsFtnWater"), K.add(m));
+      ccsFtnWaterM = m;
+      // หินอ่างจากภาพสแกน: รอยต่อ texture (สีฟ้าพื้นหลัง atlas / เส้นน้ำตาลหยัก) → กลืนเป็นเนื้อหินครีมเรียบ
+      // สายน้ำแข็ง ๆ ที่ติดมากับโมเดล (ชิ้นไม่มี texture: โค้งสีเทา/หนามโผล่จากน้ำ) → ซ่อน ใช้สายน้ำ/หยดน้ำจริงของเกมแทน
+      model.traverse((o) => o.isMesh && !o.material?.map && ((o.visible = !1), (o.userData.ccsFtnJet = 1)));
+      model.traverse((o) => {
+        if (!o.isMesh || !o.material?.map || o.material.userData.ccsFtnFix) return;
+        let mt = o.material;
+        mt.userData.ccsFtnFix = 1;
+        mt.onBeforeCompile = (sh) => {
+          sh.uniforms.uFtnC = { value: new me(cx, cz) };
+          sh.uniforms.uFtnY = { value: wy };
+          sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nvarying vec3 vFtnW;").replace("#include <worldpos_vertex>", "#include <worldpos_vertex>\nvFtnW = (modelMatrix * vec4(transformed, 1.0)).xyz;");
+          sh.fragmentShader = sh.fragmentShader
+            .replace("#include <common>", "#include <common>\nvarying vec3 vFtnW; uniform vec2 uFtnC; uniform float uFtnY;\nfloat ftnH(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }\nfloat ftnN(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.0-2.0*f); return mix(mix(ftnH(i), ftnH(i+vec2(1,0)), f.x), mix(ftnH(i+vec2(0,1)), ftnH(i+vec2(1,1)), f.x), f.y); }")
+            .replace(
+              "#include <map_fragment>",
+              `#include <map_fragment>
+  {
+    float rr = length(vFtnW.xz - uFtnC);
+    if (rr > 1.25 && rr < 5.0 && vFtnW.y > uFtnY - 0.02) {
+      vec3 st = vec3(0.8, 0.72, 0.6) * (0.9 + 0.2 * ftnN(vFtnW.xz * 6.0) + 0.06 * ftnN(vFtnW.xz * 23.0 + vFtnW.y * 9.0));
+      float blu = smoothstep(-0.02, 0.1, diffuseColor.b - diffuseColor.r);
+      float lum = dot(diffuseColor.rgb, vec3(0.3, 0.59, 0.11));
+      float drk = smoothstep(0.4, 0.22, lum);
+      diffuseColor.rgb = mix(diffuseColor.rgb, st, max(blu, drk * 0.8));
+    }
+  }`,
+            );
+        };
+        mt.customProgramCacheKey = () => "ccsFtnFix";
+        mt.needsUpdate = !0;
+      });
+    } catch (e) {
+      console.warn("ccsFtnWater", e);
+    }
   }

@@ -45,9 +45,12 @@ vec4 brk(vec2 xz, float t, float sh){
 `,
     rM = [];
   function aM(i, e, t, n, s, o) {
+    // v183: เฟสคลื่นซัดหาดสะสมทีละเฟรม (คาบ 10 วิ ตอนทะเลสงบ → 7.5 วิ ตอนคลื่นลมแรง แบบหาดจริง)
+    let dt = Math.max(0, Math.min(0.1, i - ccsSeaT));
     ccsSeaT = i;
     let ss = ccsSeaState(i);
-    for (let r of rM) r.uSea.value = ss;
+    ccsSwPh += dt / (10 - 2.5 * Math.max(0, Math.min(1, (ss - 0.75) / 1.1)));
+    for (let r of rM) ((r.uSea.value = ss), (r.uSwPh.value = ccsSwPh));
     for (let r of rM)
       ((r.uT.value = i),
         r.uCam.value.copy(e),
@@ -69,12 +72,14 @@ vec4 brk(vec2 xz, float t, float sh){
       uNight: { value: 0 },
       uCam: { value: new H() },
       uSea: { value: 1 },
+      uSwPh: { value: 0 },
       uRipT: { value: ccsRipGet().tex },
       uRipC: { value: ccsRip.c },
     };
   }
   // ===== v128: ทะเลมีชีวิต — สภาพทะเลแรง/เบาสลับกันตามเวลา + ฝน, และคลื่นรอบตัวแบบจำลองฟิสิกส์ =====
   var ccsSeaT = 0,
+    ccsSwPh = 0,
     ccsSeaV = 1,
     ccsRip = null;
   function ccsSeaState(i) {
@@ -410,7 +415,7 @@ vec4 brk(vec2 xz, float t, float sh){
       depthWrite: !1,
       fog: !1,
       vertexShader: "varying vec3 vW; void main(){ vec4 w = modelMatrix*vec4(position,1.0); vW = w.xyz; gl_Position = projectionMatrix*viewMatrix*w; }",
-      fragmentShader: `uniform float uT, uNight, uShore; uniform vec3 uSun, uSky, uFog, uCam; varying vec3 vW;
+      fragmentShader: `uniform float uT, uNight, uShore, uSwPh; uniform vec3 uSun, uSky, uFog, uCam; varying vec3 vW;
       ${oM}
       ${ccsBrkGL}
       // v132: hash แบบไม่ใช้ sin (ผลเหมือนกันบน CPU) → ตัวเกมคำนวณระยะคลื่นซัดตรงกับภาพ ใช้ทำให้น้องเปียก/น้ำกระเซ็น (ccsSwashAt)
@@ -421,8 +426,8 @@ vec4 brk(vec2 xz, float t, float sh){
       // ระยะซัดขึ้นหาดของคลื่นลูกหนึ่ง ณ ตำแหน่ง x (แต่ละลูกแรงไม่เท่ากัน, ตามแนวหาดไม่เท่ากัน = ขอบเป็นแฉก)
       float reach(float x, float t, out float u, out float big){
         float storm = clamp((uSea - 0.75) / 1.1, 0.0, 1.0);
-        float per = mix(8.5, 6.0, storm);
-        float ph = t / per + 0.35*vn2(vec2(x*0.018, 3.1)) + 0.15*sin(x*0.07);   // คลื่นเข้าเฉียง ๆ ไม่พร้อมกันทั้งหาด
+        // v183: t = เฟสสะสม (รอบ) จาก CPU — เดิมใช้ t/คาบ ทำให้ตอนคาบเปลี่ยนตามความแรงทะเล เฟสกระโดด → คลื่นวิ่งเร็วผิดธรรมชาติเป็นบางจังหวะ
+        float ph = t + 0.35*vn2(vec2(x*0.018, 3.1)) + 0.15*sin(x*0.07);   // คลื่นเข้าเฉียง ๆ ไม่พร้อมกันทั้งหาด
         float k = floor(ph); u = fract(ph);
         big = 0.45 + 0.9*pow(hs2(vec2(k, 7.3)), 1.5);                         // ลูกใหญ่/ลูกเล็กสลับ
         float lobe = 0.65 + 0.5*vn2(vec2(x*0.11 + k*3.7, k)) + 0.25*sin(x*0.42 + k);   // แฉก (beach cusps)
@@ -433,7 +438,7 @@ vec4 brk(vec2 xz, float t, float sh){
       }
       // ชั้นคลื่นซัดหนึ่งลูก: คืนค่า x=ความครอบคลุม y=ฟองหัวน้ำ z=ฟองลายลูกไม้ w=ทรายเปียก
       vec4 swashL(vec2 p, float t, float off, float edge0){
-        float u, big; float R = reach(p.x + off*37.0 + (fb2(p*0.6 + off) - 0.5)*1.2, t + off*7.3, u, big);
+        float u, big; float R = reach(p.x + off*37.0 + (fb2(p*0.6 + off) - 0.5)*1.2, uSwPh + off*0.86, u, big);
         float ez = edge0 - R + (fbm(vec2(p.x*0.9, t*0.3 + off)) - 0.5)*0.35 + (vn(vec2(p.x*3.2, off*5.0)) - 0.5)*0.12;   // ขอบขรุขระสองระดับ
         float inS = smoothstep(ez - 0.04, ez + 0.08, p.y);
         float back = smoothstep(0.32, 0.45, u);
@@ -629,12 +634,8 @@ vec4 brk(vec2 xz, float t, float sh){
     };
   }
   function fM(i) {
-    let t = new be({ color: 15662335, transparent: !0, opacity: 0.85 }),
-      n = new we(0.05, 6, 4),
-      s = Array.from({ length: 90 }, () => {
-        let d = new R(n, t);
-        return ((d.visible = !1), i.add(d), { m: d, v: new H(), t: 0, y0: 0 });
-      }),
+    // v183: เลิกใช้ลูกกลม low-poly เป็นหยดน้ำ (ดูเป็นเม็ดกลมหกเหลี่ยม) — หยดน้ำทั้งหมดไปอยู่ในระบบ GPU (ccsWSplash)
+    let s = [],
       o = new Te(2, 2);
     o.rotateX(-Math.PI / 2);
     let r = () =>

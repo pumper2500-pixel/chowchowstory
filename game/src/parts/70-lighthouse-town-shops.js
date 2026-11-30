@@ -168,8 +168,9 @@
           midR: 1.6 * xr,
           midY: 1.1 * xr,
           poolR: 3.75 * xr,
-          poolY: 0.2 * xr,
-        }));
+          poolY: 0.31 * xr,
+        }),
+        ccsFtnWater(d, kn.x, kn.z, -0.12 + 0.31 * xr, -0.12 + 0.36 * xr));   // v183: ผิวน้ำเรียบในอ่าง (ลายสแกนเดิมมีรอยต่อหยัก)
     } else if (ze("fountain")) {
       let d = je("fountain");
       (d.traverse((u) => {
