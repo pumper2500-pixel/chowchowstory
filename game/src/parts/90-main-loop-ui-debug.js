@@ -823,6 +823,7 @@
         : nt("", null);
     }
     if ((!Se && NC(e)) || (!Se && $4(e)) || (!Se && Z4(e))) return;
+    if (!Se && !ho && ccsBoxCtx(e)) return;   // v181: กระบะทราย
     if (!Se) {
       let h = cn.digs.findIndex((f, d) => d < wE() && !f.got && f.p.distanceTo(e) < (cn.on ? 1.5 : 0.9));
       if (h >= 0)
@@ -4452,6 +4453,7 @@
       Vt.fill(),
       (Vt.fillStyle = "#B5338A"));
     for (let n of pt) Vt.fillRect((n.x - n.hw) * t, (n.z - n.hd) * t, n.hw * 2 * t, n.hd * 2 * t);
+    ccsBoxMap(Vt, t);   // v181: กระบะทราย
     for (let n of Le.slice(1))
       ((Vt.fillStyle = n.found ? "#F28C28" : "#fff"),
         Vt.beginPath(),
@@ -4690,7 +4692,7 @@
         rip: () => ccsRipGet(),
         ripDrop: (x, z, r, a) => ccsRipDrop(x, z, r, a),
         ripFeed: (dt, t) => ccsRipFeed(dt, t),
-        cloudInfo: () => ({ ...ccsCloudInfo, ver: "farm-v180" }),
+        cloudInfo: () => ({ ...ccsCloudInfo, ver: "farm-v181" }),
         fluff: (a, b, c) => ccsFluff(a, b, c),
         swashAt: (x, z) => ccsSwashAt(x, z),
         wet: () => ccsWet,
@@ -4892,6 +4894,8 @@
         );
         return;
       }
+      let bx = ccsBoxNear(i.pos);   // v181: อยู่ใกล้กระบะทราย → อึในกระบะ
+      if (bx && (ccsBoxSave().n[bx.def.id] ?? 0) < CCS_BOX_MAX) return ccsBoxUse(bx);
       M4(i);
     }
   });

@@ -1814,7 +1814,8 @@ varying float vJz;
       }, 4200));
   }
   var Yp = [];
-  function M4(i) {
+  function M4(i, forced) {
+    ccsBoxOutside(Math.abs(i.pos.z) < Mt || i.pos.distanceTo(Ut) < 6, forced);   // v181: มารยาท/ชาวเมืองบ่น
     let e = l3();
     e.scale.setScalar(1.3);
     let t = new H(-Math.sin(i.dir ?? 0), 0, -Math.cos(i.dir ?? 0)).multiplyScalar(0.9);
@@ -1840,9 +1841,9 @@ varying float vJz;
       !Se &&
       !ho &&
       !j.sleeping &&
-      (M4(e),
+      (ccsBoxNear(e.pos) && (ccsBoxSave().n[ccsBoxNear(e.pos).def.id] ?? 0) < CCS_BOX_MAX ? ccsBoxUse(ccsBoxNear(e.pos)) : M4(e, 1),
       De(
-        "💩 อั้นไม่ไหว! อึออกมาแล้ว… คราวหน้ากดอึก่อนนะ",
+        "💩 อั้นไม่ไหว! อึออกมาแล้ว… คราวหน้าไปกระบะทราย 🏖️ ก่อนนะ",
         2800,
       ));
   }
