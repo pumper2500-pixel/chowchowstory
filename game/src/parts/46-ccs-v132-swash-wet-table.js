@@ -455,6 +455,7 @@
         (fixI.push(i), fixK.push(Math.min(1, k * 1.25)));
       }
       // สีจากภาพผิวจริงของขนหลังรอบ ๆ
+      let tailCol = null;
       try {
         let img = map?.image, cv = img && document.createElement("canvas");
         if (cv && img.width) {
@@ -464,6 +465,11 @@
           let px = cx.getImageData(0, 0, cv.width, cv.height).data, Wd = cv.width, Hd = cv.height,
             smp = (j) => { let u = ((UV.getX(j) % 1) + 1) % 1, v = ((UV.getY(j) % 1) + 1) % 1, o2 = (Math.min(Hd - 1, (v * Hd) | 0) * Wd + Math.min(Wd - 1, (u * Wd) | 0)) * 4; return [px[o2], px[o2 + 1], px[o2 + 2]].map((c) => Math.pow(c / 255, 2.2)); },
             srcs = [];
+          tailCol = (u0, v0) => {   // v168: สีขนหางเดิม (เบลอ) สำหรับพวงหางใหม่
+            let u = ((u0 % 1) + 1) % 1, v = ((v0 % 1) + 1) % 1, cx0 = (u * Wd) | 0, cy0 = (v * Hd) | 0, acc = [0, 0, 0], cn = 0, rp = Math.max(4, Math.round(Wd / 200));
+            for (let a2 = -rp; a2 <= rp; a2 += 2) for (let b2 = -rp; b2 <= rp; b2 += 2) { let xx = Math.min(Wd - 1, Math.max(0, cx0 + a2)), yy = Math.min(Hd - 1, Math.max(0, cy0 + b2)), o2 = (yy * Wd + xx) * 4; ((acc[0] += Math.pow(px[o2] / 255, 2.2)), (acc[1] += Math.pow(px[o2 + 1] / 255, 2.2)), (acc[2] += Math.pow(px[o2 + 2] / 255, 2.2)), cn++); }
+            return acc.map((c) => c / cn);
+          };
           // v157: ครึ่งหลังของตัวฝั่งขวา (ที่หางเดิมพาดลงมา) ภาพผิวมีลายครีม/เส้นแปลก ๆ → ใช้สีจากฝั่งซ้ายแบบกระจกทั้งหมด (ก่อนนำไปเฉลี่ยด้วย)
           let gc = 0.03 * sc, g3 = new Map(), k3 = (x, y, z) => Math.floor(x / gc) + "," + Math.floor(y / gc) + "," + Math.floor(z / gc);
           for (let j = 0; j < n; j++) { let x = P.getX(j), z = P.getZ(j); if (x < 0.005 * sc && z < 0.05 * sc && !cand[j]) { let kk = k3(x, P.getY(j), z); (g3.get(kk) ?? g3.set(kk, []).get(kk)).push(j); } }
@@ -521,15 +527,15 @@
         }
       } catch (e) { console.warn("backfix", e); }
       ((P.needsUpdate = !0), (N.needsUpdate = !0), (UV.needsUpdate = !0));
-      if (CCS_TAIL143) return tailGeo ? { geo: tailGeo, root: tailRoot } : null;
-      // หางใหม่: ท่อโค้งตามแนวหางเดิม ปลายมนกลม
-      let C = [[0, 0.72, -0.53], [0, 0.9, -0.56], [0, 1.0, -0.5], [0.03, 1.05, -0.4], [0.09, 1.04, -0.3], [0.17, 0.99, -0.26], [0.24, 0.93, -0.3]].map((p) => p.map((v) => v * sc)),
+      // v168: พวงหางใหม่ทรงเดียวกับหางเดิม (ม้วนแบบ v143) แต่เป็นผิวเรียบสะอาดชิ้นเดียว อ้วนกลม วางแนบหลังตลอดแนวม้วน
+      //   (หางเดิมของโมเดลมีผิวพับซ้อน/ฐานแบน → เห็นเป็นแผ่น ๆ และช่องโหว่ตอนสะบัด) · สีไล่ตามสีขนหางเดิมแต่ละช่วง
+      let C = [[0, 0.72, -0.55], [0, 0.9, -0.57], [0, 1.0, -0.51], [0.03, 1.04, -0.41], [0.09, 1.03, -0.31], [0.16, 0.97, -0.27], [0.22, 0.89, -0.31]].map((p) => p.map((v) => v * sc)),
         cr = (t) => {
           let f = t * (C.length - 1), k = Math.min(C.length - 2, Math.floor(f)), u = f - k,
             p0 = C[Math.max(0, k - 1)], p1 = C[k], p2 = C[k + 1], p3 = C[Math.min(C.length - 1, k + 2)];
           return [0, 1, 2].map((j) => 0.5 * (2 * p1[j] + (-p0[j] + p2[j]) * u + (2 * p0[j] - 5 * p1[j] + 4 * p2[j] - p3[j]) * u * u + (-p0[j] + 3 * p1[j] - 3 * p2[j] + p3[j]) * u * u * u));
         },
-        NS = 56, NR = 20, pos = [], nor = [], uv = [], at = [], idx = [],
+        NS = 64, NR = 24, pos = [], nor = [], uv = [], at = [], idx = [], tcol = [], tw = [],
         sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]], crs = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]],
         nrm = (a) => { let l = Math.hypot(...a) || 1; return a.map((v) => v / l); }, dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
       let pts = [], tuv = [0, 0], tyy = -9;
@@ -539,19 +545,27 @@
       for (let k = 0; k <= NS; k++) {
         let t = k / NS, T = nrm(sub(pts[Math.min(NS, k + 1)], pts[Math.max(0, k - 1)]));
         U = nrm(sub(U, T.map((v) => v * dot(U, T)))); V = crs(T, U);
-        let r = 0.1 * sc * (0.8 + 0.35 * Math.sin(Math.PI * Math.min(1, t * 1.1)) + 0.3 * Math.min(1, Math.max(0, (t - 0.55) / 0.3))), cap = t > 0.86 ? Math.sqrt(Math.max(0, 1 - ((t - 0.86) / 0.14) ** 2)) : 1;
+        let r = 0.15 * sc * (0.78 + 0.3 * Math.sin(Math.PI * Math.min(1, t * 1.1)) + 0.18 * Math.min(1, Math.max(0, (t - 0.55) / 0.3))), cap = t > 0.86 ? Math.sqrt(Math.max(0, 1 - ((t - 0.86) / 0.14) ** 2)) : 1;
         r *= Math.max(cap, 0.02);
         for (let j = 0; j <= NR; j++) {
           let an = (j / NR) * Math.PI * 2, d = [0, 1, 2].map((q) => U[q] * Math.cos(an) + V[q] * Math.sin(an)),
             p = [0, 1, 2].map((q) => pts[k][q] + d[q] * r),
             nn = t > 0.86 ? nrm([0, 1, 2].map((q) => d[q] * cap + T[q] * (1 - cap) * 1.2)) : d;
           pos.push(...p); nor.push(...nn); at.push(t);
-          uv.push(tuv[0], tuv[1]);   // สีเดียวทั้งพวง (สีขนหางเดิมตรงยอดหาง) ไม่มีรอยต่อลาย
+          uv.push(tuv[0], tuv[1]);
+          if (tailCol && src.length) {   // สีจากหางเดิมจุดที่ใกล้ที่สุด 8 จุด (เฉลี่ยให้เนียน)
+            let bs = [];
+            for (let s3 of src) { let e = (s3[0] - p[0]) ** 2 + (s3[1] - p[1]) ** 2 + (s3[2] - p[2]) ** 2; if (bs.length < 8 || e < bs[bs.length - 1][0]) { bs.push([e, s3]); bs.sort((a, b) => a[0] - b[0]); bs.length > 8 && bs.pop(); } }
+            let cc = [0, 0, 0];
+            for (let [, s3] of bs) { let c3 = tailCol(s3[3], s3[4]); ((cc[0] += c3[0]), (cc[1] += c3[1]), (cc[2] += c3[2])); }
+            (tcol.push(cc[0] / bs.length, cc[1] / bs.length, cc[2] / bs.length), tw.push(1));
+          }
         }
       }
       for (let k = 0; k < NS; k++) for (let j = 0; j < NR; j++) { let a = k * (NR + 1) + j, b = a + NR + 1; idx.push(a, a + 1, b, b, a + 1, b + 1); }
       let tg = new qe();
       (tg.setAttribute("position", new Fe(pos, 3)), tg.setAttribute("normal", new Fe(nor, 3)), tg.setAttribute("uv", new Fe(uv, 2)), tg.setAttribute("aT", new Fe(at, 1)), tg.setIndex(idx), tg.computeBoundingSphere());
+      if (tw.length === at.length) (tg.setAttribute("aFixC", new Fe(tcol, 3)), tg.setAttribute("aFixW", new Fe(tw, 1)));
       return { geo: tg, root: C[0] };
     } catch (e) { console.warn("tail", e); return null; }
   }

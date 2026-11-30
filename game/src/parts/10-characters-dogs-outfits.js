@@ -1081,7 +1081,7 @@ uniform float uRecolor, uChow, uNoseY, uNoseZ, uH, uL, uHip, uZF, uZB, uZMid, uT
           float r = length(cf - jit * (0.45 + 0.05 * vRear));
           float rad = mix(0.58 * (1.0 - uShellK * 0.7) * (0.8 + 0.4 * hsh(ci + 1.9)), 0.62 * (1.0 - uShellK * 0.85) * (0.75 + 0.5 * hsh(ci + 1.9)), vRear);   // v163: ก้น/หาง ปลายขนเรียวฟูแบบ v143
           #ifdef CCS_TAIL
-          rad = 0.66 * (1.0 - uShellK * 0.93) * (0.7 + 0.6 * hsh(ci + 1.9));   // v165: หาง ปลายขนเรียวแหลมเป็นเส้น ๆ
+          rad = 0.68 * (1.0 - uShellK * 0.88) * (0.75 + 0.5 * hsh(ci + 1.9));   // v165: หาง ปลายขนเรียวแหลมเป็นเส้น ๆ
           #endif   // v155: ชั้นนอกเส้นน้อยลง ขอบตัวคมขึ้น
           #ifdef FUR_A2C
           float fa = 1.0 - smoothstep(rad * 0.8, rad * 1.02, r);   // ขอบเส้นคม ไม่โปร่งเป็นหมอก
@@ -1233,7 +1233,7 @@ vec3 ccsFoldN(vec3 n, vec4 f) { float c = cos(f.x), s = sin(f.x); return vec3(n.
           fm = mix(fm, (0.25 + 0.75 * legM + 0.5 * mane) * (0.05 / 0.03), rearM);
           vRear = rearM;
           #ifdef CCS_TAIL
-          fm *= 1.55 * (1.0 + 0.45 * smoothstep(0.35, 1.0, aT));   // v165: หางพวงขนยาวฟูเป็นเส้นแหลม ๆ (ยาวขึ้นไปทางปลาย)
+          fm *= 1.85 * (1.0 + 0.4 * smoothstep(0.35, 1.0, aT));   // v165: หางพวงขนยาวฟูเป็นเส้นแหลม ๆ (ยาวขึ้นไปทางปลาย)
           #endif
         }
         vFm = fm;
@@ -1320,7 +1320,7 @@ vec3 ccsFoldN(vec3 n, vec4 f) { float c = cos(f.x), s = sin(f.x); return vec3(n.
           // v166: หางปัดไปข้าง ๆ แล้ว "วางตามแนวหลัง" (หลังโค้งลงด้านข้าง → หางลดระดับตาม) ไม่ลอยเว้นช่อง ไม่ขาดจากตัว
           float dyb = ccsYb(transformed.xz) - ccsYb(position.xz);
           transformed.y += clamp(dyb, -0.1 * uH, 0.1 * uH) * wt;
-          transformed.y -= 0.025 * uH * wt + 0.03 * uH * smoothstep(0.4, 0.9, aT);   // v167: ปลายหาง (ม้วน) แนบหลัง ไม่เห็นช่องโหว่ใต้ม้วนหาง
+          transformed.y -= 0.012 * uH * wt;   // v167: ปลายหาง (ม้วน) แนบหลัง ไม่เห็นช่องโหว่ใต้ม้วนหาง
         }
         #endif
       }
