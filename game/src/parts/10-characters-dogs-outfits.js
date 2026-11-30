@@ -1132,10 +1132,10 @@ float ccsWrk(vec3 p, out float cav) {
   // v174: รอยพับแบบของจริง — โค้ง ( ) ล้อมขอบปากกระบอก เริ่มเหนือจมูก (ห่างรูจมูก) โค้งออกข้างแล้วลงไปจบใต้ระดับจมูก ไม่ข้ามสันจมูก
   vec2 wq = (q.xy - vec2(0.0, -0.005 * uH)) / vec2(uWrk.x * uH, (q.y > -0.005 * uH ? uWrk.y : uWrk.z) * uH);
   float wr = length(wq);
-  float gi = exp(-pow((wr - 1.0) / 0.045, 2.0)) * smoothstep(0.02 * uH, 0.032 * uH, abs(q.x))
+  float gi = exp(-pow((wr - 1.0) / 0.03, 2.0)) * smoothstep(0.02 * uH, 0.032 * uH, abs(q.x))
     * smoothstep(-0.078 * uH, -0.062 * uH, q.y) * (1.0 - smoothstep(0.045 * uH, 0.06 * uH, q.y)) * smoothstep(0.018 * uH, 0.03 * uH, eyeD);
   cav = gi * front;
-  return -0.006 * gi * uH * front;
+  return -0.004 * gi * uH * front;
 }
 float ccsYb(vec2 xz) { float sc = uH / 1.15, s0 = clamp((-xz.y / sc - 0.5) / 0.15, 0.0, 1.0); return (0.895 - 2.3 * pow(xz.x / sc, 2.0) - 0.2 * s0 * s0) * sc; }   // แนวผิวหลัง (เดียวกับตอนเตรียมหาง)
 vec4 ccsFoldQ(vec3 p) {
