@@ -1,10 +1,10 @@
   // v181: กระบะทรายสำหรับขับถ่าย 🏖️ — ขี้เป็นที่เป็นทาง ชาวเมืองชม ได้รางวัล · อึสะสมในกระบะได้ 10 ก้อน (ตักทิ้งได้)
-  //   โมเดล: "Sandbox" โดย Hene (sketchfab.com/Hene) และ "Playground Sandbox" โดย 3DLandskap.no (sketchfab.com/3dlandskap) — สัญญาอนุญาต CC-BY 4.0
+  //   โมเดล: "Sandbox" โดย Hene (sketchfab.com/Hene) — สัญญาอนุญาต CC-BY 4.0
   var CCS_BOX_MAX = 10,
     CCS_BOXES = [
       { id: "home", name: "หน้าบ้าน", x: -84, z: 54, m: "sandbox", w: 2.3, rot: 0.3 },
       { id: "park", name: "สวนกลางเมือง", x: -12, z: 47, m: "sandbox", w: 2.3, rot: -0.2 },
-      { id: "fountain", name: "ลานน้ำพุ", x: -64, z: 46, m: "sandbox2", w: 2.4, rot: 0.6, top: 0.17 },
+      { id: "fountain", name: "ลานน้ำพุ", x: -64, z: 46, m: "sandbox", w: 2.3, rot: 0.6 },
     ],
     CCS_BOX_MILE = [
       [5, 100, "🥉 ขี้เป็นที่ครบ 5 ครั้ง! ชาวเมืองฝากรางวัล +100💰"],
@@ -137,6 +137,7 @@
     ((s.n[o.def.id] = 0), (z.money += coin), ccsMannerAdd(2), ccsBoxPiles(o), ke("pop"), rt(`🧹 สะอาด! +${coin}💰`, o.g.position.clone(), "cool"), De(`🧹 ตักอึทิ้ง ${n} ก้อน กระบะ${o.def.name}สะอาดแล้ว +${coin}💰`, 2400), Ei(), _t(z));
   }
   // ปุ่มบริบทเมื่ออยู่ใกล้กระบะ — คืนค่า true ถ้าตั้งปุ่มแล้ว
+  var ccsPerfT = 0;
   function ccsBoxCtx(p) {
     ccsBoxInit();
     let o = ccsBoxNear(p);
@@ -162,4 +163,45 @@
       let n = ccsBoxSave().n[o.def.id] ?? 0;
       ((V.fillStyle = n >= CCS_BOX_MAX ? "#B07040" : "#F2D28B"), V.fillRect((o.def.x - 1.4) * t, (o.def.z - 1.4) * t, 2.8 * t, 2.8 * t), (V.strokeStyle = "#7A4A1E"), (V.lineWidth = 1.4), V.strokeRect((o.def.x - 1.4) * t, (o.def.z - 1.4) * t, 2.8 * t, 2.8 * t));
     }
+  }
+  // ===== v182: ประสิทธิภาพ — แบ่ง InstancedMesh ที่กระจายทั้งเมือง (ต้นไม้ พุ่มไม้ หญ้า ของประดับซ้ำ ๆ) เป็นก้อนตามพื้นที่ 32 ม.
+  //   เดิมทั้งก้อนถูกวาดทุกเฟรม (รวมเงา) แม้อยู่หลังกล้อง → ตอนนี้วาดเฉพาะก้อนที่อยู่ในมุมกล้อง/เงาจริง
+  var ccsChunked = !1;
+  function ccsChunkInst() {
+    if (ccsChunked) return;
+    ccsChunked = !0;
+    let list = [], M = new Oe(), P = new H(), cell = 32, made = 0, before = 0;
+    K.updateMatrixWorld(!0);
+    K.traverse((o) => o.isInstancedMesh && o.frustumCulled && o.count >= 8 && o.parent && o.instanceMatrix.usage !== 35048 && !o.userData.noChunk && list.push(o));
+    for (let im of list) {
+      let cells = new Map(), mn = [1e9, 1e9], mx = [-1e9, -1e9];
+      for (let i = 0; i < im.count; i++) {
+        im.getMatrixAt(i, M);
+        if (M.elements[0] === 0 && M.elements[5] === 0 && M.elements[10] === 0) continue;   // ตัวที่ซ่อนไว้ (สเกล 0)
+        P.setFromMatrixPosition(M).applyMatrix4(im.matrixWorld);
+        ((mn[0] = Math.min(mn[0], P.x)), (mn[1] = Math.min(mn[1], P.z)), (mx[0] = Math.max(mx[0], P.x)), (mx[1] = Math.max(mx[1], P.z)));
+        let k = Math.floor(P.x / cell) + "," + Math.floor(P.z / cell);
+        (cells.get(k) ?? cells.set(k, []).get(k)).push(i);
+      }
+      if (Math.max(mx[0] - mn[0], mx[1] - mn[1]) < cell * 1.5 || cells.size < 2) continue;
+      before++;
+      let roots = im.userData.instRoots, C = im.instanceColor;
+      for (let idx of cells.values()) {
+        let ch = new di(im.geometry, im.material, idx.length), nr = roots ? [] : null;
+        idx.forEach((i, j) => {
+          (im.getMatrixAt(i, M), ch.setMatrixAt(j, M));
+          if (C) { let c3 = new ae(); (im.getColorAt(i, c3), ch.setColorAt(j, c3)); }
+          if (roots && roots[i]) {
+            nr.push(roots[i]);
+            for (let e of roots[i].userData.inst ?? []) e.im === im && e.i === i && ((e.im = ch), (e.i = j));
+          }
+        });
+        ((ch.castShadow = im.castShadow), (ch.receiveShadow = im.receiveShadow), (ch.renderOrder = im.renderOrder), (ch.name = im.name), Object.assign(ch.userData, im.userData), nr && (ch.userData.instRoots = nr));
+        (ch.position.copy(im.position), ch.quaternion.copy(im.quaternion), ch.scale.copy(im.scale), (ch.matrixAutoUpdate = im.matrixAutoUpdate), ch.updateMatrix());
+        (ch.instanceMatrix.needsUpdate = !0), C && (ch.instanceColor.needsUpdate = !0);
+        (ch.computeBoundingSphere(), ch.computeBoundingBox?.(), im.parent.add(ch), made++);
+      }
+      im.parent.remove(im);
+    }
+    console.log("ccsChunkInst", before, "→", made);
   }

@@ -1075,7 +1075,7 @@ uniform float uRecolor, uChow, uNoseY, uNoseZ, uH, uL, uHip, uZF, uZB, uZMid, uT
           float lv = uWetY * uH + (vnoise(vPosM * 9.0) - 0.5) * 0.08 * uH;
           float wm = uWet * (1.0 - smoothstep(lv - 0.04 * uH, lv + 0.04 * uH, vPosM.y));
           float strand = 0.82 + 0.18 * vnoise(vec3(vPosM.x * 90.0, vPosM.y * 14.0, vPosM.z * 90.0));
-          diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(0.5, 0.47, 0.45) * strand, wm);
+          diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(0.64, 0.6, 0.56) * strand, wm);   // v182: เปียกเข้มพอดี ไม่ดำ
         }
         #ifdef FUR_SHELL
         { // ขนฟู: ชั้นเปลือกขน — เส้นขนสุ่มเป็นจุด ๆ ยิ่งชั้นนอกยิ่งเหลือน้อย (ปลายขนเรียว) · ปลายขนสว่าง โคนขนมืด
@@ -1095,6 +1095,16 @@ uniform float uRecolor, uChow, uNoseY, uNoseZ, uH, uL, uHip, uZF, uZB, uZMid, uT
           #ifdef CCS_TAIL
           rad = 0.72 * (1.0 - uShellK * 0.8) * (0.8 + 0.4 * hsh(ci + 1.9));   // v165: หาง ปลายขนเรียวแหลมเป็นเส้น ๆ
           #endif   // v155: ชั้นนอกเส้นน้อยลง ขอบตัวคมขึ้น
+          if (uFurFlat > 0.5) {
+            // v182: ขนเปียก — ไม่หายเป็นตัวเกลี้ยง แต่จับกันเป็นกระจุกแหลมแนบตัว (ชั้นในเท่านั้น) แบบหมาเพิ่งขึ้นจากน้ำ
+            if (uShellK > 0.55) discard;
+            vec3 qw = vPosM * den * 0.36 + vec3(0.0, uShellK * 0.35, 0.0);
+            vec3 cw = floor(qw), fw = fract(qw) - 0.5;
+            vec3 jw = vec3(hsh(cw), hsh(cw + 3.1), hsh(cw + 7.7)) - 0.5;
+            float rw = length(fw - jw * 0.32), radw = 0.56 * (1.0 - uShellK / 0.6) * (0.7 + 0.6 * hsh(cw + 1.9));
+            if (rw > radw) discard;
+            r = 0.0; rad = 1.0;
+          }
           #ifdef FUR_A2C
           float fa = 1.0 - smoothstep(rad * 0.8, rad * 1.02, r);   // ขอบเส้นคม ไม่โปร่งเป็นหมอก
           if (fa < 0.04) discard;
@@ -1103,7 +1113,7 @@ uniform float uRecolor, uChow, uNoseY, uNoseZ, uH, uL, uHip, uZF, uZB, uZMid, uT
           if (r > rad) discard;
           #endif
           float fz = 1.0 - smoothstep(0.16 * uL, 0.3 * uL, distance(vPosM.yz, vec2(uNoseY, uNoseZ)));   // โซนหน้า (ตา จมูก ปาก)
-          if (uPat > 0.5 || uFurFlat > 0.5 || vPosM.y < uHip * 0.07) discard;   // v150: ตา/จมูก/ปาก ตัดตามตำแหน่งแล้ว (ใน vertex) ไม่ตัดตามสีเข้ม → กระหม่อมขนเต็ม   // v144: ใส่เสื้อ/ตัวเปียกโชก/อุ้งเท้า/ตา-จมูก-ปาก: ไม่มีขนฟู · ส่วนอื่นสีเข้มก็มีขน
+          if (uPat > 0.5 || vPosM.y < uHip * 0.07) discard;   // v150: ตา/จมูก/ปาก ตัดตามตำแหน่งแล้ว (ใน vertex) ไม่ตัดตามสีเข้ม → กระหม่อมขนเต็ม   // v144: ใส่เสื้อ/ตัวเปียกโชก/อุ้งเท้า/ตา-จมูก-ปาก: ไม่มีขนฟู · ส่วนอื่นสีเข้มก็มีขน
           diffuseColor.rgb *= mix(mix(0.82, 1.1, uShellK), mix(0.9, 1.12, uShellK), vRear);   // โคนเข้ม ปลายสว่าง → เห็นเป็นเส้นขนมีมิติ
         }
         #endif

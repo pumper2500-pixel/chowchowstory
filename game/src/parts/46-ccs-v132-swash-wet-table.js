@@ -51,7 +51,8 @@
   }
   var ccsWet = { flat: 0, v: 0, y: 0, src: 0, prevIn: 0, k: -1, msgT: 0, hopT: 0, outT: 0, shakes: 0, shakeT: 0, applied: -1, appliedY: -1 },
     ccsShakeFx = null;
-  function ccsShakeDrops(p, h) {
+  function ccsShakeDrops(p, h, yaw) {
+    if (!0) return ccsWShake(p, h, yaw ?? 0);   // v182: หยดน้ำ GPU แบบใหม่
     if (!ccsShakeFx) {
       let g = new we(0.03, 5, 4),
         m = new be({ color: 15662335, transparent: !0, opacity: 0.8 });
@@ -129,6 +130,8 @@
         let hr = ((j.time ?? 0.5) % 1) * 24,
           dry = (rain ? 0 : 1) * (hr >= 7 && hr < 18 ? 1 / 55 : 1 / 110);
         ((w.v = Math.max(0, w.v - e * dry)), (w.outT += e), w.v < 0.03 && ((w.y = 0), (w.v = 0)), w.v < 0.15 && (w.flat = 0));
+        // v182: น้ำหยดติ๋ง ๆ จากขน/ท้องตอนตัวยังเปียก (หลังสะบัดก็ยังหยดอยู่บ้าง)
+        w.y > 0.2 && ccsWDrip(e, rg.root.position, hgt, w.v * Math.min(1, w.y), rg.yaw ?? n.dir ?? 0, n.spd ?? 0);
         // เปียกมาก (ลงน้ำถึงตัว) → หยุดยืนแล้วสะบัดตัว 1-2 ครั้ง ไล่น้ำ
         if (w.y > 0.38 && w.v > 0.3 && w.shakes < 2 && w.outT > 0.5 && w.shakeT < 0 && n.spd < 0.1 && j.jy <= 0.001 && !j.sleeping) ccsDoShake(n);
       }
@@ -141,7 +144,7 @@
     for (let c of Pr) {
       if (!c.rig) continue;
       ((c.wetP = Math.max(c.wetP ?? 0, c.wade ?? 0)), (c.shT = (c.shT ?? 0) - e));
-      (c.wade ?? 0) < 0.02 && c.wetP > 0.15 && (c.spd ?? 0) < 0.1 && c.shT < 0 && ((c.wetP = 0), (c.shT = 4), Io(c.rig, "shake"), ccsShakeDrops(c.rig.root.position, c.rig.height ?? 0.6));
+      (c.wade ?? 0) < 0.02 && c.wetP > 0.15 && (c.spd ?? 0) < 0.1 && c.shT < 0 && ((c.wetP = 0), (c.shT = 4), Io(c.rig, "shake"), ccsShakeDrops(c.rig.root.position, c.rig.height ?? 0.6, c.rig.yaw));
     }
   }
   function ccsDoShake(n) {
@@ -149,7 +152,7 @@
     ((w.shakes++), (w.shakeT = 2.6), (w.v *= 0.55), (w.flat = 0), Io(n.rig, "shake"));   // v144: สะบัดแล้วขนฟูกลับมา
     let o = B6.get(n.rig);
     o && ((o.it = 0), (o.end = 1.25));
-    (ccsShakeDrops(n.rig.root.position, n.rig.height ?? 0.8), kp(_i(), 0.25));
+    (ccsShakeDrops(n.rig.root.position, n.rig.height ?? 0.8, n.rig.yaw), kp(_i(), 0.25));
     w.shakes === 1 && w.msgT < 0 && ((w.msgT = 30), rt("🐕💦 สะบัดน้ำ!", n.pos.clone().setY(1.4)));
   }
   // ===== v132: ด่าน "โต๊ะนั่งคอย" แบบท้าทาย (เรียกจาก ccsTRTick/ccsTRInput/HUD ในไฟล์ 40) =====
@@ -719,6 +722,7 @@
     ccsFurV = new H(),
     ccsFurW = new H();
   function ccsFurTick(e) {
+    typeof ccsChunked != "undefined" && !ccsChunked && j.started && (ccsPerfT += e) > 2.5 && ccsChunkInst();   // v182: 2.5 วิหลังเริ่มเดิน (โลกโหลดครบแล้ว)
     if (!ccsFurList.length) return;
     let cam = Lt.position;
     for (let f of ccsFurList) {
@@ -742,11 +746,14 @@
       for (let o = f.p; o; o = o.parent) o === Le[0]?.rig?.root && (me = !0);
       // v151: เชาเชาทุกตัว (ตัวเล็ก/ในคอก/ตามเมือง) มีขนฟูตลอด เหมือนตัวหลัก — ไม่มีจำกัดจำนวนแล้ว (เดิมสลับกันติด ๆ ดับ ๆ)
       //   ไกลมาก ๆ ใช้ชั้นขนครึ่งเดียว (ขนยังอยู่ ทรงเท่าเดิม) จะได้ไม่หนักเครื่อง · กันกระพริบด้วยช่วงระยะสองค่า
-      let lim = ccsFurMobile ? 16 : 30;
-      f.far = me ? !1 : f.far ? dd > lim - 3 : dd > lim;
-      f.list.forEach((m, i) => {
-        m.visible = vis && (ccsFurMobile ? i % 2 === 1 && (!f.far || i % 4 === 3) : !f.far || i % 2 === 1);
-      });
+      // v182: ลดชั้นขนตามระยะ (ใกล้ครบทุกชั้น · กลาง ½ · ไกล ¼ · ไกลมาก ไม่มีชั้นขน) · ชั้นขนไม่ทำเงา (ตัวหลักทำเงาแทน) — เดิมชั้นขนทุกชั้นทำเงาด้วย หนักมาก
+      let lv = me ? (ccsFurMobile ? 2 : 1) : ccsFurMobile ? (dd < 9 ? 2 : dd < 18 ? 4 : dd < 30 ? 8 : 0) : dd < 11 ? 1 : dd < 22 ? 2 : dd < 40 ? 4 : 0;
+      lv && f.list.length < 8 && (lv = Math.max(1, Math.round((lv * f.list.length) / 8)));
+      if (f.lv !== lv || f.vis !== vis) {
+        ((f.lv = lv), (f.vis = vis));
+        f.list.forEach((m, i) => (m.visible = vis && lv > 0 && (i + 1) % lv === 0));
+      }
+      for (let m of f.list) m.castShadow = !1;
     }
   }
   var ccsFurQ = new At(),

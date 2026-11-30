@@ -671,7 +671,8 @@ vec4 brk(vec2 xz, float t, float sh){
       l = 0;
     return {
       burst: (d, u, p = 1) => {
-        let m = Math.round(10 + p * 14);
+        ccsWSplash(d, u, p);   // v182: หยดน้ำ/มงกุฎน้ำ/ละออง/วงระลอก/ฟองบน GPU
+        let m = 0;
         for (let g = 0; g < m; g++) {
           let y = s[c++ % 90],
             x = Math.random() * Math.PI * 2,
@@ -772,14 +773,31 @@ vec4 brk(vec2 xz, float t, float sh){
             ge = W.inw ?? 0.12,
             Pe = W.ring ? -W.x * ge : 0,
             de = W.ring ? -W.z * ge : 0;
-          ((f[Z * 3] = Pe + (Math.random() - 0.5) * _e),
-            (f[Z * 3 + 1] = fe),
-            (f[Z * 3 + 2] = de + (Math.random() - 0.5) * _e),
-            (h[Z * 3] = W.x),
-            (h[Z * 3 + 1] = W.y),
-            (h[Z * 3 + 2] = W.z),
-            (d[Z] = 0));
+          // v182: หยดน้ำบน GPU (คำนวณจุดตกล่วงหน้า → ไม่มีลูปต่อเม็ดบน CPU)
+          let vx = Pe + (Math.random() - 0.5) * _e,
+            vz = de + (Math.random() - 0.5) * _e,
+            dl = -Math.random() * U,
+            fy = S(0),
+            th = ccsWHit(W.y, fe, fy, M / 9.81);
+          S(Math.hypot(W.x + vx * th, W.z + vz * th)) !== fy && ((fy = S(99)), (th = ccsWHit(W.y, fe, fy, M / 9.81)));
+          let wx = n.position.x + W.x,
+            wz = n.position.z + W.z,
+            wy = n.position.y + W.y,
+            sz = (W.ring ? 0.014 : 0.02) + Math.random() * 0.014;
+          ccsWEmit(0, wx, wy, wz, vx, fe, vz, th, sz, 0, M / 9.81, 0.55, 0.035, dl);
+          if (Math.random() < 0.05) {
+            let hx = wx + vx * th,
+              hz = wz + vz * th,
+              hy = n.position.y + fy;
+            Math.random() < 0.6
+              ? ccsWEmit(2, hx, hy + 0.012, hz, 0, 0, 0, 0.8 + Math.random() * 0.4, 0.22 + Math.random() * 0.15, 0, 0, 0.7, 1, dl + th)
+              : ccsWEmit(3, hx, hy + 0.014, hz, 0, 0, 0, 1.2 + Math.random(), 0.12 + Math.random() * 0.12, 0, 0, 0.6, 0.8, dl + th);
+            Math.random() < 0.2 && ccsWEmit(0, hx, hy + 0.02, hz, (Math.random() - 0.5) * 1.2, 0.8 + Math.random() * 1.2, (Math.random() - 0.5) * 1.2, ccsWHit(hy + 0.02, 1.4, hy), 0.012, 0, 1, 0.7, 0.05, dl + th);
+          }
         }
+        m.visible = !1;
+        ccsFtnTubeT(n, E, O, b, S(0));
+        if (!0) return;
         for (let W = 0; W < w; W++) {
           if (d[W] < 0) continue;
           ((d[W] += U),

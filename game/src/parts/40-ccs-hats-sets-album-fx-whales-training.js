@@ -434,6 +434,9 @@
   }
   function ccsDrop(x, y, z, vx, vy, vz, size, life, drag = 0.35) {
     if (Math.random() > ccsFxLvl()) return;
+    // v182: ส่งไประบบหยดน้ำ GPU (หยดยืดตามความเร็ว + ฟอง/ระลอกตอนตกน้ำ) · ละอองฝอยเป็นก้อนนุ่ม
+    if (drag > 1) return ccsWEmit(1, x, y, z, vx * 0.6, vy * 0.5, vz * 0.6, life * 0.8, size * 0.45, 1.6, 0.05, 0.2, 1.8);
+    return ccsWDrop(x, y, z, vx, vy, vz, Math.min(0.045, size * 0.3), Ph, 1, 0, 0.9, 0.22);
     let i = ccsFxInit().P,
       e = i.k++ % i.n;
     (i.pos.set([x, y, z], e * 3), i.v.set([vx, vy, vz], e * 3), (i.size[e] = size), (i.s0[e] = size), (i.alpha[e] = 0.9), (i.life[e] = life), (i.max[e] = life), (i.drag[e] = drag), (i.soft[e] = drag > 1 ? 1 : 0), (i.geo.attributes.aSoft.needsUpdate = !0));

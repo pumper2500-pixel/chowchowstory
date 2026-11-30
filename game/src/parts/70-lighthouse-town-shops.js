@@ -2498,6 +2498,7 @@
       ccsFWTick(Math.min(0.05, e), t),
       ccsVolcanoTick(Math.min(0.05, e), t),
       tl.update(e),
+      ccsWTick(e),
       ccsSafe(ccsRipFeed, Math.min(0.05, e), t),
       sE?.update(e, Le[0]?.pos ?? new H(), !Se),
       oi.update(t),
