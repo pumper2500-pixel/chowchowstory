@@ -966,10 +966,10 @@ uniform float uRecolor, uChow, uNoseY, uNoseZ, uH, uL, uHip, uZF, uZB, uZMid, uT
             vec2 wq = (q.xy - vec2(0.0, -0.005 * uH)) / vec2(uWrk.x * uH, (q.y > -0.005 * uH ? uWrk.y : uWrk.z) * uH);
             float wr = length(wq), aa = max(fwidth(wr), 1e-4);
             float eyeD = min(length((vPosM - uEyeL) * vec3(1.0, 1.3, 1.0)), length((vPosM - uEyeR) * vec3(1.0, 1.3, 1.0)));
-            float ln = (1.0 - smoothstep(0.016, 0.016 + aa * 1.5, abs(wr - 1.0))) * smoothstep(0.02 * uH, 0.032 * uH, abs(q.x))
+            float dw = abs(wr - 1.0), ln = (0.75 * exp(-pow(dw / max(0.007, aa * 0.9), 2.0)) + 0.25 * exp(-pow(dw / 0.03, 2.0)))   // v179: เส้นบางมาก แกนเข้มบาง + เงานุ่มจาง ๆ รอบ ๆ (เหมือนรอยพับจริง) * smoothstep(0.02 * uH, 0.032 * uH, abs(q.x))
               * smoothstep(-0.006 * uH, 0.01 * uH, q.y) * (1.0 - smoothstep(0.045 * uH, 0.06 * uH, q.y)) * smoothstep(0.018 * uH, 0.03 * uH, eyeD)
               * smoothstep(em.z - 0.11 * uH, em.z - 0.05 * uH, vPosM.z);
-            cr += 1.3 * ln;
+            cr += 0.85 * ln;
           }   // v172: เงาในร่องรอยพับรอบปากกระบอก/สันจมูก
           cr += 0.0 * exp(-ring * ring) * smoothstep(uNose3.y + 0.03 * uH, uNose3.y - 0.01 * uH, vPosM.y) * smoothstep(0.02 * uH, 0.05 * uH, abs(vPosM.x - uNose3.x)) * step(uNose3.z - 0.12 * uL, vPosM.z);
           { // v160: สันคิ้ว — ไม่มีจุดสว่าง/เงาวาว (กดสีที่สว่างเกินให้เท่าขนรอบ ๆ)
