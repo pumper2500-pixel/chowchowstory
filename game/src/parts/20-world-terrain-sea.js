@@ -50,6 +50,7 @@ vec4 brk(vec2 xz, float t, float sh){
     ccsSeaT = i;
     let ss = ccsSeaState(i);
     ccsSwPh += dt / (10 - 2.5 * Math.max(0, Math.min(1, (ss - 0.75) / 1.1)));
+    ccsNightS += (o - ccsNightS) * Math.min(1, dt * 0.6);   // v183: กลางวัน↔กลางคืนของผิวน้ำเปลี่ยนนุ่ม ๆ ไม่กระพริบ
     for (let r of rM) ((r.uSea.value = ss), (r.uSwPh.value = ccsSwPh));
     for (let r of rM)
       ((r.uT.value = i),
@@ -57,7 +58,7 @@ vec4 brk(vec2 xz, float t, float sh){
         r.uSun.value.copy(t),
         r.uSky.value.copy(n),
         r.uFog.value.copy(s),
-        (r.uNight.value = o));
+        (r.uNight.value = ccsNightS));
   }
   function cM() {
     let i = Y7();
@@ -80,6 +81,7 @@ vec4 brk(vec2 xz, float t, float sh){
   // ===== v128: ทะเลมีชีวิต — สภาพทะเลแรง/เบาสลับกันตามเวลา + ฝน, และคลื่นรอบตัวแบบจำลองฟิสิกส์ =====
   var ccsSeaT = 0,
     ccsSwPh = 0,
+    ccsNightS = 0,
     ccsSeaV = 1,
     ccsRip = null;
   function ccsSeaState(i) {
@@ -349,6 +351,9 @@ vec4 brk(vec2 xz, float t, float sh){
         float a = mix(0.5, 0.97, smoothstep(0.05, 1.6, wd));
         a = min(1.0, a + rg * 0.35);
         a = max(a, min(foam, 1.0)*0.55);
+        // v183: กลางคืนพื้นทรายใต้น้ำแทบไม่โดนแสง — ถ้าน้ำยังโปร่งเหมือนกลางวันจะเห็นพื้นมืดทะลุขึ้นมาเป็นแถบเงาดำพาดทะเล
+        //        → กลางคืนน้ำลึกเกิน ~10 ซม. ทึบเร็วขึ้น สีไล่จากริมหาดไปทะเลลึกต่อเนื่องเหมือนกลางวัน
+        a = mix(a, max(a, 0.95), uNight * smoothstep(0.08, 0.7, wd));
         a *= smoothstep(0.0, 0.05, wd);
         a *= smoothstep(uShore + 1.2, uShore + 2.8, vW.z);   // v139: ริมฝั่งให้แผ่นคลื่นซัด (คำนวณขอบทีละพิกเซล) เป็นน้ำแทน — ขอบน้ำของทะเลเกิดจากตาข่ายหยาบ (4 ม.) จึงเป็นเหลี่ยม/ขั้นบันได
         gl_FragColor = vec4(c, a); }`,
