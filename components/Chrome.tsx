@@ -20,6 +20,7 @@ export function BottomNav() {
   return (
     <nav className="nav" aria-label="เมนูหลัก">
       <div>
+        <Link href="/" className="brand" aria-label="ChowChowStory หน้าแรก"><img src="/img/logo.png" alt="" /><b>ChowChowStory</b></Link>
         {NAV.map((n) => {
           const on = n.href === "/" ? path === "/" : norm(path).startsWith(n.href);
           return (

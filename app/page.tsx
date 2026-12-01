@@ -27,6 +27,7 @@ export default function Home() {
     <>
       <Scene onEarnClick={openSheet} hasMissions={open.length > 0} />
 
+      <div className="home-grid">
       <section className="tier">
         <div>
           <div className="lvl-label">ระดับของคุณ</div>
@@ -83,6 +84,7 @@ export default function Home() {
           );
         })}
       </section>
+      </div>
 
       <dialog className="sheet" ref={sheet} aria-labelledby="earn-t" onClick={(e) => { if (e.target === sheet.current) closeSheet(); }}>
         <h2 id="earn-t">สะสมกระดูก ชวนเพื่อนเชาเชามาเดินเล่น</h2>
