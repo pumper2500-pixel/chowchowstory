@@ -2481,19 +2481,25 @@
               if (!c || e.has(c)) continue;
               e.add(c);
               let l = c.image;
+              // v187: มือถือ — ภาพผิวทุกภาพไม่เกิน 512 px (เดิมย่อเฉพาะภาพกว้าง ≥960) และคืนหน่วยความจำ canvas หลังส่งขึ้นการ์ดจอ
+              let mx = l ? Math.max(l.width || 0, l.height || 0) : 0;
               if (!(
                 !l ||
                 !l.width ||
-                l.width < 960 ||
+                mx <= 512 ||
                 (typeof HTMLCanvasElement < "u" && l instanceof HTMLCanvasElement)
               ))
                 try {
-                  let h = document.createElement("canvas");
-                  ((h.width = Math.max(1, l.width >> 1)),
-                    (h.height = Math.max(1, l.height >> 1)),
+                  let h = document.createElement("canvas"),
+                    k = 512 / mx;
+                  ((h.width = Math.max(1, Math.round(l.width * k))),
+                    (h.height = Math.max(1, Math.round(l.height * k))),
                     h.getContext("2d").drawImage(l, 0, 0, h.width, h.height),
                     (c.image = h),
                     (c.needsUpdate = !0),
+                    (c.onUpdate = () => {
+                      ((c.onUpdate = null), setTimeout(() => ((h.width = 1), (h.height = 1)), 0));
+                    }),
                     t++);
                 } catch {}
             }

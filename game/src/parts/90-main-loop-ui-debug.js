@@ -4718,7 +4718,7 @@
         rip: () => ccsRipGet(),
         ripDrop: (x, z, r, a) => ccsRipDrop(x, z, r, a),
         ripFeed: (dt, t) => ccsRipFeed(dt, t),
-        cloudInfo: () => ({ ...ccsCloudInfo, ver: "farm-v186" }),
+        cloudInfo: () => ({ ...ccsCloudInfo, ver: "farm-v187" }),
         fluff: (a, b, c) => ccsFluff(a, b, c),
         swashAt: (x, z) => ccsSwashAt(x, z),
         wet: () => ccsWet,
@@ -4860,6 +4860,11 @@
           (s.receiveShadow = !0));
       }),
       ZC(),
+      setTimeout(() => {
+        try {
+          sessionStorage.removeItem("ccs-relost");   // v187: เล่นได้ปกติแล้ว → ถ้าหน่วยความจำเต็มอีกครั้ง ให้เปิดใหม่อัตโนมัติได้อีกรอบ
+        } catch (e) {}
+      }, 20000),
       ccsSafe(ccsWInit),   // v183: สร้างระบบหยดน้ำก่อนคอมไพล์ shader ล่วงหน้า → กระโดดลงน้ำครั้งแรกไม่กระตุก
       ek(),
       document.body.classList.add("ready"));

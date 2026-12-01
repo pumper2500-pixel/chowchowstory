@@ -170,6 +170,11 @@
   function ccsChunkInst() {
     if (ccsChunked) return;
     ccsChunked = !0;
+    // v187: โมเดลที่โหลดหลังเริ่มเกม (หมา ม้า ฯลฯ) ก็ย่อภาพผิวบนมือถือด้วย
+    try {
+      let n = YC([K, ...(typeof _r != "undefined" ? _r : [])]);
+      n && console.log(`[perf] มือถือ: ย่อภาพผิวเพิ่ม ${n} ภาพ`);
+    } catch (e) {}
     let list = [], M = new Oe(), P = new H(), cell = 32, made = 0, before = 0;
     K.updateMatrixWorld(!0);
     K.traverse((o) => o.isInstancedMesh && o.frustumCulled && o.count >= 8 && o.parent && o.instanceMatrix.usage !== 35048 && !o.userData.noChunk && list.push(o));

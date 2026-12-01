@@ -3005,16 +3005,18 @@
       }),
     );
     if ((_.position.set(0, n - 0.75, -i.D / 2 + 0.07), e.add(_), (i.W ?? 0) > 15)) {
-      let S = g6(e);
-      for (let M of [...e.children]) M.userData.occOK && (S += g6(M));
+      // v187: มือถือไม่แตกสินค้าแบบ instanced เป็นเมชก้อนใหญ่ (เดิมสร้างจุดยอด ~1 ล้านจุด ≈ 110 MB → iPhone หน่วยความจำเต็มตอนโหลด)
+      let S = GE ? 0 : g6(e);
+      if (!GE) for (let M of [...e.children]) M.userData.occOK && (S += g6(M));
       // หลังรวมเมช: ชิ้นที่ทั้งก้อนลอยอยู่กลางทางเดินกลางร้าน (รางเขียว + ผลไม้) → ลบทิ้ง
       {
         let M = new mt(),
           T = [];
         (e.updateMatrixWorld(!0),
           e.traverse((A) => {
-            if (!A.isMesh || A.isInstancedMesh) return;
-            M.setFromObject(A);
+            if (!A.isMesh) return;
+            if (A.isInstancedMesh) (A.computeBoundingBox(), M.copy(A.boundingBox).applyMatrix4(A.matrixWorld));
+            else M.setFromObject(A);
             let F = M.min.clone().sub(e.position),
               C = M.max.clone().sub(e.position);
             F.x > -1.3 && C.x < 1.3 && F.z > -0.3 && C.z < 0.8 && F.y > 0.4 && C.y < 1.1 && T.push(A);
