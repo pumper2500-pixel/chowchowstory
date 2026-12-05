@@ -783,7 +783,7 @@
         if (!q.isMesh) return;
         let ms = (Array.isArray(q.material) ? q.material : [q.material]).map((m) => {
           let c = m.clone();
-          return (c.color && c.color.lerp(new ae(tint), amt), c.map && amt > 0.7 && (c.color.multiplyScalar(1.15)), c);
+          return (amt >= 1 ? ((c.map = null), c.color?.set(tint)) : (c.color && c.color.lerp(new ae(tint), amt), c.map && amt > 0.7 && c.color.multiplyScalar(1.15)), (c.needsUpdate = !0), c);
         });
         q.material = Array.isArray(q.material) ? ms : ms[0];
       });
@@ -869,7 +869,7 @@
     [/^st:ปีก/, () => ccsM("food_wing")],
     [/^st:ตับไก่/, ccsSkewer],
     [/^st:ข้าวอบไก่/, () => ccsM("food_rice")],
-    [/^st:อกไก่/, () => ccsM("Meat_Steak_1", 13671002, 0.9)],
+    [/^st:อกไก่/, () => ccsM("Meat_Steak_1", 13147230, 1)],
     [/^st:เรือซาชิมิ/, () => ccsM("sashimi_boat")],
     [/^st:ปลาทู/, () => ccsM("Sardine")],
     [/^st:แซลมอน/, () => ccsM("Salmon_Steak")],
