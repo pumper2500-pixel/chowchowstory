@@ -221,6 +221,7 @@
       }
       let g0 = t.tg,
         T1 = h && t.pow < 0.25 ? 0.85 : 0.55;
+      h && !g0.kk && t.t > 0.22 && ((g0.kk = 1), (e.rig.ccsHit = { k: "kick", t: 0.45, d: 0.45, side: 1 }));   // v203: ยกขาเตะลูกจุดโทษ
       if (t.t < 0.45) {
         let p = t.t / 0.45;
         h ? (e.pos.copy(c).lerp(s.spot.clone().add(new H(-0.35, 0, 0)), p), (e.spd = 4)) : n && n.pos.copy(l).lerp(s.spot.clone().add(new H(-0.4, 0, 0)), p);

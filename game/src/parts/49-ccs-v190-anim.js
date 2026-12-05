@@ -241,7 +241,12 @@
     if (HB) {
       HB.t -= e;
       let q = Math.sin((Math.max(0, HB.t) / HB.d) * Math.PI);
-      HB.k === "nose" ? ((c.hx += 0.5 * q), (c.bow = Math.max(c.bow, 0.25 * q))) : (HB.side > 0 ? (c.pr = Math.max(c.pr, 0.75 * q)) : (c.pl = Math.max(c.pl, 0.75 * q)), (c.curl = Math.max(c.curl, 0.35)));
+      if (HB.k === "nose") ((c.hx += 0.5 * q), (c.bow = Math.max(c.bow, 0.25 * q)));
+      else {   // v203: เตะบอล — ยกขาหน้าขึ้นสูงเหยียดเตะไปข้างหน้า (ง้างนิดหนึ่งก่อนเตะ) ก้มมองลูก ตัวเอนรับน้ำหนัก
+        let u = 1 - Math.max(0, HB.t) / HB.d,
+          lift = u < 0.3 ? 0.35 * (u / 0.3) : Math.min(1.1, 0.35 + 0.75 * Math.sin(((u - 0.3) / 0.7) * Math.PI));
+        (HB.side > 0 ? (c.pr = Math.max(c.pr, lift)) : (c.pl = Math.max(c.pl, lift)), (c.curl = u < 0.3 ? 0.5 : 0.1), (c.hx += 0.22 * q), (c.hz += -0.1 * HB.side * q), (c.crouch = Math.max(c.crouch, 0.15 * q)));
+      }
       HB.t <= 0 && (i.ccsHit = null);
     }
     // v191: ขึ้น/ลงเนิน ก้มหัวสู้เนินตอนขึ้น · สะดุด → หัวทิ่มแล้วทรงตัว · คาบของ → ปากงับไว้
@@ -452,6 +457,7 @@
   }
   function ccsItemSrc(k, ex) {
     let L = ccsMenuLook(k, ex);
+    if (L.t !== "model" && ccsItemKind(k) === "toy") return ccsBone(0.32);   // v203: ของเล่นที่ไม่มีโมเดล → กระดูกแทะ (ไม่เป็นแผ่นการ์ดแบน ๆ บนพื้น)
     if (L.t !== "model") return ccsCard(L.t, L.v);
     let o = null;
     try {
@@ -549,7 +555,7 @@
     if (!r?.chowF || !pm?.material?.onBeforeCompile || typeof ccsAccMat != "function") return void (fx && ccsItemFxX(k, ex));
     ccsCarryDrop(r, !0);
     let kind = ccsItemKind(k),
-      big = kind === "toy" ? 1.2 : 1.3,   // v195: ของเล่น/ตุ๊กตาใหญ่ขึ้น 20% · v196: อาหารใหญ่ขึ้น 30%
+      big = kind === "toy" ? 1.38 : 1.3,   // v203: ของเล่น/ตุ๊กตาใหญ่ขึ้นอีก 15%   // v195: ของเล่น/ตุ๊กตาใหญ่ขึ้น 20% · v196: อาหารใหญ่ขึ้น 30%
       src = ccsItemSrc(k, ex),
       g = ccsBakeMouth(r, src, (src.userData.card ? 0.17 : 0.21) * big);
     ((ccsHold = { k, l, fx, ex, kind, big, src: ccsItemSrc(k, ex), g, ph: "carry", t: 0, still: 0, pt: 0 }), (r.ccsCarryM = g), (r.ccsCarryT = 1e9), ke("pop"));
@@ -566,6 +572,8 @@
   }
   // ปุ่มเหลือง: วางของเล่นตรงนี้ · ในบ้านใกล้ของเล่นที่วางไว้ → กัดเล่น
   function ccsHoldAction(d) {
+    let cA = typeof ccsCompAction == "function" ? ccsCompAction(d) : null;
+    if (cA) return cA;
     let h = ccsHold;
     if (h && h.ph === "carry" && h.kind === "toy" && (!Se || ccsAtHome())) return [`🐾 วาง${ccsItemName(h.l)}ตรงนี้ ให้น้องกัดเล่น`, () => ccsHoldPlace()];
     if (ccsPlay) return null;
@@ -586,6 +594,7 @@
     ccsPlayTick(r, e);
     ccsPrintsTick(r, e);
     ccsSleepTick(r, e);
+    ccsPickTick(e);
     ccsSeaTick(r, e);
     ccsHomeToysTick(r, e);
     let h = ccsHold;
@@ -717,7 +726,9 @@
     if (!ccsHomeToys) {
       if (typeof Rn == "undefined" || !Rn) return;
       ccsHomeToys = [];
-      for (let rec of z.homeToys ?? []) {
+      z.homeToys = (z.homeToys ?? []).filter((rec) => ccsMenuLook(rec.k, rec).t === "model" || /^(plush:|toy:|chew$|cab:)/.test(rec.k));   // v203: ของที่เคยวางเป็นแผ่นการ์ด (ไม่มีโมเดล) เอาออก
+      for (let rec of z.homeToys) {
+        rec.s15 || ((rec.s15 = 1), (rec.s *= 1.15), (rec.y = +(rec.y * 1.15).toFixed(3)));   // v203: ของเล่นเดิมในบ้านใหญ่ขึ้น 15%
         let src = ccsItemSrc(rec.k, rec);
         src.updateMatrixWorld(!0);
         let c = new mt().setFromObject(src).getCenter(new H()),
@@ -771,7 +782,7 @@
   }
   function ccsPlayGrab(r, o) {
     let src = ccsItemSrc(o.k, o.ex ?? o),
-      g = ccsBakeMouth(r, src, (src.userData.card ? 0.17 : 0.21) * 1.2);
+      g = ccsBakeMouth(r, src, (src.userData.card ? 0.17 : 0.21) * 1.38);
     ((r.ccsCarryM = g), (r.ccsCarryT = 1e9), (o.w.visible = !1), (o.inM = !0), (r.ccsPlayFx.look = null));
   }
   function ccsPlayRelease(r, o, fwd, vy, side = 0) {
@@ -904,6 +915,7 @@
   }
   // ผู้เล่นไม่ได้กดเดิน + กำลังวิ่งไปเก็บของเล่น → พาน้องเดินไปหาของเอง · ผู้เล่นกดเดิน → เลิกเล่น (วางของ)
   function ccsAutoMove(n, s, o) {
+    if (typeof ccsPK != "undefined" && ccsPK) return [0, 0];   // v203: ดวลจุดโทษ — กดทิศทางไว้เล็ง/เลือกทางรับเท่านั้น ตัวน้องไม่เดิน/ไม่หันตาม
     let p = ccsPlay;
     if (!p) return null;
     if (Math.hypot(s, o) > 0.15) {
@@ -996,11 +1008,19 @@
     if (!d || d.rig !== r) return;
     let home = typeof Rn != "undefined" && Rn && Se === Rn && Rn.bed && Rn.exit;
     if (j.sleeping && home) {
-      let b = Rn.bed,
+      let br = Rn.bedRect ?? { x: Rn.bed.x, z: Rn.bed.z, hw: 1, hd: 1 },
+        b = r.ccsSleepFix ? { x: br.x, z: br.z } : Rn.bed,
         ex = Rn.exit,
-        yw = Math.atan2(ex.x - b.x, ex.z - b.z),
+        alongX = br.hw >= br.hd,   // v203: นอนตามแนวยาวของเบาะ (ตรงพอดีเบาะ ไม่เฉียง) หันหัวไปฝั่งประตู
+        yw = alongX ? (ex.x >= br.x ? Math.PI / 2 : -Math.PI / 2) : ex.z >= br.z ? 0 : Math.PI,
         sc = (r.root.scale.x || 0.8) / 0.8;
       ((d.dir = yw), (r.yaw = yw), (r.ccsSleepSide = 1));
+      r.ccsSleepT = (r.ccsSleepT ?? 0) + e;
+      if (!r.ccsSleepFix && r.ccsSleepT > 1.2) {   // จัดตัวให้อยู่กลางเบาะพอดี (วัดจากขอบเขตตัวจริงหลังนอนตะแคงแล้ว)
+        r.root.updateMatrixWorld(!0);
+        let bb = new mt().setFromObject(r.root, !0), c2 = bb.getCenter(new H());
+        (d.pos.x += br.x - c2.x, d.pos.z += br.z - c2.z, (r.ccsSleepFix = 1));
+      }
       typeof gp == "function" && gp(r) !== "sleep" && (Io(r, "sleep"), (r.ccsSleep = 1));
       if (!ccsHug && ccsHomeToys?.length) {
         let t = ccsHomeToys.find((q) => /^plush:/.test(q.k)) ?? ccsHomeToys.find((q) => /^toy:/.test(q.k) || q.k === "chew");
@@ -1020,7 +1040,7 @@
         (w.position.set(b.x + fx * 0.22 * sc + rx * 0.36 * sc, w.position.y + (Rn.bedY + 0.02 - bb.min.y), b.z + fz * 0.22 * sc + rz * 0.36 * sc), (w.rotation.y = yw + Math.PI * 0.5), (w.rotation.z = 0.25), (r.ccsHugOn = 1));
       }
     } else if (r.ccsSleepSide) {
-      ((r.ccsSleepSide = 0), (r.ccsHugOn = 0), (r.ccsSleep = 0));
+      ((r.ccsSleepSide = 0), (r.ccsHugOn = 0), (r.ccsSleep = 0), (r.ccsSleepT = 0), (r.ccsSleepFix = 0));
       if (ccsHug) {
         let w = ccsHug.t.w;
         (w.position.copy(ccsHug.p0), (w.rotation.y = ccsHug.r0), (w.rotation.z = 0), w.scale.setScalar(ccsHug.s0), (ccsHug = null));
@@ -1141,6 +1161,129 @@
       }
     }
   }
+  // ===== v203: เพื่อนหมา — เดินตาม / อยู่เฝ้าบ้าน · คาบของกินไปเป็นของขวัญ · ชวนวิ่งเล่น =====
+  function ccsCompMode(n) {
+    return (z.compMode ?? [])[n] === "h" ? "h" : "f";
+  }
+  function ccsCompSet(n, m) {
+    let t = Pr[n];
+    (((z.compMode ??= [])[n] = m), _t(z), t && ((t.homeP = null), (t.fun = null)));
+    De(m === "h" ? `🏠 ${t?.sale?.name ?? "เพื่อน"} กลับไปเฝ้าบ้านแล้ว · เข้าบ้านไปเล่นด้วยกันได้นะ` : `🐾 ${t?.sale?.name ?? "เพื่อน"} จะเดินตามไปทุกที่`, 2600);
+  }
+  function ccsCompChoose(n) {   // เลือกตอนรับเลี้ยง: เดินตาม / เฝ้าบ้าน
+    let t = Pr[n];
+    if (!t || typeof Gi != "function") return;
+    Gi(`${t.sale?.icon ?? "🐶"} ${t.sale?.name ?? "เพื่อนใหม่"}`, `<p class="note">อยากให้${t.sale?.name ?? "เพื่อน"}ทำอะไร? เปลี่ยนได้ทีหลังที่ร้านสัตว์เลี้ยง</p><button class="bigbtn" data-cm="f">🐾 เดินตามไปด้วยกัน</button><button class="bigbtn" data-cm="h">🏠 อยู่เฝ้าบ้าน</button>`);
+    document.querySelectorAll("[data-cm]").forEach((b) => b.addEventListener("click", () => (ccsCompSet(n, b.dataset.cm), qs())));
+  }
+  function ccsCompNear(d, r = 1.45) {
+    let best = null;
+    for (let n = 0; n < Pr.length; n++) {
+      let t = Pr[n];
+      if (!t.rig.root.visible) continue;
+      let q = Math.hypot(t.pos.x - d.pos.x, t.pos.z - d.pos.z);
+      q < r && (!best || q < best.q) && (best = { t, n, q });
+    }
+    return best;
+  }
+  function ccsCompAction(d) {
+    let c = typeof Pr != "undefined" && ccsCompNear(d);
+    if (!c || c.t.fun) return null;
+    let nm = c.t.sale?.name ?? "เพื่อน", h = ccsHold;
+    if (h && h.kind === "food" && h.ph === "carry") return [`🎁 ให้${ccsItemName(h.l)}กับ${nm}`, () => ccsCompGift(c)];
+    if (!h && !ccsPlay) return [`🐾 ชวน${nm}วิ่งเล่น`, () => ccsCompPlay(c)];
+    return null;
+  }
+  function ccsCompPose(rig, p, dur) {
+    Io(rig, p);
+    let o = B6.get(rig);
+    o && ((o.it = 0), (o.end = dur));
+  }
+  function ccsCompGift(c) {   // วางของกินตรงหน้าเพื่อน → เพื่อนก้มกินทีละคำ ดีใจ
+    let h = ccsHold, t = c.t, r = Le[0].rig;
+    if (!h) return;
+    (h.g && (h.g.parent?.remove(h.g), h.g.traverse((o) => o.isMesh && o.geometry.dispose())), r.ccsCarryM === h.g && (r.ccsCarryM = null), (ccsHold = null));
+    let src = ccsItemSrc(h.k, h.ex);
+    src.updateMatrixWorld(!0);
+    let bb = new mt().setFromObject(src), sz = bb.getSize(new H()), ce = bb.getCenter(new H()),
+      k = (0.2 * ((t.rig.root.scale.x || 0.5) / 0.6)) / Math.max(sz.x, sz.y, sz.z, 1e-3), w = new J(),
+      yw = Math.atan2(Le[0].pos.x - t.pos.x, Le[0].pos.z - t.pos.z);
+    (src.position.sub(new H(ce.x, bb.min.y, ce.z)), w.add(src), w.scale.setScalar(k));
+    (w.position.set(t.pos.x + Math.sin(yw) * 0.32, (t.rig.root.position.y || 0) + 0.005, t.pos.z + Math.cos(yw) * 0.32), w.traverse((o) => o.isMesh && (o.userData.noOcc = !0)), K.add(w));
+    ((t.fun = { k: "eat", t: 0, dur: 3.6, w, ws: k, yw, bt: 0.4, src }), ccsCompPose(t.rig, "eatfloor", 3.6), ccsActPose("happy", 1.6), ke("pop"));
+    (rt(`🎁 ${t.sale?.name ?? "เพื่อน"} ได้ของขวัญ!`, t.pos.clone().setY(1.2), "cool"), ccsDogSay?.("happy"));
+    ((z.compLove = (z.compLove ?? 0) + 1), _t(z));
+  }
+  function ccsCompPlay(c) {   // วิ่งเล่นด้วยกัน: เพื่อนโค้งชวนเล่น แล้ววิ่งวนรอบน้องเป็นวงกลม (zoomies) แล้วกระโดดดีใจ
+    let t = c.t, d = Le[0];
+    ((t.fun = { k: "zoom", t: 0, dur: 7, a: Math.atan2(t.pos.z - d.pos.z, t.pos.x - d.pos.x), dirA: Math.random() < 0.5 ? 1 : -1 }), ccsCompPose(t.rig, "bow", 1.1), ccsActPose("bow", 1.4, "happy", 2.2), ke("pop"), ccsDogSay?.("bark"));
+    rt("🐾 วิ่งเล่นกัน!", d.pos.clone().setY(1.4), "cool");
+  }
+  function ccsCompFunTick(t, i) {   // คืนค่า true = จัดการตำแหน่ง/ท่าของเพื่อนตัวนี้ในเฟรมนี้แล้ว
+    let f = t.fun, d = Le[0];
+    if (!f) return !1;
+    f.t += i;
+    if (f.k === "eat") {
+      let w = f.w;
+      (f.bt -= i) < 0 && f.t < f.dur - 0.4 && ((f.bt = 0.55), w.scale.setScalar(f.ws * Math.max(0.08, 1 - f.t / f.dur)), ccsDogSay?.("chomp"), ccsCrumbsAt(w.position, { src: f.src }, 3));
+      ((t.spd = 0), (t.rig.root.position.x = t.pos.x), (t.rig.root.position.z = t.pos.z), Qi(t.rig, i, 0, f.yw));
+      if (f.t > f.dur) {
+        (K.remove(w), (t.fun = null), ccsCompPose(t.rig, "happy", 2), rt("💕", t.pos.clone().setY(1.1), "cool"), ke("heart"));
+        De(`💕 ${t.sale?.name ?? "เพื่อน"} อิ่มแล้ว ดีใจมาก! (สนิทกันขึ้น)`, 2200);
+      }
+      return !0;
+    }
+    if (f.k === "zoom") {
+      let rr = 1.9 + 0.3 * Math.sin(f.t * 1.7);
+      f.t > 1.1 && (f.a += f.dirA * i * 2.6);
+      let tx = d.pos.x + Math.cos(f.a) * rr, tz = d.pos.z + Math.sin(f.a) * rr, dx = tx - t.pos.x, dz = tz - t.pos.z, L = Math.hypot(dx, dz);
+      if (f.t > 1.1 && L > 0.05) {
+        let sp = Math.min(L / i, 5.2), nx = t.pos.x + (dx / L) * sp * i, nz = t.pos.z + (dz / L) * sp * i, np = new H(nx, 0, nz);
+        (typeof ri == "function" && ri(np, 0.3, !1, !0)) || (t.pos.x = nx, t.pos.z = nz);
+        ((t.spd = sp), (t.dir = Math.atan2(dx, dz)));
+      } else t.spd = 0;
+      ((t.rig.root.position.x = t.pos.x), (t.rig.root.position.z = t.pos.z), Qi(t.rig, i, t.spd, t.spd > 0.3 ? t.dir : Math.atan2(d.pos.x - t.pos.x, d.pos.z - t.pos.z)));
+      Math.random() < i * 0.8 && ccsDogSay?.("happy");
+      if (f.t > f.dur) {
+        ((t.fun = null), (t.spd = 0), ccsCompPose(t.rig, "happy", 2.2), ccsActPose("happy", 2), rt("💕 สนุกจัง!", t.pos.clone().setY(1.1), "cool"), ke("heart"));
+        ((z.energy = Math.max(0, (z.energy ?? 100) - 3)), (z.compLove = (z.compLove ?? 0) + 1), _t(z));
+      }
+      return !0;
+    }
+    return !1;
+  }
+  function ccsCompHomeTick(t, n, i) {   // เพื่อนที่เฝ้าบ้าน: อยู่ในบ้าน เดินเล่น/นอนข้างเบาะ
+    let inHome = typeof Rn != "undefined" && Rn && Se === Rn;
+    t.rig.root.visible = !!inHome;
+    if (!inHome) return;
+    let B = Rn.bounds, mg = 0.8;
+    if (!t.homeP) {
+      let p = new H();
+      for (let q = 0; q < 20; q++) if ((p.set(B.x0 + mg + Math.random() * (B.x1 - B.x0 - 2 * mg), 0, B.z0 + mg + Math.random() * (B.z1 - B.z0 - 2 * mg)), !ri(p, 0.35))) break;
+      ((t.homeP = p.clone()), t.pos.copy(p), (t.hw = 0));
+    }
+    if (ccsCompFunTick(t, i)) return;
+    let sleeping = !!j.sleeping;
+    if (sleeping) {   // น้องนอน → เพื่อนเดินไปนอนข้างเบาะ
+      let bs = Rn.bedRect ?? { x: Rn.bed.x, z: Rn.bed.z, hw: 0.8, hd: 0.8 };
+      t.homeP.set(bs.x + (n % 2 ? 1 : -1) * (bs.hw + 0.5), 0, bs.z + (n - 1) * 0.6);
+    } else if ((t.hw = (t.hw ?? 0) - i) < 0) {
+      t.hw = 4 + Math.random() * 6;
+      let p = new H();
+      for (let q = 0; q < 12; q++) if ((p.set(B.x0 + mg + Math.random() * (B.x1 - B.x0 - 2 * mg), 0, B.z0 + mg + Math.random() * (B.z1 - B.z0 - 2 * mg)), !ri(p, 0.35))) { t.homeP.copy(p); break; }
+    }
+    let dx = t.homeP.x - t.pos.x, dz = t.homeP.z - t.pos.z, L = Math.hypot(dx, dz);
+    if (L > 0.25) {
+      let sp = Math.min(1.6, L * 2), np = new H(t.pos.x + (dx / L) * sp * i, 0, t.pos.z + (dz / L) * sp * i);
+      ri(np, 0.3) ? (t.hw = 0) : t.pos.copy(np);
+      ((t.spd = sp), (t.dir = Math.atan2(dx, dz)));
+    } else t.spd = 0;
+    {
+      let d0 = Le[0].pos, dx = t.pos.x - d0.x, dz = t.pos.z - d0.z, q = Math.hypot(dx, dz);
+      !sleeping && q < 0.95 && q > 1e-3 && ((t.pos.x = d0.x + (dx / q) * 0.95), (t.pos.z = d0.z + (dz / q) * 0.95));
+    }
+    (t.rig.root.position.set(t.pos.x, 0, t.pos.z), hT(t.rig, i, t.spd > 0.3, sleeping && L < 0.4, !1), Qi(t.rig, i, t.spd, t.spd > 0.3 ? t.dir : null));
+  }
   function ccsDrinkFx(r) {
     if (typeof ccsWEmit != "function") return;
     let d = Le[0],
@@ -1179,6 +1322,7 @@
   }
   function ccsPackVis(r) {
     r = r ?? Le[0]?.rig;
+    if (r && r !== Le[0]?.rig) return void r.ccsPackG?.parent?.remove(r.ccsPackG);   // v203: เป้มีแค่บนหลังน้องตัวหลัก (เพื่อนไม่ใส่เป้)
     let b = r?.slots?.back;
     if (!b || !r.backY || !r.chowF) return;
     let on = ccsPack().length > 0 && !b.children.some((o) => o.name !== "ccsPackG"),
@@ -1331,31 +1475,162 @@
   var CCS_FOODMAP = [
     [/^kibble$/, () => ccsBowlFood("kib")],
     [/^can$/, () => ccsM("dk_fc_37")],
-    [/^beef$/, () => ccsM("Meat_Steak_1", 7948848, 0.85)],
-    [/^chicken$/, () => ccsM("Meat_on_Bone")],
-    [/^salmon$/, () => ccsM("Salmon_Steak")],
-    [/^snack$/, () => ccsM("cookie_006")],
+    [/^beef$/, () => ccsM("deli_31")],   // v203: ของจริงจากไฟล์โมเดลในเกม
+    [/^chicken$/, () => ccsM("leg_0")],
+    [/^salmon$/, ccsSalmonModel],
+    [/^snack$/, () => ccsM("cookie_7")],
     [/^water$/, () => ccsM("dk_fc_36")],
-    [/^fruit$/, () => ccsM("Watermelon_Slice_1")],
-    [/^treat$/, () => ccsM("Sausage", 9134642)],
+    [/^fruit$/, () => ccsM("dk_apple")],
+    [/^treat$/, () => ccsM("cookie_9")],
+    [/^st:ไก่ย่างต้นตำรับ/, () => ccsM("roast")],   // v203: ไก่ทั้งตัวจากตู้ย่าง
     [/^st:น่องไก่/, () => ccsM("leg_0")],
     [/^st:สะโพกไก่/, () => ccsM("food_thigh")],
     [/^st:ปีก/, () => ccsM("food_wing")],
     [/^st:ตับไก่/, ccsSkewer],
     [/^st:ข้าวอบไก่/, () => ccsM("food_rice")],
-    [/^st:อกไก่/, () => ccsM("Meat_Steak_1", 13147230, 1)],
+    [/^st:อกไก่/, ccsBreastModel],
     [/^st:เรือซาชิมิ/, () => ccsM("sashimi_boat")],
-    [/^st:ปลาทู/, () => ccsM("Sardine")],
-    [/^st:แซลมอน/, () => ccsM("Salmon_Steak")],
-    [/^st:ปลานิล/, () => ccsM("Sardine", 14209200)],
-    [/^st:กุ้ง/, () => ccsM("Shrimp")],
-    [/^st:ซุปปลา/, () => ccsBowlFood("soup")],
-    [/^st:ขนมปัง/, () => ccsM("Bread_2")],
+    [/^st:ปลาทู/, () => ccsFishModel("mackerel")],
+    [/^st:แซลมอน/, ccsSalmonModel],
+    [/^st:ปลานิล/, () => ccsFishModel("tilapia")],
+    [/^st:กุ้ง/, () => ccsM("shrimp_001")],
+    [/^st:ซุปปลา/, () => ccsM("dk_ramen")],
+    [/^st:ขนมปัง/, () => ccsM("dk_bread_0")],
     [/^st:เพรทเซล/, ccsPretzel],
-    [/^st:ชีสเค้ก/, () => ccsM("cheesecake_001")],
+    [/^st:ชีสเค้ก/, () => ccsM("breadpk_27")],
     [/^st:วาฟเฟิล/, ccsWaffle],
-    [/^st:พาย/, () => ccsM("Pie")],
+    [/^st:พาย/, ccsPieModel],
   ];
+  // ===== v203: อาหารที่ไม่มีโมเดลจริงในเกม → ปั้นใหม่ให้ดูเป็นธรรมชาติ (ผิวจาก canvas) =====
+  function ccsTexC(w, h, draw) {
+    let cv = document.createElement("canvas");
+    ((cv.width = w), (cv.height = h), draw(cv.getContext("2d"), w, h));
+    let t = new ut(cv);
+    return ((t.colorSpace = Ye), t);
+  }
+  function ccsNoiseDots(g, w, h, n, cols) {
+    for (let q = 0; q < n; q++) ((g.fillStyle = cols[q % cols.length]), g.beginPath(), g.arc(Math.random() * w, Math.random() * h, 0.6 + Math.random() * 2.2, 0, 7), g.fill());
+  }
+  var ccsFoodTex = {};
+  function ccsBreastModel() {   // อกไก่ย่าง: ชิ้นอกนูน ผิวเหลืองทอง รอยตะแกรงไหม้
+    let tx = (ccsFoodTex.breast ??= ccsTexC(256, 128, (g, w, h) => {
+      let gr = g.createLinearGradient(0, 0, 0, h);
+      (gr.addColorStop(0, "#e8b36a"), gr.addColorStop(0.5, "#d69a50"), gr.addColorStop(1, "#c98a45"), (g.fillStyle = gr), g.fillRect(0, 0, w, h));
+      ccsNoiseDots(g, w, h, 700, ["rgba(140,80,30,.25)", "rgba(255,225,170,.3)"]);
+      ((g.strokeStyle = "rgba(70,35,12,.75)"), (g.lineWidth = 7), (g.lineCap = "round"));
+      for (let q = 0; q < 6; q++) (g.beginPath(), g.moveTo(20 + q * 44, 6), g.lineTo(-10 + q * 44, h - 6), g.stroke());
+    }));
+    let o = new J(), m = new R(new we(1, 28, 18), new X({ map: tx, roughness: 0.55 }));
+    (m.scale.set(0.17, 0.055, 0.1), (m.position.y = 0.04), o.add(m));
+    let t2 = new R(new we(1, 18, 12), new X({ map: tx, roughness: 0.55 }));
+    (t2.scale.set(0.08, 0.045, 0.06), t2.position.set(0.13, 0.035, 0.02), o.add(t2));
+    return o;
+  }
+  function ccsBodyGeo(L, Hh, W, prof, NU = 26, NV = 18) {   // ตัวปลา/ชิ้นเนื้อ: วงรีตามแนวยาว x (รัศมีตาม prof(u)) · uv: u ตามยาว v รอบตัว
+    let P = [], U = [], I = [];
+    for (let a = 0; a <= NU; a++) {
+      let u = a / NU, r = prof(u), x = (u - 0.5) * L;
+      for (let b = 0; b <= NV; b++) {
+        let v = b / NV, t = v * Math.PI * 2;
+        (P.push(x, Math.cos(t) * Hh * r, Math.sin(t) * W * r), U.push(u, 0.5 + 0.5 * Math.cos(t)));
+      }
+    }
+    for (let a = 0; a < NU; a++) for (let b = 0; b < NV; b++) { let p = a * (NV + 1) + b, q = p + NV + 1; I.push(p, q, p + 1, q, q + 1, p + 1); }
+    let g = new qe();
+    (g.setAttribute("position", new Je(new Float32Array(P), 3)), g.setAttribute("uv", new Je(new Float32Array(U), 2)), g.setIndex(I), g.computeVertexNormals());
+    return g;
+  }
+  function ccsSalmonModel() {   // แซลมอนย่าง: ชิ้นเนื้อส้มโค้งมน มีลายไขมันขาวเฉียง ขอบเกรียมนิด ๆ หนังเงินด้านล่าง
+    let tx = (ccsFoodTex.salmon2 ??= ccsTexC(256, 128, (g, w, h) => {
+      let gr = g.createLinearGradient(0, 0, 0, h);
+      (gr.addColorStop(0, "#c96a3c"), gr.addColorStop(0.25, "#f2925f"), gr.addColorStop(0.75, "#f6a072"), gr.addColorStop(1, "#cfd6d8"), (g.fillStyle = gr), g.fillRect(0, 0, w, h));
+      ((g.strokeStyle = "rgba(255,238,222,.8)"), (g.lineWidth = 2.5));
+      for (let q = -6; q < 22; q++) (g.beginPath(), g.moveTo(q * 14, h * 0.15), g.quadraticCurveTo(q * 14 + 12, h * 0.5, q * 14 + 2, h * 0.82), g.stroke());
+      ccsNoiseDots(g, w, h, 500, ["rgba(190,90,45,.25)", "rgba(255,200,160,.3)"]);
+      g.fillStyle = "rgba(110,50,20,.35)";
+      for (let q = 0; q < 4; q++) g.fillRect(30 + q * 55, 0, 9, h * 0.3);
+    }));
+    let o = new J(),
+      m = new R(ccsBodyGeo(0.3, 0.05, 0.085, (u) => Math.pow(Math.sin(Math.PI * Math.min(1, Math.max(0, u * 0.94 + 0.03))), 0.45)), new X({ map: tx, roughness: 0.45 }));
+    ((m.position.y = 0.045), m.scale.set(1, 0.85, 1), o.add(m));
+    return o;
+  }
+  function ccsFishModel(kind) {   // ปลาทูนึ่ง (ตัวเรียว หลังเขียวคล้ำลายหยัก ท้องเงิน) / ปลานิลนึ่ง (ตัวป้อม ลายพาดจาง ๆ) · ครีบหลัง ครีบหาง ตา
+    let mk = kind === "mackerel",
+      tx = (ccsFoodTex[kind + "2"] ??= ccsTexC(256, 128, (g, w, h) => {
+        let gr = g.createLinearGradient(0, 0, 0, h);
+        mk ? (gr.addColorStop(0, "#f2f1ea"), gr.addColorStop(0.45, "#c9d0cc"), gr.addColorStop(0.62, "#6f8f90"), gr.addColorStop(1, "#2d4448")) : (gr.addColorStop(0, "#ecebe3"), gr.addColorStop(0.5, "#a7aaa0"), gr.addColorStop(1, "#4d554f"));
+        ((g.fillStyle = gr), g.fillRect(0, 0, w, h));
+        if (mk) { (g.strokeStyle = "rgba(25,40,42,.75)"), (g.lineWidth = 2.5); for (let q = 0; q < 26; q++) (g.beginPath(), g.moveTo(q * 10, h * 0.66), g.quadraticCurveTo(q * 10 + 6, h * 0.82, q * 10 - 2, h), g.stroke()); }
+        else { g.fillStyle = "rgba(40,45,40,.2)"; for (let q = 0; q < 9; q++) g.fillRect(20 + q * 25, h * 0.45, 9, h * 0.55); }
+        ccsNoiseDots(g, w, h, 700, ["rgba(255,255,255,.22)", "rgba(0,0,0,.08)"]);
+        g.fillStyle = "rgba(60,40,30,.35)";   // นึ่งแล้ว: หนังย่นเป็นจุดคล้ำเล็กน้อย
+        for (let q = 0; q < 30; q++) g.fillRect(Math.random() * w, Math.random() * h * 0.6, 3, 1.5);
+      })),
+      mt3 = new X({ map: tx, roughness: 0.32, metalness: 0.12 }),
+      fin = new X({ color: mk ? 6979450 : 7895160, roughness: 0.5, side: Ke, transparent: !0, opacity: 0.85 }),
+      L = mk ? 0.42 : 0.36, Hh = mk ? 0.055 : 0.085, W = mk ? 0.03 : 0.035,
+      o = new J(),
+      b = new R(ccsBodyGeo(L, Hh, W, (u) => (u < 0.08 ? 0.25 + u * 4 : 1) * Math.pow(Math.sin(Math.PI * (0.12 + u * 0.8)), 0.65) * (u > 0.9 ? 1 - (u - 0.9) * 6 : 1) + 0.02), mt3);
+    ((b.position.y = Hh + 0.005), (b.rotation.x = 0), o.add(b));
+    let tail = new qe(), tl0 = -L / 2 + 0.02;   // ครีบหางแฉก
+    (tail.setAttribute("position", new Je(new Float32Array([tl0, 0, 0, tl0 - 0.09, 0.06, 0, tl0 - 0.06, 0, 0, tl0, 0, 0, tl0 - 0.06, 0, 0, tl0 - 0.09, -0.06, 0]), 3)), tail.computeVertexNormals());
+    let tm = new R(tail, fin);
+    ((tm.position.y = Hh + 0.005), o.add(tm));
+    let dg = new qe();   // ครีบหลัง
+    (dg.setAttribute("position", new Je(new Float32Array([-0.08, 0, 0, 0.06, 0, 0, -0.04, 0.05, 0]), 3)), dg.computeVertexNormals());
+    let dm = new R(dg, fin);
+    (dm.position.set(0, Hh * 2 - 0.006, 0), o.add(dm));
+    for (let sg of [-1, 1]) { let ey = new R(new we(0.011, 10, 8), new X({ color: 14540253, roughness: 0.15 })); ey.position.set(L / 2 - 0.045, Hh * 1.25, sg * W * 0.75); o.add(ey); let pu = new R(new we(0.006, 8, 6), new X({ color: 1118481 })); pu.position.set(L / 2 - 0.042, Hh * 1.25, sg * W * 0.95); o.add(pu); }
+    return o;
+  }
+  function ccsPieModel() {   // พายไก่: แป้งพายสีทอง ขอบจีบ หน้าตาข่ายไขว้
+    let tx = (ccsFoodTex.pie ??= ccsTexC(256, 256, (g, w, h) => {
+      ((g.fillStyle = "#8a4a1e"), g.fillRect(0, 0, w, h));
+      g.fillStyle = "#e2a85c";
+      for (let q = 0; q < 6; q++) (g.fillRect(16 + q * 40, 0, 22, h), g.fillRect(0, 16 + q * 40, w, 22));
+      ccsNoiseDots(g, w, h, 600, ["rgba(170,95,35,.35)", "rgba(255,225,160,.35)"]);
+    }));
+    let o = new J(),
+      crust = new X({ color: 14524250, roughness: 0.6 }),
+      body = new R(new re(0.15, 0.13, 0.07, 32), crust);
+    ((body.position.y = 0.035), o.add(body));
+    let top = new R(new re(0.145, 0.145, 0.006, 32), [new X({ color: 14524250 }), new X({ map: tx, roughness: 0.55 }), crust]);
+    ((top.position.y = 0.072), o.add(top));
+    for (let q = 0; q < 22; q++) { let a = (q / 22) * Math.PI * 2, k2 = new R(new we(0.018, 8, 6), crust); k2.scale.set(1, 0.7, 1.2); k2.position.set(Math.cos(a) * 0.15, 0.07, Math.sin(a) * 0.15); o.add(k2); }
+    return o;
+  }
+  // ของกินที่เก็บได้ในฉาก → โมเดลจริงในเกม (ไม่มีก็ปั้นใหม่)
+  var CCS_PICKREAL = { "ปลาย่าง": () => ccsFishModel("mackerel"), "น่องไก่": () => ccsM("leg_0"), "สเต๊กติดกระดูก": () => ccsM("deli_35"), "ไส้กรอก": () => ccsM("sasuage_003"), "ปลาแซลมอนย่าง": ccsSalmonModel, "ไข่ต้ม": () => ccsM("egg_001"), "ข้าวไข่": () => ccsM("dk_bento"), "ฟักทองนึ่ง": () => ccsM("Pumpkin_Quarter"), "แอปเปิ้ล": () => ccsM("dk_apple"), "แตงโม": () => ccsM("watermelon_003"), "ช็อกโกแลต": () => ccsM("bar_001") },
+    ccsPickSz = {},
+    ccsPickT = 0;
+  function ccsPickModel(t) {
+    let f = CCS_PICKREAL[t.name];
+    if (!f) return null;
+    let o = null;
+    try { o = f(); } catch (e) {}
+    if (!o) return null;
+    let sz = (ccsPickSz[t.name] ??= (() => { let q = t.ccsMake0 ? t.ccsMake0() : null; if (!q) return 0.35; q.updateMatrixWorld(!0); let s2 = new mt().setFromObject(q).getSize(new H()); return Math.max(s2.x, s2.y, s2.z) || 0.35; })());
+    o.updateMatrixWorld(!0);
+    let bb = new mt().setFromObject(o), s3 = bb.getSize(new H()), c = bb.getCenter(new H()), k = (sz * 1.15) / Math.max(s3.x, s3.y, s3.z, 1e-3), g = new J();
+    (o.position.sub(new H(c.x, bb.min.y, c.z)), g.add(o), (o.parent.scale.setScalar(k)));
+    let w = new J();
+    return (w.add(g), (w.userData.real = 1), w);
+  }
+  function ccsPickTick(e) {   // เปลี่ยนโมเดลของกินในฉากเป็นของจริงเมื่อโหลดโมเดลเสร็จ
+    if ((ccsPickT -= e) > 0 || typeof z4 == "undefined" || typeof pi == "undefined") return;
+    ccsPickT = 2;
+    // v203: หมาตัวอื่น (เพื่อน/หมาในเมือง/ในร้าน) วาดหลังเงาเอ็กซเรย์ของน้อง → ยืนบังกันแล้วไม่ขึ้นเงาสีส้มซ้อนทับตัวเพื่อน
+    for (let L of [typeof Pr != "undefined" ? Pr : [], typeof El != "undefined" ? El : [], typeof wT != "undefined" ? wT : []])
+      for (let q of L) q.rig?.root && !q.rig.ro3 && ((q.rig.ro3 = 1), q.rig.root.traverse((m) => m.isMesh && (m.renderOrder = 3)));
+    for (let t of pi) if (!t.ccsMake0) ((t.ccsMake0 = t.make), (t.make = () => ccsPickModel(t) ?? t.ccsMake0()));
+    for (let b of z4) {
+      if (b.kind !== "food" || b.sp.userData.real) continue;
+      let n = ccsPickModel(pi[b.food]);
+      if (!n) continue;
+      (n.scale.setScalar(1.5), n.position.copy(b.sp.position), (n.rotation.y = b.sp.rotation.y), (n.visible = b.sp.visible), K.remove(b.sp), K.add(n), (b.sp = n));
+    }
+  }
   // คืนฟังก์ชันสร้างโมเดลอาหารจริงของเมนูนี้ (ไม่มี → null)
   function ccsFoodFn(k) {
     for (let [re2, f] of CCS_FOODMAP)

@@ -2863,6 +2863,7 @@
         }
         b.rig.root.position.copy(b.pos);
         let v = b.spd > 0;
+        typeof hT == "function" && hT(b.rig, e, v, !1, !1);   // v203: หมาในเมืองทำท่าทางได้ครบ (นั่ง นอน ดม หาว บิดขี้เกียจ ฯลฯ)
         Qi(
           b.rig,
           e,

@@ -2990,12 +2990,13 @@
       s.root.position.set(t.pos.x, c, t.pos.z);
       // ยืนเฉย ๆ หันมองน้องเชาที่มาดูคอก
       let a = t.st === 1 ? (t.yawT ?? null) : e && e.distanceTo(t.pos) < 3.5 ? Math.atan2(e.x - t.pos.x, e.z - t.pos.z) : null;
-      (Number.isFinite(s.yaw) || (s.yaw = 0), Qi(s, i, t.sp * 2.2, a)); // v113: กันมุม NaN (เดิมทำให้น้องหมาในคอกหายทั้งคอก)
+      (Number.isFinite(s.yaw) || (s.yaw = 0), hT(s, i, t.st === 1 || t.sp > 0.15, !1, !1), Qi(s, i, t.sp * 2.2, a)); // v203: ลูกหมาในร้านทำท่าทาง/อารมณ์ได้ครบเหมือนตัวใหญ่ · v113: กันมุม NaN (เดิมทำให้น้องหมาในคอกหายทั้งคอก)
     }
   }
   var Q3 = {};
   function RT(i) {
     if (i === "breast") return id("food_breast");
+    if (i === "roast") return id("food_roast");   // v203: ไก่ย่างต้นตำรับ (ไก่ทั้งตัวในตู้ย่าง)
     if (i === "liver") return id("food_skewer");
     if (i === "sashimi") return id("sashimi");
     if (i === "wing" || i === "thigh" || i === "rice" || i === "drum") return id("food_" + i);
@@ -3601,6 +3602,19 @@
   }
   var Xk = [
       {
+        icon: "🐔",
+        pic: "roast",
+        name: "ไก่ย่างต้นตำรับ",
+        price: 89,
+        food: 100,
+        energy: 25,
+        note: "ไก่ทั้งตัวจากตู้ย่าง สูตรต้นตำรับป้าอู้ด แกะกระดูกให้ ไม่ปรุงรส",
+        lines: [
+          "ไก่ทั้งตัวร้อน ๆ จากตู้เลยจ้า หอมสุด ๆ",
+          "สูตรต้นตำรับของป้า ย่างช้า ๆ หนังกรอบ",
+        ],
+      },
+      {
         icon: "🍗",
         pic: "drum",
         name: "น่องไก่ย่าง",
@@ -4095,7 +4109,7 @@
         ));
       return;
     }
-    ((z.money -= i.price), e.push(i.key), BE(i.key));
+    ((z.money -= i.price), e.push(i.key), BE(i.key), (((z.compMode ??= [])[e.length - 1] = "f")), setTimeout(() => ccsCompChoose(Pr.length - 1), 450));   // v203: เลือกเดินตาม/เฝ้าบ้าน
     for (let t of Pr) t.rig.root.visible = !Se;
     (ke("catch"),
       De(
@@ -4109,13 +4123,15 @@
   function HT(i, e) {
     if (Se) {
       Vs.length = 0;
-      for (let t of Pr) t.rig.root.visible = !1;
+      Pr.forEach((t, n) => (ccsCompMode(n) === "h" ? ccsCompHomeTick(t, n, i) : (t.rig.root.visible = !1)));   // v203: เพื่อนที่เฝ้าบ้านอยู่ในบ้าน
       return;
     }
     (Vs.length && Vs[0].distanceTo(e.pos) > 4 && (Vs.length = 0),
       (!Vs.length || Vs[0].distanceTo(e.pos) > 0.35) && (Vs.unshift(e.pos.clone()), Vs.length > 60 && Vs.pop()),
       Pr.forEach((t, n) => {
         if (((t.rig.root.visible = !Se), Se)) return;
+        if (ccsCompMode(n) === "h") return void ((t.rig.root.visible = !1), (t.homeP = null));   // v203: เฝ้าบ้านอยู่ ไม่เดินตาม
+        if (ccsCompFunTick(t, i)) return;   // v203: กำลังกินของขวัญ / วิ่งเล่นกับน้อง
         let s =
             Vs.length > 4 + n * 4
               ? Vs[4 + n * 4]
@@ -4162,6 +4178,15 @@
           }
           ((t.spd = a), (t.dir = Math.atan2(r.vel.x, r.vel.z)), r.lastV?.copy(r.vel).multiplyScalar(i));
         } else ((t.spd = 0), o < 2.5 && (t.dir = Math.atan2(e.pos.x - t.pos.x, e.pos.z - t.pos.z)));
+        {   // v203: ไม่ซ้อนทับตัวน้อง/เพื่อนตัวอื่น (เดิมยืนจมเข้าไปในตัวกันเป็นภาพซ้อน)
+          let mn = 0.95, dx = t.pos.x - e.pos.x, dz = t.pos.z - e.pos.z, q = Math.hypot(dx, dz);
+          q < mn && (q < 1e-3 && ((dx = Math.sin(n * 2.1)), (dz = Math.cos(n * 2.1)), (q = 1)), t.pos.x = e.pos.x + (dx / q) * mn, t.pos.z = e.pos.z + (dz / q) * mn);
+          for (let u of Pr)
+            if (u !== t && u.rig.root.visible) {
+              let ax = t.pos.x - u.pos.x, az = t.pos.z - u.pos.z, aq = Math.hypot(ax, az);
+              aq < 0.7 && aq > 1e-3 && ((t.pos.x += (ax / aq) * (0.7 - aq) * 0.5), (t.pos.z += (az / aq) * (0.7 - aq) * 0.5));
+            }
+        }
         (t.rig.root.position.copy(t.pos), (t.rig.root.position.y = x4(t.pos, t.rig.yaw, b4)));
         {
           let c = t,
@@ -4185,13 +4210,14 @@
       ).join("");
     (Gi(
       "ร้านสัตว์เลี้ยง 🐶",
-      `<p class="note">💰 ${z.money} \xB7 เพื่อนที่เดินตามตอนนี้ ${e.length}/${w1} ตัว</p>${t}<button class="catbtn" id="toToys">🧸 ดูของเล่น ตุ๊กตา ขนม</button>`,
+      `<p class="note">💰 ${z.money} \xB7 เพื่อนของน้องตอนนี้ ${e.length}/${w1} ตัว</p>${Pr.map((q, s) => `<div class="row"><span class="ic">${q.sale?.icon ?? "🐶"}</span><div><b>${q.sale?.name ?? "เพื่อน"}</b><small>ตอนนี้: ${ccsCompMode(s) === "h" ? "🏠 เฝ้าบ้าน" : "🐾 เดินตาม"}</small></div><button data-cmode="${s}">${ccsCompMode(s) === "h" ? "🐾 ให้เดินตาม" : "🏠 ให้เฝ้าบ้าน"}</button></div>`).join("")}${t}<button class="catbtn" id="toToys">🧸 ดูของเล่น ตุ๊กตา ขนม</button>`,
     ),
       document.querySelectorAll("[data-dog]").forEach((n) =>
         n.addEventListener("click", () => {
           (Jk(T1[+n.dataset.dog]), gb(i));
         }),
       ),
+      document.querySelectorAll("[data-cmode]").forEach((n) => n.addEventListener("click", () => (ccsCompSet(+n.dataset.cmode, ccsCompMode(+n.dataset.cmode) === "h" ? "f" : "h"), gb(i)))),
       document.getElementById("toToys")?.addEventListener("click", () => v1(i, !0)));
   }
   var ccsMartEmo = {
@@ -4911,6 +4937,7 @@
         hold: (k) => ccsHoldStart(k, ccsPackFind(k)?.label ?? k, !0),
         holdEnd: () => (ccsHoldEnd(), ccsCarryDrop(Le[0].rig, !0)),
         stall: (n, i) => ccsStallBuy([Xk, Yk, DE][n][i]),
+        stallList: (n) => [Xk, Yk, DE][n].map((a) => a.name + "|" + (a.pic ?? "") + "|" + a.icon + "|" + (a.bait ?? "")),
         place: () => ccsHoldPlace(),
         models: () => Object.keys(vp),
         thumb: (n) => ccsThumb("dbg:" + n, () => je(n, 0.3)),
@@ -4922,6 +4949,12 @@
         playSt: () => ccsPlay && { ph: ccsPlay.ph, n: ccsPlay.n, fly: ccsPlay.fly, inM: !!ccsPlay.inM, last: ccsPlay.last, w: ccsPlay.w.position.toArray().map((v) => +v.toFixed(2)) },
         playDo: (a) => { if (ccsPlay) ((ccsPlay.first = !1), (ccsPlay.n = 1), (ccsPlay.last = ""), (ccsPlay.force = a)); },
         prints: () => ccsPrints.length,
+        mkFood: (k) => ccsFoodFn(k)?.(),
+        compGift: () => { let c = ccsCompNear(Le[0], 3); c && ccsCompGift(c); return !!c; },
+        compPlay: () => { let c = ccsCompNear(Le[0], 3); c && ccsCompPlay(c); return !!c; },
+        compMode: (n, m) => ccsCompSet(n, m),
+        kick: () => (Le[0].rig.ccsHit = { k: "kick", t: 0.45, d: 0.45, side: 1 }),
+        foodPick: () => z4.filter((b) => b.kind === "food").map((b) => ({ n: pi[b.food].name, real: !!b.sp.userData.real, p: b.pos.toArray().map((v) => +v.toFixed(1)) })),
         seaItems: () => (ccsSea ?? []).map((o) => ({ k: o.t?.k, p: o.g.position.toArray().map((v) => +v.toFixed(2)), w: o.wait })),
         sleepSt: () => ({ side: Le[0].rig.ccsSleepSide, hug: !!ccsHug, sleeping: j.sleeping, se: Se === Rn, gp: typeof gp, want: gp?.(Le[0].rig), exit: !!Rn?.exit }),
         packAdd: (k) => (ccsPack().push({ k, l: ccsPackFind(k)?.label ?? k }), ccsPackVis(), ccsPackUI()),
@@ -4939,7 +4972,7 @@
         rip: () => ccsRipGet(),
         ripDrop: (x, z, r, a) => ccsRipDrop(x, z, r, a),
         ripFeed: (dt, t) => ccsRipFeed(dt, t),
-        cloudInfo: () => ({ ...ccsCloudInfo, ver: "farm-v202" }),
+        cloudInfo: () => ({ ...ccsCloudInfo, ver: "farm-v203" }),
         fluff: (a, b, c) => ccsFluff(a, b, c),
         swashAt: (x, z) => ccsSwashAt(x, z),
         wet: () => ccsWet,

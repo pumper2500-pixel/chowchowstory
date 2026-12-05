@@ -1899,7 +1899,7 @@ varying float vJz;
             (n.pos.z = h.p.z + g * m),
             h.v > 3 && n.y < 0.05 && (n.vy = 2.6 + Math.random() * 1.5),
             h === t[0] && Math.random() < 0.3 && ke("pop"),
-            h === t[0] && !e.rig.ccsHit && Math.sin(h.dir) * E + Math.cos(h.dir) * g > 0.4 && (e.rig.ccsHit = { k: h.v > 3 ? "kick" : "nose", t: 0.35, d: 0.35, side: Math.cos(h.dir) * E - Math.sin(h.dir) * g > 0 ? -1 : 1 }));   // v191: ดันบอลด้วยจมูก/ปัดด้วยขาหน้า
+            h === t[0] && !e.rig.ccsHit && Math.sin(h.dir) * E + Math.cos(h.dir) * g > 0.4 && (e.rig.ccsHit = { k: h.v > 1.6 ? "kick" : "nose", t: h.v > 1.6 ? 0.45 : 0.35, d: h.v > 1.6 ? 0.45 : 0.35, side: Math.cos(h.dir) * E - Math.sin(h.dir) * g > 0 ? -1 : 1 }));   // v191: ดันบอลด้วยจมูก/ปัดด้วยขาหน้า
         }
       }
       let s = Math.hypot(n.vel.x, n.vel.z);
