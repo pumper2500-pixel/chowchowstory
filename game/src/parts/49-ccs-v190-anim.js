@@ -76,16 +76,10 @@
       pm = r?.poseMesh;
     if (!r?.chowF || !pm?.material?.onBeforeCompile || typeof ccsAccMat != "function" || ccsHold) return;
     ccsCarryDrop(r, !0);
-    let M = r.M,
-      fe = r.faceI?.e,
-      g = new J(),
-      x0 = fe ? (fe[0][0] + fe[1][0]) / 2 : 0;
-    ccsBoneParts((geo) => {
-      geo.translate(x0, M.noseY - 0.098 * M.H, M.noseZ - 0.035 * M.L);
-      let m = new R(geo, ccsAccMat(ccsBoneMat, pm));
-      ((m.frustumCulled = !1), (m.castShadow = !1), g.add(m));
-    });
-    ((g.name = "ccsCarry"), pm.add(g), (r.ccsCarryM = g), (r.ccsCarryT = dur));
+    let src = new J();
+    ccsBoneParts((geo) => src.add(new R(geo, ccsBoneMat)));
+    let g = ccsBakeMouth(r, src, 0.27);
+    ((r.ccsCarryM = g), (r.ccsCarryT = dur));
   }
   function ccsCarryDrop(r, quiet) {
     let g = r.ccsCarryM;
@@ -252,7 +246,7 @@
     }
     // v191: ขึ้น/ลงเนิน ก้มหัวสู้เนินตอนขึ้น · สะดุด → หัวทิ่มแล้วทรงตัว · คาบของ → ปากงับไว้
     ((c.hx += Math.max(-0.4, Math.min(0.4, i.ccsSlope ?? 0)) * 0.35), (S.stum ?? 0) > 0 && (c.hx += 0.3 * Math.sin((S.stum / 0.45) * Math.PI)));
-    i.ccsCarryM && ((c.jaw = 0.32), (c.tng = 0));
+    i.ccsCarryM && ((c.jaw = i.ccsCarryJ ?? 0.5), (c.tng = 0), (S.lkT = 0));
     {   // ลงน้ำ/ขึ้นจากน้ำ
       let dw = i.ccsSwimD ?? 0;
       (dw > 0.08 && (S.d0 ?? 0) <= 0.08 && (S.wen = 0.7), dw < 0.05 && (S.d0 ?? 0) >= 0.05 && (S.wex = 0.6), (S.d0 = dw));
@@ -325,6 +319,7 @@
     ((S.td += ((c.tdroop ?? 1) - S.td) * Math.min(1, e * 10)), (S.ts += ((c.tside ?? 0) - S.ts) * Math.min(1, e * 14)));
     let dbg = i.ccsTgDbg;   // [ยาว, งอ, ข้าง, อ้าปาก, จุดเริ่มงอ] สำหรับปรับลิ้น
     dbg ? ((s.uJaw.value = dbg[3]), ccsTongue(i, dbg[0], dbg[1], dbg[2], 0, dbg[4])) : i.chowF && ccsTongue(i, l.tng ?? 0, S.td, S.ts, c.tcurl ?? 0, S.lkT > 0 ? CCS_LICK[4] : void 0);
+    i.ccsCarryM && (s.uJaw.value = i.ccsCarryJ ?? 0.5);   // v196: คาบอยู่ → งับค้างไว้ (เดิน/วิ่งก็ไม่อ้าหุบ)
     // เสียง (เฉพาะน้องของผู้เล่น)
     if (P && typeof ccsDogSay == "function") {
       let w = a.want;
@@ -373,18 +368,18 @@
     return null;
   }
   // รูปที่เมนูใช้แสดงของชิ้นนี้ (ของที่คาบ/วางต้องเหมือนรูปนี้เป๊ะ): รูปภาพร้าน → emoji เมนู → โมเดล 3D ที่ใช้ทำรูปเมนู
-  function ccsMenuLook(k, ex) {
-    let ff = ccsFoodFn(k);
+  function ccsMenuLook(k, ex, menu) {
+    let ff = menu ? null : ccsFoodFn(k);   // v196b: เมนู/เป้ใช้รูปแบบเดิม · โมเดลอาหารจริงเฉพาะตอนคาบ/วาง
     if (ff) return { t: "model", f: ff, w: ccsPackFind(k) ?? { label: ex?.l } };   // v196: อาหารจริงเป็นโมเดล 3D
     if (ex?.pic) return { t: "img", v: ex.pic };
     if (k.startsWith("st:")) return { t: "emo", v: ex?.icon ?? "🍖" };
     let emo = typeof ccsMartEmo != "undefined" && ccsMartEmo[k];
-    if (emo && !ccsItemKind(k)) return { t: "emo", v: emo };
+    if (emo && (menu || !ccsItemKind(k))) return { t: "emo", v: emo };
     let w = ccsPackFind(k);
     return w && (w.thumb || w.make) ? { t: "model", f: w.thumb || w.make, w } : { t: "emo", v: ccsItemIcon(w?.label ?? ex?.l ?? "") };
   }
   function ccsLookHTML(k, ex) {
-    let L = ccsMenuLook(k, ex);
+    let L = ccsMenuLook(k, ex, !0);
     if (L.t === "img") return `<img src="${RT(L.v)}" alt="" style="width:40px;height:40px;object-fit:contain">`;
     if (L.t === "model") return (typeof ccsThumb == "function" && ccsThumb("w:" + k, L.f)) || ccsItemIcon(L.w?.label);
     return L.v;
@@ -455,7 +450,26 @@
     return ccsDogItemBuy("st:" + a.name, `${a.name} ${a.icon}`, ex);
   }
   // ย้ายโมเดลของไปไว้ในปาก (พิกัดโมเดลดิบที่ปาก) ให้ shader ตัวน้องดัดตามหัว/ขากรรไกร
-  function ccsBakeMouth(r, src, size, dy = 0) {
+  // v196: คาบจริง — หมุนของให้ด้านยาวขวางปาก ด้านบางอยู่ระหว่างฟันบน-ล่าง ส่วนหลังอยู่ในปาก ส่วนหน้ายื่นออกมา
+  //   ของติดไปกับขากรรไกรล่าง (shader CCS_CARRY) แล้วอ้าปากพอดีความหนาของชิ้นนั้น
+  var ccsCarryMats = new Map();
+  function ccsCarryMat(m0, pm) {
+    let k = m0.uuid + pm.material.uuid,
+      c = ccsCarryMats.get(k);
+    if (c) return c;
+    let dm = pm.material,
+      hook = dm.onBeforeCompile,
+      own = m0.onBeforeCompile;
+    c = m0.clone();
+    ((c.onBeforeCompile = (sh, r) => {
+      own && own.call(m0, sh, r);
+      let fs = sh.fragmentShader;
+      (hook.call(dm, sh, r), (sh.fragmentShader = fs), (sh.vertexShader = "#define CCS_CARRY\n" + sh.vertexShader));
+    }),
+      (c.customProgramCacheKey = () => "ccsCarry" + (dm.customProgramCacheKey?.() ?? "") + (m0.customProgramCacheKey?.() ?? "") + (own ? "o" : "")));
+    return (ccsCarryMats.set(k, c), c);
+  }
+  function ccsBakeMouth(r, src, size) {
     let pm = r.poseMesh,
       M = r.M,
       fe = r.faceI?.e,
@@ -465,17 +479,38 @@
     let bb = new mt().setFromObject(src),
       sz = bb.getSize(new H()),
       c = bb.getCenter(new H()),
-      k = size / Math.max(sz.x, sz.y, sz.z, 1e-3),
-      T = new Oe().makeTranslation(x0, M.noseY - 0.1 * M.H + dy * M.H, M.noseZ - 0.005 * M.L + (dy ? 0.01 * M.L : 0)).multiply(new Oe().makeScale(k, k, k)).multiply(new Oe().makeTranslation(-c.x, -c.y, -c.z));
+      d = [["x", 0, sz.x], ["y", 1, sz.y], ["z", 2, sz.z]].sort((a, b) => b[2] - a[2]),   // ยาว · กลาง · บาง
+      Rm = new Oe(),
+      e = Rm.elements;
+    e.fill(0);
+    ((e[15] = 1), (e[d[0][1] * 4 + 0] = 1), (e[d[1][1] * 4 + 2] = 1), (e[d[2][1] * 4 + 1] = 1));
+    Rm.determinant() < 0 && (e[d[1][1] * 4 + 2] = -1);
+    let k = size / Math.max(d[0][2], 1e-3),
+      thin = d[2][2] * k,
+      mid = d[1][2] * k,
+      yJ = M.noseY - 0.08 * M.H + Math.max(0, thin - 0.05 * M.H) * 0.25 - thin / 2,   // ก้นชิ้น: กลางชิ้นอยู่แนวฟันที่งับ (ชิ้นหนา/ลูกบอลยกขึ้นนิดเดียว ให้อยู่ระดับปาก ไม่บังจมูก)
+      zP = M.noseZ - 0.24 * M.L,    // จุดหมุนขากรรไกร
+      zc = Math.max(M.noseZ - 0.05 * M.L + mid * 0.15, M.noseZ - 0.07 * M.L + mid * 0.5),   // ชิ้นกว้าง → งับแค่ขอบหลัง ส่วนที่เหลือยื่นออกหน้าปาก     // กลางชิ้นอยู่ที่ริมฝีปาก: ครึ่งหลังอยู่ระหว่างฟัน ครึ่งหน้ายื่นออกนอกปาก
+      T = new Oe().makeTranslation(x0, yJ + thin / 2, zc).multiply(new Oe().makeScale(k, k, k)).multiply(Rm).multiply(new Oe().makeTranslation(-c.x, -c.y, -c.z));
     src.traverse((o) => {
       if (!o.isMesh || !o.geometry || o.isInstancedMesh) return;
       let geo = o.geometry.clone();
+      for (const n of ["position", "normal"]) {   // โมเดลบางตัวเก็บพิกัดแบบบีบอัด (int16 normalized) → แปลงเป็น float ก่อนย้าย ไม่งั้นค่าถูกตัดที่ ±1 (ยืดเป็นแท่ง)
+        let at = geo.attributes[n];
+        if (!at || (!at.normalized && !at.isInterleavedBufferAttribute && at.array instanceof Float32Array)) continue;
+        let f = new Float32Array(at.count * 3);
+        for (let i = 0; i < at.count; i++) ((f[i * 3] = at.getX(i)), (f[i * 3 + 1] = at.getY(i)), (f[i * 3 + 2] = at.getZ(i)));
+        geo.setAttribute(n, new Je(f, 3));
+      }
       geo.applyMatrix4(new Oe().multiplyMatrices(T, o.matrixWorld));
       let m0 = Array.isArray(o.material) ? o.material[0] : o.material,
         sm = m0?.isMeshStandardMaterial ? m0 : new X({ color: m0?.color ?? 16777215, map: m0?.map ?? null, roughness: 0.7 }),
-        m = new R(geo, ccsAccMat(sm, pm));
+        m = new R(geo, ccsCarryMat(sm, pm));
       ((m.frustumCulled = !1), (m.castShadow = !1), g.add(m));
     });
+    // อ้าปากพอดีความหนาของชิ้น (ฟันบนแตะผิวบนของของ)
+    let a = (thin + 0.012 * M.H) / Math.max(0.05, zc - zP);
+    r.ccsCarryJ = Math.max(0.35, Math.min(0.95, a / 0.3));
     return ((g.name = "ccsCarry"), pm.add(g), g);
   }
   function ccsHoldStart(k, l, fx, ex) {
@@ -486,7 +521,7 @@
     let kind = ccsItemKind(k),
       big = kind === "toy" ? 1.2 : 1.3,   // v195: ของเล่น/ตุ๊กตาใหญ่ขึ้น 20% · v196: อาหารใหญ่ขึ้น 30%
       src = ccsItemSrc(k, ex),
-      g = ccsBakeMouth(r, src, (src.userData.card ? 0.17 : 0.21) * big, src.userData.card ? -0.035 : 0);
+      g = ccsBakeMouth(r, src, (src.userData.card ? 0.17 : 0.21) * big);
     ((ccsHold = { k, l, fx, ex, kind, big, src: ccsItemSrc(k, ex), g, ph: "carry", t: 0, still: 0, pt: 0 }), (r.ccsCarryM = g), (r.ccsCarryT = 1e9), ke("pop"));
     let nm = ccsItemName(l);
     De(
@@ -896,5 +931,5 @@
   }
   function ccsFoodThumb(k) {
     let f = ccsFoodFn(k);
-    return f && typeof ccsThumb == "function" ? ccsThumb("w:" + k, f) : "";
+    return f && typeof ccsThumb == "function" ? ccsThumb("f:" + k, f) : "";
   }

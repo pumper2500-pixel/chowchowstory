@@ -3886,7 +3886,7 @@
     let s = e
         .map(
           (r, a) =>
-            `<div class="row"><span class="ic">${(!r.bait && typeof ccsFoodThumb == "function" && ccsFoodThumb("st:" + r.name)) || (r.pic ? `<img src="${RT(r.pic)}" alt="" style="width:46px;height:46px;display:block;object-fit:contain">` : `<span class="emo">${r.icon}</span>`)}</span><div><b>${r.name}</b><small>${ccsPriceF(e, r) < 1 ? `<s>${r.price}</s> ${Math.round(r.price * ccsPriceF(e, r))}` : r.price} 💰 \xB7 ${r.bait ? `เหยื่อ ×${r.n} (มี ${z.bait?.[r.bait] ?? 0})` : `+${r.food}🍖${r.energy ? " +" + r.energy + "⚡" : ""}`} \xB7 ${r.note}</small></div><button data-food="${a}" ${z.money < r.price ? "disabled" : ""}>ซื้อ</button></div>`,
+            `<div class="row"><span class="ic">${r.pic ? `<img src="${RT(r.pic)}" alt="" style="width:46px;height:46px;display:block;object-fit:contain">` : `<span class="emo">${r.icon}</span>`}</span><div><b>${r.name}</b><small>${ccsPriceF(e, r) < 1 ? `<s>${r.price}</s> ${Math.round(r.price * ccsPriceF(e, r))}` : r.price} 💰 \xB7 ${r.bait ? `เหยื่อ ×${r.n} (มี ${z.bait?.[r.bait] ?? 0})` : `+${r.food}🍖${r.energy ? " +" + r.energy + "⚡" : ""}`} \xB7 ${r.note}</small></div><button data-food="${a}" ${z.money < r.price ? "disabled" : ""}>ซื้อ</button></div>`,
         )
         .join(""),
       o = n === "sell" ? _T(i) : n === "trade" ? Kk() : n === "beach" ? ccsBeachSellHTML() : "";
@@ -4213,8 +4213,7 @@
             p = !!u && n.includes(u),
             m = p ? (pb(u) ? "ถอด" : "ใส่") : "ซื้อ";
           // v185: ถูกจังมาร์ท — ใช้ emoji อาหารแทนภาพเรนเดอร์ตัวเล็กสำหรับของที่มี emoji ตรงตัว (ไม่ซ้ำกันในเมนู)
-          let ffn = typeof ccsFoodFn == "function" ? ccsFoodFn(a.key) : null;   // v196: อาหารน้อง → รูปเมนูเรนเดอร์จากโมเดลอาหารจริงตัวเดียวกับที่คาบ
-          ffn ? (f = ccsThumb("w:" + a.key, ffn) || f) : ccsMartEmo[a.key] && !(typeof ccsItemKind == "function" && ccsItemKind(a.key)) ? (f = `<span class="emo">${ccsMartEmo[a.key]}</span>`) : (a.thumb || a.make) && (f = ccsThumb("w:" + a.key, a.thumb || a.make) || f);
+          ccsMartEmo[a.key] ? (f = `<span class="emo">${ccsMartEmo[a.key]}</span>`) : (a.thumb || a.make) && (f = ccsThumb("w:" + a.key, a.thumb || a.make) || f);
           return `<div class="row"><span class="ic">${f}</span><div><b>${h}</b><small>${p ? "✅ มีแล้ว" : a.price + " 💰"}${d ? " \xB7 " + d : ""}</small></div><button data-ware="${c}" ${!p && z.money < a.price ? "disabled" : ""}>${m}</button></div>`;
         })
         .join(""),
@@ -4910,6 +4909,7 @@
         headItems: () => Object.keys(_n).filter((k) => _n[k].slot === "head"),
         carry: (d) => ccsCarry(d),
         hold: (k) => ccsHoldStart(k, ccsPackFind(k)?.label ?? k, !0),
+        holdEnd: () => (ccsHoldEnd(), ccsCarryDrop(Le[0].rig, !0)),
         stall: (n, i) => ccsStallBuy([Xk, Yk, DE][n][i]),
         place: () => ccsHoldPlace(),
         models: () => Object.keys(vp),
@@ -4933,7 +4933,7 @@
         rip: () => ccsRipGet(),
         ripDrop: (x, z, r, a) => ccsRipDrop(x, z, r, a),
         ripFeed: (dt, t) => ccsRipFeed(dt, t),
-        cloudInfo: () => ({ ...ccsCloudInfo, ver: "farm-v196" }),
+        cloudInfo: () => ({ ...ccsCloudInfo, ver: "farm-v197" }),
         fluff: (a, b, c) => ccsFluff(a, b, c),
         swashAt: (x, z) => ccsSwashAt(x, z),
         wet: () => ccsWet,

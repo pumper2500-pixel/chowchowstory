@@ -1466,6 +1466,9 @@ vec3 ccsFoldN(vec3 n, vec4 f) { float c = cos(f.x), s = sin(f.x); return vec3(n.
         float zM = smoothstep(uNoseZ - 0.22 * uL, uNoseZ - 0.1 * uL, position.z), yM = 1.0 - smoothstep(uNoseY - ySp * uH, uNoseY - (ySp - yW) * uH, position.y);
         float jw = zM * yM * smoothstep(uNoseY - 0.3 * uH, uNoseY - 0.18 * uH, position.y);
         jw *= uChow;
+        #ifdef CCS_CARRY
+        jw = uChow;   // v196: ของที่คาบ — ติดไปกับขากรรไกรล่างทั้งชิ้น (คาบจริง ไม่บิดงอ)
+        #endif
         jw = max(jw, aMouth * bigJ * step(uNoseZ - 0.2 * uL, position.z));
         if (aMouth > 0.5 && uChow > 0.5) {   // v193: ปากหุบ → ลิ้น/เหงือกเดิมของโมเดลหดเข้าไปในปาก ไม่โผล่ม่วงที่ริมฝีปาก
           float ins = (1.0 - smoothstep(0.15, 0.55, uJaw)) * uMouthIn;
