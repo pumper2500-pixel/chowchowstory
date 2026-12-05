@@ -2612,6 +2612,10 @@
         ((s = 0), (o = 0));
       }
       (ts.has("q") && (j.yaw += e * 1.8), ts.has("e") && (j.yaw -= e * 1.8));
+      if (typeof ccsAutoMove == "function") {   // v198: น้องวิ่งไปเก็บของเล่นเอง
+        let am = ccsAutoMove(n, s, o);
+        am && ((s = am[0]), (o = am[1]));
+      }
       let a = Math.min(1, Math.hypot(s, o)),
         c = z.train?.lvl ?? 1,
         l = (z.hunger ?? 100) < 15 || (z.thirst ?? 100) < 15,

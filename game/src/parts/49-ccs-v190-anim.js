@@ -247,6 +247,26 @@
     // v191: ขึ้น/ลงเนิน ก้มหัวสู้เนินตอนขึ้น · สะดุด → หัวทิ่มแล้วทรงตัว · คาบของ → ปากงับไว้
     ((c.hx += Math.max(-0.4, Math.min(0.4, i.ccsSlope ?? 0)) * 0.35), (S.stum ?? 0) > 0 && (c.hx += 0.3 * Math.sin((S.stum / 0.45) * Math.PI)));
     i.ccsCarryM && ((c.jaw = i.ccsCarryJ ?? 0.5), (c.tng = 0), (S.lkT = 0));
+    let PL = i.ccsPlayFx;   // v198: เล่นของเล่น — สะบัดหัวแรง ๆ / สะบัดโยน / มองตามของที่ลอย / นอนเคี้ยว
+    if (PL) {
+      if (PL.shake > 0) {
+        PL.shake -= e;
+        let k = Math.min(1, PL.shake * 4, (1.3 - PL.shake) * 6);
+        ((c.hy += Math.sin(i.t * 23) * 0.62 * k), (c.hz += Math.sin(i.t * 23 + 1.2) * 0.22 * k), (c.hx = Math.min(c.hx, 0.06)), (c.wag = Math.max(c.wag, 14)));
+      }
+      if (PL.flick > 0) {
+        PL.flick -= e;
+        let q = 1 - Math.max(0, PL.flick) / PL.fd;
+        c.hx += q < 0.45 ? 0.35 * Math.sin((q / 0.45) * Math.PI * 0.5) : 0.35 - 1.0 * Math.sin(((q - 0.45) / 0.55) * Math.PI * 0.5);   // ก้มเหวี่ยงลงแล้วสะบัดเงยขึ้นปล่อยของ
+      }
+      if (PL.look) {
+        let w = PL.look.position, rp = i.root.position,
+          rel = typeof ccsWrapA == "function" ? ccsWrapA(Math.atan2(w.x - rp.x, w.z - rp.z) - (i.yaw ?? 0)) : 0,
+          dist = Math.hypot(w.x - rp.x, w.z - rp.z), el = Math.atan2(w.y - (rp.y + 0.55 * (i.root.scale.y || 0.8)), Math.max(0.2, dist - 0.25));
+        ((c.hy = Math.max(-0.95, Math.min(0.95, rel))), (c.hx = Math.max(-0.75, Math.min(0.55, -el * 0.95))), (c.wag = Math.max(c.wag, 12)));
+      }
+      PL.chomp > 0 && ((PL.chomp -= e), (c.hx = Math.min(c.hx, 0.1)));
+    }
     {   // ลงน้ำ/ขึ้นจากน้ำ
       let dw = i.ccsSwimD ?? 0;
       (dw > 0.08 && (S.d0 ?? 0) <= 0.08 && (S.wen = 0.7), dw < 0.05 && (S.d0 ?? 0) >= 0.05 && (S.wex = 0.6), (S.d0 = dw));
@@ -319,7 +339,7 @@
     ((S.td += ((c.tdroop ?? 1) - S.td) * Math.min(1, e * 10)), (S.ts += ((c.tside ?? 0) - S.ts) * Math.min(1, e * 14)));
     let dbg = i.ccsTgDbg;   // [ยาว, งอ, ข้าง, อ้าปาก, จุดเริ่มงอ] สำหรับปรับลิ้น
     dbg ? ((s.uJaw.value = dbg[3]), ccsTongue(i, dbg[0], dbg[1], dbg[2], 0, dbg[4])) : i.chowF && ccsTongue(i, l.tng ?? 0, S.td, S.ts, c.tcurl ?? 0, S.lkT > 0 ? CCS_LICK[4] : void 0);
-    i.ccsCarryM && (s.uJaw.value = i.ccsCarryJ ?? 0.5);   // v196: คาบอยู่ → งับค้างไว้ (เดิน/วิ่งก็ไม่อ้าหุบ)
+    i.ccsCarryM && (s.uJaw.value = (i.ccsCarryJ ?? 0.5) + ((i.ccsPlayFx?.chomp ?? 0) > 0 ? 0.28 * Math.max(0, Math.sin(i.t * 8.5)) : 0));   // v198: นอนเคี้ยวของเล่น (งับ ๆ) · v196: คาบอยู่ → งับค้างไว้ (เดิน/วิ่งก็ไม่อ้าหุบ)
     // เสียง (เฉพาะน้องของผู้เล่น)
     if (P && typeof ccsDogSay == "function") {
       let w = a.want;
@@ -538,6 +558,7 @@
   function ccsHoldAction(d) {
     let h = ccsHold;
     if (h && h.ph === "carry" && h.kind === "toy" && (!Se || ccsAtHome())) return [`🐾 วาง${ccsItemName(h.l)}ตรงนี้ ให้น้องกัดเล่น`, () => ccsHoldPlace()];
+    if (ccsPlay) return null;
     if (!h && ccsAtHome() && ccsHomeToys)
       for (let t of ccsHomeToys)
         if (Math.hypot(t.w.position.x - d.pos.x, t.w.position.z - d.pos.z) < 1.1) return [`🐾 กัดเล่น${ccsItemName(t.l)}`, () => ccsHomeToyPlay(t)];
@@ -552,6 +573,8 @@
   }
   function ccsHoldTick(r, e) {
     ccsCrumbTick(e);
+    ccsPlayTick(r, e);
+    ccsPrintsTick(r, e);
     ccsHomeToysTick(r, e);
     let h = ccsHold;
     if (!h) return;
@@ -568,7 +591,10 @@
         let w = ccsPlaceWorld(r, h.src, h.big, 0.38);
         ((h.w = w), (h.ws = w.scale.x), (h.wy = w.position.y), (h.wr = w.rotation.y), (h.home = ccsAtHome()), ke("pop"));
       }
-      h.pt > 0.95 && ((h.ph = "use"), (h.pt = 0), (h.bt = 0.25), ccsActPose(h.kind === "food" ? "eatfloor" : "chewtoy", h.kind === "food" ? 3.4 : 3.6));
+      h.pt > 0.95 &&
+        (h.kind !== "food" && h.w && ccsPlayStart({ w: h.w, k: h.k, l: h.l, ex: h.ex, hold: h })
+          ? (h.ph = "play")   // v198: ของเล่น → คาบขึ้นมาเล่น (สะบัด/โยนแล้ววิ่งไปเก็บ/เคี้ยว) ไม่ก้มหัวทับของบนพื้น
+          : ((h.ph = "use"), (h.pt = 0), (h.bt = 0.25), ccsActPose(h.kind === "food" ? "eatfloor" : "chewtoy", h.kind === "food" ? 3.4 : 3.6)));
     } else if (h.ph === "use") {
       h.pt += e;
       let w = h.w,
@@ -699,8 +725,251 @@
   }
   function ccsHomeToyPlay(t) {
     let d = Le[0];
-    ((d.rig.yaw = Math.atan2(t.w.position.x - d.pos.x, t.w.position.z - d.pos.z)), ccsActPose("chewtoy", 3.6), (t.play = 3.6), ke("pop"));
+    if (!ccsPlayStart({ w: t.w, k: t.k, l: t.l, ex: t, home: t })) return;
+    ke("pop");
     t.cd <= 0 && ((t.cd = 60), (z.energy = Math.min(100, (z.energy ?? 0) + 8)), rt("🐾 สนุกจัง! +8⚡", d.pos.clone().setY(1.4), "cool"), Ei(), _t(z));
+  }
+  // ===== v198: เล่นของเล่นแบบหมาจริง =====
+  //   เดินไปคาบ → กัดสะบัดหัว → สะบัดโยนไปไกลแล้ววิ่งไปเก็บ / โยนขึ้นฟ้าแล้วงับกลางอากาศ / หมอบโก่งก้นชวนเล่นแล้วกระโจนตะครุบ / นอนเคี้ยว
+  //   ของอยู่ในปากจริง (ไม่ก้มหัวจมลงไปในของ → ไม่มีภาพซ้อนกับขน) · ผู้เล่นกดเดินเมื่อไหร่ น้องวางของแล้วเลิกเล่นทันที
+  var ccsPlay = null;
+  function ccsFloorAt(x, zz) {
+    if (Se) return 0;
+    try { let y = typeof b4 == "function" ? b4(x, zz) : 0; return Number.isFinite(y) ? y : 0; } catch (e) { return 0; }
+  }
+  function ccsPlayStart(o) {
+    let d = Le[0],
+      r = d?.rig;
+    if (!r?.chowF || !o.w || !r.poseMesh?.material?.onBeforeCompile) return !1;
+    ccsPlay && ccsPlayFinish();
+    o.w.updateMatrixWorld(!0);
+    let bb = new mt().setFromObject(o.w);
+    ((o.hh = Math.max(0.012, (bb.max.y - bb.min.y) / 2)), (o.ph = "go"), (o.pt = 0), (o.n = 3 + Math.floor(Math.random() * 3)), (o.vel = new H()), (o.spin = new H()), (o.fly = !1), (o.last = ""), (o.first = !0), (o.gt = 0));
+    r.ccsPlayFx = { shake: 0, flick: 0, fd: 0.4, chomp: 0, look: null };
+    ccsPlay = o;
+    return !0;
+  }
+  function ccsPlayMouth(r) {
+    let d = Le[0],
+      p = new H(),
+      sc = (r.root.scale.x || 0.8) / 0.8,
+      yw = r.yaw ?? 0;
+    r.slots?.eyes ? r.slots.eyes.getWorldPosition(p) : p.copy(d.pos).setY(r.root.position.y + 0.55 * sc);
+    return p.add(new H(Math.sin(yw) * 0.15 * sc, -0.13 * sc, Math.cos(yw) * 0.15 * sc));
+  }
+  function ccsPlayGrab(r, o) {
+    let src = ccsItemSrc(o.k, o.ex ?? o),
+      g = ccsBakeMouth(r, src, (src.userData.card ? 0.17 : 0.21) * 1.2);
+    ((r.ccsCarryM = g), (r.ccsCarryT = 1e9), (o.w.visible = !1), (o.inM = !0), (r.ccsPlayFx.look = null));
+  }
+  function ccsPlayRelease(r, o, fwd, vy, side = 0) {
+    let yw = r.yaw ?? 0,
+      p = ccsPlayMouth(r);
+    (ccsCarryDrop(r, !0), (o.inM = !1));
+    (o.w.position.copy(p), (o.w.visible = !0), (o.fly = !0), o.vel.set(Math.sin(yw) * fwd + Math.cos(yw) * side, vy, Math.cos(yw) * fwd - Math.sin(yw) * side));
+    o.spin.set((Math.random() - 0.5) * 14, (Math.random() - 0.5) * 10, (Math.random() - 0.5) * 14).multiplyScalar(Math.min(1, (Math.abs(fwd) + vy) / 3));
+  }
+  function ccsPlayPhys(o, e) {
+    let w = o.w,
+      v = o.vel;
+    if (!o.fly) {   // วางนิ่ง → ค่อย ๆ ตั้งตรง
+      ((w.rotation.x *= Math.max(0, 1 - e * 8)), (w.rotation.z *= Math.max(0, 1 - e * 8)));
+      return;
+    }
+    ((v.y -= 9.8 * e), w.position.addScaledVector(v, e), (w.rotation.x += o.spin.x * e), (w.rotation.y += o.spin.y * e), (w.rotation.z += o.spin.z * e));
+    let B = Se?.bounds;
+    if (B) {
+      let m = 0.35;
+      (w.position.x < B.x0 + m && ((w.position.x = B.x0 + m), (v.x = Math.abs(v.x) * 0.5)), w.position.x > B.x1 - m && ((w.position.x = B.x1 - m), (v.x = -Math.abs(v.x) * 0.5)));
+      (w.position.z < B.z0 + m && ((w.position.z = B.z0 + m), (v.z = Math.abs(v.z) * 0.5)), w.position.z > B.z1 - m && ((w.position.z = B.z1 - m), (v.z = -Math.abs(v.z) * 0.5)));
+    }
+    let fy = ccsFloorAt(w.position.x, w.position.z) + o.hh;
+    if (w.position.y <= fy && v.y < 0) {
+      w.position.y = fy;
+      if (v.y < -1.3) ((v.y = -v.y * 0.38), (v.x *= 0.62), (v.z *= 0.62), o.spin.multiplyScalar(0.5), ke("pop"));
+      else ((o.fly = !1), v.set(0, 0, 0));
+    }
+  }
+  function ccsPlayNext(r, o) {
+    let PL = r.ccsPlayFx;
+    o.pt = 0;
+    if (o.abort || o.n <= 0) return void ((o.ph = "settle"), ccsPlayRelease(r, o, 0.35, 0.6));
+    o.n--;
+    let a = o.force ?? (o.first ? "shake" : null);
+    o.force = null;
+    if (!a) {
+      let L = ["shake", "toss", "toss", "tossup", "chew", "pounce"].filter((q) => q !== o.last);
+      a = L[Math.floor(Math.random() * L.length)];
+    }
+    ((o.first = !1), (o.last = a), (o.ph = a));
+    if (a === "shake") ((PL.shake = 1.3), ccsActPose("none", 1.3), ccsDogSay?.("happy"), ke("pop"));
+    else if (a === "toss" || a === "tossup") ((PL.flick = PL.fd = a === "toss" ? 0.42 : 0.36), ccsActPose("none", 0.5));
+    else if (a === "chew") ((PL.chomp = 3.2), ccsActPose("lie", 3.4));
+    else if (a === "pounce") ccsPlayRelease(r, o, 1.3, 1.1, (Math.random() - 0.5) * 0.6);
+  }
+  function ccsPlayTick(r, e) {
+    let o = ccsPlay;
+    if (!o) return;
+    let d = Le[0],
+      PL = r.ccsPlayFx;
+    if (!PL || d?.rig !== r || !o.w.parent) return void ccsPlayFinish();
+    ((o.pt += e), ccsPlayPhys(o, e));
+    let w = o.w,
+      sc = (r.root.scale.x || 0.8) / 0.8;
+    if (o.abort && !o.inM) return void (!o.fly && ccsPlayFinish());
+    switch (o.ph) {
+      case "go": {   // เดิน/วิ่งไปหาของ (ccsAutoMove พาเดิน)
+        PL.look = w;
+        let dist = Math.hypot(w.position.x - d.pos.x, w.position.z - d.pos.z);
+        o.gt += e;
+        if (!o.fly && (dist < 0.62 * sc || (o.gt > 7 && dist < 1.6))) {
+          let yw = Math.atan2(w.position.x - d.pos.x, w.position.z - d.pos.z);
+          ((r.yaw = yw), (d.dir = yw), (o.ph = "pick"), (o.pt = 0), (o.gt = 0), ccsActPose("eatfloor", 0.62));
+        } else o.gt > 9 && ccsPlayFinish();
+        break;
+      }
+      case "pick":
+        o.pt > 0.3 && !o.inM && ccsPlayGrab(r, o);
+        o.pt > 0.66 && ccsPlayNext(r, o);
+        break;
+      case "shake":
+      case "chew":
+        o.ph === "chew" && o.pt > 0.5 && (o.ct = (o.ct ?? 0) - e) < 0 && ((o.ct = 0.74), ccsDogSay?.("chomp"));   // เสียงงับ ๆ
+        o.pt > (o.ph === "chew" ? 3.4 : 1.3) && ccsPlayNext(r, o);
+        break;
+      case "toss":
+      case "tossup":
+        if (o.inM && o.pt > PL.fd * 0.62) {
+          o.ph === "toss" ? ccsPlayRelease(r, o, 2.4 + Math.random() * 1.1, 2.3, (Math.random() - 0.5) * 1.4) : ccsPlayRelease(r, o, 0.22, 3.5);
+          ((o.ph = o.ph === "toss" ? "fly" : "air"), (o.pt = 0), (PL.look = w), ke("pop"));
+        }
+        break;
+      case "air": {   // โยนขึ้นฟ้า → งับกลางอากาศตอนตกลงมาถึงปาก
+        let m = ccsPlayMouth(r);
+        if (o.fly && o.vel.y < 0 && w.position.y < m.y + 0.06 && Math.hypot(w.position.x - m.x, w.position.z - m.z) < 0.4 * sc) {
+          (ccsPlayGrab(r, o), (o.fly = !1), ke("pop"), rt("🐾 งับได้!", d.pos.clone().setY(1.4), "cool"), ccsDogSay?.("happy"), (o.ph = "caught"), (o.pt = 0));
+        } else if (!o.fly) ((o.ph = "fly"), (o.pt = 0));   // งับพลาด → วิ่งไปเก็บ
+        break;
+      }
+      case "caught":
+        o.pt > 0.4 && ccsPlayNext(r, o);
+        break;
+      case "fly":   // มองตามของที่ลอย/กลิ้ง แล้ววิ่งไปเก็บ
+        !o.fly && o.pt > 0.25 && ((o.ph = "go"), (o.gt = 0));
+        break;
+      case "pounce":   // ปล่อยของลงพื้นข้างหน้า → หมอบโก่งก้นชวนเล่น → กระโจนตะครุบ
+        PL.look = w;
+        !o.fly && !o.bowT && ((o.bowT = 1), (o.pt = 0), ccsActPose("bow", 1.0), ccsDogSay?.("bark"));
+        o.bowT && o.pt > 1.0 && ((o.bowT = 0), (o.ph = "go"), (o.gt = 0), (j.jy ?? 0) < 0.01 && ((j.vy = 4.3), (j.jt = 0)));
+        break;
+      case "settle":
+        PL.look = null;
+        !o.fly && o.pt > 0.3 && ccsPlayFinish();
+        break;
+    }
+  }
+  function ccsPlayFinish() {
+    let o = ccsPlay,
+      r = Le[0]?.rig;
+    if (!o) return;
+    ccsPlay = null;
+    r && (o.inM && ccsCarryDrop(r, !0), (r.ccsPlayFx = null));
+    let w = o.w;
+    (o.inM || !w.visible) && r && (w.position.copy(ccsPlayMouth(r)).setY(ccsFloorAt(w.position.x, w.position.z) + o.hh), (w.visible = !0));
+    ((w.rotation.x = 0), (w.rotation.z = 0), (w.position.y = ccsFloorAt(w.position.x, w.position.z) + o.hh));
+    if (o.home) {
+      let t = o.home,
+        i = ccsHomeToys?.indexOf(t) ?? -1,
+        rec = i >= 0 ? z.homeToys?.[i] : null;
+      ((t.x = +w.position.x.toFixed(3)), (t.y = +w.position.y.toFixed(3)), (t.z = +w.position.z.toFixed(3)), (t.r = +w.rotation.y.toFixed(2)));
+      rec && Object.assign(rec, { x: t.x, y: t.y, z: t.z, r: t.r });
+      _t(z);
+    }
+    if (o.hold && ccsHold === o.hold) {
+      let h = o.hold;
+      ((h.w = w), (h.wy = w.position.y), (h.wr = w.rotation.y), (h.home = ccsAtHome()), ccsHoldEnd());
+    }
+  }
+  // ผู้เล่นไม่ได้กดเดิน + กำลังวิ่งไปเก็บของเล่น → พาน้องเดินไปหาของเอง · ผู้เล่นกดเดิน → เลิกเล่น (วางของ)
+  function ccsAutoMove(n, s, o) {
+    let p = ccsPlay;
+    if (!p) return null;
+    if (Math.hypot(s, o) > 0.15) {
+      if (!p.abort) ((p.abort = !0), p.inM && Le[0]?.rig && ((p.ph = "settle"), ccsPlayRelease(Le[0].rig, p, 0.3, 0.4)));
+      return null;
+    }
+    if (p.ph !== "go" || p.fly) return [0, 0];
+    let dx = p.w.position.x - n.pos.x,
+      dz = p.w.position.z - n.pos.z,
+      L = Math.hypot(dx, dz);
+    if (L < 0.5) return [0, 0];
+    let k = Math.min(1, 0.45 + L * 0.5);
+    ((dx /= L), (dz /= L));
+    let yw = j.yaw ?? 0;
+    return [(dx * Math.cos(yw) - dz * Math.sin(yw)) * k, -(-dx * Math.sin(yw) - dz * Math.cos(yw)) * k];
+  }
+  // ===== v198: รอยเท้าเล็ก ๆ ตามทางเดิน แล้วค่อย ๆ จางหายไป =====
+  var ccsPrints = [],
+    ccsPrintGeo = null,
+    ccsPrintTex = null,
+    ccsPrintAcc = 0,
+    ccsPrintSide = 1,
+    ccsPrintSe = void 0,
+    ccsPrintLast = null;
+  function ccsPrintTexture() {
+    if (ccsPrintTex) return ccsPrintTex;
+    let cv = document.createElement("canvas");
+    ((cv.width = 64), (cv.height = 64));
+    let g = cv.getContext("2d");
+    g.fillStyle = "#fff";
+    (g.beginPath(), g.ellipse(32, 41, 15, 12.5, 0, 0, 7), g.fill());   // ฝ่าเท้า
+    for (let [x, y, rx, ry, a] of [[13, 24, 5.6, 7.4, -0.45], [25, 16, 5.8, 7.8, -0.15], [39, 16, 5.8, 7.8, 0.15], [51, 24, 5.6, 7.4, 0.45]]) (g.beginPath(), g.ellipse(x, y, rx, ry, a, 0, 7), g.fill());   // นิ้ว 4 นิ้ว
+    ccsPrintTex = new ut(cv);
+    return ccsPrintTex;
+  }
+  function ccsPrintsTick(r, e) {
+    for (let k = ccsPrints.length - 1; k >= 0; k--) {
+      let p = ccsPrints[k];
+      p.t += e;
+      let a = p.t < 0.25 ? p.t / 0.25 : p.t < 6 ? 1 : Math.max(0, 1 - (p.t - 6) / 3.5);   // อยู่ ~6 วิ แล้วค่อย ๆ จาง
+      p.m.material.opacity = 0.42 * a;
+      a <= 0 && (K.remove(p.m), p.m.material.dispose(), ccsPrints.splice(k, 1));
+    }
+    let d = Le[0];
+    if (ccsPrintSe !== Se) {   // เปลี่ยนฉาก → ล้างรอยเท้าเดิม
+      ccsPrintSe = Se;
+      for (let p of ccsPrints) (K.remove(p.m), p.m.material.dispose());
+      ((ccsPrints.length = 0), (ccsPrintLast = null));
+    }
+    if (!d || d.rig !== r || typeof j == "undefined") return;
+    let pos = d.pos,
+      sc = (r.root.scale.x || 0.8) / 0.8;
+    if (!ccsPrintLast) return void (ccsPrintLast = pos.clone());
+    let ox = ccsPrintLast.x,
+      oz = ccsPrintLast.z,
+      mv = Math.hypot(pos.x - ox, pos.z - oz);
+    ccsPrintLast.copy(pos);
+    if (mv > 3 || (j.jy ?? 0) > 0.02 || (r.ccsSwimD ?? 0) > 0.04 || (j.wade ?? 0) > 0.04 || j.sleeping || (typeof ho != "undefined" && ho) || (typeof ccsRide != "undefined" && ccsRide) || (Se && (j.gy ?? 0) > 0.05)) return void (ccsPrintAcc = 0);
+    let st = 0.21 * sc,
+      yw = d.dir ?? r.yaw ?? 0,
+      fx = Math.sin(yw),
+      fz = Math.cos(yw);
+    ccsPrintGeo ?? ((ccsPrintGeo = new Te(1, 1)), ccsPrintGeo.rotateX(-Math.PI / 2));
+    for (let u = st - ccsPrintAcc; u <= mv; u += st) {   // เฟรมช้าก็ยังเว้นระยะรอยเท้าเท่า ๆ กัน
+      let q = u / Math.max(mv, 1e-4),
+        px = ox + (pos.x - ox) * q,
+        pz = oz + (pos.z - oz) * q;
+      ccsPrintSide = -ccsPrintSide;
+      let lat = 0.075 * sc * ccsPrintSide,
+        m = new R(ccsPrintGeo, new X({ color: Se ? 5913898 : 4734764, map: ccsPrintTexture(), alphaMap: ccsPrintTexture(), transparent: !0, opacity: 0, depthWrite: !1, roughness: 1, polygonOffset: !0, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }));
+      (m.scale.setScalar(0.085 * sc), m.position.set(px + fx * 0.16 * sc + fz * lat, (j.gy ?? 0) + 0.004, pz + fz * 0.16 * sc - fx * lat), (m.rotation.y = yw + Math.PI), (m.renderOrder = 1), (m.userData.noOcc = !0), K.add(m));
+      ccsPrints.push({ m, t: 0 });
+    }
+    ccsPrintAcc = (ccsPrintAcc + mv) % st;
+    for (; ccsPrints.length > 160; ) {
+      let p = ccsPrints.shift();
+      (K.remove(p.m), p.m.material.dispose());
+    }
   }
   function ccsDrinkFx(r) {
     if (typeof ccsWEmit != "function") return;
