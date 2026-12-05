@@ -374,10 +374,12 @@
   }
   // รูปที่เมนูใช้แสดงของชิ้นนี้ (ของที่คาบ/วางต้องเหมือนรูปนี้เป๊ะ): รูปภาพร้าน → emoji เมนู → โมเดล 3D ที่ใช้ทำรูปเมนู
   function ccsMenuLook(k, ex) {
+    let ff = ccsFoodFn(k);
+    if (ff) return { t: "model", f: ff, w: ccsPackFind(k) ?? { label: ex?.l } };   // v196: อาหารจริงเป็นโมเดล 3D
     if (ex?.pic) return { t: "img", v: ex.pic };
     if (k.startsWith("st:")) return { t: "emo", v: ex?.icon ?? "🍖" };
     let emo = typeof ccsMartEmo != "undefined" && ccsMartEmo[k];
-    if (emo) return { t: "emo", v: emo };
+    if (emo && !ccsItemKind(k)) return { t: "emo", v: emo };
     let w = ccsPackFind(k);
     return w && (w.thumb || w.make) ? { t: "model", f: w.thumb || w.make, w } : { t: "emo", v: ccsItemIcon(w?.label ?? ex?.l ?? "") };
   }
@@ -482,7 +484,7 @@
     if (!r?.chowF || !pm?.material?.onBeforeCompile || typeof ccsAccMat != "function") return void (fx && ccsItemFxX(k, ex));
     ccsCarryDrop(r, !0);
     let kind = ccsItemKind(k),
-      big = kind === "toy" ? 1.2 : 1,   // v195: ของเล่น/ตุ๊กตาใหญ่ขึ้น 20%
+      big = kind === "toy" ? 1.2 : 1.3,   // v195: ของเล่น/ตุ๊กตาใหญ่ขึ้น 20% · v196: อาหารใหญ่ขึ้น 30%
       src = ccsItemSrc(k, ex),
       g = ccsBakeMouth(r, src, (src.userData.card ? 0.17 : 0.21) * big, src.userData.card ? -0.035 : 0);
     ((ccsHold = { k, l, fx, ex, kind, big, src: ccsItemSrc(k, ex), g, ph: "carry", t: 0, still: 0, pt: 0 }), (r.ccsCarryM = g), (r.ccsCarryT = 1e9), ke("pop"));
@@ -770,4 +772,129 @@
       (f.position.copy(p).add(new H(0, 0, e ? 0.08 : -0.08)), (f.rotation.x = Math.PI / 2), g.add(f));
     }
     return (g.traverse((o) => o.isMesh && (o.castShadow = !0)), g);
+  }
+
+  // ===== v196: อาหารของจริงเป็นโมเดล 3D ทุกเมนู (รูปเมนูเรนเดอร์จากโมเดลเดียวกัน → คาบ/วาง/เมนูตรงกันเสมอ) =====
+  function ccsM(n, tint, amt = 0.55) {
+    if (!ze(n)) return null;
+    let o = je(n, 1);
+    tint !== void 0 &&
+      o.traverse((q) => {
+        if (!q.isMesh) return;
+        let ms = (Array.isArray(q.material) ? q.material : [q.material]).map((m) => {
+          let c = m.clone();
+          return (c.color && c.color.lerp(new ae(tint), amt), c.map && amt > 0.7 && (c.color.multiplyScalar(1.15)), c);
+        });
+        q.material = Array.isArray(q.material) ? ms : ms[0];
+      });
+    return o;
+  }
+  function ccsBowlFood(kind) {
+    let g = new J(),
+      b = kind === "soup" ? ccsM("Bowl") : ccsM("dogbowl2");
+    if (!b) return null;
+    g.add(b);
+    let bb = new mt().setFromObject(b),
+      h = bb.max.y,
+      r = Math.min(bb.max.x - bb.min.x, bb.max.z - bb.min.z) * 0.36;
+    if (kind === "soup") {
+      let d = new R(new re(r * 1.05, r * 0.95, 0.02, 28), new X({ color: 14256698, roughness: 0.35 }));
+      (d.position.y = h * 0.78, g.add(d));
+      let wm = new X({ color: 16118511, roughness: 0.6 });
+      for (let q = 0; q < 6; q++) {
+        let p = new R(new ee(0.09, 0.05, 0.07), wm);
+        (p.position.set((Math.random() - 0.5) * r * 1.2, h * 0.8, (Math.random() - 0.5) * r * 1.2), (p.rotation.y = Math.random() * 3), g.add(p));
+      }
+    } else {
+      let km = [new X({ color: 8079908, roughness: 0.8 }), new X({ color: 10120260, roughness: 0.8 })];
+      for (let q = 0; q < 46; q++) {
+        let a = Math.random() * 6.283,
+          rr = Math.sqrt(Math.random()) * r,
+          p = new R(new we(0.045, 8, 6), km[q % 2]);
+        (p.scale.set(1, 0.7, 1), p.position.set(Math.cos(a) * rr, h * 0.5 + (r - rr) * 0.5 + Math.random() * 0.04, Math.sin(a) * rr), g.add(p));
+      }
+    }
+    return g;
+  }
+  function ccsSkewer() {
+    let g = new J(),
+      st = new R(new re(0.018, 0.018, 1.1, 8), new X({ color: 14204044, roughness: 0.8 }));
+    ((st.rotation.z = Math.PI / 2), g.add(st));
+    let lm = new X({ color: 6043418, roughness: 0.65 });
+    for (let q = 0; q < 4; q++) {
+      let p = new R(new we(0.11, 12, 8), lm);
+      (p.scale.set(0.85, 0.75 + Math.random() * 0.2, 1.05), p.position.set(-0.33 + q * 0.22, 0, 0), (p.rotation.set(Math.random(), Math.random(), 0)), g.add(p));
+    }
+    return g;
+  }
+  function ccsPretzel() {
+    let P2 = [[-0.3, -0.42], [-0.12, -0.12], [-0.42, 0.02], [-0.5, 0.3], [-0.25, 0.46], [0, 0.26], [0.25, 0.46], [0.5, 0.3], [0.42, 0.02], [0.12, -0.12], [0.3, -0.42], [0.1, -0.32], [0, -0.05], [-0.1, -0.32]].map(([x, y], q) => new H(x, y, q === 1 || q === 12 ? 0.05 : 0)),
+      g = new J(),
+      m = new X({ color: 11887914, roughness: 0.55 });
+    g.add(new R(new Yi(new Xi(P2, !0, "centripetal"), 90, 0.075, 10, !0), m));
+    let sm = new X({ color: 16777215, roughness: 0.4 });
+    for (let q = 0; q < 14; q++) {
+      let p = new R(new ee(0.025, 0.025, 0.025), sm),
+        v = P2[q % P2.length];
+      (p.position.set(v.x + (Math.random() - 0.5) * 0.05, v.y + (Math.random() - 0.5) * 0.05, 0.07), g.add(p));
+    }
+    return g;
+  }
+  function ccsWaffle() {
+    let g = new J(),
+      m = new X({ color: 14262853, roughness: 0.6 }),
+      d = new X({ color: 11954220, roughness: 0.6 });
+    g.add(new R(new ee(1, 0.12, 1), m));
+    for (let q = -2; q <= 2; q++) {
+      let a = new R(new ee(1, 0.06, 0.05), d),
+        b = new R(new ee(0.05, 0.06, 1), d);
+      (a.position.set(0, 0.08, q * 0.2), b.position.set(q * 0.2, 0.08, 0), g.add(a, b));
+    }
+    let bt = new R(new ee(0.2, 0.08, 0.2), new X({ color: 16772479, roughness: 0.3 }));
+    (bt.position.set(0.05, 0.16, -0.05), (bt.rotation.y = 0.5), g.add(bt));
+    return g;
+  }
+  var CCS_FOODMAP = [
+    [/^kibble$/, () => ccsBowlFood("kib")],
+    [/^can$/, () => ccsM("dk_fc_37")],
+    [/^beef$/, () => ccsM("Meat_Steak_1", 7948848, 0.85)],
+    [/^chicken$/, () => ccsM("Meat_on_Bone")],
+    [/^salmon$/, () => ccsM("Salmon_Steak")],
+    [/^snack$/, () => ccsM("cookie_006")],
+    [/^water$/, () => ccsM("dk_fc_36")],
+    [/^fruit$/, () => ccsM("Watermelon_Slice_1")],
+    [/^treat$/, () => ccsM("Sausage", 9134642)],
+    [/^st:น่องไก่/, () => ccsM("leg_0")],
+    [/^st:สะโพกไก่/, () => ccsM("food_thigh")],
+    [/^st:ปีก/, () => ccsM("food_wing")],
+    [/^st:ตับไก่/, ccsSkewer],
+    [/^st:ข้าวอบไก่/, () => ccsM("food_rice")],
+    [/^st:อกไก่/, () => ccsM("Meat_Steak_1", 13671002, 0.9)],
+    [/^st:เรือซาชิมิ/, () => ccsM("sashimi_boat")],
+    [/^st:ปลาทู/, () => ccsM("Sardine")],
+    [/^st:แซลมอน/, () => ccsM("Salmon_Steak")],
+    [/^st:ปลานิล/, () => ccsM("Sardine", 14209200)],
+    [/^st:กุ้ง/, () => ccsM("Shrimp")],
+    [/^st:ซุปปลา/, () => ccsBowlFood("soup")],
+    [/^st:ขนมปัง/, () => ccsM("Bread_2")],
+    [/^st:เพรทเซล/, ccsPretzel],
+    [/^st:ชีสเค้ก/, () => ccsM("cheesecake_001")],
+    [/^st:วาฟเฟิล/, ccsWaffle],
+    [/^st:พาย/, () => ccsM("Pie")],
+  ];
+  // คืนฟังก์ชันสร้างโมเดลอาหารจริงของเมนูนี้ (ไม่มี → null)
+  function ccsFoodFn(k) {
+    for (let [re2, f] of CCS_FOODMAP)
+      if (re2.test(k)) {
+        let o = null;
+        try {
+          o = f();
+        } catch (e) {}
+        return o ? () => f() ?? new J() : null;
+      }
+    return null;
+  }
+  function ccsFoodThumb(k) {
+    let f = ccsFoodFn(k);
+    return f && typeof ccsThumb == "function" ? ccsThumb("w:" + k, f) : "";
   }
