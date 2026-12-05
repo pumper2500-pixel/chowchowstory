@@ -7,13 +7,18 @@ float ccsWearM(vec3 p, float b) {
   #endif
   b *= uL;
   float zFr = uZF + 0.06 * uL, zBk = uZB - 0.12 * uL;
-  float torso = smoothstep(uHip * 0.66 - b, uHip * 0.66 + b, p.y) * (1.0 - smoothstep(0.97 * uH - b, 0.97 * uH + b, p.y))
+  // v189: ท้องช่วงระหว่างขาหน้า-ขาหลัง เสื้อคลุมลงมาถึงใต้ท้อง — เดิมขอบล่างเป็นระนาบ y คงที่ตัดผ่านผิวท้องที่แบนราบ
+  //        → ขอบเสื้อ/ขอบยางยืดกลายเป็นแผ่นด่างเป็นเหลี่ยม ๆ ใต้ท้อง (เห็นชัดตอนนอนตะแคง/นอนหงาย)
+  float bz = smoothstep(uZB + uBelly.x * uL, uZB + (uBelly.x + 0.07) * uL, p.z) * (1.0 - smoothstep(uZF - (uBelly.y + 0.07) * uL, uZF - uBelly.y * uL, p.z));
+  bz = max(bz, (1.0 - smoothstep(0.035 * uL, 0.065 * uL, abs(p.x))) * smoothstep(uZB + uBelly.x * uL, uZB + (uBelly.x + 0.07) * uL, p.z));   // อกระหว่างขาหน้า
+  float yLo = mix(uHip * 0.66, uHip * uBelly.z, bz);
+  float torso = smoothstep(yLo - b, yLo + b, p.y) * (1.0 - smoothstep(0.97 * uH - b, 0.97 * uH + b, p.y))
     * smoothstep(zBk - b, zBk + b, p.z) * (1.0 - smoothstep(zFr - b, zFr + b, p.z));
   torso *= 1.0 - (1.0 - smoothstep(uZB - 0.02 * uL - b, uZB - 0.02 * uL + b, p.z)) * smoothstep(0.6 * uH - b, 0.6 * uH + b, p.y);
   torso *= 1.0 - smoothstep(0.18, 0.32, (1.0 - smoothstep(uTailZ - 0.08, uTailZ, p.z)) * smoothstep(uTailY, uTailY1, p.y));
   torso *= 1.0 - smoothstep(uZF - 0.06 * uL - b, uZF - 0.06 * uL + b, p.z) * smoothstep(0.66 * uH - b, 0.66 * uH + b, p.y);
   float sleeve = smoothstep(uHip * 0.42 - b, uHip * 0.42 + b, p.y) * (1.0 - smoothstep(uHip * 0.72 - b, uHip * 0.72 + b, p.y))
-    * smoothstep(uZF - 0.11 * uL - b, uZF - 0.11 * uL + b, p.z) * (1.0 - smoothstep(uZF + 0.11 * uL - b, uZF + 0.11 * uL + b, p.z));
+    * smoothstep(uZF - 0.15 * uL - b, uZF - 0.15 * uL + b, p.z) * (1.0 - smoothstep(uZF + 0.15 * uL - b, uZF + 0.15 * uL + b, p.z));
   return max(torso, sleeve);
 }
 `;
@@ -826,6 +831,7 @@ vObj = position;`,
           uL: { value: s.L },
           uHip: { value: s.hip },
           uZF: { value: s.zF },
+          uBelly: { value: new H(0.12, 0.12, 0.25) },   // v189: เสื้อคลุมใต้ท้อง (ห่างขาหลัง, ห่างขาหน้า, ขอบล่าง×uHip)
           uZB: { value: s.zB },
           uZMid: { value: s.zMid },
           uTailZ: { value: s.tailZ },
@@ -845,6 +851,7 @@ varying float vFm, vRear;
 uniform float uRecolor, uChow, uNoseY, uNoseZ, uH, uL, uHip, uZF, uZB, uZMid, uTailZ, uTailY, uTailY1, uPat, uShoeOn, uShoeStyle, uDirt, uWet, uWetY, uShellK, uFurDen, uFurFlat; uniform vec3 uDark, uLight, uShirt, uShirt2, uShoe, uNose3, uEyeL, uEyeR; varying float vCav; uniform vec3 uWrk; varying vec3 vPosM; varying float vMouth; varying vec4 vFix; float browShV = 0.0;
 uniform vec4 uHatCut; uniform vec3 uHatC, uLidC; uniform float uHatHole, uBlink, uChinK;
 vec3 ccsLidE = vec3(0.0); float ccsGarW = 0.0, ccsGarR = 0.88; vec2 ccsGarD = vec2(0.0); vec3 ccsGarS = vec3(0.0);
+uniform vec3 uBelly;
 ${ccsWearGL}
 vec3 ccsBumpN(vec3 sp, vec3 sn, vec2 dH, float fd) {   // v188: ผิวผ้า (ย่น/ลายถัก/ขอบเย็บ) แบบ bump
   vec3 sx = normalize(dFdx(sp)), sy = normalize(dFdy(sp));
@@ -1198,7 +1205,10 @@ vec3 ccsBumpN(vec3 sp, vec3 sn, vec2 dH, float fd) {   // v188: ผิวผ้�
           float fz = 1.0 - smoothstep(0.16 * uL, 0.3 * uL, distance(vPosM.yz, vec2(uNoseY, uNoseZ)));   // โซนหน้า (ตา จมูก ปาก)
           if (vPosM.y < uHip * 0.07) discard;
           if (uPat > 0.5 && ccsWearM(vPosM, 0.006) > 0.5) discard;   // v188: ใต้เสื้อไม่มีขน — ส่วนที่ไม่ได้ใส่เสื้อ (หัว ขา หาง แผงคอ) ขนฟูครบเหมือนตอนไม่ใส่
-          if (uHatCut.w < 1.5) { vec3 hd = normalize(vPosM - uHatC); if (dot(hd, uHatCut.xyz) > uHatCut.w && hd.z < uHatHole) discard; }   // v188: ขนใต้หมวกถูกหมวกกดลง (หมวกแนบหัว)   // v150: ตา/จมูก/ปาก ตัดตามตำแหน่งแล้ว (ใน vertex) ไม่ตัดตามสีเข้ม → กระหม่อมขนเต็ม   // v144: ใส่เสื้อ/ตัวเปียกโชก/อุ้งเท้า/ตา-จมูก-ปาก: ไม่มีขนฟู · ส่วนอื่นสีเข้มก็มีขน
+          #ifndef CCS_TAIL
+          if (uHatCut.w < 1.5) { vec3 hv = vPosM - uHatC, hd = normalize(hv); if (length(hv) < 0.33 * uH && dot(hd, uHatCut.xyz) > uHatCut.w && hd.z < uHatHole) discard; }   // v189: ตัดขนเฉพาะในหมวก (ระยะไม่เกินขนาดหัว) — เดิมไม่จำกัดระยะ ขนหลัง/ก้น/หางหายด้วย
+          #endif
+             // v188: ขนใต้หมวกถูกหมวกกดลง (หมวกแนบหัว)   // v150: ตา/จมูก/ปาก ตัดตามตำแหน่งแล้ว (ใน vertex) ไม่ตัดตามสีเข้ม → กระหม่อมขนเต็ม   // v144: ใส่เสื้อ/ตัวเปียกโชก/อุ้งเท้า/ตา-จมูก-ปาก: ไม่มีขนฟู · ส่วนอื่นสีเข้มก็มีขน
           diffuseColor.rgb *= mix(mix(0.82, 1.1, uShellK), mix(0.9, 1.12, uShellK), vRear);   // โคนเข้ม ปลายสว่าง → เห็นเป็นเส้นขนมีมิติ
         }
         #endif
@@ -1233,6 +1243,7 @@ varying float vFm, vRear;
 #endif
 uniform float uChow, uPhase, uAmp, uWag, uJaw, uHip, uZF, uZB, uZMid, uTailZ, uTailY, uTailY1, uTailPZ, uNoseY, uNoseZ, uH, uL, uHeadY, uHeadX, uHeadZ, uFrontC, uRearC, uScr, uScrPh, uGal, uFootOn, uPawF, uPuff, uFurLen, uShellK, uFurT, uHX, uTailSep; uniform vec3 uNeck, uFurVel, uTailRoot, uNose3, uEyeL, uEyeR; uniform mat4 uFootM; uniform vec4 uLegA[4]; uniform float uFlop, uFlopR, uFlopF; uniform vec2 uHeadT; uniform vec4 uFlopP, uGnd, uFlopQ; varying float vGndH;
 uniform float uPat, uBlink; uniform vec4 uEarA; uniform vec3 uEarC0, uEarC1;
+uniform vec3 uBelly;
 ${ccsWearGL}
 // v162: นอนหมอบ (แพนเค้ก) — พับขาลงราบกับพื้น: ขาหน้าเหยียดไปข้างหน้า ขาหลังเหยียดไปข้างหลัง (หมุนรอบข้อศอก/ข้อเข่าของขาแต่ละข้าง)
 float ccsFS = 1.0, ccsFX = 0.0;   // v164: ขาหลังหดเก็บเข้าใต้ตัว (สเกลเข้าหาจุดพับ)

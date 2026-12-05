@@ -676,7 +676,8 @@
     ((F.lid += (tg - F.lid) * Math.min(1, e * (bl > 0.05 ? 45 : sleep ? 2.5 : 9))), (u.uBlink.value = F.lid));
     let g = n.gait, run = g ? Math.min(1, (g.amp ?? 0) * 2.2) : 0,
       p = w === "happy" || w === "roll" || w === "beg" ? 0.5 : w === "scared" ? 0.75 : w === "alert" || w === "look" || w === "tilt" || w === "sniff" ? -0.16 : sleep || w === "lie" ? 0.32 : 0;
-    ((p += 0.28 * run + (n.ccsHatEar ? 0.85 : 0)), (F.ea[0] += (p - F.ea[0]) * Math.min(1, e * 6)), (F.ea[1] = F.ea[0]));
+    ((p = n.ccsHatEar ? n.ccsHatEar : p + 0.28 * run),   // v189: ใส่หมวกแล้วหูอยู่มุมคงที่ใต้หมวก (เดิมบวกท่าทางเพิ่ม → ท่านอนหูพับเกินจนโผล่ทะลุหลังหมวก)
+     (F.ea[0] += (p - F.ea[0]) * Math.min(1, e * 6)), (F.ea[1] = F.ea[0]));
     F.tw -= e;
     F.tw < 0 && !sleep && ((F.tws = Math.random() < 0.5 ? 0 : 1), (F.twk = 0.24), (F.twd = Math.random() < 0.65 ? 1 : -0.6), (F.tw = Math.random() < 0.25 ? 0.4 : 2.5 + Math.random() * 5.5));
     let tw = 0;
