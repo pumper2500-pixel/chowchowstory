@@ -343,12 +343,16 @@
       }
     }
   }
-  // ===== v194: ของกิน/ของเล่นจากร้าน — น้องคาบออกมา วางที่พื้น แล้วก้มกิน/กัดเล่น · กระเป๋าเป้ 8 ช่อง =====
-  var CCS_FOOD = ["snack", "kibble", "treat", "beef", "chicken", "salmon", "can", "water", "fruit", "chew", "vitamin"],
+  // ===== v194/v195: ของกิน/ของเล่น — น้องคาบออกมา วางที่พื้น แล้วก้มกินทีละคำ / กัดเล่น · กระเป๋าเป้ 8 ช่อง · ของเล่นคาบกลับบ้านได้ =====
+  var CCS_FOOD = ["snack", "kibble", "treat", "beef", "chicken", "salmon", "can", "water", "fruit", "vitamin"],
     CCS_PACK_MAX = 8,
-    ccsHold = null;
+    CCS_HOMETOY_MAX = 8,
+    ccsHold = null,
+    ccsCardTex = new Map(),
+    ccsCrumbs = [],
+    ccsHomeToys = null;
   function ccsItemKind(k) {
-    return /^(plush|toy):/.test(k) ? "toy" : CCS_FOOD.includes(k) || (typeof o6 != "undefined" && o6[k]) ? "food" : null;
+    return /^(plush|toy):/.test(k) || k === "chew" ? "toy" : k.startsWith("st:") || CCS_FOOD.includes(k) || (typeof o6 != "undefined" && o6[k]) ? "food" : null;
   }
   function ccsPack() {
     return Array.isArray(z.pack) ? z.pack : (z.pack = []);
@@ -368,22 +372,88 @@
       } catch (e) {}
     return null;
   }
-  // ซื้อของกิน/ของเล่นของน้อง: ใช้ทันที (คาบออกมา) หรือเก็บเข้าเป้ตามที่ตั้งไว้ · คืนค่า true = จัดการแล้ว (ยังไม่ให้ผลทันที)
-  function ccsDogItemBuy(k, l) {
+  // รูปที่เมนูใช้แสดงของชิ้นนี้ (ของที่คาบ/วางต้องเหมือนรูปนี้เป๊ะ): รูปภาพร้าน → emoji เมนู → โมเดล 3D ที่ใช้ทำรูปเมนู
+  function ccsMenuLook(k, ex) {
+    if (ex?.pic) return { t: "img", v: ex.pic };
+    if (k.startsWith("st:")) return { t: "emo", v: ex?.icon ?? "🍖" };
+    let emo = typeof ccsMartEmo != "undefined" && ccsMartEmo[k];
+    if (emo) return { t: "emo", v: emo };
+    let w = ccsPackFind(k);
+    return w && (w.thumb || w.make) ? { t: "model", f: w.thumb || w.make, w } : { t: "emo", v: ccsItemIcon(w?.label ?? ex?.l ?? "") };
+  }
+  function ccsLookHTML(k, ex) {
+    let L = ccsMenuLook(k, ex);
+    if (L.t === "img") return `<img src="${RT(L.v)}" alt="" style="width:40px;height:40px;object-fit:contain">`;
+    if (L.t === "model") return (typeof ccsThumb == "function" && ccsThumb("w:" + k, L.f)) || ccsItemIcon(L.w?.label);
+    return L.v;
+  }
+  // การ์ดรูปเมนู (emoji/รูปอาหาร) หนา 4 ชั้น ปลายตัดตามรูป · alphaMap แยกต่อชิ้นไว้ทำรอยกัด
+  function ccsCard(t, v) {
+    let key = t + ":" + v,
+      T = ccsCardTex.get(key);
+    if (!T) {
+      let cv = document.createElement("canvas");
+      cv.width = cv.height = 256;
+      let g = cv.getContext("2d");
+      ((T = new ut(cv)), (T.colorSpace = Ye));
+      let draw = (img) => {
+        g.clearRect(0, 0, 256, 256);
+        if (img) {
+          let s2 = Math.min(236 / img.width, 236 / img.height);
+          g.drawImage(img, 128 - (img.width * s2) / 2, 128 - (img.height * s2) / 2, img.width * s2, img.height * s2);
+        } else ((g.font = "196px 'Apple Color Emoji','Segoe UI Emoji','Noto Color Emoji',sans-serif"), (g.textAlign = "center"), (g.textBaseline = "middle"), g.fillText(v, 128, 142));
+        ((T.needsUpdate = !0), (T.userData.cv = cv));
+      };
+      if (t === "img") {
+        let im = new Image();
+        ((im.onload = () => draw(im)), (im.src = RT(v)));
+      } else draw(null);
+      ccsCardTex.set(key, T);
+    }
+    let am = document.createElement("canvas");
+    am.width = am.height = 64;
+    let ag = am.getContext("2d");
+    ((ag.fillStyle = "#fff"), ag.fillRect(0, 0, 64, 64));
+    let A = new ut(am),
+      mat = new X({ map: T, alphaMap: A, alphaTest: 0.45, side: 2, roughness: 0.85 }),
+      grp = new J();
+    for (let dz of [-0.018, -0.006, 0.006, 0.018]) {
+      let m = new R(new Te(1, 1), mat);
+      ((m.position.z = dz), grp.add(m));
+    }
+    return ((grp.userData.card = { mat, A, ag, tex: T, bites: 0 }), grp);
+  }
+  function ccsItemSrc(k, ex) {
+    let L = ccsMenuLook(k, ex);
+    if (L.t !== "model") return ccsCard(L.t, L.v);
+    let o = null;
+    try {
+      o = L.f() ?? null;
+    } catch (e) {}
+    return (o && (o.root ?? o)) || ccsCard("emo", ccsItemIcon(L.w?.label));
+  }
+  // ซื้อจากร้าน (ร้านขายของ/เพ็ทช็อป/คลินิก): ใช้ทันที (คาบออกมา) หรือเก็บเข้าเป้
+  function ccsDogItemBuy(k, l, ex) {
     let kind = ccsItemKind(k),
       r = Le[0]?.rig;
     if (!kind || !r?.chowF) return !1;
     let pl = k.startsWith("plush:"),
       p = ccsPack();
-    if ((z.packMode ?? "use") === "use" && !ccsHold) return (pl && ccsItemFx(k), ccsHoldStart(k, l, !pl), !0);
+    if ((z.packMode ?? "use") === "use" && !ccsHold) return (pl && ccsItemFx(k), ccsHoldStart(k, l, !pl, ex), !0);
     if (pl) return !1;
     if (p.length < CCS_PACK_MAX)
-      return (p.push({ k, l }), ccsPackUI(), ccsPackVis(r), _t(z), De(`🎒 เก็บ ${ccsItemIcon(l)} ${ccsItemName(l)} ใส่เป้แล้ว (${p.length}/${CCS_PACK_MAX}) · เปิดเป้: ☰ หรือปุ่ม B`, 2600), !0);
-    if (!ccsHold) return (ccsHoldStart(k, l, !0), !0);
+      return (p.push({ k, l, ...(ex ?? {}) }), ccsPackUI(), ccsPackVis(r), _t(z), De(`🎒 เก็บ ${ccsItemIcon(l)} ${ccsItemName(l)} ใส่เป้แล้ว (${p.length}/${CCS_PACK_MAX}) · เปิดเป้: ☰ หรือปุ่ม B`, 2600), !0);
+    if (!ccsHold) return (ccsHoldStart(k, l, !0, ex), !0);
     return (De("🎒 เป้เต็ม (8/8) · ให้น้องกินเลยนะ", 1800), !1);
   }
-  // ย้ายโมเดลของไปไว้ในปาก (พิกัดโมเดลดิบที่ปาก) แล้วให้ shader ตัวน้องดัดตามหัว/ขากรรไกร เหมือนกระดูก
-  function ccsBakeMouth(r, src, size) {
+  // v195: ร้านริมทาง (ไก่ย่าง ขนมปัง ปลา) ก็คาบออกมากิน · คืน true = จัดการแล้ว (ยังไม่เพิ่มค่าอิ่ม)
+  function ccsStallBuy(a) {
+    if (!Le[0]?.rig?.chowF || a.bait) return !1;
+    let ex = { pic: a.pic, icon: a.icon, food: a.food ?? 0, drink: a.drink ?? 0, energy: a.energy ?? 0 };
+    return ccsDogItemBuy("st:" + a.name, `${a.name} ${a.icon}`, ex);
+  }
+  // ย้ายโมเดลของไปไว้ในปาก (พิกัดโมเดลดิบที่ปาก) ให้ shader ตัวน้องดัดตามหัว/ขากรรไกร
+  function ccsBakeMouth(r, src, size, dy = 0) {
     let pm = r.poseMesh,
       M = r.M,
       fe = r.faceI?.e,
@@ -394,7 +464,7 @@
       sz = bb.getSize(new H()),
       c = bb.getCenter(new H()),
       k = size / Math.max(sz.x, sz.y, sz.z, 1e-3),
-      T = new Oe().makeTranslation(x0, M.noseY - 0.1 * M.H, M.noseZ - 0.03 * M.L).multiply(new Oe().makeScale(k, k, k)).multiply(new Oe().makeTranslation(-c.x, -c.y, -c.z));
+      T = new Oe().makeTranslation(x0, M.noseY - 0.1 * M.H + dy * M.H, M.noseZ - 0.005 * M.L + (dy ? 0.01 * M.L : 0)).multiply(new Oe().makeScale(k, k, k)).multiply(new Oe().makeTranslation(-c.x, -c.y, -c.z));
     src.traverse((o) => {
       if (!o.isMesh || !o.geometry || o.isInstancedMesh) return;
       let geo = o.geometry.clone();
@@ -406,57 +476,138 @@
     });
     return ((g.name = "ccsCarry"), pm.add(g), g);
   }
-  function ccsHoldStart(k, l, fx) {
+  function ccsHoldStart(k, l, fx, ex) {
     let r = Le[0]?.rig,
       pm = r?.poseMesh;
-    if (!r?.chowF || !pm?.material?.onBeforeCompile || typeof ccsAccMat != "function") return void (fx && ccsItemFx(k));
+    if (!r?.chowF || !pm?.material?.onBeforeCompile || typeof ccsAccMat != "function") return void (fx && ccsItemFxX(k, ex));
     ccsCarryDrop(r, !0);
-    let w = ccsPackFind(k),
-      src = null;
-    try {
-      src = w?.make?.() ?? null;
-    } catch (e) {}
-    src || (src = Os(15914656));
-    let g = ccsBakeMouth(r, src, 0.21);
-    ((ccsHold = { k, l, fx, kind: ccsItemKind(k), src, g, ph: "carry", t: 0, still: 0, pt: 0 }), (r.ccsCarryM = g), (r.ccsCarryT = 1e9), ke("pop"));
-    De(Se ? `${ccsItemIcon(l)} น้องคาบ${ccsItemName(l)}แล้ว · เดินออกจากร้านแล้วหยุด น้องจะวางลงพื้น${ccsHold.kind === "food" ? "กิน" : "กัดเล่น"}` : `${ccsItemIcon(l)} น้องคาบ${ccsItemName(l)}แล้ว · หยุดเดินตรงที่อยากให้วาง`, 2600);
+    let kind = ccsItemKind(k),
+      big = kind === "toy" ? 1.2 : 1,   // v195: ของเล่น/ตุ๊กตาใหญ่ขึ้น 20%
+      src = ccsItemSrc(k, ex),
+      g = ccsBakeMouth(r, src, (src.userData.card ? 0.17 : 0.21) * big, src.userData.card ? -0.035 : 0);
+    ((ccsHold = { k, l, fx, ex, kind, big, src: ccsItemSrc(k, ex), g, ph: "carry", t: 0, still: 0, pt: 0 }), (r.ccsCarryM = g), (r.ccsCarryT = 1e9), ke("pop"));
+    let nm = ccsItemName(l);
+    De(
+      kind === "food"
+        ? Se ? `${ccsItemIcon(l)} น้องคาบ${nm}แล้ว · เดินออกจากร้านแล้วหยุด น้องจะวางลงพื้นแล้วกิน` : `${ccsItemIcon(l)} น้องคาบ${nm}แล้ว · หยุดเดินตรงที่อยากให้วางกิน`
+        : `${ccsItemIcon(l)} น้องคาบ${nm}แล้ว · กดปุ่มเหลือง "วางตรงนี้" ตรงไหนก็ได้ หรือคาบกลับบ้านแล้วหยุด จะวางไว้ในบ้านให้กัดเล่นได้ตลอด`,
+      3200,
+    );
+  }
+  function ccsAtHome() {
+    return !!(typeof Rn != "undefined" && Rn && Se === Rn);
+  }
+  // ปุ่มเหลือง: วางของเล่นตรงนี้ · ในบ้านใกล้ของเล่นที่วางไว้ → กัดเล่น
+  function ccsHoldAction(d) {
+    let h = ccsHold;
+    if (h && h.ph === "carry" && h.kind === "toy" && (!Se || ccsAtHome())) return [`🐾 วาง${ccsItemName(h.l)}ตรงนี้ ให้น้องกัดเล่น`, () => ccsHoldPlace()];
+    if (!h && ccsAtHome() && ccsHomeToys)
+      for (let t of ccsHomeToys)
+        if (Math.hypot(t.w.position.x - d.pos.x, t.w.position.z - d.pos.z) < 1.1) return [`🐾 กัดเล่น${ccsItemName(t.l)}`, () => ccsHomeToyPlay(t)];
+    return null;
+  }
+  function ccsHoldPlace() {
+    let h = ccsHold;
+    h && h.ph === "carry" && ((h.ph = "drop"), (h.pt = 0), ccsActPose("drop", 0.9));
+  }
+  function ccsGroundY(r) {
+    return r.root.position.y;
   }
   function ccsHoldTick(r, e) {
+    ccsCrumbTick(e);
+    ccsHomeToysTick(r, e);
     let h = ccsHold;
     if (!h) return;
     h.t += e;
     let d = Le[0];
     if (h.ph === "carry") {
-      let mv = (d.spd ?? 0) > 0.3 || (j.jy ?? 0) > 0.01;
-      ((h.still = mv || Se || j.sleeping ? 0 : h.still + e), (h.still > 0.6 || (h.t > 25 && !mv)) && ((h.ph = "drop"), (h.pt = 0), ccsActPose("drop", 0.9)));
+      let mv = (d.spd ?? 0) > 0.3 || (j.jy ?? 0) > 0.01,
+        okHere = h.kind === "food" ? !Se : ccsAtHome();
+      ((h.still = mv || !okHere || j.sleeping ? 0 : h.still + e), (h.still > (h.kind === "food" ? 0.6 : 0.9) || (h.t > (h.kind === "food" ? 25 : 90) && !mv && !(Se && !ccsAtHome()))) && ccsHoldPlace());
     } else if (h.ph === "drop") {
       h.pt += e;
       if (h.pt > 0.42 && h.g) {
         (h.g.parent?.remove(h.g), h.g.traverse((o) => o.isMesh && o.geometry.dispose()), r.ccsCarryM === h.g && (r.ccsCarryM = null), (h.g = null));
-        let src = h.src,
-          rr = r.root,
-          yaw = r.yaw ?? 0,
-          sc = (rr.scale.x || 0.8) / 0.8;
-        src.updateMatrixWorld(!0);
-        let bb = new mt().setFromObject(src),
-          sz = bb.getSize(new H()),
-          c = bb.getCenter(new H()),
-          k = (0.24 * sc) / Math.max(sz.x, sz.y, sz.z, 1e-3),
-          w = new J();
-        (src.position.sub(c), w.add(src), w.scale.setScalar(k));
-        (w.position.set(d.pos.x + Math.sin(yaw) * 0.38 * sc, rr.position.y + (sz.y / 2) * k + 0.005, d.pos.z + Math.cos(yaw) * 0.38 * sc), (w.rotation.y = yaw + 0.4));
-        (w.traverse((o) => o.isMesh && ((o.castShadow = !0), (o.userData.noOcc = !0))), K.add(w), (h.w = w), (h.ws = k), (h.wy = w.position.y), (h.wr = w.rotation.y), ke("pop"));
+        let w = ccsPlaceWorld(r, h.src, h.big, 0.38);
+        ((h.w = w), (h.ws = w.scale.x), (h.wy = w.position.y), (h.wr = w.rotation.y), (h.home = ccsAtHome()), ke("pop"));
       }
-      h.pt > 0.95 && ((h.ph = "use"), (h.pt = 0), ccsActPose(h.kind === "food" ? "eatfloor" : "chewtoy", h.kind === "food" ? 3.3 : 3.6));
+      h.pt > 0.95 && ((h.ph = "use"), (h.pt = 0), (h.bt = 0.25), ccsActPose(h.kind === "food" ? "eatfloor" : "chewtoy", h.kind === "food" ? 3.4 : 3.6));
     } else if (h.ph === "use") {
       h.pt += e;
       let w = h.w,
-        dur = h.kind === "food" ? 3.3 : 3.6;
-      w &&
-        (h.kind === "food"
-          ? w.scale.setScalar(h.ws * Math.max(0.12, 1 - (h.pt / dur) * 0.88))
-          : ((w.rotation.z = Math.sin(h.pt * 9) * 0.35), (w.rotation.y = h.wr + Math.sin(h.pt * 3) * 0.5), (w.position.y = h.wy + Math.abs(Math.sin(h.pt * 6)) * 0.035)));
+        dur = h.kind === "food" ? 3.4 : 3.6;
+      if (w && h.kind === "food") {
+        // v195: กินทีละคำตามจังหวะงับ — รอยกัดแหว่งจากขอบ + เศษร่วง (ไม่หายวับ)
+        (h.bt -= e) < 0 && ((h.bt = 0.52), ccsBite(w, h));
+        ccsFaceCam(w, h);
+      } else if (w) ((w.rotation.z = Math.sin(h.pt * 9) * 0.35), (w.rotation.y = h.wr + Math.sin(h.pt * 3) * 0.5), (w.position.y = h.wy + Math.abs(Math.sin(h.pt * 6)) * 0.035));
       h.pt > dur && ccsHoldEnd();
+    }
+  }
+  function ccsPlaceWorld(r, src, big = 1, fw = 0.38) {
+    let rr = r.root,
+      yaw = r.yaw ?? 0,
+      sc = (rr.scale.x || 0.8) / 0.8,
+      d = Le[0];
+    src.updateMatrixWorld(!0);
+    let bb = new mt().setFromObject(src),
+      sz = bb.getSize(new H()),
+      c = bb.getCenter(new H()),
+      k = (0.24 * big * sc) / Math.max(sz.x, sz.y, sz.z, 1e-3),
+      w = new J();
+    (src.position.sub(c), w.add(src), w.scale.setScalar(k));
+    (w.position.set(d.pos.x + Math.sin(yaw) * fw * sc, ccsGroundY(r) + (sz.y / 2) * k + 0.005, d.pos.z + Math.cos(yaw) * fw * sc), (w.rotation.y = yaw + (src.userData.card ? Math.PI : 0.4)));
+    return (w.traverse((o) => o.isMesh && ((o.castShadow = !0), (o.userData.noOcc = !0))), K.add(w), (w.userData.src = src), w);
+  }
+  function ccsFaceCam(w, h) {
+    if (!h.src.userData.card || typeof Lt == "undefined") return;
+    w.rotation.y = Math.atan2(Lt.position.x - w.position.x, Lt.position.z - w.position.z);
+  }
+  // กัด 1 คำ: การ์ด = ลบวงรอยฟันจากขอบบนลงมา · โมเดล 3D = เล็กลงทีละคำ + บิดนิด ๆ
+  function ccsBite(w, h) {
+    let cd = h.src.userData.card,
+      n = (h.nb = (h.nb ?? 0) + 1),
+      last = n >= 6;
+    if (cd) {
+      let g = cd.ag;
+      g.fillStyle = "#000";
+      let y = 4 + (n - 1) * 11.5;
+      for (let q = 0; q < 3; q++) (g.beginPath(), g.arc(8 + Math.random() * 48, y + Math.random() * 6, 9 + Math.random() * 6, 0, 7), g.fill());
+      last && g.fillRect(0, 0, 64, 64);
+      cd.A.needsUpdate = !0;
+    } else (w.scale.setScalar(h.ws * Math.max(0.05, 1 - n * 0.16)), (w.rotation.y += (Math.random() - 0.5) * 0.4), last && (w.visible = !1));
+    ccsCrumbsAt(w.position, h, last ? 7 : 4);
+  }
+  function ccsCrumbColor(h) {
+    if (h.cc) return h.cc;
+    let col = new ae(13404230),
+      cd = h.src.userData.card;
+    try {
+      if (cd?.tex?.userData?.cv) {
+        let dt = cd.tex.userData.cv.getContext("2d").getImageData(64, 64, 128, 128).data, r = 0, g = 0, b = 0, n = 0;
+        for (let q = 0; q < dt.length; q += 64) dt[q + 3] > 128 && ((r += dt[q]), (g += dt[q + 1]), (b += dt[q + 2]), n++);
+        n && col.setRGB(r / n / 255, g / n / 255, b / n / 255, Ye);
+      } else h.src.traverse((o) => o.isMesh && o.material?.color && col.copy(o.material.color));
+    } catch (e) {}
+    return (h.cc = new X({ color: col, roughness: 0.9 }));
+  }
+  function ccsCrumbsAt(p, h, n) {
+    let m = ccsCrumbColor(h);
+    for (let q = 0; q < n; q++) {
+      let c = new R(new ee(1, 1, 1), m),
+        s2 = 0.012 + Math.random() * 0.014;
+      (c.scale.set(s2, s2 * 0.7, s2), c.position.set(p.x + (Math.random() - 0.5) * 0.12, p.y + 0.05, p.z + (Math.random() - 0.5) * 0.12), K.add(c));
+      ccsCrumbs.push({ c, vx: (Math.random() - 0.5) * 0.8, vy: 0.6 + Math.random() * 0.8, vz: (Math.random() - 0.5) * 0.8, y0: ccsGroundY(Le[0].rig) + s2 * 0.35, t: 2 + Math.random() });
+    }
+  }
+  function ccsCrumbTick(e) {
+    for (let k = ccsCrumbs.length - 1; k >= 0; k--) {
+      let o = ccsCrumbs[k],
+        c = o.c;
+      ((o.vy -= 9.8 * e), (c.position.x += o.vx * e), (c.position.z += o.vz * e), (c.position.y = Math.max(o.y0, c.position.y + o.vy * e)));
+      c.position.y <= o.y0 && ((o.vx *= 0.6), (o.vz *= 0.6), (o.vy = 0));
+      ((o.t -= e), o.t < 0.5 && c.scale.multiplyScalar(Math.max(0.5, 1 - e * 4)));
+      o.t < 0 && (K.remove(c), c.geometry.dispose(), ccsCrumbs.splice(k, 1));
     }
   }
   function ccsHoldEnd() {
@@ -465,8 +616,54 @@
     if (!h) return;
     ccsHold = null;
     (h.g && (h.g.parent?.remove(h.g), h.g.traverse((o) => o.isMesh && o.geometry.dispose())), r && r.ccsCarryM === h.g && (r.ccsCarryM = null));
-    h.w && (h.kind === "food" ? K.remove(h.w) : ccsDropped.push({ g: h.w, vy: 0, t: 1.4, y0: h.wy }));
-    (h.fx && ccsItemFx(h.k), rt(h.kind === "food" ? "😋 อร่อย!" : "🐾 สนุกจัง!", Le[0].pos.clone().setY(1.4), "cool"), ccsDogSay?.("happy"), Ei(), _t(z));
+    if (h.w)
+      if (h.kind === "food") K.remove(h.w);
+      else if (h.home) ((h.w.rotation.z = 0), (h.w.position.y = h.wy), ccsHomeToyAdd(h.k, h.l, h.w, h.ex));   // ของเล่นในบ้าน → วางทิ้งไว้ กัดเล่นได้ตลอด
+      else ccsDropped.push({ g: h.w, vy: 0, t: 1.4, y0: h.wy });
+    (h.fx && ccsItemFxX(h.k, h.ex), rt(h.kind === "food" ? "😋 อร่อย!" : "🐾 สนุกจัง!", Le[0].pos.clone().setY(1.4), "cool"), ccsDogSay?.("happy"), Ei(), _t(z));
+    h.kind === "food" && r?.ccsA && ((r.ccsA.lk = 0.6));   // กินเสร็จเลียปาก
+  }
+  function ccsItemFxX(k, ex) {
+    if (k.startsWith("st:")) return void (mi(ex?.food ?? 0, ex?.drink ?? 0), ex?.energy && (z.energy = Math.min(100, (z.energy ?? 0) + ex.energy)));
+    ccsItemFx(k);
+  }
+  // ---- ของเล่นที่วางไว้ในบ้าน (บันทึกในเซฟ) ----
+  function ccsHomeToyAdd(k, l, w, ex) {
+    let L = ccsHomeToys ?? (ccsHomeToys = []),
+      list = z.homeToys ?? (z.homeToys = []);
+    for (; L.length >= CCS_HOMETOY_MAX; ) {
+      let o = L.shift();
+      (K.remove(o.w), list.shift());
+    }
+    let rec = { k, l, x: +w.position.x.toFixed(3), y: +w.position.y.toFixed(3), z: +w.position.z.toFixed(3), r: +w.rotation.y.toFixed(2), s: +w.scale.x.toFixed(4) };
+    (list.push(rec), L.push({ ...rec, w, cd: 0 }), _t(z));
+  }
+  function ccsHomeToysTick(r, e) {
+    if (!ccsHomeToys) {
+      if (typeof Rn == "undefined" || !Rn) return;
+      ccsHomeToys = [];
+      for (let rec of z.homeToys ?? []) {
+        let src = ccsItemSrc(rec.k, rec);
+        src.updateMatrixWorld(!0);
+        let c = new mt().setFromObject(src).getCenter(new H()),
+          w = new J();
+        (src.position.sub(c), w.add(src), w.scale.setScalar(rec.s), w.position.set(rec.x, rec.y, rec.z), (w.rotation.y = rec.r), w.traverse((o) => o.isMesh && ((o.castShadow = !0), (o.userData.noOcc = !0))), K.add(w));
+        ccsHomeToys.push({ ...rec, w, cd: 0 });
+      }
+    }
+    for (let t of ccsHomeToys) {
+      t.cd > 0 && (t.cd -= e);
+      if (t.play > 0) {
+        t.play -= e;
+        let q = 3.6 - t.play;
+        ((t.w.rotation.z = t.play > 0 ? Math.sin(q * 9) * 0.35 : 0), (t.w.position.y = t.y + (t.play > 0 ? Math.abs(Math.sin(q * 6)) * 0.035 : 0)));
+      }
+    }
+  }
+  function ccsHomeToyPlay(t) {
+    let d = Le[0];
+    ((d.rig.yaw = Math.atan2(t.w.position.x - d.pos.x, t.w.position.z - d.pos.z)), ccsActPose("chewtoy", 3.6), (t.play = 3.6), ke("pop"));
+    t.cd <= 0 && ((t.cd = 60), (z.energy = Math.min(100, (z.energy ?? 0) + 8)), rt("🐾 สนุกจัง! +8⚡", d.pos.clone().setY(1.4), "cool"), Ei(), _t(z));
   }
   function ccsDrinkFx(r) {
     if (typeof ccsWEmit != "function") return;
@@ -521,11 +718,11 @@
   function ccsPackMenu() {
     let p = ccsPack(),
       mode = z.packMode ?? "use",
-      slots = Array.from({ length: CCS_PACK_MAX }, (_, i) => (p[i] ? `<div class="on" title="${ccsItemName(p[i].l)}">${ccsItemIcon(p[i].l)}</div>` : "<div></div>")).join(""),
+      slots = Array.from({ length: CCS_PACK_MAX }, (_, i) => (p[i] ? `<div class="on" title="${ccsItemName(p[i].l)}">${ccsLookHTML(p[i].k, p[i])}</div>` : "<div></div>")).join(""),
       rows = p
         .map(
           (it, i) =>
-            `<div class="row"><div class="ic">${ccsItemIcon(it.l)}</div><div class="nm"><b>${ccsItemName(it.l)}</b><small>${ccsItemKind(it.k) === "food" ? "ของกิน · คาบออกมาวาง แล้วก้มกิน" : "ของเล่น · คาบออกมาวาง แล้วกัดเล่น"}</small></div><button data-pk="${i}">${ccsItemKind(it.k) === "food" ? "ให้กิน" : "ให้เล่น"}</button><button data-pkx="${i}">ทิ้ง</button></div>`,
+            `<div class="row"><div class="ic">${ccsLookHTML(it.k, it)}</div><div class="nm"><b>${ccsItemName(it.l)}</b><small>${ccsItemKind(it.k) === "food" ? "ของกิน · คาบออกมาวาง แล้วก้มกินทีละคำ" : "ของเล่น · วางที่ไหนก็ได้ หรือคาบกลับบ้านไว้กัดเล่น"}</small></div><button data-pk="${i}">${ccsItemKind(it.k) === "food" ? "ให้กิน" : "ให้เล่น"}</button><button data-pkx="${i}">ทิ้ง</button></div>`,
         )
         .join("");
     Gi(
@@ -536,7 +733,7 @@
       b.addEventListener("click", () => {
         if (ccsHold) return void De("น้องคาบของอยู่ รอให้กิน/เล่นเสร็จก่อนนะ", 1800);
         let it = p.splice(+b.dataset.pk, 1)[0];
-        it && (qs(), ccsPackUI(), ccsPackVis(), _t(z), ccsHoldStart(it.k, it.l, !0));
+        it && (qs(), ccsPackUI(), ccsPackVis(), _t(z), ccsHoldStart(it.k, it.l, !0, it));
       }),
     ),
       document.querySelectorAll("[data-pkx]").forEach((b) =>
@@ -547,4 +744,30 @@
       document.getElementById("pkMode")?.addEventListener("click", () => {
         ((z.packMode = mode === "use" ? "pack" : "use"), ke("pop"), _t(z), ccsPackMenu());
       }));
+  }
+  // v195: ของเล่นเชือกขัดฟัน — เชือกถักโค้งตัว U สองสี ปมใหญ่สองข้าง
+  function ccsRopeToy() {
+    let g = new J(),
+      pts = [];
+    for (let q = 0; q <= 12; q++) {
+      let a = (q / 12) * Math.PI * 1.15 - 0.075 * Math.PI;
+      pts.push(new H(Math.cos(a) * 0.22, 0, Math.sin(a) * 0.14));
+    }
+    let cv = new Xi(pts, !1, "centripetal"),
+      blue = new X({ color: 3112906, roughness: 0.9 }),
+      wht = new X({ color: 15790320, roughness: 0.9 });
+    g.add(new R(new Yi(cv, 60, 0.035, 10, !1), blue));
+    for (let q = 0; q < 6; q++) {   // ลายเกลียวสีขาว
+      let p = cv.getPoint((q + 0.5) / 6),
+        b = new R(new we(0.037, 10, 6), wht);
+      (b.scale.set(1, 1, 0.45), b.position.copy(p), g.add(b));
+    }
+    for (let e of [0, 1]) {
+      let p = cv.getPoint(e),
+        k = new R(new we(0.07, 14, 10), wht);
+      (k.position.copy(p), g.add(k));
+      let f = new R(new re(0.03, 0.008, 0.09, 8), blue);
+      (f.position.copy(p).add(new H(0, 0, e ? 0.08 : -0.08)), (f.rotation.x = Math.PI / 2), g.add(f));
+    }
+    return (g.traverse((o) => o.isMesh && (o.castShadow = !0)), g);
   }

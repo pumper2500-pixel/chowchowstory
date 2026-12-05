@@ -725,6 +725,11 @@
   function Tk(i) {
     ccsClawDaily();
     let e = i.pos;
+    {   // v195: คาบของเล่นอยู่ → ปุ่มวางตรงนี้ · ในบ้านใกล้ของเล่น → กัดเล่น (ประตู/เตียงยังมาก่อน)
+      let hA = typeof ccsHoldAction == "function" ? ccsHoldAction(i) : null,
+        nearDoor = (Rn && Se === Rn && (e.distanceTo(Rn.exit) < 1.4 || e.distanceTo(Rn.bed) < 1.6)) || (!Se && typeof mo != "undefined" && e.distanceTo(mo) < 2.2);
+      if (hA && !nearDoor) return nt(hA[0], hA[1]);
+    }
     if (Rn && Se === Rn) {
       if (j.sleeping) return nt("☀️ ตื่นนอน", () => y4());
       if (e.distanceTo(Rn.exit) < 1.4)
@@ -3901,8 +3906,11 @@
             (((z.bait ??= {})[a.bait] = (z.bait[a.bait] ?? 0) + a.n), (z.money -= c), ke("coin"), Ei(), Ln(t, a.lines[Math.floor(Math.random() * a.lines.length)]), De(`ได้ ${a.icon} ${a.name.split(" (")[0]} ×${a.n} ไปโยนที่ปลายท่าเรือนะ 🐳`, 2400), _t(z), dd(i, e, t, n));
             return;
           }
-          ((z.money -= c),
-            mi(a.food, a.drink ?? 0),
+          if ((z.money -= c), typeof ccsStallBuy == "function" && ccsStallBuy(a)) {   // v195: น้องคาบออกมาวางกินทีละคำ (ค่าอิ่มขึ้นตอนกินเสร็จ)
+            (ke("coin"), Ei(), Ln(t, a.lines[Math.floor(Math.random() * a.lines.length)]), _t(z), qs());
+            return;
+          }
+          (mi(a.food, a.drink ?? 0),
             a.energy && (z.energy = Math.min(100, (z.energy ?? 0) + a.energy)),
             ke("coin"),
             Ei());
@@ -4901,6 +4909,10 @@
         headItems: () => Object.keys(_n).filter((k) => _n[k].slot === "head"),
         carry: (d) => ccsCarry(d),
         hold: (k) => ccsHoldStart(k, ccsPackFind(k)?.label ?? k, !0),
+        stall: (n, i) => ccsStallBuy([Xk, Yk, DE][n][i]),
+        place: () => ccsHoldPlace(),
+        goHome: () => JE(),
+        homeToys: () => (ccsHomeToys ?? []).map((t) => t.k),
         packAdd: (k) => (ccsPack().push({ k, l: ccsPackFind(k)?.label ?? k }), ccsPackVis(), ccsPackUI()),
         packMenu: () => ccsPackMenu(),
         jawC: (v) => (CCS_JAWC = v),
@@ -4916,7 +4928,7 @@
         rip: () => ccsRipGet(),
         ripDrop: (x, z, r, a) => ccsRipDrop(x, z, r, a),
         ripFeed: (dt, t) => ccsRipFeed(dt, t),
-        cloudInfo: () => ({ ...ccsCloudInfo, ver: "farm-v194" }),
+        cloudInfo: () => ({ ...ccsCloudInfo, ver: "farm-v195" }),
         fluff: (a, b, c) => ccsFluff(a, b, c),
         swashAt: (x, z) => ccsSwashAt(x, z),
         wet: () => ccsWet,

@@ -2036,7 +2036,7 @@ void main(){ float y = vUv.y, x = (vUv.x-0.5)*2.0;
               key: "toy:rope",
               label: "เชือกขัดฟัน 🪢 (+10⚡)",
               price: 35,
-              make: () => Os(6080757),
+              make: () => ccsRopeToy(),   // v195: เชือกถักปมจริง (เดิมเป็นโหล)
             },
             {
               key: "treat",
