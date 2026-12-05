@@ -1041,35 +1041,21 @@ vec3 ccsBumpN(vec3 sp, vec3 sn, vec2 dH, float fd) {   // v188: ผิวผ้�
             browShV = bz * fr;
           }
           diffuseColor.rgb *= 1.0 - 0.7 * clamp(cr * fr, 0.0, 1.0);   // v191: ย่นชัดขึ้นเล็กน้อย
-          { // v199: จุดสีอ่อนบนสันคิ้วของโมเดล (ก้อนสีครีมขอบคม) → กลืนเป็นสีขนหน้าผาก ไม่เป็นจุดประ
-            float bW = 0.0;
-            for (int e = 0; e < 2; e++) {
-              vec3 ey = e == 0 ? uEyeL : uEyeR;
-              vec2 q = (vPosM.xy - (ey.xy + vec2(0.006 * uH * sign(ey.x - uNose3.x), 0.034 * uH))) / vec2(0.05 * uH, 0.03 * uH);
-              bW = max(bW, exp(-pow(dot(q, q), 1.5)));
-            }
-            vec3 ref = (uRecolor > 0.5 ? mix(uDark, uLight, 0.5) : uLidC) * 0.42;
-            float lc2 = dot(diffuseColor.rgb, vec3(0.3, 0.59, 0.11)), lr = dot(ref, vec3(0.3, 0.59, 0.11));
-            diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * min(1.0, lr / max(lc2, 1e-3)), bW * fr * 0.0);
-            browShV = max(browShV, bW * fr);
-            
-          }
         }
         if (uChow > 0.5 && uEyeL.y > -5.0 && uBlink > 0.003) {   // v188: เปลือกตา — กะพริบ/หรี่ตา/หลับตาตอนนอน (เปลือกตาสีขนเลื่อนลงมาปิด + ขอบขนตาเข้ม)
           vec3 lb = uRecolor > 0.5 ? mix(uDark, uLight, 0.55) : uLidC;
           for (int e = 0; e < 2; e++) {
             vec3 ey = e == 0 ? uEyeL : uEyeR;
-            vec2 q = (vPosM.xy - ey.xy) / vec2(0.04 * uH, 0.028 * uH);
+            vec2 q = (vPosM.xy - ey.xy) / vec2(0.034 * uH, 0.026 * uH);
             q.x *= e == 0 ? 1.0 : -1.0;
             float inE = (1.0 - smoothstep(0.62, 1.1, length(q))) * smoothstep(ey.z - 0.06 * uH, ey.z - 0.025 * uH, vPosM.z);
             if (inE <= 0.0) continue;
             float edge = 1.05 - 2.05 * uBlink + 0.2 * (1.0 - q.x * q.x) * (1.0 - 0.5 * uBlink) - 0.08 * q.x;
             float lid = inE * smoothstep(edge - 0.07, edge + 0.07, q.y);
             vec3 lc = lb * (0.46 + 0.18 * smoothstep(edge, edge + 0.9, q.y)) * (0.82 + 0.32 * vnoise(vec3(vPosM.x * 320.0, vPosM.y * 70.0, vPosM.z * 320.0)));
-            lc = mix(lc, diffuseColor.rgb * 0.8, 0.55 * (1.0 - smoothstep(0.6, 0.9, uBlink)));   // v200: เปลือกตา (ตาปรือปกติ) สีกลืนกับขนรอบตา ไม่เป็นก้อนสีส้มเกลี้ยง
             diffuseColor.rgb = mix(diffuseColor.rgb, lc, lid);
             ccsLidE += lc * lid * 0.05;   // เปลือกตาอยู่ใต้เงาคิ้ว → เติมแสงอุ่นเล็กน้อยให้กลืนกับขนรอบ ๆ (ไม่หม่นเป็นปื้น)
-            float lash = inE * exp(-pow((q.y - edge) / 0.09, 2.0)) * smoothstep(0.45, 0.65, uBlink) * (1.0 - smoothstep(0.85, 1.0, abs(q.x)));
+            float lash = inE * exp(-pow((q.y - edge) / 0.09, 2.0)) * smoothstep(0.02, 0.15, uBlink) * (1.0 - smoothstep(0.85, 1.0, abs(q.x)));
             diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.045, 0.032, 0.028), lash * 0.9);
           }
         }
@@ -1232,10 +1218,6 @@ vec3 ccsBumpN(vec3 sp, vec3 sn, vec2 dH, float fd) {   // v188: ผิวผ้�
           float fz = 1.0 - smoothstep(0.16 * uL, 0.3 * uL, distance(vPosM.yz, vec2(uNoseY, uNoseZ)));   // โซนหน้า (ตา จมูก ปาก)
           if (vPosM.y < uHip * 0.07) discard;
           if (vJawS > 0.15) discard;   // v193: ไม่มีขนบนผนังปากตอนหาว
-          if (uChow > 0.5 && uEyeL.y > -5.0) {   // v200: ไม่มีปลายขนสีเข้มยื่นบังขอบตา (ดูเป็นขนตาแปลก ๆ)
-            vec3 a1 = (vPosM - uEyeL) / vec3(0.8, 0.6, 1.0), a2 = (vPosM - uEyeR) / vec3(0.8, 0.6, 1.0);
-            if (min(length(a1), length(a2)) < 0.05 * uH) discard;
-          }
           if (uPat > 0.5 && ccsWearM(vPosM, 0.006) > 0.5) discard;   // v188: ใต้เสื้อไม่มีขน — ส่วนที่ไม่ได้ใส่เสื้อ (หัว ขา หาง แผงคอ) ขนฟูครบเหมือนตอนไม่ใส่
           #ifndef CCS_TAIL
           if (uColN.w > 0.0) { vec3 cv = vPosM - uColC; float ax = dot(cv, uColN.xyz); if (abs(ax) < uColN.w && length(cv - ax * uColN.xyz) < 0.6 * uH) discard; }   // v190: ขนแหวกใต้ปลอกคอ เห็นปลอกคอชัด
@@ -1370,8 +1352,8 @@ vec3 ccsFoldN(vec3 n, vec4 f) { float c = cos(f.x), s = sin(f.x); return vec3(n.
         { // v147: หัวกลมเป็นลูกบอล — ดึงผิวหัว (ยกเว้นหน้า/ปาก) เข้าหาทรงกลมรอบจุดกลางหัว · หูถูกดันออกให้โผล่พ้นขนเป็นก้อนกลม
           vec3 rv = position - hc; float rl = max(length(rv), 1e-4);
           float chk = front * (1.0 - smoothstep(0.07 * uL, 0.15 * uL, abs(position.x - uHX)));   // ปาก/จมูก (กลางหน้า) ไม่ดึง · แก้มดึงให้กลม
-          float sph = hw * (1.0 - chk) * smoothstep(hc.y - 0.24 * uH, hc.y, position.y) * mix(mix(0.65, 0.75, step(1.5, uHatCut.w)), 0.65, smoothstep(0.0, 0.7, front));   // v199: กระหม่อม/ข้างหัวฟูกลมใหญ่ขึ้น (หน้า/ตาเหมือนเดิม)
-          off += (rv / rl * (0.25 + 0.05 * (1.0 - smoothstep(0.0, 0.7, front)) * step(1.5, uHatCut.w)) * uH - rv) * sph;   // ใส่หมวกอยู่ → ทรงหัวเดิมที่หมวกวัดพอดีไว้   // v199: หัวฟูกลมใหญ่ขึ้นอีกนิด (กระหม่อม + ข้างหัว)
+          float sph = hw * (1.0 - chk) * smoothstep(hc.y - 0.24 * uH, hc.y, position.y) * 0.65;
+          off += (rv / rl * 0.25 * uH - rv) * sph;
           off += (rv / rl * 0.028 * uH + normal * 0.018 * uH) * aEar;   // v157: หูจมในขนมากขึ้น
         }
         if (uEyeL.y > -5.0) { // v152: หน้าย่น — คิ้วหนาเป็นก้อนเหนือตา (ตาลึก) + แก้มย้อยเป็นก้อนข้างปาก
@@ -1431,7 +1413,7 @@ vec3 ccsFoldN(vec3 n, vec4 f) { float c = cos(f.x), s = sin(f.x); return vec3(n.
         vec3 nn = normalize(ccsN0);
         float fd = distance(position.yz, vec2(uNoseY, uNoseZ));
         float face = mix(1.0, mix(0.1, 1.0, smoothstep(0.06 * uL, 0.24 * uL, fd)), step(hc.z - 0.02 * uL, position.z));   // v149: หน้าขนฟูขึ้น (เว้นแค่ตา/จมูก)   // v143: หน้ามีขนฟู (สั้นลงใกล้ตา/จมูก ปลายจมูกไม่มี)
-        float fm = min(1.15 + 0.2 * hw * top * (1.0 - front), 0.8 + 0.2 * legM + 0.2 * mane + 0.42 * hw * top * (1.0 - front)) * face;   // v199: ขนบนหัวไม่ยาวจนมัว (ขยายทรงหัวแทน)   // v198: กระหม่อมขนฟูขึ้นอีกนิด หัวกลมขึ้น   // v158: ความยาวขนเท่า ๆ กันทั้งตัว (ไม่ยาวพิเศษจนลอย)   // v149: ขาขนแน่นยาวเกือบเท่าตัว   // v144: ขนบนหัวยาวขึ้น
+        float fm = min(1.15 + 0.3 * hw * top * (1.0 - front), 0.8 + 0.2 * legM + 0.2 * mane + 0.55 * hw * top * (1.0 - front)) * face;   // v198: กระหม่อมขนฟูขึ้นอีกนิด หัวกลมขึ้น   // v158: ความยาวขนเท่า ๆ กันทั้งตัว (ไม่ยาวพิเศษจนลอย)   // v149: ขาขนแน่นยาวเกือบเท่าตัว   // v144: ขนบนหัวยาวขึ้น
         fm *= 1.0 - 0.45 * aEar;
         fm *= 1.0 - 0.5 * vCav;
         fm *= 1.0 - uShoe3D * (1.0 - smoothstep(uHip * 0.24, uHip * 0.36, position.y));   // v191: ไม่มีขนทะลุรองเท้า
@@ -1441,21 +1423,12 @@ vec3 ccsFoldN(vec3 n, vec4 f) { float c = cos(f.x), s = sin(f.x); return vec3(n.
             float th = mix(uHatSec[s0], uHatSec[s1], fract(sf)); fm *= 1.0 - 0.92 * smoothstep(th - 0.45, th - 0.05, hd.y); }
         }   // v172: ขนในร่องรอยพับสั้นลง (เห็นร่องชัด)   // v157: หูมีขนปกคลุม (เหมือนเชาเชาจริง หูจมในขน)
         { // v150: ไม่มีขนชั้นนอกเฉพาะ ตา(+คิ้วบางลง) จมูก ริมฝีปาก — แทนการตัดตามสีเข้ม (ที่เคยกินขนบนกระหม่อมจนแหว่ง)
-          vec3 e1 = (position - uEyeL) / vec3(0.8, 0.6, 1.0), e2 = (position - uEyeR) / vec3(0.8, 0.6, 1.0);   // v199: เหนือตาไม่เว้นขน → คิ้วมีขนเต็ม ไม่เป็นจุดประ   // v160: เว้นขนเฉพาะช่องตา (แบน) คิ้วที่ลงมาใกล้ตายังมีขน ไม่เป็นผิวเงาวาว
-          float eyeM = 1.0 - smoothstep(0.03 * uH, 0.042 * uH, min(length(e1), length(e2)));   // v198 (v200: กลับค่าเดิม)   // v198: ขอบเขตเว้นขนรอบตาคมขึ้น (ไม่มีขนสั้นเป็นจุดประบนคิ้ว)
+          vec3 e1 = (position - uEyeL) / vec3(0.8, 0.6, 1.0), e2 = (position - uEyeR) / vec3(0.8, 0.6, 1.0);   // v160: เว้นขนเฉพาะช่องตา (แบน) คิ้วที่ลงมาใกล้ตายังมีขน ไม่เป็นผิวเงาวาว
+          float eyeM = 1.0 - smoothstep(0.03 * uH, 0.042 * uH, min(length(e1), length(e2)));   // v198: ขอบเขตเว้นขนรอบตาคมขึ้น (ไม่มีขนสั้นเป็นจุดประบนคิ้ว)
           vec3 mq = position - uNose3;
           float noseM = 1.0 - smoothstep(0.06 * uH, 0.09 * uH, length(mq * vec3(1.0, 1.0, 0.8)));
           float lipM = (1.0 - smoothstep(0.06 * uL, 0.1 * uL, abs(mq.x))) * (1.0 - smoothstep(-0.03 * uH, 0.0, mq.y)) * smoothstep(-0.13 * uH, -0.1 * uH, mq.y) * smoothstep(-0.1 * uL, -0.06 * uL, mq.z);   // v151: เฉพาะริมฝีปาก (คาง/ใต้ปากมีขนปิดเหมือนเดิม ไม่เลอะดำ)
           fm *= (1.0 - eyeM) * (1.0 - noseM) * (1.0 - lipM * uChow);
-          if (uChow > 0.5 && uEyeL.y > -5.0) {   // v199: สันคิ้ว — ขนยาวพอปิดผิว (เดิมขนสั้นบนสันคิ้วที่นูน เห็นเป็นจุดประสีอ่อน)
-            float bW = 0.0;
-            for (int e = 0; e < 2; e++) {
-              vec3 ey = e == 0 ? uEyeL : uEyeR;
-              vec3 bq = (position - (ey + vec3(0.012 * uH * sign(ey.x - uHX), 0.024 * uH, 0.0))) / vec3(0.05 * uH, 0.026 * uH, 0.06 * uH);
-              bW = max(bW, exp(-dot(bq, bq)));
-            }
-            fm = mix(fm, max(fm, 0.65), bW * (1.0 - eyeM) * 0.0);
-          }
         }
         #ifdef CCS_TAIL
         fm *= 1.9 * (1.0 + 0.9 * smoothstep(0.55, 0.95, aT));   // หางพวงฟู · v161: ปลายหางขนฟูยาวเป็นพู่
@@ -1495,18 +1468,17 @@ vec3 ccsFoldN(vec3 n, vec4 f) { float c = cos(f.x), s = sin(f.x); return vec3(n.
         r = vec3(r.x * cos(a2) - r.y * sin(a2), r.x * sin(a2) + r.y * cos(a2), r.z);
         transformed += (r - q) * 1.2 * smoothstep(0.04, 0.55, aEar);
       }
-      if (uChow > 0.5 && aMouth < 0.5 && uEyeL.y > -5.0) {   // v199: สันคิ้ว — โมเดลเดิมมีก้อนผิวขอบคม (normal หักเป็นก้อนสว่างรูปถั่ว) → ใช้ normal โค้งเรียบตามทรงหัว
+      if (uChow > 0.5 && aMouth < 0.5 && uEyeL.y > -5.0) {   // v201: ก้อนนูนขอบคมบนสันคิ้วของโมเดล (รับแสงสว่างเป็นจุดประใต้ขน) → normal โค้งเรียบเฉพาะตรงก้อนนั้น
         float wB = 0.0;
         for (int e = 0; e < 2; e++) {
           vec3 ey = e == 0 ? uEyeL : uEyeR;
-          vec3 bq = (position - (ey + vec3(0.006 * uH * sign(ey.x - uHX), 0.04 * uH, 0.0))) / vec3(0.06 * uH, 0.03 * uH, 0.08 * uH);
-          wB = max(wB, exp(-dot(bq, bq) * 1.4) * smoothstep(ey.y + 0.012 * uH, ey.y + 0.028 * uH, position.y));   // เฉพาะก้อนบนสันคิ้ว (ใต้คิ้วยังเป็นเงาลึกแบบตาเชาเชา)
+          vec3 bq = (position - (ey + vec3(0.006 * uH * sign(ey.x - uHX), 0.036 * uH, 0.0))) / vec3(0.064 * uH, 0.03 * uH, 0.08 * uH);
+          wB = max(wB, exp(-dot(bq, bq) * 1.6) * smoothstep(ey.y + 0.009 * uH, ey.y + 0.019 * uH, position.y));
         }
         if (wB > 0.01) {
           vec3 hcB = vec3(uHX, uNeck.y + 0.19 * uH, uNeck.z + 0.07 * uL);
           vec3 nb = dot(ccsNO, ccsNO) > 0.5 ? ccsNO : objectNormal;
-          vec3 ns = normalize(position - hcB);
-          ccsNO = normalize(mix(nb, normalize(ns + vec3(0.0, -0.15, 0.0)), wB));
+          ccsNO = normalize(mix(nb, normalize(normalize(position - hcB) + vec3(0.0, -0.15, 0.0)), wB));
           #ifndef FLAT_SHADED
           vNormal = normalize(normalMatrix * ccsNO);
           #endif
