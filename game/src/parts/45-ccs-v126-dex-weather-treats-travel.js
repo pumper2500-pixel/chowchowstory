@@ -5,10 +5,53 @@
   }
   // ---------- เสียงอารมณ์น้อง (ใช้ AudioContext เดียวกับเกม + เสียงเห่าจริง) ----------
   var ccsSayT = {};
+  // v202: เสียงกินจริง (ตัดจากไฟล์เสียงที่ปั๊มส่งมา) — กรุบ ๆ (บิสกิต/อาหารเม็ด/กระดูก) · หยับ ๆ แบบเปียก (เนื้อ/ปลา/ไก่)
+  var CCS_EAT = {"c0": [0.0, 0.4], "c1": [0.55, 0.4], "c2": [1.1, 0.4], "c3": [1.65, 0.4], "c4": [2.2, 0.4], "c5": [2.75, 0.4], "c6": [3.3, 0.4], "c7": [3.85, 0.4], "c8": [4.4, 0.4], "c9": [4.95, 0.4], "cl": [5.5, 3.3], "cl2": [8.95, 3.65], "cl3": [12.75, 3.2], "wl": [16.1, 3.25], "wl2": [19.5, 4.0], "wl3": [23.65, 3.4], "wl4": [27.2, 4.5]},
+    ccsEatBuf = null,
+    ccsEatLd = !1;
+  function ccsEatLoad() {
+    if (ccsEatBuf || ccsEatLd) return;
+    let t = _i();
+    if (!t) return;
+    ccsEatLd = !0;
+    (async () => {
+      try {
+        typeof D4 != "undefined" && (await D4);
+        ccsEatBuf = await t.decodeAudioData(await (await fetch(nb("dog_eat.mp3"))).arrayBuffer());
+      } catch (e) {
+        (console.warn("eat snd", e), (ccsEatLd = !1));
+      }
+    })();
+  }
+  function ccsEatPlay(k, gain = 0.8, rate = 1, maxD = 9) {
+    let t = _i(),
+      c = CCS_EAT[k];
+    if (!t || !c) return !1;
+    if (!ccsEatBuf) return (ccsEatLoad(), !1);
+    let s = t.createBufferSource(),
+      g = t.createGain(),
+      d = Math.min(c[1], maxD);
+    ((s.buffer = ccsEatBuf), (s.playbackRate.value = rate), g.gain.setValueAtTime(gain, t.currentTime), g.gain.setValueAtTime(gain, t.currentTime + d * 0.85), g.gain.linearRampToValueAtTime(1e-4, t.currentTime + d / rate));
+    (s.connect(g).connect(t.destination), s.start(t.currentTime + 0.01, c[0] + 0.03, d));
+    return !0;
+  }
+  function ccsEatWet() {   // ของกินตอนนี้เป็นของนิ่ม/เปียก?
+    let h = typeof ccsHold != "undefined" ? ccsHold : null,
+      q = h && h.kind === "food" ? `${h.k} ${h.l}` : "";
+    return /ไก่|เนื้อ|ปลา|แซลมอน|กุ้ง|หมึก|ซุป|ข้าว|โจ๊ก|กระป๋อง|ไข่|ตับ|ซาชิมิ|can|beef|chicken|salmon|fish|soup|meat/i.test(q) && !/กรอบ|บิสกิต|ขนม|คุกกี้|ขนมปัง/.test(q);
+  }
   function ccsDogSay(i) {
     let e = performance.now();
-    if (ccsSayT[i] && e - ccsSayT[i] < (i === "pant" ? 900 : 500)) return;
+    if (ccsSayT[i] && e - ccsSayT[i] < (i === "pant" ? 900 : i === "eat" ? 3600 : 500)) return;
     ccsSayT[i] = e;
+    ccsEatLoad();
+    if (i === "eat") {   // กินทั้งชุด (ประมาณ 3.4 วิ ตามท่ากิน)
+      let w = ccsEatWet();
+      let L = w ? ["wl", "wl2", "wl3", "wl4"] : ["cl", "cl2", "cl3"];
+      if (ccsEatPlay(L[Math.floor(Math.random() * L.length)], w ? 0.9 : 0.75, 1, 3.4)) return;
+      i = "chomp";
+    }
+    if (i === "chomp" && ccsEatPlay("c" + Math.floor(Math.random() * 10), 0.7, 0.92 + Math.random() * 0.16)) return;
     if (i === "bark") return void Uc(1);
     let t = _i();
     if (!t) return;

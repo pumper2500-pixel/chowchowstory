@@ -4922,6 +4922,8 @@
         playSt: () => ccsPlay && { ph: ccsPlay.ph, n: ccsPlay.n, fly: ccsPlay.fly, inM: !!ccsPlay.inM, last: ccsPlay.last, w: ccsPlay.w.position.toArray().map((v) => +v.toFixed(2)) },
         playDo: (a) => { if (ccsPlay) ((ccsPlay.first = !1), (ccsPlay.n = 1), (ccsPlay.last = ""), (ccsPlay.force = a)); },
         prints: () => ccsPrints.length,
+        seaItems: () => (ccsSea ?? []).map((o) => ({ k: o.t?.k, p: o.g.position.toArray().map((v) => +v.toFixed(2)), w: o.wait })),
+        sleepSt: () => ({ side: Le[0].rig.ccsSleepSide, hug: !!ccsHug, sleeping: j.sleeping, se: Se === Rn, gp: typeof gp, want: gp?.(Le[0].rig), exit: !!Rn?.exit }),
         packAdd: (k) => (ccsPack().push({ k, l: ccsPackFind(k)?.label ?? k }), ccsPackVis(), ccsPackUI()),
         packMenu: () => ccsPackMenu(),
         jawC: (v) => (CCS_JAWC = v),
@@ -4937,7 +4939,7 @@
         rip: () => ccsRipGet(),
         ripDrop: (x, z, r, a) => ccsRipDrop(x, z, r, a),
         ripFeed: (dt, t) => ccsRipFeed(dt, t),
-        cloudInfo: () => ({ ...ccsCloudInfo, ver: "farm-v201" }),
+        cloudInfo: () => ({ ...ccsCloudInfo, ver: "farm-v202" }),
         fluff: (a, b, c) => ccsFluff(a, b, c),
         swashAt: (x, z) => ccsSwashAt(x, z),
         wet: () => ccsWet,
@@ -5104,7 +5106,9 @@
           blue: "#7d8696",
         },
         o = () => {
+          ["white", "red", "blue"].includes(z.coat) && ((z.coat = "orange"), Le[0]?.rig?.setCoat?.("orange"));   // v202: เหลือแค่ ส้มแดง / ครีม / ดำ
           n.innerHTML = Object.entries(o0)
+            .filter(([r]) => r === "orange" || r === "cream" || r === "black")
             .map(
               ([r, a]) =>
                 `<button data-k="${r}" class="${(z.coat ?? "orange") === r ? "on" : ""}"><i style="background:${s[r]}"></i>${a.name}</button>`,

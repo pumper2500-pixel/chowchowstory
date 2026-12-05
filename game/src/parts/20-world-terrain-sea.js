@@ -2355,6 +2355,16 @@ vec4 brk(vec2 xz, float t, float sh){
       }),
     );
     (S.position.set(0, 3.08, 0.82), t.add(S));
+    if (window.__IMG?.chick_logo) {   // v202: โลโก้ไก่ของร้าน (ไฟล์ที่ปั๊มส่งมา) ติดหน้าร้าน — ป้ายกลมข้างชื่อร้าน + ป้ายใหญ่หน้าเคาน์เตอร์
+      let im = new Image(),
+        tx = new ut(im);
+      ((tx.colorSpace = Ye), (im.onload = () => (tx.needsUpdate = !0)), (im.src = window.__IMG.chick_logo));
+      let mt2 = new be({ map: tx, transparent: !0, alphaTest: 0.4, side: Ke });
+      for (let [x, y, z2, sz] of [[-1.42, 3.08, 0.86, 0.78], [0, 0.42, 0.67, 0.72]]) {
+        let L = new R(new Te(sz, sz), mt2);
+        (L.position.set(x, y, z2), (L.renderOrder = 2), t.add(L));
+      }
+    }
     {
       let C = u3(io("st_grill", 16774885, 12735807), 0.3, 12735807);
       (C.position.set(1.25, 1.75, 0.56), t.add(C));

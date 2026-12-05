@@ -247,6 +247,11 @@
     // v191: ขึ้น/ลงเนิน ก้มหัวสู้เนินตอนขึ้น · สะดุด → หัวทิ่มแล้วทรงตัว · คาบของ → ปากงับไว้
     ((c.hx += Math.max(-0.4, Math.min(0.4, i.ccsSlope ?? 0)) * 0.35), (S.stum ?? 0) > 0 && (c.hx += 0.3 * Math.sin((S.stum / 0.45) * Math.PI)));
     i.ccsCarryM && ((c.jaw = i.ccsCarryJ ?? 0.5), (c.tng = 0), (S.lkT = 0));
+    if (i.ccsSleepSide && a.want === "sleep") {   // v202: นอนในบ้าน — นอนตะแคงขดตัวในเบาะ หันหัวออกทางประตู กอดตุ๊กตา
+      a.side = -1;
+      for (let C of ["sit", "lie", "bow", "crouch", "raise", "reach", "paddle"]) c[C] = 0;
+      ((c.roll = 1), (c.rollA = 1.45), (c.hx = 0.3 + Math.sin(i.t * 0.9) * 0.015), (c.hy = 0), (c.hz = -0.12), (c.jaw = 0), (c.tng = 0), (c.wag = 0), (c.curl = 0.9), (c.pl = i.ccsHugOn ? 0.55 : 0.3), (c.pr = 0.32), (c.hl = 0.25), (c.hr = 0.2));
+    }
     let PL = i.ccsPlayFx;   // v198: เล่นของเล่น — สะบัดหัวแรง ๆ / สะบัดโยน / มองตามของที่ลอย / นอนเคี้ยว
     if (PL) {
       if (PL.shake > 0) {
@@ -284,8 +289,10 @@
     S.sw += (sw - S.sw) * Math.min(1, e * 4);
     if (S.sw > 0.02) {
       let k = S.sw;
+      let dr = a.want === "drink";   // v202: กดดื่มน้ำตอนลอยน้ำ → ก้มหน้าแตะผิวน้ำ เอาลิ้นตวัดน้ำ (ไม่ถูกท่าว่ายทับ)
       for (let C of ["sit", "lie", "bow", "crouch", "roll", "raise", "pl", "pr", "reach"]) c[C] *= 1 - k;
-      ((c.hx = c.hx * (1 - k) - 0.34 * k), (c.jaw = 0.3 + Math.abs(Math.sin(i.t * 3)) * 0.1), (c.wag = 1.5), (c.tng *= 1 - k));
+      dr ? ((c.hx = c.hx * (1 - k) + 0.3 * k), (c.nk = 0.6)) : ((c.hx = c.hx * (1 - k) - 0.34 * k), (c.jaw = 0), (c.tng *= 1 - k));   // v202: ว่ายน้ำหุบปาก (หัวพ้นน้ำแบบหมาจริง)
+      c.wag = 1.5;
     }
     void P;
   }
@@ -300,7 +307,10 @@
     if (S.sw > 0.02) {
       let k = S.sw,
         d = i.ccsSwimD ?? 0;
-      ((b.position.y += Math.min(1.5, Math.max(0, d - 0.42) / rs) * k + Math.sin(i.t * 2.2) * 0.012 * k), (b.rotation.x -= 0.16 * k), (S.swP += e * (t ? 7.5 : 4)));
+      let sea = typeof dE == "function" && dE(i.root.position) < 0,
+        sf = sea ? CCS_SEA_SINK : 0;
+      sea && (b.position.y += ((ccsSeaH(i.root.position.x, i.root.position.z) - Ph) / rs) * k);   // v202: ลอยขึ้นลงตามคลื่นทะเลจริง   // v202: ทะเล → ลอยต่ำลง เหลือแค่หัวพ้นน้ำ (หลัง/หางอยู่ใต้น้ำ)
+      ((b.position.y += (Math.min(1.5, Math.max(0, d - 0.42) / rs) - (sf * Math.min(1, Math.max(0, (d - 0.42) / 0.14))) / rs) * k + Math.sin(i.t * 2.2) * 0.012 * k), (b.rotation.x -= 0.16 * k), (S.swP += e * (t ? 7.5 : 4)));
       (s.uGal && (s.uGal.value *= 1 - k), k > 0.5 && (s.uPhase.value = S.swP), (s.uAmp.value = s.uAmp.value * (1 - k) + (t ? 0.55 : 0.32) * k));
     }
     if (S.air > 0.3 && S.sw < 0.5) {
@@ -348,7 +358,7 @@
         n !== S.bk && ((S.bk = n), ccsDogSay("bark"));
       } else w !== "bark" && (S.bk = -1);
       (w !== S.w0 && ((S.w0 = w), (S.one = 0)), !S.one && w === "howl" && a.t > 0.6 && ((S.one = 1), ccsDogSay("howl")), !S.one && w === "yawn" && a.t > 0.35 && ((S.one = 1), ccsDogSay("yawn")));
-      (w === "eat" || w === "eatfloor") && a.t > 0.2 && ccsDogSay("chomp");
+      (w === "eat" || w === "eatfloor") && a.t > 0.2 && ccsDogSay("eat");   // v202: เสียงกินจริงทั้งชุด
       w === "chewtoy" && a.t > 0.3 && Math.sin(a.t * 6) > 0.9 && ccsDogSay("chomp");
       w === "drink" && a.t > 0.3 && ccsDogSay("lap");
       if (w === "drink") {   // v194: ลิ้นตวัดน้ำ → หยดน้ำกระเด็น + วงน้ำ
@@ -575,6 +585,8 @@
     ccsCrumbTick(e);
     ccsPlayTick(r, e);
     ccsPrintsTick(r, e);
+    ccsSleepTick(r, e);
+    ccsSeaTick(r, e);
     ccsHomeToysTick(r, e);
     let h = ccsHold;
     if (!h) return;
@@ -916,15 +928,20 @@
     ccsPrintSide = 1,
     ccsPrintSe = void 0,
     ccsPrintLast = null;
-  function ccsPrintTexture() {
+  function ccsPrintTexture() {   // v202: รอยเท้าจากไฟล์ที่ปั๊มส่งมา (paw_print.png) · ทำเป็นสีขาว+alpha แล้วย้อมสีตามพื้น
     if (ccsPrintTex) return ccsPrintTex;
     let cv = document.createElement("canvas");
-    ((cv.width = 64), (cv.height = 64));
-    let g = cv.getContext("2d");
-    g.fillStyle = "#fff";
-    (g.beginPath(), g.ellipse(32, 41, 15, 12.5, 0, 0, 7), g.fill());   // ฝ่าเท้า
-    for (let [x, y, rx, ry, a] of [[13, 24, 5.6, 7.4, -0.45], [25, 16, 5.8, 7.8, -0.15], [39, 16, 5.8, 7.8, 0.15], [51, 24, 5.6, 7.4, 0.45]]) (g.beginPath(), g.ellipse(x, y, rx, ry, a, 0, 7), g.fill());   // นิ้ว 4 นิ้ว
+    ((cv.width = 96), (cv.height = 96));
     ccsPrintTex = new ut(cv);
+    let im = new Image();
+    im.onload = () => {
+      let g = cv.getContext("2d");
+      g.drawImage(im, 0, 0, 96, 96);
+      let d = g.getImageData(0, 0, 96, 96);
+      for (let q = 0; q < d.data.length; q += 4) ((d.data[q] = d.data[q + 1] = d.data[q + 2] = 255), (d.data[q + 3] = Math.min(255, d.data[q + 3] * 1.15)));
+      (g.putImageData(d, 0, 0), (ccsPrintTex.needsUpdate = !0));
+    };
+    im.src = window.__IMG?.paw_print ?? "";
     return ccsPrintTex;
   }
   function ccsPrintsTick(r, e) {
@@ -950,7 +967,7 @@
       mv = Math.hypot(pos.x - ox, pos.z - oz);
     ccsPrintLast.copy(pos);
     if (mv > 3 || (j.jy ?? 0) > 0.02 || (r.ccsSwimD ?? 0) > 0.04 || (j.wade ?? 0) > 0.04 || j.sleeping || (typeof ho != "undefined" && ho) || (typeof ccsRide != "undefined" && ccsRide) || (Se && (j.gy ?? 0) > 0.05)) return void (ccsPrintAcc = 0);
-    let st = 0.21 * sc,
+    let st = 0.3 * sc,
       yw = d.dir ?? r.yaw ?? 0,
       fx = Math.sin(yw),
       fz = Math.cos(yw);
@@ -960,15 +977,168 @@
         px = ox + (pos.x - ox) * q,
         pz = oz + (pos.z - oz) * q;
       ccsPrintSide = -ccsPrintSide;
-      let lat = 0.075 * sc * ccsPrintSide,
-        m = new R(ccsPrintGeo, new X({ color: Se ? 5913898 : 4734764, map: ccsPrintTexture(), alphaMap: ccsPrintTexture(), transparent: !0, opacity: 0, depthWrite: !1, roughness: 1, polygonOffset: !0, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }));
-      (m.scale.setScalar(0.085 * sc), m.position.set(px + fx * 0.16 * sc + fz * lat, (j.gy ?? 0) + 0.004, pz + fz * 0.16 * sc - fx * lat), (m.rotation.y = yw + Math.PI), (m.renderOrder = 1), (m.userData.noOcc = !0), K.add(m));
+      let lat = 0.1 * sc * ccsPrintSide,
+        m = new R(ccsPrintGeo, new X({ color: Se ? 5913898 : 4734764, map: ccsPrintTexture(), transparent: !0, opacity: 0, depthWrite: !1, roughness: 1, polygonOffset: !0, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }));
+      (m.scale.setScalar(0.16 * sc), m.position.set(px + fx * 0.18 * sc + fz * lat, (j.gy ?? 0) + 0.004, pz + fz * 0.18 * sc - fx * lat), (m.rotation.y = yw + Math.PI), (m.renderOrder = 1), (m.userData.noOcc = !0), K.add(m));
       ccsPrints.push({ m, t: 0 });
     }
     ccsPrintAcc = (ccsPrintAcc + mv) % st;
     for (; ccsPrints.length > 160; ) {
       let p = ccsPrints.shift();
       (K.remove(p.m), p.m.material.dispose());
+    }
+  }
+  // ===== v202: นอนในบ้าน — หันหัวออกทางประตูเสมอ · มีตุ๊กตาในบ้าน → เอามากอดตอนนอน (ตื่นแล้ววางคืนที่เดิม) =====
+  var ccsHug = null,
+    CCS_HUG_SIDE = -1;
+  function ccsSleepTick(r, e) {
+    let d = Le[0];
+    if (!d || d.rig !== r) return;
+    let home = typeof Rn != "undefined" && Rn && Se === Rn && Rn.bed && Rn.exit;
+    if (j.sleeping && home) {
+      let b = Rn.bed,
+        ex = Rn.exit,
+        yw = Math.atan2(ex.x - b.x, ex.z - b.z),
+        sc = (r.root.scale.x || 0.8) / 0.8;
+      ((d.dir = yw), (r.yaw = yw), (r.ccsSleepSide = 1));
+      typeof gp == "function" && gp(r) !== "sleep" && (Io(r, "sleep"), (r.ccsSleep = 1));
+      if (!ccsHug && ccsHomeToys?.length) {
+        let t = ccsHomeToys.find((q) => /^plush:/.test(q.k)) ?? ccsHomeToys.find((q) => /^toy:/.test(q.k) || q.k === "chew");
+        t && t.w && (ccsHug = { t, p0: t.w.position.clone(), r0: t.w.rotation.y, s0: t.w.scale.x });
+      }
+      if (ccsHug) {   // ตุ๊กตาอยู่ระหว่างขาหน้า ชิดอกใต้คาง (ฝั่งท้อง)
+        let w = ccsHug.t.w,
+          fx = Math.sin(yw),
+          fz = Math.cos(yw),
+          side = CCS_HUG_SIDE,
+          rx = Math.cos(yw) * side,
+          rz = -Math.sin(yw) * side,
+          k = ccsHug.s0 * 0.85;
+        w.scale.setScalar(k);
+        w.updateMatrixWorld(!0);
+        let bb = new mt().setFromObject(w);
+        (w.position.set(b.x + fx * 0.22 * sc + rx * 0.36 * sc, w.position.y + (Rn.bedY + 0.02 - bb.min.y), b.z + fz * 0.22 * sc + rz * 0.36 * sc), (w.rotation.y = yw + Math.PI * 0.5), (w.rotation.z = 0.25), (r.ccsHugOn = 1));
+      }
+    } else if (r.ccsSleepSide) {
+      ((r.ccsSleepSide = 0), (r.ccsHugOn = 0), (r.ccsSleep = 0));
+      if (ccsHug) {
+        let w = ccsHug.t.w;
+        (w.position.copy(ccsHug.p0), (w.rotation.y = ccsHug.r0), (w.rotation.z = 0), w.scale.setScalar(ccsHug.s0), (ccsHug = null));
+      }
+    }
+  }
+  // ===== v202: กิจกรรมในทะเล — ของลอยน้ำให้ว่ายไปเก็บ (ปลาดาว เปลือกหอย เป็ดยาง ขวดจดหมาย) =====
+  var CCS_SEA_SINK = 0.48,
+    ccsSeaHQ = null;
+  // ความสูงผิวทะเล ณ จุดใด ๆ (คำนวณแบบเดียวกับ shader ทะเล: คลื่น Gerstner + คลื่นหัวแตกเข้าฝั่ง)
+  function ccsSeaH(x, zz) {
+    let U = typeof rM != "undefined" && rM[0];
+    if (!U) return Ph;
+    ccsSeaHQ ??= typeof v3 == "function" && v3() !== "low" && innerWidth >= 900 && !/Android|iPhone|iPad|Mobi/i.test(navigator.userAgent);
+    let T = U.uT.value, q0 = U.uSea.value, sh = Rt, d = Math.max(0, zz - sh),
+      ss = (a, b, v) => { let t = Math.max(0, Math.min(1, (v - a) / (b - a))); return t * t * (3 - 2 * t); },
+      grp = (dx, dz, L, sp, ph) => { let n = Math.hypot(dx, dz); dx /= n; dz /= n; let kg = 6.2831 / (L * 7), X = dx * x + dz * zz - sp * 0.5 * T, g = 0.5 + 0.5 * Math.sin(kg * X + ph + 1.3 * Math.sin(kg * 0.31 * X + ph * 2)); return (0.3 + 1.25 * g * g) * q0; },
+      ger = (dx, dz, L, A, sp) => { let n = Math.hypot(dx, dz); return A * Math.sin((6.2831 / L) * ((dx / n) * x + (dz / n) * zz - sp * T)); },
+      amp = (0.015 + 0.22 * ss(4, 40, d)) * grp(0.1, -1, 30, 4, 0),
+      h = Math.sin(x * 0.21 + T * 0.9) * 0.45 + Math.sin(zz * 0.33 - T * 1.35 + x * 0.07) * 0.4 + Math.sin((x - zz) * 0.6 + T * 2.1) * 0.15,
+      y = Ph;
+    if (ccsSeaHQ) {
+      let ga = ss(3, 45, d), q = Math.max(0.4, Math.min(2, q0));
+      y += ger(0.15, -1, 38, 0.6 * ga * grp(0.15, -1, 38, 5.2, 0), 5.2) + ger(-0.35, -1, 21, 0.34 * ga * grp(-0.35, -1, 21, 4.1, 2.1), 4.1) + ger(0.6, -0.8, 13, 0.26 * ga * grp(0.6, -0.8, 13, 3.3, 4), 3.3) + ger(-0.8, -0.6, 7.5, 0.14 * ga * q, 2.6) + ger(0.3, -0.95, 4.2, 0.07 * ga * q, 1.9) + ger(1, -0.2, 2.6, 0.035 * ga * (0.6 + 0.4 * q), 1.5) + h * amp * 0.4;
+    } else y += h * amp;
+    let db0 = zz - sh;
+    if (db0 >= 0 && db0 <= 40) {   // คลื่นหัวแตกเข้าฝั่ง
+      let f = 0.62832 * (-db0 - 3.4 * T) + 0.45 * Math.sin(x * 0.045 + 0.7) + 0.25 * Math.sin(x * 0.11 - 1.3),
+        s0 = 0.5 + 0.5 * Math.sin(f / 7.3 + 0.8 * Math.sin(f / 19)),
+        E = 0.22 + 1.45 * s0 * s0 * s0,
+        A = 0.16 * q0 * E * (1 - ss(16, 40, db0)) * (1 + 0.9 * (1 - ss(4, 14, db0))),
+        db = 1.5 + A * 9;
+      A *= (1 - 0.65 * (1 - ss(db - 4, db, db0))) * ss(0, 1.5, db0);
+      let pr = Math.pow(0.5 + 0.5 * Math.sin(f), 1 + 3 * (1 - ss(5, 26, db0)));
+      y += A * (pr * 1.7 - 0.45);
+    }
+    let pm = 1 - 0.85 * (1 - ss(2.4, 6, Math.abs(x))) * (1 - ss(sh + 23, sh + 30, zz)) * ss(sh + 1.5, sh + 5, zz);
+    return Ph + (y - Ph) * pm;
+  }
+  var ccsSea = null,
+    CCS_SEA_ITEMS = [
+      { k: "star", n: "ปลาดาว ⭐", c: 8, w: 4 },
+      { k: "shell", n: "เปลือกหอย 🐚", c: 5, w: 5 },
+      { k: "duck", n: "เป็ดยาง 🦆", c: 10, w: 3 },
+      { k: "bottle", n: "ขวดจดหมาย 🍾", c: 25, w: 1 },
+    ],
+    CCS_BOTTLE_MSG = ["“ใครเจอขวดนี้ ขอให้มีแต่วันสดใส” 🌞", "“ชาวประมงฝากบอก: ปลาเยอะช่วงเช้า” 🎣", "“ขอบคุณที่ช่วยเก็บขยะทะเลนะ” 💙", "“ที่ปลายสะพานมีวาฬแวะมาเล่นบ่อย ๆ” 🐋", "“เชาเชาว่ายน้ำเก่งที่สุดในเมือง!” 🐾"];
+  function ccsSeaMesh(k) {
+    let g = new J(),
+      M = (geo, col, ro = 0.6) => {
+        let m = new R(geo, new X({ color: col, roughness: ro }));
+        return ((m.castShadow = !1), g.add(m), m);
+      };
+    if (k === "star") {
+      let geo = new re(0.16, 0.16, 0.05, 10, 1),
+        p = geo.attributes.position;
+      for (let q = 0; q < p.count; q++) {
+        let x = p.getX(q), z = p.getZ(q), a = Math.atan2(z, x), r = Math.hypot(x, z);
+        if (r < 1e-3) continue;
+        let seg = Math.round(((a + Math.PI) / (2 * Math.PI)) * 10) % 2, rr = seg ? 0.16 : 0.065;
+        p.setXYZ(q, Math.cos(a) * rr, p.getY(q), Math.sin(a) * rr);
+      }
+      (geo.computeVertexNormals(), M(geo, 16742451, 0.8));
+      for (let q = 0; q < 5; q++) { let b = M(new we(0.012, 6, 4), 16772829); let a = (q / 5) * Math.PI * 2 + Math.PI / 10; b.position.set(Math.cos(a) * 0.07, 0.03, Math.sin(a) * 0.07); }
+    } else if (k === "shell") {
+      let m = M(new we(0.12, 14, 8, 0, Math.PI * 2, 0, Math.PI / 2), 16762060, 0.45);
+      m.scale.set(1, 0.55, 1.15);
+      for (let q = -2; q <= 2; q++) { let r2 = M(new re(0.006, 0.006, 0.24, 4), 15438269); (r2.rotation.x = Math.PI / 2), (r2.rotation.z = q * 0.32), r2.position.set(0, 0.035, 0); }
+    } else if (k === "duck") {
+      let b = M(new we(0.12, 14, 10), 16766976, 0.4); b.scale.set(1, 0.75, 1.25);
+      let h = M(new we(0.075, 12, 9), 16766976, 0.4); h.position.set(0, 0.12, 0.1);
+      let bk = M(new re(0, 0.035, 0.06, 8), 16743936, 0.5); ((bk.rotation.x = Math.PI / 2), bk.position.set(0, 0.11, 0.19));
+      for (let s2 of [-1, 1]) { let ey = M(new we(0.013, 6, 5), 1118481, 0.3); ey.position.set(s2 * 0.035, 0.14, 0.16); }
+    } else {
+      let bt = M(new re(0.05, 0.05, 0.2, 12), 6741176, 0.15);
+      (bt.material.transparent = !0), (bt.material.opacity = 0.75), (bt.rotation.z = Math.PI / 2 - 0.25);
+      let nk = M(new re(0.022, 0.045, 0.07, 10), 6741176, 0.15); ((nk.material.transparent = !0), (nk.material.opacity = 0.75), (nk.rotation.z = Math.PI / 2 - 0.25), nk.position.set(0.125, 0.03, 0));
+      let ck = M(new re(0.02, 0.02, 0.04, 8), 10052154, 0.9); ((ck.rotation.z = Math.PI / 2 - 0.25), ck.position.set(0.175, 0.045, 0));
+      let pp = M(new re(0.03, 0.03, 0.13, 8), 16774620, 0.9); ((pp.rotation.z = Math.PI / 2 - 0.25), pp.position.set(-0.01, 0, 0));
+    }
+    return g;
+  }
+  function ccsSeaPick() {
+    let tot = CCS_SEA_ITEMS.reduce((a, b) => a + b.w, 0), r = Math.random() * tot;
+    for (let t of CCS_SEA_ITEMS) if ((r -= t.w) < 0) return t;
+    return CCS_SEA_ITEMS[0];
+  }
+  function ccsSeaSpawn(o) {
+    let x;
+    do x = (Math.random() - 0.5) * 30; while (Math.abs(x) < 2.8);
+    let t = ccsSeaPick();
+    o.g && (K.remove(o.g), o.g.traverse((q) => q.geometry?.dispose()));
+    ((o.t = t), (o.g = ccsSeaMesh(t.k)), o.g.position.set(x, -0.1, Rt + 3.5 + Math.random() * 17.5), (o.g.rotation.y = Math.random() * 6.3), (o.ph = Math.random() * 6.3), (o.wait = 0), (o.g.userData.noOcc = !0), K.add(o.g));
+  }
+  function ccsSeaTick(r, e) {
+    if (typeof Rt == "undefined" || typeof K == "undefined") return;
+    let d = Le[0];
+    if (!d || d.rig !== r) return;
+    if (!ccsSea) {
+      ccsSea = [];
+      for (let q = 0; q < 6; q++) { let o = {}; (ccsSeaSpawn(o), ccsSea.push(o)); }
+    }
+    let near = !Se && d.pos.z > Rt - 25 && Math.abs(d.pos.x) < 45,
+      tm = performance.now() / 1000;
+    for (let o of ccsSea) {
+      if (o.wait > 0) { (o.wait -= e) <= 0 && ccsSeaSpawn(o); continue; }
+      o.g.visible = !Se;
+      if (!near) continue;
+      let g = o.g, sy = ccsSeaH(g.position.x, g.position.z);
+      ((g.position.y = sy + 0.01 + Math.sin(tm * 1.6 + o.ph) * 0.03), (g.rotation.x = Math.sin(tm * 1.1 + o.ph) * 0.12), (g.rotation.z = Math.cos(tm * 1.3 + o.ph) * 0.12), (g.rotation.y += e * 0.15));
+      if (Math.hypot(g.position.x - d.pos.x, g.position.z - d.pos.z) < 0.75 * ((r.root.scale.x || 0.8) / 0.8)) {
+        let t = o.t;
+        ((z.money = (z.money ?? 0) + t.c), ke("pop"), rt(`${t.n.split(" ").pop()} +${t.c} 🪙`, d.pos.clone().setY(1.3), "cool"), Ei(), _t(z));
+        typeof tl != "undefined" && tl.burst && tl.burst(g.position.clone(), typeof dE == "function" ? dE(g.position) : -0.12, 0.5);
+        t.k === "bottle" ? De(`🍾 เจอขวดจดหมาย! ${CCS_BOTTLE_MSG[Math.floor(Math.random() * CCS_BOTTLE_MSG.length)]} (+${t.c} 🪙)`, 3600) : De(`🌊 น้องว่ายไปเก็บ${t.n.split(" ")[0]}มาได้! +${t.c} 🪙`, 1800);
+        ((z.seaN = (z.seaN ?? 0) + 1), ccsDogSay?.("happy"));
+        ((g.visible = !1), (o.wait = 18 + Math.random() * 25));
+      }
     }
   }
   function ccsDrinkFx(r) {

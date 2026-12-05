@@ -859,7 +859,7 @@ vObj = position;`,
 varying float vFm, vRear;
 #endif
 uniform float uRecolor, uChow, uNoseY, uNoseZ, uH, uL, uHip, uZF, uZB, uZMid, uTailZ, uTailY, uTailY1, uPat, uShoeOn, uShoeStyle, uDirt, uWet, uWetY, uShellK, uFurDen, uFurFlat; uniform vec3 uDark, uLight, uShirt, uShirt2, uShoe, uNose3, uEyeL, uEyeR; varying float vCav; uniform vec3 uWrk; varying vec3 vPosM; varying float vMouth; varying vec4 vFix; varying float vJawS; float browShV = 0.0;
-uniform vec4 uHatCut, uColN; uniform vec3 uHatC, uLidC, uColC; uniform float uHatHole, uBlink, uChinK; uniform float uHatSec[16];
+uniform float uJaw; uniform vec4 uHatCut, uColN; uniform vec3 uHatC, uLidC, uColC; uniform float uHatHole, uBlink, uChinK; uniform float uHatSec[16];
 vec3 ccsLidE = vec3(0.0); float ccsGarW = 0.0, ccsGarR = 0.88; vec2 ccsGarD = vec2(0.0); vec3 ccsGarS = vec3(0.0);
 uniform vec3 uBelly;
 ${ccsWearGL}
@@ -1001,7 +1001,14 @@ vec3 ccsBumpN(vec3 sp, vec3 sn, vec2 dH, float fd) {   // v188: ผิวผ้�
         }
         if (uRecolor < 0.5 && uChow > 0.5) { float chin2 = muz * (1.0 - smoothstep(-0.15 * uH, -0.118 * uH, mq.y)) * (1.0 - smoothstep(0.06, 0.22, l)) * uChinK; base = mix(base, uLidC * (0.5 + 0.6 * l), chin2 * 0.75); }   // v188: คางขนส้ม ไม่ดำ
         base = mix(base, vec3(0.035, 0.03, 0.035) * (0.8 + 1.2 * l), noseM);   // จมูกดำเรียบ (เงาวาวตามผิวเดิม)
-        tgw = max(tgw, vMouth);   // v152: ลิ้น/ฟัน/เหงือก (ชิ้นในปากทั้งหมด) ม่วงอมดำทั้งหมด
+        float clz = 0.0;
+        if (uChow > 0.5) {   // v202: หุบปาก → ริมฝีปากล่าง/ใต้ปากเป็นขนคางสีเดียวกับหน้า (ไม่เห็นแถบม่วงดำเหมือนอ้าปากค้าง)
+          clz = 0.0 * (1.0 - smoothstep(0.08, 0.35, uJaw)) * smoothstep(-0.105 * uH, -0.135 * uH, mq.y) * max(mouthZone, vMouth);
+          vec3 chinC = uRecolor > 0.5 ? mix(uDark, uLight, 0.55) * 0.8 : uLidC * (0.42 + 0.5 * l);
+          tgw *= 1.0 - clz;
+          base = mix(base, chinC, clz * 0.9);
+        }
+        tgw = max(tgw, vMouth * (1.0 - clz));   // v152: ลิ้น/ฟัน/เหงือก (ชิ้นในปากทั้งหมด) ม่วงอมดำทั้งหมด
         diffuseColor.rgb = mix(base, vec3(0.03, 0.02, 0.045) * (0.7 + 0.3 * l), tgw);   // ลิ้นม่วงอมดำทั้งลิ้น
         diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.045, 0.022, 0.03), clamp(vJawS * 1.8, 0.0, 1.0));   // v193: ผนังปากด้านในตอนหาว (เหงือกดำแบบเชาเชา)
         if (uChow > 0.5 && uEyeL.y > -5.0) {   // v152: รอยย่นหน้าเชาเชา — ร่องเหนือตา, ร่องขมวดกลางหน้าผาก, รอยพับหน้าผาก, ร่องแก้มรอบปาก
@@ -1266,6 +1273,7 @@ uniform float uPat, uBlink; uniform vec4 uEarA; uniform vec3 uEarC0, uEarC1;
 uniform vec3 uBelly;
 ${ccsWearGL}
 // v162: นอนหมอบ (แพนเค้ก) — พับขาลงราบกับพื้น: ขาหน้าเหยียดไปข้างหน้า ขาหลังเหยียดไปข้างหลัง (หมุนรอบข้อศอก/ข้อเข่าของขาแต่ละข้าง)
+#define CCS_CLOSE 0.0
 vec3 ccsNO = vec3(0.0);   // v193: normal ของผิว (หลังรอยย่น) ใช้หมุนตามหัว
 vec3 ccsHRot(vec3 q, float hw) { float a, c, s2;
   a = uHeadZ * hw; c = cos(a); s2 = sin(a); q = vec3(q.x * c - q.y * s2, q.x * s2 + q.y * c, q.z);
@@ -1507,6 +1515,14 @@ vec3 ccsFoldN(vec3 n, vec4 f) { float c = cos(f.x), s = sin(f.x); return vec3(n.
         jw = uChow;   // v196: ของที่คาบ — ติดไปกับขากรรไกรล่างทั้งชิ้น (คาบจริง ไม่บิดงอ)
         #endif
         jw = max(jw, aMouth * bigJ * step(uNoseZ - 0.2 * uL, position.z));
+        #ifndef CCS_CARRY
+        if (uChow > 0.5) {   // v202: ปากหุบสนิท — ริมฝีปากล่าง (แถบม่วงดำใต้ริมฝีปากบน) หดเข้าไปหลังขนคาง
+          vec3 mqV = position - uNose3;
+          float lb = (1.0 - smoothstep(0.05 * uL, 0.085 * uL, abs(mqV.x))) * smoothstep(-0.105 * uH, -0.13 * uH, mqV.y) * smoothstep(-0.26 * uH, -0.2 * uH, mqV.y) * smoothstep(-0.26 * uL, -0.18 * uL, mqV.z);
+          float clV = (1.0 - smoothstep(0.04, 0.3, uJaw)) * lb;
+          transformed += vec3(0.0, 0.03 * uH, -0.075 * uL) * clV;
+        }
+        #endif
         if (aMouth > 0.5 && uChow > 0.5) {   // v193: ปากหุบ → ลิ้น/เหงือกเดิมของโมเดลหดเข้าไปในปาก ไม่โผล่ม่วงที่ริมฝีปาก
           float ins = (1.0 - smoothstep(0.15, 0.55, uJaw)) * uMouthIn;
           vec3 mc = vec3(uHX, uNoseY - 0.13 * uH, uNoseZ - 0.22 * uL);

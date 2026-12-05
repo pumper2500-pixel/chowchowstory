@@ -1950,6 +1950,7 @@
     let s = e ?? P0();
     z4.push({ sp: n, shadow: zA(i === "bowl" ? 0.5 : 0.4), pos: s, kind: i, food: t, alive: !0, respawn: 0 });
   }
+  var CCS_SEA_Z = 22.6;   // v202: เดินลงทะเลได้ไกลสุดเท่าปลายสะพาน (เดิม 5.2)
   function vr(i, e) {
     let t = 0;
     for (let n of cl) {
@@ -1975,7 +1976,7 @@
     }
     if (
       !((Math.abs(i.x) < 1.9 && i.z > Rt - 1.5 && i.z < Rt + 23.5) || Rd(i.x, i.z) !== null || ba(i.x, i.z) !== null) &&
-      (i.z > Rt + 5.2 || Math.abs(i.x) > 150 || i.z < -150)
+      (i.z > Rt + CCS_SEA_Z || Math.abs(i.x) > 150 || i.z < -150)
     )
       return !0;
     {
