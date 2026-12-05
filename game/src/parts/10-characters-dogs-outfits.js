@@ -1,3 +1,22 @@
+  // v188: ขอบเขตเสื้อแบบนุ่ม (0..1) ใช้ร่วมกันทั้ง vertex/fragment/ชั้นขน — b = ความกว้างขอบไล่ (หน่วย uL)
+  var ccsWearGL = `
+float ccsWearM(vec3 p, float b) {
+  if (uPat < 0.5) return 0.0;
+  #ifdef CCS_TAIL
+  return 0.0;
+  #endif
+  b *= uL;
+  float zFr = uZF + 0.06 * uL, zBk = uZB - 0.12 * uL;
+  float torso = smoothstep(uHip * 0.66 - b, uHip * 0.66 + b, p.y) * (1.0 - smoothstep(0.97 * uH - b, 0.97 * uH + b, p.y))
+    * smoothstep(zBk - b, zBk + b, p.z) * (1.0 - smoothstep(zFr - b, zFr + b, p.z));
+  torso *= 1.0 - (1.0 - smoothstep(uZB - 0.02 * uL - b, uZB - 0.02 * uL + b, p.z)) * smoothstep(0.6 * uH - b, 0.6 * uH + b, p.y);
+  torso *= 1.0 - smoothstep(0.18, 0.32, (1.0 - smoothstep(uTailZ - 0.08, uTailZ, p.z)) * smoothstep(uTailY, uTailY1, p.y));
+  torso *= 1.0 - smoothstep(uZF - 0.06 * uL - b, uZF - 0.06 * uL + b, p.z) * smoothstep(0.66 * uH - b, 0.66 * uH + b, p.y);
+  float sleeve = smoothstep(uHip * 0.42 - b, uHip * 0.42 + b, p.y) * (1.0 - smoothstep(uHip * 0.72 - b, uHip * 0.72 + b, p.y))
+    * smoothstep(uZF - 0.11 * uL - b, uZF - 0.11 * uL + b, p.z) * (1.0 - smoothstep(uZF + 0.11 * uL - b, uZF + 0.11 * uL + b, p.z));
+  return max(torso, sleeve);
+}
+`;
   var Qn = (i, e = 0.85) => new X({ color: i, roughness: e, metalness: 0 }),
     ky = new X({ color: 1708560, roughness: 0.15, metalness: 0 }),
     e7 = new be({ color: 16777215 }),
@@ -782,6 +801,15 @@ vObj = position;`,
         uFurT: { value: Math.random() * 50 },
         uFurFlat: { value: 0 },
         uFurVel: { value: new H() },
+        uHatCut: { value: new Kt(0, 1, 0, 2) },   // v188: ตัดขนใต้หมวก (แกนหมวก xyz · cos มุมคลุม w · w≥1.5 = ปิด)
+        uHatC: { value: new H(s.headX ?? 0, 0.71 * (s.H / 1.15) + 0.19 * s.H, 0.33 * (s.H / 1.15) + 0.07 * s.L) },
+        uHatHole: { value: 2 },
+        uBlink: { value: 0 },                     // v188: เปลือกตา 0 = ลืม · 1 = หลับ
+        uLidC: { value: new ae(13140540) },
+        uChinK: { value: 1 },
+        uEarA: { value: new Kt(0, 0, 0, 0) },     // v188: หู (ก้ม/เอียง) ซ้าย xy · ขวา zw
+        uEarC0: { value: new H(...(s.geo?.userData?.ccsEarC?.[0] ?? [0, -9, 0])) },
+        uEarC1: { value: new H(...(s.geo?.userData?.ccsEarC?.[1] ?? [0, -9, 0])) },
       },
       u = s.mat.clone();
     ((u.color = new ae(16777215).multiplyScalar(h.dark !== void 0 ? 1 : 1.18)),
@@ -815,6 +843,15 @@ vObj = position;`,
 varying float vFm, vRear;
 #endif
 uniform float uRecolor, uChow, uNoseY, uNoseZ, uH, uL, uHip, uZF, uZB, uZMid, uTailZ, uTailY, uTailY1, uPat, uShoeOn, uShoeStyle, uDirt, uWet, uWetY, uShellK, uFurDen, uFurFlat; uniform vec3 uDark, uLight, uShirt, uShirt2, uShoe, uNose3, uEyeL, uEyeR; varying float vCav; uniform vec3 uWrk; varying vec3 vPosM; varying float vMouth; varying vec4 vFix; float browShV = 0.0;
+uniform vec4 uHatCut; uniform vec3 uHatC, uLidC; uniform float uHatHole, uBlink, uChinK;
+vec3 ccsLidE = vec3(0.0); float ccsGarW = 0.0, ccsGarR = 0.88; vec2 ccsGarD = vec2(0.0); vec3 ccsGarS = vec3(0.0);
+${ccsWearGL}
+vec3 ccsBumpN(vec3 sp, vec3 sn, vec2 dH, float fd) {   // v188: ผิวผ้า (ย่น/ลายถัก/ขอบเย็บ) แบบ bump
+  vec3 sx = normalize(dFdx(sp)), sy = normalize(dFdy(sp));
+  vec3 r1 = cross(sy, sn), r2 = cross(sn, sx);
+  float det = dot(sx, r1) * fd;
+  return normalize(abs(det) * sn - sign(det) * (dH.x * r1 + dH.y * r2));
+}
       // ลายผ้า 2 มิติ (ใช้คู่กับการฉาย 3 แกน): 0 = สีหลัก, 1 = สีรอง
       float wearPat(vec2 u, float st, float ax) {
         if (st < 1.5) return 0.0;
@@ -939,12 +976,16 @@ uniform float uRecolor, uChow, uNoseY, uNoseZ, uH, uL, uHip, uZF, uZB, uZMid, uT
           float lip = muz * (1.0 - smoothstep(-0.095 * uH, -0.075 * uH, mq.y));
           float philtrum = muz * smoothstep(-0.095 * uH, -0.075 * uH, mq.y);
           keep *= 1.0 - philtrum;
+          float chin = muz * (1.0 - smoothstep(-0.15 * uH, -0.118 * uH, mq.y)) * uChinK;   // v188: คางใต้ริมฝีปากล่าง = ขนสีเดียวกับตัว (ไม่ดำเป็นปื้น)
+          lip *= 1.0 - chin;
+          keep *= 1.0 - chin;
           keep = max(keep, lip * (1.0 - smoothstep(0.07, 0.15, l)));
           base = mix(fur, uDark * 0.1 + c0 * 0.4, keep);
         }
+        if (uRecolor < 0.5 && uChow > 0.5) { float chin2 = muz * (1.0 - smoothstep(-0.15 * uH, -0.118 * uH, mq.y)) * (1.0 - smoothstep(0.06, 0.22, l)) * uChinK; base = mix(base, uLidC * (0.5 + 0.6 * l), chin2 * 0.75); }   // v188: คางขนส้ม ไม่ดำ
         base = mix(base, vec3(0.035, 0.03, 0.035) * (0.8 + 1.2 * l), noseM);   // จมูกดำเรียบ (เงาวาวตามผิวเดิม)
         tgw = max(tgw, vMouth);   // v152: ลิ้น/ฟัน/เหงือก (ชิ้นในปากทั้งหมด) ม่วงอมดำทั้งหมด
-        diffuseColor.rgb = mix(base, vec3(0.016, 0.009, 0.032) * (0.7 + 0.3 * l), tgw);   // ลิ้นม่วงอมดำทั้งลิ้น
+        diffuseColor.rgb = mix(base, vec3(0.03, 0.02, 0.045) * (0.7 + 0.3 * l), tgw);   // ลิ้นม่วงอมดำทั้งลิ้น
         if (uChow > 0.5 && uEyeL.y > -5.0) {   // v152: รอยย่นหน้าเชาเชา — ร่องเหนือตา, ร่องขมวดกลางหน้าผาก, รอยพับหน้าผาก, ร่องแก้มรอบปาก
           vec3 em = (uEyeL + uEyeR) * 0.5; float cr = 0.0, fr = step(em.z - 0.08 * uL, vPosM.z);
           for (int e = 0; e < 2; e++) {   // v156: ร่องใต้คิ้วโค้งตามแนวคิ้ว
@@ -981,27 +1022,68 @@ uniform float uRecolor, uChow, uNoseY, uNoseZ, uH, uL, uHip, uZF, uZB, uZMid, uT
           }
           diffuseColor.rgb *= 1.0 - 0.62 * clamp(cr * fr, 0.0, 1.0);
         }
+        if (uChow > 0.5 && uEyeL.y > -5.0 && uBlink > 0.003) {   // v188: เปลือกตา — กะพริบ/หรี่ตา/หลับตาตอนนอน (เปลือกตาสีขนเลื่อนลงมาปิด + ขอบขนตาเข้ม)
+          vec3 lb = uRecolor > 0.5 ? mix(uDark, uLight, 0.55) : uLidC;
+          for (int e = 0; e < 2; e++) {
+            vec3 ey = e == 0 ? uEyeL : uEyeR;
+            vec2 q = (vPosM.xy - ey.xy) / vec2(0.034 * uH, 0.026 * uH);
+            q.x *= e == 0 ? 1.0 : -1.0;
+            float inE = (1.0 - smoothstep(0.62, 1.1, length(q))) * smoothstep(ey.z - 0.06 * uH, ey.z - 0.025 * uH, vPosM.z);
+            if (inE <= 0.0) continue;
+            float edge = 1.05 - 2.05 * uBlink + 0.2 * (1.0 - q.x * q.x) * (1.0 - 0.5 * uBlink) - 0.08 * q.x;
+            float lid = inE * smoothstep(edge - 0.07, edge + 0.07, q.y);
+            vec3 lc = lb * (0.46 + 0.18 * smoothstep(edge, edge + 0.9, q.y)) * (0.82 + 0.32 * vnoise(vec3(vPosM.x * 320.0, vPosM.y * 70.0, vPosM.z * 320.0)));
+            diffuseColor.rgb = mix(diffuseColor.rgb, lc, lid);
+            ccsLidE += lc * lid * 0.05;   // เปลือกตาอยู่ใต้เงาคิ้ว → เติมแสงอุ่นเล็กน้อยให้กลืนกับขนรอบ ๆ (ไม่หม่นเป็นปื้น)
+            float lash = inE * exp(-pow((q.y - edge) / 0.09, 2.0)) * smoothstep(0.02, 0.15, uBlink) * (1.0 - smoothstep(0.85, 1.0, abs(q.x)));
+            diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.045, 0.032, 0.028), lash * 0.9);
+          }
+        }
         float shade = 0.78 + 0.3 * smoothstep(0.03, 0.55, l);
         // เสื้อ: คลุมลำตัว + ต้นขาหน้า (แขนเสื้อ) ไม่ทับหัวและหาง \xB7 ลวดลายฉายจาก 3 แกนตามทิศผิว (ไม่ยืดเป็นเส้นตรงกลางตัว)
         vec3 nM = normalize(cross(dFdx(vPosM), dFdy(vPosM)));
         vec3 tw = pow(abs(nM), vec3(4.0)); tw /= (tw.x + tw.y + tw.z + 1e-4);
+        // v188: เสื้อผ้าเหมือนจริง — ผ้าหนาคลุมทับขน (ดันออกใน vertex) · ไม่เอาลายขนมาโชว์ผ่านเสื้อ · รอยย่นตามสรีระ
+        //   (ใต้รักแร้ เอว ท้อง) · ลายถักเนื้อผ้า · ขอบยางยืดปลายแขน/คอ/ชายเสื้อ + ตะเข็บ · เงาผ้านุ่ม (sheen) · ขอบเสื้อมีเงาตกบนขน
         if (uPat > 0.5) {
           float zFr = uZF + 0.06 * uL, zBk = uZB - 0.12 * uL;
-          float torso = step(uHip * 0.66, vPosM.y) * (1.0 - step(0.97 * uH, vPosM.y)) * step(zBk, vPosM.z) * (1.0 - step(zFr, vPosM.z));
-          if (vPosM.z < uZB - 0.02 * uL && vPosM.y > 0.6 * uH) torso = 0.0;      // หาง
-          if ((1.0 - smoothstep(uTailZ - 0.08, uTailZ, vPosM.z)) * smoothstep(uTailY, uTailY1, vPosM.y) > 0.25) torso = 0.0;   // หางที่ม้วนขึ้นมาบนหลัง (โซนเดียวกับที่ใช้กระดิกหาง)
-          if (vPosM.z > uZF - 0.06 * uL && vPosM.y > 0.66 * uH) torso = 0.0;     // แผงคอ/หัว
-          float sleeve = step(uHip * 0.42, vPosM.y) * (1.0 - step(uHip * 0.72, vPosM.y)) * step(uZF - 0.11 * uL, vPosM.z) * (1.0 - step(uZF + 0.11 * uL, vPosM.z));
-          if (max(torso, sleeve) > 0.5) {
+          float wm = ccsWearM(vPosM, 0.006), wIn = ccsWearM(vPosM, 0.034), wOut = ccsWearM(vPosM, 0.035);
+          vec3 fq = vPosM / uL;
+          float arc = atan(vPosM.x, vPosM.y - 0.6 * uH) * 0.26 * uL;                       // ระยะรอบลำตัว
+          float sw = 1.0 - smoothstep(uHip * 0.6, uHip * 0.72, vPosM.y);                    // ช่วงแขนเสื้อ (ขาหน้า)
+          float nz = vnoise(fq * vec3(9.0, 9.0, 3.5)) + 0.5 * vnoise(fq * vec3(21.0, 21.0, 8.0));
+          float ph = mix(fq.z * 10.5 + 0.55 * fq.y, fq.y * 15.0 + 0.3 * fq.z, sw) + nz * 0.85;
+          float tri = abs(fract(ph) - 0.5) * 2.0;
+          float crease = pow(1.0 - tri, 5.0);
+          float arm = exp(-pow((vPosM.z - (uZF - 0.17 * uL)) / (0.08 * uL), 2.0)) * (1.0 - smoothstep(uHip * 1.1, uHip * 1.6, vPosM.y));
+          float waist = exp(-pow((vPosM.z - (uZB + 0.1 * uL)) / (0.09 * uL), 2.0));
+          float low = 1.0 - smoothstep(uHip * 0.8, uHip * 1.4, vPosM.y);
+          float fA = (0.22 + 0.78 * clamp(arm + 0.7 * waist + 0.8 * low + sw, 0.0, 1.0)) * (0.45 + 0.55 * smoothstep(0.05, 0.6, abs(vPosM.x) / (0.2 * uL)) + 0.4 * sw);
+          float ks = 0.0055 * uL, wa = arc / ks, co = vPosM.z / (ks * 0.8) + abs(fract(wa) - 0.5);
+          float aaK = 1.0 - smoothstep(0.35, 1.1, fwidth(wa));
+          float knit = (0.55 * (1.0 - pow(abs(sin(wa * 3.1416)), 0.6)) + 0.45 * (0.5 + 0.5 * sin(co * 6.2832))) * aaK;
+          float hem = (1.0 - smoothstep(0.6, 0.93, wIn)) * smoothstep(0.45, 0.55, wm);
+          float zEdge = 1.0 - smoothstep(0.03 * uL, 0.07 * uL, min(zFr - vPosM.z, vPosM.z - zBk));   // ขอบคอ/ขอบหลัง (ริ้วตามรอบตัว) vs ชายท้อง/ปลายแขน (ริ้วตามแนวยาว)
+          float rib = 0.5 + 0.5 * sin(mix(vPosM.z, arc, zEdge) / (0.011 * uL) * 6.2832);
+          float aaR = 1.0 - smoothstep(0.3, 0.9, fwidth(mix(vPosM.z, arc, zEdge) / (0.011 * uL)));
+          float seam = exp(-pow((wIn - 0.94) / 0.018, 2.0)) * smoothstep(0.45, 0.55, wm);
+          float dash = step(0.42, fract(mix(arc, vPosM.z, zEdge) / (0.009 * uL)));
+          float Hc = (tri * tri * fA * 0.011 + knit * 0.0011 * (1.0 - hem) + hem * (0.0035 + 0.0016 * rib * aaR) - seam * 0.0012) * uL;
+          ccsGarD = vec2(dFdx(Hc), dFdy(Hc)) / vec2(max(length(dFdx(vViewPosition)), 1e-6), max(length(dFdy(vViewPosition)), 1e-6));
+          if (wm > 0.45) {
             vec3 P = vPosM / uL;
             vec3 c = uShirt;
             float fx = wearPat(P.zy, uPat, 0.0), fy = wearPat(P.xz, uPat, 1.0), fz = wearPat(P.xy, uPat, 2.0);
             float f = fx * tw.x + fy * tw.y + fz * tw.z;
             c = mix(uShirt, uShirt2, clamp(f, 0.0, 1.0));
-            if (uPat > 1.5 && uPat < 2.5) c = mix(uShirt, uShirt2, smoothstep(0.46, 0.54, abs(fract(vPosM.y / (0.15 * uH)) - 0.5) * 2.0));
-            if (uPat > 4.5) c *= 0.92 + 0.16 * vnoise(vPosM * 140.0);                    // เนื้อผ้าละเอียด
-            else c *= 0.96 + 0.06 * sin(vPosM.y * 520.0);                                 // ลายถักเล็ก ๆ
-            vec2 side = vec2(vPosM.z - uZMid, vPosM.y - 0.56 * uH) / uL;                  // จุดกลางด้านข้างลำตัว
+            if (uPat > 1.5 && uPat < 2.5) {   // ลายขวาง: วนรอบตัวตามแนวผ้า (ตั้งฉากกับแนวหลัง) ไม่ใช่เส้นแนวนอนตรงทื่อ + โย้ตามรอยย่น
+              float sz = (vPosM.z - zBk) / (0.105 * uL) + 0.06 * (tri - 0.5) * fA + 0.35 * pow((vPosM.y - 0.62 * uH) / uL, 2.0);
+              sz = mix(sz, vPosM.y / (0.075 * uH) + 0.06 * (tri - 0.5), sw);
+              float st = abs(fract(sz) - 0.5) * 2.0, aaS = max(fwidth(sz) * 1.5, 0.015);
+              c = mix(uShirt, uShirt2, smoothstep(0.5 - aaS, 0.5 + aaS, st));
+            }
+            c *= 0.95 + 0.07 * vnoise(vPosM * 260.0) + 0.04 * vnoise(vPosM * 37.0);                // เส้นใยผ้า สีไม่แบนเรียบ
+            vec2 side = vec2(vPosM.z - uZMid, vPosM.y - 0.56 * uH) / uL;
             float isSide = smoothstep(0.55, 0.8, abs(nM.x)) * step(0.2 * uL, abs(vPosM.x));
             // 5 เสื้อกั๊กนักสืบ: กระดุมทองแถวหน้าอก + กระเป๋าข้าง
             if (uPat > 4.5 && uPat < 5.5) {
@@ -1024,15 +1106,16 @@ uniform float uRecolor, uChow, uNoseY, uNoseZ, uH, uL, uHip, uZF, uZB, uZMid, uT
               float stem = step(abs(q.x + 0.12 + q.y * 0.35), 0.06) * step(q.y, -0.2) * step(-0.95, q.y);
               if (isSide > 0.5) { if (d < 0.0 || stem > 0.5) c = vec3(0.86, 1.0, 0.82); else if (d < 0.07) c = vec3(0.12, 0.36, 0.14); if (d < -0.28) c = vec3(0.98, 0.84, 0.3); }
             }
-            float edgeF = torso > 0.5 && (vPosM.z > zFr - 0.05 * uL || vPosM.z < zBk + 0.05 * uL || vPosM.y < uHip * 0.74) ? 1.0 : 0.0;
-            if (uPat > 7.5) { diffuseColor.rgb = folkWear(uPat, vPosM, nM, tw, side, isSide, edgeF, zFr, zBk, shade) * shade; }
-            else {
-            // ขอบคอเสื้อ/ชายเสื้อ
-            float edge = torso > 0.5 && (vPosM.z > zFr - 0.05 * uL || vPosM.z < zBk + 0.05 * uL || vPosM.y < uHip * 0.74) ? 1.0 : 0.0;
-            if (edge > 0.5) c = uPat > 4.5 ? uShirt2 * (0.9 + 0.2 * sin(vPosM.x * 400.0 + vPosM.z * 400.0)) : uShirt2;
-            diffuseColor.rgb = c * shade;
-            }
+            if (uPat > 7.5) { c = folkWear(uPat, vPosM, nM, tw, side, isSide, hem > 0.5 ? 1.0 : 0.0, zFr, zBk, 1.0); }
+            else if (hem > 0.02) c = mix(c, (uPat > 4.5 ? uShirt2 * 0.92 : uShirt2) * (0.86 + 0.18 * rib * aaR + 0.06 * (1.0 - aaR)), smoothstep(0.0, 0.25, hem));   // ขอบยางยืด
+            c *= 1.0 - 0.3 * crease * fA;                                                          // ร่องย่นมืดลง
+            c *= 0.93 + 0.1 * knit;
+            c = mix(c, c * 0.62, seam * dash * 0.8);                                                // ตะเข็บเย็บ
+            ccsGarW = smoothstep(0.45, 0.55, wm);
+            ccsGarS = c * 0.45 + 0.04;
+            diffuseColor.rgb = mix(diffuseColor.rgb, c, ccsGarW);
           }
+          if (wm < 0.5) diffuseColor.rgb *= 1.0 - 0.22 * smoothstep(0.08, 0.5, wOut);              // ขอบเสื้อทอดเงาลงบนขนรอบ ๆ
         }
         // รองเท้า: 0 แบบเดิม (ปลายเท้า) \xB7 1 บูตยางกันร้อน \xB7 2 บูตหนังขุดดิน \xB7 3 ผ้าใบวิ่งสายฟ้า
         if (uShoeOn > 0.5) {
@@ -1113,7 +1196,9 @@ uniform float uRecolor, uChow, uNoseY, uNoseZ, uH, uL, uHip, uZF, uZB, uZMid, uT
           if (r > rad) discard;
           #endif
           float fz = 1.0 - smoothstep(0.16 * uL, 0.3 * uL, distance(vPosM.yz, vec2(uNoseY, uNoseZ)));   // โซนหน้า (ตา จมูก ปาก)
-          if (uPat > 0.5 || vPosM.y < uHip * 0.07) discard;   // v150: ตา/จมูก/ปาก ตัดตามตำแหน่งแล้ว (ใน vertex) ไม่ตัดตามสีเข้ม → กระหม่อมขนเต็ม   // v144: ใส่เสื้อ/ตัวเปียกโชก/อุ้งเท้า/ตา-จมูก-ปาก: ไม่มีขนฟู · ส่วนอื่นสีเข้มก็มีขน
+          if (vPosM.y < uHip * 0.07) discard;
+          if (uPat > 0.5 && ccsWearM(vPosM, 0.006) > 0.5) discard;   // v188: ใต้เสื้อไม่มีขน — ส่วนที่ไม่ได้ใส่เสื้อ (หัว ขา หาง แผงคอ) ขนฟูครบเหมือนตอนไม่ใส่
+          if (uHatCut.w < 1.5) { vec3 hd = normalize(vPosM - uHatC); if (dot(hd, uHatCut.xyz) > uHatCut.w && hd.z < uHatHole) discard; }   // v188: ขนใต้หมวกถูกหมวกกดลง (หมวกแนบหัว)   // v150: ตา/จมูก/ปาก ตัดตามตำแหน่งแล้ว (ใน vertex) ไม่ตัดตามสีเข้ม → กระหม่อมขนเต็ม   // v144: ใส่เสื้อ/ตัวเปียกโชก/อุ้งเท้า/ตา-จมูก-ปาก: ไม่มีขนฟู · ส่วนอื่นสีเข้มก็มีขน
           diffuseColor.rgb *= mix(mix(0.82, 1.1, uShellK), mix(0.9, 1.12, uShellK), vRear);   // โคนเข้ม ปลายสว่าง → เห็นเป็นเส้นขนมีมิติ
         }
         #endif
@@ -1122,7 +1207,20 @@ uniform float uRecolor, uChow, uNoseY, uNoseZ, uH, uL, uHip, uZF, uZB, uZMid, uT
               "#include <roughnessmap_fragment>",
               `#include <roughnessmap_fragment>
       roughnessFactor = mix(roughnessFactor, 1.0, browShV);   // v160: สันคิ้วไม่เงาวาว
-      if (uWet > 0.01) { float lv2 = uWetY * uH; roughnessFactor = mix(roughnessFactor, 0.38, 0.8 * uWet * (1.0 - smoothstep(lv2 - 0.04 * uH, lv2 + 0.04 * uH, vPosM.y))); }`,
+      if (uWet > 0.01) { float lv2 = uWetY * uH; roughnessFactor = mix(roughnessFactor, 0.38, 0.8 * uWet * (1.0 - smoothstep(lv2 - 0.04 * uH, lv2 + 0.04 * uH, vPosM.y))); }
+      roughnessFactor = mix(roughnessFactor, ccsGarR, ccsGarW);`,
+            ).replace(
+              "#include <emissivemap_fragment>",
+              `#include <emissivemap_fragment>
+      totalEmissiveRadiance += ccsLidE;`,
+            ).replace(
+              "#include <normal_fragment_maps>",
+              `#include <normal_fragment_maps>
+      if (ccsGarW > 0.001) {   // v188: ผิวผ้า + เงาผ้านุ่มตามขอบ (sheen)
+        normal = normalize(mix(normal, ccsBumpN(-vViewPosition, normal, ccsGarD, faceDirection), ccsGarW));
+        float nv = clamp(dot(normal, normalize(vViewPosition)), 0.0, 1.0);
+        diffuseColor.rgb += ccsGarS * pow(1.0 - nv, 3.0) * 0.55 * ccsGarW;
+      }`,
             )),
           (v.vertexShader =
             `varying vec3 vPosM;
@@ -1134,6 +1232,8 @@ attribute float aT;
 varying float vFm, vRear;
 #endif
 uniform float uChow, uPhase, uAmp, uWag, uJaw, uHip, uZF, uZB, uZMid, uTailZ, uTailY, uTailY1, uTailPZ, uNoseY, uNoseZ, uH, uL, uHeadY, uHeadX, uHeadZ, uFrontC, uRearC, uScr, uScrPh, uGal, uFootOn, uPawF, uPuff, uFurLen, uShellK, uFurT, uHX, uTailSep; uniform vec3 uNeck, uFurVel, uTailRoot, uNose3, uEyeL, uEyeR; uniform mat4 uFootM; uniform vec4 uLegA[4]; uniform float uFlop, uFlopR, uFlopF; uniform vec2 uHeadT; uniform vec4 uFlopP, uGnd, uFlopQ; varying float vGndH;
+uniform float uPat, uBlink; uniform vec4 uEarA; uniform vec3 uEarC0, uEarC1;
+${ccsWearGL}
 // v162: นอนหมอบ (แพนเค้ก) — พับขาลงราบกับพื้น: ขาหน้าเหยียดไปข้างหน้า ขาหลังเหยียดไปข้างหลัง (หมุนรอบข้อศอก/ข้อเข่าของขาแต่ละข้าง)
 float ccsFS = 1.0, ccsFX = 0.0;   // v164: ขาหลังหดเก็บเข้าใต้ตัว (สเกลเข้าหาจุดพับ)
 uniform vec3 uWrk;
@@ -1262,7 +1362,8 @@ vec3 ccsFoldN(vec3 n, vec4 f) { float c = cos(f.x), s = sin(f.x); return vec3(n.
           off.x += position.x * 0.2 * uFlop * lowB * (1.0 - hw);
           off.y -= max(position.y - uHip * 0.5, 0.0) * 0.07 * uFlop * (1.0 - hw);
         }
-        transformed += off * uChow;   // v145: ฟูถึงฝ่าเท้า (เดิมขอบล่างไม่ฟู → เห็นเป็นขอบสีส้มสว่างใต้เท้า)
+        transformed += off * uChow;
+        if (uPat > 0.5) transformed += normalize(normal) * (0.014 * uH) * ccsWearM(position, 0.02);   // v188: เสื้อหนาคลุมทับขน (ไม่แปะติดผิวเหมือนทาสี)   // v145: ฟูถึงฝ่าเท้า (เดิมขอบล่างไม่ฟู → เห็นเป็นขอบสีส้มสว่างใต้เท้า)
         #ifdef FUR_SHELL
         vec3 nn = normalize(ccsN0);
         float fd = distance(position.yz, vec2(uNoseY, uNoseZ));
@@ -1303,6 +1404,18 @@ vec3 ccsFoldN(vec3 n, vec4 f) { float c = cos(f.x), s = sin(f.x); return vec3(n.
         transformed.y -= fw * (0.1 + 0.15 * abs(sin(uPhase * 2.0)) * min(uAmp * 3.0, 1.0));
         transformed.x += fw * 0.08 * sin(uFurT * 1.7 + position.z * 9.0 + position.y * 7.0);
         #endif
+      }
+      if (aEar > 0.01 && uEarC0.y > -5.0 && uChow > 0.5) {   // v188: กระดิกหูแบบเชาเชา — หมุนรอบโคนหู (ลู่ไปหลัง/ตั้งชี้หน้า + สะบัดออกข้าง)
+        bool lf = position.x < uHX;
+        vec3 ec = lf ? uEarC0 : uEarC1;
+        vec2 ea = lf ? uEarA.xy : uEarA.zw;
+        vec3 hc2 = vec3(uHX, uNeck.y + 0.19 * uH, uNeck.z + 0.07 * uL);
+        vec3 piv = ec + (hc2 - ec) * 0.32;
+        vec3 q = position - piv;
+        float a1 = ea.x, a2 = ea.y * (lf ? 1.0 : -1.0);
+        vec3 r = vec3(q.x, q.y * cos(a1) + q.z * sin(a1), -q.y * sin(a1) + q.z * cos(a1));
+        r = vec3(r.x * cos(a2) - r.y * sin(a2), r.x * sin(a2) + r.y * cos(a2), r.z);
+        transformed += (r - q) * 1.2 * smoothstep(0.04, 0.55, aEar);
       }
       { // ขากรรไกรล่าง: หุบ/อ้า
         float jw = smoothstep(uNoseZ - 0.22 * uL, uNoseZ - 0.1 * uL, position.z) * (1.0 - smoothstep(uNoseY - 0.06 * uH, uNoseY - 0.025 * uH, position.y)) * smoothstep(uNoseY - 0.3 * uH, uNoseY - 0.18 * uH, position.y);
@@ -1417,6 +1530,7 @@ vec3 ccsFoldN(vec3 n, vec4 f) { float c = cos(f.x), s = sin(f.x); return vec3(n.
       ((f.uRecolor.value = _.dark !== void 0 ? 1 : 0),
         f.uDark.value.set(_.dark ?? 0),
         f.uLight.value.set(_.light ?? 16777215),
+        d.uLidC && d.uLidC.value.set(_.lid ?? 13664320),
         u.color.set(16777215).multiplyScalar(_.dark !== void 0 ? 1 : 1.18));
     };
     ((p.castShadow = !0), (p.receiveShadow = !0), a.add(p));
@@ -1479,6 +1593,7 @@ vec3 ccsFoldN(vec3 n, vec4 f) { float c = cos(f.x), s = sin(f.x); return vec3(n.
           v.feet && d.uShoe.value.set(v.feet),
           (d.uShoeStyle.value = v.shoeStyle ?? 0));
       }),
+      (w.ud = d),
       (w.setDirt = (v) => {
         d.uDirt.value = v;
       }),
@@ -1570,7 +1685,7 @@ vec3 ccsFoldN(vec3 n, vec4 f) { float c = cos(f.x), s = sin(f.x); return vec3(n.
         (v.face.rotation.y = S));
       if (s.headFix) for (let T of ["head", "eyes", "face"]) ccsHeadFixObj(s.headFix, v[T]);   // v148: หัวหันตรงแล้ว → ของบนหัว/หน้าตรงตาม
       s.headFix && (v.head.position.y += 0.08 * _, (v.head.position.z -= 0.05 * _));          // หัวกลมฟูสูงขึ้น → หมวกขึ้นไปนั่งบนกระหม่อม ไม่จมหัว/ไม่ทิ่มหน้า
-      for (let T in v) p.add(v[T]);
+      for (let T in v) (p.add(v[T]), (v[T].userData.b0 = v[T].position.clone()));   // v188: ตำแหน่งตั้งต้นของช่องใส่ของ (ใช้จัดหมวก/แว่นให้พอดีหัว)
       w.slots = v;
     }
     return w;
@@ -2993,9 +3108,9 @@ ${ccsLifeGL}
       for (let I = 0; I < C.length; I += 3) (Pc.set(C[I], C[I + 1], C[I + 2]).applyMatrix4(Rh), Pc.y < P && (P = Pc.y));
       P < 0.015 && (i.body.position.y += 0.015 - P);
     }
-    if (((a.wagT += e * (t ? 13 : c.wag)), (s.uWag.value = a.wagT), c.jaw >= 0 && !t)) {
+    if (((a.wagT += e * (t ? 13 : c.wag)), (s.uWag.value = a.wagT), (c.jaw >= 0 || n.chowF) && !t)) {
       let C = s.uJaw;
-      C.value += (c.jaw - C.value) * Math.min(1, e * 9);
+      C.value += ((c.jaw >= 0 ? c.jaw : 0.42) - C.value) * Math.min(1, e * (c.jaw >= 0 ? 9 : 2));   // v188: ยืนเฉย ๆ ปากแง้มนิดเดียว (ไม่อ้าเห็นช่องดำใต้คาง)
     }
     ((s.uScr.value = 1.1 * l.scr), (s.uScrPh.value = i.t * 26));
     let w = Math.min(1, l.sit + l.lie + l.bow + l.crouch + Math.abs(l.raise) + l.shake + l.tremble + l.bounce + l.roll);
@@ -3018,6 +3133,7 @@ ${ccsLifeGL}
       M = l.hy,
       T = l.hz;
     ((s.uHeadY.value = M), (s.uHeadX.value = S), (s.uHeadZ.value = T));
+    n.chowF && n.ud && ccsFaceTick(n, a, e);   // v188: กะพริบตา/หลับตา/กระดิกหู
     // v93: สปริงตามแรงเร่ง — ของบนหัว/ผ้าพันคอ/หางเด้งตามตอนวิ่ง-หยุด-เลี้ยว
     let SQ = ccsSpring(i, e);
     s.uWag.value += SQ.flick * e;

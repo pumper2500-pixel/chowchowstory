@@ -263,6 +263,7 @@
       let k = acc[x < cx ? 0 : 1]; ((k[0] += x), (k[1] += y), (k[2] += z), k[3]++);
     }
     let C = acc.filter((k) => k[3] > 8).map((k) => [k[0] / k[3], k[1] / k[3], k[2] / k[3]]);
+    g.userData.ccsEarC = acc.map((k) => (k[3] > 8 ? [k[0] / k[3], k[1] / k[3], k[2] / k[3]] : [0, -9, 0]));   // v188: จุดกลางหูซ้าย/ขวา (ใช้กระดิกหู)
     if (!C.length) return;
     let dist = (i) => Math.min(...C.map((c) => Math.hypot(P.getX(i) - c[0], P.getY(i) - c[1], P.getZ(i) - c[2])));
     // (2) เกลี่ยให้มน: รวมจุดซ้ำ (ตะเข็บ UV) แล้วเฉลี่ยกับเพื่อนบ้านหลายรอบ เฉพาะรอบหู
@@ -660,6 +661,29 @@
     return ss(-0.1 * f.H, 0.08 * f.H, 0.8 * (y - (f.ny + 0.08 * f.H)) + 0.6 * (z - (f.nz - 0.04 * f.L))) * ss(f.ny - 0.3 * f.H, f.ny, y);
   }
   // ย้ายจุดติดของ (หมวก/แว่น/หน้ากาก) ตามหัวที่หมุนตรงแล้ว
+  // v188: ใบหน้ามีชีวิต — กะพริบตาเป็นจังหวะ (บางทีกะพริบสองที) · หรี่ตาตอนดีใจ/หาว · หลับตาตอนนอน
+  //   หู: ลู่ไปหลังตอนดีใจ/วิ่ง/กลัว · ตั้งชี้หน้าตอนสนใจ · สะบัดหูทีละข้างเป็นพัก ๆ · ใส่หมวกหูพับเก็บใต้หมวก
+  function ccsFaceTick(n, a, e) {
+    let u = n.ud, F = n.ccsFace ?? (n.ccsFace = { bl: 1.5 + Math.random() * 3, bk: 0, lid: 0, tw: 2 + Math.random() * 4, tws: 0, twk: 0, twd: 1, ea: [0, 0] });
+    if (!u.uBlink) return;
+    let w = a.want, sleep = w === "sleep" || !!n.ccsSleep;
+    F.bl -= e;
+    F.bl < 0 && ((F.bk = 0.17), (F.bl = Math.random() < 0.2 ? 0.28 : 2.2 + Math.random() * 4.5));
+    let bl = 0;
+    F.bk > 0 && ((F.bk -= e), (bl = Math.sin(Math.min(1, Math.max(0, 1 - F.bk / 0.17)) * Math.PI)));
+    let sq = w === "happy" || w === "roll" ? 0.5 : w === "yawn" ? (a.t < 1.4 ? 0.85 : 0) : w === "beg" ? 0.25 : 0,
+      tg = sleep ? 1 : Math.max(bl, sq);
+    ((F.lid += (tg - F.lid) * Math.min(1, e * (bl > 0.05 ? 45 : sleep ? 2.5 : 9))), (u.uBlink.value = F.lid));
+    let g = n.gait, run = g ? Math.min(1, (g.amp ?? 0) * 2.2) : 0,
+      p = w === "happy" || w === "roll" || w === "beg" ? 0.5 : w === "scared" ? 0.75 : w === "alert" || w === "look" || w === "tilt" || w === "sniff" ? -0.16 : sleep || w === "lie" ? 0.32 : 0;
+    ((p += 0.28 * run + (n.ccsHatEar ? 0.85 : 0)), (F.ea[0] += (p - F.ea[0]) * Math.min(1, e * 6)), (F.ea[1] = F.ea[0]));
+    F.tw -= e;
+    F.tw < 0 && !sleep && ((F.tws = Math.random() < 0.5 ? 0 : 1), (F.twk = 0.24), (F.twd = Math.random() < 0.65 ? 1 : -0.6), (F.tw = Math.random() < 0.25 ? 0.4 : 2.5 + Math.random() * 5.5));
+    let tw = 0;
+    F.twk > 0 && ((F.twk -= e), (tw = Math.sin(Math.min(1, Math.max(0, 1 - F.twk / 0.24)) * Math.PI)));
+    let t0 = F.tws === 0 ? tw : 0, t1 = F.tws === 1 ? tw : 0, hk = n.ccsHatEar ? 0.2 : 1;
+    u.uEarA.value.set(F.ea[0] + 0.32 * t0 * F.twd * hk, 0.38 * t0 * hk, F.ea[1] + 0.32 * t1 * F.twd * hk, 0.38 * t1 * hk);
+  }
   function ccsHeadFixObj(f, o) {
     if (!f) return;
     let x = o.position.x, y = o.position.y, z = o.position.z, a = f.ph * ccsHeadFixK(f, y, z), c = Math.cos(a), s2 = Math.sin(a), qz = z - f.pz;

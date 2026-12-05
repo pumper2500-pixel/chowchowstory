@@ -2540,10 +2540,74 @@
       e
     );
   }
+  // v188: หมวก/แว่นพอดีหัวเชาเชาทุกแบบ — จัดตามทรงหัวจริงที่ฟูกลม (ไม่ใช่ทรงโมเดลก่อนฟู) · ขนใต้หมวกถูกกดลง · หูพับเก็บใต้หมวก
+  //   [แบบ, กว้าง, สูงจากกลางหัว, หน้า-หลัง, เอียงหน้า-หลัง]  แบบ: c = หมวกครอบกระหม่อม · h = หมวกคลุมทั้งหัว (โผล่หน้า) · b = ที่คาดหัว/หูฟัง · t = ของวางบนหัว
+  var CCS_HC = [0, 0.94, 0.39],
+    CCS_HATFIT = {
+      Hat_01: ["c", 0.8, 0.17, -0.02, -0.07], Hat_02: ["c", 0.6, 0.2, -0.02, -0.07], Hat_03: ["c", 0.66, 0.16, -0.01, -0.07], Hat_04: ["t", 0.92, 0.24, -0.02, -0.08],
+      Hat_05: ["c", 0.64, 0.06, 0.0, 0.25], Hat_06: ["t", 0.42, 0.27, -0.02, -0.1], Hat_07: ["b", 0.8, 0.02, -0.02, 0], Hat_08: ["c", 0.66, 0.17, 0, -0.14],
+      Hat_09: ["b", 0.7, 0.14, -0.01, -0.06], Hat_10: ["b", 0.56, 0.2, -0.03, -0.1], Hat_11: ["c", 0.7, 0.09, -0.02, -0.06], Hat_12: ["c", 0.64, 0.16, -0.02, -0.07],
+      Hat_13: ["b", 0.86, 0.06, -0.02, -0.1], Hat_14: ["c", 0.7, 0.1, -0.02, -0.07], Hat_15: ["t", 0.5, 0.23, -0.02, -0.1], Hat_16: ["c", 0.64, 0.18, 0, -0.07],
+      Hat_17: ["c", 0.66, 0.15, -0.02, -0.07], Hat_18: ["c", 0.55, 0.21, -0.02, -0.07], Hat_19: ["c", 0.62, 0.19, -0.02, -0.07], Hat_20: ["c", 0.62, 0.17, -0.02, -0.07],
+      Hat_21: ["c", 0.62, 0.19, -0.02, -0.25], Hat_22: ["c", 0.66, 0.15, -0.02, -0.07], Hat_23: ["h", 0.8, -0.25, -0.02, 0], Hat_24: ["c", 0.64, 0.15, -0.02, -0.07],
+      Hat_25: ["c", 0.66, 0.15, 0, -0.07], Hat_26: ["c", 0.66, 0.18, -0.02, -0.07], Hat_27: ["c", 0.66, 0.17, -0.02, -0.07], Hat_28: ["c", 0.62, 0.19, -0.02, -0.07],
+      Hat_29: ["c", 0.9, 0.2, -0.02, -0.1], Hat_30: ["c", 0.66, 0.15, -0.02, -0.07], Hat_31: ["h", 0.92, -0.25, -0.02, 0], Hat_32: ["c", 0.7, 0.17, -0.02, -0.07],
+      Hat_33: ["b", 0.85, 0.02, -0.02, -0.08], Hat_34: ["c", 0.7, 0.1, -0.02, -0.08], Hat_35: ["c", 0.6, 0.2, -0.02, -0.07], Hat_36: ["c", 0.66, 0.17, -0.02, -0.07],
+      Hat_37: ["b", 0.6, 0.16, -0.03, -0.1], Hat_38: ["c", 0.66, 0.2, -0.02, -0.07], Hat_39: ["c", 0.85, 0.17, -0.02, -0.07], Hat_40: ["c", 0.8, 0.17, -0.02, -0.07],
+      Hat_41: ["c", 0.7, 0.09, -0.02, -0.06], Hat_42: ["c", 0.7, 0.08, -0.02, -0.06], Hat_43: ["c", 0.68, 0.15, -0.02, -0.07], Hat_44: ["c", 0.66, 0.15, -0.01, -0.07],
+      Hat_45: ["c", 0.66, 0.16, -0.02, -0.07], Hat_46: ["t", 0.3, 0.3, -0.02, -0.1], Hat_47: ["h", 0.82, -0.2, -0.03, 0], Hat_48: ["h", 0.82, -0.2, -0.03, 0],
+      Hat_49: ["h", 0.88, -0.26, -0.03, 0], Hat_50: ["h", 0.82, -0.2, -0.03, 0], Hat_51: ["h", 0.78, -0.12, -0.02, 0], Hat_52: ["h", 0.78, -0.12, -0.02, 0],
+      Hat_53: ["h", 0.82, -0.2, -0.03, 0], Hat_54: ["h", 0.8, -0.3, -0.02, 0], Hat_55: ["h", 0.82, -0.2, -0.03, 0], Hat_56: ["h", 0.8, -0.15, -0.02, 0],
+      Hat_57: ["c", 0.68, 0.12, -0.02, -0.07], Hat_58: ["h", 0.82, -0.2, -0.03, 0], Hat_59: ["c", 0.55, 0.2, -0.02, -0.07],
+    },
+    // [กว้าง, สูง-ต่ำจากระดับตา, หน้า-หลัง, สีขาแว่น]
+    CCS_GLFIT = {
+      Glasses_01: [0.44, 0.022, 0.11, 15790320], Glasses_03: [0.44, 0.022, 0.11, 13378082], Glasses_04: [0.3, 0.0, 0.1, 0], Glasses_08: [0.42, 0.022, 0.11, 3381759],
+      Glasses_11: [0.44, 0.015, 0.035, 0], Glasses_18: [0.44, 0.015, 0.04, 0], Glasses_19: [0.44, 0.022, 0.11, 16746547], Glasses_20: [0.42, 0.022, 0.11, 1744824],
+      Glasses_21: [0.44, 0.022, 0.08, 13378082],
+    };
+  function ccsWearFit(i, k, slot) {
+    let t = i.slots?.[slot], b0 = t?.userData?.b0, M = i.M;
+    if (!t || !b0 || !M) return null;
+    let sc = M.H / 1.15;
+    if (slot === "head") {
+      let f = CCS_HATFIT[k] ?? ["c", 0.64, 0.16, -0.02, -0.12],
+        l = r0(k, f[1] * sc, "bottom");
+      (l.position.set(CCS_HC[0] * sc - b0.x, (CCS_HC[1] + f[2]) * sc - b0.y, (CCS_HC[2] + f[3]) * sc - b0.z), (l.rotation.x = f[4]));
+      let u = i.ud;
+      if (u?.uHatCut) {
+        let ax = Math.sin(f[4]);   // แกนหมวกเอียงตามหมวก
+        f[0] === "c" ? (u.uHatCut.value.set(0, Math.cos(f[4]), ax, 0.42), (u.uHatHole.value = 2))
+          : f[0] === "h" ? (u.uHatCut.value.set(0, 0.85, -0.53, -0.35), (u.uHatHole.value = 0.42))
+          : f[0] === "t" ? (u.uHatCut.value.set(0, Math.cos(f[4]), ax, 0.86), (u.uHatHole.value = 2))
+          : (u.uHatCut.value.set(0, 1, 0, 2), (u.uHatHole.value = 2));
+      }
+      i.ccsHatEar = f[0] === "c" || f[0] === "h" ? 1 : 0;
+      return l;
+    }
+    if (slot === "eyes") {
+      let f = CCS_GLFIT[k] ?? [0.44, 0.005, 0.03, 0], e = i.faceI?.e;
+      if (!e) return null;
+      let l = r0(k, f[0] * sc, "center"),
+        ex = (e[0][0] + e[1][0]) / 2, ey = (e[0][1] + e[1][1]) / 2, ez = Math.max(e[0][2], e[1][2]);
+      l.position.set(ex - b0.x, ey + f[1] * sc - b0.y, ez + f[2] * sc - b0.z);
+      let bb = new mt().setFromObject(l), sz = bb.getSize(new H());
+      if (sz.z < sz.x * 0.25 && k !== "Glasses_04") {   // แว่นที่ไม่มีขา → ใส่ขาแว่นยาวไปถึงข้างหัว (แว่นไม่ลอยหน้า)
+        let m = new X({ color: f[3], roughness: 0.4, metalness: 0.1 }), len = 0.2 * sc;
+        for (let s2 of [-1, 1]) {
+          let a = new R(new ee(0.012 * sc, 0.016 * sc, len), m);
+          (a.position.set(s2 * (sz.x / 2 - 0.008 * sc), sz.y * 0.18, -len / 2), (a.rotation.y = s2 * 0.12), (a.castShadow = !0), l.add(a));
+        }
+      }
+      return l;
+    }
+    return null;
+  }
   function qk(i, e) {
     let t = i.slots;
     if (!t) return;
     for (let r in t) t[r].clear();
+    (i.ud?.uHatCut && (i.ud.uHatCut.value.set(0, 1, 0, 2), (i.ud.uHatHole.value = 2)), (i.ccsHatEar = 0));
     let n = Jg(i),
       s = e.body?.startsWith("dw:") ? R0.find((r) => r.key === e.body.slice(3)) : void 0,
       o = e.feet?.startsWith("dw:") ? R0.find((r) => r.key === e.feet.slice(3)) : void 0;
@@ -2585,6 +2649,14 @@
           f.castShadow = !0;
         }),
           t.neck.add(h));
+        continue;
+      }
+      let fit = i.chowF && a.startsWith("cc:") && (c.slot === "head" || c.slot === "eyes") ? ccsWearFit(i, a.slice(3), c.slot) : null;
+      if (fit) {
+        (fit.traverse((h) => {
+          h.castShadow = !0;
+        }),
+          t[r].add(fit));
         continue;
       }
       let l = a.startsWith("cc:")
@@ -4683,7 +4755,7 @@
         whales: () => ccsWh,
         po: (u) => Po(u),
         scn: () => K,
-        T3: { mt, Ls, H },
+        T3: { mt, Ls, H, we, R, be, ee, re, J, r0 },
         shops: () => zn,
         pens: () => wT,
         petMake: (k) => {
@@ -4718,7 +4790,7 @@
         rip: () => ccsRipGet(),
         ripDrop: (x, z, r, a) => ccsRipDrop(x, z, r, a),
         ripFeed: (dt, t) => ccsRipFeed(dt, t),
-        cloudInfo: () => ({ ...ccsCloudInfo, ver: "farm-v187" }),
+        cloudInfo: () => ({ ...ccsCloudInfo, ver: "farm-v188" }),
         fluff: (a, b, c) => ccsFluff(a, b, c),
         swashAt: (x, z) => ccsSwashAt(x, z),
         wet: () => ccsWet,
