@@ -1823,6 +1823,7 @@ varying float vJz;
   }
   var Yp = [];
   function M4(i, forced) {
+    i === Le[0] && ccsActPose("potty", 1.6);   // v191: ย่อตัวขับถ่าย
     ccsBoxOutside(Math.abs(i.pos.z) < Mt || i.pos.distanceTo(Ut) < 6, forced);   // v181: มารยาท/ชาวเมืองบ่น
     let e = l3();
     e.scale.setScalar(1.3);
@@ -1896,7 +1897,8 @@ varying float vJz;
             (n.pos.x = h.p.x + E * m),
             (n.pos.z = h.p.z + g * m),
             h.v > 3 && n.y < 0.05 && (n.vy = 2.6 + Math.random() * 1.5),
-            h === t[0] && Math.random() < 0.3 && ke("pop"));
+            h === t[0] && Math.random() < 0.3 && ke("pop"),
+            h === t[0] && !e.rig.ccsHit && Math.sin(h.dir) * E + Math.cos(h.dir) * g > 0.4 && (e.rig.ccsHit = { k: h.v > 3 ? "kick" : "nose", t: 0.35, d: 0.35, side: Math.cos(h.dir) * E - Math.sin(h.dir) * g > 0 ? -1 : 1 }));   // v191: ดันบอลด้วยจมูก/ปัดด้วยขาหน้า
         }
       }
       let s = Math.hypot(n.vel.x, n.vel.z);

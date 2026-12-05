@@ -986,7 +986,7 @@
         j.started &&
           n.talkT <= 0 &&
           n.pos.distanceTo(e.pos) < 2.2 &&
-          ((n.talkT = 12), Ln(n.pos, t1[Math.floor(Math.random() * t1.length)])));
+          ((n.talkT = 12), ((L1) => (Ln(n.pos, L1), /ลูบ|น่ารัก/.test(L1) && (e.spd ?? 0) < 0.3 && ccsActPose("petted", 2.2)))(t1[Math.floor(Math.random() * t1.length)])));   // v191: ชาวเมืองลูบหัว → น้องหลับตาพริ้มดุนมือ
     }
   }
   function w4(i, e) {

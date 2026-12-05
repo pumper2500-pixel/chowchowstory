@@ -112,7 +112,7 @@
     if ((z.potty ?? 0) < 30) return (De("ยังไม่ปวดอึเลย ไว้ปวดแล้วค่อยมานะ 🏖️", 1800), ke("nope"));
     ccsBoxBusy = !0;
     let [lx, lz] = ccsBoxSpot(o, n), w = new H(lx * 0.6, 0, lz * 0.6).applyAxisAngle(new H(0, 1, 0), o.g.rotation.y).add(o.g.position);
-    (dog.pos.set(w.x, dog.pos.y, w.z), (dog.spd = 0), Io(dog.rig, "potty"), rt("🏖️ ...", w.clone().setY(1.3), "cool"));
+    (dog.pos.set(w.x, dog.pos.y, w.z), (dog.spd = 0), ccsActPose("search", 1.1, "potty", 1.9), rt("🏖️ ...", w.clone().setY(1.3), "cool"));
     setTimeout(() => {
       (s.n[o.def.id] = n + 1), (z.potty = 0), (s.uses += 1), (s.streak += 1), (s.best = Math.max(s.best, s.streak));
       let m0 = s.manner, man = ccsMannerAdd(8), coin = 15 + (man >= 80 ? 10 : 0) + Math.min(10, Math.floor(s.streak / 3) * 2);
@@ -127,7 +127,7 @@
           3200,
         );
       (Io(dog.rig, "none"), Ei(), _t(z), (ccsBoxBusy = !1));
-    }, 1500);
+    }, 2700);   // v191: เดินวนดมหาที่ก่อน แล้วค่อยย่อตัว
   }
   // ตักอึทิ้ง (ทำความสะอาดกระบะ)
   function ccsBoxClean(o) {
