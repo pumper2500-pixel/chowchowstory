@@ -352,3 +352,6 @@ body.trshake canvas{animation:trShake .4s}
 @keyframes trConf{0%{opacity:1;transform:translateY(0) rotate(0)}100%{opacity:1;transform:translateY(110vh) rotate(720deg)}}
 /* v185: emoji อาหารในเมนูร้านขนมปัง/ถูกจังมาร์ท ขนาดเท่าภาพสินค้า */
 .ic .emo{display:block;width:46px;height:46px;font-size:36px;line-height:46px;text-align:center;filter:drop-shadow(0 2px 2px rgba(0,0,0,.18))}
+
+/* v194: กระเป๋าเป้น้อง 8 ช่อง */
+.packslots{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:6px 0 10px}.packslots div{aspect-ratio:1;border:2.5px dashed #E5D3B5;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:28px;background:#fffaf0}.packslots div.on{border-style:solid;border-color:var(--ink);background:#fff}

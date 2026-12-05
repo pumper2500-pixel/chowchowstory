@@ -633,6 +633,10 @@
     (i.key === "p" || i.key === "P") && j.started && !C0() && ccsSnapSoon(`${pl[0]?.name ?? "น้อง"} เที่ยวเล่น`, 0.05);
   });
   it("cmdBtn")?.addEventListener("click", () => ccsCmdMenu());
+  it("packBtn")?.addEventListener("click", () => ccsPackMenu());   // v194: กระเป๋าเป้
+  addEventListener("keydown", (i) => {
+    (i.key === "b" || i.key === "B") && j.started && !C0() && ccsPackMenu();
+  });
   it("statBtn")?.addEventListener("click", () => Gi("📊 พลังน้อง", `<div class="stbars">${ccsStatBars()}</div><p class="note">ฝึกเพิ่มได้กับครูฝึกพี่ต้นที่สนามฝึก</p>`));
   it("questBtn").addEventListener("click", () => {
     (ke("pop"), Rr());

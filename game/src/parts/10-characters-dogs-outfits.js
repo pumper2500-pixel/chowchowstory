@@ -1461,7 +1461,7 @@ vec3 ccsFoldN(vec3 n, vec4 f) { float c = cos(f.x), s = sin(f.x); return vec3(n.
         transformed += (r - q) * 1.2 * smoothstep(0.04, 0.55, aEar);
       }
       { // ขากรรไกรล่าง: หุบ/อ้า
-        float bigJ = smoothstep(0.7, 1.5, uJaw) * uChow;   // v193: หาวกว้าง — แยกริมฝีปากบนไว้กับหัวแบบคม · ชิ้นในปากหมุนไปกับคางทั้งชิ้น · แถบที่ยืดระหว่างริมฝีปากเป็นผนังปากสีเข้ม
+        float bigJ = smoothstep(1.2, 1.8, uJaw) * uChow;   // v193: หาวกว้าง — แยกริมฝีปากบนไว้กับหัวแบบคม · ชิ้นในปากหมุนไปกับคางทั้งชิ้น · แถบที่ยืดระหว่างริมฝีปากเป็นผนังปากสีเข้ม
         float ySp = mix(0.06, 0.112, smoothstep(0.7, 1.9, uJaw)), yW = mix(0.035, 0.016, bigJ);
         float zM = smoothstep(uNoseZ - 0.22 * uL, uNoseZ - 0.1 * uL, position.z), yM = 1.0 - smoothstep(uNoseY - ySp * uH, uNoseY - (ySp - yW) * uH, position.y);
         float jw = zM * yM * smoothstep(uNoseY - 0.3 * uH, uNoseY - 0.18 * uH, position.y);
@@ -1479,6 +1479,11 @@ vec3 ccsFoldN(vec3 n, vec4 f) { float c = cos(f.x), s = sin(f.x); return vec3(n.
           vec3 piv = vec3(transformed.x, uNoseY - 0.06 * uH, uNoseZ - 0.24 * uL);
           vec3 q = transformed - piv; float ca = cos(a), sa = sin(a);
           transformed = piv + vec3(q.x, q.y * ca - q.z * sa, q.y * sa + q.z * ca);
+          vec3 nb = dot(ccsNO, ccsNO) > 0.5 ? ccsNO : objectNormal;   // v194: แสงเงาหมุนตามขากรรไกร (ไม่มีเงาดำเป็นริ้วที่ปากตอนอ้า/หุบ)
+          ccsNO = normalize(vec3(nb.x, nb.y * ca - nb.z * sa, nb.y * sa + nb.z * ca));
+          #ifndef FLAT_SHADED
+          vNormal = normalize(normalMatrix * ccsNO);
+          #endif
         }
       }
       float legW = 1.0 - smoothstep(uHip * 0.45, uHip, position.y);   // v143: ใช้ตำแหน่งเดิม (ไม่ให้ท้องที่พองลงมาถูกนับเป็นขา)
@@ -3048,6 +3053,7 @@ ${ccsLifeGL}
       tng: 0,
       hl: 0,
       hr: 0,
+      nk: 0,
     };
     switch (i) {
       case "sit":
@@ -3103,10 +3109,18 @@ ${ccsLifeGL}
         break;
       }
       case "eat":   // กินอาหาร: ก้มหัวลงชาม เคี้ยว
-        ((n.bow = 0.22), (n.hx = 0.92 + Math.sin(e * 7) * 0.04), (n.hy = Math.sin(e * 0.9) * 0.12), (n.jaw = 0.15 + Math.abs(Math.sin(e * 7)) * 0.55), (n.wag = 9));
+        ((n.bow = 0.6), (n.nk = 1), (n.hx = 0.58 + Math.sin(e * 7) * 0.04), (n.hy = Math.sin(e * 0.9) * 0.12), (n.jaw = 0.15 + Math.abs(Math.sin(e * 7)) * 0.55), (n.wag = 9));
         break;
-      case "drink":   // ดื่มน้ำ: ก้มหัว แลบลิ้นตักน้ำเป็นจังหวะ
-        ((n.bow = 0.2), (n.hx = 0.88), (n.jaw = 0.35 + Math.abs(Math.sin(e * 9)) * 0.2), (n.tng = 0.45 + 0.35 * Math.max(0, Math.sin(e * 9))), (n.tdroop = 2.2), (n.tcurl = 1), (n.wag = 4));
+      case "drink": {   // v194: ดื่มน้ำ — ก้มหัวลงชาม ลิ้นยื่นลงไปแล้วม้วนปลายเป็นช้อนตวัดน้ำขึ้นเร็ว ๆ (หัวกระดกตามจังหวะ)
+        let lp = Math.max(0, Math.sin(e * 8.5));
+        ((n.bow = 0.7), (n.nk = 1), (n.hx = 0.5 + 0.05 * Math.sin(e * 8.5 + 1.2)), (n.jaw = 0.32 + 0.3 * lp), (n.tng = 0.2 + 1.1 * lp), (n.tdroop = 1.3), (n.tcurl = 1.1), (n.wag = 4), (n.lap = lp));
+        break;
+      }
+      case "eatfloor":   // v194: ก้มกินของที่วางบนพื้น
+        ((n.bow = 0.65), (n.nk = 1), (n.hx = 0.58 + Math.sin(e * 7) * 0.04), (n.hy = Math.sin(e * 0.8) * 0.1), (n.jaw = 0.12 + Math.abs(Math.sin(e * 7)) * 0.5), (n.wag = 11));
+        break;
+      case "chewtoy":   // v194: โก่งก้นก้มกัดของเล่น สะบัดหัวไปมา
+        ((n.bow = 0.7), (n.hx = 0.82), (n.hz = Math.sin(e * 5) * 0.28), (n.hy = Math.sin(e * 2.5) * 0.22), (n.jaw = 0.22 + Math.abs(Math.sin(e * 6)) * 0.55), (n.wag = 17));
         break;
       case "bark": {   // เห่า: ยืดอก เงยหัวกระชาก อ้าปากเป็นจังหวะ
         let k = e % 0.55, b = k < 0.17 && e < 1.65 ? Math.sin((k / 0.17) * Math.PI) : 0;
@@ -3280,6 +3294,7 @@ ${ccsLifeGL}
       "tng",
       "hl",
       "hr",
+      "nk",
     ]) {
       let P = c[C],
         I = C === "shake" || C === "tremble" || C === "pl" || C === "pr" ? Math.min(1, e * 12) : C === "tng" ? Math.min(1, e * 10) : C === "roll" ? Math.min(1, e * 2.2) : C === "flop" ? Math.min(1, e * (P > (l[C] ?? 0) ? 2.4 : 4)) : h;
@@ -3328,7 +3343,7 @@ ${ccsLifeGL}
     ((s.uScr.value = 1.1 * l.scr), (s.uScrPh.value = i.t * 26));
     ccsAnimPost(n, a, l, c, e, t);   // v190
     let w = Math.min(1, l.sit + l.lie + l.bow + l.crouch + Math.abs(l.raise) + l.shake + l.tremble + l.bounce + l.roll);
-    s.uHeadT && ((s.uHeadT.value.x = CCS_FLOP.dy * (l.flop ?? 0)), (s.uHeadT.value.y = CCS_FLOP.dz * (l.flop ?? 0)));
+    s.uHeadT && ((s.uHeadT.value.x = CCS_FLOP.dy * (l.flop ?? 0) - 0.05 * (l.nk ?? 0)), (s.uHeadT.value.y = CCS_FLOP.dz * (l.flop ?? 0) + 0.07 * (l.nk ?? 0)));   // v194: ยืดคอยื่นหัวลงไปกิน/ดื่ม
     s.uGnd && (i.body.updateMatrix(), r.updateMatrix(), ccsGM.multiplyMatrices(i.body.matrix, r.matrix), s.uGnd.value.set(ccsGM.elements[1], ccsGM.elements[5], ccsGM.elements[9], ccsGM.elements[13]));   // v165: พื้นในพิกัดตัวหมา
     s.uFlop && ((s.uFlop.value = l.flop), (s.uFlopR.value = CCS_FLOP.rr), (s.uFlopF.value = CCS_FLOP.pf), s.uFlopP.value.set(CCS_FLOP.yF, CCS_FLOP.yR, CCS_FLOP.sR, CCS_FLOP.sp), ((i.ccsLF = ccsLieFloor(i, l.flop)), s.uFlopQ.value.set(CCS_FLOP.rs, CCS_FLOP.lt + i.ccsLF - 0.012, i.ccsLF, CCS_FLOP.ps)), l.flop > 0.01 && (i.body.position.y += Math.sin(i.t * 1.7) * 0.003 * l.flop));   // หายใจช้า ๆ
     ((s.uFootOn.value = w > 0.002 ? (1 - Math.min(1, l.roll * 1.6)) * (1 - l.flop) : 0),

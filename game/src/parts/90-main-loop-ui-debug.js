@@ -2831,6 +2831,7 @@
       t[r].traverse((a) => {
         a.isMesh && (a.renderOrder = 2);
       });    ccsHatSec(i);   // v191
+    typeof ccsPackVis == "function" && ccsPackVis(i);   // v194: เป้บนหลัง
     ccsSkinAcc(i, t.neck);   // v190
   }
   function x1() {
@@ -4321,6 +4322,11 @@
     }
     Ai("buy");
     let e = i.key;
+    ccsDogItemBuy(e, i.label) || ccsItemFx(e);   // v194: ของกิน/ของเล่นของน้อง → คาบออกมาวางกิน/กัดเล่น หรือเก็บใส่เป้
+    (ke("coin"), rt(`-${i.price}💰`, Le[0].pos, "cool"), Ei(), _t(z));
+  }
+  // v194: ผลของไอเทมที่ซื้อ (แยกออกมา เพื่อให้ใช้ทีหลังได้ตอนน้องกิน/เล่นจริง)
+  function ccsItemFx(e) {
     if (e.startsWith("seed:")) {
       ((z.inv[e] = (z.inv[e] ?? 0) + 1), (Fn = e));
       let t = so(e.slice(5));
@@ -4427,7 +4433,6 @@
                                             "ใส่ให้น้องแล้ว น่ารักมาก! 💕 (ถอด/เปลี่ยนได้ที่ปุ่ม 👗)",
                                             2400,
                                           ));
-    (ke("coin"), rt(`-${i.price}💰`, Le[0].pos, "cool"), Ei(), _t(z));
   }
   function eP() {
     let i = es
@@ -4895,6 +4900,9 @@
         wearIt: (k) => vd(k, !0),
         headItems: () => Object.keys(_n).filter((k) => _n[k].slot === "head"),
         carry: (d) => ccsCarry(d),
+        hold: (k) => ccsHoldStart(k, ccsPackFind(k)?.label ?? k, !0),
+        packAdd: (k) => (ccsPack().push({ k, l: ccsPackFind(k)?.label ?? k }), ccsPackVis(), ccsPackUI()),
+        packMenu: () => ccsPackMenu(),
         jawC: (v) => (CCS_JAWC = v),
         mouthIn: (v) => (Le[0].rig.ud.uMouthIn.value = v),   // v191: ตรวจหมวกครบทุกแบบ
         unwearAll: () => { for (let k in Ar()) delete Ar()[k]; (x1(), _t(z)); },
@@ -4908,7 +4916,7 @@
         rip: () => ccsRipGet(),
         ripDrop: (x, z, r, a) => ccsRipDrop(x, z, r, a),
         ripFeed: (dt, t) => ccsRipFeed(dt, t),
-        cloudInfo: () => ({ ...ccsCloudInfo, ver: "farm-v193" }),
+        cloudInfo: () => ({ ...ccsCloudInfo, ver: "farm-v194" }),
         fluff: (a, b, c) => ccsFluff(a, b, c),
         swashAt: (x, z) => ccsSwashAt(x, z),
         wet: () => ccsWet,
@@ -5092,6 +5100,7 @@
     it("start").addEventListener("click", () => {
       (GM(),
         (j.started = !0),
+        typeof ccsPackUI == "function" && ccsPackUI(),
         it("menu").classList.add("hide"),
         document.body.classList.add("playing"),
         _i(),
