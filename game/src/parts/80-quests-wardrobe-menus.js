@@ -201,7 +201,7 @@
             "⛏ ขุดตรงที่กลิ่นขนมปังแรงสุด",
             () => {
               let s = bd();
-              if ((ke("dig"), Ai("dig"), Rs(10, Le[0]), ze("breadbasket_0"))) {
+              if ((ke("dig"), Ai("dig"), ccsActPose("dig", 1.8), Rs(10, Le[0]), ze("breadbasket_0"))) {
                 let o = je("breadbasket_0", 0.42);
                 (o.position.copy(s),
                   K.add(o),
@@ -1734,19 +1734,36 @@
     if (wn.statue || !wn.model) return;
     try {
       if (Fc()) {
-        let e = ui(z.coat ?? "orange", 1.6),
+        let e = ui(z.coat ?? "orange", 1.25),   // v190: เล็กลงจาก 1.6 ให้อยู่บนแท่นได้ทั้ง 4 เท้า และไม่ทะลุป้ายด้านหลัง
           t = new X({ color: 10988712, roughness: 0.88, metalness: 0.02 }),
           n = new X({ color: 6974056, roughness: 0.8 });
         (e.root.traverse((s) => {
           let o = s;
           o.isMesh && ((o.material = /eye|nose|tongue|mouth/i.test(o.material?.name ?? "") ? n : t), (o.castShadow = !0), (o.userData.noMerge = !0));
         }),
-          e.root.position.set(0, 0, -10 * ccsGS),
+          e.root.position.set(0, 0, -10 * ccsGS + 0.3),
           e.root.updateMatrixWorld(!0));
         {
-          // ยืนบนแท่นพอดี ไม่จม: ให้เท้าต่ำสุดอยู่ที่ผิวแท่น
+          // v190: แท่นหินทรงรีรับเท้าทั้ง 4 (แท่นกลมเดิมในโมเดลสวนรัศมีแค่ 0.7 ม. เท้าหลังลอยนอกแท่น ดูเหมือนจม)
+          let top = 0.46,
+            cz = -10 * ccsGS + 0.18,
+            sM = new X({ color: 0x9e9b94, roughness: 0.9 }),
+            cM = new X({ color: 0xb9b6ae, roughness: 0.85 }),
+            part = (r0, r1, y0, y1, k, m) => {
+              let g = new re(r1, r0, y1 - y0, 56, 1),
+                o = new R(g, m);
+              o.scale.set(0.8 * k, 1, 0.92 * k);
+              o.position.set(0, (y0 + y1) / 2, cz);
+              o.castShadow = o.receiveShadow = !0;
+              o.userData.noMerge = !0;
+              wn.g.add(o);
+              return o;
+            };
+          part(1.1, 1.06, 0.03, 0.12, 1, sM);   // ฐานล่าง
+          part(1, 0.98, 0.12, top - 0.045, 1, sM);   // ตัวแท่น
+          part(1.035, 1.0, top - 0.045, top, 1, cM);   // ขอบบน
           let s = new mt().setFromObject(e.root);
-          e.root.position.y = 0.6 * ccsGS + 0.012 + 0.03 - s.min.y;
+          e.root.position.y = top - s.min.y;   // เท้าแนบผิวบนแท่นพอดี
         }
         (wn.g.add(e.root),
           (wn.statue = e));
@@ -2163,6 +2180,11 @@
       ["lie", 12, 9, 18],
       ["roll", 6, 5, 9],
       ["scared", 2, 2, 3],
+      ["stretch", 6, 2.6, 2.8],   // v190: ท่าใหม่ในท่าว่าง
+      ["groom", 6, 4.5, 7.5],
+      ["bellyup", 4, 5, 8],
+      ["bark", 3, 1.7, 1.8],
+      ["howl", 1, 4.2, 4.4],
     ],
     B6 = new WeakMap(),
     lT = !1;
@@ -2177,7 +2199,7 @@
       (Io(i, "sleep"), (o.it = 0));
       return;
     }
-    if ((gp(i) === "sleep" && (Io(i, "none"), (o.it = 0), (o.next = 3 + Math.random() * 3)), t)) {
+    if ((gp(i) === "sleep" && (Io(i, "stretch"), (o.it = 0), (o.end = 2.7), (o.next = 3 + Math.random() * 3)), t)) {   // v190: ตื่นแล้วบิดขี้เกียจ
       (gp(i) !== "none" && Io(i, "none"), (o.it = 0), (o.next = 2.5 + Math.random() * 2.5));
       return;
     }
@@ -2185,6 +2207,8 @@
     let r = gp(i);
     if (r !== "none") {
       if (o.it > o.end) {
+        let nx = i.ccsNext;   // v190: ท่าต่อเนื่อง (กินข้าว → ดื่มน้ำ)
+        if (nx && r === nx[2]) return void ((i.ccsNext = null), Io(i, nx[0]), (o.it = 0), (o.end = nx[1]));
         let a =
           r === "sit" && Math.random() < 0.35
             ? "lie"

@@ -1102,10 +1102,15 @@ varying float vJz;
     },
     ccsCmds = [
       ["sit", "🐕 นั่ง", 0, 8],
+      ["bark", "📢 เห่า", 5, 1.8],
       ["tilt", "🤔 เอียงคอ", 8, 3],
+      ["paw", "🤝 ขอมือ", 10, 4],
       ["lie", "🛌 หมอบ", 15, 10],
+      ["stretch", "🧘 บิดขี้เกียจ", 20, 2.8],
       ["beg", "🙏 ขอ", 25, 5],
+      ["howl", "🐺 หอน", 30, 4.4],
       ["bow", "🙇 โค้ง", 40, 3],
+      ["bellyup", "🙃 นอนหงาย", 50, 6],
       ["roll", "🔄 กลิ้ง", 60, 6],
     ];
   function ccsSt(i) {
@@ -1450,13 +1455,13 @@ varying float vJz;
     ccsTREndEl.innerHTML = `<div class="card"><div class="big">${s ? (i === 3 ? "🏆" : i === 2 ? "🏅" : "✅") : "❌"}</div><h2>${s ? (i === 3 ? "สมบูรณ์แบบ!" : "ผ่าน!") : "ไม่ผ่าน"}</h2><div class="who">${e.icon} ${e.name}</div><div class="stars">${[0, 1, 2].map(() => "<span>★</span>").join("")}</div><div class="det">${t}</div><div class="trhint">${s ? (n ? `พลาด ${n} จุด · ฝึกอีกเพื่อ ⭐⭐⭐` : "ไม่พลาดเลย! เก่งมาก") : "ลองใหม่นะ ดูแถบพลัง/จังหวะให้ดี"}</div><small>แตะเพื่อปิด</small></div>${i === 3 ? '<div class="conf">' + Array.from({ length: 46 }, (o, r) => `<i style="left:${(r * 37) % 100}%;background:hsl(${(r * 47) % 360} 90% 60%);animation-delay:${(r % 9) * 0.07 + 1.3}s;animation-duration:${1.6 + (r % 5) * 0.25}s"></i>`).join("") + "</div>" : ""}`;
     (void ccsTREndEl.offsetWidth, ccsTREndEl.classList.add("on"), (window.ccsTREndOn = !0));
     if (!s) {
-      (ke("trFail"), typeof ccsDogSay == "function" && ccsDogSay("whine"));
+      (ke("trFail"), typeof ccsDogSay == "function" && ccsDogSay("whine"), ccsActPose("sad", 2.6));   // v190: ผิดหวัง
       ccsTREndT.push(setTimeout(ccsTREndClose, 3600));
       return;
     }
     let o = ccsTREndEl.querySelectorAll(".stars span");
     for (let r = 0; r < i; r++) ccsTREndT.push(setTimeout(() => (o[r].classList.add("on"), ke("trStar" + (r + 1))), 450 + r * 420));
-    ccsTREndT.push(setTimeout(() => (ke(i === 3 ? "trFan" : "heart"), typeof ccsDogSay == "function" && ccsDogSay(i === 3 ? "bark" : "happy")), 500 + i * 420));
+    ccsTREndT.push(setTimeout(() => (ke(i === 3 ? "trFan" : "heart"), typeof ccsDogSay == "function" && ccsDogSay(i === 3 ? "bark" : "happy"), ccsActPose("happy", 2.4)), 500 + i * 420));   // v190: ดีใจเมื่อฝึกสำเร็จ
     ccsTREndT.push(setTimeout(ccsTREndClose, i === 3 ? 5200 : 4000));
   }
   addEventListener(

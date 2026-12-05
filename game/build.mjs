@@ -45,7 +45,11 @@ if (code.includes("</script")) throw new Error("โค้ดมีคำว่�
 const html = readFileSync(join(here, "index.template.html"), "utf8")
   .replace("<!--STYLE-->", () => readFileSync(join(here, "style.css"), "utf8"))
   .replace("<!--IMG-->", () => `<script>window.__IMG=${JSON.stringify(img)}</script>`)
-  .replace("<!--MAIN-->", () => code.trimEnd());
+  // v190: รอฟอนต์ Mitr (ไทย+อังกฤษ ทุกน้ำหนัก) ก่อนเริ่มสร้างโลก — ป้ายร้าน/ป้ายในฉากวาดตัวอักษรลงภาพตอนเริ่มเกม
+  //        ถ้าฟอนต์ยังไม่มาจะได้ฟอนต์สำรองของเครื่องติดถาวร (เช่นป้ายร้านปลาลุงทะเล) · รอไม่เกิน 3 วิ
+  .replace("<!--MAIN-->", () =>
+    `(function(){var go=function(){${code.trimEnd()}\n},d=0,run=function(){if(!d){d=1;go()}};` +
+    `try{var f=document.fonts;Promise.all(["700 64px Mitr","600 64px Mitr","500 64px Mitr","400 64px Mitr"].map(function(s){return f.load(s,"\\u0e01\\u0e33\\u0e40\\u0e1b\\u0e25 ChowChow 0123")})).then(run,run);setTimeout(run,3000)}catch(e){run()}})();`);
 writeFileSync(out, html);
 console.log(`เขียน ${out} (${(html.length / 1e6).toFixed(2)} MB, รูป ${all.length}${dev ? ", โหมด dev" : ""})`);
 console.log("อย่าลืม: เพิ่มเลข VERSION ใน public/farm/sw.js ก่อน commit");

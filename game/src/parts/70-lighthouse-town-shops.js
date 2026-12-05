@@ -2685,11 +2685,11 @@
         (Ed && j.jy <= 0.001 && j.started && !Se && ((j.vy = 7.4 * (1 + ccsSt("jump") * 0.003) * (ccsHG("prop") ? 1.25 : 1)), (j.jt = 0), ke("pop")),
           (j.jy > 0 || j.vy > 0) &&
             ((j.vy -= (ccsHG("prop") && j.vy < 0 ? 13 : 24) * e), (j.jy = Math.max(0, j.jy + j.vy * e)), (j.jt += e), j.jy === 0 && (j.vy = 0)));
-      Ed = !1;
+      ((Ed = !1), (n.rig.ccsJy = j.jy), (n.rig.ccsJv = j.vy));   // v190: กระโดด/ลงพื้น
       let E = Se ? (Rn && Se === Rn && (j.sleeping || $H(n.pos)) ? Rn.bedY + ccsBedLift(n) : 0) : ho ? (j.jy > 0.001 ? ((j.gy = 0), 0) : b4(n.pos.x, n.pos.z)) : x4(n.pos, n.rig.yaw, b4); // v133: ตอนฝึก บนอุปกรณ์ใช้ความสูงจากเส้นทางของด่านอย่างเดียว (เดิมบวกความสูงอุปกรณ์ซ้ำ → ตัวลอยเหนือสะพาน/โต๊ะ/บันได) · ตอนเดินบนพื้นใช้พื้นจริง
       E >= j.gy ? (j.gy = E) : (j.gy = Math.max(E, j.gy - e * 5));
       let g = Se ? 0 : go(n.pos.x, n.pos.z);
-      if (((j.wade += (g - j.wade) * Math.min(1, e * 6)), g > 0.12 && j.started)) {
+      if (((j.wade += (g - j.wade) * Math.min(1, e * 6)), (n.rig.ccsSwimD = Se || ho ? 0 : j.wade), g > 0.12 && j.started)) {   // v190: น้ำลึก → ว่ายน้ำ
         let b = z.clean ?? 100;
         ((z.clean = Math.min(100, b + e * 14)),
           !Xh &&
@@ -3184,7 +3184,7 @@
     if (!t || t.got || !Tr(Math.max(0, 3 - fs("dig")))) return;
     (Ai("dig"), (t.got = !0));
     let n = I0();
-    (bi.dug?.day !== n && (bi.dug = { day: n, ids: [] }), bi.dug.ids.push(i), ke("dig"));
+    (bi.dug?.day !== n && (bi.dug = { day: n, ids: [] }), bi.dug.ids.push(i), ke("dig"), ccsActPose("dig", 1.8));
     let s = t.p.clone().setY(1.2),
       o = Math.random();
     if (o < 0.45) {

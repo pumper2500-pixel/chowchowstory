@@ -621,7 +621,8 @@
           ),
           rt(`${t.icon} +${t.stamina}⚡ อร่อย!`, e),
           Math.random() < 0.6 && De(`🐾 ${t.name}: ${t.note}`, 3e3),
-          ke("pop"));
+          ke("pop"),
+          ccsActPose("eat", 1.5));
         break;
       }
       case "bone":
@@ -632,7 +633,8 @@
       case "bowl":
         ((z.energy = Math.min(100, z.energy + 10)),
           mi(0, 40),
-          rt("ดื่มน้ำ +40💧", e, "cool"));
+          rt("ดื่มน้ำ +40💧", e, "cool"),
+          ccsActPose("drink", 2.2));
         break;
     }
   }
@@ -774,6 +776,7 @@
                 ((z.homeFed = z.day),
                   mi(h ? 45 : 0, 60),
                   ke("water"),
+                  h ? ccsActPose("eat", 2.4, "drink", 2.2) : ccsActPose("drink", 2.4),
                   rt(
                     h ? "🥣 อิ่ม! +45🍖 +60💧" : "💧 +60",
                     e.clone().setY(1.2),
@@ -999,7 +1002,7 @@
     }
     if (Math.hypot(e.x - kn.x, e.z - kn.z) < 8.4)
       return nt("💧 ดื่มน้ำบ่อ", () => {
-        (mi(0, 30), ke("water"), rt("💧 +30", e.clone().setY(1), "cool"));
+        (mi(0, 30), ke("water"), rt("💧 +30", e.clone().setY(1), "cool"), ccsActPose("drink", 2.4));
       });
     if (HA(e)) return;
     if (!Se && e.distanceTo(Hr) < 2.4)
@@ -1153,7 +1156,7 @@
             let d = h + f;
             d >= 0 && d < Gt.cols && (z.tiles[a + f].state = "soil");
           }
-          (ke("dig"), rt("⛏", Nc(a)));
+          (ke("dig"), rt("⛏", Nc(a)), ccsActPose("dig", 1.6));
         },
       );
     if (!c.crop) {
@@ -1961,6 +1964,8 @@
         icon: "👟",
         price: 110,
         c1: 14829119,
+        shoe: "Shoe_Sneakers_14",   // v190: รองเท้า 3D จริง (เดิมทาสีที่อุ้งเท้า)
+        tint: 0xd8322c,
       },
       {
         key: "shoe_blue",
@@ -1969,6 +1974,8 @@
         icon: "👟",
         price: 110,
         c1: 4163272,
+        shoe: "Shoe_Sneakers_04",
+        tint: 0x3f8fd8,
       },
       {
         key: "shoe_yellow",
@@ -1977,6 +1984,9 @@
         icon: "🥾",
         price: 130,
         c1: 16765503,
+        shoe: "Costume_10_05",
+        tint: 0xffcf2e,
+        tm: 1,
       },
       {
         key: "shoe_pink",
@@ -1985,6 +1995,7 @@
         icon: "🩰",
         price: 120,
         c1: 16748472,
+        shoe: "Shoe_Slippers_01",
       },
       {
         key: "shoe_black",
@@ -1993,6 +2004,9 @@
         icon: "👞",
         price: 140,
         c1: 2826520,
+        shoe: "Shoe_Sneakers_11",
+        tint: 0x4a4440,
+        tm: 2,
       },
       {
         key: "kick_pompom",
@@ -2326,8 +2340,8 @@
       s = new X({ color: 16106818, roughness: 0.18, metalness: 1, emissive: 3811328, emissiveIntensity: 0.25 }),
       o = new X({ color: 15265010, roughness: 0.15, metalness: 1 }),
       r = s4(e, 36, 0.035),
-      a = new H(0, -Math.cos(0.69), Math.sin(0.69)),
-      c = r.clone().normalize();
+      a = e.chest ? e.chest.clone().sub(r).normalize() : new H(0, -Math.cos(0.69), Math.sin(0.69)).applyAxisAngle(new H(1, 0, 0), CCS_COLTILT),   // v190: ห้อยตามผิวอก
+      c = e.chest ? e.chestN.clone() : r.clone().normalize();
     if (i.key === "col_sniff") {
       let l = new X({ color: 5975984, roughness: 0.55 }),
         h = new X({ color: 9067766, roughness: 0.5 });
@@ -2479,8 +2493,10 @@
               })()
             : new R(new re(0.035, 0.035, 0.008, 18), n);
       (i.tag === "tag" && (r.rotation.x = Math.PI / 2),
-        r.position.copy(s).add(new H(0, -Math.cos(0.69) * 0.045, Math.sin(0.69) * 0.045)),
-        (r.rotation.x += 0.69),
+        e.chest
+          ? (r.position.copy(s).lerp(e.chest, 0.7).addScaledVector(e.chestN, 0.012),   // v190: จี้ห้อยแนบผิวอก
+            r.quaternion.premultiply(new At().setFromUnitVectors(new H(0, 0, 1), e.chestN)))
+          : (r.position.copy(s).add(new H(0, -Math.cos(0.69) * 0.045, Math.sin(0.69) * 0.045)), (r.rotation.x += 0.69)),
         t.add(r));
     }
     return t;
@@ -2604,11 +2620,62 @@
     }
     return null;
   }
+  // v190: ของที่คอ (ปลอกคอ ผ้าพันคอ บันดานา โบว์) ผ่าน vertex shader ชุดเดียวกับตัวน้อง → พองฟูและขยับตามทุกท่า
+  //   (หมอบ นอน กลิ้ง หันหัว) เหมือนเป็นผิวเดียวกัน ไม่ลอย/ไม่จม · วางของบนผิวโมเดลดิบ แล้วให้ shader ดัดเหมือนผิวตัว
+  var ccsAccMats = new Map();
+  function ccsAccMat(m0, pm) {
+    let k = m0.uuid + pm.material.uuid,
+      c = ccsAccMats.get(k);
+    if (c) return c;
+    let dm = pm.material,
+      hook = dm.onBeforeCompile;
+    c = m0.clone();
+    let own = m0.onBeforeCompile;
+    c.onBeforeCompile = (sh, r) => {
+      own && own.call(m0, sh, r);
+      let fs = sh.fragmentShader;
+      hook.call(dm, sh, r);
+      sh.fragmentShader = fs;   // สี/ลายของเครื่องประดับเดิม · ใช้เฉพาะการดัดรูปทรงของตัวน้อง
+    };
+    c.customProgramCacheKey = () => "ccsAcc" + (dm.customProgramCacheKey?.() ?? "") + (m0.customProgramCacheKey?.() ?? "") + (own ? "o" : "");
+    ccsAccMats.set(k, c);
+    return c;
+  }
+  function ccsSkinAcc(i, slot) {
+    let pm = slot?.parent;
+    if (!i.chowF || !pm?.material?.onBeforeCompile || !slot.userData.q0) return;
+    let hold = pm.getObjectByName("ccsAccHold");
+    hold || ((hold = new J()), (hold.name = "ccsAccHold"), pm.add(hold));
+    hold.clear();
+    if (!slot.children.length) return;
+    let Ms = new Oe().compose(slot.userData.b0, slot.userData.q0, new H(1, 1, 1)),
+      list = [];
+    for (let g of [...slot.children]) {
+      slot.remove(g);
+      g.updateMatrixWorld(!0);
+      g.traverse((o) => o.isMesh && list.push(o));
+    }
+    for (let o of list) {
+      if (!o.material?.isMeshStandardMaterial) continue;
+      let g = o.geometry.clone();
+      (g.applyMatrix4(new Oe().multiplyMatrices(Ms, o.matrixWorld)), g.computeBoundingSphere());
+      let m = new R(g, ccsAccMat(o.material, pm));
+      ((m.frustumCulled = !1), (m.castShadow = !1), (m.renderOrder = o.renderOrder), hold.add(m));
+    }
+  }
+  function ccsColBand(i, hw) {   // v190: แหวกขนเป็นแถบใต้ปลอกคอ (ระนาบวงคอ)
+    let f = i.slots?.neck, u = i.ud;
+    if (!f || !u?.uColN || !i.chowF) return;
+    let ax = new H(0, 0, 1).applyAxisAngle(new H(1, 0, 0), CCS_COLTILT).applyQuaternion(f.quaternion).normalize();
+    (u.uColN.value.set(ax.x, ax.y, ax.z, hw), u.uColC.value.copy(f.position));
+  }
   function qk(i, e) {
     let t = i.slots;
     if (!t) return;
     for (let r in t) t[r].clear();
     (i.ud?.uHatCut && (i.ud.uHatCut.value.set(0, 1, 0, 2), (i.ud.uHatHole.value = 2)), (i.ccsHatEar = 0));
+    i.ud?.uColN && (i.ud.uColN.value.w = 0);
+    t.neck?.userData.q0 && i.chowF && (t.neck.position.copy(t.neck.userData.b0), t.neck.quaternion.copy(t.neck.userData.q0), t.neck.updateMatrix());   // v190: วัดรอบคอในท่าตั้งต้นเสมอ
     let n = Jg(i),
       s = e.body?.startsWith("dw:") ? R0.find((r) => r.key === e.body.slice(3)) : void 0,
       o = e.feet?.startsWith("dw:") ? R0.find((r) => r.key === e.feet.slice(3)) : void 0;
@@ -2624,7 +2691,7 @@
         for (let c of r) c.clear();
         o?.shoe &&
           a.forEach((c, l) => {
-            let h = Vy(o.shoe, c.side, c.w * 1.3, c.d * 1.2);
+            let h = Vy(o.shoe, c.side, c.w * 1.3, c.d * 1.2, o.tint, o.tm);
             h && (h.position.set(c.x, c.y0 - 0.006, c.z + c.d * 0.06), (h.renderOrder = 2), r[l].add(h));
           });
       }
@@ -2641,6 +2708,7 @@
             d.castShadow = !0;
           }),
             t.neck.add(f));
+          n && ccsColBand(i, 0.022);
         }
         continue;
       }
@@ -2650,6 +2718,7 @@
           f.castShadow = !0;
         }),
           t.neck.add(h));
+        ccsColBand(i, a === "scarf" ? 0.034 : 0.02);
         continue;
       }
       let fit = i.chowF && a.startsWith("cc:") && (c.slot === "head" || c.slot === "eyes") ? ccsWearFit(i, a.slice(3), c.slot) : null;
@@ -2719,7 +2788,7 @@
     for (let r in t)
       t[r].traverse((a) => {
         a.isMesh && (a.renderOrder = 2);
-      });
+      });    ccsSkinAcc(i, t.neck);   // v190
   }
   function x1() {
     Le[0] && qk(Le[0].rig, Ar());
@@ -4757,7 +4826,7 @@
         po: (u) => Po(u),
         scn: () => K,
         T3: { mt, Ls, H, we, R, be, ee, re, J, r0 },
-        hatFit: CCS_HATFIT, glFit: CCS_GLFIT, refit: () => qk(Le[0].rig, Ar()),
+        hatFit: CCS_HATFIT, glFit: CCS_GLFIT, colTilt: (v) => ((CCS_COLTILT = v), (yy = new WeakMap()), qk(Le[0].rig, Ar())), refit: () => qk(Le[0].rig, Ar()),
         shops: () => zn,
         pens: () => wT,
         petMake: (k) => {
@@ -4792,7 +4861,7 @@
         rip: () => ccsRipGet(),
         ripDrop: (x, z, r, a) => ccsRipDrop(x, z, r, a),
         ripFeed: (dt, t) => ccsRipFeed(dt, t),
-        cloudInfo: () => ({ ...ccsCloudInfo, ver: "farm-v189" }),
+        cloudInfo: () => ({ ...ccsCloudInfo, ver: "farm-v190" }),
         fluff: (a, b, c) => ccsFluff(a, b, c),
         swashAt: (x, z) => ccsSwashAt(x, z),
         wet: () => ccsWet,

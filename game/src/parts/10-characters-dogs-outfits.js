@@ -782,6 +782,7 @@ vObj = position;`,
         uGnd: { value: new Kt(0, 0, 0, 0) },
         uFlopQ: { value: new Kt(0, 0.08, 0, 0) },
         uHeadT: { value: { x: 0, y: 0 } },
+        uPawLift: { value: new Kt(0, 0, 0, 0) },   // v190: ยกขาหน้า ซ้าย/ขวา · งออุ้งเท้า · กางออกข้าง
       },
       h = o0[i] ?? o0.orange,
       f = {
@@ -806,6 +807,8 @@ vObj = position;`,
         uFurT: { value: Math.random() * 50 },
         uFurFlat: { value: 0 },
         uFurVel: { value: new H() },
+        uColN: { value: new Kt(0, 0, 1, 0) },   // v190: แหวกขนใต้ปลอกคอ/ผ้าพันคอ (แกนคอ xyz · ครึ่งความกว้าง w · 0 = ปิด)
+        uColC: { value: new H() },
         uHatCut: { value: new Kt(0, 1, 0, 2) },   // v188: ตัดขนใต้หมวก (แกนหมวก xyz · cos มุมคลุม w · w≥1.5 = ปิด)
         uHatC: { value: new H(s.headX ?? 0, 0.71 * (s.H / 1.15) + 0.19 * s.H, 0.33 * (s.H / 1.15) + 0.07 * s.L) },
         uHatHole: { value: 2 },
@@ -849,7 +852,7 @@ vObj = position;`,
 varying float vFm, vRear;
 #endif
 uniform float uRecolor, uChow, uNoseY, uNoseZ, uH, uL, uHip, uZF, uZB, uZMid, uTailZ, uTailY, uTailY1, uPat, uShoeOn, uShoeStyle, uDirt, uWet, uWetY, uShellK, uFurDen, uFurFlat; uniform vec3 uDark, uLight, uShirt, uShirt2, uShoe, uNose3, uEyeL, uEyeR; varying float vCav; uniform vec3 uWrk; varying vec3 vPosM; varying float vMouth; varying vec4 vFix; float browShV = 0.0;
-uniform vec4 uHatCut; uniform vec3 uHatC, uLidC; uniform float uHatHole, uBlink, uChinK;
+uniform vec4 uHatCut, uColN; uniform vec3 uHatC, uLidC, uColC; uniform float uHatHole, uBlink, uChinK;
 vec3 ccsLidE = vec3(0.0); float ccsGarW = 0.0, ccsGarR = 0.88; vec2 ccsGarD = vec2(0.0); vec3 ccsGarS = vec3(0.0);
 uniform vec3 uBelly;
 ${ccsWearGL}
@@ -1206,6 +1209,7 @@ vec3 ccsBumpN(vec3 sp, vec3 sn, vec2 dH, float fd) {   // v188: ผิวผ้�
           if (vPosM.y < uHip * 0.07) discard;
           if (uPat > 0.5 && ccsWearM(vPosM, 0.006) > 0.5) discard;   // v188: ใต้เสื้อไม่มีขน — ส่วนที่ไม่ได้ใส่เสื้อ (หัว ขา หาง แผงคอ) ขนฟูครบเหมือนตอนไม่ใส่
           #ifndef CCS_TAIL
+          if (uColN.w > 0.0) { vec3 cv = vPosM - uColC; float ax = dot(cv, uColN.xyz); if (abs(ax) < uColN.w && length(cv - ax * uColN.xyz) < 0.6 * uH) discard; }   // v190: ขนแหวกใต้ปลอกคอ เห็นปลอกคอชัด
           if (uHatCut.w < 1.5) { vec3 hv = vPosM - uHatC, hd = normalize(hv); if (length(hv) < 0.33 * uH && dot(hd, uHatCut.xyz) > uHatCut.w && hd.z < uHatHole) discard; }   // v189: ตัดขนเฉพาะในหมวก (ระยะไม่เกินขนาดหัว) — เดิมไม่จำกัดระยะ ขนหลัง/ก้น/หางหายด้วย
           #endif
              // v188: ขนใต้หมวกถูกหมวกกดลง (หมวกแนบหัว)   // v150: ตา/จมูก/ปาก ตัดตามตำแหน่งแล้ว (ใน vertex) ไม่ตัดตามสีเข้ม → กระหม่อมขนเต็ม   // v144: ใส่เสื้อ/ตัวเปียกโชก/อุ้งเท้า/ตา-จมูก-ปาก: ไม่มีขนฟู · ส่วนอื่นสีเข้มก็มีขน
@@ -1241,7 +1245,7 @@ attribute float aT;
 #ifdef FUR_SHELL
 varying float vFm, vRear;
 #endif
-uniform float uChow, uPhase, uAmp, uWag, uJaw, uHip, uZF, uZB, uZMid, uTailZ, uTailY, uTailY1, uTailPZ, uNoseY, uNoseZ, uH, uL, uHeadY, uHeadX, uHeadZ, uFrontC, uRearC, uScr, uScrPh, uGal, uFootOn, uPawF, uPuff, uFurLen, uShellK, uFurT, uHX, uTailSep; uniform vec3 uNeck, uFurVel, uTailRoot, uNose3, uEyeL, uEyeR; uniform mat4 uFootM; uniform vec4 uLegA[4]; uniform float uFlop, uFlopR, uFlopF; uniform vec2 uHeadT; uniform vec4 uFlopP, uGnd, uFlopQ; varying float vGndH;
+uniform float uChow, uPhase, uAmp, uWag, uJaw, uHip, uZF, uZB, uZMid, uTailZ, uTailY, uTailY1, uTailPZ, uNoseY, uNoseZ, uH, uL, uHeadY, uHeadX, uHeadZ, uFrontC, uRearC, uScr, uScrPh, uGal, uFootOn, uPawF, uPuff, uFurLen, uShellK, uFurT, uHX, uTailSep; uniform vec3 uNeck, uFurVel, uTailRoot, uNose3, uEyeL, uEyeR; uniform mat4 uFootM; uniform vec4 uLegA[4]; uniform float uFlop, uFlopR, uFlopF; uniform vec2 uHeadT; uniform vec4 uFlopP, uGnd, uFlopQ, uPawLift; varying float vGndH;
 uniform float uPat, uBlink; uniform vec4 uEarA; uniform vec3 uEarC0, uEarC1;
 uniform vec3 uBelly;
 ${ccsWearGL}
@@ -1274,7 +1278,7 @@ vec4 ccsFoldQ(vec3 p) {
   if (uFlop < 0.001 || uChow < 0.5) return vec4(0.0);
   bool fr = p.z > uZMid;
   float yP = uHip * (fr ? uFlopP.x : uFlopP.y);
-  float w = 1.0 - smoothstep(yP - 0.13 * uHip, yP + 0.13 * uHip, p.y);
+  float w = 1.0 - smoothstep(yP - (fr ? 0.085 : 0.13) * uHip, yP + (fr ? 0.085 : 0.13) * uHip, p.y);   // v190: ข้อศอกพับคม ไม่ยืดเป็นแผ่น
   if (w <= 0.0) return vec4(0.0);
   int li = (fr ? 0 : 2) + (p.x > 0.0 ? 1 : 0);
   vec4 la = li == 0 ? uLegA[0] : li == 1 ? uLegA[1] : li == 2 ? uLegA[2] : uLegA[3];
@@ -1520,6 +1524,26 @@ vec3 ccsFoldN(vec3 n, vec4 f) { float c = cos(f.x), s = sin(f.x); return vec3(n.
         if (position.z < uZMid && position.x > 0.0) wf *= 1.0 - clamp(uScr, 0.0, 1.0);
         if (wf > 0.0) { transformed = mix(transformed, (uFootM * vec4(transformed, 1.0)).xyz, wf); if (position.z > uZMid) transformed.z += uPawF * wf; }   // หมอบ: เหยียดขาหน้าไปข้างหน้า
       }
+      if (uPawLift.x + uPawLift.y > 0.001 && position.z > uZMid && uFlop < 0.01) { // v190: ยกขาหน้า (ขอมือ ขุด เลียขา บิดขี้เกียจ) — หมุนที่ข้อไหล่ + งอข้อมือ ตามข้อต่อจริง
+        float sd = position.x > 0.0 ? 1.0 : -1.0, lf = sd > 0.0 ? uPawLift.y : uPawLift.x;
+        float mk = (1.0 - smoothstep(uHip * 0.6, uHip * 1.02, position.y)) * step(0.001, lf);
+        vec4 la = sd > 0.0 ? uLegA[1] : uLegA[0];
+        if (uChow > 0.5) { vec2 lc = mix(la.xy, la.zw, clamp((position.y - uHip * 0.12) / (uHip * 0.48), 0.0, 1.0)); mk *= 1.0 - smoothstep(0.1 * uH, 0.17 * uH, length(position.xz - lc)); }
+        else { la = vec4(sd * 0.09 * uH, uZF, sd * 0.09 * uH, uZF); mk *= smoothstep(0.01 * uH, 0.04 * uH, abs(position.x)); }
+        if (mk > 0.0) {
+          vec3 w0 = vec3(la.x, uHip * 0.22, la.y);
+          float wfw = uFootOn * 0.874;
+          vec3 wp = mix(w0, (uFootM * vec4(w0, 1.0)).xyz, wfw); wp.z += uPawF * wfw;
+          float ww = (1.0 - smoothstep(uHip * 0.14, uHip * 0.3, position.y)) * mk, a = uPawLift.z * lf * ww, ca = cos(a), sa = sin(a);
+          vec3 q = transformed - wp; transformed = wp + vec3(q.x, q.y * ca - q.z * sa, q.y * sa + q.z * ca);
+          vec3 sp = vec3(la.z, uHip * 0.95, la.w);
+          a = -1.25 * lf * mk; ca = cos(a); sa = sin(a);
+          q = transformed - sp; q = vec3(q.x, q.y * ca - q.z * sa, q.y * sa + q.z * ca);
+          a = uPawLift.w * lf * mk * sd; ca = cos(a); sa = sin(a);   // กางออกข้าง (หมุนรอบแกนหน้า-หลัง)
+          q = vec3(q.x * ca - q.y * sa, q.x * sa + q.y * ca, q.z);
+          transformed = sp + q;
+        }
+      }
       if (uFlop > 0.001 && uChow > 0.5) { // v165: นอนหมอบ — ส่วนที่จะจมพื้น (อก ท้อง ก้น ขน) ถูกกดแผ่ราบบนพื้นแทน ไม่จม ไม่ทะลุ
         float gl2 = dot(uGnd.xyz, uGnd.xyz);
         if (gl2 > 1e-8) {
@@ -1696,7 +1720,7 @@ vec3 ccsFoldN(vec3 n, vec4 f) { float c = cos(f.x), s = sin(f.x); return vec3(n.
         (v.face.rotation.y = S));
       if (s.headFix) for (let T of ["head", "eyes", "face"]) ccsHeadFixObj(s.headFix, v[T]);   // v148: หัวหันตรงแล้ว → ของบนหัว/หน้าตรงตาม
       s.headFix && (v.head.position.y += 0.08 * _, (v.head.position.z -= 0.05 * _));          // หัวกลมฟูสูงขึ้น → หมวกขึ้นไปนั่งบนกระหม่อม ไม่จมหัว/ไม่ทิ่มหน้า
-      for (let T in v) (p.add(v[T]), (v[T].userData.b0 = v[T].position.clone()));   // v188: ตำแหน่งตั้งต้นของช่องใส่ของ (ใช้จัดหมวก/แว่นให้พอดีหัว)
+      for (let T in v) (p.add(v[T]), (v[T].userData.b0 = v[T].position.clone()), (v[T].userData.q0 = v[T].quaternion.clone()));   // v188: ตำแหน่งตั้งต้นของช่องใส่ของ (ใช้จัดหมวก/แว่นให้พอดีหัว)
       w.slots = v;
     }
     return w;
@@ -2617,6 +2641,7 @@ ${ccsLifeGL}
     return { root: c, body: l, head: h, legs: [], arms: [], eyes: [], quad: !0, t: 0, blink: 9, yaw: 0, height: r, person: d, lu };
   }
   var yy = new WeakMap();
+  var CCS_COLTILT = 0.12;
   function Jg(i) {
     let e = i.slots;
     if (!e) return null;
@@ -2639,9 +2664,10 @@ ${ccsLifeGL}
       h = (P, I) => I.clone().applyQuaternion(P.quaternion),
       f = e.neck,
       d = [];
+    let cT = (k) => (i.chowF ? k.applyAxisAngle(new H(1, 0, 0), CCS_COLTILT) : k);   // v190: เอียงวงปลอกคอ ด้านหน้าลงมาพาดอก (ไม่ลอยใต้เหนียง)
     for (let P = 0; P < 48; P++) {
       let I = (P / 48) * Math.PI * 2,
-        k = new H(Math.cos(I), Math.sin(I), 0),
+        k = cT(new H(Math.cos(I), Math.sin(I), 0)),
         D = h(f, k),
         L = f.position.clone().addScaledVector(D, 0.9),
         q = a(L, D.clone().negate());
@@ -2661,7 +2687,7 @@ ${ccsLifeGL}
     for (let P = 0; P < 3; P++) u = u.map((I, k) => (u[(k + 47) % 48] + u[k] * 2 + u[(k + 1) % 48]) / 4);
     let p = u.map((P, I) => {
         let k = (I / 48) * Math.PI * 2;
-        return new H(Math.cos(k), Math.sin(k), 0).multiplyScalar(P + 0.014);
+        return cT(new H(Math.cos(k), Math.sin(k), 0)).multiplyScalar(P + 0.014);
       }),
       m = 9,
       E = 7,
@@ -2676,14 +2702,19 @@ ${ccsLifeGL}
     let v = c(f, p[36])
       .clone()
       .add(new H(0, -0.3, 0.03));
+    let bz = [];
     for (let P = 0; P <= E; P++)
       for (let I = 0; I < m; I++) {
         let k = P / E,
           D = b[I].clone().lerp(v, k);
         if (P > 0) {
           let q = a(new H(D.x, D.y, D.z + 0.7), new H(0, 0, -1));
-          q && q.z > D.z - 0.25 && (D.z = Math.max(q.z + 0.012, D.z - 0.05));
+          if (i.chowF) {   // v190: บันดานาวางบนขนอก (สูงกว่าผิวเท่าความยาวขน) ทั้งผืน · ยิงไม่โดน → ตามแถวบน
+            q && q.z > D.z - 0.3 ? (D.z = q.z + 0.036) : bz[I] !== void 0 && (D.z = bz[I] - 0.01);
+            bz[I] = D.z;
+          } else q && q.z > D.z - 0.25 && (D.z = Math.max(q.z + 0.012, D.z - 0.05));
         }
+        P === 0 && (bz[I] = D.z);
         let L = l(f, D);
         (g.push(L.x, L.y, L.z), y.push(I / (m - 1), 1 - k));
       }
@@ -2729,7 +2760,17 @@ ${ccsLifeGL}
         k = a(I, h(A, new H(0, 0, -1)));
       k && (F = Math.max(F, l(A, k).z));
     }
+    // v190: จุดบนผิวอกใต้ปลอกคอ (ให้จี้/ป้ายห้อยแนบอก ไม่ลอย) · พิกัดช่องคอ
+    let chest = null,
+      chestN = new H(0, 0, 1).applyQuaternion(f.quaternion.clone().invert());
+    {
+      let P0 = c(f, p[36]).add(new H(0, -0.06, 0)),
+        q = a(new H(P0.x, P0.y, P0.z + 0.7), new H(0, 0, -1));
+      q && q.z > P0.z - 0.3 && (chest = l(f, q));
+    }
     let C = {
+      chest,
+      chestN,
       ring: p,
       bib: { pos: new Float32Array(g), uv: new Float32Array(y), idx: x },
       glassZ: S > -9 ? S + 0.008 : 0.02,
@@ -2874,7 +2915,7 @@ ${ccsLifeGL}
       a = [],
       c = [],
       l = [];
-    for (let f = -24; f <= 24; f++) {
+    for (let f = -31; f <= 31; f++) {   // v190: ถึงนอนหงาย (±3.1 rad)
       let d = f * 0.1,
         u = Math.cos(d),
         p = Math.sin(d),
@@ -2890,7 +2931,7 @@ ${ccsLifeGL}
     return (Hy.set(e, h), h);
   }
   var I7 = (i, e) => {
-    let t = Math.max(0, Math.min(i.a.length - 1.001, (e + 2.4) / 0.1)),
+    let t = Math.max(0, Math.min(i.a.length - 1.001, (e - i.a[0]) / 0.1)),
       n = Math.floor(t),
       s = t - n;
     return { lift: i.lift[n] + (i.lift[n + 1] - i.lift[n]) * s, sx: i.sx[n] + (i.sx[n + 1] - i.sx[n]) * s };
@@ -2929,6 +2970,12 @@ ${ccsLifeGL}
       wag: 5,
       tremble: 0,
       bounce: 0,
+      pl: 0,
+      pr: 0,
+      curl: 0,
+      abd: 0,
+      reach: 0,
+      tng: 0,
     };
     switch (i) {
       case "sit":
@@ -2964,8 +3011,61 @@ ${ccsLifeGL}
         ((n.hz = 0.42 * (Math.sin(e * 0.8) > 0 ? 1 : -1)), (n.hx = -0.1), (n.wag = 2));
         break;
       case "yawn":
-        ((n.hx = -0.35), (n.jaw = e < 1.4 ? 1.35 : 0), (n.hz = 0.1));
+        ((n.hx = -0.35), (n.jaw = e < 1.4 ? 1.35 : 0), (n.hz = 0.1), (n.tng = e > 0.25 && e < 1.3 ? 0.3 : 0), (n.tdroop = -0.9));
         break;
+      // ===== v190: ท่าใหม่ตามสเปก =====
+      case "stretch": {   // บิดขี้เกียจ: โก่งก้น เหยียดขาหน้ายาว + หาว แล้วยืดตัวไปข้างหน้า
+        let k = e < 1.9 ? 1 : Math.max(0, 1 - (e - 1.9) / 0.5);
+        ((n.bow = 1.15 * k), (n.reach = k), (n.hx = 0.05 - 0.42 * k), (n.wag = 1.5), (n.jaw = e > 0.35 && e < 1.5 ? 1.3 : 0.2), (n.tng = e > 0.5 && e < 1.4 ? 0.3 : 0), (n.tdroop = -0.9));
+        e >= 1.9 && ((n.raise = 0.7 * (1 - k)), (n.hx = -0.15));
+        break;
+      }
+      case "bellyup":   // นอนหงายโชว์พุง ขาหน้างอ อุ้งเท้าห้อย
+        ((n.roll = 1), (n.rollA = 2.72 + Math.sin(e * 0.8) * 0.06), (n.paddle = 0.35), (n.hx = -0.28), (n.hz = 0.15 * t), (n.jaw = 0.55 + Math.abs(Math.sin(e * 5)) * 0.15), (n.tng = 0.55), (n.wag = 6), (n.pl = 0.5), (n.pr = 0.45), (n.curl = 1.2));
+        break;
+      case "paw": {   // ขอมือ: นั่งแล้วยื่นอุ้งเท้าหน้าข้างเดียว
+        let u = Math.min(1, Math.max(0, (e - 0.25) / 0.5)), v = 0.85 * u + Math.sin(e * 2.2) * 0.04 * u;
+        (t > 0 ? (n.pr = v) : (n.pl = v), (n.sit = 1), (n.curl = 0.55), (n.hx = -0.04), (n.hz = -0.14 * t), (n.hy = 0.1 * t), (n.wag = 10), (n.jaw = 0.5), (n.tng = 0.25));
+        break;
+      }
+      case "eat":   // กินอาหาร: ก้มหัวลงชาม เคี้ยว
+        ((n.bow = 0.22), (n.hx = 0.92 + Math.sin(e * 7) * 0.04), (n.hy = Math.sin(e * 0.9) * 0.12), (n.jaw = 0.15 + Math.abs(Math.sin(e * 7)) * 0.55), (n.wag = 9));
+        break;
+      case "drink":   // ดื่มน้ำ: ก้มหัว แลบลิ้นตักน้ำเป็นจังหวะ
+        ((n.bow = 0.2), (n.hx = 0.88), (n.jaw = 0.35 + Math.abs(Math.sin(e * 9)) * 0.2), (n.tng = 0.45 + 0.35 * Math.max(0, Math.sin(e * 9))), (n.tdroop = 2.2), (n.tcurl = 1), (n.wag = 4));
+        break;
+      case "bark": {   // เห่า: ยืดอก เงยหัวกระชาก อ้าปากเป็นจังหวะ
+        let k = e % 0.55, b = k < 0.17 && e < 1.65 ? Math.sin((k / 0.17) * Math.PI) : 0;
+        ((n.raise = 0.55), (n.hx = -0.22 - 0.16 * b), (n.jaw = 0.12 + 1.2 * b), (n.wag = 8), (n.bark = b));
+        break;
+      }
+      case "howl": {   // หอน: นั่ง เงยหน้าชี้ฟ้า อ้าปากค้าง
+        let u = Math.min(1, e / 0.8);
+        ((n.sit = 1), (n.hx = -0.95 * u), (n.jaw = e > 0.6 && e < 3.6 ? 0.85 + Math.sin(e * 9) * 0.06 : 0.1), (n.wag = 0.5));
+        break;
+      }
+      case "dig": {   // ขุด: ก้มหน้า โก่งก้น ตะกุยสลับซ้ายขวาเร็ว ๆ
+        let s = Math.sin(e * 10);
+        ((n.bow = 0.55), (n.hx = 0.6), (n.pl = Math.max(0, s) * 0.55), (n.pr = Math.max(0, -s) * 0.55), (n.curl = 1), (n.wag = 12), (n.jaw = 0.3));
+        break;
+      }
+      case "potty":   // ย่อตัวขับถ่าย: ก้นต่ำ ขาหลังกาง หางยก หน้ามองไปข้างหน้า
+        ((n.sit = 0.55), (n.crouch = 0.45), (n.hx = 0.08), (n.hy = Math.sin(e * 0.6) * 0.2), (n.wag = 0), (n.jaw = 0));
+        break;
+      case "sad":   // ผิดหวัง: ก้มหัว หูลู่ หางตก ย่อตัวเล็กน้อย
+        ((n.crouch = 0.35), (n.hx = 0.45), (n.hy = Math.sin(e * 0.5) * 0.1), (n.wag = 0.4), (n.jaw = 0));
+        break;
+      case "avert":   // ไม่คุกคาม: นั่งสงบ เบือนหน้าหลบสายตา
+        ((n.sit = 1), (n.hy = 0.62 * t), (n.hx = 0.12), (n.wag = 0.6), (n.jaw = 0));
+        break;
+      case "groom": {   // เลียทำความสะอาด: ยกขาหน้าเลีย แล้วหันไปเลียข้างตัว
+        let lk = Math.max(0, Math.sin(e * 6.5));
+        ((n.sit = 1), (n.wag = 2), (n.jaw = 0.35 + 0.25 * lk), (n.tng = 0.25 + 0.4 * lk), (n.tdroop = 1.4));
+        e % 7 < 4.2
+          ? (t > 0 ? (n.pr = 0.45) : (n.pl = 0.45), (n.curl = 0.8), (n.abd = -0.15), (n.hy = 0.32 * t), (n.hx = 0.72), (n.hz = 0.1 * t))
+          : ((n.hy = 0.85 * t), (n.hx = 0.45), (n.hz = 0.25 * t));
+        break;
+      }
       case "happy":
         ((n.raise = 0.5),
           (n.hx = -0.14 + Math.sin(e * 3) * 0.03),
@@ -3047,7 +3147,7 @@ ${ccsLifeGL}
       ((i.ccsGT = now), (i.ccsGX = rp.x), (i.ccsGZ = rp.z), (i.ccsGF = Math.min(0.15, Math.max(0, ccsGroundUnder(rp) - rp.y)) / (i.root.scale.y || 1)));
     return 0.012 + (i.ccsGF ?? 0);
   }
-  var CCS_FLOP = { f: 1.05, r: 0.85, hx: 0.12, rr: -1.45, dy: -0.04, dz: 0.04, pf: 0.04, yF: 0.64, yR: 0.55, sR: 1, sp: 0.075, rs: 0.07, lt: 0.08, gf: 0.045 };
+  var CCS_FLOP = { f: 1.05, r: 0.85, hx: 0.12, rr: -1.45, dy: -0.04, dz: 0.04, pf: 0.24, yF: 0.52, yR: 0.55, sR: 1, sp: -0.01, rs: 0.07, lt: 0.08, gf: 0.045 };   // v190: แขนเหยียดไปข้างหน้า อุ้งเท้าวางข้างปากกระบอก (เดิมกางออกข้างแก้มเป็นก้อน)
   function L7(i, e, t) {
     let n = i,
       s = n.uni,
@@ -3062,6 +3162,7 @@ ${ccsLifeGL}
       FC = n.chowF && s.uFlop;
     c.flop = 0;
     // v162 เชาเชา: ท่าหมอบ = นอนแผ่ราบแบบแพนเค้ก (ขาหน้าเหยียดไปหน้า คางวางบนพื้น ตัวแบนกว้าง)
+    ccsAnimPre(n, a, c, e, t);   // v190: หอบ เลียปาก มองกล้อง กระโดด ว่ายน้ำ
     FC && c.lie > 0 && ((c.flop = c.lie), (c.lie = 0), (c.hx = CCS_FLOP.hx + Math.sin(a.t * 0.35) * 0.03), (c.hy = Math.sin(a.t * 0.21) * 0.12 * Math.max(0, Math.sin(a.t * 0.09))));
     for (let C of [
       "flop",
@@ -3078,9 +3179,15 @@ ${ccsLifeGL}
       "hz",
       "tremble",
       "bounce",
+      "pl",
+      "pr",
+      "curl",
+      "abd",
+      "reach",
+      "tng",
     ]) {
       let P = c[C],
-        I = C === "shake" || C === "tremble" ? Math.min(1, e * 12) : C === "roll" ? Math.min(1, e * 2.2) : C === "flop" ? Math.min(1, e * (P > (l[C] ?? 0) ? 2.4 : 4)) : h;
+        I = C === "shake" || C === "tremble" || C === "pl" || C === "pr" ? Math.min(1, e * 12) : C === "tng" ? Math.min(1, e * 10) : C === "roll" ? Math.min(1, e * 2.2) : C === "flop" ? Math.min(1, e * (P > (l[C] ?? 0) ? 2.4 : 4)) : h;
       l[C] = (l[C] ?? 0) + (P - (l[C] ?? 0)) * I;
     }
     let f = i.body.position.clone();
@@ -3104,13 +3211,13 @@ ${ccsLifeGL}
       l.roll > 0.002)
     ) {
       let C = a.roll ?? (a.roll = P7(r)),
-        P = a.side * l.roll * (c.rock ? 1.4 + 0.42 * (0.5 + 0.5 * Math.sin(a.t * 0.9 - 1.5)) : 1.5),
+        P = a.side * l.roll * (c.rollA ?? (c.rock ? 1.4 + 0.42 * (0.5 + 0.5 * Math.sin(a.t * 0.9 - 1.5)) : 1.5)),
         I = I7(C, P);
       ((i.body.rotation.z += P),
         (i.body.position.y += I.lift * Math.min(1, l.roll * 1.5)),
         (i.body.position.x += I.sx),
         c.paddle &&
-          ((a.padT += e * 4.5), (s.uPhase.value = a.padT), (s.uAmp.value = Math.max(s.uAmp.value, 0.28 * l.roll))));
+          ((a.padT += e * 4.5), (s.uPhase.value = a.padT), (s.uAmp.value = Math.max(s.uAmp.value, 0.28 * l.roll * c.paddle))));
     }
     if (l.roll < 0.3 && l.sit + l.lie + l.bow + l.crouch > 0.01 && l.flop < 0.5) {
       let C = a.torso ?? (a.torso = F7(r, o));
@@ -3124,12 +3231,14 @@ ${ccsLifeGL}
       C.value += ((c.jaw >= 0 ? c.jaw : 0.42) - C.value) * Math.min(1, e * (c.jaw >= 0 ? 9 : 2));   // v188: ยืนเฉย ๆ ปากแง้มนิดเดียว (ไม่อ้าเห็นช่องดำใต้คาง)
     }
     ((s.uScr.value = 1.1 * l.scr), (s.uScrPh.value = i.t * 26));
+    ccsAnimPost(n, a, l, c, e, t);   // v190
     let w = Math.min(1, l.sit + l.lie + l.bow + l.crouch + Math.abs(l.raise) + l.shake + l.tremble + l.bounce + l.roll);
     s.uHeadT && ((s.uHeadT.value.x = CCS_FLOP.dy * (l.flop ?? 0)), (s.uHeadT.value.y = CCS_FLOP.dz * (l.flop ?? 0)));
     s.uGnd && (i.body.updateMatrix(), r.updateMatrix(), ccsGM.multiplyMatrices(i.body.matrix, r.matrix), s.uGnd.value.set(ccsGM.elements[1], ccsGM.elements[5], ccsGM.elements[9], ccsGM.elements[13]));   // v165: พื้นในพิกัดตัวหมา
     s.uFlop && ((s.uFlop.value = l.flop), (s.uFlopR.value = CCS_FLOP.rr), (s.uFlopF.value = CCS_FLOP.pf), s.uFlopP.value.set(CCS_FLOP.yF, CCS_FLOP.yR, CCS_FLOP.sR, CCS_FLOP.sp), ((i.ccsLF = ccsLieFloor(i, l.flop)), s.uFlopQ.value.set(CCS_FLOP.rs, CCS_FLOP.lt + i.ccsLF - 0.012, i.ccsLF, 0)), l.flop > 0.01 && (i.body.position.y += Math.sin(i.t * 1.7) * 0.003 * l.flop));   // หายใจช้า ๆ
     ((s.uFootOn.value = w > 0.002 ? (1 - Math.min(1, l.roll * 1.6)) * (1 - l.flop) : 0),
-      (s.uPawF.value = 0.2 * l.lie + 0.09 * l.bow + 0.05 * l.crouch),
+      (s.uPawF.value = 0.2 * l.lie + 0.09 * l.bow + 0.05 * l.crouch + 0.16 * (l.reach ?? 0)),
+      s.uPawLift && s.uPawLift.value.set(l.pl ?? 0, l.pr ?? 0, l.curl ?? 0, l.abd ?? 0),
       w > 0.002 &&
         (Ty.compose(f, _y, i.body.scale),
         i.body.updateMatrix(),
@@ -3242,6 +3351,7 @@ ${ccsLifeGL}
         lp.premultiply(Ay.makeTranslation(Math.sign(m.x) * (E ? fp?.w ?? 0 : fq?.x ?? 0) * (s.L ?? 1.3) * FL, 0, E ? (n.uFlopF?.value ?? 0) * (s.L ?? 1.3) * FL : 0));
         if (gv && fq) { let g2 = gv.x * gv.x + gv.y * gv.y + gv.z * gv.z; if (g2 > 1e-8) { let k = ((fq.y - (gv.x * xP + gv.y * yP + gv.z * zP + gv.w)) * FL) / g2; lp.premultiply(Ay.makeTranslation(gv.x * k, gv.y * k, gv.z * k)); } }
       }
+      E && ccsPawLiftM(i, m, lp);   // v190
       (e[p].matrix.copy(lp), (e[p].matrixWorldNeedsUpdate = !0));
     }
   }
@@ -3256,7 +3366,35 @@ ${ccsLifeGL}
     );
   }
   var Cy = new Map();
-  function Vy(i, e, t, n) {
+  // v190: ย้อมสีรองเท้า 3D (เดิมรองเท้าบางแบบเป็นแค่สีทาที่อุ้งเท้า) · mode 0 = ย้อมเฉพาะส่วนสีเข้ม/สี (พื้นขาว เชือกขาวคงเดิม) · 1 = ย้อมทั้งคู่ · 2 = คูณสี (หนังเข้ม)
+  var ccsShoeTintC = new Map();
+  function ccsShoeTint(m, tint, mode = 0) {
+    let k = m.uuid + ":" + tint + ":" + mode, c = ccsShoeTintC.get(k);
+    if (c) return c;
+    c = m.clone();
+    if (mode === 2) c.color = new ae(tint);
+    else {
+      let base = m.onBeforeCompile;
+      c.onBeforeCompile = (sh, r) => {
+        base && base.call(m, sh, r);
+        sh.uniforms.uTint = { value: new ae(tint) };
+        sh.fragmentShader = sh.fragmentShader
+          .replace("#include <common>", "#include <common>\nuniform vec3 uTint;")
+          .replace(
+            "#include <map_fragment>",
+            `#include <map_fragment>
+  { float lu = dot(diffuseColor.rgb, vec3(0.299, 0.587, 0.114));
+    float msk = ${mode === 1 ? "1.0" : "1.0 - smoothstep(0.42, 0.62, lu)"};
+    vec3 tc = uTint * clamp(0.62 + 1.6 * (lu - 0.18), 0.45, 1.25);
+    diffuseColor.rgb = mix(diffuseColor.rgb, tc, msk); }`,
+          );
+      };
+      c.customProgramCacheKey = () => "ccsShoeTint" + mode;
+    }
+    ccsShoeTintC.set(k, c);
+    return c;
+  }
+  function Vy(i, e, t, n, tint, tm) {
     if (!ko) return null;
     let s = null;
     if (
@@ -3296,7 +3434,7 @@ ${ccsLifeGL}
     }
     let c = a.boundingBox,
       l = c.getSize(new H()),
-      h = new R(a, o.material);
+      h = new R(a, tint != null ? ccsShoeTint(o.material, tint, tm ?? 0) : o.material);
     h.castShadow = !0;
     let f = Math.max(t / Math.max(0.001, l.x), n / Math.max(0.001, l.z));
     return (h.scale.setScalar(f), h);
