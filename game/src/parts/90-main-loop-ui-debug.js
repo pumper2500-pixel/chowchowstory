@@ -4894,7 +4894,9 @@
         ghostSys: () => en,
         wearIt: (k) => vd(k, !0),
         headItems: () => Object.keys(_n).filter((k) => _n[k].slot === "head"),
-        carry: (d) => ccsCarry(d),   // v191: ตรวจหมวกครบทุกแบบ
+        carry: (d) => ccsCarry(d),
+        jawC: (v) => (CCS_JAWC = v),
+        mouthIn: (v) => (Le[0].rig.ud.uMouthIn.value = v),   // v191: ตรวจหมวกครบทุกแบบ
         unwearAll: () => { for (let k in Ar()) delete Ar()[k]; (x1(), _t(z)); },
         wear: (k) => ccsWear(k),
         setLv: (l) => (z.trLv = l),
@@ -4906,7 +4908,7 @@
         rip: () => ccsRipGet(),
         ripDrop: (x, z, r, a) => ccsRipDrop(x, z, r, a),
         ripFeed: (dt, t) => ccsRipFeed(dt, t),
-        cloudInfo: () => ({ ...ccsCloudInfo, ver: "farm-v192" }),
+        cloudInfo: () => ({ ...ccsCloudInfo, ver: "farm-v193" }),
         fluff: (a, b, c) => ccsFluff(a, b, c),
         swashAt: (x, z) => ccsSwashAt(x, z),
         wet: () => ccsWet,
