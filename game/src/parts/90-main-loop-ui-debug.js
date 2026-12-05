@@ -1041,7 +1041,7 @@
         ? nt("🐳 เล่นกับออร์กา", ccsOrcaPlay)
         : nt(`🐳 ให้อาหารปลาวาฬ · ${Object.entries(z.bait ?? {}).filter(([, f]) => f > 0).map(([f, d]) => ccsBaitDef[f].icon + d).join(" ") || "ยังไม่มีเหยื่อ"}${h && (h.mode === "linger" || h.mode === "beg") ? " · เล่นกับออร์กา" : ""}`, ccsWhaleMenu);
     }
-    if (ccsFreeGift && e.distanceTo(ccsFreeGift.p) < 1.3)
+    if (ccsFreeGift && !ccsFreeGift.eating && e.distanceTo(ccsFreeGift.p) < 1.3)
       return nt({ chick: "🍗 กินไก่ย่างฟรี (หมวกลูกไก่)", santa: "🎁 เปิดกล่องของขวัญ (หมวกซานต้า)", pumpkin: "🥧 กินพายฟักทองฟรี (หมวกฟักทอง)" }[ccsFreeGift.k], () => ccsGiftTake(e));
     if ((ccsTRMakeNpc(), ccsTRNpc && !Se && !ho && e.distanceTo(ccsTRNpc.pos) < 2))
       return nt(ccsTROpen() ? "🏅 คุยกับครูฝึกพี่ต้น · เลือกคอร์สฝึก" : "🔒 สนามฝึกปิดแล้ว (เปิด 08:00-19:00)", ccsTROpen() ? ccsTRMenu : null, !ccsTROpen());
@@ -4123,7 +4123,7 @@
   function HT(i, e) {
     if (Se) {
       Vs.length = 0;
-      Pr.forEach((t, n) => (ccsCompMode(n) === "h" ? ccsCompHomeTick(t, n, i) : (t.rig.root.visible = !1)));   // v203: เพื่อนที่เฝ้าบ้านอยู่ในบ้าน
+      Pr.forEach((t, n) => (ccsCompMode(n) === "h" || Se === Rn ? ccsCompHomeTick(t, n, i) : (t.rig.root.visible = !1)));   // v203: เพื่อนที่เฝ้าบ้านอยู่ในบ้าน · v204: ตัวที่เดินตามเข้าบ้านด้วย
       return;
     }
     (Vs.length && Vs[0].distanceTo(e.pos) > 4 && (Vs.length = 0),
@@ -4132,6 +4132,7 @@
         if (((t.rig.root.visible = !Se), Se)) return;
         if (ccsCompMode(n) === "h") return void ((t.rig.root.visible = !1), (t.homeP = null));   // v203: เฝ้าบ้านอยู่ ไม่เดินตาม
         if (ccsCompFunTick(t, i)) return;   // v203: กำลังกินของขวัญ / วิ่งเล่นกับน้อง
+        if (typeof ccsCompOutTick == "function" && ccsCompOutTick(t, n, i)) return;   // v204: ปวดอึ → ย่อตัวอึข้างทาง
         let s =
             Vs.length > 4 + n * 4
               ? Vs[4 + n * 4]
@@ -4256,7 +4257,7 @@
       document.querySelectorAll("[data-ware]").forEach((a) =>
         a.addEventListener("click", () => {
           let c = t[+a.dataset.ware];
-          (P1({ key: c.key, label: c.label, price: c.price }), v1(i, e)); // v105: ซื้อแล้วอยู่หน้าเดิม (ไม่เด้งกลับหน้ารับเลี้ยง)
+          (P1({ key: c.key, label: c.label, price: c.price }), c.key === "bath" && ccsBath ? qs() : v1(i, e)); // v204: อาบน้ำ → ปิดเมนูแล้วตัดไปที่อ่างเลย · v105: ซื้อแล้วอยู่หน้าเดิม (ไม่เด้งกลับหน้ารับเลี้ยง)
         }),
       ));
   }
@@ -4898,6 +4899,16 @@
         trTick: (d) => ho && ccsTRTick(Le[0], d),
         trMenu: () => ccsTRMenu(),
         bathStart: () => ccsBathStart(),
+        examStart: () => ccsExamStart(),
+        clinic: () => ccsClinic,
+        exam: () => ccsExam,
+        clinicTick: (d) => ccsClinicTick(d),
+        htAdd: (k, x, zz) => { let src = ccsItemSrc(k, {}), w = new J(); src.updateMatrixWorld(!0); let bb = new mt().setFromObject(src), sz = bb.getSize(new H()), c2 = bb.getCenter(new H()); src.position.sub(c2); w.add(src); w.scale.setScalar(0.3 / Math.max(sz.x, sz.y, sz.z)); w.position.set(x, 0.12, zz); K.add(w); ccsHomeToyAdd(k, k, w, {}); return w; },
+        compAct: (n, a) => { let t = Pr[n]; t.act = a; return t; },
+        pad: () => ccsPadGet(),
+        htList: () => ccsHomeToys,
+        giftEat: () => ccsFreeGift && ccsGiftTake(Le[0].pos.clone()),
+        gift: () => ccsFreeGift,
         leaveIn: () => Sd(null),
         v126: { dex: () => ccsDexOpen(), dexSnap: () => ccsDexOnSnap(), warp: (k) => ccsWarp(k), warpMenu: () => ccsWarpMenu(), treat: () => ccsTreatMenu(), make: (k) => ccsTreatMake(k), buff: (k) => ccsBuffOn(k), loot: (n) => ccsLootSpawn(n), wea: () => ccsWea, rain: (t) => (ccsWea.wasRain = !0, ccsWea.rbT = 0), say: (m) => ccsDogSay(m), comp: () => ccsCompToggle() },
         photos: () => ccsPhotos(),
@@ -4907,7 +4918,7 @@
         whales: () => ccsWh,
         po: (u) => Po(u),
         scn: () => K,
-        T3: { mt, Ls, H, we, R, be, ee, re, J, r0 },
+        T3: { mt, Ls, H, we, R, be, ee, re, J, r0, qe, Je, X },
         hatFit: CCS_HATFIT, glFit: CCS_GLFIT, colTilt: (v) => ((CCS_COLTILT = v), (yy = new WeakMap()), qk(Le[0].rig, Ar())), refit: () => qk(Le[0].rig, Ar()),
         shops: () => zn,
         pens: () => wT,
@@ -4972,7 +4983,7 @@
         rip: () => ccsRipGet(),
         ripDrop: (x, z, r, a) => ccsRipDrop(x, z, r, a),
         ripFeed: (dt, t) => ccsRipFeed(dt, t),
-        cloudInfo: () => ({ ...ccsCloudInfo, ver: "farm-v203" }),
+        cloudInfo: () => ({ ...ccsCloudInfo, ver: "farm-v204" }),
         fluff: (a, b, c) => ccsFluff(a, b, c),
         swashAt: (x, z) => ccsSwashAt(x, z),
         wet: () => ccsWet,
@@ -5004,6 +5015,7 @@
         crowd: Nn,
         SEATS: ua,
         setPose: Io,
+        getPose: gp,
         PR: _p,
         solids: () => pt,
         blocked: ri,

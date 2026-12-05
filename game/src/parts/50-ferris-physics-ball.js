@@ -362,10 +362,11 @@
       (Lt.position.set(ccsRV.x + Math.sin(j.yaw) * Math.cos(n) * t, ccsRV.y + 0.7 + Math.sin(n) * t, ccsRV.z + Math.cos(j.yaw) * Math.cos(n) * t), Lt.lookAt(ccsRV.x, ccsRV.y + 0.6, ccsRV.z));
     }
     ho || (ccsTRCamA = null);
+    typeof ccsExamCam == "function" && ccsExamCam(e);   // v204: กล้องตอนตรวจสุขภาพในคลินิก
     if (ccsBath) {
       // กล้องอาบน้ำ: ใช้ตำแหน่งของตัวเอง (ไม่แย่งกับกล้องปกติ = ภาพไม่สั่น) และตรึงตัวน้องในอ่างหลังทุกระบบขยับเสร็จ
       let b = ccsBath.at;
-      (ccsBath.cam ??= Lt.position.clone()).lerp(Xt.set(b.x + 1.1, 1.85, b.z - 2.1), Math.min(1, e * 3));
+      (ccsBath.cam ??= new H(b.x + 1.1, 1.85, b.z - 2.1));   // v204: ตัดภาพไปที่อ่างทันที (ไม่ค่อย ๆ เลื่อนกล้อง)
       (Lt.position.copy(ccsBath.cam), Lt.lookAt(b.x, 0.75, b.z));
       let d = Le[0];
       d && (d.pos.set(b.x, 0, b.z), d.rig.root.position.set(b.x, j.gy + 0.4, b.z));

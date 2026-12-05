@@ -555,7 +555,7 @@
     if (!r?.chowF || !pm?.material?.onBeforeCompile || typeof ccsAccMat != "function") return void (fx && ccsItemFxX(k, ex));
     ccsCarryDrop(r, !0);
     let kind = ccsItemKind(k),
-      big = kind === "toy" ? 1.38 : 1.3,   // v203: ของเล่น/ตุ๊กตาใหญ่ขึ้นอีก 15%   // v195: ของเล่น/ตุ๊กตาใหญ่ขึ้น 20% · v196: อาหารใหญ่ขึ้น 30%
+      big = kind === "toy" ? 1.38 : /ขนมปัง/.test(l ?? k) ? 1.6 : 1.3,   // v204: ขนมปังแถวใหญ่ขึ้นให้สมจริง   // v203: ของเล่น/ตุ๊กตาใหญ่ขึ้นอีก 15%   // v195: ของเล่น/ตุ๊กตาใหญ่ขึ้น 20% · v196: อาหารใหญ่ขึ้น 30%
       src = ccsItemSrc(k, ex),
       g = ccsBakeMouth(r, src, (src.userData.card ? 0.17 : 0.21) * big);
     ((ccsHold = { k, l, fx, ex, kind, big, src: ccsItemSrc(k, ex), g, ph: "carry", t: 0, still: 0, pt: 0 }), (r.ccsCarryM = g), (r.ccsCarryT = 1e9), ke("pop"));
@@ -567,12 +567,27 @@
       3200,
     );
   }
+  // v204: กินของฟรีจากจาน (หมวกลูกไก่/ฟักทอง) — เดินเข้าไปหาจาน หันหน้าเข้าจาน ก้มกินทีละคำจนหมด
+  function ccsGiftEat(gf) {
+    let d = Le[0],
+      r = d?.rig,
+      w = gf.g.userData.food;
+    if (!r || !w || ccsHold || ccsPlay) return !1;
+    let sc = (r.root.scale.x || 0.8) / 0.8,
+      p = gf.p,
+      yw = Math.atan2(p.x - d.pos.x, p.z - d.pos.z);
+    ((d.pos.x = p.x - Math.sin(yw) * 0.46 * sc), (d.pos.z = p.z - Math.cos(yw) * 0.46 * sc), (d.dir = yw), (r.yaw = yw), (d.spd = 0));
+    ((gf.eating = 1), gf.tag && (gf.tag.visible = !1));
+    ccsHold = { k: "gift:" + gf.k, l: gf.k === "chick" ? "🍗 ไก่ย่างฟรี" : "🥧 พายฟักทองฟรี", kind: "food", big: 1, src: w, w, ws: w.scale.x, wy: w.position.y, wr: w.rotation.y, ph: "use", t: 0, pt: 0, bt: 0.35, gift: gf };
+    ccsActPose("eatfloor", 3.4);
+    return (ke("pop"), !0);
+  }
   function ccsAtHome() {
     return !!(typeof Rn != "undefined" && Rn && Se === Rn);
   }
   // ปุ่มเหลือง: วางของเล่นตรงนี้ · ในบ้านใกล้ของเล่นที่วางไว้ → กัดเล่น
   function ccsHoldAction(d) {
-    let cA = typeof ccsCompAction == "function" ? ccsCompAction(d) : null;
+    let cA = (typeof ccsClinicAction == "function" ? ccsClinicAction(d) : null) ?? (typeof ccsPadAction == "function" ? ccsPadAction(d) : null) ?? (typeof ccsCompAction == "function" ? ccsCompAction(d) : null);
     if (cA) return cA;
     let h = ccsHold;
     if (h && h.ph === "carry" && h.kind === "toy" && (!Se || ccsAtHome())) return [`🐾 วาง${ccsItemName(h.l)}ตรงนี้ ให้น้องกัดเล่น`, () => ccsHoldPlace()];
@@ -660,7 +675,7 @@
       last && g.fillRect(0, 0, 64, 64);
       cd.A.needsUpdate = !0;
     } else (w.scale.setScalar(h.ws * Math.max(0.05, 1 - n * 0.16)), (w.rotation.y += (Math.random() - 0.5) * 0.4), last && (w.visible = !1));
-    ccsCrumbsAt(w.position, h, last ? 7 : 4);
+    ccsCrumbsAt(w.parent === K ? w.position : w.getWorldPosition(new H()), h, last ? 7 : 4);
   }
   function ccsCrumbColor(h) {
     if (h.cc) return h.cc;
@@ -700,6 +715,12 @@
     if (!h) return;
     ccsHold = null;
     (h.g && (h.g.parent?.remove(h.g), h.g.traverse((o) => o.isMesh && o.geometry.dispose())), r && r.ccsCarryM === h.g && (r.ccsCarryM = null));
+    if (h.gift) {
+      // ของฟรีจากจาน: กินหมดแล้วค่อยได้ค่าอิ่ม · จานหายไปพร้อมป้าย
+      (h.w.visible = !1), typeof ccsGiftReward == "function" && ccsGiftReward(h.gift, Le[0].pos.clone().setY(1.4));
+      h.gift.eating = 0;
+      return void (r?.ccsA && (r.ccsA.lk = 0.6));
+    }
     if (h.w)
       if (h.kind === "food") K.remove(h.w);
       else if (h.home) ((h.w.rotation.z = 0), (h.w.position.y = h.wy), ccsHomeToyAdd(h.k, h.l, h.w, h.ex));   // ของเล่นในบ้าน → วางทิ้งไว้ กัดเล่นได้ตลอด
@@ -1191,7 +1212,7 @@
     if (!c || c.t.fun) return null;
     let nm = c.t.sale?.name ?? "เพื่อน", h = ccsHold;
     if (h && h.kind === "food" && h.ph === "carry") return [`🎁 ให้${ccsItemName(h.l)}กับ${nm}`, () => ccsCompGift(c)];
-    if (!h && !ccsPlay) return [`🐾 ชวน${nm}วิ่งเล่น`, () => ccsCompPlay(c)];
+    if (!h && !ccsPlay) return [`🐶 ${nm}: วิ่งเล่น · เดินตาม · เฝ้าบ้าน`, () => (typeof ccsCompMenu == "function" ? ccsCompMenu(c) : ccsCompPlay(c))];   // v204: เมนูสั่งเพื่อน
     return null;
   }
   function ccsCompPose(rig, p, dur) {
@@ -1252,18 +1273,27 @@
     }
     return !1;
   }
-  function ccsCompHomeTick(t, n, i) {   // เพื่อนที่เฝ้าบ้าน: อยู่ในบ้าน เดินเล่น/นอนข้างเบาะ
+  function ccsCompHomeTick(t, n, i) {   // เพื่อนในบ้าน: เฝ้าบ้าน (เดินเล่น/นอนข้างเบาะ/ใช้ชีวิตเอง) · v204: ตัวที่เดินตามก็เข้าบ้านมาด้วย
     let inHome = typeof Rn != "undefined" && Rn && Se === Rn;
     t.rig.root.visible = !!inHome;
     if (!inHome) return;
-    let B = Rn.bounds, mg = 0.8;
+    let B = Rn.bounds, mg = 0.8, fol = ccsCompMode(n) !== "h", d0 = Le[0].pos;
     if (!t.homeP) {
       let p = new H();
-      for (let q = 0; q < 20; q++) if ((p.set(B.x0 + mg + Math.random() * (B.x1 - B.x0 - 2 * mg), 0, B.z0 + mg + Math.random() * (B.z1 - B.z0 - 2 * mg)), !ri(p, 0.35))) break;
+      if (fol) {   // เดินตามเข้าประตูมาด้วย → โผล่ข้าง ๆ น้อง
+        for (let q = 0; q < 16; q++) if ((p.set(d0.x + Math.sin(n * 2.1 + q) * 1.1, 0, d0.z - 0.3 + Math.cos(n * 2.1 + q) * 0.9), !ri(p, 0.35) && p.x > B.x0 && p.x < B.x1 && p.z > B.z0 && p.z < B.z1)) break;
+      } else for (let q = 0; q < 20; q++) if ((p.set(B.x0 + mg + Math.random() * (B.x1 - B.x0 - 2 * mg), 0, B.z0 + mg + Math.random() * (B.z1 - B.z0 - 2 * mg)), !ri(p, 0.35))) break;
       ((t.homeP = p.clone()), t.pos.copy(p), (t.hw = 0));
     }
+    if (t.fun && t.act) (t.act.y && (t.act.y.busy = null), (t.act = null));
     if (ccsCompFunTick(t, i)) return;
     let sleeping = !!j.sleeping;
+    if (fol && !sleeping) {   // ตัวที่เดินตาม: น้องเดินไปไกล → ตามไป (เลิกกิจกรรม)
+      let q = Math.hypot(t.pos.x - d0.x, t.pos.z - d0.z);
+      t.folGo = ((Le[0].spd ?? 0) > 0.4 && q > 2.4) || (t.folGo && q > 1.4);   // น้องหยุดอยู่ → เพื่อนไปทำกิจกรรมของตัวเองได้
+      t.folGo && (t.act && (t.act.y && (t.act.y.busy = null), (t.act = null)), t.homeP.set(d0.x, 0, d0.z), (t.hw = 2));
+    }
+    if (!sleeping && !t.folGo && typeof ccsCompLife == "function" && ccsCompLife(t, n, i)) return;   // v204: เล่นของเล่น · กิน/ดื่มที่ชาม · อึบนแผ่นรองซับ · มาอ้อน
     if (sleeping) {   // น้องนอน → เพื่อนเดินไปนอนข้างเบาะ
       let bs = Rn.bedRect ?? { x: Rn.bed.x, z: Rn.bed.z, hw: 0.8, hd: 0.8 };
       t.homeP.set(bs.x + (n % 2 ? 1 : -1) * (bs.hw + 0.5), 0, bs.z + (n - 1) * 0.6);
@@ -1495,12 +1525,230 @@
     [/^st:ปลานิล/, () => ccsFishModel("tilapia")],
     [/^st:กุ้ง/, () => ccsM("shrimp_001")],
     [/^st:ซุปปลา/, () => ccsM("dk_ramen")],
-    [/^st:ขนมปัง/, () => ccsM("dk_bread_0")],
+    [/^st:ขนมปัง/, () => ccsRackBread(["seed", "oval", "bag"][(ccsRackBread.n = ((ccsRackBread.n ?? -1) + 1) % 3)]) ?? ccsM("dk_bread_0")],   // v204: ขนมปังจริงจากชั้นวางร้านลุงปั้ม (3 แบบที่วงไว้ สลับกัน)
     [/^st:เพรทเซล/, ccsPretzel],
     [/^st:ชีสเค้ก/, () => ccsM("breadpk_27")],
     [/^st:วาฟเฟิล/, ccsWaffle],
     [/^st:พาย/, ccsPieModel],
   ];
+  // ===== v204: ขนมปังจากโมเดลชั้นวางขนมปังจริง (สแกน 3D) — ตัดเฉพาะก้อนที่เลือก แล้วห่อผิวใหม่ให้ปิดรอบตัว ใช้เท็กซ์เจอร์จริงของก้อนนั้น =====
+  var CCS_RACKBREAD = {
+    seed: { b: [-0.25, 0.815, -0.145, 0.08, 1.01, 0.14] },   // ก้อนกลมโรยธัญพืช (ชั้นบนกลาง)
+    oval: { b: [-0.13, 0.54, -0.19, 0.25, 0.712, 0.06] },    // ก้อนรีบั้งเฉียง (ชั้นกลาง)
+    bag: { b: [-0.12, 0.228, -0.08, 0.31, 0.42, 0.43], one: 1 },   // บาแก็ต (ชั้นล่างซ้าย · เอาแท่งหน้า)
+  };
+  function ccsRackBread(k) {
+    if (typeof ze != "function" || !ze("bread_rack") || !CCS_RACKBREAD[k]) return null;
+    let C = (ccsRackBread.c ??= {});
+    if (C[k] === void 0) {
+      try {
+        C[k] = ccsRackWrap(CCS_RACKBREAD[k]);
+      } catch (e) {
+        C[k] = null;
+      }
+    }
+    if (!C[k]) return null;
+    let g = new J(),
+      m = new R(C[k].geo, C[k].mat);
+    return ((m.castShadow = !0), g.add(m), g);
+  }
+  function ccsRackWrap(def) {
+    let o = je("bread_rack", 1),
+      src = null;
+    o.traverse((q) => q.isMesh && !src && (src = q));
+    let G = src?.geometry,
+      P = G?.attributes.position,
+      U = G?.attributes.uv,
+      I = G?.index?.array;
+    if (!P || !U || !I) return null;
+    let b = def.b,
+      inb = (v) => {
+        let x = P.getX(v), y = P.getY(v), z2 = P.getZ(v);
+        return x >= b[0] && x <= b[3] && y >= b[1] && y <= b[4] && z2 >= b[2] && z2 <= b[5];
+      },
+      T = [];
+    for (let t = 0; t < I.length; t += 3) if (inb(I[t]) && inb(I[t + 1]) && inb(I[t + 2])) T.push([I[t], I[t + 1], I[t + 2]]);
+    if (T.length < 20) return null;
+    let pv = (v) => [P.getX(v), P.getY(v), P.getZ(v)],
+      pca = (tris) => {
+        let pts = [];
+        for (let t of tris) for (let v of t) pts.push(pv(v));
+        let c = [0, 0, 0];
+        for (let p of pts) for (let a = 0; a < 3; a++) c[a] += p[a] / pts.length;
+        let M = [[0, 0, 0], [0, 0, 0], [0, 0, 0]];
+        for (let p of pts) for (let a = 0; a < 3; a++) for (let q = 0; q < 3; q++) M[a][q] += (p[a] - c[a]) * (p[q] - c[q]);
+        // แกนหลักด้วย power iteration + deflation
+        let E = [];
+        for (let n = 0; n < 2; n++) {
+          let v = n ? [0, 1, 0.3] : [1, 0.2, 0.7];
+          for (let it = 0; it < 60; it++) {
+            let w = [0, 1, 2].map((a) => M[a][0] * v[0] + M[a][1] * v[1] + M[a][2] * v[2]);
+            for (let e of E) {
+              let d = w[0] * e[0] + w[1] * e[1] + w[2] * e[2];
+              for (let a = 0; a < 3; a++) w[a] -= d * e[a];
+            }
+            let L = Math.hypot(...w) || 1;
+            v = w.map((x) => x / L);
+          }
+          E.push(v);
+        }
+        let e0 = E[0], e1 = E[1];
+        E.push([e0[1] * e1[2] - e0[2] * e1[1], e0[2] * e1[0] - e0[0] * e1[2], e0[0] * e1[1] - e0[1] * e1[0]]);
+        return { c, E, pts };
+      },
+      F = pca(T);
+    if (def.one) {
+      // สองแท่งวางคู่กัน → แบ่งกลุ่ม (k-means 2 กลุ่ม ในระนาบตั้งฉากแกนยาว) เอาแท่งที่อยู่ด้านหน้า (x มากกว่า)
+      let e1 = F.E[1], e2 = F.E[2],
+        cp = T.map((t) => {
+          let m3 = [0, 1, 2].map((a) => (P.getComponent(t[0], a) + P.getComponent(t[1], a) + P.getComponent(t[2], a)) / 3 - F.c[a]);
+          return [m3[0] * e1[0] + m3[1] * e1[1] + m3[2] * e1[2], m3[0] * e2[0] + m3[1] * e2[1] + m3[2] * e2[2]];
+        }),
+        ks = [cp.reduce((a, p2) => (p2[0] > a[0] ? p2 : a)).slice(), cp.reduce((a, p2) => (p2[0] < a[0] ? p2 : a)).slice()],
+        lab = new Uint8Array(cp.length);
+      for (let it = 0; it < 20; it++) {
+        cp.forEach((p2, i) => (lab[i] = (p2[0] - ks[0][0]) ** 2 + (p2[1] - ks[0][1]) ** 2 < (p2[0] - ks[1][0]) ** 2 + (p2[1] - ks[1][1]) ** 2 ? 0 : 1));
+        for (let k2 = 0; k2 < 2; k2++) {
+          let L2 = cp.filter((_, i) => lab[i] === k2);
+          L2.length && (ks[k2] = [L2.reduce((s2, p2) => s2 + p2[0], 0) / L2.length, L2.reduce((s2, p2) => s2 + p2[1], 0) / L2.length]);
+        }
+      }
+      let A = T.filter((_, i) => lab[i] === 0),
+        B2 = T.filter((_, i) => lab[i] === 1),
+        mx = (L) => L.reduce((s2, t) => s2 + P.getX(t[0]), 0) / Math.max(1, L.length);
+      T = mx(A) > mx(B2) ? A : B2;
+      if (T.length < 20) return null;
+      F = pca(T);
+    }
+    // กรอบของก้อน: ช่วงค่าตามแต่ละแกน (ตัดปลายแหลม 3%)
+    let E = F.E,
+      lo = [], hi = [];
+    for (let a = 0; a < 3; a++) {
+      let pr = F.pts.map((p) => (p[0] - F.c[0]) * E[a][0] + (p[1] - F.c[1]) * E[a][1] + (p[2] - F.c[2]) * E[a][2]).sort((x, y) => x - y);
+      ((lo[a] = pr[Math.floor(pr.length * 0.06)] * 1.06), (hi[a] = pr[Math.floor(pr.length * 0.94)] * 1.06));
+    }
+    let rad = [0, 1, 2].map((a) => Math.max(0.015, (hi[a] - lo[a]) / 2));
+    def.one && (rad[1] = Math.min(rad[1], rad[2] * 1.25));   // บาแก็ต: หน้าตัดเกือบกลม
+    let
+      cen = [0, 1, 2].map((q) => F.c[q] + [0, 1, 2].reduce((s2, a) => s2 + ((lo[a] + hi[a]) / 2) * E[a][q], 0));
+    // ล่างก้อนไม่มีในสแกน (วางบนถาด) → ศูนย์กลางต่ำลงนิด ให้ครึ่งล่างเป็นโค้งก้นขนมปัง
+    let ups = E.map((e) => Math.abs(e[1])),
+      ua = ups.indexOf(Math.max(...ups));
+    ((cen[1] -= rad[ua] * 0.25), (rad[ua] *= 1.2));
+    // ยิงรังสีจากศูนย์กลางออกไปหาผิวสแกน
+    let tv = T.map((t) => t.map(pv)),
+      ray = (o2, d) => {
+        let best = null;
+        for (let i = 0; i < tv.length; i++) {
+          let [A0, B0, C0] = tv[i],
+            e1 = [B0[0] - A0[0], B0[1] - A0[1], B0[2] - A0[2]],
+            e2 = [C0[0] - A0[0], C0[1] - A0[1], C0[2] - A0[2]],
+            pq = [d[1] * e2[2] - d[2] * e2[1], d[2] * e2[0] - d[0] * e2[2], d[0] * e2[1] - d[1] * e2[0]],
+            det = e1[0] * pq[0] + e1[1] * pq[1] + e1[2] * pq[2];
+          if (Math.abs(det) < 1e-12) continue;
+          let iv = 1 / det,
+            tq = [o2[0] - A0[0], o2[1] - A0[1], o2[2] - A0[2]],
+            u = (tq[0] * pq[0] + tq[1] * pq[1] + tq[2] * pq[2]) * iv;
+          if (u < -0.02 || u > 1.02) continue;
+          let qq = [tq[1] * e1[2] - tq[2] * e1[1], tq[2] * e1[0] - tq[0] * e1[2], tq[0] * e1[1] - tq[1] * e1[0]],
+            v = (d[0] * qq[0] + d[1] * qq[1] + d[2] * qq[2]) * iv;
+          if (v < -0.02 || u + v > 1.02) continue;
+          let t = (e2[0] * qq[0] + e2[1] * qq[1] + e2[2] * qq[2]) * iv;
+          t > 0 && (!best || t > best.t) && (best = { t, i, u, v });
+        }
+        return best;
+      },
+      uvAt = (h) => {
+        let t = T[h.i], w = 1 - h.u - h.v;
+        return [U.getX(t[0]) * w + U.getX(t[1]) * h.u + U.getX(t[2]) * h.v, U.getY(t[0]) * w + U.getY(t[1]) * h.u + U.getY(t[2]) * h.v];
+      };
+    let S = new we(1, 30, 18),
+      SP = S.attributes.position,
+      n = SP.count,
+      W = 31,
+      dist = new Float32Array(n),
+      ok = new Uint8Array(n),
+      dirs = [],
+      uvs = new Float32Array(n * 2),
+      hits = [];
+    for (let i = 0; i < n; i++) {
+      let u3 = [SP.getX(i), SP.getY(i), SP.getZ(i)],
+        q = [0, 1, 2].map((a) => [0, 1, 2].reduce((s2, b2) => s2 + E[b2][a] * u3[b2] * rad[b2], 0)),
+        L = Math.hypot(...q) || 1e-4,
+        d = q.map((x) => x / L),
+        h = ray(cen, d);
+      dirs.push(d);
+      h && h.t < L * 1.35 && h.t > L * 0.45 ? ((dist[i] = h.t), (ok[i] = 1), (hits[i] = h), ([uvs[i * 2], uvs[i * 2 + 1]] = uvAt(h))) : ((dist[i] = L * (d[1] < 0 ? 0.92 : 1)), (hits[i] = null));
+    }
+    // เติมจุดที่ยิงไม่โดน (ก้นก้อน) จากเพื่อนบ้าน + ทำผิวให้เนียน
+    let nb = (i) => {
+      let r2 = Math.floor(i / W), c2 = i % W, L2 = [];
+      for (let [dr, dc] of [[0, 1], [0, -1], [1, 0], [-1, 0]]) {
+        let rr = r2 + dr, cc = (c2 + dc + W) % W;
+        rr >= 0 && rr <= 18 && L2.push(rr * W + cc);
+      }
+      return L2;
+    };
+    for (let pass = 0; pass < 40; pass++) {
+      let any = 0;
+      for (let i = 0; i < n; i++)
+        if (!ok[i]) {
+          let f = nb(i).find((q) => ok[q] === 1 || ok[q] === 2);
+          f !== void 0 && ((uvs[i * 2] = uvs[f * 2]), (uvs[i * 2 + 1] = uvs[f * 2 + 1]), (hits[i] = hits[f]), (ok[i] = 3), (any = 1));
+        }
+      for (let i = 0; i < n; i++) ok[i] === 3 && (ok[i] = 2);
+      if (!any) break;
+    }
+    for (let i = 0; i < n; i++) {
+      let u3 = [SP.getX(i), SP.getY(i), SP.getZ(i)],
+        L = Math.hypot(...[0, 1, 2].map((a) => [0, 1, 2].reduce((s2, b2) => s2 + E[b2][a] * u3[b2] * rad[b2], 0)));
+      dist[i] = Math.max(L * 0.8, Math.min(L * 1.12, dist[i]));
+    }
+    for (let it = 0; it < 4; it++) {
+      let nd = Float32Array.from(dist);
+      for (let i = 0; i < n; i++) {
+        let L2 = nb(i), m2 = L2.reduce((s2, q) => s2 + dist[q], 0) / L2.length;
+        nd[i] = dist[i] * 0.5 + m2 * 0.5;
+      }
+      dist = nd;
+    }
+    for (let i = 0; i < n; i++) SP.setXYZ(i, cen[0] + dirs[i][0] * dist[i] - cen[0], cen[1] + dirs[i][1] * dist[i] - cen[1], cen[2] + dirs[i][2] * dist[i] - cen[2]);
+    S.setAttribute("uv", new Je(uvs, 2));
+    S.computeVertexNormals();
+    // แยกสามเหลี่ยม: มุมไหนอยู่คนละเกาะเท็กซ์เจอร์กับกลางหน้า → ใช้ UV ต่อเนื่องจากสามเหลี่ยมสแกนที่กลางหน้า (ไม่เป็นริ้วมั่ว)
+    let N = S.toNonIndexed(),
+      NP = N.attributes.position,
+      NU = N.attributes.uv;
+    for (let f = 0; f < NP.count; f += 3) {
+      let cc = [0, 1, 2].map((a) => (NP.getComponent(f, a) + NP.getComponent(f + 1, a) + NP.getComponent(f + 2, a)) / 3),
+        L = Math.hypot(...cc) || 1e-4,
+        h = ray(cen, cc.map((x) => x / L));
+      if (!h) continue;
+      let uc = uvAt(h),
+        t = tv[h.i],
+        e1 = [0, 1, 2].map((a) => t[1][a] - t[0][a]),
+        e2 = [0, 1, 2].map((a) => t[2][a] - t[0][a]),
+        d11 = e1[0] * e1[0] + e1[1] * e1[1] + e1[2] * e1[2],
+        d12 = e1[0] * e2[0] + e1[1] * e2[1] + e1[2] * e2[2],
+        d22 = e2[0] * e2[0] + e2[1] * e2[1] + e2[2] * e2[2],
+        den = d11 * d22 - d12 * d12;
+      for (let k = 0; k < 3; k++) {
+        let du = NU.getX(f + k) - uc[0], dv = NU.getY(f + k) - uc[1];
+        if (du * du + dv * dv < 0.03 * 0.03 || Math.abs(den) < 1e-14) continue;
+        let pp = [0, 1, 2].map((a) => NP.getComponent(f + k, a) + cen[a] - t[0][a]),
+          a1 = pp[0] * e1[0] + pp[1] * e1[1] + pp[2] * e1[2],
+          a2 = pp[0] * e2[0] + pp[1] * e2[1] + pp[2] * e2[2],
+          bu = Math.max(-0.6, Math.min(1.6, (d22 * a1 - d12 * a2) / den)),
+          bv = Math.max(-0.6, Math.min(1.6, (d11 * a2 - d12 * a1) / den)),
+          tt = T[h.i],
+          w = 1 - bu - bv;
+        NU.setXY(f + k, U.getX(tt[0]) * w + U.getX(tt[1]) * bu + U.getX(tt[2]) * bv, U.getY(tt[0]) * w + U.getY(tt[1]) * bu + U.getY(tt[2]) * bv);
+      }
+    }
+    S.dispose();
+    let mat = src.material?.isMeshStandardMaterial ? src.material : new X({ map: src.material?.map ?? null, roughness: 0.8 });
+    return { geo: N, mat };
+  }
   // ===== v203: อาหารที่ไม่มีโมเดลจริงในเกม → ปั้นใหม่ให้ดูเป็นธรรมชาติ (ผิวจาก canvas) =====
   function ccsTexC(w, h, draw) {
     let cv = document.createElement("canvas");

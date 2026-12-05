@@ -2165,7 +2165,7 @@
   }
   function Qp(i, e) {
     (i.rig.root.position.copy(i.pos),
-      i === Le[0] && hT(i.rig, e, i.spd > 0.3 || (j.jy > 0.01 && !ho?.tr?.tbOn), !!j.sleeping, uo), // v132: ตอนฝึกนั่งบนโต๊ะ (ตัวลอย) ไม่ล้างท่านั่ง
+      i === Le[0] && hT(i.rig, e, i.spd > 0.3 || (j.jy > 0.01 && !ho?.tr?.tbOn && !(typeof ccsExam != "undefined" && ccsExam)), !!j.sleeping, uo), // v132: ตอนฝึกนั่งบนโต๊ะ (ตัวลอย) ไม่ล้างท่านั่ง
       Qi(i.rig, e, i.spd, i.dir));
   }
   var W3 = [
@@ -2192,6 +2192,7 @@
       ["pee", 2, 2.6, 2.8],   // v191: ยกขาฉี่
     ],
     B6 = new WeakMap(),
+    ccsW3x = null,
     lT = !1;
   function hT(i, e, t, n, s) {
     if (lT) return;
@@ -2227,15 +2228,17 @@
       return;
     }
     if (o.it > o.next) {
-      let a = W3.reduce((h, f) => h + f[1], 0),
+      let L3 = i === Le[0]?.rig ? W3 : (ccsW3x ??= [...W3, ["dig", 4, 2.6, 3.4], ["search", 5, 2, 3]]),   // v204: เพื่อน/ลูกหมามีท่าเพิ่ม (ขุดดิน ดมหาของ)
+        a = L3.reduce((h, f) => h + f[1], 0),
         c = Math.random() * a,
-        l = W3[0];
-      for (let h of W3)
+        l = L3[0];
+      for (let h of L3)
         if (((c -= h[1]), c <= 0)) {
           l = h;
           break;
         }
       (Io(i, l[0]), (o.it = 0), (o.end = l[2] + Math.random() * (l[3] - l[2])));
+      (l[0] === "bark" || l[0] === "howl") && i !== Le[0]?.rig && i.root?.visible && typeof ccsBarkAt == "function" && ccsBarkAt(i.root.getWorldPosition(new H()).setY(0.5), (i.height ?? 0.6) * (i.root.scale.y || 1), 1 + (Math.random() < 0.5 ? 1 : 0));   // v204: เพื่อน/ลูกหมาเห่ามีเสียงเหมือนตัวหลัก
     }
   }
   var ns = vn + Xc * 0.5,

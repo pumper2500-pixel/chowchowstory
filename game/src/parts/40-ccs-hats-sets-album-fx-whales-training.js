@@ -196,13 +196,14 @@
     if (k === "chick") {
       i.add(e);
       let t = ze("roast") ? je("roast", 0.42) : new R(new we(0.17, 12, 10), Ae(12088115, 0.6));
-      (t.position.y = 0.04), i.add(t);
+      ((t.position.y = 0.04), i.add(t), (i.userData.food = t));
     } else if (k === "pumpkin") {
       i.add(e);
       let t = new R(new re(0.24, 0.2, 0.07, 24), Ae(14251782, 0.6));
       t.position.y = 0.065;
-      let n = new R(new vt(0.235, 0.025, 6, 24), Ae(14201950, 0.7));
-      ((n.rotation.x = Math.PI / 2), (n.position.y = 0.1), i.add(t, n));
+      let n = new R(new vt(0.235, 0.025, 6, 24), Ae(14201950, 0.7)),
+        fg = new J();
+      ((n.rotation.x = Math.PI / 2), (n.position.y = 0.1), fg.add(t, n), i.add(fg), (i.userData.food = fg));
     } else {
       let t = new R(new ee(0.46, 0.38, 0.46), Ae(14366250, 0.5));
       t.position.y = 0.19;
@@ -218,7 +219,7 @@
   function ccsHatTick(i) {
     let e = Ar().head?.slice(3),
       t = e && ccsHatGim[e]?.[0],
-      n = ["chick", "santa", "pumpkin"].includes(t) && Rn && Se === Rn && (z.hatGift ?? {})[t] !== z.day ? t : null;
+      n = ccsFreeGift?.eating ? ccsFreeGift.k : ["chick", "santa", "pumpkin"].includes(t) && Rn && Se === Rn && (z.hatGift ?? {})[t] !== z.day ? t : null;
     if (n && ccsFreeGift?.k !== n) {
       ccsFreeGift && K.remove(ccsFreeGift.g);
       let s = ccsGiftMesh(n),
@@ -242,7 +243,12 @@
   }
   function ccsGiftTake(e) {
     let i = ccsFreeGift;
-    if (!i) return;
+    if (!i || i.eating) return;
+    // v204: ไก่ย่าง/พายฟรี → น้องเดินไปก้มกินจากจานจริง ๆ ทีละคำ (ได้ค่าอิ่มตอนกินหมด)
+    if (i.k !== "santa" && typeof ccsGiftEat == "function" && ccsGiftEat(i)) return;
+    ccsGiftReward(i, e);
+  }
+  function ccsGiftReward(i, e) {
     (z.hatGift ??= {})[i.k] = z.day;
     i.k === "chick"
       ? (mi(55, 0), (z.energy = Math.min(100, (z.energy ?? 0) + 15)), rt("🍗 อร่อย! +55🍖 +15⚡", e, "big"))

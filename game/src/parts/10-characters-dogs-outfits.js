@@ -2702,7 +2702,8 @@ vec3 ccsLife(vec3 p){
   }
   var ccsLifeV = new H();
   function ccsLifeOn(i) {
-    return (i && (i.lu || (i.uni && i.M)) && (i.life ??= { act: "idle", t: Math.random() * 3 }), i);
+    // v204: เชาเชา/พุดเดิ้ล (มีระบบท่าเต็ม) ใช้สมองท่าว่างชุดเดียวกับตัวหลัก (hT) ทุกท่า — ไม่ใช้ชุดท่าย่อ 10 ท่านี้ทับ
+    return (i && i.lu && !(i.uni && i.M) && (i.life ??= { act: "idle", t: Math.random() * 3 }), i);
   }
   function ccsTB(i, e = 0.42, t) {
     let n = vp[i];
@@ -4274,7 +4275,21 @@ ${ccsLifeGL}
       }
     } else (r.add(tt(3.6, 0.64, 0.9, g, x, 0.32, b)), r.add(tt(3.8, 0.08, 1.1, w, x, 0.68, b)));
     if (!o) {
-      r.add(tt(0.5, 0.26, 0.4, Ve(14829119, 0.4, { metalness: 0.3 }), x + 1.1, 0.85, b));
+      // v204: กล่องแดงบนเคาน์เตอร์ → คลินิก: กล่องปฐมพยาบาลขาวกาชาดแดง · ร้านอื่น: เครื่องคิดเงิน
+      if (i.id === "clinic" && typeof ccsCrossTex == "function") {
+        r.add(tt(0.5, 0.3, 0.36, Ve(16316664, 0.4), x + 1.1, 0.87, b));
+        for (let [py, pz, rx] of [[0.87, b + 0.181, 0], [1.021, b, -Math.PI / 2]]) {
+          let cp = new R(new Te(0.22, 0.22), new be({ map: ccsCrossTex() }));
+          (cp.position.set(x + 1.1, py, pz), (cp.rotation.x = rx), r.add(cp));
+        }
+        r.add(tt(0.2, 0.04, 0.04, Ve(14829119, 0.4), x + 1.1, 1.05, b));
+      } else {
+        let rg = Ve(3092528, 0.45, { metalness: 0.3 });
+        (r.add(tt(0.46, 0.14, 0.4, rg, x + 1.1, 0.79, b)), r.add(tt(0.46, 0.05, 0.22, Ve(14211288, 0.5), x + 1.1, 0.88, b + 0.06)));
+        let kp = tt(0.4, 0.03, 0.2, rg, x + 1.1, 0.9, b + 0.06);
+        ((kp.rotation.x = -0.35), r.add(kp));
+        (r.add(tt(0.06, 0.2, 0.06, rg, x + 1.1, 1.0, b - 0.12)), r.add(tt(0.34, 0.2, 0.04, Ve(1118481, 0.3, { emissive: new ae(3836888), emissiveIntensity: 0.6 }), x + 1.1, 1.16, b - 0.12)));
+      }
       let k = new R(new we(0.1, 12, 8, 0, Math.PI * 2, 0, Math.PI / 2), Ve(16765503, 0.2, { metalness: 0.8 }));
       (k.position.set(x - 0.6, 0.72, b + 0.2), r.add(k));
     }

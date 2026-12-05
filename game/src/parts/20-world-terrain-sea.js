@@ -2819,13 +2819,21 @@ vec4 brk(vec2 xz, float t, float sh){
       let y = new R(new ee(0.05, 0.5, 0.05), l(8014372));
       (y.position.set(i.x + 3.2, 0.2, o + 0.86), n.add(y));
     } else if (i.id === "clinic") {
+      // v204: กาชาดสีแดงบนพื้นวงกลมขาว (เดิมกากบาทเขียว) + โลโก้คลินิกอีกฝั่งของหน้าร้าน
       let h = new J(),
-        f = Ae(3126123, 0.4, { emissive: new ae(1740623), emissiveIntensity: 0.6 });
+        f = Ae(14886447, 0.4, { emissive: new ae(9109504), emissiveIntensity: 0.55 }),
+        cy = e ? Math.min(3.9, r - 0.55) : 3.9;
       (h.add(new R(new ee(0.3, 0.9, 0.15), f)),
         h.add(new R(new ee(0.9, 0.3, 0.15), f)),
         h.scale.setScalar(0.72),
-        h.position.set(i.x - i.w / 2 + 0.75, e ? Math.min(3.9, r - 0.55) : 3.9, o + 0.06),
+        h.position.set(i.x - i.w / 2 + 0.75, cy, o + 0.12),
         n.add(h));
+      let hb = new R(new re(0.5, 0.5, 0.06, 32), Ae(16777215, 0.5, { emissive: new ae(16777215), emissiveIntensity: 0.25 }));
+      ((hb.rotation.x = Math.PI / 2), hb.position.set(i.x - i.w / 2 + 0.75, cy, o + 0.05), n.add(hb));
+      if (typeof ccsClinicLogoTex == "function") {
+        let lg = new R(new Te(1.05, 1.05), new be({ map: ccsClinicLogoTex(), transparent: !0 }));
+        (lg.position.set(i.x + i.w / 2 - 0.75, cy, o + 0.08), n.add(lg));
+      }
       // v87: ม้านั่งสั้นลงและเลื่อนไปชิดมุมร้าน ไม่ทับกระถางต้นไม้หน้าประตู
       let d = new R(new ee(1.1, 0.1, 0.5), l(16777215, 0.5));
       (d.position.set(i.x - 2.1, 0.48, o + 0.55), n.add(d));
