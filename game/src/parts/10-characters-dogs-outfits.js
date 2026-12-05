@@ -1010,13 +1010,13 @@ vec3 ccsBumpN(vec3 sp, vec3 sn, vec2 dH, float fd) {   // v188: ผิวผ้�
             float yc = ey.y + uH * (0.007 + 0.014 * uu * uu);   // v191: ร่องคิ้วต่ำลงมาใกล้ตาอีกนิด
             cr += 1.0 * (1.0 - smoothstep(0.4, 0.75, abs(uu))) * exp(-pow((vPosM.y - yc) / (0.009 * uH), 2.0));   // v160: ปลายคิ้วมนทื่อ (หนาเท่ากันแล้วค่อยจาง) ไม่เรียวแหลม   // v159: ร่องคิ้วนุ่ม ปลายจางแบบมน ไม่แหลม
           }
-          vec2 f1 = (vPosM.xy - (em.xy + vec2(-0.012 * uH, 0.066 * uH))) / vec2(0.006 * uH, 0.035 * uH);
-          vec2 f2 = (vPosM.xy - (em.xy + vec2(0.012 * uH, 0.066 * uH))) / vec2(0.006 * uH, 0.035 * uH);
+          vec2 f1 = (vPosM.xy - (em.xy + vec2(-0.012 * uH, 0.048 * uH))) / vec2(0.006 * uH, 0.017 * uH);   // v192: ขีดกลางหน้าผากสั้นลง
+          vec2 f2 = (vPosM.xy - (em.xy + vec2(0.012 * uH, 0.048 * uH))) / vec2(0.006 * uH, 0.017 * uH);
           cr += 0.36 * (exp(-dot(f1, f1)) + exp(-dot(f2, f2)));   // v158: ร่องขมวดกลางหน้าผากบางลง (ไม่ให้คิ้วดูเป็นรูปตัว V)
           vec2 h1 = (vPosM.xy - (em.xy + vec2(0.0, 0.1 * uH))) / vec2(0.058 * uH, 0.007 * uH);
           vec2 h2 = (vPosM.xy - (em.xy + vec2(0.0, 0.135 * uH))) / vec2(0.05 * uH, 0.006 * uH);
           vec2 h3 = (vPosM.xy - (em.xy + vec2(0.0, 0.168 * uH))) / vec2(0.036 * uH, 0.0055 * uH);   // v191: หน้าผากย่นเพิ่มอีกเส้น
-          cr += 0.72 * exp(-dot(h1, h1)) + 0.58 * exp(-dot(h2, h2)) + 0.38 * exp(-dot(h3, h3));
+          // v192: เอารอยบากบนหัว (รอยย่นแนวขวางหน้าผาก) ออกทั้งหมด
           float rn = length(vPosM.xy - uNose3.xy), ring = (rn - 0.088 * uH) / (0.009 * uH);
           cr += 0.55 * vCav;
           { // v178: รอยย่นเหนือจมูก — เส้นโค้งบาง ๆ ต่อเนื่อง 2 ข้าง (เริ่มเหนือจมูกโค้งออกข้าง จบแถวระดับจมูก) คำนวณต่อพิกเซล
@@ -1453,7 +1453,8 @@ vec3 ccsFoldN(vec3 n, vec4 f) { float c = cos(f.x), s = sin(f.x); return vec3(n.
         transformed += (r - q) * 1.2 * smoothstep(0.04, 0.55, aEar);
       }
       { // ขากรรไกรล่าง: หุบ/อ้า
-        float jw = smoothstep(uNoseZ - 0.22 * uL, uNoseZ - 0.1 * uL, position.z) * (1.0 - smoothstep(uNoseY - 0.06 * uH, uNoseY - 0.025 * uH, position.y)) * smoothstep(uNoseY - 0.3 * uH, uNoseY - 0.18 * uH, position.y);
+        float ySp = mix(0.06, 0.112, smoothstep(0.7, 1.9, uJaw));   // v192: อ้าปากกว้าง (หาว) — แยกริมฝีปากบนไว้กับหัว ไม่ยืดตามขากรรไกร
+        float jw = smoothstep(uNoseZ - 0.22 * uL, uNoseZ - 0.1 * uL, position.z) * (1.0 - smoothstep(uNoseY - ySp * uH, uNoseY - (ySp - 0.035) * uH, position.y)) * smoothstep(uNoseY - 0.3 * uH, uNoseY - 0.18 * uH, position.y);
         jw *= uChow;
         if (jw > 0.0) {
           float a = uJaw * 0.3 * jw;
@@ -3060,9 +3061,11 @@ ${ccsLifeGL}
       case "tilt":
         ((n.hz = 0.42 * (Math.sin(e * 0.8) > 0 ? 1 : -1)), (n.hx = -0.1), (n.wag = 2));
         break;
-      case "yawn":
-        ((n.hx = -0.35), (n.jaw = e < 1.4 ? 1.35 : 0), (n.hz = 0.1), (n.tng = e > 0.25 && e < 1.3 ? 0.3 : 0), (n.tdroop = -0.9));
+      case "yawn": {   // v192: หาวง่วง — เงยหน้า หลับตา อ้าปากกว้างสุด ลิ้นม่วงม้วนปลายขึ้น ค้างไว้ แล้วหุบช้า ๆ
+        let k = e < 0.75 ? Math.sin((e / 0.75) * Math.PI * 0.5) : e < 1.85 ? 1 : Math.max(0, 1 - (e - 1.85) / 0.55);
+        ((n.hx = -0.42 * k - 0.05), (n.hz = 0.1 * k), (n.jaw = 0.1 + 2.5 * k), (n.tng = 0.62 * k), (n.tdroop = -1.6), (n.wag = 1), (n.bounce = 0));
         break;
+      }
       // ===== v190: ท่าใหม่ตามสเปก =====
       case "stretch": {   // บิดขี้เกียจ: โก่งก้น เหยียดขาหน้ายาว + หาว แล้วยืดตัวไปข้างหน้า
         let k = e < 1.9 ? 1 : Math.max(0, 1 - (e - 1.9) / 0.5);
@@ -3293,7 +3296,7 @@ ${ccsLifeGL}
     }
     if (((a.wagT += e * (t ? 13 : c.wag)), (s.uWag.value = a.wagT), (c.jaw >= 0 || n.chowF) && !t)) {
       let C = s.uJaw;
-      C.value += ((c.jaw >= 0 ? c.jaw : 0.42) - C.value) * Math.min(1, e * (c.jaw >= 0 ? 9 : 2));   // v188: ยืนเฉย ๆ ปากแง้มนิดเดียว (ไม่อ้าเห็นช่องดำใต้คาง)
+      ((n.ccsJw = (n.ccsJw ?? C.value) + ((c.jaw >= 0 ? c.jaw : 0.42) - (n.ccsJw ?? C.value)) * Math.min(1, e * (c.jaw >= 0 ? 9 : 2))), (C.value = n.ccsJw));   // v192: ค่าปากของท่าเอง (ไม่ถูกปากตอนเดินดึงกลับ → หาวอ้าได้สุด)   // v188: ยืนเฉย ๆ ปากแง้มนิดเดียว (ไม่อ้าเห็นช่องดำใต้คาง)
     }
     ((s.uScr.value = 1.1 * l.scr), (s.uScrPh.value = i.t * 26));
     ccsAnimPost(n, a, l, c, e, t);   // v190

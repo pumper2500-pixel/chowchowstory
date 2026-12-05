@@ -1,7 +1,7 @@
   // ===== v190: ท่าทางใหม่ตามสเปก Animation =====
   // บิดขี้เกียจ · นอนหงาย · ขอมือ · กิน · ดื่ม · เห่า · หอน · กระโดด/ลงพื้น · ขุด · ว่ายน้ำ · เลียตัว
   // + ลิ้นม่วงดำแยกชิ้น (หอบหลังวิ่ง · เลียปาก · เลียน้ำ) · หันมองกล้องตอนยืนว่าง · ยกขาหน้าตามข้อไหล่/ข้อมือ
-  var CCS_LICK = [2.0, -6, 0.7, 0.25, 0.175],   // v191: เลียจมูก [ยาวสุด, งอขึ้น, ส่าย, อ้าปาก, จุดเริ่มงอ×L]
+  var CCS_LICK = [1.45, -5, 0.6, 0.25, 0.155],   // v191: เลียจมูก [ยาวสุด, งอขึ้น, ส่าย, อ้าปาก, จุดเริ่มงอ×L]
     ccsAnimV = null,
     ccsTgM = null;
   function ccsAV() {
@@ -119,8 +119,8 @@
     if (!i.chowF || !pm?.material?.onBeforeCompile || typeof ccsAccMat != "function") return;
     if (!T) {
       if (out < 0.02) return;
-      let NU = 18,
-        NV = 10,
+      let NU = 22,
+        NV = 14,
         g = new qe(),
         pos = new Float32Array((NU * NV + 1) * 3),
         ix = [];
@@ -132,7 +132,7 @@
         }
       for (let v = 0; v < NV; v++) ix.push((NU - 1) * NV + v, (NU - 1) * NV + ((v + 1) % NV), NU * NV);
       (g.setAttribute("position", new Je(pos, 3)), g.setAttribute("normal", new Je(new Float32Array(pos.length), 3)), g.setIndex(ix));
-      ccsTgM ?? (ccsTgM = new X({ color: 2890555, roughness: 0.38, metalness: 0, side: 2 }));
+      ccsTgM ?? (ccsTgM = new X({ color: 3880038, roughness: 0.5, metalness: 0, side: 2 }));   // v192: ม่วงอมน้ำเงินเข้มแบบลิ้นเชาเชาจริง
       let m = new R(g, ccsAccMat(ccsTgM, pm)),
         M = i.M,
         fe = i.faceI?.e;
@@ -154,13 +154,18 @@
       x = T.x0,
       y = T.y0,
       z = T.z0,
-      ph = 0.06,
+      ph = droop < -3 ? T.ph0 ?? -0.2 : 0.06,   // v192: เลีย — ลิ้นออกระหว่างริมฝีปากแล้วชิดขึ้นไปหาจมูก
       ps = 0,
       dx = 0,
       dy = 0,
       dz = 1;
+    // v192: ลิ้นแบน กว้าง ปลายมนครึ่งวงกลมแบบลิ้นจริง (วงแหวนถี่ขึ้นที่ปลาย)
+    let W = 0.034 * L,
+      RT = Math.min(W * 1.05, len * 0.45),
+      fu = (u) => 1 - Math.pow(1 - u / (NU - 1), 1.55);
     for (let u = 0; u < NU; u++) {
-      let f = u / (NU - 1);
+      let f = fu(u),
+        sA = f * len;
       ((dx = Math.sin(ps) * Math.cos(ph)), (dy = -Math.sin(ph)), (dz = Math.cos(ps) * Math.cos(ph)));
       let X0 = 1 - dx * dx,
         X1 = -dx * dy,
@@ -170,23 +175,26 @@
       let Y0 = dy * X2 - dz * X1,
         Y1 = dz * X0 - dx * X2,
         Y2 = dx * X1 - dy * X0,
-        w = 0.033 * L * (1 - 0.1 * f) * (f > 0.75 ? Math.sqrt(Math.max(0.06, 1 - ((f - 0.75) / 0.25) ** 2)) : 1),
-        h = 0.012 * L * (1 - 0.35 * f);
+        tq = sA > len - RT ? Math.sqrt(Math.max(0, 1 - ((sA - (len - RT)) / RT) ** 2)) : 1,
+        w = W * (0.88 + 0.14 * f) * Math.max(0.02, tq),
+        h = 0.0105 * L * (1 - 0.3 * f) * Math.max(0.3, Math.sqrt(tq));
       for (let v = 0; v < NV; v++) {
         let a = (v / NV) * Math.PI * 2,
           ca = Math.cos(a),
           sa = Math.sin(a),
-          cup = sa > 0 ? -0.45 * h * (1 - ca * ca) : 0,   // ร่องกลางลิ้นด้านบน
+          cup = sa > 0 ? -0.5 * h * (1 - ca * ca) * tq : 0,   // ร่องกลางลิ้นด้านบน
           o = (u * NV + v) * 3;
         ((A[o] = x + X0 * w * ca + Y0 * (h * sa + cup)), (A[o + 1] = y + X1 * w * ca + Y1 * (h * sa + cup)), (A[o + 2] = z + X2 * w * ca + Y2 * (h * sa + cup)));
       }
       if (u < NU - 1) {
-        ((x += dx * ds), (y += dy * ds), (z += dz * ds));
-        if (z > zl) ((ph = Math.max(-2.1, ph + droop * 0.16 * kb + (f > 0.55 ? curl * 0.3 * kb : 0))), (ps += side * 0.2 * kb));   // v191: งอขึ้นได้ไม่เกินชี้ฟ้าเอียงหลังนิด ๆ (เลียจมูก)
+        let dsu = (fu(u + 1) - f) * len,
+          kbu = dsu / (0.0223 * L);
+        ((x += dx * dsu), (y += dy * dsu), (z += dz * dsu));
+        if (z > zl) ((ph = Math.max(droop < 0 ? -2.45 : -2.1, ph + droop * 0.16 * kbu + (f > 0.55 ? curl * 0.3 * kbu : 0))), (ps += side * 0.2 * kbu));   // งอขึ้นไปแนบจมูก (เลีย) / ห้อยลง (หอบ)
       }
     }
     let o = NU * NV * 3;
-    ((A[o] = x + dx * ds * 0.3), (A[o + 1] = y + dy * ds * 0.3), (A[o + 2] = z + dz * ds * 0.3));
+    ((A[o] = x + dx * ds * 0.05), (A[o + 1] = y + dy * ds * 0.05), (A[o + 2] = z + dz * ds * 0.05));
     ((T.g.attributes.position.needsUpdate = !0), T.g.computeVertexNormals());
   }
   // ก่อนผสมท่า: ปรับเป้าหมายของช่องท่าทาง
@@ -324,7 +332,7 @@
         let n = Math.floor(a.t / 0.55);
         n !== S.bk && ((S.bk = n), ccsDogSay("bark"));
       } else w !== "bark" && (S.bk = -1);
-      (w !== S.w0 && ((S.w0 = w), (S.one = 0)), !S.one && w === "howl" && a.t > 0.6 && ((S.one = 1), ccsDogSay("howl")));
+      (w !== S.w0 && ((S.w0 = w), (S.one = 0)), !S.one && w === "howl" && a.t > 0.6 && ((S.one = 1), ccsDogSay("howl")), !S.one && w === "yawn" && a.t > 0.35 && ((S.one = 1), ccsDogSay("yawn")));
       w === "eat" && a.t > 0.2 && ccsDogSay("chomp");
       w === "drink" && a.t > 0.3 && ccsDogSay("lap");
     }

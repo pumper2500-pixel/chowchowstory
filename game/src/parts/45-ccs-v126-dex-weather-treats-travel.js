@@ -39,6 +39,7 @@
         (m.gain.setValueAtTime(1e-4, n + c), m.gain.linearRampToValueAtTime(l, n + c + a * 0.25), m.gain.exponentialRampToValueAtTime(1e-4, n + c + a), f.connect(p).connect(m).connect(t.destination), f.start(n + c));
       };
     if (i === "howl") return void (s(430, 600, 0.55, 0, 0.06), s(600, 560, 1.2, 0.5, 0.07), s(560, 380, 0.8, 1.65, 0.05));   // v190: หอน
+    if (i === "yawn") return void (s(560, 360, 0.55, 0, 0.045), s(360, 240, 0.75, 0.5, 0.035));   // v192: หาว
     if (i === "lap") return void (o(0.06, 0, 0.05, 2300), o(0.06, 0.2, 0.04, 2100));   // v190: เลียน้ำ
     i === "whine" ? (s(620, 430, 0.32, 0, 0.07), s(560, 400, 0.26, 0.3, 0.05)) : i === "pant" ? (o(0.1, 0, 0.05, 1400), o(0.1, 0.17, 0.04, 1100)) : i === "chomp" ? (o(0.05, 0, 0.12, 1800), s(190, 95, 0.07, 0.02, 0.09, "square"), o(0.05, 0.16, 0.1, 1700)) : i === "happy" && s(520, 760, 0.16, 0, 0.06, "triangle");
   }
