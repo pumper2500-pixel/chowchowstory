@@ -1059,16 +1059,17 @@ vec3 ccsBumpN(vec3 sp, vec3 sn, vec2 dH, float fd) {   // v188: ผิวผ้�
           vec3 lb = uRecolor > 0.5 ? mix(uDark, uLight, 0.55) : uLidC;
           for (int e = 0; e < 2; e++) {
             vec3 ey = e == 0 ? uEyeL : uEyeR;
-            vec2 q = (vPosM.xy - ey.xy) / vec2(0.034 * uH, 0.026 * uH);
+            vec2 q = (vPosM.xy - ey.xy) / vec2(0.04 * uH, 0.028 * uH);
             q.x *= e == 0 ? 1.0 : -1.0;
             float inE = (1.0 - smoothstep(0.62, 1.1, length(q))) * smoothstep(ey.z - 0.06 * uH, ey.z - 0.025 * uH, vPosM.z);
             if (inE <= 0.0) continue;
             float edge = 1.05 - 2.05 * uBlink + 0.2 * (1.0 - q.x * q.x) * (1.0 - 0.5 * uBlink) - 0.08 * q.x;
             float lid = inE * smoothstep(edge - 0.07, edge + 0.07, q.y);
             vec3 lc = lb * (0.46 + 0.18 * smoothstep(edge, edge + 0.9, q.y)) * (0.82 + 0.32 * vnoise(vec3(vPosM.x * 320.0, vPosM.y * 70.0, vPosM.z * 320.0)));
+            lc = mix(lc, diffuseColor.rgb * 0.8, 0.55 * (1.0 - smoothstep(0.6, 0.9, uBlink)));   // v200: เปลือกตา (ตาปรือปกติ) สีกลืนกับขนรอบตา ไม่เป็นก้อนสีส้มเกลี้ยง
             diffuseColor.rgb = mix(diffuseColor.rgb, lc, lid);
             ccsLidE += lc * lid * 0.05;   // เปลือกตาอยู่ใต้เงาคิ้ว → เติมแสงอุ่นเล็กน้อยให้กลืนกับขนรอบ ๆ (ไม่หม่นเป็นปื้น)
-            float lash = inE * exp(-pow((q.y - edge) / 0.09, 2.0)) * smoothstep(0.02, 0.15, uBlink) * (1.0 - smoothstep(0.85, 1.0, abs(q.x)));
+            float lash = inE * exp(-pow((q.y - edge) / 0.09, 2.0)) * smoothstep(0.45, 0.65, uBlink) * (1.0 - smoothstep(0.85, 1.0, abs(q.x)));
             diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.045, 0.032, 0.028), lash * 0.9);
           }
         }
@@ -1231,6 +1232,10 @@ vec3 ccsBumpN(vec3 sp, vec3 sn, vec2 dH, float fd) {   // v188: ผิวผ้�
           float fz = 1.0 - smoothstep(0.16 * uL, 0.3 * uL, distance(vPosM.yz, vec2(uNoseY, uNoseZ)));   // โซนหน้า (ตา จมูก ปาก)
           if (vPosM.y < uHip * 0.07) discard;
           if (vJawS > 0.15) discard;   // v193: ไม่มีขนบนผนังปากตอนหาว
+          if (uChow > 0.5 && uEyeL.y > -5.0) {   // v200: ไม่มีปลายขนสีเข้มยื่นบังขอบตา (ดูเป็นขนตาแปลก ๆ)
+            vec3 a1 = (vPosM - uEyeL) / vec3(0.8, 0.6, 1.0), a2 = (vPosM - uEyeR) / vec3(0.8, 0.6, 1.0);
+            if (min(length(a1), length(a2)) < 0.05 * uH) discard;
+          }
           if (uPat > 0.5 && ccsWearM(vPosM, 0.006) > 0.5) discard;   // v188: ใต้เสื้อไม่มีขน — ส่วนที่ไม่ได้ใส่เสื้อ (หัว ขา หาง แผงคอ) ขนฟูครบเหมือนตอนไม่ใส่
           #ifndef CCS_TAIL
           if (uColN.w > 0.0) { vec3 cv = vPosM - uColC; float ax = dot(cv, uColN.xyz); if (abs(ax) < uColN.w && length(cv - ax * uColN.xyz) < 0.6 * uH) discard; }   // v190: ขนแหวกใต้ปลอกคอ เห็นปลอกคอชัด
@@ -1436,8 +1441,8 @@ vec3 ccsFoldN(vec3 n, vec4 f) { float c = cos(f.x), s = sin(f.x); return vec3(n.
             float th = mix(uHatSec[s0], uHatSec[s1], fract(sf)); fm *= 1.0 - 0.92 * smoothstep(th - 0.45, th - 0.05, hd.y); }
         }   // v172: ขนในร่องรอยพับสั้นลง (เห็นร่องชัด)   // v157: หูมีขนปกคลุม (เหมือนเชาเชาจริง หูจมในขน)
         { // v150: ไม่มีขนชั้นนอกเฉพาะ ตา(+คิ้วบางลง) จมูก ริมฝีปาก — แทนการตัดตามสีเข้ม (ที่เคยกินขนบนกระหม่อมจนแหว่ง)
-          vec3 e1 = (position - uEyeL) / vec3(0.8, position.y > uEyeL.y ? 0.32 : 0.6, 1.0), e2 = (position - uEyeR) / vec3(0.8, position.y > uEyeR.y ? 0.32 : 0.6, 1.0);   // v199: เหนือตาไม่เว้นขน → คิ้วมีขนเต็ม ไม่เป็นจุดประ   // v160: เว้นขนเฉพาะช่องตา (แบน) คิ้วที่ลงมาใกล้ตายังมีขน ไม่เป็นผิวเงาวาว
-          float eyeM = 1.0 - smoothstep(0.03 * uH, 0.042 * uH, min(length(e1), length(e2)));   // v198: ขอบเขตเว้นขนรอบตาคมขึ้น (ไม่มีขนสั้นเป็นจุดประบนคิ้ว)
+          vec3 e1 = (position - uEyeL) / vec3(0.8, 0.6, 1.0), e2 = (position - uEyeR) / vec3(0.8, 0.6, 1.0);   // v199: เหนือตาไม่เว้นขน → คิ้วมีขนเต็ม ไม่เป็นจุดประ   // v160: เว้นขนเฉพาะช่องตา (แบน) คิ้วที่ลงมาใกล้ตายังมีขน ไม่เป็นผิวเงาวาว
+          float eyeM = 1.0 - smoothstep(0.03 * uH, 0.042 * uH, min(length(e1), length(e2)));   // v198 (v200: กลับค่าเดิม)   // v198: ขอบเขตเว้นขนรอบตาคมขึ้น (ไม่มีขนสั้นเป็นจุดประบนคิ้ว)
           vec3 mq = position - uNose3;
           float noseM = 1.0 - smoothstep(0.06 * uH, 0.09 * uH, length(mq * vec3(1.0, 1.0, 0.8)));
           float lipM = (1.0 - smoothstep(0.06 * uL, 0.1 * uL, abs(mq.x))) * (1.0 - smoothstep(-0.03 * uH, 0.0, mq.y)) * smoothstep(-0.13 * uH, -0.1 * uH, mq.y) * smoothstep(-0.1 * uL, -0.06 * uL, mq.z);   // v151: เฉพาะริมฝีปาก (คาง/ใต้ปากมีขนปิดเหมือนเดิม ไม่เลอะดำ)

@@ -663,6 +663,7 @@
   // ย้ายจุดติดของ (หมวก/แว่น/หน้ากาก) ตามหัวที่หมุนตรงแล้ว
   // v188: ใบหน้ามีชีวิต — กะพริบตาเป็นจังหวะ (บางทีกะพริบสองที) · หรี่ตาตอนดีใจ/หาว · หลับตาตอนนอน
   //   หู: ลู่ไปหลังตอนดีใจ/วิ่ง/กลัว · ตั้งชี้หน้าตอนสนใจ · สะบัดหูทีละข้างเป็นพัก ๆ · ใส่หมวกหูพับเก็บใต้หมวก
+  var CCS_LID0 = 0.55;
   function ccsFaceTick(n, a, e) {
     let u = n.ud, F = n.ccsFace ?? (n.ccsFace = { bl: 1.5 + Math.random() * 3, bk: 0, lid: 0, tw: 2 + Math.random() * 4, tws: 0, twk: 0, twd: 1, ea: [0, 0] });
     if (!u.uBlink) return;
@@ -672,7 +673,7 @@
     let bl = 0;
     F.bk > 0 && ((F.bk -= e), (bl = Math.sin(Math.min(1, Math.max(0, 1 - F.bk / 0.17)) * Math.PI)));
     let sq = w === "happy" || w === "roll" || w === "bellyup" ? 0.5 : w === "yawn" ? (a.t < 2.3 ? 1 : 0) : w === "stretch" ? (a.t > 0.35 && a.t < 1.5 ? 0.85 : 0.2) : w === "howl" ? (a.t > 0.6 && a.t < 3.6 ? 0.7 : 0) : w === "beg" || w === "paw" || w === "groom" || w === "sad" ? 0.3 : w === "avert" ? 0.4 : w === "eat" || w === "drink" || w === "dig" || w === "eatfloor" ? 0.22 : w === "chewtoy" ? 0.3 : w === "bark" ? 0.12 : 0,
-      tg = sleep ? 1 : Math.max(bl, sq);
+      tg = sleep ? 1 : Math.max(bl, sq, n.chowF ? CCS_LID0 : 0);   // v200: เชาเชาตาปรือเล็กน้อยตลอด (เปลือกตาสีขนลงมาคลุมครึ่งบน)
     ((F.lid += (tg - F.lid) * Math.min(1, e * (bl > 0.05 ? 45 : sleep ? 2.5 : 9))), (u.uBlink.value = F.lid));
     let g = n.gait, run = g ? Math.min(1, (g.amp ?? 0) * 2.2) : 0,
       p = w === "happy" || w === "roll" || w === "beg" || w === "bellyup" || w === "paw" ? 0.5 : w === "scared" ? 0.75 : w === "sad" ? 0.65 : w === "howl" ? 0.55 : w === "alert" || w === "look" || w === "tilt" || w === "sniff" || w === "bark" ? -0.16 : sleep || w === "lie" || w === "stretch" || w === "yawn" ? 0.32 : w === "dig" || w === "eat" || w === "drink" || w === "groom" || w === "eatfloor" ? 0.15 : w === "chewtoy" ? 0.4 : 0;
