@@ -2763,6 +2763,9 @@ vec3 ccsLife(vec3 p){
     }
     return ccsFaceV;
   }
+  function ccsFaceChin() {
+    return (ccsFaceChin.v ??= /face=chin/.test(location.search));
+  }
   function ccsLifeOn(i) {
     // v204: เชาเชา/พุดเดิ้ล (มีระบบท่าเต็ม) ใช้สมองท่าว่างชุดเดียวกับตัวหลัก (hT) ทุกท่า — ไม่ใช้ชุดท่าย่อ 10 ท่านี้ทับ
     return (i && i.lu && !(i.uni && i.M) && (i.life ??= { act: "idle", t: Math.random() * 3 }), i);
@@ -3493,8 +3496,8 @@ ${ccsLifeGL}
       T = l.hz;
     ((s.uHeadY.value = M), (s.uHeadX.value = S), (s.uHeadZ.value = T));
     let uMz = n.chowF && n.ud?.uMuz, neu = (gp(n) || "none") === "none" ? 1 : 0;
-    uMz && (uMz.value += ((ccsFace205() ? neu : 0) - uMz.value) * Math.min(1, e * 5));   // ?face=204 = หน้าเดิม (ไม่ขยายปากจมูก)
-    n.chowF && n.ud?.uChinF && (n.ud.uChinF.value += (neu - n.ud.uChinF.value) * Math.min(1, e * 5));   // v205: ปากจมูกใหญ่ขึ้นเฉพาะท่าปกติ
+    uMz && (uMz.value += ((ccsFace205() ? neu : 0) - uMz.value) * Math.min(1, e * 5));   // ?face=205 = ปากจมูกใหญ่ (ค่าเริ่มต้น = หน้าเดิม)
+    n.chowF && n.ud?.uChinF && (n.ud.uChinF.value += ((ccsFaceChin() ? neu : 0) - n.ud.uChinF.value) * Math.min(1, e * 5));   // v212: กลับเป็นหน้าแบบ v203 (คาง/ริมปากล่างสีเดิม) · ?face=chin = ริมปากล่างสีขน   // v205: ปากจมูกใหญ่ขึ้นเฉพาะท่าปกติ
     n.chowF && n.ud && ccsFaceTick(n, a, e);   // v188: กะพริบตา/หลับตา/กระดิกหู
     // v93: สปริงตามแรงเร่ง — ของบนหัว/ผ้าพันคอ/หางเด้งตามตอนวิ่ง-หยุด-เลี้ยว
     let SQ = ccsSpring(i, e);
