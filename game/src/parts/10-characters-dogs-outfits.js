@@ -2759,7 +2759,7 @@ vec3 ccsLife(vec3 p){
       try {
         q ? localStorage.setItem("ccsFace", q) : (q = localStorage.getItem("ccsFace"));
       } catch (e) {}
-      ccsFaceV = q !== "204";   // v210: กลับมาใช้หน้าแบบ v205 (ปากจมูกใหญ่) เป็นค่าเริ่มต้น
+      ccsFaceV = q === "205";   // v211: หน้าแบบ v204 (โครงเดิม) เป็นค่าเริ่มต้น · ริมปากล่างเป็นสีขน
     }
     return ccsFaceV;
   }
