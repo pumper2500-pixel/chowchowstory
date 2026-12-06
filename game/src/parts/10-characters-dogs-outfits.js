@@ -1007,21 +1007,21 @@ vec3 ccsBumpN(vec3 sp, vec3 sn, vec2 dH, float fd) {   // v188: ผิวผ้�
         float clz = 0.0;
         if (uChow > 0.5) {   // v202: หุบปาก → ริมฝีปากล่าง/ใต้ปากเป็นขนคางสีเดียวกับหน้า (ไม่เห็นแถบม่วงดำเหมือนอ้าปากค้าง)
           // v206: ท่าปกติหุบปาก (ไม่แลบลิ้น/ไม่หอบ) → ริมฝีปากล่าง+คางเป็นขนสีเดียวกับปากกระบอก เหลือเส้นปากบาง ๆ ใต้ริมฝีปากบน
-          float czx = 1.0 - smoothstep(0.07 * uL, 0.105 * uL, abs(mq.x));
-          float czy = smoothstep(-0.066 * uH, -0.078 * uH, mq.y) * (1.0 - smoothstep(-0.13 * uH, -0.15 * uH, mq.y));
-          float dk = 1.0 - smoothstep(0.1, 0.3, l);   // เปลี่ยนเฉพาะส่วนที่เป็นสีเข้ม (ริมปากม่วง) ขนเดิมรอบ ๆ ไม่แตะ
-          clz = uChinF * (1.0 - smoothstep(0.06, 0.25, uJaw)) * czx * czy * smoothstep(-0.22 * uL, -0.17 * uL, mq.z) * dk;
-          clz = max(clz, uChinF * (1.0 - smoothstep(0.06, 0.25, uJaw)) * vMouth);
+          float czx = 1.0 - smoothstep(0.12 * uL, 0.17 * uL, abs(mq.x));
+          float czy = smoothstep(-0.062 * uH, -0.074 * uH, mq.y) * (1.0 - smoothstep(-0.16 * uH, -0.2 * uH, mq.y));
+          float dk = max(max(1.0 - smoothstep(0.1, 0.3, l), clamp(max(pinkish, redish) * 2.5, 0.0, 1.0)), smoothstep(-0.082 * uH, -0.095 * uH, mq.y) * (1.0 - smoothstep(-0.15 * uH, -0.18 * uH, mq.y)));   // สีเข้ม/ชมพูในปาก + ริมปากล่างทั้งแถบ (ถูกแก้มย้อยคลุมแล้ว เห็นแค่ร่องกลาง)   // เปลี่ยนเฉพาะส่วนที่เป็นสีเข้ม (ริมปากม่วง) ขนเดิมรอบ ๆ ไม่แตะ
+          clz = uChinF * (1.0 - smoothstep(0.06, 0.25, uJaw)) * czx * czy * smoothstep(-0.34 * uL, -0.27 * uL, mq.z) * dk;
+          clz = max(clz, uChinF * (1.0 - smoothstep(0.06, 0.25, uJaw)) * max(vMouth, (1.0 - step(0.5, float(gl_FrontFacing))) * czx * smoothstep(-0.05 * uH, -0.07 * uH, mq.y)));   // ด้านในปาก/ด้านหลังผิว (มองลอดร่อง) = สีขน
           float seam = uChinF * (1.0 - smoothstep(0.06, 0.25, uJaw)) * czx * smoothstep(-0.07 * uH, -0.076 * uH, mq.y) * (1.0 - smoothstep(-0.08 * uH, -0.086 * uH, mq.y));
           vec3 chinC = uRecolor > 0.5 ? mix(uDark, uLight, 0.65) : mix(uLidC, vec3(0.86, 0.76, 0.62), 0.45);
           chinC *= 0.66 + 0.45 * l + 0.08 * sin(vPosM.x * 900.0) * sin(vPosM.y * 700.0);
-          chinC = mix(chinC, chinC * 0.62, seam);
+          chinC = mix(chinC, chinC * 0.9, seam);
           tgw *= 1.0 - clz;
           base = mix(base, chinC, clz * 0.95);
         }
         tgw = max(tgw, vMouth * (1.0 - clz));   // v152: ลิ้น/ฟัน/เหงือก (ชิ้นในปากทั้งหมด) ม่วงอมดำทั้งหมด
         diffuseColor.rgb = mix(base, vec3(0.03, 0.02, 0.045) * (0.7 + 0.3 * l), tgw);   // ลิ้นม่วงอมดำทั้งลิ้น
-        diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.045, 0.022, 0.03), clamp(vJawS * 1.8, 0.0, 1.0));   // v193: ผนังปากด้านในตอนหาว (เหงือกดำแบบเชาเชา)
+        diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.045, 0.022, 0.03), clamp(vJawS * 1.8, 0.0, 1.0) * (1.0 - uChinF * (1.0 - smoothstep(0.06, 0.25, uJaw))));   // v193: ผนังปากด้านในตอนหาว (เหงือกดำแบบเชาเชา)
         if (uChow > 0.5 && uEyeL.y > -5.0) {   // v152: รอยย่นหน้าเชาเชา — ร่องเหนือตา, ร่องขมวดกลางหน้าผาก, รอยพับหน้าผาก, ร่องแก้มรอบปาก
           vec3 em = (uEyeL + uEyeR) * 0.5; float cr = 0.0, fr = step(em.z - 0.08 * uL, vPosM.z);
           for (int e = 0; e < 2; e++) {   // v156: ร่องใต้คิ้วโค้งตามแนวคิ้ว
@@ -1536,6 +1536,17 @@ vec3 ccsFoldN(vec3 n, vec4 f) { float c = cos(f.x), s = sin(f.x); return vec3(n.
           float lb = (1.0 - smoothstep(0.05 * uL, 0.085 * uL, abs(mqV.x))) * smoothstep(-0.105 * uH, -0.13 * uH, mqV.y) * smoothstep(-0.26 * uH, -0.2 * uH, mqV.y) * smoothstep(-0.26 * uL, -0.18 * uL, mqV.z);
           float clV = (1.0 - smoothstep(0.04, 0.3, uJaw)) * lb;
           transformed += vec3(0.0, 0.03 * uH, -0.075 * uL) * clV * (1.0 + 0.6 * uMuz);
+          float cf = uChinF * (1.0 - smoothstep(0.04, 0.25, uJaw));
+          if (cf > 0.001) {   // v206: ท่าปกติปากปิดสนิท — ริมปากล่างหดเข้าใต้แก้มย้อย · แก้มย้อยห้อยลงคลุมโค้งมน · คางยกขึ้นมาชน (ขอบโค้งธรรมชาติ ไม่เป็นเส้นตรง)
+            float lbW = (1.0 - smoothstep(0.07 * uL, 0.12 * uL, abs(mqV.x))) * smoothstep(-0.08 * uH, -0.1 * uH, mqV.y) * smoothstep(-0.24 * uH, -0.17 * uH, mqV.y) * smoothstep(-0.26 * uL, -0.2 * uL, mqV.z);
+            float cxk = smoothstep(0.015 * uL, 0.06 * uL, abs(mqV.x));
+            transformed += vec3(0.0, 0.04 * uH + 0.012 * uH * (1.0 - cxk), -0.09 * uL * cxk - 0.01 * uL) * lbW * cf;   // กลางไม่หดหลัง → อุดร่องระหว่างแก้มย้อยสองข้าง (ระบายสีขน)
+            float ax = abs(mqV.x) / (0.15 * uL);
+            float jl = (1.0 - smoothstep(0.75, 1.0, ax)) * smoothstep(-0.02 * uH, -0.05 * uH, mqV.y) * (1.0 - smoothstep(-0.085 * uH, -0.1 * uH, mqV.y)) * smoothstep(-0.2 * uL, -0.12 * uL, mqV.z) * (1.0 - lbW);
+            transformed += vec3(0.0, -0.03 * uH * (1.0 - 0.45 * ax * ax) - 0.034 * uH * (1.0 - smoothstep(0.0, 0.35, ax)), 0.008 * uL) * jl * cf;   // กลางร่องปากปิดเต็ม   // แก้มย้อยห้อยลง (กลางลงมากกว่า → ขอบล่างโค้ง)
+            float ch = (1.0 - smoothstep(0.12 * uL, 0.2 * uL, abs(mqV.x))) * smoothstep(-0.27 * uH, -0.2 * uH, mqV.y) * (1.0 - smoothstep(-0.15 * uH, -0.125 * uH, mqV.y)) * smoothstep(-0.28 * uL, -0.2 * uL, mqV.z) * (1.0 - lbW);
+            transformed += vec3(0.0, 0.04 * uH + 0.02 * uH * (1.0 - smoothstep(0.0, 0.07 * uL, abs(mqV.x))), 0.016 * uL) * ch * cf;   // คางยกขึ้นมาชนแก้มย้อย
+          }
           if (uMuz > 0.001) {   // v205: ท่าปกติหุบปาก → โครงจมูก/ปาก/แก้มย้อยใหญ่ขึ้น (หน้าไม่เล็กแหลม) · อ้าปาก/ท่าอื่น = เดิม
             vec3 mC = uNose3 + vec3(0.0, -0.1 * uH, -0.13 * uL);
             vec3 mr = (position - mC) / vec3(0.24 * uL, 0.17 * uH, 0.2 * uL);
@@ -1545,7 +1556,7 @@ vec3 ccsFoldN(vec3 n, vec4 f) { float c = cos(f.x), s = sin(f.x); return vec3(n.
         }
         #endif
         if (aMouth > 0.5 && uChow > 0.5) {   // v193: ปากหุบ → ลิ้น/เหงือกเดิมของโมเดลหดเข้าไปในปาก ไม่โผล่ม่วงที่ริมฝีปาก
-          float ins = (1.0 - smoothstep(0.15, 0.55, uJaw)) * uMouthIn;
+          float ins = max((1.0 - smoothstep(0.15, 0.55, uJaw)) * uMouthIn, uChinF * (1.0 - smoothstep(0.04, 0.25, uJaw)));   // v206: ท่าปกติปากปิด → ลิ้น/เหงือกเก็บเข้าปากหมด
           vec3 mc = vec3(uHX, uNoseY - 0.13 * uH, uNoseZ - 0.22 * uL);
           transformed = mix(transformed, mc, ins);
         }
