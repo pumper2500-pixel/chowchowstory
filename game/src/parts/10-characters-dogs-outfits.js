@@ -1016,6 +1016,7 @@ vec3 ccsBumpN(vec3 sp, vec3 sn, vec2 dH, float fd) {   // v188: ผิวผ้�
           vec3 chinC = uRecolor > 0.5 ? mix(uDark, uLight, 0.65) : mix(uLidC, vec3(0.86, 0.76, 0.62), 0.45);
           chinC *= 0.66 + 0.45 * l + 0.08 * sin(vPosM.x * 900.0) * sin(vPosM.y * 700.0);
           chinC = mix(chinC, chinC * 0.9, seam);
+          chinC *= mix(0.6, 1.0, smoothstep(0.012 * uL, 0.045 * uL, abs(mq.x)));   // v208: ร่องกลางใต้จมูกเป็นเงาขน กลืนกับแก้มย้อย (ไม่เป็นจุดขาว)
           tgw *= 1.0 - clz;
           base = mix(base, chinC, clz * 0.95);
         }
@@ -1447,7 +1448,7 @@ vec3 ccsFoldN(vec3 n, vec4 f) { float c = cos(f.x), s = sin(f.x); return vec3(n.
           vec3 mq = position - uNose3;
           float noseM = 1.0 - smoothstep(0.06 * uH, 0.09 * uH, length(mq * vec3(1.0, 1.0, 0.8)));
           float lipM = (1.0 - smoothstep(0.06 * uL, 0.1 * uL, abs(mq.x))) * (1.0 - smoothstep(-0.03 * uH, 0.0, mq.y)) * smoothstep(-0.13 * uH, -0.1 * uH, mq.y) * smoothstep(-0.1 * uL, -0.06 * uL, mq.z);   // v151: เฉพาะริมฝีปาก (คาง/ใต้ปากมีขนปิดเหมือนเดิม ไม่เลอะดำ)
-          fm *= (1.0 - eyeM) * (1.0 - noseM) * (1.0 - lipM * uChow * (1.0 - 0.85 * uChinF * (1.0 - smoothstep(0.06, 0.25, uJaw)) * (1.0 - smoothstep(-0.085 * uH, -0.075 * uH, mq.y))));   // v206: หุบปากท่าปกติ → ริมปากล่างมีขนคลุม
+          fm *= (1.0 - eyeM) * (1.0 - noseM) * (1.0 - lipM * uChow * (1.0 - 0.9 * uChinF * (1.0 - smoothstep(0.06, 0.25, uJaw)) * smoothstep(-0.03 * uH, -0.05 * uH, mq.y)));   // v208: ปากปิด → ขอบแก้มย้อย+ริมปากล่างมีขนคลุม กลืนกับขนคาง (ไม่เป็นขอบแข็ง)   // v206: หุบปากท่าปกติ → ริมปากล่างมีขนคลุม
           if (uGlass > 0.5) {   // v205: ใส่แว่น → ขนรอบเลนส์ทั้งสองข้าง (กว้างกว่าตา) สั้นลงมาก แว่นไม่จมในขนตอนหันหน้า/เงย/เอียง
             vec3 g1 = (position - uEyeL) / vec3(1.0, 0.8, 1.6), g2 = (position - uEyeR) / vec3(1.0, 0.8, 1.6);
             fm *= mix(0.12, 1.0, smoothstep(0.075 * uH, 0.115 * uH, min(length(g1), length(g2))));
@@ -1543,9 +1544,11 @@ vec3 ccsFoldN(vec3 n, vec4 f) { float c = cos(f.x), s = sin(f.x); return vec3(n.
             transformed += vec3(0.0, 0.04 * uH + 0.012 * uH * (1.0 - cxk), -0.09 * uL * cxk - 0.01 * uL) * lbW * cf;   // กลางไม่หดหลัง → อุดร่องระหว่างแก้มย้อยสองข้าง (ระบายสีขน)
             float ax = abs(mqV.x) / (0.15 * uL);
             float jl = (1.0 - smoothstep(0.75, 1.0, ax)) * smoothstep(-0.02 * uH, -0.05 * uH, mqV.y) * (1.0 - smoothstep(-0.085 * uH, -0.1 * uH, mqV.y)) * smoothstep(-0.2 * uL, -0.12 * uL, mqV.z) * (1.0 - lbW);
-            transformed += vec3(0.0, -0.03 * uH * (1.0 - 0.45 * ax * ax) - 0.034 * uH * (1.0 - smoothstep(0.0, 0.35, ax)), 0.008 * uL) * jl * cf;   // กลางร่องปากปิดเต็ม   // แก้มย้อยห้อยลง (กลางลงมากกว่า → ขอบล่างโค้ง)
+            transformed += vec3(0.0, -0.038 * uH * (1.0 - 0.45 * ax * ax) - 0.03 * uH * (1.0 - smoothstep(0.0, 0.35, ax)), 0.01 * uL) * jl * cf;   // กลางร่องปากปิดเต็ม
+            float lo = smoothstep(-0.05 * uH, -0.085 * uH, mqV.y);   // v208: ปลายล่างแก้มย้อยสองข้างหุบเข้าหากัน → ไม่มีร่องตัววี
+            transformed.x -= mqV.x * 0.65 * jl * cf * lo * (1.0 - smoothstep(0.2, 0.7, ax));   // แก้มย้อยห้อยลง (กลางลงมากกว่า → ขอบล่างโค้ง)
             float ch = (1.0 - smoothstep(0.12 * uL, 0.2 * uL, abs(mqV.x))) * smoothstep(-0.27 * uH, -0.2 * uH, mqV.y) * (1.0 - smoothstep(-0.15 * uH, -0.125 * uH, mqV.y)) * smoothstep(-0.28 * uL, -0.2 * uL, mqV.z) * (1.0 - lbW);
-            transformed += vec3(0.0, 0.04 * uH + 0.02 * uH * (1.0 - smoothstep(0.0, 0.07 * uL, abs(mqV.x))), 0.016 * uL) * ch * cf;   // คางยกขึ้นมาชนแก้มย้อย
+            transformed += vec3(0.0, 0.048 * uH + 0.02 * uH * (1.0 - smoothstep(0.0, 0.07 * uL, abs(mqV.x))), 0.02 * uL) * ch * cf;   // คางยกขึ้นมาชนแก้มย้อย
           }
           if (uMuz > 0.001) {   // v205: ท่าปกติหุบปาก → โครงจมูก/ปาก/แก้มย้อยใหญ่ขึ้น (หน้าไม่เล็กแหลม) · อ้าปาก/ท่าอื่น = เดิม
             vec3 mC = uNose3 + vec3(0.0, -0.1 * uH, -0.13 * uL);
@@ -2741,7 +2744,7 @@ vec3 ccsLife(vec3 p){
       try {
         q ? localStorage.setItem("ccsFace", q) : (q = localStorage.getItem("ccsFace"));
       } catch (e) {}
-      ccsFaceV = q !== "204";
+      ccsFaceV = q === "205";   // v208: เลือกแบบ A (โครงเดิม) เป็นค่าเริ่มต้น
     }
     return ccsFaceV;
   }
@@ -3448,6 +3451,10 @@ ${ccsLifeGL}
     }
     ((s.uScr.value = 1.1 * l.scr), (s.uScrPh.value = i.t * 26));
     ccsAnimPost(n, a, l, c, e, t);   // v190
+    if (n.chowF && s.uJaw) {   // v208: ขยับปากนุ่มนวล — สปริงหน่วงพอดี (ค่อย ๆ เริ่ม ค่อย ๆ หยุด ไม่กระตุก)
+      let tg = s.uJaw.value, x = n.ccsJwO ?? tg, v = n.ccsJwV ?? 0, w = n.ccsCarryM || gp(n) === "bark" ? 22 : 13, dt = Math.min(e, 0.05);
+      ((v += (w * w * (tg - x) - 2 * w * v) * dt), (x += v * dt), (n.ccsJwV = v), (n.ccsJwO = x), (s.uJaw.value = Math.max(0, x)));
+    }
     let w = Math.min(1, l.sit + l.lie + l.bow + l.crouch + Math.abs(l.raise) + l.shake + l.tremble + l.bounce + l.roll);
     s.uHeadT && ((s.uHeadT.value.x = CCS_FLOP.dy * (l.flop ?? 0) - 0.05 * (l.nk ?? 0)), (s.uHeadT.value.y = CCS_FLOP.dz * (l.flop ?? 0) + 0.07 * (l.nk ?? 0)));   // v194: ยืดคอยื่นหัวลงไปกิน/ดื่ม
     s.uGnd && (i.body.updateMatrix(), r.updateMatrix(), ccsGM.multiplyMatrices(i.body.matrix, r.matrix), s.uGnd.value.set(ccsGM.elements[1], ccsGM.elements[5], ccsGM.elements[9], ccsGM.elements[13]));   // v165: พื้นในพิกัดตัวหมา
