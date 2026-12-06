@@ -1569,7 +1569,7 @@
       [-50, -26],
     ],
     BA = {},
-    OA = ["cream", "white", "black"],
+    OA = ["cream", "black"],
     L4 = new URLSearchParams(location.search).get("cdn"),
     M6 = L4 ?? "https://chowchowstory-cdn.pumper2500.workers.dev/farm/",
     l1 = window.__M || (!L4 && (!/^https:/.test(location.protocol) || /localhost|127\.0\.0\.1/.test(location.hostname))) ? "" : M6,   // v149: บนเว็บจริงโหลดโมเดล/เพลงจาก Cloudflare เสมอ (Vercel ไม่มีไฟล์พวกนี้แล้ว)

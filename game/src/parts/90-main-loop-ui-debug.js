@@ -2951,7 +2951,7 @@
       o = [
         [["chow_cream", 1], ["labrador", 0.6], ["chihuahua", 1], ["bulldog", 0.85]],
         [["chow_black", 1], ["poodle", 1], ["sharpei", 0.78], ["pharaoh", 0.6]],   // v213: ลบเชาเชาสีแดง/บลูออก
-        [["chow_white", 1], ["chow_cream", 1], ["bulldogpup", 0.95], ["chow_black", 1]],
+        [["chow_cream", 1], ["chow_black", 1], ["bulldogpup", 0.95], ["chihuahua", 1]],   // v214: ลบเชาเชาสีขาวด้วย เหลือครีม/ดำ
       ];
     [-3.5, 0, 3.5].forEach((r, a) => {
       let c = i.origin.x + r,
@@ -4003,14 +4003,6 @@
         make: () => ui("black", 0.52),
       },
       {
-        key: "chow_white",
-        name: "ลูกเชาเชาสีขาว",
-        icon: "☁️",
-        price: 1400,
-        note: "ขาวฟูเหมือนก้อนเมฆ",
-        make: () => ui("white", 0.52),
-      },
-      {
         key: "poodle",
         name: "พุดเดิ้ล",
         icon: "🐩",
@@ -4172,15 +4164,16 @@
               : e.pos.clone().add(new H(Math.sin(n * 2.1) * (1.2 + n * 0.4), 0, Math.cos(n * 2.1) * (1.2 + n * 0.4))),
           o = t.pos.distanceTo(s);
         o > 12 && t.pos.copy(h1(s.clone()));
+        let sW = typeof ccsTrailTarget == "function" ? ccsTrailTarget(t, s, n, i) : s;   // v214: มีของบัง → เดินตามรอยทางของน้องแทนการพุ่งชน
         {
           let c = t;
           if ((c.jam ?? (c.jam = 0), c.lastP && c.lastV && c.lastV.lengthSq() > 1e-6 && o > 1.4)) {
             let l = c.lastV.length();
-            jA.copy(t.pos).sub(c.lastP).setY(0).dot(c.lastV) / l < l * 0.35
+            jA.copy(t.pos).sub(c.lastP).setY(0).length() < l * 0.35   /* v214: เลี้ยวอ้อมของยังนับว่าไปได้ */
               ? (c.jam += i)
               : (c.jam = Math.max(0, c.jam - i * 1.5));
           } else c.jam = Math.max(0, c.jam - i * 1.5);
-          if (c.jam > 1) {
+          if (c.jam > 2.2) {
             c.jam = 0;
             let h =
               [...Vs.slice(1, 8), e.pos.clone()].find((f) => f.distanceTo(t.pos) > 0.8 && !ri(f, 0.35, !1, !0)) ??
@@ -4193,7 +4186,7 @@
         (r.vel ?? (r.vel = new H()),
           o > 0.95 ? (r.go = !0) : o < 0.45 && (r.go = !1),
           r.go
-            ? Xt.copy(s)
+            ? Xt.copy(sW)
                 .sub(t.pos)
                 .setY(0)
                 .normalize()
@@ -4203,14 +4196,16 @@
         let a = r.vel.length();
         if (a > 0.08) {
           let c = t.pos.clone().addScaledVector(r.vel, i);
-          if (!ri(c, 0.3, !1, !0) || hl(c, 0.3) < hl(t.pos, 0.3) || t.stuck > 0.6) (t.pos.copy(c), (t.stuck = 0));
+          if (!ri(c, 0.3, !1, !0) || hl(c, 0.3) < hl(t.pos, 0.3)) (t.pos.copy(c), (t.stuck = 0));
+          else if (typeof ccsSteerMove == "function" && ccsSteerMove(t, r.vel.x / a, r.vel.z / a, a, i, 0.3, !0)) ((t.stuck = 0), (t.stF = 1));   // v214: เลี้ยวหลบเอง
+          else if (t.stuck > 0.6) (t.pos.copy(c), (t.stuck = 0));
           else {
             let l = t.pos.clone();
             l.x = c.x;
             let h = t.pos.clone();
             ((h.z = c.z), ri(l, 0.3, !1, !0) ? (ri(h, 0.3, !1, !0) ? (t.stuck += i) : t.pos.copy(h)) : t.pos.copy(l));
           }
-          ((t.spd = a), (t.dir = Math.atan2(r.vel.x, r.vel.z)), r.lastV?.copy(r.vel).multiplyScalar(i));
+          ((t.spd = a), (t.dir = t.stF ? t.stA : Math.atan2(r.vel.x, r.vel.z)), (t.stF = 0), r.lastV?.copy(r.vel).multiplyScalar(i));
         } else ((t.spd = 0), o < 2.5 && (t.dir = Math.atan2(e.pos.x - t.pos.x, e.pos.z - t.pos.z)));
         {   // v203: ไม่ซ้อนทับตัวน้อง/เพื่อนตัวอื่น (เดิมยืนจมเข้าไปในตัวกันเป็นภาพซ้อน)
           let mn = 0.95, dx = t.pos.x - e.pos.x, dz = t.pos.z - e.pos.z, q = Math.hypot(dx, dz);
@@ -4227,6 +4222,7 @@
             l = go(t.pos.x, t.pos.z);
           ((c.wade = (c.wade ?? 0) + (l - (c.wade ?? 0)) * Math.min(1, i * 6)),
             (t.rig.root.position.y -= c.wade),
+            (t.rig.ccsSwimD = c.wade),   // v214: เพื่อนว่ายน้ำท่าเดียวกับน้อง (ลอยตัว หัวพ้นน้ำ) — เดิมเดินจมลงไปทั้งหัว
             l > 0.12 &&
               t.spd > 0.6 &&
               (c.wetT = (c.wetT ?? 0) - i) < 0 &&
@@ -4889,7 +4885,7 @@
       ze("beach_house") || pt.push({ x: Ut.x, z: Ut.z + 2.9, hw: 2.8, hd: 2.1 }),
       pt.push({ x: Oc.x, z: Oc.z, hw: 0.9, hd: 0.7 }),
       fk());
-    z.comps && (z.comps = z.comps.map((k) => (k === "chow_red" ? "chow_cream" : k === "chow_blue" ? "chow_black" : k)));   // v213: เชาเชาสีแดง/บลูเลิกใช้ → เปลี่ยนเป็นครีม/ดำ
+    z.comps && (z.comps = z.comps.map((k) => (k === "chow_red" || k === "chow_white" ? "chow_cream" : k === "chow_blue" ? "chow_black" : k)));   // v213: เชาเชาสีแดง/บลูเลิกใช้ → เปลี่ยนเป็นครีม/ดำ
     for (let n of z.comps ?? []) BE(n, mo.clone().add(new H(0, 0, 2.6)));
     (Le[0].pos.copy(mo).add(new H(0, 0, 0.9)), (j.yaw = 0), (Le[0].dir = 0));
     for (let n of Le.slice(1)) z.found.includes(n.idx) && (n.found = !0);
@@ -4951,6 +4947,8 @@
         holdO: () => ccsHold,
         rollers: () => ccsRollers,
         furList: () => ccsFurList,
+        rackBread: (k) => ccsRackBread(k),
+        foodFn: (k) => ccsFoodFn(k),
         vaccStamp: (s) => ccsVaccStamp(s ?? "💉 วัคซีน"),
         vaccBook: () => ccsVaccBook(),
         giftEat: () => ccsFreeGift && ccsGiftTake(Le[0].pos.clone()),
@@ -5029,7 +5027,7 @@
         rip: () => ccsRipGet(),
         ripDrop: (x, z, r, a) => ccsRipDrop(x, z, r, a),
         ripFeed: (dt, t) => ccsRipFeed(dt, t),
-        cloudInfo: () => ({ ...ccsCloudInfo, ver: "farm-v213" }),
+        cloudInfo: () => ({ ...ccsCloudInfo, ver: "farm-v214" }),
         fluff: (a, b, c) => ccsFluff(a, b, c),
         swashAt: (x, z) => ccsSwashAt(x, z),
         wet: () => ccsWet,

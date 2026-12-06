@@ -747,8 +747,7 @@ vObj = position;`,
     o0 = {
       orange: { name: "ส้มแดง (ต้นฉบับ)" },
       cream: { name: "ครีม", dark: 12094040, light: 16773334 },
-      white: { name: "ขาว", dark: 14077892, light: 16777215 },
-      black: { name: "ดำ", dark: 1315090, light: 9076344 },
+      black: { name: "ดำ", dark: 920589, light: 6379604 },   // v214: ดำเข้มขึ้น 30%
       // v213: ลบสีแดงเข้ม/บลูออกจากเกม (ใช้แค่สีหลัก)
     };
   function ui(i = "orange", e = 1, t = "chow", n) {
@@ -3469,7 +3468,9 @@ ${ccsLifeGL}
     ccsAnimPost(n, a, l, c, e, t);   // v190
     if (n.chowF && s.uJaw) {   // v208: ขยับปากนุ่มนวล — สปริงหน่วงพอดี (ค่อย ๆ เริ่ม ค่อย ๆ หยุด ไม่กระตุก)
       let tg = s.uJaw.value, x = n.ccsJwO ?? tg, v = n.ccsJwV ?? 0, w = n.ccsCarryM || gp(n) === "bark" ? 22 : 13, dt = Math.min(e, 0.05);
-      ((v += (w * w * (tg - x) - 2 * w * v) * dt), (x += v * dt), (n.ccsJwV = v), (n.ccsJwO = x), (s.uJaw.value = Math.max(0, x)));
+      // v214: สูตรสปริงแบบแม่นยำ (เดิมคำนวณทีละก้าว ตอนเฟรมช้า เช่นมือถือ 20–30 fps ค่ากระโดดเกินแล้วแกว่ง → ปากกระตุก/ของที่คาบงอกระพริบ)
+      let y0 = x - tg, ka = (v + w * y0) * dt, ex = Math.exp(-w * dt);
+      ((x = tg + (y0 + ka) * ex), (v = (v - w * ka) * ex), (n.ccsJwV = v), (n.ccsJwO = x), (s.uJaw.value = Math.max(0, x)));
     }
     let w = Math.min(1, l.sit + l.lie + l.bow + l.crouch + Math.abs(l.raise) + l.shake + l.tremble + l.bounce + l.roll);
     s.uHeadT && ((s.uHeadT.value.x = CCS_FLOP.dy * (l.flop ?? 0) - 0.05 * (l.nk ?? 0)), (s.uHeadT.value.y = CCS_FLOP.dz * (l.flop ?? 0) + 0.07 * (l.nk ?? 0)));   // v194: ยืดคอยื่นหัวลงไปกิน/ดื่ม

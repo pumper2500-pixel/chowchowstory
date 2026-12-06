@@ -668,15 +668,13 @@
     if (!u.uBlink) return;
     let w = a.want, sleep = w === "sleep" || !!n.ccsSleep;
     F.bl -= e;
-    // v213: กะพริบเร็วขึ้น (0.1 วิ) ปิด-เปิดทันทีไม่หน่วง → ไม่เห็นเปลือกตาค้างครึ่ง ๆ
-    let BK = 0.1;
-    F.bl < 0 && ((F.bk = BK), (F.bl = Math.random() < 0.2 ? 0.25 : 2.2 + Math.random() * 4.5));
+    // v214: กลับไปกะพริบแบบ v202-203 (เปลือกตาเลื่อนลงปิดตาดำนุ่ม ๆ)
+    F.bl < 0 && ((F.bk = 0.17), (F.bl = Math.random() < 0.2 ? 0.28 : 2.2 + Math.random() * 4.5));
     let bl = 0;
-    F.bk > 0 && ((F.bk -= e), (bl = Math.sin(Math.min(1, Math.max(0, 1 - F.bk / BK)) * Math.PI)), (bl = bl > 0.35 ? 1 : 0));
+    F.bk > 0 && ((F.bk -= e), (bl = Math.sin(Math.min(1, Math.max(0, 1 - F.bk / 0.17)) * Math.PI)));
     let sq = w === "happy" || w === "roll" || w === "bellyup" ? 0.5 : w === "yawn" ? (a.t < 2.3 ? 1 : 0) : w === "stretch" ? (a.t > 0.35 && a.t < 1.5 ? 0.85 : 0.2) : w === "howl" ? (a.t > 0.6 && a.t < 3.6 ? 0.7 : 0) : w === "beg" || w === "paw" || w === "groom" || w === "sad" ? 0.3 : w === "avert" ? 0.4 : w === "eat" || w === "drink" || w === "dig" || w === "eatfloor" ? 0.22 : w === "chewtoy" ? 0.3 : w === "bark" ? 0.12 : 0,
       tg = sleep ? 1 : Math.max(bl, sq);
-    (F.sq ??= 0), (F.sq += ((sleep ? 1 : sq) - F.sq) * Math.min(1, e * (sleep ? 2.5 : 9)));
-    ((F.lid = Math.max(bl, F.sq)), (u.uBlink.value = F.lid));
+    ((F.lid += (tg - F.lid) * Math.min(1, e * (bl > 0.05 ? 45 : sleep ? 2.5 : 9))), (u.uBlink.value = F.lid));
     let g = n.gait, run = g ? Math.min(1, (g.amp ?? 0) * 2.2) : 0,
       p = w === "happy" || w === "roll" || w === "beg" || w === "bellyup" || w === "paw" ? 0.5 : w === "scared" ? 0.75 : w === "sad" ? 0.65 : w === "howl" ? 0.55 : w === "alert" || w === "look" || w === "tilt" || w === "sniff" || w === "bark" ? -0.16 : sleep || w === "lie" || w === "stretch" || w === "yawn" ? 0.32 : w === "dig" || w === "eat" || w === "drink" || w === "groom" || w === "eatfloor" ? 0.15 : w === "chewtoy" ? 0.4 : 0;
     n.ccsA?.sw > 0.3 && (p = 0.42);   // v190: ว่ายน้ำ หูลู่
