@@ -2360,6 +2360,7 @@
       oi.update(t),
       wH(t, e));
     for (let s of I4) s.update(t);
+    (ccsSafe(ccsV217Tick, Math.min(0.05, e), t), ccsSafe(ccsWorldTick, Math.min(0.05, e), t));   // v217
     if ((AA(t), Lk(t), !Bp && j.started)) {
       let s = _i();
       s && (Bp = pM(s));
@@ -2468,6 +2469,7 @@
         (h ? 0.7 : 1) *
         (j.wade > 0.15 ? (ccsHG("swim") ? 1.15 : 0.6) * (ccsBuffOn("swim") ? 1.25 : 1) : 1) *
         (co.cur.r > 0.3 && !Se && ccsSetOn("rain") ? 1.1 : 1) *
+        (typeof ccsLifeSpd == "function" ? ccsLifeSpd() : 1) *   // v217: ชุดเซ็ตใหม่ + นิสัยซน
         (j.running ? 1.7 : 1) *
         (1 + ccsSt("speed") * 0.0025) *
         a *

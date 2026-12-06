@@ -633,6 +633,7 @@
     (i.key === "p" || i.key === "P") && j.started && !C0() && ccsSnapSoon(`${pl[0]?.name ?? "น้อง"} เที่ยวเล่น`, 0.05);
   });
   it("cmdBtn")?.addEventListener("click", () => ccsCmdMenu());
+  typeof ccsLifeWire == "function" && ccsLifeWire();   // v217: 💕 🎓 📅 📷 🐚 🏮
   it("packBtn")?.addEventListener("click", () => ccsPackMenu());   // v194: กระเป๋าเป้
   addEventListener("keydown", (i) => {
     (i.key === "b" || i.key === "B") && j.started && !C0() && ccsPackMenu();
@@ -778,6 +779,7 @@
   function Ai(i, e = 1) {
     let t = xn.stats ?? (xn.stats = {});
     ((t[i] = (t[i] ?? 0) + e), p0(!0));
+    typeof ccsDailyEv == "function" && ccsDailyEv(i, e);   // v217: ภารกิจรายวัน + ความผูกพัน
   }
   var C1 = (i) =>
       i === "lvl" ? Ma().lvl : i === "case" ? Math.max(xn.stats?.case ?? 0, bi.casesSolved ?? 0) : (xn.stats?.[i] ?? 0),
@@ -2228,7 +2230,7 @@
       return;
     }
     if (o.it > o.next) {
-      let L3 = i === Le[0]?.rig ? W3 : (ccsW3x ??= [...W3, ["dig", 4, 2.6, 3.4], ["search", 5, 2, 3]]),   // v204: เพื่อน/ลูกหมามีท่าเพิ่ม (ขุดดิน ดมหาของ)
+      let L3 = i === Le[0]?.rig ? ccsPersIdle(i, W3, 1) : ccsPersIdle(i, (ccsW3x ??= [...W3, ["dig", 4, 2.6, 3.4], ["search", 5, 2, 3]]), 0),   // v217: นิสัยมีผลกับท่าตอนว่าง   // v204: เพื่อน/ลูกหมามีท่าเพิ่ม (ขุดดิน ดมหาของ)
         a = L3.reduce((h, f) => h + f[1], 0),
         c = Math.random() * a,
         l = L3[0];

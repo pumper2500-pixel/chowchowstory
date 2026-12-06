@@ -725,6 +725,7 @@
   function Tk(i) {
     ccsClawDaily();
     let e = i.pos;
+    if (typeof ccsLifeActTop == "function" && ccsLifeActTop(i)) return;   // v217: บทเรียน/สตูดิโอ/ฟุตบอล มาก่อนทุกอย่าง
     {   // v195: คาบของเล่นอยู่ → ปุ่มวางตรงนี้ · ในบ้านใกล้ของเล่น → กัดเล่น (ประตู/เตียงยังมาก่อน)
       let hA = typeof ccsHoldAction == "function" ? ccsHoldAction(i) : null,
         nearDoor = (Rn && Se === Rn && (e.distanceTo(Rn.exit) < 1.4 || e.distanceTo(Rn.bed) < 1.6)) || (!Se && typeof mo != "undefined" && e.distanceTo(mo) < 2.2);
@@ -863,6 +864,8 @@
           () => iC(h, i),
         );
     }
+    if (!Se && HA(e)) return;
+    if (typeof ccsWorldAct == "function" && ccsWorldAct(i)) return;   // v217: ของหายาก สัตว์ในเมือง ของเทศกาล ป้ายฟุตบอล   // v217: งานรับ/ส่งพัสดุหน้าร้าน มาก่อนปุ่มเข้าร้าน (เดิมปุ่มเข้าร้านทับ วางพัสดุไม่ได้)
     for (let h of zn)
       if (e.distanceTo(h.door) < 2) return nt(`🚪 เข้า${h.def.name}`, () => MT(h));
     {
@@ -4892,6 +4895,7 @@
     (AT(z.rainToday),
       Ei(),
       (window.__ccs = {
+        v217: () => ({ life: ccsLife, ev: ccsDailyEv, bond: ccsBondAdd, lv: ccsBondLv, les: ccsLesStart, lesS: () => ccsLes, press: ccsLesPress, studio: ccsStudioStart, stuSel: ccsStuSel, stu: () => ccsStudio, soc: ccsSocStart, socS: () => ccsSoc, socEnd: ccsSocEnd, kick: ccsSocKickMe, rare: (id, p) => ccsRareSpawn(CCS_RARE.find((q) => q.id === id), p), rareObj: ccsRareObj, anim: () => ccsAnim, fest: ccsFestNow, festTok: () => ccsFestTok, festDeco: () => ccsFestDeco, come: () => ccsCome, idle: (v) => ((ccsIdleT = v), (ccsComeCD = 0)), daily: ccsDailyPanel, trick: ccsDoTrick, act: () => document.getElementById("act")?.dataset.label, pitch: () => [xt.x, xt.z, Yc, ccsZH], fo: () => fo }),
         resetCamera: ud,
         flopCfg: CCS_FLOP,
         wfx: { shake: () => ccsDoShake(Le[0]), splash: (e) => tl.burst(Le[0].pos.clone(), dE(Le[0].pos), e), t: () => ccsWT, hold: (v) => (ccsWHold = v), emit: (...a) => ccsWEmit(...a), wet: ccsWet, W: () => ccsW },
@@ -5033,7 +5037,7 @@
         rip: () => ccsRipGet(),
         ripDrop: (x, z, r, a) => ccsRipDrop(x, z, r, a),
         ripFeed: (dt, t) => ccsRipFeed(dt, t),
-        cloudInfo: () => ({ ...ccsCloudInfo, ver: "farm-v216" }),
+        cloudInfo: () => ({ ...ccsCloudInfo, ver: "farm-v217" }),
         fluff: (a, b, c) => ccsFluff(a, b, c),
         swashAt: (x, z) => ccsSwashAt(x, z),
         wet: () => ccsWet,

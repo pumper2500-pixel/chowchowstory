@@ -336,7 +336,7 @@
       // หันหน้าน้องและกล้องไปทางทะเล/ภูเขาไฟ
       let n = (ccsIsle ? ccsIsle.g.position.x : -60) - i.root.position.x,
         s = (ccsIsle ? ccsIsle.g.position.z : Rt + 305) - i.root.position.z;
-      ((ccsRide = { k: e, trav: 0, topDone: !1, yaw: Math.atan2(n, s) }), (j.yaw = Math.atan2(-n, -s)), (j.pitch = 0.12));
+      (typeof ccsDailyEv == "function" && ccsDailyEv("ferris"), (ccsRide = { k: e, trav: 0, topDone: !1, yaw: Math.atan2(n, s) }), (j.yaw = Math.atan2(-n, -s)), (j.pitch = 0.12));
     })(),
       (i.hold = 0), De("🎡 ขึ้นกระเช้าแล้ว! ลากจอ (หรือจอยขวา) หมุนมุมมองชมวิว · หมุนครบ 1 รอบแล้วลงเอง", 3600));
     for (let n of Le.slice(1)) n.found && ((n.rideHide = !0), (n.rig.root.visible = !1));
@@ -372,6 +372,7 @@
       let BD = window.ccsBathDir ?? CCS_BATH.dir, BY = window.ccsBathY ?? CCS_BATH.y;
       d && (d.pos.set(b.x, 0, b.z), (d.dir = BD), (d.rig.yaw = BD), (d.rig.root.rotation.y = BD), d.rig.root.position.set(b.x, j.gy + BY, b.z));
     }
+    typeof ccsStudioCam == "function" && ccsStudioCam(e);   // v217: กล้องสตูดิโอถ่ายรูป
     ccsShake > 0.001 && (Lt.position.x += (Math.random() - 0.5) * ccsShake, (Lt.position.y += (Math.random() - 0.5) * ccsShake), (ccsShake *= Math.pow(0.2, e)));
   }
   // ===== v93: เกาะภูเขาไฟกลางทะเล ปะทุ + ลาวาไหล =====

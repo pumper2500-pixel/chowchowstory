@@ -244,7 +244,7 @@
     P.t += e;
     (P.ht = (P.ht ?? 0) - e) < 0 && ((P.ht = 0.7), rt("💕", t.pos.clone().setY(1.05), "cool"));
     if (P.t > 2.8) {
-      ((z.compLove = (z.compLove ?? 0) + 1), _t(z), (ccsPat = null), ccsDogSay?.("happy"), rt(`😊 ${t.sale?.name ?? "เพื่อน"} ชอบมาก! ความสนิท 💕 ${z.compLove}`, t.pos.clone().setY(1.3), "cool"));
+      (typeof ccsDailyEv == "function" && ccsDailyEv("pat"), (z.compLove = (z.compLove ?? 0) + 1), _t(z), (ccsPat = null), ccsDogSay?.("happy"), rt(`😊 ${t.sale?.name ?? "เพื่อน"} ชอบมาก! ความสนิท 💕 ${z.compLove}`, t.pos.clone().setY(1.3), "cool"));
     }
   }
   // ===== v214: AI เดินหลบสิ่งกีดขวางเอง (เพื่อนเดินตาม / ในบ้าน / ไล่จับ) =====
@@ -418,9 +418,12 @@
       }
       // ไม่คืบหน้าเข้าหาเป้า 1.3 วิ (เดินเลียบรั้วไปมา) → วางเส้นทางอ้อม
       let dq = Math.hypot(s.x - t.pos.x, s.z - t.pos.z);
-      dq < (t.pgB ?? 1e9) - 0.35 ? ((t.pgB = dq), (t.pgT = 0)) : (t.pgT = (t.pgT ?? 0) + i);
-      if (t.pgT > 1.3 && dq > 1.6) {
-        ((t.pgT = 0), (t.pgB = dq), (t.opT = 0));
+      (t.opCD = (t.opCD ?? 0) - i), t.pgP ??= t.pos.clone();
+      dq < (t.pgB ?? 1e9) - 0.35 ? ((t.pgB = dq), (t.pgT = 0), t.pgP.copy(t.pos)) : (t.pgT = (t.pgT ?? 0) + i);
+      // v217: วางเส้นทางเฉพาะตอน "ติดจริง" (ตัวเองแทบไม่ได้ขยับ + มองไม่เห็นเป้า) · ไม่ใช่แค่น้องเดินหนีไปเรื่อย ๆ — เดิมคำนวณถี่จนเกมกระตุก
+      if (t.pgT > 1.3 && dq > 1.6 && Math.hypot(t.pos.x - t.pgP.x, t.pos.z - t.pgP.z) > 1.4) ((t.pgT = 0), (t.pgB = dq), t.pgP.copy(t.pos));
+      if (t.pgT > 1.3 && dq > 1.6 && t.opCD <= 0 && !ccsLOS(t.pos.x, t.pos.z, s.x, s.z, 0.28, !0, 0.4)) {
+        ((t.pgT = 0), (t.pgB = dq), (t.opT = 0), (t.opCD = 3.5), t.pgP.copy(t.pos));
         let pth = ccsGridPathW(t.pos, s, (t.opMg = t.opMg === 9 ? 18 : 9));   // หาไม่เจอในวงแคบ → ครั้งถัดไปขยายวง
         if (pth?.length) return (t.opath = pth), pth[0];
       }

@@ -3227,6 +3227,21 @@ ${ccsLifeGL}
         (t > 0 ? (n.pr = v) : (n.pl = v), (n.sit = 1), (n.curl = 0.55), (n.hx = 0.14), (n.hz = -0.14 * t), (n.hy = 0.1 * t), (n.wag = 10), (n.jaw = 0.05));
         break;
       }
+      case "highfive": {   // v217: ไฮไฟว์ — นั่ง ยกขาหน้าข้างเดียวขึ้นสูง เงยหน้ามองมือ
+        let u = Math.min(1, Math.max(0, (e - 0.2) / 0.4)), v = 1.75 * u + (e > 0.9 && e < 1.15 ? -0.25 : 0) * u;
+        (t > 0 ? (n.pr = v) : (n.pl = v), (n.sit = 1), (n.curl = 0.1), (n.reach = 0.45 * u), (n.hx = -0.32 * u), (n.hz = -0.1 * t), (n.wag = 16), (n.jaw = 0.5 * u));
+        break;
+      }
+      case "wave": {   // v217: โบกมือทักทาย — นั่ง ยกขาหน้าโบกไปมา
+        let u = Math.min(1, Math.max(0, (e - 0.2) / 0.4)), v = (1.3 + Math.sin(e * 9) * 0.28) * u;
+        (t > 0 ? (n.pr = v) : (n.pl = v), (n.sit = 1), (n.curl = 0.4), (n.reach = 0.2 * u), (n.hx = -0.12), (n.hz = Math.sin(e * 4.5) * 0.12), (n.wag = 15), (n.jaw = 0.45 + Math.abs(Math.sin(e * 6)) * 0.2));
+        break;
+      }
+      case "dance": {   // v217: เต้น — นั่งชันตัว ยกขาหน้าสลับซ้ายขวาตามจังหวะ ส่ายหัว
+        let b = Math.sin(e * 7.5), u = Math.min(1, e / 0.4);
+        ((n.sit = 1), (n.pl = Math.max(0, b) * 1.25 * u), (n.pr = Math.max(0, -b) * 1.25 * u), (n.curl = 0.5), (n.hx = -0.35), (n.hz = b * 0.22), (n.hy = Math.sin(e * 3.75) * 0.25), (n.bounce = 1), (n.wag = 18), (n.jaw = 0.6 + Math.abs(b) * 0.3));
+        break;
+      }
       case "patpaw": {   // v205: ลูบหัวเพื่อน — ยกขาหน้า (จากท่าขอมือ) ยื่นไปแตะหัวเพื่อนแล้วลูบขึ้นลงเบา ๆ
         let u = Math.min(1, Math.max(0, (e - 0.2) / 0.45)), v = (1.45 + Math.sin(e * 6.5) * 0.22) * u;
         (t > 0 ? (n.pr = v) : (n.pl = v), (n.sit = 0.3), (n.curl = 0.15), (n.reach = 1.1 * u), (n.hx = 0.36), (n.hz = -0.1 * t), (n.hy = 0.06 * t), (n.wag = 13), (n.jaw = 0.04));

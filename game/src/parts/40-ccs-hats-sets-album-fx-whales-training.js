@@ -328,6 +328,7 @@
   }
   // เรียกทันทีหลังวาดภาพลงจอในเฟรมเดียวกัน (ภาพยังอยู่ในบัฟเฟอร์)
   function ccsSnapAfterRender() {
+    if (typeof ccsStudioGrab == "function" && ccsStudioGrab()) return;   // v217: สตูดิโอถ่ายรูป
     if (!ccsSnapQ || ccsSnapQ.t > 0) return;
     let i = ccsSnapQ;
     ccsSnapQ = null;
@@ -1196,8 +1197,9 @@ varying float vJz;
       "🐾 สั่งน้อง",
       `<p class="note">พลังเชื่อฟัง ${i.toFixed(1)}/100 · โชว์ใกล้ชาวเมือง (ไม่เกิน 4 ม.) ได้ทิปคนละครั้งต่อวัน · ฝึกเพิ่มที่ "โต๊ะหยุด" กับครูฝึก</p>${ccsCmds
         .map(([e, t, n]) => `<div class="row"><div class="ic">${t.split(" ")[0]}</div><div class="nm"><b>${t.split(" ")[1]}</b><small>${i >= n ? "ใช้ได้แล้ว" : `🔒 ต้องเชื่อฟัง ${n}`}</small></div><button class="buy" data-cmd="${e}" ${i >= n ? "" : "disabled"}>สั่ง!</button></div>`)
-        .join("")}`,
+        .join("")}${typeof ccsTrickHtml == "function" ? ccsTrickHtml() : ""}`,
     ),
+      typeof ccsTrickWire == "function" && ccsTrickWire(),   // v217: ท่าพิเศษที่สอนแล้ว
       document.querySelectorAll("[data-cmd]").forEach((e) => e.addEventListener("click", () => ccsDoCmd(e.dataset.cmd))));
   }
   function ccsDoCmd(i) {
@@ -1889,6 +1891,7 @@ varying float vJz;
       { p: e.pos, v: e.spd, dir: e.dir ?? 0, r: 0.55 },
       ...ml.map((n) => ({ p: n.pos, v: n.spd, dir: n.dir, r: 0.3 })),
       ...Pr.map((n) => ({ p: n.pos, v: n.spd, dir: n.dir ?? 0, r: 0.4 })),
+      ...(typeof ccsSoc != "undefined" && ccsSoc ? ccsSoc.pl.filter((n) => n.temp).map((n) => ({ p: n.pos, v: n.spd, dir: n.dir ?? 0, r: 0.4 })) : []),   // v217: คู่แข่งฟุตบอล 2v2
     ];
     for (let n of _d) {
       for (let h of t) {

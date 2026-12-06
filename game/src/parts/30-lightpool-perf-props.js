@@ -698,8 +698,17 @@
       (i.needsUpdate = !0));
   }
   S0.addPass(c4);
+  // v217: จำกัดจำนวนพิกเซลที่วาดจริง — จอ 4K/จอความละเอียดสูง เดิมวาดเกิน 8–13 ล้านพิกเซลต่อเฟรม (ขนหลายชั้น + เงา + bloom) เฟรมเรตร่วง
+  //   ภาพสูง ≈ 1440p · กลาง/อัตโนมัติ ≈ 1080p+ · ต่ำ ≈ 900p · มือถือ ≈ 720p+ แล้วยืดขึ้นจอ (UI ยังคมตามจอจริง)
+  function ccsMaxPx() {
+    let q = typeof si != "undefined" ? si : "auto";
+    return q === "high" ? 3.7e6 : q === "mid" ? 2.4e6 : q === "low" ? 1.2e6 : typeof pa != "undefined" && pa ? 1.5e6 : 2.4e6;
+  }
+  var ccsPrWant = 1;
   function Vh(i) {
-    (dn.setPixelRatio(i), S0.setPixelRatio(i), S0.setSize(window.innerWidth, window.innerHeight));
+    ccsPrWant = i;
+    let cap = Math.sqrt(ccsMaxPx() / Math.max(1, window.innerWidth * window.innerHeight));
+    ((i = Math.max(0.35, Math.min(i, cap))), dn.setPixelRatio(i), S0.setPixelRatio(i), S0.setSize(window.innerWidth, window.innerHeight));
   }
   function Wh(i, e, t) {
     ((dn.shadowMap.enabled = !0),
@@ -800,6 +809,8 @@
       d4());
   }
   function d4() {
+    let cap = Math.max(0.35, Math.min(ccsPrWant, Math.sqrt(ccsMaxPx() / Math.max(1, window.innerWidth * window.innerHeight))));
+    Math.abs(dn.getPixelRatio() - cap) > 0.01 && (dn.setPixelRatio(cap), S0.setPixelRatio(cap));
     (dn.setSize(window.innerWidth, window.innerHeight),
       S0.setSize(window.innerWidth, window.innerHeight),
       (Lt.aspect = window.innerWidth / window.innerHeight),

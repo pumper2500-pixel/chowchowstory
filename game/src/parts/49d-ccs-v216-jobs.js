@@ -213,6 +213,7 @@
     De(`🎉 ${msg} ได้ ${pay}💰${first ? " (รวมโบนัสงานแรกของวัน)" : ""}${rk > rk0 ? ` · ⭐ เลื่อนระดับเป็น "${CCS_JOB_RANKS[rk - 1]}"!` : ""}`, 3400);
     rk > rk0 && (ke("heart"), typeof ccsSparkle == "function" && ccsSparkle(Le[0].pos, 14));
     (ccsJobClean(), (Ot = null), (fa.money.textContent = String(z.money)), _t(z), c1());
+    typeof ccsDailyEv == "function" && ccsDailyEv("job");   // v217
   }
   // ---------- ปุ่มเหลือง (ทำงานตรงหน้า) ----------
   function ccsJobAct(p) {

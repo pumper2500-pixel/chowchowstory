@@ -741,6 +741,7 @@
       else ccsDropped.push({ g: h.w, vy: 0, t: 1.4, y0: h.wy });
     (h.fx && ccsItemFxX(h.k, h.ex), rt(h.kind === "food" ? "😋 อร่อย!" : "🐾 สนุกจัง!", Le[0].pos.clone().setY(1.4), "cool"), ccsDogSay?.("happy"), Ei(), _t(z));
     h.kind === "food" && r?.ccsA && ((r.ccsA.lk = 0.6));   // กินเสร็จเลียปาก
+    h.kind === "food" && typeof ccsDailyEv == "function" && (ccsDailyEv("eat"), z.life?.pers === "foodie" && mi(8, 0));   // v217
   }
   function ccsItemFxX(k, ex) {
     if (k.startsWith("st:")) return void (mi(ex?.food ?? 0, ex?.drink ?? 0), ex?.energy && (z.energy = Math.min(100, (z.energy ?? 0) + ex.energy)));
@@ -1018,6 +1019,8 @@
   // ผู้เล่นไม่ได้กดเดิน + กำลังวิ่งไปเก็บของเล่น → พาน้องเดินไปหาของเอง · ผู้เล่นกดเดิน → เลิกเล่น (วางของ)
   function ccsAutoMove(n, s, o) {
     if (typeof ccsPK != "undefined" && ccsPK) return [0, 0];   // v203
+    let lf = typeof ccsLifeMove == "function" ? ccsLifeMove(n, s, o) : null;   // v217: สตูดิโอ/บทเรียน/น้องเดินมาอ้อน
+    if (lf) return lf;
     let pa = typeof ccsPatMove == "function" ? ccsPatMove(n, s, o) : null;   // v205: เดินไปลูบหัวเพื่อน
     if (pa) return pa;
     let tg = typeof ccsTagMove == "function" ? ccsTagMove(n, s, o) : null;   // v214: ไล่จับกับเพื่อน — น้องวิ่งเอง
@@ -1334,6 +1337,12 @@
     }
     if (!f) return !1;
     f.t += i;
+    if (f.k === "stay") {   // v217: ยืน/นั่งโพสอยู่กับที่ (สตูดิโอถ่ายรูป)
+      ((t.spd = 0), (t.rig.root.position.x = t.pos.x), (t.rig.root.position.z = t.pos.z), Qi(t.rig, i, 0, f.yw));
+      f.t > f.dur && (t.fun = null);
+      return !0;
+    }
+    if (f.k === "soc") return typeof ccsSocComp == "function" ? ccsSocComp(t, i) : ((t.fun = null), !1);   // v217: ฟุตบอลชายหาด
     if (f.k === "eat") {
       let w = f.w;
       (f.bt -= i) < 0 && f.t < f.dur - 0.4 && ((f.bt = 0.55), w.scale.setScalar(f.ws * Math.max(0.08, 1 - f.t / f.dur)), ccsDogSay?.("chomp"), ccsCrumbsAt(w.position, { src: f.src }, 3));
@@ -1386,6 +1395,7 @@
       if (f.t > f.dur) {
         ((t.fun = null), (t.spd = 0), ccsCompPose(t.rig, "happy", 2.2), ccsActPose("happy", 2), rt("💕 สนุกจัง!", t.pos.clone().setY(1.1), "cool"), ke("heart"));
         ((z.energy = Math.max(0, (z.energy ?? 100) - 4)), (z.compLove = (z.compLove ?? 0) + 1 + Math.min(2, f.tags >> 1)), _t(z));
+        typeof ccsDailyEv == "function" && ccsDailyEv("tag");
       }
       return !0;
     }

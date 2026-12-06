@@ -306,6 +306,7 @@
         rt("⚽ โกล!!!", n.pos.clone().setY(2.2), "big"),
         e.pos.distanceTo(n.pos) < 45 && ccsWhistle("goal"),
         r === 0 && Ai("goal"),
+        typeof ccsSocGoal == "function" && ccsSocGoal(r),   // v217: ฟุตบอล 2v2
         ke("heart"),
         De(
           r === 0

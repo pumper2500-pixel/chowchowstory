@@ -325,7 +325,9 @@
   // v180: ความสูงผิวทางเท้า/ถนน/ลานปู ที่ตำแหน่ง x,z (เก็บแคชเป็นช่อง 25 ซม.) — น้องเดินบนผิวจริง ไม่จมเท้าลงในทางเท้า
   function ccsSurfY(x, z) {
     try {
-      if (K.children.length !== ccsGndN) ((ccsGndN = K.children.length), (ccsGndList = null), ccsSurfC.clear());
+      // v217: เดิมทุกครั้งที่จำนวนของในฉากเปลี่ยน (ละอองน้ำ ตัวหนังสือลอย รอยเท้า ขยะ ฯลฯ) จะสแกนทั้งฉากใหม่ + ล้างแคช → เกมกระตุกเป็นพัก ๆ
+      //   ตอนนี้สแกนเฉพาะของที่เพิ่งเข้าฉาก และล้างแคชเฉพาะตอนมีพื้นผิวใหม่/พื้นผิวถูกเอาออกจริง
+      if (K.children.length !== ccsGndN) (ccsGndN === -1 || !ccsGndList ? ((ccsGndList = null), ccsSurfC.clear()) : ccsGndInc(), (ccsGndN = K.children.length));
       let key = Math.round(x * 4) + "," + Math.round(z * 4), v = ccsSurfC.get(key);
       if (v !== void 0) return v;
       ccsSurfV ??= new H();
@@ -336,22 +338,38 @@
       return v;
     } catch (e) { return 0; }
   }
+  var ccsGndSeen = new WeakSet();
+  function ccsGndOk(o, bb, b2) {
+    if (!o.isMesh || o.isInstancedMesh || o.isSkinnedMesh || !o.geometry?.attributes?.position) return !1;
+    let m = Array.isArray(o.material) ? o.material[0] : o.material;
+    if (!m || m.transparent || m.isShaderMaterial || m.isMeshBasicMaterial) return !1;
+    o.geometry.boundingBox || o.geometry.computeBoundingBox();
+    let g = o.geometry.boundingBox;
+    (bb.copy(g.min).applyMatrix4(o.matrixWorld), b2.copy(g.max).applyMatrix4(o.matrixWorld));
+    let lo = Math.min(bb.y, b2.y), hi = Math.max(bb.y, b2.y);
+    return hi < 0.25 && lo > -0.3 && Math.max(Math.abs(b2.x - bb.x), Math.abs(b2.z - bb.z)) > 0.8;
+  }
+  function ccsGndInc() {   // สแกนเฉพาะลูกของฉากที่ยังไม่เคยเห็น + ตัดพื้นที่ถูกเอาออกจากฉากแล้ว
+    let bb = new H(), b2 = new H(), changed = !1;
+    for (let c of K.children) {
+      if (ccsGndSeen.has(c)) continue;
+      ccsGndSeen.add(c);
+      if (c.isPoints || c.isSprite || c.isLine) continue;
+      c.updateMatrixWorld(!0);
+      c.traverse((o) => { ccsGndOk(o, bb, b2) && (ccsGndList.push(o), (changed = !0)); });
+    }
+    let n0 = ccsGndList.length;
+    ccsGndList = ccsGndList.filter((o) => { let q = o; for (; q.parent; ) q = q.parent; return q === K; });
+    (changed || ccsGndList.length !== n0) && ccsSurfC.clear();
+  }
   function ccsGroundUnder(p) {
     try {
       if (!ccsGndList) {
         ccsGndList = [];
         let bb = new p.constructor(), b2 = new p.constructor();
         K.updateMatrixWorld(!0);
-        K.traverse((o) => {
-          if (!o.isMesh || o.isInstancedMesh || o.isSkinnedMesh || !o.geometry?.attributes?.position) return;
-          let m = Array.isArray(o.material) ? o.material[0] : o.material;
-          if (!m || m.transparent || m.isShaderMaterial || m.isMeshBasicMaterial) return;
-          o.geometry.boundingBox || o.geometry.computeBoundingBox();
-          let g = o.geometry.boundingBox;
-          (bb.copy(g.min).applyMatrix4(o.matrixWorld), b2.copy(g.max).applyMatrix4(o.matrixWorld));
-          let lo = Math.min(bb.y, b2.y), hi = Math.max(bb.y, b2.y);
-          hi < 0.25 && lo > -0.3 && Math.max(Math.abs(b2.x - bb.x), Math.abs(b2.z - bb.z)) > 0.8 && ccsGndList.push(o);
-        });
+        for (let c of K.children) ccsGndSeen.add(c);
+        K.traverse((o) => { ccsGndOk(o, bb, b2) && ccsGndList.push(o); });
         ccsGndRC = { ray: { origin: new p.constructor(), direction: new p.constructor(0, -1, 0) }, near: 0, far: 3, layers: { test: () => !0 }, params: { Mesh: {}, Line: { threshold: 0.1 }, Points: { threshold: 0.1 }, LOD: {}, Sprite: {} }, camera: null };
       }
       ccsGndRC.ray.origin.set(p.x, p.y + 0.5, p.z);
