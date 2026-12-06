@@ -1,70 +1,70 @@
-"use client";
+import type { Metadata } from "next";
+import Link from "next/link";
+import { GameFooter } from "@/components/Chrome";
+import { PLAY_HREF } from "@/lib/site";
 
-import { useEffect, useState } from "react";
-import { PageHead } from "@/components/Chrome";
-import { AKC_URL, FUN_FACTS, LOOKS, STAGES, type Stage } from "@/lib/content";
-import Traits from "@/components/Traits";
-import { useGame } from "@/lib/game";
+export const metadata: Metadata = {
+  title: "วิธีเล่นและการควบคุม",
+  description: "วิธีเล่นเกม ChowChowStory Live Simulator ปุ่มควบคุมบนคีย์บอร์ด จอสัมผัส และจอยเกม พร้อมเคล็ดลับดูแลน้องเชาเชาในเกม",
+  alternates: { canonical: "/guide/" },
+};
 
-export default function GuidePage() {
-  const { ready, earn } = useGame();
-  const [tab, setTab] = useState<Stage["id"]>("puppy");
+const KEYS: [string, string, string, string][] = [
+  ["เดิน", "W A S D / ลูกศร", "จอยซ้ายบนจอ", "สติ๊กซ้าย"],
+  ["วิ่ง", "Shift ค้าง", "ปุ่มวิ่ง", "RT ค้าง · กด L3 สลับวิ่ง"],
+  ["กระโดด", "Space / J", "ปุ่มกระโดด", "Ⓧ"],
+  ["ทำสิ่งที่ปุ่มเหลืองบอก (คุย ซื้อ เข้าร้าน เล่น)", "F / Enter", "ปุ่มเหลือง", "Ⓐ"],
+  ["ปิดเมนู", "Esc", "ปุ่ม ✕", "Ⓑ"],
+  ["แต่งตัว", "—", "ปุ่มตู้เสื้อผ้า", "Ⓨ"],
+  ["ดมกลิ่นหาของ", "N", "ปุ่มดมกลิ่น", "LT / R3"],
+  ["ภารกิจ", "C", "ปุ่มภารกิจ", "Start"],
+  ["กระเป๋าเป้", "B", "ปุ่มเป้", "D-pad ◀ ▶ เลือกของ"],
+  ["ถ่ายรูป", "P", "ปุ่มกล้อง", "—"],
+  ["หมุนกล้อง", "Q / E", "ลากนิ้วบนจอ", "สติ๊กขวา"],
+  ["ซูมกล้อง", "ลูกกลิ้งเมาส์", "ปุ่ม + / −", "LB / RB"],
+  ["รีเซ็ตกล้อง", "V / Home", "—", "—"],
+  ["ขับถ่าย", "—", "ปุ่ม 💩", "Select"],
+];
 
-  useEffect(() => {
-    if (!ready) return;
-    const st = STAGES.find((s) => s.id === tab)!;
-    earn(`guide-${tab}`, 5, `เปิดคู่มือ${st.label.split(" ")[0]}`);
-  }, [tab, ready, earn]);
+const TIPS = [
+  ["🥣", "ให้อาหารและน้ำ", "ดูหลอดอิ่ม หิวน้ำ และพลังงาน ซื้ออาหารจากร้าน หรือกินที่ชามในบ้าน"],
+  ["🛁", "รักษาความสะอาด", "เล่นซนแล้วตัวเลอะ พาไปอาบน้ำที่ร้านกรูมมิ่ง หรือลงเล่นน้ำทะเล"],
+  ["🏥", "ตรวจสุขภาพ", "ไปคลินิกชั่งน้ำหนัก ตรวจร่างกาย ฉีดวัคซีน แล้วสะสมแสตมป์แลกรางวัล"],
+  ["💩", "ขับถ่ายให้ถูกที่", "ใช้กระบะทรายหรือแผ่นรองซับในบ้าน ได้คะแนนมารยาท"],
+  ["🐾", "สั่งเพื่อนเชาเชา", "เข้าไปใกล้เพื่อนแล้วกดปุ่มเหลือง เลือกเล่นไล่จับ เดินตาม เฝ้าบ้าน หรือลูบหัว"],
+  ["😴", "พักผ่อน", "พลังงานน้อยแล้วน้องจะวิ่งช้า พากลับบ้านไปนอนที่เบาะ"],
+];
 
-  const stage = STAGES.find((s) => s.id === tab)!;
-
+export default function HowTo() {
   return (
-    <>
-      <PageHead img="s8" eyebrow="คู่มือเลี้ยง" title="ดูแลตามช่วงวัย" />
-      <div className="pad stack">
-        <p className="lead">ตัวเลขเป็นค่าทั่วไปของสายพันธุ์ น้องแต่ละตัวต่างกันได้ เปิดอ่านแต่ละช่วงวัยได้ 5 กระดูก</p>
-        <div className="facts">
-          <div><b>20–32 กก.</b><span>น้ำหนักโตเต็มวัย</span></div>
-          <div><b>43–51 ซม.</b><span>ความสูงถึงไหล่</span></div>
-          <div><b>8–12 ปี</b><span>อายุขัยโดยเฉลี่ย</span></div>
-          <div><b>Non-Sporting</b><span>กลุ่มสายพันธุ์ (AKC)</span></div>
-          <div><b>2446</b><span>ปีที่ AKC รับรอง (ค.ศ. 1903)</span></div>
-          <div><b>5 สี</b><span>แดง ดำ บลู ซินนามอน ครีม</span></div>
+    <div className="gx">
+      <header className="gx-ph"><p className="gx-eb">คู่มือผู้เล่น</p><h1>วิธีเล่นและการควบคุม</h1><p className="gx-lead">เล่นได้ทั้งคีย์บอร์ด จอสัมผัส และจอยเกม (Xbox / PlayStation / จอยบลูทูธ)</p></header>
+      <section className="gx-sec">
+        <h2>เริ่มเล่น</h2>
+        <ol className="gx-steps">
+          <li>กด <Link href={PLAY_HREF}>PLAY NOW</Link> รอเกมโหลดครั้งแรกสักครู่ (ครั้งต่อไปเร็วขึ้น)</li>
+          <li>กดเริ่ม แล้วพาน้องเดินไปรอบเมือง เดินใกล้คนหรือร้านแล้วจะมีปุ่มเหลืองขึ้นมา</li>
+          <li>ความคืบหน้าบันทึกในเครื่องอัตโนมัติ สมัครสมาชิกฟรีเพื่อฝากรอยเท้าของน้องไว้ให้ผู้เล่นคนอื่นเห็น</li>
+        </ol>
+      </section>
+      <section className="gx-sec">
+        <h2>ปุ่มควบคุม</h2>
+        <div className="gx-tbl-wrap">
+          <table className="gx-tbl">
+            <thead><tr><th>ทำอะไร</th><th>⌨️ คีย์บอร์ด</th><th>📱 จอสัมผัส</th><th>🎮 จอยเกม</th></tr></thead>
+            <tbody>{KEYS.map((k) => <tr key={k[0]}>{k.map((c, i) => <td key={i}>{c}</td>)}</tr>)}</tbody>
+          </table>
         </div>
-        <p className="src">ขนาด อายุขัย กลุ่ม และสีมาตรฐาน: <a href={AKC_URL} target="_blank" rel="noopener noreferrer">American Kennel Club</a></p>
-        <section className="card stack" aria-labelledby="looks-h">
-          <h2 id="looks-h" style={{ fontSize: 21 }}>ดูยังไงว่าใช่เชาเชา</h2>
-          {LOOKS.map(([h, t]) => <div className="topic" key={h}><b>{h}</b><span>{t}</span></div>)}
-        </section>
-        <Traits />
-        <section className="card stack facts-fun" aria-labelledby="fun-h">
-          <img className="pic" src="/img/s8.png" alt="" />
-          <h2 id="fun-h" style={{ fontSize: 21 }}>รู้หรือไม่</h2>
-          <ul>{FUN_FACTS.map((f) => <li key={f}>{f}</li>)}</ul>
-        </section>
-        <h2 style={{ fontSize: 21 }}>ดูแลตามช่วงวัย</h2>
-        <div className="tabs" role="tablist" aria-label="ช่วงวัย">
-          {STAGES.map((s) => (
-            <button key={s.id} role="tab" id={`tab-${s.id}`} aria-controls="stage-panel"
-              aria-selected={tab === s.id} onClick={() => setTab(s.id)}>{s.label}</button>
-          ))}
+        <p className="gx-note">มือถือแนวตั้ง เกมจะหมุนเป็นแนวนอนให้อัตโนมัติ</p>
+      </section>
+      <section className="gx-sec">
+        <h2>เคล็ดลับดูแลน้อง</h2>
+        <div className="gx-feats">
+          {TIPS.map(([i, t, d]) => <div key={t} className="gx-feat"><i aria-hidden="true">{i}</i><div><h3>{t}</h3><p>{d}</p></div></div>)}
         </div>
-        <div className="card" id="stage-panel" role="tabpanel" aria-labelledby={`tab-${tab}`}>
-          <img className="pic" src={`/img/${stage.img}.png`} alt="" />
-          {stage.photo && (
-            <figure className="photo">
-              <img src={stage.photo.src} alt={stage.photo.alt} loading="lazy" />
-              <figcaption>{stage.photo.caption}</figcaption>
-            </figure>
-          )}
-          {stage.topics.map(([h, t]) => (
-            <div className="topic" key={h}><b>{h}</b><span>{t}</span></div>
-          ))}
-        </div>
-        <img className="pic" src="/img/s10.png" alt="" />
-        <p className="note">ข้อมูลนี้เป็นความรู้ทั่วไปสำหรับเจ้าของ ไม่ใช่การวินิจฉัย ถ้าน้องมีอาการผิดปกติให้พาไปพบสัตวแพทย์</p>
-        <p className="src">เรียบเรียงจากประสบการณ์คนเลี้ยงในเมืองร้อน ร่วมกับคำแนะนำด้านสุขภาพ การแปรงขน การออกกำลัง การฝึก และอาหารของ <a href={AKC_URL} target="_blank" rel="noopener noreferrer">American Kennel Club</a></p>
-      </div>
-    </>
+      </section>
+      <section className="gx-cta"><h2>ลองเลย</h2><Link href={PLAY_HREF} className="gx-play"><span aria-hidden="true">🎮</span> PLAY NOW</Link></section>
+      <GameFooter />
+    </div>
   );
 }

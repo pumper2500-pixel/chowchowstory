@@ -147,7 +147,7 @@ export function missionsFor(today: string): Mission[] {
     { key: `visit-${today}`, label: "เปิดแอปวันนี้", sub: "รับทุกวัน", pts: 5, href: "/" },
     { key: `heat-${today}`, label: "เช็กความร้อนก่อนพาเดิน", sub: "รับทุกวัน", pts: 5, href: "/tools/" },
     ...STORIES.map((s) => ({ key: `story-${s.slug}`, label: `อ่าน ${s.title}`, pts: 10, href: "/stories/" })),
-    ...STAGES.map((s) => ({ key: `guide-${s.id}`, label: `เปิดคู่มือ ${s.label.split(" ")[0]}`, pts: 5, href: "/guide/" })),
+    ...STAGES.map((s) => ({ key: `guide-${s.id}`, label: `เปิดคู่มือ ${s.label.split(" ")[0]}`, pts: 5, href: "/care/" })),
     { key: "cost", label: "ลองคิดค่าใช้จ่ายต่อเดือน", pts: 5, href: "/tools/" },
     { key: "ready", label: "ติ๊กความพร้อมครบทุกข้อ", pts: 10, href: "/tools/" },
     { key: "memorial", label: "เขียนถึงน้องที่จากไป", pts: 20, href: "/memorial/" },

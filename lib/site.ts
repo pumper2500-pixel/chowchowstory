@@ -8,3 +8,8 @@ export const SITE_NAME = "ChowChowStory";
 // คีย์นี้เป็น publishable key ฝังในเว็บได้ ข้อมูลป้องกันด้วย RLS — ห้ามใส่ service_role / secret key
 export const SUPABASE_URL = "https://bemlqajyipfxlhpingnl.supabase.co";
 export const SUPABASE_KEY = "sb_publishable_-AF9Ogu0P4SXMNfmvYo6AA_0nwozbTe";
+
+// v215: เว็บไซต์เกม — ช่องทางติดต่อ / วิดีโอทีเซอร์ (เว้นว่าง = ยังไม่แสดง)
+export const CONTACT_EMAIL = "";
+export const TEASER_URL = "";   // เช่น https://chowchowstory-cdn.pumper2500.workers.dev/farm/teaser15.mp4
+export const PLAY_HREF = "/sim/";
