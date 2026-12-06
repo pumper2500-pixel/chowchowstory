@@ -1009,7 +1009,7 @@ vec3 ccsBumpN(vec3 sp, vec3 sn, vec2 dH, float fd) {   // v188: ผิวผ้�
           // v206: ท่าปกติหุบปาก (ไม่แลบลิ้น/ไม่หอบ) → ริมฝีปากล่าง+คางเป็นขนสีเดียวกับปากกระบอก เหลือเส้นปากบาง ๆ ใต้ริมฝีปากบน
           float czx = 1.0 - smoothstep(0.12 * uL, 0.17 * uL, abs(mq.x));
           float czy = smoothstep(-0.062 * uH, -0.074 * uH, mq.y) * (1.0 - smoothstep(-0.16 * uH, -0.2 * uH, mq.y));
-          float dk = max(max(1.0 - smoothstep(0.1, 0.3, l), clamp(max(pinkish, redish) * 2.5, 0.0, 1.0)), smoothstep(-0.082 * uH, -0.095 * uH, mq.y) * (1.0 - smoothstep(-0.15 * uH, -0.18 * uH, mq.y)));   // สีเข้ม/ชมพูในปาก + ริมปากล่างทั้งแถบ (ถูกแก้มย้อยคลุมแล้ว เห็นแค่ร่องกลาง)   // เปลี่ยนเฉพาะส่วนที่เป็นสีเข้ม (ริมปากม่วง) ขนเดิมรอบ ๆ ไม่แตะ
+          float dk = max(1.0 - smoothstep(0.12, 0.34, l), clamp(max(pinkish, redish) * 2.5, 0.0, 1.0));   // v210: เปลี่ยนเฉพาะสีม่วงเข้ม/ชมพูของริมปากล่าง → ขอบตามรูปปากจริง (ไม่เป็นเส้นตรง)   // สีเข้ม/ชมพูในปาก + ริมปากล่างทั้งแถบ (ถูกแก้มย้อยคลุมแล้ว เห็นแค่ร่องกลาง)   // เปลี่ยนเฉพาะส่วนที่เป็นสีเข้ม (ริมปากม่วง) ขนเดิมรอบ ๆ ไม่แตะ
           clz = uChinF * (1.0 - smoothstep(0.06, 0.25, uJaw)) * czx * czy * smoothstep(-0.34 * uL, -0.27 * uL, mq.z) * dk;
           clz = max(clz, uChinF * (1.0 - smoothstep(0.06, 0.25, uJaw)) * max(vMouth, (1.0 - step(0.5, float(gl_FrontFacing))) * czx * smoothstep(-0.05 * uH, -0.07 * uH, mq.y)));   // ด้านในปาก/ด้านหลังผิว (มองลอดร่อง) = สีขน
           float seam = uChinF * (1.0 - smoothstep(0.06, 0.25, uJaw)) * czx * smoothstep(-0.07 * uH, -0.076 * uH, mq.y) * (1.0 - smoothstep(-0.08 * uH, -0.086 * uH, mq.y));
@@ -1542,7 +1542,7 @@ vec3 ccsFoldN(vec3 n, vec4 f) { float c = cos(f.x), s = sin(f.x); return vec3(n.
           float lb = (1.0 - smoothstep(0.05 * uL, 0.085 * uL, abs(mqV.x))) * smoothstep(-0.105 * uH, -0.13 * uH, mqV.y) * smoothstep(-0.26 * uH, -0.2 * uH, mqV.y) * smoothstep(-0.26 * uL, -0.18 * uL, mqV.z);
           float clV = (1.0 - smoothstep(0.04, 0.3, uJaw)) * lb;
           transformed += vec3(0.0, 0.03 * uH, -0.075 * uL) * clV * (1.0 + 0.6 * uMuz);
-          float cf = uChinF * (1.0 - smoothstep(0.04, 0.25, uJaw));
+          float cf = 0.0 * uChinF;   // v210: เลิกปรับรูปทรงปากปิด (กลับเป็นรูปทรงหน้า v205) — แก้แค่สีริมปากล่างเป็นขน
           if (cf > 0.001) {   // v206: ท่าปกติปากปิดสนิท — ริมปากล่างหดเข้าใต้แก้มย้อย · แก้มย้อยห้อยลงคลุมโค้งมน · คางยกขึ้นมาชน (ขอบโค้งธรรมชาติ ไม่เป็นเส้นตรง)
             float lbW = (1.0 - smoothstep(0.07 * uL, 0.12 * uL, abs(mqV.x))) * smoothstep(-0.08 * uH, -0.1 * uH, mqV.y) * smoothstep(-0.24 * uH, -0.17 * uH, mqV.y) * smoothstep(-0.26 * uL, -0.2 * uL, mqV.z);
             float cxk = smoothstep(0.015 * uL, 0.06 * uL, abs(mqV.x));
@@ -2759,7 +2759,7 @@ vec3 ccsLife(vec3 p){
       try {
         q ? localStorage.setItem("ccsFace", q) : (q = localStorage.getItem("ccsFace"));
       } catch (e) {}
-      ccsFaceV = q === "205";   // v208: เลือกแบบ A (โครงเดิม) เป็นค่าเริ่มต้น
+      ccsFaceV = q !== "204";   // v210: กลับมาใช้หน้าแบบ v205 (ปากจมูกใหญ่) เป็นค่าเริ่มต้น
     }
     return ccsFaceV;
   }
