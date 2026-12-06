@@ -953,188 +953,26 @@
       K.add(i),
       pt.push({ x: Hr.x, z: Hr.z, hw: t / 2 + 0.2, hd: 0.3 }));
   }
-  function c1() {
+  function c1() {   // v216: ป้ายงานบนจอ
     let i = it("jobChip");
     if ((i.classList.toggle("on", !!Ot), !Ot)) {
       jc.visible = !1;
       return;
     }
-    let e =
-      Ot.kind === "litter" && Ot.step === 0
-        ? `เก็บขยะ ${Ot.got}/${Ot.litter.length}`
-        : (Ot.stops[Ot.step]?.label ?? "");
-    ((i.innerHTML = `💼 ${e} <b>+${Ot.reward}💰</b>`),
-      (i.title = `${Ot.title}: ${e} \xB7 +${Ot.reward}💰 +${Ot.kind === "letter" ? 15 : 25} EXP`));
+    let e = ccsJobChipText(), h = `💼 ${e}`;
+    i.dataset.h !== h && ((i.dataset.h = h), (i.innerHTML = h), (i.title = `${Ot.title}: ${e}`));
   }
-  function _A() {
-    let i = Ot
-      ? `<p>งานที่ทำอยู่: <b>${Ot.title}</b></p><button data-job="cancel">ยกเลิกงานนี้</button>`
-      : `
-    <div class="row"><span class="ic">📦</span><div><b>ส่งพัสดุ</b><small>รับของจากร้านหนึ่ง ไปส่งอีกร้าน \xB7 50-90💰</small></div><button data-job="deliver">รับงาน</button></div>
-    <div class="row"><span class="ic">🗑</span><div><b>เก็บขยะในเมือง</b><small>เก็บขยะ 6 ชิ้น ไปทิ้งถังขยะ \xB7 2💰/ชิ้น +โบนัส 40💰</small></div><button data-job="litter">รับงาน</button></div>
-    <div class="row"><span class="ic">✉️</span><div><b>ส่งจดหมาย</b><small>ส่งจดหมายให้ชาวเมือง 3 คน \xB7 25💰/คน +โบนัส 20💰</small></div><button data-job="letter">รับงาน</button></div>
-    <p class="note">ฝึกที่สนามก็ได้ 10💰 ต่อรอบ \xB7 เลเวลขึ้นได้โบนัส</p>`;
-    (Gi("บอร์ดงานพิเศษ 💼", i),
-      document.querySelectorAll("[data-job]").forEach((e) =>
-        e.addEventListener("click", () => {
-          (SA(e.dataset.job), qs());
-        }),
-      ));
+  function _A() {   // v216: บอร์ดงานแบบใหม่ (ไฟล์ 49d)
+    ccsJobBoard();
   }
   function SA(i) {
-    if (i === "cancel") {
-      if (Ot?.litter) for (let e of Ot.litter) K.remove(e);
-      ((Ot = null), c1(), De("ยกเลิกงานแล้ว", 1400));
-      return;
-    }
-    if ((ke("pop"), i === "deliver")) {
-      let e = zn[Math.floor(Math.random() * zn.length)],
-        t = zn[Math.floor(Math.random() * zn.length)];
-      for (; t === e;) t = zn[Math.floor(Math.random() * zn.length)];
-      Ot = {
-        kind: "deliver",
-        title: "ส่งพัสดุ",
-        step: 0,
-        got: 0,
-        reward: 50 + Math.round(Math.abs(e.door.x - t.door.x)),
-        stops: [
-          { at: () => e.door, label: `รับของที่${e.def.name}` },
-          { at: () => t.door, label: `ส่งของที่${t.def.name}` },
-        ],
-      };
-    } else if (i === "litter") {
-      let e = ["Soda_Can_1", "Chips_2", "Coffee_Cup_To_Go", "Juice_Box", "Soda_Can_2", "Chips_1"].filter((n) => ze(n)),
-        t = [];
-      for (let n = 0; n < 6; n++) {
-        let s = P0();
-        Math.abs(s.z) < Mt + 0.5 && (s.z += s.z < 0 ? -(Mt + 2) : Mt + 2);
-        let o = je(e[n % e.length] ?? "Bowl", 0.35);
-        (o.position.copy(s),
-          o.rotation.set(Math.PI / 2, 0, Math.random() * 6),
-          (o.position.y = 0.1),
-          K.add(o),
-          t.push(o));
-      }
-      Ot = {
-        kind: "litter",
-        title: "เก็บขยะ",
-        step: 0,
-        got: 0,
-        reward: 40,
-        litter: t,
-        stops: [
-          {
-            at: () => t.find((n) => n.visible)?.position ?? new H(),
-            label: "เก็บขยะ",
-          },
-          {
-            at: () => new H(34.6, 0, -25.5),
-            label:
-              "ทิ้งที่ถังขยะใหญ่ริมซอย",
-          },
-        ],
-      };
-    } else
-      Ot = {
-        kind: "letter",
-        title: "ส่งจดหมาย",
-        step: 0,
-        got: 0,
-        reward: 20,
-        stops: [...wi]
-          .sort(() => Math.random() - 0.5)
-          .slice(0, 3)
-          .map((t) => ({
-            at: () => t.pos,
-            label: `ส่งจดหมายให้${es[wi.indexOf(t)]?.name ?? "ชาวเมือง"}`,
-          })),
-      };
-    (De(
-      `💼 รับงาน "${Ot.title}" แล้ว! ตามลูกศรสีเหลืองไปเลย`,
-      2600,
-    ),
-      c1());
+    ccsJobStart(i);
   }
   function HA(i) {
-    if (!Ot || Se) return !1;
-    if (Ot.kind === "litter" && Ot.step === 0) {
-      let t = Ot.litter.find((n) => n.visible && n.position.distanceTo(i) < 1.8);
-      return t
-        ? (nt("🗑 เก็บขยะ", () => {
-            ((t.visible = !1),
-              Ot.got++,
-              (z.money += 2),
-              ke("pop"),
-              rt("+2💰", t.position.clone().setY(1), "cool"),
-              Ot.got >= Ot.litter.length &&
-                ((Ot.step = 1),
-                De(
-                  "เก็บครบแล้ว! เอาไปทิ้งถังขยะใหญ่ริมซอยกันเถอะ 🗑",
-                  2400,
-                )),
-              c1());
-          }),
-          !0)
-        : !1;
-    }
-    let e = Ot.stops[Ot.step];
-    return e && e.at().distanceTo(i) < (Ot.kind === "letter" ? 2.4 : 2.6)
-      ? (nt(
-          Ot.kind === "letter"
-            ? "✉️ ยื่นจดหมาย"
-            : Ot.kind === "litter"
-              ? "🗑 ทิ้งขยะ"
-              : Ot.step === 0
-                ? "📦 รับพัสดุ"
-                : "📦 ส่งพัสดุ",
-          () => {
-            let t = Ot;
-            if (
-              (t.step++,
-              ke("coin"),
-              t.kind === "letter" &&
-                ((z.money += 25),
-                rt(
-                  "+25💰 ขอบคุณจ้า!",
-                  e.at().clone().setY(2.2),
-                  "cool",
-                )),
-              t.step >= t.stops.length)
-            ) {
-              let n = t.kind === "deliver" ? t.reward : t.kind === "letter" ? 20 : t.reward,
-                s = t.kind === "letter" ? 15 : 25;
-              if (
-                ((z.money += n),
-                (j.score += 30),
-                rt(`💼 +${n}💰 +${s} EXP`, i.clone().setY(2.2), "big"),
-                De(
-                  `🎉 ทำงาน "${t.title}" เสร็จแล้ว ได้ ${n}💰 และ ${s} EXP`,
-                  2800,
-                ),
-                Rs(s, Le[0]),
-                t.litter)
-              )
-                for (let o of t.litter) K.remove(o);
-              Ot = null;
-            } else De(`👍 ต่อไป: ${t.stops[t.step].label}`, 2e3);
-            ((fa.money.textContent = String(z.money)), _t(z), c1());
-          },
-        ),
-        !0)
-      : !1;
+    return ccsJobAct(i);
   }
   function AA(i) {
-    if (!Ot) {
-      jc.visible = !1;
-      return;
-    }
-    let e = Ot.stops[Ot.step];
-    if (!e) {
-      jc.visible = !1;
-      return;
-    }
-    let t = e.at();
-    ((jc.visible = !Se), jc.position.set(t.x, 3.2 + Math.sin(i * 3) * 0.25, t.z), (jc.rotation.y = i * 1.5));
+    ccsJobTick(i);
   }
   var F4 = {
     petshop: [

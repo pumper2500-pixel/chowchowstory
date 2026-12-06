@@ -474,11 +474,12 @@
     if (!kind || !r?.chowF) return !1;
     let pl = k.startsWith("plush:"),
       p = ccsPack();
-    if ((z.packMode ?? "use") === "use" && !ccsHold) return (pl && ccsItemFx(k), ccsHoldStart(k, l, !pl, ex), !0);
+    let jb = typeof ccsJobHas == "function" && ccsJobHas();   // v216: คาบงานอยู่ → ของใหม่เก็บเข้าเป้แทน
+    if ((z.packMode ?? "use") === "use" && !ccsHold && !jb) return (pl && ccsItemFx(k), ccsHoldStart(k, l, !pl, ex), !0);
     if (pl) return !1;
     if (p.length < CCS_PACK_MAX)
       return (p.push({ k, l, ...(ex ?? {}) }), ccsPackUI(), ccsPackVis(r), _t(z), De(`🎒 เก็บ ${ccsItemIcon(l)} ${ccsItemName(l)} ใส่เป้แล้ว (${p.length}/${CCS_PACK_MAX}) · เปิดเป้: ☰ หรือปุ่ม B`, 2600), !0);
-    if (!ccsHold) return (ccsHoldStart(k, l, !0, ex), !0);
+    if (!ccsHold && !jb) return (ccsHoldStart(k, l, !0, ex), !0);
     return (De("🎒 เป้เต็ม (8/8) · ให้น้องกินเลยนะ", 1800), !1);
   }
   // v195: ร้านริมทาง (ไก่ย่าง ขนมปัง ปลา) ก็คาบออกมากิน · คืน true = จัดการแล้ว (ยังไม่เพิ่มค่าอิ่ม)
@@ -555,6 +556,7 @@
     return ((g.name = "ccsCarry"), pm.add(g), g);
   }
   function ccsHoldStart(k, l, fx, ex) {
+    if (typeof ccsJobHas == "function" && ccsJobHas()) return void De("🐾 คาบของงานอยู่ ส่งให้เสร็จก่อนนะ", 1800);
     let r = Le[0]?.rig,
       pm = r?.poseMesh;
     if (!r?.chowF || !pm?.material?.onBeforeCompile || typeof ccsAccMat != "function") return void (fx && ccsItemFxX(k, ex));
