@@ -1016,9 +1016,12 @@ vec3 ccsBumpN(vec3 sp, vec3 sn, vec2 dH, float fd) {   // v188: ผิวผ้�
           vec3 chinC = uRecolor > 0.5 ? mix(uDark, uLight, 0.65) : mix(uLidC, vec3(0.86, 0.76, 0.62), 0.45);
           chinC *= 0.66 + 0.45 * l + 0.08 * sin(vPosM.x * 900.0) * sin(vPosM.y * 700.0);
           chinC = mix(chinC, chinC * 0.9, seam);
-          chinC *= mix(0.6, 1.0, smoothstep(0.012 * uL, 0.045 * uL, abs(mq.x)));   // v208: ร่องกลางใต้จมูกเป็นเงาขน กลืนกับแก้มย้อย (ไม่เป็นจุดขาว)
+          chinC *= mix(0.88, 1.0, smoothstep(0.012 * uL, 0.045 * uL, abs(mq.x)));   // v208: ร่องกลางใต้จมูกเป็นเงาขน กลืนกับแก้มย้อย (ไม่เป็นจุดขาว)
           tgw *= 1.0 - clz;
           base = mix(base, chinC, clz * 0.95);
+          float gro = uChinF * (1.0 - smoothstep(0.06, 0.25, uJaw)) * (1.0 - smoothstep(0.035 * uL, 0.065 * uL, abs(mq.x))) * smoothstep(-0.04 * uH, -0.06 * uH, mq.y) * (1.0 - smoothstep(-0.14 * uH, -0.17 * uH, mq.y)) * (1.0 - smoothstep(0.2, 0.45, l));
+          base = mix(base, mix(uLidC, vec3(0.8, 0.68, 0.52), 0.4) * (0.62 + 0.6 * l), gro);   // สีขนแก้มย้อย (โทนเดียวกับรอบ ๆ)   // v209: ปลายร่องกลางปาก (เงาดำเหมือนลิ้น) → ขนเนียนต่อจากแก้มย้อย
+          tgw *= 1.0 - gro;
         }
         tgw = max(tgw, vMouth * (1.0 - clz));   // v152: ลิ้น/ฟัน/เหงือก (ชิ้นในปากทั้งหมด) ม่วงอมดำทั้งหมด
         diffuseColor.rgb = mix(base, vec3(0.03, 0.02, 0.045) * (0.7 + 0.3 * l), tgw);   // ลิ้นม่วงอมดำทั้งลิ้น
@@ -1040,7 +1043,9 @@ vec3 ccsBumpN(vec3 sp, vec3 sn, vec2 dH, float fd) {   // v188: ผิวผ้�
           vec2 h3 = (vPosM.xy - (em.xy + vec2(0.0, 0.168 * uH))) / vec2(0.036 * uH, 0.0055 * uH);   // v191: หน้าผากย่นเพิ่มอีกเส้น
           // v192: เอารอยบากบนหัว (รอยย่นแนวขวางหน้าผาก) ออกทั้งหมด
           float rn = length(vPosM.xy - uNose3.xy), ring = (rn - 0.088 * uH) / (0.009 * uH);
-          cr += 0.55 * vCav;
+          { vec3 qg = vPosM - uNose3;   // v209: ปากปิดท่าปกติ → ไม่มีเงาร่องลึก (cavity) ตรงร่องกลาง/ขอบล่างแก้มย้อย ให้เนียนเป็นขนต่อกัน
+            float gM = uChinF * (1.0 - smoothstep(0.06, 0.25, uJaw)) * (1.0 - smoothstep(0.1 * uL, 0.16 * uL, abs(qg.x))) * smoothstep(-0.025 * uH, -0.05 * uH, qg.y) * (1.0 - smoothstep(-0.2 * uH, -0.24 * uH, qg.y));
+            cr += 0.55 * vCav * (1.0 - 0.9 * gM); }
           { // v178: รอยย่นเหนือจมูก — เส้นโค้งบาง ๆ ต่อเนื่อง 2 ข้าง (เริ่มเหนือจมูกโค้งออกข้าง จบแถวระดับจมูก) คำนวณต่อพิกเซล
             vec3 q = vPosM - uNose3;
             vec2 wq = (q.xy - vec2(0.0, -0.005 * uH)) / vec2(uWrk.x * uH, (q.y > -0.005 * uH ? uWrk.y : uWrk.z) * uH);
@@ -1544,11 +1549,21 @@ vec3 ccsFoldN(vec3 n, vec4 f) { float c = cos(f.x), s = sin(f.x); return vec3(n.
             transformed += vec3(0.0, 0.04 * uH + 0.012 * uH * (1.0 - cxk), -0.09 * uL * cxk - 0.01 * uL) * lbW * cf;   // กลางไม่หดหลัง → อุดร่องระหว่างแก้มย้อยสองข้าง (ระบายสีขน)
             float ax = abs(mqV.x) / (0.15 * uL);
             float jl = (1.0 - smoothstep(0.75, 1.0, ax)) * smoothstep(-0.02 * uH, -0.05 * uH, mqV.y) * (1.0 - smoothstep(-0.085 * uH, -0.1 * uH, mqV.y)) * smoothstep(-0.2 * uL, -0.12 * uL, mqV.z) * (1.0 - lbW);
-            transformed += vec3(0.0, -0.038 * uH * (1.0 - 0.45 * ax * ax) - 0.03 * uH * (1.0 - smoothstep(0.0, 0.35, ax)), 0.01 * uL) * jl * cf;   // กลางร่องปากปิดเต็ม
+            transformed += vec3(0.0, -0.046 * uH * (1.0 - 0.8 * ax * ax) - 0.022 * uH * (1.0 - smoothstep(0.0, 0.4, ax)), 0.01 * uL) * jl * cf;   // v209: ขอบล่างโค้งรูปตัว U (กลางต่ำ ข้างค่อย ๆ โค้งขึ้น)   // กลางร่องปากปิดเต็ม
             float lo = smoothstep(-0.05 * uH, -0.085 * uH, mqV.y);   // v208: ปลายล่างแก้มย้อยสองข้างหุบเข้าหากัน → ไม่มีร่องตัววี
-            transformed.x -= mqV.x * 0.65 * jl * cf * lo * (1.0 - smoothstep(0.2, 0.7, ax));   // แก้มย้อยห้อยลง (กลางลงมากกว่า → ขอบล่างโค้ง)
+            transformed.x -= mqV.x * 0.65 * jl * cf * lo * (1.0 - smoothstep(0.2, 0.7, ax));
+            {   // v209: ผิวด้านในแก้มย้อยตรงร่องกลาง → normal หันออกหน้า รับแสงเหมือนขนรอบ ๆ (ไม่เป็นร่องเงาดำ)
+              float gw = cf * (1.0 - smoothstep(0.025 * uL, 0.08 * uL, abs(mqV.x))) * smoothstep(-0.03 * uH, -0.06 * uH, mqV.y) * (1.0 - smoothstep(-0.16 * uH, -0.2 * uH, mqV.y)) * smoothstep(-0.2 * uL, -0.12 * uL, mqV.z);
+              if (gw > 0.001) {
+                vec3 nb = dot(ccsNO, ccsNO) > 0.5 ? ccsNO : objectNormal;
+                ccsNO = normalize(mix(nb, normalize(vec3(sign(mqV.x) * 0.25, -0.1, 1.0)), gw));
+                #ifndef FLAT_SHADED
+                vNormal = normalize(normalMatrix * ccsNO);
+                #endif
+              }
+            }   // แก้มย้อยห้อยลง (กลางลงมากกว่า → ขอบล่างโค้ง)
             float ch = (1.0 - smoothstep(0.12 * uL, 0.2 * uL, abs(mqV.x))) * smoothstep(-0.27 * uH, -0.2 * uH, mqV.y) * (1.0 - smoothstep(-0.15 * uH, -0.125 * uH, mqV.y)) * smoothstep(-0.28 * uL, -0.2 * uL, mqV.z) * (1.0 - lbW);
-            transformed += vec3(0.0, 0.048 * uH + 0.02 * uH * (1.0 - smoothstep(0.0, 0.07 * uL, abs(mqV.x))), 0.02 * uL) * ch * cf;   // คางยกขึ้นมาชนแก้มย้อย
+            transformed += vec3(0.0, 0.036 * uH * (1.0 - 0.35 * smoothstep(0.03 * uL, 0.14 * uL, abs(mqV.x))), 0.02 * uL) * ch * cf;   // v209: คางยกต่ำกว่าขอบแก้มย้อย → เห็นขอบโค้งของแก้มย้อย   // คางยกขึ้นมาชนแก้มย้อย
           }
           if (uMuz > 0.001) {   // v205: ท่าปกติหุบปาก → โครงจมูก/ปาก/แก้มย้อยใหญ่ขึ้น (หน้าไม่เล็กแหลม) · อ้าปาก/ท่าอื่น = เดิม
             vec3 mC = uNose3 + vec3(0.0, -0.1 * uH, -0.13 * uL);
