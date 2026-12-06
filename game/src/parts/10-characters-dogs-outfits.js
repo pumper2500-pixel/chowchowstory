@@ -819,7 +819,8 @@ vObj = position;`,
         uHatC: { value: new H(s.headX ?? 0, 0.71 * (s.H / 1.15) + 0.19 * s.H, 0.33 * (s.H / 1.15) + 0.07 * s.L) },
         uHatHole: { value: 2 },
         uGlass: { value: 0 },   // v205: ใส่แว่นอยู่ (ขนรอบเลนส์สั้นลง)
-        uMuz: { value: 0 },     // v205: ท่าปกติ → ขยายโครงจมูก-ปาก (เฉพาะตอนหุบปาก)
+        uMuz: { value: 0 },
+        uChinF: { value: 0 },   // v206: ท่าปกติหุบปาก → คางล่างเป็นขน (ไม่เห็นริมปากล่างม่วง)     // v205: ท่าปกติ → ขยายโครงจมูก-ปาก (เฉพาะตอนหุบปาก)
         uHatSec: { value: new Array(16).fill(2) },   // v191: ขอบล่างของหมวกจริงรอบหัว 16 ทิศ (ตัดขนเฉพาะใต้ตัวหมวก)
         uBlink: { value: 0 },                     // v188: เปลือกตา 0 = ลืม · 1 = หลับ
         uLidC: { value: new ae(13140540) },
@@ -861,7 +862,7 @@ vObj = position;`,
 varying float vFm, vRear;
 #endif
 uniform float uRecolor, uChow, uNoseY, uNoseZ, uH, uL, uHip, uZF, uZB, uZMid, uTailZ, uTailY, uTailY1, uPat, uShoeOn, uShoeStyle, uDirt, uWet, uWetY, uShellK, uFurDen, uFurFlat; uniform vec3 uDark, uLight, uShirt, uShirt2, uShoe, uNose3, uEyeL, uEyeR; varying float vCav; uniform vec3 uWrk; varying vec3 vPosM; varying float vMouth; varying vec4 vFix; varying float vJawS; float browShV = 0.0;
-uniform float uJaw; uniform vec4 uHatCut, uColN; uniform vec3 uHatC, uLidC, uColC; uniform float uHatHole, uBlink, uChinK; uniform float uHatSec[16];
+uniform float uJaw; uniform vec4 uHatCut, uColN; uniform vec3 uHatC, uLidC, uColC; uniform float uHatHole, uBlink, uChinK, uChinF; uniform float uHatSec[16];
 vec3 ccsLidE = vec3(0.0); float ccsGarW = 0.0, ccsGarR = 0.88; vec2 ccsGarD = vec2(0.0); vec3 ccsGarS = vec3(0.0);
 uniform vec3 uBelly;
 ${ccsWearGL}
@@ -1005,10 +1006,18 @@ vec3 ccsBumpN(vec3 sp, vec3 sn, vec2 dH, float fd) {   // v188: ผิวผ้�
         base = mix(base, vec3(0.035, 0.03, 0.035) * (0.8 + 1.2 * l), noseM);   // จมูกดำเรียบ (เงาวาวตามผิวเดิม)
         float clz = 0.0;
         if (uChow > 0.5) {   // v202: หุบปาก → ริมฝีปากล่าง/ใต้ปากเป็นขนคางสีเดียวกับหน้า (ไม่เห็นแถบม่วงดำเหมือนอ้าปากค้าง)
-          clz = 0.0 * (1.0 - smoothstep(0.08, 0.35, uJaw)) * smoothstep(-0.105 * uH, -0.135 * uH, mq.y) * max(mouthZone, vMouth);
-          vec3 chinC = uRecolor > 0.5 ? mix(uDark, uLight, 0.55) * 0.8 : uLidC * (0.42 + 0.5 * l);
+          // v206: ท่าปกติหุบปาก (ไม่แลบลิ้น/ไม่หอบ) → ริมฝีปากล่าง+คางเป็นขนสีเดียวกับปากกระบอก เหลือเส้นปากบาง ๆ ใต้ริมฝีปากบน
+          float czx = 1.0 - smoothstep(0.07 * uL, 0.105 * uL, abs(mq.x));
+          float czy = smoothstep(-0.066 * uH, -0.078 * uH, mq.y) * (1.0 - smoothstep(-0.13 * uH, -0.15 * uH, mq.y));
+          float dk = 1.0 - smoothstep(0.1, 0.3, l);   // เปลี่ยนเฉพาะส่วนที่เป็นสีเข้ม (ริมปากม่วง) ขนเดิมรอบ ๆ ไม่แตะ
+          clz = uChinF * (1.0 - smoothstep(0.06, 0.25, uJaw)) * czx * czy * smoothstep(-0.22 * uL, -0.17 * uL, mq.z) * dk;
+          clz = max(clz, uChinF * (1.0 - smoothstep(0.06, 0.25, uJaw)) * vMouth);
+          float seam = uChinF * (1.0 - smoothstep(0.06, 0.25, uJaw)) * czx * smoothstep(-0.07 * uH, -0.076 * uH, mq.y) * (1.0 - smoothstep(-0.08 * uH, -0.086 * uH, mq.y));
+          vec3 chinC = uRecolor > 0.5 ? mix(uDark, uLight, 0.65) : mix(uLidC, vec3(0.86, 0.76, 0.62), 0.45);
+          chinC *= 0.66 + 0.45 * l + 0.08 * sin(vPosM.x * 900.0) * sin(vPosM.y * 700.0);
+          chinC = mix(chinC, chinC * 0.62, seam);
           tgw *= 1.0 - clz;
-          base = mix(base, chinC, clz * 0.9);
+          base = mix(base, chinC, clz * 0.95);
         }
         tgw = max(tgw, vMouth * (1.0 - clz));   // v152: ลิ้น/ฟัน/เหงือก (ชิ้นในปากทั้งหมด) ม่วงอมดำทั้งหมด
         diffuseColor.rgb = mix(base, vec3(0.03, 0.02, 0.045) * (0.7 + 0.3 * l), tgw);   // ลิ้นม่วงอมดำทั้งลิ้น
@@ -1270,7 +1279,7 @@ attribute float aT;
 #ifdef FUR_SHELL
 varying float vFm, vRear;
 #endif
-uniform float uChow, uPhase, uAmp, uWag, uJaw, uHip, uZF, uZB, uZMid, uTailZ, uTailY, uTailY1, uTailPZ, uNoseY, uNoseZ, uH, uL, uHeadY, uHeadX, uHeadZ, uFrontC, uRearC, uScr, uScrPh, uGal, uFootOn, uPawF, uPuff, uFurLen, uShellK, uFurT, uHX, uTailSep; uniform vec3 uNeck, uFurVel, uTailRoot, uNose3, uEyeL, uEyeR; uniform mat4 uFootM; uniform vec4 uLegA[4]; uniform float uFlop, uFlopR, uFlopF; uniform vec2 uHeadT; uniform vec4 uFlopP, uGnd, uFlopQ, uPawLift, uHindLift; varying float vGndH; uniform float uShoe3D, uMouthIn; uniform vec4 uHatCut; uniform vec3 uHatC; uniform float uHatHole; uniform float uHatSec[16]; uniform float uGlass, uMuz;
+uniform float uChow, uPhase, uAmp, uWag, uJaw, uHip, uZF, uZB, uZMid, uTailZ, uTailY, uTailY1, uTailPZ, uNoseY, uNoseZ, uH, uL, uHeadY, uHeadX, uHeadZ, uFrontC, uRearC, uScr, uScrPh, uGal, uFootOn, uPawF, uPuff, uFurLen, uShellK, uFurT, uHX, uTailSep; uniform vec3 uNeck, uFurVel, uTailRoot, uNose3, uEyeL, uEyeR; uniform mat4 uFootM; uniform vec4 uLegA[4]; uniform float uFlop, uFlopR, uFlopF; uniform vec2 uHeadT; uniform vec4 uFlopP, uGnd, uFlopQ, uPawLift, uHindLift; varying float vGndH; uniform float uShoe3D, uMouthIn; uniform vec4 uHatCut; uniform vec3 uHatC; uniform float uHatHole; uniform float uHatSec[16]; uniform float uGlass, uMuz, uChinF;
 uniform float uPat, uBlink; uniform vec4 uEarA; uniform vec3 uEarC0, uEarC1;
 uniform vec3 uBelly;
 ${ccsWearGL}
@@ -1438,7 +1447,7 @@ vec3 ccsFoldN(vec3 n, vec4 f) { float c = cos(f.x), s = sin(f.x); return vec3(n.
           vec3 mq = position - uNose3;
           float noseM = 1.0 - smoothstep(0.06 * uH, 0.09 * uH, length(mq * vec3(1.0, 1.0, 0.8)));
           float lipM = (1.0 - smoothstep(0.06 * uL, 0.1 * uL, abs(mq.x))) * (1.0 - smoothstep(-0.03 * uH, 0.0, mq.y)) * smoothstep(-0.13 * uH, -0.1 * uH, mq.y) * smoothstep(-0.1 * uL, -0.06 * uL, mq.z);   // v151: เฉพาะริมฝีปาก (คาง/ใต้ปากมีขนปิดเหมือนเดิม ไม่เลอะดำ)
-          fm *= (1.0 - eyeM) * (1.0 - noseM) * (1.0 - lipM * uChow);
+          fm *= (1.0 - eyeM) * (1.0 - noseM) * (1.0 - lipM * uChow * (1.0 - 0.85 * uChinF * (1.0 - smoothstep(0.06, 0.25, uJaw)) * (1.0 - smoothstep(-0.085 * uH, -0.075 * uH, mq.y))));   // v206: หุบปากท่าปกติ → ริมปากล่างมีขนคลุม
           if (uGlass > 0.5) {   // v205: ใส่แว่น → ขนรอบเลนส์ทั้งสองข้าง (กว้างกว่าตา) สั้นลงมาก แว่นไม่จมในขนตอนหันหน้า/เงย/เอียง
             vec3 g1 = (position - uEyeL) / vec3(1.0, 0.8, 1.6), g2 = (position - uEyeR) / vec3(1.0, 0.8, 1.6);
             fm *= mix(0.12, 1.0, smoothstep(0.075 * uH, 0.115 * uH, min(length(g1), length(g2))));
@@ -2713,6 +2722,18 @@ vec3 ccsLife(vec3 p){
     }
   }
   var ccsLifeV = new H();
+  // v206: เลือกแบบหน้าเปรียบเทียบ — ?face=204 (โครงเดิม + แก้คาง) / ?face=205 (ปากจมูกใหญ่ขึ้น + แก้คาง) · จำไว้ในเครื่อง
+  var ccsFaceV = null;
+  function ccsFace205() {
+    if (ccsFaceV === null) {
+      let q = new URLSearchParams(location.search).get("face");
+      try {
+        q ? localStorage.setItem("ccsFace", q) : (q = localStorage.getItem("ccsFace"));
+      } catch (e) {}
+      ccsFaceV = q !== "204";
+    }
+    return ccsFaceV;
+  }
   function ccsLifeOn(i) {
     // v204: เชาเชา/พุดเดิ้ล (มีระบบท่าเต็ม) ใช้สมองท่าว่างชุดเดียวกับตัวหลัก (hT) ทุกท่า — ไม่ใช้ชุดท่าย่อ 10 ท่านี้ทับ
     return (i && i.lu && !(i.uni && i.M) && (i.life ??= { act: "idle", t: Math.random() * 3 }), i);
@@ -3438,8 +3459,9 @@ ${ccsLifeGL}
       M = l.hy,
       T = l.hz;
     ((s.uHeadY.value = M), (s.uHeadX.value = S), (s.uHeadZ.value = T));
-    let uMz = n.chowF && n.ud?.uMuz;
-    uMz && (uMz.value += ((gp(n) || "none") === "none" ? 1 - uMz.value : -uMz.value) * Math.min(1, e * 5));   // v205: ปากจมูกใหญ่ขึ้นเฉพาะท่าปกติ
+    let uMz = n.chowF && n.ud?.uMuz, neu = (gp(n) || "none") === "none" ? 1 : 0;
+    uMz && (uMz.value += ((ccsFace205() ? neu : 0) - uMz.value) * Math.min(1, e * 5));   // ?face=204 = หน้าเดิม (ไม่ขยายปากจมูก)
+    n.chowF && n.ud?.uChinF && (n.ud.uChinF.value += (neu - n.ud.uChinF.value) * Math.min(1, e * 5));   // v205: ปากจมูกใหญ่ขึ้นเฉพาะท่าปกติ
     n.chowF && n.ud && ccsFaceTick(n, a, e);   // v188: กะพริบตา/หลับตา/กระดิกหู
     // v93: สปริงตามแรงเร่ง — ของบนหัว/ผ้าพันคอ/หางเด้งตามตอนวิ่ง-หยุด-เลี้ยว
     let SQ = ccsSpring(i, e);
