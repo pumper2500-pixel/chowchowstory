@@ -77,6 +77,7 @@ export function GameFooter() {
         <Link href="/guide/">วิธีเล่น</Link>
         <Link href="/privacy/">นโยบายความเป็นส่วนตัว</Link>
         <Link href="/contact/">ติดต่อ / แจ้งบั๊ก</Link>
+        <a href="https://www.facebook.com/ChowChowStory/" target="_blank" rel="noopener">Facebook</a>
       </div>
       <p className="gx-foot-more">อ่านเพิ่ม: <Link href="/stories/">เรื่องเล่าเชาเชา</Link> · <Link href="/care/">คู่มือเลี้ยงเชาเชา</Link> · <Link href="/tools/">เช็กความร้อนก่อนพาเดิน</Link> · <Link href="/memorial/">ความทรงจำ</Link> · <Link href="/share/">ส่งรูปน้องเชาเชา</Link></p>
       <p className="gx-copy">© {new Date().getFullYear()} ChowChowStory · Chow Chow Live Simulator</p>
