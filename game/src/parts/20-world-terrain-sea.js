@@ -2819,20 +2819,30 @@ vec4 brk(vec2 xz, float t, float sh){
       let y = new R(new ee(0.05, 0.5, 0.05), l(8014372));
       (y.position.set(i.x + 3.2, 0.2, o + 0.86), n.add(y));
     } else if (i.id === "clinic") {
-      // v204: กาชาดสีแดงบนพื้นวงกลมขาว (เดิมกากบาทเขียว) + โลโก้คลินิกอีกฝั่งของหน้าร้าน
+      // v204: กาชาดสีแดงบนพื้นวงกลมขาว + โลโก้คลินิก · v205: ย้ายขึ้นไปตั้งบนขอบหลังคา (ไม่ทับกันสาด/ป้ายชื่อ) มีเสาค้ำด้านหลัง
+      let cy = r + 0.72,
+        cz = o - 0.05,
+        pm = Ae(2829099, 0.4, { metalness: 0.6 });
+      for (let sx of [i.x - i.w / 2 + 0.8, i.x + i.w / 2 - 0.8]) {
+        for (let dx of [-0.25, 0.25]) {
+          let pl = new R(new re(0.03, 0.03, 0.75, 6), pm);
+          (pl.position.set(sx + dx, r + 0.3, cz - 0.08), n.add(pl));
+        }
+        let bk = new R(new re(0.56, 0.56, 0.06, 36), Ae(16777215, 0.5, { emissive: new ae(16777215), emissiveIntensity: 0.25 }));
+        ((bk.rotation.x = Math.PI / 2), bk.position.set(sx, cy, cz - 0.03), n.add(bk));
+        let rim = new R(new vt(0.56, 0.035, 8, 36), Ae(14886447, 0.4));
+        (rim.position.set(sx, cy, cz - 0.03), n.add(rim));
+      }
       let h = new J(),
-        f = Ae(14886447, 0.4, { emissive: new ae(9109504), emissiveIntensity: 0.55 }),
-        cy = e ? Math.min(3.9, r - 0.55) : 3.9;
+        f = Ae(14886447, 0.4, { emissive: new ae(9109504), emissiveIntensity: 0.55 });
       (h.add(new R(new ee(0.3, 0.9, 0.15), f)),
         h.add(new R(new ee(0.9, 0.3, 0.15), f)),
-        h.scale.setScalar(0.72),
-        h.position.set(i.x - i.w / 2 + 0.75, cy, o + 0.12),
+        h.scale.setScalar(0.75),
+        h.position.set(i.x - i.w / 2 + 0.8, cy, cz + 0.04),
         n.add(h));
-      let hb = new R(new re(0.5, 0.5, 0.06, 32), Ae(16777215, 0.5, { emissive: new ae(16777215), emissiveIntensity: 0.25 }));
-      ((hb.rotation.x = Math.PI / 2), hb.position.set(i.x - i.w / 2 + 0.75, cy, o + 0.05), n.add(hb));
       if (typeof ccsClinicLogoTex == "function") {
-        let lg = new R(new Te(1.05, 1.05), new be({ map: ccsClinicLogoTex(), transparent: !0 }));
-        (lg.position.set(i.x + i.w / 2 - 0.75, cy, o + 0.08), n.add(lg));
+        let lg = new R(new Te(1.08, 1.08), new be({ map: ccsClinicLogoTex(), transparent: !0 }));
+        (lg.position.set(i.x + i.w / 2 - 0.8, cy, cz + 0.005), n.add(lg));
       }
       // v87: ม้านั่งสั้นลงและเลื่อนไปชิดมุมร้าน ไม่ทับกระถางต้นไม้หน้าประตู
       let d = new R(new ee(1.1, 0.1, 0.5), l(16777215, 0.5));

@@ -2588,9 +2588,50 @@
     // [กว้าง, สูง-ต่ำจากระดับตา, หน้า-หลัง, สีขาแว่น]
     CCS_GLFIT = {
       Glasses_01: [0.44, 0.022, 0.11, 15790320], Glasses_03: [0.44, 0.022, 0.11, 13378082], Glasses_04: [0.3, 0.0, 0.1, 0], Glasses_08: [0.42, 0.022, 0.11, 3381759],
-      Glasses_11: [0.44, 0.015, 0.035, 0], Glasses_18: [0.44, 0.015, 0.04, 0], Glasses_19: [0.44, 0.022, 0.11, 16746547], Glasses_20: [0.42, 0.022, 0.11, 1744824],
+      Glasses_11: [0.46, 0.015, 0.075, 0], Glasses_18: [0.46, 0.015, 0.075, 0], Glasses_19: [0.44, 0.022, 0.11, 16746547], Glasses_20: [0.42, 0.022, 0.11, 1744824],
       Glasses_21: [0.44, 0.022, 0.08, 13378082],
     };
+  // v205: แว่นกันแดด/แว่นหัวใจของเชาเชา — เลนส์มีความหนา วางหน้าตาแต่ละข้างจริง (จากตำแหน่งตาของโมเดล) เอียงตามโค้งแก้ม
+  //   + สะพานจมูก + ขาแว่นยาวไปข้างหัว → อยู่ตรงหน้าทุกท่า (หันหัว/เงย/เอียง/นอน) ไม่จมในขน
+  function ccsGlassChow(i, k, b0, gz) {
+    let e = i.faceI.e, M = i.M, sc = M.H / 1.15;
+    if (!e?.[0] || !e?.[1]) return null;
+    let heart = k === "heartglasses",
+      g = new J(),
+      L = e[0][0] < e[1][0] ? e[0] : e[1],
+      Rr = e[0][0] < e[1][0] ? e[1] : e[0],
+      d = Math.hypot(Rr[0] - L[0], Rr[2] - L[2]),
+      rad = Math.max(0.062 * sc, d * 0.44),
+      zf = Math.max(Math.max(L[2], Rr[2]) - b0.z + 0.05 * sc, (gz ?? -9) + 0.03 * sc),   // หน้าเลนส์อยู่หน้าผิวหน้า/ขนจริง (วัดจากผิวหน้าแนวตา)
+      lm = new X({ color: heart ? 16732043 : 1315860, roughness: 0.12, metalness: 0.35, transparent: !0, opacity: 0.93, side: Ke }),
+      fm = new X({ color: heart ? 15024996 : 2366485, roughness: 0.35, metalness: 0.3 }),
+      pts = [];
+    for (let [E, s2] of [[L, -1], [Rr, 1]]) {
+      let lg;
+      if (heart) {
+        let a = new mn();
+        (a.moveTo(0, -0.06), a.bezierCurveTo(-0.1, 0, -0.06, 0.08, 0, 0.035), a.bezierCurveTo(0.06, 0.08, 0.1, 0, 0, -0.06));
+        lg = new R(new Is(a), lm);
+        lg.scale.setScalar(rad / 0.075);
+      } else {
+        lg = new R(new re(rad, rad, 0.012 * sc, 28), lm);
+        lg.rotation.x = Math.PI / 2;
+        let rim = new R(new vt(rad, 0.008 * sc, 6, 28), fm);
+        lg.add(rim);
+        rim.rotation.x = Math.PI / 2;
+      }
+      let w = new J();
+      (w.add(lg), w.position.set(E[0] - b0.x + s2 * 0.012 * sc, E[1] + 0.016 * sc - b0.y, zf), (w.rotation.y = s2 * 0.18), g.add(w));
+      pts.push(w.position.clone());
+      // ขาแว่น: จากขอบนอกเลนส์ยาวไปข้างหัว
+      let arm = new R(new ee(0.012 * sc, 0.014 * sc, 0.22 * sc), fm);
+      (arm.position.set(E[0] - b0.x + s2 * (rad * 0.98), E[1] + 0.012 * sc - b0.y, zf - 0.11 * sc - rad * 0.18), (arm.rotation.y = s2 * 0.12), g.add(arm));
+    }
+    let br = new R(new ee(Math.max(0.01, pts[1].x - pts[0].x - rad * 1.8), 0.012 * sc, 0.012 * sc), fm);
+    (br.position.set((pts[0].x + pts[1].x) / 2, Math.max(pts[0].y, pts[1].y) + rad * 0.25, (pts[0].z + pts[1].z) / 2 + 0.004 * sc), g.add(br));
+    g.traverse((o) => o.isMesh && ((o.castShadow = !0), (o.renderOrder = 2)));
+    return g;
+  }
   function ccsWearFit(i, k, slot) {
     let t = i.slots?.[slot], b0 = t?.userData?.b0, M = i.M;
     if (!t || !b0 || !M) return null;
@@ -2770,6 +2811,13 @@
           t[r].add(fit));
         continue;
       }
+      if ((a === "sunglasses" || a === "heartglasses") && i.chowF && i.faceI?.e && t.eyes?.userData.b0) {   // v205: แว่นวางตรงตาจริงทีละข้าง โค้งตามหน้า
+        let g = ccsGlassChow(i, a, t.eyes.userData.b0, n?.glassZ);
+        if (g) {
+          t[r].add(g);
+          continue;
+        }
+      }
       let l = a.startsWith("cc:")
         ? r0(a.slice(3), Ok(a.slice(3)), ub(a.slice(3)) === "head" ? "bottom" : "center")
         : Ns(a);
@@ -2836,6 +2884,7 @@
       t[r].traverse((a) => {
         a.isMesh && (a.renderOrder = 2);
       });    ccsHatSec(i);   // v191
+    i.ud?.uGlass && (i.ud.uGlass.value = t.eyes?.children.length ? 1 : 0);   // v205: ใส่แว่น → ขนรอบตาสั้นลง เลนส์ไม่จมขน เห็นแว่นเต็มทั้งสองข้างทุกท่า
     typeof ccsPackVis == "function" && ccsPackVis(i);   // v194: เป้บนหลัง
     ccsSkinAcc(i, t.neck);   // v190
   }
@@ -4435,6 +4484,8 @@
                               ? (z.energy = Math.min(100, z.energy + 30))
                               : e === "checkup"
                                 ? (z.energy = 100)
+                                : e === "vaccine"
+                                ? (ccsVaccShot(), 0)
                                 : e === "bath" && ccsBathStart()
                                   ? 0
                                   : e === "bath"
@@ -4907,6 +4958,15 @@
         compAct: (n, a) => { let t = Pr[n]; t.act = a; return t; },
         pad: () => ccsPadGet(),
         htList: () => ccsHomeToys,
+        patStart: (n = 0) => ccsPatStart({ t: Pr[n], n }),
+        pat: () => ccsPat,
+        toyCarry: (i) => ccsHomeToyCarry(ccsHomeToys[i]),
+        toss: () => ccsHoldToss(),
+        playO: () => ccsPlay,
+        holdO: () => ccsHold,
+        rollers: () => ccsRollers,
+        vaccStamp: (s) => ccsVaccStamp(s ?? "💉 วัคซีน"),
+        vaccBook: () => ccsVaccBook(),
         giftEat: () => ccsFreeGift && ccsGiftTake(Le[0].pos.clone()),
         gift: () => ccsFreeGift,
         leaveIn: () => Sd(null),
@@ -4983,7 +5043,7 @@
         rip: () => ccsRipGet(),
         ripDrop: (x, z, r, a) => ccsRipDrop(x, z, r, a),
         ripFeed: (dt, t) => ccsRipFeed(dt, t),
-        cloudInfo: () => ({ ...ccsCloudInfo, ver: "farm-v204" }),
+        cloudInfo: () => ({ ...ccsCloudInfo, ver: "farm-v205" }),
         fluff: (a, b, c) => ccsFluff(a, b, c),
         swashAt: (x, z) => ccsSwashAt(x, z),
         wet: () => ccsWet,

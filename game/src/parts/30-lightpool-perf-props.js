@@ -2056,6 +2056,13 @@ void main(){ float y = vUv.y, x = (vUv.x-0.5)*2.0;
                 thumb: () => je("Bottle_2", 0.35),
               },
               {
+                key: "vaccine",
+                label: "ฉีดวัคซีน 💉 (+ตราประทับสมุดวัคซีน วันละครั้ง)",
+                price: 60,
+                make: () => Os(15132410),
+                thumb: () => null,
+              },
+              {
                 key: "checkup",
                 label:
                   "ตรวจสุขภาพ 🩺 (พลังเต็ม)",

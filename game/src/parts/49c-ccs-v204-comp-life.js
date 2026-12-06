@@ -72,7 +72,11 @@
     let r = Math.random();
     if (r < 0.34 && toys.length) {
       let y = toys[Math.floor(Math.random() * toys.length)];
-      return { k: "toy", y, tg: y.w.position.clone().setY(0) };
+      if (y.rad === void 0) {   // v205: ขนาด/รูปทรงของเล่น (ทรงกลม = ดุนให้กลิ้ง)
+        let s2 = new mt().setFromObject(y.w).getSize(new H());
+        ((y.rad = Math.max(s2.x, s2.z) / 2), (y.ball = Math.min(s2.x, s2.y, s2.z) / Math.max(s2.x, s2.y, s2.z, 1e-4) > 0.68 || /ball|บอล|tennis/i.test((y.k ?? "") + (y.l ?? ""))));
+      }
+      return { k: "toy", y, tg: y.w.position.clone().setY(0), n: 2 + Math.floor(Math.random() * 3) };
     }
     if (r < 0.5 && d && !j.sleeping) return { k: "greet", tg: d.pos.clone() };
     if (r < 0.58) return { k: "water", tg: Rn.bowls.clone().add(new H(0.45, 0, 0.62)), face: Rn.bowls.clone().add(new H(0.45, 0, 0)) };
@@ -95,7 +99,9 @@
     };
     if (a.ph === "go") {
       a.k === "greet" && a.tg.copy(d.pos);
-      let stop = a.k === "greet" ? 1.05 : a.k === "toy" ? 0.42 : 0.12,
+      a.k === "toy" && a.tg.copy(a.y.w.position).setY(0);   // ตามลูกบอลที่ยังกลิ้งอยู่
+      let csc = (t.rig.root.scale.x || 0.5) / 0.8,
+        stop = a.k === "greet" ? 1.05 : a.k === "toy" ? (a.y.rad ?? 0.12) + 0.3 * csc : 0.12,   // v205: หยุดห่างพอดีปาก (หัวไม่จมในของเล่น)
         L = ccsCompWalk(t, a.tg, i, a.k === "greet" ? 2.4 : 1.7);
       if ((t.blk ?? 0) > 1.2 || a.t > 14) return ((t.blk = 0), fin());
       if (L <= stop) {
@@ -105,6 +111,7 @@
         if (a.k === "potty") (ccsCompPose(t.rig, "search", 1.1), (a.dur = 3.2));
         else if (a.k === "water") (ccsCompPose(t.rig, "drink", 3.2), (a.dur = 3.2), ke("water"));
         else if (a.k === "food") (ccsCompPose(t.rig, "eat", 3.4), (a.dur = 3.4));
+        else if (a.k === "toy" && a.y.ball) (ccsCompPose(t.rig, Math.random() < 0.5 ? "bow" : "search", 0.7), (a.dur = 0.55));   // ลูกบอล: เอาจมูกดุน/ตะปบให้กลิ้งแล้ววิ่งไล่
         else if (a.k === "toy") (ccsCompPose(t.rig, "chewtoy", 2.6), (a.dur = 2.6), (a.n = 1 + Math.floor(Math.random() * 2)), ke("pop"));
         else if (a.k === "greet") (ccsCompPose(t.rig, Math.random() < 0.5 ? "bow" : "happy", 2), (a.dur = 2), rt("💕", t.pos.clone().setY(1.05), "cool"), ccsDogSay?.("happy"));
       }
@@ -112,6 +119,15 @@
       if (a.k === "potty" && !a.sq && a.t > 1.1) ((a.sq = 1), ccsCompPose(t.rig, "potty", 2.1));
       if (a.k === "water" && (a.ft = (a.ft ?? 0) - i) < 0 && typeof ccsWEmit == "function") ((a.ft = 0.55), ccsWEmit(2, a.face.x, 0.12, a.face.z, 0, 0, 0, 0.5, 0.08, 0, 0, 0.6, 1));
       if (a.k === "food" && (a.ft = (a.ft ?? 0) - i) < 0) ((a.ft = 0.6), ccsDogSay?.("chomp"), ccsCrumbsAt?.(a.face, { src: new J() }, 2));
+      if (a.k === "toy" && a.y.ball) {
+        if (a.t > a.dur) {
+          if (a.n-- > 0) {
+            let yw = (t.dir ?? 0) + (Math.random() - 0.5) * 0.7, sp = 1.3 + Math.random() * 1.1;
+            (ccsRollAdd(a.y.w, Math.sin(yw) * sp, Math.cos(yw) * sp), ke("pop"), ccsCompPose(t.rig, "happy", 0.6), (a.ph = "go"), (a.t = 0));
+          } else return (fin("🐾"), !0);
+        }
+        return ((t.rig.root.position.set(t.pos.x, 0, t.pos.z)), Qi(t.rig, i, 0, t.dir), !0);
+      }
       if (a.k === "toy") {
         let w = a.y.w, q = a.t;
         if (a.fly) {
@@ -178,7 +194,48 @@
       b.addEventListener("click", () => {
         let k = b.dataset.cx;
         qs();
-        k === "play" ? ccsCompPlay(c) : k === "pet" ? (ccsCompPose(t.rig, "petted", 2.4), ccsActPose("happy", 1.6), rt("💕", t.pos.clone().setY(1.1), "cool"), ke("heart"), (z.compLove = (z.compLove ?? 0) + 1), _t(z)) : ccsCompSet(n, k);
+        k === "play" ? ccsCompPlay(c) : k === "pet" ? ccsPatStart(c) : ccsCompSet(n, k);
       }),
     );
+  }
+
+  // ===== v205: ลูบหัวเพื่อน — น้องเดินเข้าไปหาเพื่อนเอง หันหน้าเข้าหา แล้วยกขาหน้า (จากท่าขอมือ) ลูบหัวเพื่อน =====
+  var ccsPat = null;
+  function ccsPatStart(c) {
+    let t = c.t;
+    (t.act && (t.act.y && (t.act.y.busy = null), (t.act = null)), (t.ac = 6), (ccsPat = { c, t: 0, ph: "go", gt: 0 }));
+  }
+  function ccsPatMove(d, s, o) {
+    let P = ccsPat;
+    if (!P) return null;
+    if (Math.hypot(s, o) > 0.15) return ((ccsPat = null), null);   // ผู้เล่นกดเดินเอง → ยกเลิก
+    if (P.ph !== "go") return [0, 0];
+    let t = P.c.t,
+      sc = (d.rig.root.scale.x || 0.8) / 0.8,
+      dx = d.pos.x - t.pos.x, dz = d.pos.z - t.pos.z,
+      L0 = Math.hypot(dx, dz) || 1,
+      want = 0.66 * sc,
+      ex = t.pos.x + (dx / L0) * want - d.pos.x,
+      ez = t.pos.z + (dz / L0) * want - d.pos.z,
+      L = Math.hypot(ex, ez);
+    if (L < 0.1 || L0 < want + 0.05) return ((P.ph = "pat"), (P.t = 0), [0, 0]);
+    if ((P.gt += 1 / 60) > 7) return ((ccsPat = null), null);
+    let k = Math.min(1, 0.3 + L * 0.9), yw = j.yaw ?? 0;
+    ((ex /= L), (ez /= L));
+    return [(ex * Math.cos(yw) - ez * Math.sin(yw)) * k, -(-ex * Math.sin(yw) - ez * Math.cos(yw)) * k];
+  }
+  function ccsPatTick(e) {
+    let P = ccsPat;
+    if (!P || P.ph !== "pat") return;
+    let d = Le[0], t = P.c.t;
+    if (!d?.rig || !t?.rig?.root.visible) return void (ccsPat = null);
+    let yw = Math.atan2(t.pos.x - d.pos.x, t.pos.z - d.pos.z);
+    ((d.dir = yw), (d.rig.yaw = yw), (d.spd = 0));
+    if (!P.t) (ccsCompPose(t.rig, "petted", 2.9), (t.dir = yw + Math.PI), (t.spd = 0), ke("heart"));
+    P.t < 2.6 && gp(d.rig) !== "patpaw" && ccsActPose("patpaw", 2.8 - P.t);   // ยืนยันท่า (เฟรมแรกยังมีแรงเดินค้าง)
+    P.t += e;
+    (P.ht = (P.ht ?? 0) - e) < 0 && ((P.ht = 0.7), rt("💕", t.pos.clone().setY(1.05), "cool"));
+    if (P.t > 2.8) {
+      ((z.compLove = (z.compLove ?? 0) + 1), _t(z), (ccsPat = null), ccsDogSay?.("happy"), rt(`😊 ${t.sale?.name ?? "เพื่อน"} ชอบมาก! ความสนิท 💕 ${z.compLove}`, t.pos.clone().setY(1.3), "cool"));
+    }
   }

@@ -590,11 +590,17 @@
     let cA = (typeof ccsClinicAction == "function" ? ccsClinicAction(d) : null) ?? (typeof ccsPadAction == "function" ? ccsPadAction(d) : null) ?? (typeof ccsCompAction == "function" ? ccsCompAction(d) : null);
     if (cA) return cA;
     let h = ccsHold;
+    if (h && h.ph === "carry" && h.kind === "toy" && h.free) return [`🎾 โยน${ccsItemName(h.l)}เล่น (วิ่งไปเก็บ/สะบัด/กัด)`, () => ccsHoldToss()];   // v205: คาบอยู่ → โยนเล่นได้ทุกที่
     if (h && h.ph === "carry" && h.kind === "toy" && (!Se || ccsAtHome())) return [`🐾 วาง${ccsItemName(h.l)}ตรงนี้ ให้น้องกัดเล่น`, () => ccsHoldPlace()];
     if (ccsPlay) return null;
-    if (!h && ccsAtHome() && ccsHomeToys)
-      for (let t of ccsHomeToys)
-        if (Math.hypot(t.w.position.x - d.pos.x, t.w.position.z - d.pos.z) < 1.1) return [`🐾 กัดเล่น${ccsItemName(t.l)}`, () => ccsHomeToyPlay(t)];
+    if (!h && ccsAtHome() && ccsHomeToys) {
+      let best = null, bd = 1.15;
+      for (let t of ccsHomeToys) {
+        let q = Math.hypot(t.w.position.x - d.pos.x, t.w.position.z - d.pos.z);
+        q < bd && !t.busy && ((bd = q), (best = t));
+      }
+      if (best) return [`🐾 คาบ${ccsItemName(best.l)} (พาไปไหนก็ได้ แล้วกดโยนเล่น)`, () => ccsHomeToyCarry(best)];   // v205: คาบอย่างเดียว ดึงออกจากมุมอับได้
+    }
     return null;
   }
   function ccsHoldPlace() {
@@ -612,6 +618,7 @@
     ccsPickTick(e);
     ccsSeaTick(r, e);
     ccsHomeToysTick(r, e);
+    ccsRollTick(e);
     let h = ccsHold;
     if (!h) return;
     h.t += e;
@@ -619,7 +626,7 @@
     if (h.ph === "carry") {
       let mv = (d.spd ?? 0) > 0.3 || (j.jy ?? 0) > 0.01,
         okHere = h.kind === "food" ? !Se : ccsAtHome();
-      ((h.still = mv || !okHere || j.sleeping ? 0 : h.still + e), (h.still > (h.kind === "food" ? 0.6 : 0.9) || (h.t > (h.kind === "food" ? 25 : 90) && !mv && !(Se && !ccsAtHome()))) && ccsHoldPlace());
+      h.free || ((h.still = mv || !okHere || j.sleeping ? 0 : h.still + e), (h.still > (h.kind === "food" ? 0.6 : 0.9) || (h.t > (h.kind === "food" ? 25 : 90) && !mv && !(Se && !ccsAtHome()))) && ccsHoldPlace());
     } else if (h.ph === "drop") {
       h.pt += e;
       if (h.pt > 0.42 && h.g) {
@@ -767,11 +774,70 @@
       }
     }
   }
+  // v205: คาบของเล่นในบ้านขึ้นมาอย่างเดียว (ไม่เริ่มเล่นเอง) — พาเดินออกจากมุมอับได้อิสระ
+  function ccsHomeToyCarry(t) {
+    let i = ccsHomeToys.indexOf(t);
+    if (i < 0) return;
+    (ccsHomeToys.splice(i, 1), z.homeToys?.splice(i, 1), K.remove(t.w), _t(z));
+    ccsActPose("eatfloor", 0.5);
+    ccsHoldStart(t.k, t.l, !1, t);
+    ccsHold && ((ccsHold.free = 1), De(`🐾 คาบ${ccsItemName(t.l)}แล้ว · พาเดินไปไหนก็ได้ กดปุ่มเหลืองเมื่ออยากโยนเล่น`, 2600));
+  }
+  // โยนของที่คาบอยู่ → เข้าโหมดเล่น (ลอยไป/กลิ้ง → วิ่งไปเก็บ สะบัด กัด) · จบแล้ววางไว้ตรงนั้น (ในบ้าน = เก็บเป็นของเล่นในบ้าน)
+  function ccsHoldToss() {
+    let h = ccsHold, r = Le[0]?.rig;
+    if (!h || !r || h.ph !== "carry") return;
+    let w = ccsPlaceWorld(r, h.src, h.big, 0.38);
+    w.visible = !1;
+    ((h.w = w), (h.ws = w.scale.x), (h.wy = w.position.y), (h.wr = w.rotation.y), (h.home = ccsAtHome()));
+    if (!ccsPlayStart({ w, k: h.k, l: h.l, ex: h.ex, hold: h })) return void ((w.visible = !0), ccsHoldEnd());
+    let o = ccsPlay;
+    ((h.ph = "play"), (h.g = null), (o.inM = !0), (o.first = !1), (o.force = "toss"), (o.n += 1), ccsPlayNext(r, o));
+    ke("pop");
+  }
   function ccsHomeToyPlay(t) {
     let d = Le[0];
     if (!ccsPlayStart({ w: t.w, k: t.k, l: t.l, ex: t, home: t })) return;
     ke("pop");
     t.cd <= 0 && ((t.cd = 60), (z.energy = Math.min(100, (z.energy ?? 0) + 8)), rt("🐾 สนุกจัง! +8⚡", d.pos.clone().setY(1.4), "cool"), Ei(), _t(z));
+  }
+  // v205: ลูกบอลกลิ้งบนพื้น — หมุนรอบแกนตั้งฉากทิศกลิ้ง (มุม = ระยะ/รัศมี) · แรงเสียดทานค่อย ๆ ช้าลง · ชนผนัง/ของเด้งกลับ · คืน true = ยังกลิ้งอยู่
+  var ccsRollAx = null,
+    ccsRollers = [];
+  // ลูกบอลที่ยังกลิ้งค้างหลังเลิกเล่น / เพื่อนเอาจมูกดุน → กลิ้งต่อจนหยุดเอง แล้วบันทึกตำแหน่งของเล่นในบ้าน
+  function ccsRollAdd(w, vx, vz) {
+    let bb = new mt().setFromObject(w), s = bb.getSize(new H()), rad = Math.max(s.x, s.y, s.z) / 2;
+    ccsRollers = ccsRollers.filter((q) => q.w !== w);
+    ccsRollers.push({ w, v: new H(vx, 0, vz), rad, hh: s.y / 2 });
+  }
+  function ccsRollTick(e) {
+    for (let k = ccsRollers.length - 1; k >= 0; k--) {
+      let q = ccsRollers[k];
+      if (!q.w.parent || ccsPlay?.w === q.w || ccsBallRoll(q.w, q.v, q.rad, q.hh, e)) continue;
+      ccsRollers.splice(k, 1);
+      let i = (ccsHomeToys ?? []).findIndex((t) => t.w === q.w);
+      if (i >= 0) {
+        let t = ccsHomeToys[i], rec = z.homeToys?.[i];
+        ((t.x = +q.w.position.x.toFixed(3)), (t.z = +q.w.position.z.toFixed(3)), rec && ((rec.x = t.x), (rec.z = t.z)), _t(z));
+      }
+    }
+  }
+  function ccsBallRoll(w, v, rad, hh, e) {
+    let sp = Math.hypot(v.x, v.z);
+    if (sp < 0.04) return (v.set(0, 0, 0), !1);
+    let nx = w.position.x + v.x * e, nz = w.position.z + v.z * e;
+    let B = Se?.bounds, m = Math.max(0.2, rad);
+    if (B) ((nx < B.x0 + m || nx > B.x1 - m) && ((v.x = -v.x * 0.6), (nx = w.position.x)), (nz < B.z0 + m || nz > B.z1 - m) && ((v.z = -v.z * 0.6), (nz = w.position.z)));
+    if (typeof ri == "function" && ri(new H(nx, 0, nz), m * 0.8)) {
+      let hx = ri(new H(nx, 0, w.position.z), m * 0.8), hz = ri(new H(w.position.x, 0, nz), m * 0.8);
+      (hx && (v.x = -v.x * 0.55), hz && (v.z = -v.z * 0.55), !hx && !hz && ((v.x *= -0.55), (v.z *= -0.55)), (nx = w.position.x), (nz = w.position.z), ke("pop"));
+    }
+    ((w.position.x = nx), (w.position.z = nz), (w.position.y = ccsFloorAt(nx, nz) + hh));
+    let ang = (sp * e) / Math.max(0.02, rad);
+    (ccsRollAx ??= new H()).set(v.z, 0, -v.x).normalize();
+    w.rotateOnWorldAxis(ccsRollAx, ang);
+    let f = Math.max(0, sp - 0.85 * e) / sp;   // แรงเสียดทานกลิ้ง
+    return (v.x *= f, v.z *= f, sp * f > 0.04);
   }
   // ===== v198: เล่นของเล่นแบบหมาจริง =====
   //   เดินไปคาบ → กัดสะบัดหัว → สะบัดโยนไปไกลแล้ววิ่งไปเก็บ / โยนขึ้นฟ้าแล้วงับกลางอากาศ / หมอบโก่งก้นชวนเล่นแล้วกระโจนตะครุบ / นอนเคี้ยว
@@ -788,6 +854,8 @@
     ccsPlay && ccsPlayFinish();
     o.w.updateMatrixWorld(!0);
     let bb = new mt().setFromObject(o.w);
+    let bs = bb.getSize(new H());
+    ((o.ball = Math.min(bs.x, bs.y, bs.z) / Math.max(bs.x, bs.y, bs.z, 1e-4) > 0.68 || /ball|บอล|tennis/i.test((o.k ?? "") + (o.l ?? ""))), (o.rad = Math.max(bs.x, bs.y, bs.z) / 2), (o.roll = !1));   // v205: ของเล่นทรงกลม → กลิ้งจริง
     ((o.hh = Math.max(0.012, (bb.max.y - bb.min.y) / 2)), (o.ph = "go"), (o.pt = 0), (o.n = 3 + Math.floor(Math.random() * 3)), (o.vel = new H()), (o.spin = new H()), (o.fly = !1), (o.last = ""), (o.first = !0), (o.gt = 0));
     r.ccsPlayFx = { shake: 0, flick: 0, fd: 0.4, chomp: 0, look: null };
     ccsPlay = o;
@@ -804,7 +872,7 @@
   function ccsPlayGrab(r, o) {
     let src = ccsItemSrc(o.k, o.ex ?? o),
       g = ccsBakeMouth(r, src, (src.userData.card ? 0.17 : 0.21) * 1.38);
-    ((r.ccsCarryM = g), (r.ccsCarryT = 1e9), (o.w.visible = !1), (o.inM = !0), (r.ccsPlayFx.look = null));
+    ((r.ccsCarryM = g), (r.ccsCarryT = 1e9), (o.w.visible = !1), (o.inM = !0), (r.ccsPlayFx.look = null), (o.roll = !1), o.vel.set(0, 0, 0));
   }
   function ccsPlayRelease(r, o, fwd, vy, side = 0) {
     let yw = r.yaw ?? 0,
@@ -816,7 +884,8 @@
   function ccsPlayPhys(o, e) {
     let w = o.w,
       v = o.vel;
-    if (!o.fly) {   // วางนิ่ง → ค่อย ๆ ตั้งตรง
+    if (!o.fly) {   // วางนิ่ง → ค่อย ๆ ตั้งตรง · v205: ลูกบอลกลิ้งต่อจนหยุดเอง
+      if (o.ball) return void (o.roll && !o.inM && (o.roll = ccsBallRoll(w, v, o.rad, o.hh, e)));
       ((w.rotation.x *= Math.max(0, 1 - e * 8)), (w.rotation.z *= Math.max(0, 1 - e * 8)));
       return;
     }
@@ -830,7 +899,10 @@
     let fy = ccsFloorAt(w.position.x, w.position.z) + o.hh;
     if (w.position.y <= fy && v.y < 0) {
       w.position.y = fy;
-      if (v.y < -1.3) ((v.y = -v.y * 0.38), (v.x *= 0.62), (v.z *= 0.62), o.spin.multiplyScalar(0.5), ke("pop"));
+      if (o.ball) {   // v205: ลูกบอลเด้งหลายครั้ง แล้วกลิ้งต่อ (หมุนตามทางกลิ้งจริง)
+        if (v.y < -0.7) ((v.y = -v.y * 0.58), (v.x *= 0.85), (v.z *= 0.85), ke("pop"));
+        else ((o.fly = !1), (v.y = 0), (o.roll = Math.hypot(v.x, v.z) > 0.05));
+      } else if (v.y < -1.3) ((v.y = -v.y * 0.38), (v.x *= 0.62), (v.z *= 0.62), o.spin.multiplyScalar(0.5), ke("pop"));
       else ((o.fly = !1), v.set(0, 0, 0));
     }
   }
@@ -918,9 +990,11 @@
     if (!o) return;
     ccsPlay = null;
     r && (o.inM && ccsCarryDrop(r, !0), (r.ccsPlayFx = null));
+    o.ball && o.roll && !o.inM && ccsRollAdd(o.w, o.vel.x, o.vel.z);   // v205: เลิกเล่นตอนบอลยังกลิ้ง → กลิ้งต่อจนหยุดเอง
     let w = o.w;
     (o.inM || !w.visible) && r && (w.position.copy(ccsPlayMouth(r)).setY(ccsFloorAt(w.position.x, w.position.z) + o.hh), (w.visible = !0));
-    ((w.rotation.x = 0), (w.rotation.z = 0), (w.position.y = ccsFloorAt(w.position.x, w.position.z) + o.hh));
+    o.ball || ((w.rotation.x = 0), (w.rotation.z = 0));
+    w.position.y = ccsFloorAt(w.position.x, w.position.z) + o.hh;
     if (o.home) {
       let t = o.home,
         i = ccsHomeToys?.indexOf(t) ?? -1,
@@ -936,7 +1010,9 @@
   }
   // ผู้เล่นไม่ได้กดเดิน + กำลังวิ่งไปเก็บของเล่น → พาน้องเดินไปหาของเอง · ผู้เล่นกดเดิน → เลิกเล่น (วางของ)
   function ccsAutoMove(n, s, o) {
-    if (typeof ccsPK != "undefined" && ccsPK) return [0, 0];   // v203: ดวลจุดโทษ — กดทิศทางไว้เล็ง/เลือกทางรับเท่านั้น ตัวน้องไม่เดิน/ไม่หันตาม
+    if (typeof ccsPK != "undefined" && ccsPK) return [0, 0];   // v203
+    let pa = typeof ccsPatMove == "function" ? ccsPatMove(n, s, o) : null;   // v205: เดินไปลูบหัวเพื่อน
+    if (pa) return pa;   // v203: ดวลจุดโทษ — กดทิศทางไว้เล็ง/เลือกทางรับเท่านั้น ตัวน้องไม่เดิน/ไม่หันตาม
     let p = ccsPlay;
     if (!p) return null;
     if (Math.hypot(s, o) > 0.15) {
@@ -1242,6 +1318,10 @@
   }
   function ccsCompFunTick(t, i) {   // คืนค่า true = จัดการตำแหน่ง/ท่าของเพื่อนตัวนี้ในเฟรมนี้แล้ว
     let f = t.fun, d = Le[0];
+    if (typeof ccsPat != "undefined" && ccsPat?.c?.t === t) {   // v205: น้องกำลังเดินมาลูบหัว → เพื่อนยืนรออยู่กับที่
+      ((t.spd = 0), t.rig.root.position.set(t.pos.x, t.rig.root.position.y, t.pos.z), Qi(t.rig, i, 0, t.dir));
+      return !0;
+    }
     if (!f) return !1;
     f.t += i;
     if (f.k === "eat") {

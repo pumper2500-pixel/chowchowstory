@@ -159,22 +159,30 @@
     // ---- เครื่องชั่งน้ำหนักหมา (ยืนบนแท่นแล้วตัวเลขขึ้นจอ) ----
     let sx = 4.2,
       sz = -1.4;
-    box(1.0, 0.07, 0.75, mt2(6976146, 0.5, { metalness: 0.4 }), sx, 0.035, sz);
-    box(0.94, 0.012, 0.69, mt2(2763306, 0.9), sx, 0.076, sz);
-    plane(0.5, 0.5, bm(ccsCvTex(128, 128, (g) => ccsPawDraw(g, 64, 64, 90, "rgba(255,255,255,.55)"))), sx, 0.084, sz).rotation.set(-Math.PI / 2, 0, 0);
-    cyl(0.04, 1.05, steel, sx, 0.55, sz - 0.42);
-    box(0.5, 0.26, 0.12, mt2(15263976, 0.4), sx, 1.18, sz - 0.42);
+    // v205: แท่นชั่งใหญ่ขึ้นแบบเครื่องชั่งสัตว์จริง (แท่นกว้าง มีขอบยาง เสาจอสูง จอใหญ่)
+    box(1.55, 0.05, 1.1, mt2(6976146, 0.45, { metalness: 0.5 }), sx, 0.025, sz);
+    box(1.47, 0.01, 1.02, mt2(2763306, 0.9), sx, 0.053, sz);
+    for (let [dx, dz, w, d2] of [[0, 0.53, 1.55, 0.06], [0, -0.53, 1.55, 0.06], [0.76, 0, 0.06, 1.1], [-0.76, 0, 0.06, 1.1]]) box(w, 0.025, d2, mt2(1710618, 0.8), sx + dx, 0.062, sz + dz);
+    plane(0.75, 0.75, bm(ccsCvTex(128, 128, (g) => ccsPawDraw(g, 64, 64, 90, "rgba(255,255,255,.55)"))), sx, 0.06, sz).rotation.set(-Math.PI / 2, 0, 0);
+    cyl(0.055, 1.45, steel, sx, 0.8, sz - 0.62);
+    box(0.82, 0.42, 0.14, mt2(15263976, 0.4), sx, 1.62, sz - 0.62);
     let scT = ccsScaleTex(),
-      scD = plane(0.42, 0.16, new be({ map: scT }), sx, 1.19, sz - 0.355);
+      scD = plane(0.7, 0.27, new be({ map: scT }), sx, 1.6, sz - 0.545);
     let lab = ccsCvTex(256, 64, (g) => {
       ((g.fillStyle = "#e3262f"), g.fillRect(0, 0, 256, 64), (g.fillStyle = "#fff"), (g.font = "bold 34px sans-serif"), (g.textAlign = "center"), (g.textBaseline = "middle"), g.fillText("⚖️ ชั่งน้ำหนัก", 128, 34));
     });
-    plane(0.5, 0.125, bm(lab), sx, 1.4, sz - 0.355);
+    plane(0.82, 0.2, bm(lab), sx, 1.94, sz - 0.545);
+    // ---- v205: แท่นวางสมุดวัคซีน (ข้างเคาน์เตอร์) ----
+    box(0.5, 0.9, 0.4, mt2(12884085, 0.6), -1.9, 0.45, -2.5);
+    let bk = box(0.42, 0.04, 0.32, mt2(14829119, 0.5), -1.9, 0.93, -2.5);
+    bk.rotation.x = -0.25;
+    plane(0.34, 0.24, bm(ccsCvTex(128, 96, (g) => { (g.fillStyle = "#fff"), g.fillRect(0, 0, 128, 96), (g.fillStyle = "#e3262f"), (g.font = "bold 20px sans-serif"), (g.textAlign = "center"), g.fillText("สมุดวัคซีน", 64, 34), (g.font = "40px sans-serif"), g.fillText("💉📒", 64, 78); })), -1.9, 0.96, -2.5).rotation.set(-Math.PI / 2 - 0.25, 0, 0);
     // ---- ป้ายกาชาดบนพื้นหน้าประตู ----
     G.traverse((o) => ((o.userData.noMerge = !0), o.isMesh && (o.userData.noOcc = !0)));
     a.group.add(G);
     let O = a.origin;
-    (a.solids.push({ x: O.x + tx, z: O.z + tz, hw: 0.78, hd: 0.46 }), a.solids.push({ x: O.x + mx, z: O.z + tz - 0.1, hw: 0.3, hd: 0.28 }), a.solids.push({ x: O.x + ix, z: O.z + iz, hw: 0.12, hd: 0.12 }));
+    (a.solids.push({ x: O.x - 1.9, z: O.z - 2.5, hw: 0.27, hd: 0.22 }), a.solids.push({ x: O.x + tx, z: O.z + tz, hw: 0.78, hd: 0.46 }), a.solids.push({ x: O.x + mx, z: O.z + tz - 0.1, hw: 0.3, hd: 0.28 }), a.solids.push({ x: O.x + ix, z: O.z + iz, hw: 0.12, hd: 0.12 }));
+    setTimeout(() => ccsWaitRoom(a), 0);
     ccsClinic = {
       a,
       G,
@@ -187,6 +195,7 @@
       table: new H(O.x + tx, th + 0.045, O.z + tz),
       tableFront: new H(O.x + tx + 0.35, 0, O.z + tz + 1.05),
       scale: new H(O.x + sx, 0, O.z + sz),
+      book: new H(O.x - 1.9, 0, O.z - 2.0),
       on: 0,
       shown: 0,
     };
@@ -203,6 +212,9 @@
   function ccsClinicAction(d) {
     if (!ccsInClinic() || ccsExam) return null;
     let C = ccsClinic;
+    let wa = ccsWaitAction(d);
+    if (wa) return wa;
+    if (C.book && Math.hypot(d.pos.x - C.book.x, d.pos.z - C.book.z) < 1.2) return [`📒 สมุดวัคซีน (ตราประทับ ${ccsVacc().s.length}/${CCS_VACC_N})`, () => ccsVaccBook()];
     if (Math.hypot(d.pos.x - C.tableFront.x, d.pos.z - C.tableFront.z) < 1.5 || Math.hypot(d.pos.x - C.table.x, d.pos.z - C.table.z) < 1.25)
       return [z.examDay === z.day ? "🩺 ขึ้นโต๊ะให้คุณหมอตรวจอีกรอบ" : "🩺 ขึ้นโต๊ะตรวจสุขภาพกับคุณหมอ (ฟรีวันละครั้ง)", () => ccsExamStart()];
     return null;
@@ -223,6 +235,7 @@
   function ccsClinicTick(e) {
     let C = ccsClinic;
     if (!C) return;
+    ccsWaitTick(e);
     let inC = ccsInClinic(),
       d = Le[0];
     // เครื่องวัดชีพจร: กราฟหัวใจวิ่ง (เร็วขึ้นตอนตรวจ)
@@ -230,7 +243,7 @@
       ((C.ph = (C.ph ?? 0) + e * (ccsExam ? 150 : 90)), (C.mt = (C.mt ?? 0) - e));
       C.mt < 0 && ((C.mt = 0.08), ccsMonDraw(C.monT.userData.g, C.ph, ccsExam ? 118 : 92), (C.monT.needsUpdate = !0));
       // เครื่องชั่ง: ยืนนิ่งบนแท่น ~0.6 วิ → ตัวเลขขึ้นจอ + บอกผล
-      let on = d && !ccsExam && Math.abs(d.pos.x - C.scale.x) < 0.55 && Math.abs(d.pos.z - C.scale.z) < 0.45;
+      let on = d && !ccsExam && Math.abs(d.pos.x - C.scale.x) < 0.72 && Math.abs(d.pos.z - C.scale.z) < 0.5;
       if (on) {
         C.on += e;
         let kg = ccsDogKg(),
@@ -264,10 +277,12 @@
       ((j.jy = 0), d.pos.copy(x.back), Io(d.rig, "none"), (ccsExam = null));
       let first = z.examDay !== z.day;
       first && ((z.examDay = z.day), (z.vetBook = (z.vetBook ?? 0) + 1), (z.energy = Math.min(100, (z.energy ?? 0) + 20)), (z.clean = Math.min(100, (z.clean ?? 100) + 5)));
-      (ccsSparkle?.(d.pos, 14), ke("sparkle"), ccsDogSay?.("happy"), ccsExamReport(first, x.kg), _t(z), Ei?.());
+      let si = first ? ccsVaccStamp("🩺 ตรวจสุขภาพ", !1) : -1;   // v205: ตรวจครั้งแรกของวัน = ได้ตราประทับในสมุดวัคซีน
+      (ccsSparkle?.(d.pos, 14), ke("sparkle"), ccsDogSay?.("happy"), ccsExamReport(first, x.kg, si), _t(z), Ei?.());
+      ccsClinic && (ccsClinic.qn = (ccsClinic.qn ?? 7) + 1, ccsQueueDraw());
     }
   }
-  function ccsExamReport(first, kg) {
+  function ccsExamReport(first, kg, si = -1) {
     let bar = (n, v, tip) => {
         v = Math.round(Math.max(0, Math.min(100, v ?? 100)));
         let c = v > 65 ? "#2fb36b" : v > 35 ? "#f0a23a" : "#e3262f";
@@ -281,9 +296,10 @@
         bar("💧 น้ำ", z.thirst, "ดื่มน้ำหน่อยนะ") +
         bar("⚡ พลัง", z.energy, "พักผ่อน/นอนหลับเติมพลัง") +
         bar("🫧 ความสะอาด", z.clean, "ไปอาบน้ำที่ร้านอาบน้ำตัดขนนะ") +
-        `<p class="note">📒 สมุดสุขภาพ: ตรวจแล้ว ${z.vetBook ?? 0} ครั้ง${first ? " · 🎁 ตรวจวันนี้ได้ +20⚡" : " · วันนี้ตรวจไปแล้ว (โบนัสวันละครั้ง)"}</p><button class="btn" id="examOk">เยี่ยมเลย 🐾</button>`,
+        `<p class="note">📒 สมุดสุขภาพ: ตรวจแล้ว ${z.vetBook ?? 0} ครั้ง${first ? " · 🎁 ตรวจวันนี้ได้ +20⚡" : " · วันนี้ตรวจไปแล้ว (โบนัสวันละครั้ง)"}</p>${si >= 0 ? `<p class="note">📒 ได้ตราประทับในสมุดวัคซีน ดวงที่ ${si + 1}/${CCS_VACC_N}!</p>` : ""}<button class="btn" id="examOk">เยี่ยมเลย 🐾</button> <button class="btn" id="examBook">📒 สมุดวัคซีน</button>`,
     );
     it?.("examOk")?.addEventListener("click", qs);
+    it?.("examBook")?.addEventListener("click", () => ccsVaccBook(si));
   }
   // กล้องตอนตรวจ: มองจากหน้าโต๊ะเฉียง ๆ เห็นน้องนั่งบนโต๊ะกับตู้เอกซเรย์ด้านหลัง
   function ccsExamCam(e) {
@@ -292,4 +308,163 @@
     let a = x.at;
     ((x.cam ??= new H(a.x + 1.6, 1.95, a.z + 2.4)), Lt.position.copy(x.cam), Lt.lookAt(a.x - 0.2, 1.0, a.z - 0.1));
     return !0;
+  }
+
+  // ===== v205: สมุดวัคซีน — สะสมตราประทับ (ตรวจสุขภาพครั้งแรกของวัน / ฉีดวัคซีนวันละครั้ง) ครบแล้วรับของรางวัล =====
+  var CCS_VACC_N = 10,
+    CCS_VACC_RW = [
+      [3, 150, "🦴 ขนมขัดฟัน + 150💰"],
+      [6, 300, "🧸 300💰 + ความสนิทกับเพื่อน +3"],
+      [10, 800, "🏅 เหรียญสุขภาพดีเด่น + 800💰"],
+    ];
+  function ccsVacc() {
+    let v = (z.vacc ??= { s: [], got: [], vol: 1 });
+    return v;
+  }
+  function ccsVaccStamp(src, show = !0) {
+    let v = ccsVacc();
+    if (v.s.length >= CCS_VACC_N) return (show && ccsVaccBook(), -1);
+    (v.s.push({ d: z.day, src }), _t(z), ke("coin"));
+    show && ccsVaccBook(v.s.length - 1);
+    return v.s.length - 1;
+  }
+  function ccsVaccShot() {
+    if (z.vaccDay === z.day) return void De("💉 วันนี้ฉีดวัคซีนไปแล้ว พรุ่งนี้มาใหม่นะ (คืนเงินให้แล้ว)", 2400), (z.money += 60);
+    z.vaccDay = z.day;
+    let d = Le[0];
+    (ccsActPose("sit", 2.2), rt("💉 ฉีดวัคซีนเรียบร้อย ไม่เจ็บเลย เก่งมาก!", d.pos.clone().setY(1.5), "cool"), ke("heart"));
+    setTimeout(() => ccsVaccStamp("💉 วัคซีน"), 700);
+  }
+  function ccsVaccBook(fresh = -1) {
+    let v = ccsVacc(),
+      n = v.s.length,
+      slot = (i) => {
+        let s = v.s[i], rw = CCS_VACC_RW.find((q) => q[0] === i + 1);
+        return `<div class="vst${s ? " on" : ""}${i === fresh ? " new" : ""}" style="position:relative;width:52px;height:52px;box-sizing:border-box;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:11px;line-height:1.1;${s ? "background:#fff0f0;border:3px solid #e3262f;color:#c0392b;transform:rotate(" + ((i * 37) % 24 - 12) + "deg)" : "border:3px dashed #d8c7a8;color:#b9a888"}">${s ? `<b style="font-size:17px">${s.src.split(" ")[0]}</b>วันที่ ${s.d}` : `<b style="font-size:18px">${i + 1}</b>`}${rw ? `<span style="position:absolute;bottom:-9px;right:-6px;font-size:16px">${v.got.includes(rw[0]) ? "✅" : "🎁"}</span>` : ""}</div>`;
+      },
+      rws = CCS_VACC_RW.map(([k, c, t]) => {
+        let got = v.got.includes(k), can = n >= k && !got;
+        return `<button class="bigbtn" data-vrw="${k}" ${can ? "" : "disabled"} style="${can ? "" : "opacity:.55"}">${got ? "✅ รับแล้ว" : can ? "🎁 รับรางวัล" : "🔒 ครบ " + k + " ดวง"} · ${t}</button>`;
+      }).join("");
+    Gi(
+      "📒 สมุดวัคซีนของน้อง",
+      `<style>.vst.new{animation:vstamp .5s ease-out}@keyframes vstamp{0%{transform:scale(2.4) rotate(-20deg);opacity:0}70%{transform:scale(.9)}100%{transform:scale(1)}}</style>
+      <p class="note">เล่มที่ ${v.vol} · ตราประทับ ${n}/${CCS_VACC_N} · ได้ตราจากการ "ตรวจสุขภาพครั้งแรกของวัน" และ "ฉีดวัคซีน" (วันละครั้ง)</p>
+      <div style="display:grid;grid-template-columns:repeat(5,52px);gap:12px 7px;justify-content:center;margin:10px 0 16px">${Array.from({ length: CCS_VACC_N }, (_, i) => slot(i)).join("")}</div>
+      ${rws}${n >= CCS_VACC_N && v.got.length >= CCS_VACC_RW.length ? '<button class="bigbtn" data-vnew>📗 เริ่มสมุดเล่มใหม่</button>' : ""}`,
+    );
+    fresh >= 0 && ke("pop");
+    document.querySelectorAll("[data-vrw]").forEach((b) =>
+      b.addEventListener("click", () => {
+        let k = +b.dataset.vrw, rw = CCS_VACC_RW.find((q) => q[0] === k);
+        if (!rw || v.got.includes(k) || v.s.length < k) return;
+        (v.got.push(k), (z.money += rw[1]), ke("coin"), ccsSparkle?.(Le[0].pos, 18));
+        k === 3 && mi(20, 0);
+        k === 6 && (z.compLove = (z.compLove ?? 0) + 3);
+        k === 10 && ((z.vaccMedal = (z.vaccMedal ?? 0) + 1), ccsDogSay?.("happy"));
+        (rt(`🎁 ${rw[2]}`, Le[0].pos.clone().setY(1.6), "big"), Ei(), _t(z), ccsVaccBook());
+      }),
+    );
+    document.querySelector("[data-vnew]")?.addEventListener("click", () => ((z.vacc = { s: [], got: [], vol: v.vol + 1 }), _t(z), ccsVaccBook()));
+  }
+  // ===== v205: ห้องรอตรวจ — ม้านั่งยาว · หมา/แมวตัวอื่นนั่งรอคิว · กล่องใส่แมว · จอเรียกคิว =====
+  function ccsQueueTex() {
+    return ((ccsClinTex ||= {}).queue ??= ccsCvTex(512, 256, (g) => ccsQueueDrawG(g, 7)));
+  }
+  function ccsQueueDrawG(g, q) {
+    ((g.fillStyle = "#0e2236"), g.fillRect(0, 0, 512, 256), (g.fillStyle = "#e3262f"), g.fillRect(0, 0, 512, 56));
+    ((g.fillStyle = "#fff"), (g.font = "bold 34px sans-serif"), (g.textAlign = "center"), (g.textBaseline = "middle"), g.fillText("🏥 เรียกคิวห้องตรวจ", 256, 30));
+    ((g.fillStyle = "#ffd54a"), (g.font = "bold 92px monospace"), g.fillText(String(q).padStart(2, "0"), 150, 150));
+    ((g.fillStyle = "#9fe7ff"), (g.font = "bold 26px sans-serif"), g.fillText("กำลังตรวจ", 150, 222));
+    ((g.fillStyle = "#cfe3f2"), (g.font = "bold 24px sans-serif"), g.fillText("รอคิวถัดไป", 390, 86));
+    for (let k = 1; k <= 3; k++) ((g.fillStyle = k === 1 ? "#ffffff" : "#8fb3cf"), (g.font = "bold 40px monospace"), g.fillText(String(q + k).padStart(2, "0"), 390, 92 + k * 46));
+  }
+  function ccsQueueDraw() {
+    let t = ccsQueueTex();
+    (ccsQueueDrawG(t.userData.g, ccsClinic?.qn ?? 7), (t.needsUpdate = !0));
+  }
+  function ccsWaitRoom(a) {
+    let C = ccsClinic;
+    if (!C || C.wr) return;
+    let O = a.origin, G = C.G, D = o3 / 2, W = s3 / 2;
+    // ม้านั่งรอ (ไม้+เบาะฟ้า) ชิดผนังขวา
+    let wood = new X({ color: 12884085, roughness: 0.7 }), cush = new X({ color: 5089495, roughness: 0.8 }), steel = new X({ color: 13687518, roughness: 0.3, metalness: 0.8 });
+    let bx = W - 1.25, bz0 = 0.9, bL = 3.2;
+    let add = (o, x, y, zz) => (o.position.set(x, y, zz), (o.castShadow = !0), (o.receiveShadow = !0), G.add(o), o);
+    add(new R(new ee(0.62, 0.08, bL), wood), bx, 0.44, bz0 + bL / 2);
+    add(new R(new ee(0.56, 0.06, bL - 0.1), cush), bx, 0.5, bz0 + bL / 2);
+    add(new R(new ee(0.08, 0.5, bL), wood), bx + 0.3, 0.72, bz0 + bL / 2);
+    for (let q of [0.15, bL / 2, bL - 0.15]) add(new R(new re(0.03, 0.03, 0.42, 8), steel), bx - 0.2, 0.21, bz0 + q), add(new R(new re(0.03, 0.03, 0.42, 8), steel), bx + 0.22, 0.21, bz0 + q);
+    // กล่องใส่แมว (มีลูกกรงหน้า + ป้ายชื่อ) วางบนม้านั่ง
+    let car = new J(), cm = new X({ color: 16745596, roughness: 0.5 });
+    let at = (o, x, y, zz) => (o.position.set(x, y, zz), o);
+    (car.add(new R(new ee(0.46, 0.34, 0.36), cm)), car.add(at(new R(new ee(0.48, 0.05, 0.38), new X({ color: 15724527, roughness: 0.5 })), 0, 0.19, 0)));
+    for (let k = -2; k <= 2; k++) car.add(at(new R(new re(0.008, 0.008, 0.26, 4), steel), -0.235, 0, k * 0.06));
+    let face = new R(new Te(0.22, 0.2), new be({ map: ccsCvTex(128, 128, (g) => { (g.fillStyle = "#2b2219"), g.fillRect(0, 0, 128, 128), (g.font = "84px sans-serif"), (g.textAlign = "center"), (g.textBaseline = "middle"), g.fillText("🐱", 64, 70); }) }));
+    ((face.position.set(-0.226, -0.01, 0)), (face.rotation.y = -Math.PI / 2), car.add(face));
+    add(car, bx - 0.02, 0.7, bz0 + 2.75);
+    // จอเรียกคิวบนผนังขวา
+    let qs2 = new R(new Te(1.2, 0.6), new be({ map: ccsQueueTex() }));
+    ((qs2.rotation.y = -Math.PI / 2), add(qs2, W - 0.1, 3.15, 3.1));
+    add(new R(new ee(0.06, 0.66, 1.28), new X({ color: 2236962, roughness: 0.4 })), W - 0.06, 3.15, 3.1);
+    // ตู้กดบัตรคิว
+    add(new R(new ee(0.4, 1.1, 0.35), new X({ color: 15263976, roughness: 0.4 })), W - 1.0, 0.55, bz0 - 0.55);
+    add(new R(new Te(0.28, 0.2), new be({ map: ccsCvTex(128, 96, (g) => { (g.fillStyle = "#1a6fa6"), g.fillRect(0, 0, 128, 96), (g.fillStyle = "#fff"), (g.font = "bold 22px sans-serif"), (g.textAlign = "center"), g.fillText("กดบัตรคิว", 64, 40), g.fillText("🎫", 64, 76); }) })), W - 1.0, 0.85, bz0 - 0.37);
+    G.traverse((o) => ((o.userData.noMerge = !0), o.isMesh && (o.userData.noOcc = !0)));
+    a.solids.push({ x: O.x + bx, z: O.z + bz0 + bL / 2, hw: 0.36, hd: bL / 2 }, { x: O.x + W - 1.0, z: O.z + bz0 - 0.55, hw: 0.22, hd: 0.2 });
+    C.bench = { x: bx, z0: bz0, y: 0.53 };
+    C.wr = [];
+    ccsQueueDraw();
+  }
+  // สัตว์ที่มารอคิว (สร้างตอนเข้าคลินิกและโมเดลโหลดแล้ว) — นั่ง/นอน/มองไปมา ทำท่าตามสมองท่าว่าง
+  var CCS_WAITERS = [
+    ["labrador", -0.75, 0.0, 1.25, "🐕 บัดดี้ · มาฉีดวัคซีน"],
+    ["cat", 0.0, 1, 1.45, "🐈 ส้มโอ · ตรวจฟัน", 1.45],
+    ["chihuahua", 0.0, 1, 2.2, "🐶 จิ๋ว · มาตัดเล็บ", 1.3],
+    ["poodle", -0.95, 0.0, 3.0, "🐩 โมจิ · ตรวจหู"],
+    ["bulldogpup", -1.6, 0.0, 2.05, "🐶 ตุ้บ · มาชั่งน้ำหนัก"],
+  ];
+  function ccsWaitSpawn() {
+    let C = ccsClinic;
+    if (!C?.wr || C.wr.length || typeof T1 == "undefined") return;
+    let O = C.a.origin, B = C.bench;
+    for (let [key, dx, onB, zz, tag, ks] of CCS_WAITERS) {
+      let def = T1.find((q) => q.key === key), rig = null;
+      try { rig = def?.make?.(); } catch (e) {}
+      if (!rig?.root) continue;
+      let p = new H(O.x + B.x + dx, onB ? B.y : 0, O.z + B.z0 + zz);
+      ks && rig.root.scale.multiplyScalar(ks);
+      (rig.root.position.copy(p), K.add(rig.root), rig.root.traverse((o) => o.isMesh && ((o.castShadow = !0), (o.renderOrder = 3))));
+      rig.uni && rig.M ? 0 : ccsLifeOn?.(rig);
+      C.wr.push({ rig, p, dir: -Math.PI / 2 + (Math.random() - 0.5) * 0.6, tag, sat: 0, lt: 2 + Math.random() * 5 });
+    }
+  }
+  function ccsWaitTick(e) {
+    let C = ccsClinic;
+    if (!C?.wr) return;
+    let inC = ccsInClinic();
+    inC && !C.wr.length && (C.spT = (C.spT ?? 0) + e) > 0.5 && ((C.spT = -8), ccsWaitSpawn());
+    for (let w of C.wr) {
+      w.rig.root.visible = inC;
+      if (!inC) continue;
+      w.rig.root.position.copy(w.p);
+      if (w.rig.uni && w.rig.M) {
+        (w.sat || ((w.sat = 1), Io(w.rig, "sit")), (w.lt -= e) < 0 && ((w.lt = 4 + Math.random() * 6), Io(w.rig, ["sit", "lie", "sit", "tilt", "sniff"][Math.floor(Math.random() * 5)] ?? "sit")));
+      }
+      Qi(w.rig, e, 0, w.dir);
+    }
+  }
+  // ปุ่มเหลืองใกล้ม้านั่ง → คุยกับสัตว์ที่รอคิว · ใกล้เคาน์เตอร์ → สมุดวัคซีน
+  function ccsWaitAction(d) {
+    let C = ccsClinic;
+    if (!C?.wr?.length || !ccsInClinic()) return null;
+    let best = null, bd = 1.3;
+    for (let w of C.wr) {
+      let q = Math.hypot(d.pos.x - w.p.x, d.pos.z - w.p.z);
+      q < bd && ((bd = q), (best = w));
+    }
+    return best ? [`👋 ทักทาย ${best.tag.split(" · ")[0]}`, () => {
+      let lines = ["รอคิวนานจัง แต่ไม่กลัวหมอนะ!", "ได้บัตรคิวที่ " + ((C.qn ?? 7) + 1 + C.wr.indexOf(best)) + " แหละ", "หมอใจดีมาก ฉีดยาไม่เจ็บเลย", "เดี๋ยวตรวจเสร็จจะได้ขนมนะ 😋"];
+      (rt(`${best.tag} : ${lines[Math.floor(Math.random() * lines.length)]}`, best.p.clone().setY(1.25), "cool"), ke("pop"), ccsActPose("happy", 1.4), best.rig.uni && best.rig.M && Io(best.rig, "happy"));
+    }] : null;
   }
