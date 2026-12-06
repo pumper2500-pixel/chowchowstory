@@ -2950,8 +2950,8 @@
       s = 2.4,
       o = [
         [["chow_cream", 1], ["labrador", 0.6], ["chihuahua", 1], ["bulldog", 0.85]],
-        [["chow_red", 1], ["poodle", 1], ["sharpei", 0.78], ["pharaoh", 0.6]],
-        [["chow_black", 1], ["chow_white", 1], ["bulldogpup", 0.95], ["chow_blue", 1]],
+        [["chow_black", 1], ["poodle", 1], ["sharpei", 0.78], ["pharaoh", 0.6]],   // v213: ลบเชาเชาสีแดง/บลูออก
+        [["chow_white", 1], ["chow_cream", 1], ["bulldogpup", 0.95], ["chow_black", 1]],
       ];
     [-3.5, 0, 3.5].forEach((r, a) => {
       let c = i.origin.x + r,
@@ -3995,28 +3995,12 @@
         make: () => ui("cream", 0.52),
       },
       {
-        key: "chow_red",
-        name: "ลูกเชาเชาสีแดง",
-        icon: "🦁",
-        price: 1200,
-        note: "ร่าเริง ชอบวิ่ง",
-        make: () => ui("red", 0.52),
-      },
-      {
         key: "chow_black",
         name: "ลูกเชาเชาสีดำ",
         icon: "🐼",
         price: 1400,
         note: "หายาก เท่สุด ๆ",
         make: () => ui("black", 0.52),
-      },
-      {
-        key: "chow_blue",
-        name: "ลูกเชาเชาสีบลู",
-        icon: "🌫",
-        price: 1600,
-        note: "สีเทาอมฟ้า หายากมาก",
-        make: () => ui("blue", 0.52),
       },
       {
         key: "chow_white",
@@ -4905,6 +4889,7 @@
       ze("beach_house") || pt.push({ x: Ut.x, z: Ut.z + 2.9, hw: 2.8, hd: 2.1 }),
       pt.push({ x: Oc.x, z: Oc.z, hw: 0.9, hd: 0.7 }),
       fk());
+    z.comps && (z.comps = z.comps.map((k) => (k === "chow_red" ? "chow_cream" : k === "chow_blue" ? "chow_black" : k)));   // v213: เชาเชาสีแดง/บลูเลิกใช้ → เปลี่ยนเป็นครีม/ดำ
     for (let n of z.comps ?? []) BE(n, mo.clone().add(new H(0, 0, 2.6)));
     (Le[0].pos.copy(mo).add(new H(0, 0, 0.9)), (j.yaw = 0), (Le[0].dir = 0));
     for (let n of Le.slice(1)) z.found.includes(n.idx) && (n.found = !0);
@@ -4965,6 +4950,7 @@
         playO: () => ccsPlay,
         holdO: () => ccsHold,
         rollers: () => ccsRollers,
+        furList: () => ccsFurList,
         vaccStamp: (s) => ccsVaccStamp(s ?? "💉 วัคซีน"),
         vaccBook: () => ccsVaccBook(),
         giftEat: () => ccsFreeGift && ccsGiftTake(Le[0].pos.clone()),
@@ -5043,7 +5029,7 @@
         rip: () => ccsRipGet(),
         ripDrop: (x, z, r, a) => ccsRipDrop(x, z, r, a),
         ripFeed: (dt, t) => ccsRipFeed(dt, t),
-        cloudInfo: () => ({ ...ccsCloudInfo, ver: "farm-v212" }),
+        cloudInfo: () => ({ ...ccsCloudInfo, ver: "farm-v213" }),
         fluff: (a, b, c) => ccsFluff(a, b, c),
         swashAt: (x, z) => ccsSwashAt(x, z),
         wet: () => ccsWet,

@@ -369,7 +369,8 @@
       (ccsBath.cam ??= new H(b.x + 1.1, 1.85, b.z - 2.1));   // v204: ตัดภาพไปที่อ่างทันที (ไม่ค่อย ๆ เลื่อนกล้อง)
       (Lt.position.copy(ccsBath.cam), Lt.lookAt(b.x, 0.75, b.z));
       let d = Le[0];
-      d && (d.pos.set(b.x, 0, b.z), d.rig.root.position.set(b.x, j.gy + 0.4, b.z));
+      let BD = window.ccsBathDir ?? CCS_BATH.dir, BY = window.ccsBathY ?? CCS_BATH.y;
+      d && (d.pos.set(b.x, 0, b.z), (d.dir = BD), (d.rig.yaw = BD), (d.rig.root.rotation.y = BD), d.rig.root.position.set(b.x, j.gy + BY, b.z));
     }
     ccsShake > 0.001 && (Lt.position.x += (Math.random() - 0.5) * ccsShake, (Lt.position.y += (Math.random() - 0.5) * ccsShake), (ccsShake *= Math.pow(0.2, e)));
   }

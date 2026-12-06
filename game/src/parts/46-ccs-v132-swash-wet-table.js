@@ -668,12 +668,15 @@
     if (!u.uBlink) return;
     let w = a.want, sleep = w === "sleep" || !!n.ccsSleep;
     F.bl -= e;
-    F.bl < 0 && ((F.bk = 0.17), (F.bl = Math.random() < 0.2 ? 0.28 : 2.2 + Math.random() * 4.5));
+    // v213: กะพริบเร็วขึ้น (0.1 วิ) ปิด-เปิดทันทีไม่หน่วง → ไม่เห็นเปลือกตาค้างครึ่ง ๆ
+    let BK = 0.1;
+    F.bl < 0 && ((F.bk = BK), (F.bl = Math.random() < 0.2 ? 0.25 : 2.2 + Math.random() * 4.5));
     let bl = 0;
-    F.bk > 0 && ((F.bk -= e), (bl = Math.sin(Math.min(1, Math.max(0, 1 - F.bk / 0.17)) * Math.PI)));
+    F.bk > 0 && ((F.bk -= e), (bl = Math.sin(Math.min(1, Math.max(0, 1 - F.bk / BK)) * Math.PI)), (bl = bl > 0.35 ? 1 : 0));
     let sq = w === "happy" || w === "roll" || w === "bellyup" ? 0.5 : w === "yawn" ? (a.t < 2.3 ? 1 : 0) : w === "stretch" ? (a.t > 0.35 && a.t < 1.5 ? 0.85 : 0.2) : w === "howl" ? (a.t > 0.6 && a.t < 3.6 ? 0.7 : 0) : w === "beg" || w === "paw" || w === "groom" || w === "sad" ? 0.3 : w === "avert" ? 0.4 : w === "eat" || w === "drink" || w === "dig" || w === "eatfloor" ? 0.22 : w === "chewtoy" ? 0.3 : w === "bark" ? 0.12 : 0,
       tg = sleep ? 1 : Math.max(bl, sq);
-    ((F.lid += (tg - F.lid) * Math.min(1, e * (bl > 0.05 ? 45 : sleep ? 2.5 : 9))), (u.uBlink.value = F.lid));
+    (F.sq ??= 0), (F.sq += ((sleep ? 1 : sq) - F.sq) * Math.min(1, e * (sleep ? 2.5 : 9)));
+    ((F.lid = Math.max(bl, F.sq)), (u.uBlink.value = F.lid));
     let g = n.gait, run = g ? Math.min(1, (g.amp ?? 0) * 2.2) : 0,
       p = w === "happy" || w === "roll" || w === "beg" || w === "bellyup" || w === "paw" ? 0.5 : w === "scared" ? 0.75 : w === "sad" ? 0.65 : w === "howl" ? 0.55 : w === "alert" || w === "look" || w === "tilt" || w === "sniff" || w === "bark" ? -0.16 : sleep || w === "lie" || w === "stretch" || w === "yawn" ? 0.32 : w === "dig" || w === "eat" || w === "drink" || w === "groom" || w === "eatfloor" ? 0.15 : w === "chewtoy" ? 0.4 : 0;
     n.ccsA?.sw > 0.3 && (p = 0.42);   // v190: ว่ายน้ำ หูลู่
@@ -708,7 +711,7 @@
         a2c && ((sm.blending = 5), (sm.blendSrc = 201), (sm.blendDst = 200), (sm.blendSrcAlpha = 200), (sm.blendDstAlpha = 201)),   // สีทับปกติ แต่ไม่เขียนค่า alpha ลงจอ (ไม่ให้พื้นหลังหน้าเว็บโผล่ทะลุขน)
         (sm.customProgramCacheKey = () => "ccsFur" + (a2c ? "A" : "") + (u.customProgramCacheKey?.() === "ccsTail" ? "T" : "")));
       let m = new R(p.geometry, sm);
-      ((m.castShadow = !1), (m.receiveShadow = !0), (m.visible = !1), (m.userData.noOcc = !0), (m.userData.ccsShell = !0), p.add(m), list.push(m));
+      ((m.castShadow = !1), (m.receiveShadow = !0), (m.visible = !0), (m.userData.noOcc = !0), (m.userData.ccsShell = !0), p.add(m), list.push(m));
     }
     ccsFurList.push({ list, d, p, last: null, on: 0 });
   }
@@ -721,7 +724,7 @@
     typeof ccsChunked != "undefined" && !ccsChunked && j.started && (ccsPerfT += e) > 2.5 && ccsChunkInst();   // v182: 2.5 วิหลังเริ่มเดิน (โลกโหลดครบแล้ว)
     if (!ccsFurList.length) return;
     let cam = Lt.position;
-    for (let f of ccsFurList) {
+    for (let f of ccsFurList) try {
       // v151: หมาที่ไม่ได้อยู่ในฉาก (เช่นรูปตัวอย่างในร้าน) ข้ามไป
       let top = f.p;
       while (top.parent) top = top.parent;
@@ -744,14 +747,17 @@
       //   ไกลมาก ๆ ใช้ชั้นขนครึ่งเดียว (ขนยังอยู่ ทรงเท่าเดิม) จะได้ไม่หนักเครื่อง · กันกระพริบด้วยช่วงระยะสองค่า
       // v182: ลดชั้นขนตามระยะ (ใกล้ครบทุกชั้น · กลาง ½ · ไกล ¼ · ไกลมาก ไม่มีชั้นขน) · ชั้นขนไม่ทำเงา (ตัวหลักทำเงาแทน) — เดิมชั้นขนทุกชั้นทำเงาด้วย หนักมาก
       // v212: เชาเชาตัวอื่น (เพื่อน/ลูกหมาในร้าน/ในบ้าน) ที่อยู่ใกล้ ขนฟูเท่าตัวหลักทุกอย่าง
-      let lv = me ? (ccsFurMobile ? 2 : 1) : ccsFurMobile ? (dd < 12 ? 2 : dd < 20 ? 4 : dd < 30 ? 8 : 0) : dd < 16 ? 1 : dd < 26 ? 2 : dd < 40 ? 4 : 0;
+      // v213: เชาเชาทุกตัวที่อยู่ในระยะมองเห็นชัด ได้ชั้นขนเท่าตัวหลักเป๊ะ (เดิมมือถือ/แท็บเล็ตห่าง 12 ม. ก็เหลือขนครึ่งเดียว → ดูตัวเกลี้ยง)
+      //   ไกลมากค่อยลดเหลือ ½ แล้ว ¼ · ไม่ใช้ระดับ ⅛ แล้ว (เหลือชั้นนอกสุดชั้นเดียว ขนบางจนดูเหมือนไม่มีขน)
+      let base = ccsFurMobile ? 2 : 1,
+        lv = me ? base : dd < (ccsFurMobile ? 26 : 34) ? base : dd < (ccsFurMobile ? 38 : 50) ? base * 2 : dd < (ccsFurMobile ? 50 : 70) ? 4 : 0;
       lv && f.list.length < 8 && (lv = Math.max(1, Math.round((lv * f.list.length) / 8)));
       if (f.lv !== lv || f.vis !== vis) {
         ((f.lv = lv), (f.vis = vis));
         f.list.forEach((m, i) => (m.visible = vis && lv > 0 && (i + 1) % lv === 0));
       }
       for (let m of f.list) m.castShadow = !1;
-    }
+    } catch (e) {}   // v213: ตัวไหนพัง ไม่ทำให้ตัวถัดไปไม่ได้ขน
   }
   var ccsFurQ = new At(),
     ccsFurS = new H();

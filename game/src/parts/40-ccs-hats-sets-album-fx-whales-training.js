@@ -88,6 +88,8 @@
       (n.position.copy(i).add(new H((Math.random() - 0.5) * 1.1, 0.3 + Math.random() * 0.9, (Math.random() - 0.5) * 1.1)), n.scale.setScalar(0.01), K.add(n), Yp.push({ o: n, t: 1.1 + Math.random() * 0.5, sp: !0, a: Math.random() * 6 }));
     }
   }
+  var CCS_BATH = { dir: 2.2, y: 0.3 };
+  // v213: ฟองลอยบนน้ำรอบตัว ไม่บังหน้า
   function ccsBathStart() {
     if (!uE || !Se || Se.id !== "groom") return !1;
     let i = new H();
@@ -95,7 +97,7 @@
     let e = [];
     for (let t = 0; t < 26; t++) {
       let n = new R(new we(0.09 + Math.random() * 0.09, 10, 8), new X({ color: 16777215, roughness: 0.25, transparent: !0, opacity: 0.92 }));
-      (n.scale.setScalar(0.01), K.add(n), e.push({ m: n, a: Math.random() * 6, r: 0.18 + Math.random() * 0.3, y: 0.15 + Math.random() * 0.55, d: Math.random() * 1.2 }));
+      (n.scale.setScalar(0.01), K.add(n), e.push({ m: n, a: Math.random() * 6, r: 0.5 + Math.random() * 0.38, y: 0.17 + Math.random() * 0.16, d: Math.random() * 1.2 }));
     }
     return (Le[0].rig.root.traverse((t) => t.userData.isXray && (t.visible = !1)), (ccsBath = { t: 0, dur: 4.2, at: i, back: Le[0].pos.clone(), fo: e }), qs(), ke("splash"), !0);
   }
@@ -106,11 +108,14 @@
     ((e.t += i), c0.set(0, 0, 0), (Ed = !1));
     let n = e.t < e.dur;
     if (n) {
-      (t.pos.set(e.at.x, 0, e.at.z), (j.jy = 0.4), (j.vy = 0), (t.dir = 2.66), (t.spd = 0), t.rig.root.position.set(e.at.x, j.gy + 0.4, e.at.z));
+      // v213: นั่งนิ่ง ๆ ในอ่าง ลำตัวตามแนวยาวของอ่าง (ไม่ทะลุขอบอ่าง) หันหน้าเฉียงมาทางกล้อง
+      let BD = window.ccsBathDir ?? CCS_BATH.dir, BY = window.ccsBathY ?? CCS_BATH.y;
+      (t.pos.set(e.at.x, 0, e.at.z), (j.jy = BY), (j.vy = 0), (t.dir = BD), (t.spd = 0), (t.rig.yaw = BD), (t.rig.root.rotation.y = BD), t.rig.root.position.set(e.at.x, j.gy + BY, e.at.z));
+      e.sat || ((e.sat = 1), ccsActPose("sit", e.dur + 1));
       let s = Math.min(1, e.t / 1.2) * (e.t > e.dur - 0.5 ? (e.dur - e.t) / 0.5 : 1);
       for (let o of e.fo) {
         let r = Math.min(1, Math.max(0, (e.t - o.d) / 0.6)) * s;
-        (o.m.scale.setScalar(Math.max(0.01, r)), o.m.position.set(e.at.x + Math.cos(o.a + e.t * 0.6) * o.r, 0.45 + o.y + Math.sin(e.t * 3 + o.a) * 0.03, e.at.z + Math.sin(o.a + e.t * 0.6) * o.r * 0.7));
+        (o.m.scale.setScalar(Math.max(0.01, r)), o.m.position.set(e.at.x + Math.cos(o.a + e.t * 0.6) * o.r, 0.45 + o.y + Math.sin(e.t * 3 + o.a) * 0.03, e.at.z + Math.sin(o.a + e.t * 0.6) * o.r * 0.42));
       }
       e.t % 0.9 < i && ke("splash");
     } else {

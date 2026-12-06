@@ -81,13 +81,16 @@ float ccsWearM(vec3 p, float b) {
     }
     if (i.quad) {
       let h = i.gait ?? (i.gait = { ph: 0, amp: 0, gal: 0 }),
-        f = t > 0.25 ? Math.min(1, 0.3 + t / 5) : 0,
-        d = t > 0.25 ? Math.min(1, Math.max(0, (t - 8.6) / 1.8)) : h.gal;
+        // v213: ตัวเล็กก้าวถี่ขึ้นตามขนาดตัว (เดิมทุกตัวก้าวจังหวะเท่าตัวหลัก → ตัวเล็กขาไม่ทันพื้น ดูลอยไถลไป)
+        ks = i.chowF ? Math.max(0.7, Math.min(1.9, 0.8 / (i.root.scale.x || 0.8))) : 1,
+        tk = t * ks,
+        f = t > 0.25 ? Math.min(1, 0.3 + tk / 5) : 0,
+        d = t > 0.25 ? Math.min(1, Math.max(0, (tk - 8.6) / 1.8)) : h.gal;
       ((h.amp += (f - h.amp) * Math.min(1, e * (f > h.amp ? 7 : 5))), (h.gal += (d - h.gal) * Math.min(1, e * 3.5)));
       let u = h.gal,
         p = h.amp,
         m = u * u * (3 - 2 * u),
-        E = (5.2 + Math.min(t, 12) * 0.85) * (1 - m) + (8.5 + Math.min(t, 14) * 0.55) * m;
+        E = (5.2 + Math.min(tk, 12) * 0.85) * (1 - m) + (8.5 + Math.min(tk, 14) * 0.55) * m;
       h.ph += e * E * (p > 0.01 ? 1 : 0) * (i.ccsBack ? -0.8 : 1);   // v191: เดินถอยหลัง ขาก้าวย้อน
       let g = h.ph;
       (i.legs.forEach((x, b) => {
@@ -746,12 +749,7 @@ vObj = position;`,
       cream: { name: "ครีม", dark: 12094040, light: 16773334 },
       white: { name: "ขาว", dark: 14077892, light: 16777215 },
       black: { name: "ดำ", dark: 1315090, light: 9076344 },
-      red: { name: "แดงเข้ม", dark: 6956048, light: 14714954 },
-      blue: {
-        name: "บลู (เทาอมฟ้า)",
-        dark: 3028032,
-        light: 10134708,
-      },
+      // v213: ลบสีแดงเข้ม/บลูออกจากเกม (ใช้แค่สีหลัก)
     };
   function ui(i = "orange", e = 1, t = "chow", n) {
     let s = jg[t],

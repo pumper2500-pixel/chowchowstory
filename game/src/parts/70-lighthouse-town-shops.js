@@ -1569,7 +1569,7 @@
       [-50, -26],
     ],
     BA = {},
-    OA = ["cream", "white", "black", "red", "blue"],
+    OA = ["cream", "white", "black"],
     L4 = new URLSearchParams(location.search).get("cdn"),
     M6 = L4 ?? "https://chowchowstory-cdn.pumper2500.workers.dev/farm/",
     l1 = window.__M || (!L4 && (!/^https:/.test(location.protocol) || /localhost|127\.0\.0\.1/.test(location.hostname))) ? "" : M6,   // v149: บนเว็บจริงโหลดโมเดล/เพลงจาก Cloudflare เสมอ (Vercel ไม่มีไฟล์พวกนี้แล้ว)
@@ -2915,11 +2915,11 @@
             (A = Math.max(C.z0 - 0.2, Math.min(C.z1 + 0.05, S))),
             (M = Math.min(M, 3.7)));
         }
-        if ((Lt.position.lerp(Xt.set(T, uo ? 1.05 : M, A), Math.min(1, e * 6)), uo)) {
+        if ((ccsBath || Lt.position.lerp(Xt.set(T, uo ? 1.05 : M, A), Math.min(1, e * 6)), uo)) {   // v213: อาบน้ำ = กล้องนิ่งสนิท
           let C = innerHeight < 500 && innerWidth > innerHeight ? 0.75 : 0;
           Lt.lookAt(n.pos.x + Math.cos(v) * C, 0.05 + j.jy, n.pos.z - Math.sin(v) * C);
         } else Lt.lookAt(n.pos.x - Math.sin(j.yaw) * F * 4, 1.1 + F * 0.25, n.pos.z - Math.cos(j.yaw) * F * 4);
-        (MH(n, e), r4(), a4(n));
+        (ccsBath || MH(n, e), r4(), a4(n));
       }
       ccsCamPost(n, e);
     }
