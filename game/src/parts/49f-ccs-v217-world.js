@@ -222,7 +222,7 @@
       let g=ccsTurtleMesh(),p=new H(9.8+k*18,0,65.85+k*.55);
       for(let j=0;j<10&&!ccsFree(p.x,p.z,.51);j++)p.x+=.73;
       (g.position.copy(p), K.add(g));
-      ccsAnim.turt.push({ g, p, t: 0, dir: Math.PI * (k ? 0.2 : 1.2), n: CCS_TURN[k], st: "crawl", fol: 0, seed:k*2.8, yaw:Math.PI*(k?.2:1.2) });
+      ccsAnim.turt.push({ g, p, t: 0, dir: Math.PI * (k ? 0.2 : 1.2), n: CCS_TURN[k], stage:"shore", shoreX:p.x, fol: 0, seed:k*2.8, yaw:Math.PI*(k?.2:1.2) });
     }
     d7("/farm/sea_turtle_low_poly.glb").then(asset=>{
       for(const t of ccsAnim.turt){
@@ -317,21 +317,42 @@
       t.g.visible = out;
       if (!out) continue;
       t.t += dt;
-      if (t.fol > 0) {
-        t.fol -= dt;
-        let dx = d.pos.x - t.p.x, dz = d.pos.z - t.p.z, L = Math.hypot(dx, dz);
-        if(L>1.6){
-          t.dir=Math.atan2(dx,dz);
-          const x=t.p.x+(dx/L)*.9*dt,z=Math.max(64,Math.min(70.5,t.p.z+(dz/L)*.9*dt));
-          if(ccsFree(x,z,.45))t.p.set(x,0,z);
+      const targetZ = t.stage==="enter" ? Rt+2.7 : t.stage==="swim" ? Rt+3.25 : t.stage==="return" ? Rt-5.2 : null;
+      const travel=(x,z,speed)=>{
+        const dx=x-t.p.x,dz=z-t.p.z,length=Math.hypot(dx,dz);
+        if(length<.05)return true;
+        t.dir=Math.atan2(dx,dz);
+        const step=Math.min(1,dt*speed/length);
+        const nextX=t.p.x+dx*step,nextZ=t.p.z+dz*step;
+        if(ccsFree(nextX,nextZ,.32,true))t.p.set(nextX,0,nextZ);
+        else if(ccsFree(t.p.x,nextZ,.32,true))t.p.z=nextZ;
+        else if(ccsFree(nextX,t.p.z,.32,true))t.p.x=nextX;
+        else {
+          const side=t.seed?1:-1;
+          if(ccsFree(t.p.x+side*dt*speed,t.p.z,.32,true))t.p.x+=side*dt*speed;
         }
-      } else if (t.st === "crawl") {
-        let nx = t.p.x + Math.sin(t.dir) * 0.35 * dt, nz = t.p.z + Math.cos(t.dir) * 0.35 * dt;
-        nz < 65 || nz > 73.65 || Math.abs(nx) > 80 || !ccsFree(nx, nz, 0.4) ? (t.dir += Math.PI * (0.6 + Math.random() * 0.4)) : t.p.set(nx, 0, nz);
-        t.t > 14 && ((t.st = "rest"), (t.t = 0));
-      } else t.t > 6 && ((t.st = "crawl"), (t.t = 0), (t.dir += (Math.random() - 0.5) * 1.2));
-      const wet=t.p.z>70.2;
-      ccsTurtlePose(t,dt,time,t.st==="crawl"||t.fol>0,wet);
+        return false;
+      };
+      let moving=false;
+      if(targetZ!==null){
+        const swim=t.stage==="swim";
+        const targetX=t.stage==="enter" ? t.shoreX : swim ? t.shoreX+4.8 : t.shoreX+2.1;
+        const arrived=travel(targetX,targetZ,swim?.95:.64);
+        moving=!arrived;
+        if(arrived||t.t>36){
+          t.stage=t.stage==="enter"?"swim":swim?"return":"shore";
+          t.t=0;
+        }
+      }else if(t.fol>0){
+        t.fol-=dt;
+        if(Math.hypot(d.pos.x-t.p.x,d.pos.z-t.p.z)>1.6)moving=!travel(d.pos.x,Math.max(Rt-8,Math.min(Rt-3,d.pos.z)),.87);
+      }else if(t.t>16+t.seed){
+        t.stage="enter";t.t=0;t.shoreX=t.p.x;
+      }else if(t.t<10){
+        moving=!travel(t.shoreX+Math.sin(time*.26+t.seed)*1.65,Rt-5.2,.32);
+      }
+      const wet=t.p.z>Rt+.85;
+      ccsTurtlePose(t,dt,time,moving,wet);
       t.greet > 0 && (t.greet -= dt);
       const turn=Math.atan2(Math.sin(t.dir-t.yaw),Math.cos(t.dir-t.yaw));
       t.yaw+=turn*Math.min(1,dt*3);

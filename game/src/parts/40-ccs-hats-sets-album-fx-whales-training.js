@@ -1735,17 +1735,6 @@ varying float vJz;
         2600,
       ));
   }
-  function jH() {
-    Rn &&
-      ((j.sleeping = 1),
-      Le[0].pos.copy(Rn.bed),
-      (Le[0].dir = Math.PI / 2),
-      (Le[0].rig.yaw = Math.PI / 2),
-      Oh(2, 0.5),
-      YH(() => {
-        ((j.sleeping = 0), (z.energy = 100), CT(!1), JE(), Le[0].pos.copy(Rn.bed), Io(Le[0].rig, "none"));
-      }));
-  }
   function b4(i, e) {
     return Math.max(
       Cr ? Cr.heightAt(i, e) : 0,
@@ -1784,7 +1773,6 @@ varying float vJz;
   }
   function XH(i, e) {
     ((z.energy = Math.min(100, (z.energy ?? 100) + i * 6)),
-      (j.time += i * 0.004),
       (j.napT += i),
       (j.zzT -= i),
       j.zzT < 0 &&
@@ -1803,19 +1791,6 @@ varying float vJz;
           "☀️ นอนเต็มอิ่ม พลังเต็มแล้ว!",
           2200,
         )));
-  }
-  function YH(i) {
-    let e = document.getElementById("sleepfx");
-    if (!e) {
-      i();
-      return;
-    }
-    (e.classList.add("on"),
-      (e.innerHTML =
-        "<div>💤</div><p>ครอก… ฟี้… ครอก… ฟี้…</p>"),
-      setTimeout(() => {
-        (i(), setTimeout(() => e.classList.remove("on"), 600));
-      }, 4200));
   }
   var Yp = [];
   function M4(i, forced) {

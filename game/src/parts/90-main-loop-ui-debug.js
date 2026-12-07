@@ -736,13 +736,7 @@
       if (e.distanceTo(Rn.exit) < 1.4)
         return nt("🚪 ออกจากบ้าน", () => WH());
       if (e.distanceTo(Rn.bed) < 1.6) {
-        let h = j.time > 0.78 || j.time < 0.2;
-        return nt(
-          h
-            ? "🌙 นอนหลับถึงเช้า"
-            : "💤 งีบบนเตียง",
-          () => (h ? jH() : qH()),
-        );
+        return nt("💤 นอนบนเตียง", qH);
       }
       if (Rn.cabinets) {
         let h = Rn.cabinets.slice(0, ccsCabN()).find((f) => {
@@ -1034,6 +1028,8 @@
             fE(),
           );
     }
+    if (ccsCoaster?.riding) return nt("🎢 กำลังนั่งรถไฟเหาะ…", null, !0);
+    if (ccsCoaster && !Se && e.distanceTo(ccsCoaster.gate)<2.3) return nt("🎢 ขึ้นรถไฟเหาะ 50💰", ccsCoasterStart);
     if (ccsRide) return nt(ccsRide.k >= 0 ? "🎡 กำลังชมวิว… ลากจอ/จอยขวา หมุนมุมมอง" : "🎡 กำลังขึ้นกระเช้า…", null, !0);
     if (ccsFW && !Se && e.distanceTo(ccsFW.gate) < 2.2)
       return nt("🎡 ขึ้นชิงช้าสวรรค์ชมวิว 50💰", ccsRideStart);
@@ -4520,63 +4516,34 @@
   function AT(i) {
     co.schedule(i, (z.day * 0.618 + z.season * 0.37 + z.year * 0.11) % 1);
   }
-  function CT(i) {
-    if ((Se && Sd(null), (ho = null), (j.jy = 0), (j.vy = 0), (j.gy = 0), i)) {
-      Oh(2, 0.5);
-      let o = document.getElementById("sleepfx");
-      o &&
-        (o.classList.add("on"),
-        (o.innerHTML = "<div>💤</div><p>ครอก… ฟี้…</p>"),
-        setTimeout(() => o.classList.remove("on"), 2600));
+  function ccsAdvanceClock(seconds) {
+    j.time+=seconds/900;
+    while(j.time>=1){
+      j.time-=1;
+      z.fresh=Math.max(0,(z.fresh??0)-1);
+      ccsNewDay();
     }
+  }
+  function ccsNewDay() {
     let e = Object.entries(z.ship).reduce((o, [r, a]) => o + ti(r).sell * a, 0);
     ((z.money += e), (z.ship = {}));
     for (let o of z.tiles)
       (o.crop && !o.dead && o.watered && o.growth < so(o.crop).days && (o.growth += 1), (o.watered = !1));
     ((z.day += 1), St && !St.done && RE(), (St = null), ab());
-    let t = "";
     if (z.day > PM) {
       ((z.day = 1), (z.season = (z.season + 1) % 3), z.season === 0 && (z.year += 1));
       for (let o of z.tiles) o.crop && so(o.crop).season !== z.season && (o.dead = !0);
-      t = `<p>เข้าสู่<b>${Us[z.season].name}</b> ${Us[z.season].icon} ผักนอกฤดูเหี่ยวหมดแล้ว</p>`;
     }
     if (((z.rainToday = Math.random() < Us[z.season].rain), z.rainToday))
       for (let o of z.tiles) o.crop && (o.watered = !0);
     (AT(z.rainToday), (z.talked = z.talked.map(() => 0)), (z.gifted = z.gifted.map(() => 0)));
     let n = Math.min(z.fed, z.chickens);
     ((z.eggs += n), (z.fed = 0));
-    let s = "";
-    (z.hatch &&
-      ((z.hatch = 0),
-      z.chickens < 4 &&
-        ((z.chickens += 1),
-        (s =
-          "<p>🐣 ไข่ที่กกไว้ฟักแล้ว! ได้ลูกไก่ตัวใหม่ในเล้า</p>"))),
-      (z.eggUse = {}),
-      wd(),
-      Dk(),
-      k1(),
-      e && ke("coin"),
-      (z.hunger = Math.max(15, (z.hunger ?? 100) - 20)),
-      (z.thirst = Math.max(15, (z.thirst ?? 100) - 20)),
-      (z.energy = i ? 55 : 100),
-      (z.score = j.score),
-      (z.bones = j.bones),
-      (j.time = 0.25),
-      (j.yaw = Math.PI));
-    {
-      let o = ze("beach_house");
-      (Le[0].pos.copy(mo).add(new H(0, 0, o ? 0.9 : -1.4)), (Le[0].dir = o ? 0 : Math.PI));
-    }
-    (Lt.position.set(Le[0].pos.x, 5, Le[0].pos.z - 9),
-      ml.forEach((o, r) => o.pos.set(mo.x - 1 + r, 0, mo.z - 2.6)),
-      _t(z),
-      Gi(
-        i
-          ? "เผลอหลับกลางทาง 😴"
-          : "อรุณสวัสดิ์ ☀️",
-        `<div class="morning"><div class="big">${Us[z.season].icon}</div><p><b>${Us[z.season].name} วันที่ ${z.day}</b> \xB7 ปี ${z.year}</p>${t}${s}${e ? `<p>ขายผลผลิตได้ <b>${e} 💰</b></p>` : ""}${z.rainToday ? "<p>วันนี้ช่วงสายจะมีเมฆครึ้ม ฟ้าร้อง แล้วฝนตก 🌧 ฝนหยุดแล้วลองมองหารุ้งนะ 🌈</p>" : ""}${n ? `<p>ไก่ออกไข่ ${n} ฟอง 🥚 ไปเก็บที่เล้า</p>` : ""}${z.request ? `<p>📜 ${es[z.request.npc].name} มีเรื่องอยากให้ช่วย ไปคุยดูนะ (มีสติกเกอร์ 💡 เหนือหัว)</p>` : ""}${i ? "<p>ดึกเกินไป พลังเหลือ 60⚡ คืนนี้กลับบ้านนอนให้ทันนะ</p>" : ""}<p>เงิน ${z.money} 💰</p></div>`,
-      ));
+    if(z.hatch){z.hatch=0;z.chickens=Math.min(4,z.chickens+1);}
+    z.eggUse={};
+    wd();Dk();k1();Ei();
+    if(e)ke("coin");
+    _t(z);
   }
   setInterval(() => {
     j.started && ((z.score = j.score), (z.bones = j.bones), _t(z));
@@ -4757,7 +4724,8 @@
       Vt.restore());
   }
   (async () => {
-    (G4(j.time),
+    (j.time = Number.isFinite(z.clock) && z.clock >= 0 && z.clock < 1 ? z.clock : .25,
+      G4(j.time),
       await D4,
       await Promise.all([
         Promise.race([

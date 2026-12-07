@@ -2302,7 +2302,7 @@
   function U4b(i) {
     TE++;
     let e = Math.min(0.05, (i - H6) / 1e3);
-    ((H6 = i), j.started && !C0() && (j.time += e / 900));
+    ((H6 = i), j.started && ccsAdvanceClock(e));
     let t = i / 1e3;
     if (
       (oE && (oE.value = t),
@@ -2333,6 +2333,7 @@
       xA(e, Le[0]),
       ccsPhysTick(Math.min(0.05, e), Le[0], t),
       ccsFWTick(Math.min(0.05, e), t),
+      ccsCoasterTick(Math.min(.05,e),t),
       ccsVolcanoTick(Math.min(0.05, e), t),
       tl.update(e),
       ccsWTick(e),
@@ -2399,7 +2400,6 @@
       (nl.ship.rotation.z = Math.sin(t * 0.6) * 0.02),
       (nl.boat.position.y = -0.15 + Math.sin(t * 1.1 + 1) * 0.08),
       Le[0] && ccsSunFollow(Le[0].pos),
-      j.time >= 0.995 && CT(!0),
       G4(j.time % 1),
       Se && ((x0.intensity = Math.max(x0.intensity, 1.45)), x0.color.setHex(14478591), x0.groundColor.setHex(8034908), (ii.intensity = Math.max(ii.intensity, 0.9))));
     let n = Le[0];
@@ -2456,7 +2456,7 @@
         a *
         aT();
       j.running && j.started && (z.energy = Math.max(0, (z.energy ?? 100) - e * 0.35 * F6() * (1 - ccsSt("stam") / 200) * (ccsHG("helmet") ? 0.5 : 1) * (ccsBuffOn("stam") ? 0.65 : 1)));
-      let u = j.started && a > 0.08 && !ho,
+      let u = j.started && a > 0.08 && !ho && !ccsCoaster?.riding,
         p = j.jy > 0.42;
       (u ? O3.copy(S6).multiplyScalar(s).addScaledVector(_6, -o).normalize().multiplyScalar(d) : O3.set(0, 0, 0),
         ho || !j.started ? c0.set(0, 0, 0) : c0.lerp(O3, 1 - Math.exp(-e * (u ? 9 : 11))));
@@ -2506,7 +2506,8 @@
             }
           }
       }
-      if (((n.spd = m > 0.06 ? m : 0), ccsRide)) ccsRideStep(n, e);
+      if (ccsCoaster?.riding) ccsCoasterStep(n);
+      else if (((n.spd = m > 0.06 ? m : 0), ccsRide)) ccsRideStep(n, e);
       else if (ho) ccsTRTick(n, e);
       else
         (Ed && j.jy <= 0.001 && j.started && !Se && ((j.vy = 7.4 * (1 + ccsSt("jump") * 0.003) * (ccsHG("prop") ? 1.25 : 1)), (j.jt = 0), ke("pop")),

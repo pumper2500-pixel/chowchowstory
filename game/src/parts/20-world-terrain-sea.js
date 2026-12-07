@@ -3806,6 +3806,7 @@ vec4 brk(vec2 xz, float t, float sh){
   function _t(i) {
     try {
       i.saveVer = zM;
+      if(i===z && typeof j!=="undefined" && j.started) i.clock=j.time;
       let e = JSON.stringify(i);
       if (!e || e.length < 20) return;
       let t = Date.now();

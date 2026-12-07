@@ -340,6 +340,7 @@
         n = Math.max(-0.2, j.pitch);
       (Lt.position.set(ccsRV.x + Math.sin(j.yaw) * Math.cos(n) * t, ccsRV.y + 0.7 + Math.sin(n) * t, ccsRV.z + Math.cos(j.yaw) * Math.cos(n) * t), Lt.lookAt(ccsRV.x, ccsRV.y + 0.6, ccsRV.z));
     }
+    if(ccsCoaster?.riding)ccsCoasterCamera();
     ho || (ccsTRCamA = null);
     typeof ccsExamCam == "function" && ccsExamCam(e);   // v204: กล้องตอนตรวจสุขภาพในคลินิก
     if (ccsBath) {
@@ -3356,6 +3357,7 @@
           pt.push({ x: xt.x + f, z: xt.z + s + 2.2, hw: 0.9, hd: 0.3 }));
       }
     ccsFieldPath(s);
+    ccsCoasterLoad();
     let l = uA();
     K.add(l);
     let h = { m: l, pos: xt.clone(), vel: new H(), y: 0, vy: 0, r: 0.3 };
