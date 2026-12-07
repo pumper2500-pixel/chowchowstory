@@ -2177,7 +2177,6 @@ void main(){ float y = vUv.y, x = (vUv.x-0.5)*2.0;
         ["Toy_03", 0.9, 1.4, 0.6],
       ],
       clinic: [
-        ["Plants_15", 4.9, 3.95, 0],
         ["Plants_15", -1, 3.95, 0],
       ],
       groom: [
@@ -2233,7 +2232,7 @@ void main(){ float y = vUv.y, x = (vUv.x-0.5)*2.0;
       (o.position.set(-n / 2 + 3.9, 0.72, -s / 2 + 0.75), (o.rotation.y = -Math.PI / 2), e.group.add(o));
     }
     for (let [n, s, o, r, a] of [
-      ...DH.filter(
+      ...(i === "clinic" ? [] : DH).filter(
         (c) =>
           !((i === "clinic" || i === "groom" || i === "petshop") && /Clock_03|Picture_17/.test(c[0])) &&
           !((i === "groom" || (i === "grocery" && ze("dk_chips_0"))) && /Armchair|Coffee_Table|Plants_05/.test(c[0])) &&

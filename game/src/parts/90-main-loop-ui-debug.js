@@ -4268,7 +4268,10 @@
             p = !!u && n.includes(u),
             m = p ? (pb(u) ? "ถอด" : "ใส่") : "ซื้อ";
           // v185: ถูกจังมาร์ท — ใช้ emoji อาหารแทนภาพเรนเดอร์ตัวเล็กสำหรับของที่มี emoji ตรงตัว (ไม่ซ้ำกันในเมนู)
-          ccsMartEmo[a.key] ? (f = `<span class="emo">${ccsMartEmo[a.key]}</span>`) : (a.thumb || a.make) && (f = ccsThumb("w:" + a.key, a.thumb || a.make) || f);
+          if (i.def.id === "grocery" && ccsHasMarketFood(a.key)) {
+            f = ccsThumb("w:" + a.key, () => ccsMarketFood(a.key)) || f;
+            if (ccsMartEmo[a.key]) h = ccsMartEmo[a.key] + " " + h;
+          } else ccsMartEmo[a.key] ? (f = `<span class="emo">${ccsMartEmo[a.key]}</span>`) : (a.thumb || a.make) && (f = ccsThumb("w:" + a.key, a.thumb || a.make) || f);
           return `<div class="row"><span class="ic">${f}</span><div><b>${h}</b><small>${p ? "✅ มีแล้ว" : a.price + " 💰"}${d ? " \xB7 " + d : ""}</small></div><button data-ware="${c}" ${!p && z.money < a.price ? "disabled" : ""}>${m}</button></div>`;
         })
         .join(""),

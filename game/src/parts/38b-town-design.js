@@ -1,3 +1,12 @@
+  function ccsShelfSlab(width,height,depth,radius){
+    const shape=new mn(), x=width/2, y=depth/2, r=Math.min(radius,x,y);
+    shape.moveTo(-x+r,-y);shape.lineTo(x-r,-y);shape.quadraticCurveTo(x,-y,x,-y+r);
+    shape.lineTo(x,y-r);shape.quadraticCurveTo(x,y,x-r,y);shape.lineTo(-x+r,y);
+    shape.quadraticCurveTo(-x,y,-x,y-r);shape.lineTo(-x,-y+r);shape.quadraticCurveTo(-x,-y,-x+r,-y);
+    const bevel=Math.min(.012,height/4);
+    const geo=new yi(shape,{depth:height-2*bevel,bevelEnabled:true,bevelThickness:bevel,bevelSize:bevel,bevelSegments:2,curveSegments:6});
+    geo.rotateX(-Math.PI/2);geo.center();return geo;
+  }
   function ccsRoundedMesh(group,w,h,d,r,mat,x,y,z){
     const mesh=new R(new Dc(w,h,d,1,r),mat);mesh.position.set(x,y,z);group.add(mesh);return mesh;
   }
@@ -137,7 +146,7 @@
     const g=a.group;
     for(const [x,z,ry,index,label] of [
       [-5.2,2.53,0,2,"ขนมกรุบ"],[-5.2,-3.72,Math.PI,4,"ของใช้และอาหารเม็ด"],
-      [7.7,-6.73,0,0,"ผลไม้สด"],[9.4,-6.73,0,1,"ขนมปังอบใหม่"],
+      [6.25,6.62,Math.PI,0,"ผลไม้สด"],[8.5,6.62,Math.PI,1,"ขนมปังอบใหม่"],
     ]){
       const rack=new J();rack.position.set(x,0,z);rack.rotation.y=ry;g.add(rack);
       ccsMarketDisplay(rack,label,index);
@@ -146,11 +155,12 @@
     const ink=Ae(0x22263b,.55), gold=Ae(0xffbd62,.39);
     const signs=[
       [-6.9,4.98,"แคชเชียร์",0xe35273],[-5.1,-6.3,"ขนมและของใช้",0x5bbecd],
-      [2.35,-6.3,"ของสดและอาหารพร้อมกิน",0xee8655],[8.4,-5.4,"ผลไม้และเบเกอรี่",0xe05278],
+      [2.35,-6.3,"ของสดและอาหารพร้อมกิน",0xee8655],[7.375,6.62,"ผลไม้และเบเกอรี่",0xe05278],
     ];
     for(const [x,z,label,color] of signs){
       ccsRoundedMesh(g,2.7,.48,.22,.12,ink,x,3.15,z);
-      ccsDesignSign(g,label,2.42,.33,x,3.155,z+.114,0x22263b,color,0,.75);
+      const face = z > 6 ? -1 : 1;
+      ccsDesignSign(g,label,2.42,.33,x,3.155,z+face*.114,0x22263b,color,face<0?Math.PI:0,.75);
       for(const side of [-1,1]){
         const rail=new R(new re(.016,.016,1.26,7),gold);
         rail.position.set(x+side,3.97,z);g.add(rail);

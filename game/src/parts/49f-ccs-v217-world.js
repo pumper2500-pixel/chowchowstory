@@ -346,13 +346,15 @@
   }
   function ccsGullSteal(g) {
     let A = ccsAnim, T = A.thief, h = typeof ccsHold != "undefined" ? ccsHold : null, r = Le[0].rig;
-    if (!h || h.kind !== "food" || h.gift) return void ((A.thief = null), ccsGullFly(g, 14));
+    if (!h || h.ph !== "carry" || !h.g || h.kind !== "food" || h.gift) return void ((A.thief = null), ccsGullFly(g, 14));
     let food = h.g;
     // ยึดขนมจากปากน้อง (ไม่นับว่ากิน)
     (ccsHold = null), r.ccsCarryM === food && (r.ccsCarryM = null);
     food?.parent?.remove(food);
     h.w && K.remove(h.w);
-    if (food) (g.g.add(food), food.position.set(0, 0.38, 0.33), food.rotation.set(0, 0, 0));
+    if (food) (food.traverse(o => o.isMesh && o.geometry.dispose()), food = h.src,
+      food.scale.multiplyScalar(.21 / Math.max(...new mt().setFromObject(food).getSize(new H()).toArray(), .001)),
+      g.g.add(food), food.position.set(0,.37,.34));
     ((T.ph = "hold"), (T.food = food), (T.k = h.k), (T.ex = h.ex), (T.fx = h.fx), (T.t = 0), (A.theftCD = 180));
     ccsGullFly(g, 12 + Math.random() * 6);
     (ccsActPose("scared", 1.2), rt("🐦 นางนวลแย่งขนมไปแล้ว!", Le[0].pos.clone().setY(1.6), "big"), De("🐦 นางนวลคาบขนมไป! วิ่งตามไปเอาคืนเร็ว (มีเวลา 40 วิ)", 3000));

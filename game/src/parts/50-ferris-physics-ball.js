@@ -2289,10 +2289,10 @@
         (te.position.set(T, 0, A), (te.rotation.y = (C ? Math.PI / 2 : 0) + (k ? Math.PI : 0)), e.add(te));
         let Y = new R(new ee(D, $, 0.06), a);
         (Y.position.set(0, $ / 2, L ? -q / 2 + 0.03 : 0), te.add(Y));
-        let O = new R(new ee(D - 0.12, 0.14, q - 0.02), c); // v90: ฐานแดงหดเข้าด้านใน ไม่ซ้อนระนาบกับแผงข้างสีเทา (กะพริบ)
+        let O = new R(new Dc(D - 0.12, 0.14, q - 0.02,3,.065), c); // v90: ฐานแดงหดเข้าด้านใน ไม่ซ้อนระนาบกับแผงข้างสีเทา (กะพริบ)
         ((O.position.y = 0.07), te.add(O));
         for (let ge of [-1, 1]) {
-          let Pe = new R(new ee(0.05, $, q), a);
+          let Pe = new R(new Dc(0.05, $, q,3,.024), a);
           (Pe.position.set(ge * (D / 2 - 0.025), $ / 2, 0), te.add(Pe));
         }
         let U = L
@@ -2304,10 +2304,10 @@
           W = new Map();
         if (
           ([0.14, 0.58, 1.02, 1.46].forEach((ge, Pe) => {
-            let de = new R(new ee(D - 0.1, 0.035, q), a);
+            let de = new R(ccsShelfSlab(D-.10,.035,q,.13), a);
             ((de.position.y = ge), te.add(de));
             for (let [Me, N] of U) {
-              let he = new R(new ee(D - 0.1, 0.07, 0.015), c);
+              let he = new R(new Dc(D-.36,.07,.035,2,.017), c);
               (he.position.set(0, ge + 0.02, (Me * q) / 2), te.add(he));
               let le = N[Pe],
                 ve = le.step ?? le.size * 1.12,
@@ -2410,7 +2410,7 @@
       ].forEach(([T, A], F) => {
         let C = new J();
         (C.position.set(T, 0, A), (C.rotation.y = Math.PI / 2), e.add(C));
-        let P = new R(new ee(2.4, 0.8, 0.95), new X({ color: 16777215, roughness: 0.35, metalness: 0.2 }));
+        let P = new R(new Dc(2.4, 0.8, 0.95,3,.15), new X({ color: 16777215, roughness: 0.35, metalness: 0.2 }));
         ((P.position.y = 0.4), C.add(P));
         let I = new R(
           new ee(2.25, 0.05, 0.8),
@@ -2539,7 +2539,7 @@
         ccsMeatCase(e, i, t, -1.9, -0.9)); // v88: ย้ายตู้แช่เนื้อมากลางโซนหน้าชั้นหลัง เดินรอบได้ (เดิมชนปลายชั้นวาง)
       {
         let F = new R(
-          new ee(1.7, 0.72, 0.8),
+          new Dc(1.7, 0.72, 0.8,3,.105),
           new X({
             map: ss(64, 64, (P) => {
               ((P.fillStyle = "#c58a4e"), P.fillRect(0, 0, 64, 64), (P.fillStyle = "#a86f3a"));
@@ -2569,9 +2569,9 @@
         i.solids.push({ x: t.x + -1.2, z: t.z + -4.3, hw: 0.9, hd: 0.45 });
       }
       {
-        let F = new R(new ee(2, 0.6, 0.75), c);
+        let F = new R(new Dc(2, 0.6, 0.75,3,.13), c);
         (F.position.set(-2.6, 0.3, 5.75), (F.castShadow = F.receiveShadow = !0), e.add(F));
-        let C = new R(new ee(2.06, 0.06, 0.8), new X({ color: 16769280, roughness: 0.5 }));
+        let C = new R(new Dc(2.06, 0.06, 0.8,3,.028), new X({ color: 16769280, roughness: 0.5 }));
         (C.position.set(-2.6, 0.62, 5.75),
           e.add(C),
           ["shelfu_0", "shelfu_2", "shelfu_3"].forEach((I, k) => b(I, -2.6 - 0.62 + k * 0.62, 5.75, 0, 0.6, 0.65)));
@@ -2679,9 +2679,9 @@
     {
       let c = s ? -1.9 : -3.6,
         l = s ? 2.9 : 3.7,
-        h = new R(new ee(2.9, 0.62, 0.95), new X({ color: 15073298, roughness: 0.6 }));
+        h = new R(new Dc(2.9, 0.62, 0.95,3,.16), new X({ color: 15073298, roughness: 0.6 }));
       (h.position.set(c, 0.31, l), (h.castShadow = h.receiveShadow = !0), e.add(h));
-      let f = new R(new ee(3, 0.12, 1.05), new X({ color: 16769280, roughness: 0.5 }));
+      let f = new R(new Dc(3, 0.12, 1.05,3,.057), new X({ color: 16769280, roughness: 0.5 }));
       (f.position.set(c, 0.66, l), e.add(f));
       let d = [
           "dk_chips_0",

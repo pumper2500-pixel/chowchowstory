@@ -406,7 +406,7 @@
   }
   // รูปที่เมนูใช้แสดงของชิ้นนี้ (ของที่คาบ/วางต้องเหมือนรูปนี้เป๊ะ): รูปภาพร้าน → emoji เมนู → โมเดล 3D ที่ใช้ทำรูปเมนู
   function ccsMenuLook(k, ex, menu) {
-    const ff = menu ? null : ccsFoodFn(k);
+    const ff = !menu || ccsHasMarketFood(k) ? ccsFoodFn(k) : null;
     if (ff) return { t: "model", f: ff, w: ccsPackFind(k) ?? { label: ex?.l } };   // v196: อาหารจริงเป็นโมเดล 3D
     if (ex?.pic) return { t: "img", v: ex.pic };
     if (k.startsWith("st:")) return { t: "emo", v: ex?.icon ?? "🍖" };
@@ -565,7 +565,7 @@
       big = kind === "toy" ? 1.38 : /ขนมปัง/.test(l ?? k) ? 1.6 : 1.3,   // v204: ขนมปังแถวใหญ่ขึ้นให้สมจริง   // v203: ของเล่น/ตุ๊กตาใหญ่ขึ้นอีก 15%   // v195: ของเล่น/ตุ๊กตาใหญ่ขึ้น 20% · v196: อาหารใหญ่ขึ้น 30%
       src = ccsItemSrc(k, ex),
       g = ccsBakeMouth(r, src, (src.userData.card ? 0.17 : 0.21) * big);
-    ((ccsHold = { k, l, fx, ex, kind, big, src: ccsItemSrc(k, ex), g, ph: "carry", t: 0, still: 0, pt: 0 }), (r.ccsCarryM = g), (r.ccsCarryT = 1e9), ke("pop"));
+    ((ccsHold = { k, l, fx, ex, kind, big, src, g, ph: "carry", t: 0, still: 0, pt: 0 }), (r.ccsCarryM = g), (r.ccsCarryT = 1e9), ke("pop"));
     let nm = ccsItemName(l);
     De(
       kind === "food"
@@ -638,7 +638,7 @@
       h.pt += e;
       if (h.pt > 0.42 && h.g) {
         (h.g.parent?.remove(h.g), h.g.traverse((o) => o.isMesh && o.geometry.dispose()), r.ccsCarryM === h.g && (r.ccsCarryM = null), (h.g = null));
-        let w = ccsPlaceWorld(r, h.src, h.big, 0.38);
+        let w = ccsPlaceWorld(r, h.src, h.big, h.kind === "food" ? .58 : .38);
         ((h.w = w), (h.ws = w.scale.x), (h.wy = w.position.y), (h.wr = w.rotation.y), (h.home = ccsAtHome()), ke("pop"));
       }
       h.pt > 0.95 &&
@@ -669,7 +669,10 @@
       k = (0.24 * big * sc) / Math.max(sz.x, sz.y, sz.z, 1e-3),
       w = new J();
     (src.position.sub(c), w.add(src), w.scale.setScalar(k));
-    (w.position.set(d.pos.x + Math.sin(yaw) * fw * sc, ccsGroundY(r) + (sz.y / 2) * k + 0.005, d.pos.z + Math.cos(yaw) * fw * sc), (w.rotation.y = yaw + (src.userData.card ? Math.PI : 0.4)));
+    const x = d.pos.x + Math.sin(yaw) * fw * sc, z = d.pos.z + Math.cos(yaw) * fw * sc;
+    w.userData.floorY = (Se ? ccsGroundY(r) : b4(x,z)) + .008;
+    w.userData.halfHeight = sz.y * .5;
+    (w.position.set(x, w.userData.floorY + w.userData.halfHeight * k, z), (w.rotation.y = yaw + (src.userData.card ? Math.PI : 0.4)));
     return (w.traverse((o) => o.isMesh && ((o.castShadow = !0), (o.userData.noOcc = !0))), K.add(w), (w.userData.src = src), w);
   }
   function ccsFaceCam(w, h) {
@@ -688,7 +691,11 @@
       for (let q = 0; q < 3; q++) (g.beginPath(), g.arc(8 + Math.random() * 48, y + Math.random() * 6, 9 + Math.random() * 6, 0, 7), g.fill());
       last && g.fillRect(0, 0, 64, 64);
       cd.A.needsUpdate = !0;
-    } else (w.scale.setScalar(h.ws * Math.max(0.05, 1 - n * 0.16)), (w.rotation.y += (Math.random() - 0.5) * 0.4), last && (w.visible = !1));
+    } else {
+      w.scale.setScalar(h.ws * Math.max(.20, 1 - n * .135));
+      if (w.userData.floorY !== undefined) w.position.y = w.userData.floorY + w.scale.y * w.userData.halfHeight;
+      w.rotation.y += (Math.random() - .5) * .22;
+    }
     ccsCrumbsAt(w.parent === K ? w.position : w.getWorldPosition(new H()), h, last ? 7 : 4);
   }
   function ccsCrumbColor(h) {
@@ -795,7 +802,7 @@
   function ccsHoldToss() {
     let h = ccsHold, r = Le[0]?.rig;
     if (!h || !r || h.ph !== "carry") return;
-    let w = ccsPlaceWorld(r, h.src, h.big, 0.38);
+    let w = ccsPlaceWorld(r, h.src, h.big, h.kind === "food" ? .58 : .38);
     w.visible = !1;
     ((h.w = w), (h.ws = w.scale.x), (h.wy = w.position.y), (h.wr = w.rotation.y), (h.home = ccsAtHome()));
     if (!ccsPlayStart({ w, k: h.k, l: h.l, ex: h.ex, hold: h })) return void ((w.visible = !0), ccsHoldEnd());

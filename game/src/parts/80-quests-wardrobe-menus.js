@@ -1411,9 +1411,9 @@
     o.position.set(x, 0, z);
     let r = new X({ color: 15264495, roughness: 0.35, metalness: 0.4 }),
       a = new X({ color: 2831424, roughness: 0.8 }),
-      c = new R(new ee(n, 0.8, s), r);
+      c = new R(new Dc(n, 0.8, s,3,.16), r);
     (c.position.y = 0.4), o.add(c);
-    let l = new R(new ee(n - 0.08, 0.03, s - 0.08), new X({ color: 13429237, roughness: 0.6 }));
+    let l = new R(new Dc(n - 0.08, 0.03, s - 0.08,3,.014), new X({ color: 13429237, roughness: 0.6 }));
     ((l.position.y = 0.815), o.add(l));
     // v89: เอาแถบกันเตะสีดำด้านล่างตู้ออก (ซ้อนระนาบกับตัวตู้ กะพริบ)
     // ป้ายแดงหน้าตู้
@@ -1424,7 +1424,7 @@
       d = new R(new ee(n, 0.14, 0.02), [a, a, a, a, new be({ map: f }), a]);
     (d.position.set(0, 0.68, s / 2 + 0.005), o.add(d));
     // ชั้นบนด้านหลัง (ขั้นบันได) + ขอบกระจกกันละออง + ไฟเย็นสีฟ้าขาว
-    let u = new R(new ee(n, 0.38, 0.32), r);
+    let u = new R(new Dc(n, 0.38, 0.32,3,.085), r);
     (u.position.set(0, 0.82 + 0.19, -s / 2 + 0.16), o.add(u));
     let m = new R(new ee(n - 0.1, 0.02, 0.3), new X({ color: 13429237, roughness: 0.6 }));
     (m.position.set(0, 1.215, -s / 2 + 0.16), o.add(m));

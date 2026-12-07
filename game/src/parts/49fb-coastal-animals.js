@@ -15,18 +15,40 @@
     const m=ccsAnimalMesh(group,new yi(shape,{depth:thick,bevelEnabled:true,bevelSize:thick*.55,bevelThickness:thick*.32,bevelSegments:2,curveSegments:8}),mat,0,y,0);
     m.rotation.x=Math.PI/2;return m;
   }
+  // Cross sections run from tail to nose. Interpolate widths and heights independently
+  // so a narrow bill, sloping forehead and deep breast form a continuous silhouette.
+  function ccsCoastProfile(parent, mat, sections){
+    const positions=[],indices=[],uv=[],sides=24;
+    const width=new Xi(sections.map(([z,y,w])=>new H(z,y,w)),false,"catmullrom",.38);
+    const height=new Xi(sections.map(([z,y,w,h])=>new H(z,y,h)),false,"catmullrom",.38);
+    const rows=sections.length*4;
+    for(let i=0;i<=rows;i++){
+      const u=i/rows, p=width.getPoint(u), h=height.getPoint(u);
+      for(let j=0;j<=sides;j++){
+        const angle=j/sides*2*Math.PI;
+        positions.push(Math.cos(angle)*Math.max(.0001,p.z),p.y+Math.sin(angle)*Math.max(.0001,h.z),p.x);
+        uv.push(j/sides,u);
+        if(i && j){
+          const v=i*(sides+1)+j, a=v-sides-2;
+          indices.push(a,a+1,v,a,v,v-1);
+        }
+      }
+    }
+    const geo=new qe();geo.setAttribute("position",new Je(new Float32Array(positions),3));
+    geo.setAttribute("uv",new Je(new Float32Array(uv),2));geo.setIndex(indices);geo.computeVertexNormals();
+    return ccsAnimalMesh(parent,geo,mat);
+  }
   function ccsGullMesh(){
     const g=new J(), body=new J(), head=new J(), wings=[], legs=[];
     const white=Ae(0xf6f4e9,.85), grey=Ae(0xa6b4bc,.87), dark=Ae(0x303645,.82);
     const ochre=Ae(0xd5a258,.61), bill=Ae(0xe9b944,.5), brown=Ae(0x3e352a,.19);
     g.add(body);
-    ccsAnimalOval(body,white,[0,.255,.017],[.122,.117,.233]).rotation.x=-.12;
-    ccsAnimalOval(body,grey,[0,.300,-.048],[.119,.072,.177]).rotation.x=-.20;
-    ccsAnimalOval(body,white,[0,.315,.143],[.088,.104,.093]);
+    ccsCoastProfile(body,white,[[-.265,.254,.002,.003],[-.197,.255,.060,.047],[-.10,.261,.107,.083],[.029,.268,.117,.114],[.117,.282,.100,.116],[.155,.319,.074,.095],[.17,.369,.061,.049],[.17,.385,.002,.002]]);
+    ccsCoastProfile(body,grey,[[-.23,.279,.001,.002],[-.14,.309,.078,.028],[-.03,.334,.099,.036],[.065,.343,.071,.031],[.11,.342,.002,.002]]);
     head.position.set(0,.374,.173);body.add(head);
-    ccsAnimalOval(head,white,[0,.031,.009],[.079,.075,.081]);
-    const beak=ccsAnimalOval(head,bill,[0,.011,.096],[.027,.019,.049]);beak.rotation.x=.12;
-    ccsAnimalOval(head,ochre,[0,.001,.118],[.022,.007,.031]);
+    ccsCoastProfile(head,white,[[-.076,.015,.002,.003],[-.045,.024,.060,.061],[.003,.032,.073,.069],[.048,.031,.061,.056],[.079,.015,.037,.029],[.098,.013,.002,.003]]);
+    ccsCoastProfile(head,bill,[[.052,.012,.006,.008],[.071,.014,.030,.021],[.109,.012,.025,.018],[.142,.007,.016,.016],[.160,-.004,.002,.003]]);
+    ccsCoastProfile(head,ochre,[[.075,-.001,.023,.009],[.113,-.003,.020,.008],[.146,-.007,.004,.002]]);
     for(const side of [-1,1]){
       ccsAnimalOval(head,brown,[side*.061,.045,.052],[.010,.013,.011]);
       ccsAnimalOval(head,white,[side*.067,.049,.056],[.003,.003,.004]);
@@ -40,7 +62,14 @@
         feather.rotation.y=side*(.39+i*.11);
         if(i===4||i===5)ccsAnimalOval(tip,white,[side*(.13+i*.029),-.004,-.112-i*.008],[.013,.006,.024]).rotation.y=side*.8;
       }
-      wings.push({side,inner,tip});
+      const folded=new J();body.add(folded);
+      for(let row=0;row<2;row++)for(let j=0;j<6;j++){
+        const feather=ccsAnimalOval(folded,row && j>2?dark:grey,
+          [side*(.087+j*.003-row*.012),.300-j*.005-row*.014,-.042-j*.018-row*.048],
+          [.020,.024,.100+j*.005+row*.024]);
+        feather.rotation.set(-.09,side*(.21+j*.018),side*.23);
+      }
+      wings.push({side,inner,tip,folded});
       const leg=new J();leg.position.set(side*.046,.194,.039);body.add(leg);
       ccsDesignTube(leg,[[0,0,0],[0,-.077,-.022],[0,-.167,.003]],.009,ochre);
       ccsAnimalFin(leg,ochre,[[-.019,-.018],[-.024,.032],[0,.058],[.026,.035],[.017,-.013]],-.171,.005);
@@ -56,7 +85,9 @@
     const target=ground?0:Math.min(1,bird.h*1.9+.26);
     const blend=bird.open=(bird.open??0)+(target-(bird.open??0))*(1-Math.exp(-dt*9));
     const wave=Math.sin(time*(gliding?4:14)+bird.seed)*(gliding?.07:.63);
-    for(const {side,inner,tip} of wings){
+    for(const {side,inner,tip,folded} of wings){
+      folded.visible=blend<.45;inner.visible=blend>.12;
+      folded.scale.y=Math.max(.06,1-blend*1.8);
       inner.rotation.set(.09*(1-blend),side*(1.24*(1-blend)+.06*blend),side*(-.19*(1-blend)+wave*blend));
       tip.rotation.set(0,side*(1.14*(1-blend)+.19*blend),side*(.12+wave*.48)*blend);
     }
@@ -79,17 +110,32 @@
       for(let i=0;i<15;i++){
         const a=i*Math.PI*2/15;cells.push([128+Math.cos(a)*117,128+Math.sin(a)*117,20,25,a]);
       }
-      for(const [x,y,sx,sy,a=0] of cells){
-        ctx.save();ctx.translate(x,y);ctx.rotate(a);
-        const p=ctx.createRadialGradient(-sx*.15,-sy*.25,1,0,0,sx);
-        p.addColorStop(0,"#c3a051");p.addColorStop(.57,"#857c3e");p.addColorStop(1,"#50482a");
-        ctx.fillStyle=p;ctx.strokeStyle="#403d22";ctx.lineWidth=2.5;
-        ctx.beginPath();
-        for(let i=0;i<6;i++){const t=i*Math.PI/3;ctx.lineTo(Math.sin(t)*sx,Math.cos(t)*sy);}
-        ctx.closePath();ctx.fill();ctx.stroke();ctx.clip();
-        for(let k=0;k<50;k++){ctx.fillStyle=k%2?"#3d342e35":"#f5d88236";ctx.fillRect((r()-.5)*sx*2,(r()-.5)*sy*2,1+r()*4,1+r()*3);}
-        ctx.restore();
-      }
+      // Interlocking plates meet at the bisectors between growth centres.
+      cells.forEach(([x,y],index)=>{
+        let poly=[[0,0],[256,0],[256,256],[0,256]];
+        for(const [cx,cy] of cells){
+          const dx=cx-x,dy=cy-y;
+          if(!dx&&!dy)continue;
+          const dist=([px,py])=>(px-(cx+x)/2)*dx+(py-(cy+y)/2)*dy;
+          const cut=[];
+          poly.forEach((a,i)=>{
+            const b=poly[(i+1)%poly.length],da=dist(a),db=dist(b);
+            if(da<=0)cut.push(a);
+            if((da<0)!==(db<0)){const f=da/(da-db);cut.push([a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f]);}
+          });poly=cut;
+        }
+        ctx.save();ctx.beginPath();poly.forEach(([px,py],i)=>i?ctx.lineTo(px,py):ctx.moveTo(px,py));ctx.closePath();ctx.clip();
+        const grad=ctx.createRadialGradient(x-3,y-6,1,x,y,45);
+        grad.addColorStop(0,index%2?"#9d815b":"#967448");grad.addColorStop(.68,"#786348");grad.addColorStop(1,"#4b4535");
+        ctx.fillStyle=grad;ctx.fillRect(0,0,256,256);
+        for(let j=0;j<65;j++){
+          ctx.beginPath();ctx.strokeStyle=j%3?"#4e3a272e":"#ddc39c52";
+          const a=r()*6.283;ctx.moveTo(x+Math.cos(a)*4,y+Math.sin(a)*5);
+          ctx.lineTo(x+Math.cos(a+.08)*49,y+Math.sin(a+.06)*49);ctx.stroke();
+        }
+        ctx.beginPath();poly.forEach(([px,py],i)=>i?ctx.lineTo(px,py):ctx.moveTo(px,py));ctx.closePath();
+        ctx.lineWidth=2.8;ctx.strokeStyle="#c6af82";ctx.stroke();ctx.restore();
+      });
     });
   }
   function ccsTurtleMesh(){
@@ -99,17 +145,21 @@
     const shellGeo=new we(1,32,18,0,Math.PI*2,0,Math.PI/2), pos=shellGeo.attributes.position, uv=shellGeo.attributes.uv;
     for(let i=0;i<pos.count;i++){
       const x=pos.getX(i),y=pos.getY(i),z=pos.getZ(i);
-      pos.setXYZ(i,x*.42*(.94+z*.11),y*.259,z*.49);uv.setXY(i,.5+x*.48,.5+z*.49);
+      pos.setXYZ(i,x*.422*(.87+z*.17)*(1-.16*Math.max(0,-z)**2),y*.226*(1+.14*z),z*.51);uv.setXY(i,.5+x*.48,.5+z*.49);
     }
     shellGeo.computeVertexNormals();
     ccsAnimalMesh(body,shellGeo,armor,0,.131,-.041);
-    ccsAnimalOval(body,tan,[0,.118,-.042],[.41,.077,.47]);
-    const rim=ccsAnimalMesh(body,new vt(.410,.025,8,37),edge,0,.133,-.04);rim.rotation.x=Math.PI/2;rim.scale.y=1.17;
+    ccsAnimalOval(body,tan,[0,.118,-.042],[.356,.065,.449]);
+    const lip=[];
+    for(let j=0;j<=48;j++){
+      const a=j*Math.PI/24,z=Math.sin(a);
+      lip.push([Math.cos(a)*.422*(.87+z*.17)*(1-.16*Math.max(0,-z)**2),.132,z*.51-.041]);
+    }
+    ccsDesignTube(body,lip,.012,edge);
     ccsAnimalOval(body,olive,[0,.095,-.489],[.047,.038,.068]);
     const head=new J();head.position.set(0,.122,.335);body.add(head);
-    ccsAnimalOval(head,olive,[0,.007,.085],[.104,.079,.157]).rotation.x=-.12;
-    ccsAnimalOval(head,olive,[0,.012,.207],[.099,.077,.111]);
-    ccsAnimalOval(head,tan,[0,-.024,.254],[.076,.032,.065]);
+    ccsCoastProfile(head,olive,[[-.035,0,.03,.03],[.015,0,.080,.064],[.105,.004,.070,.057],[.156,.017,.087,.071],[.215,.024,.095,.076],[.26,.016,.076,.055],[.303,.001,.045,.036],[.317,-.012,.003,.008]]);
+    ccsCoastProfile(head,tan,[[.184,-.019,.049,.028],[.24,-.028,.074,.032],[.286,-.020,.053,.020],[.311,-.018,.006,.005]]);
     for(const side of [-1,1]){
       ccsAnimalOval(head,Ae(0x302b22,.22),[side*.073,.038,.244],[.026,.019,.017]);
       ccsAnimalOval(head,Ae(0xfaf4d6,.22),[side*.086,.045,.253],[.006,.005,.004]);
@@ -120,7 +170,10 @@
       const limb=new J();limb.position.set(side*(front?.26:.24),.079,front?.235:-.326);body.add(limb);
       const p=front?[[0,.066],[side*.14,.10],[side*.31,.085],[side*.419,.013],[side*.29,-.11],[side*.08,-.077],[0,-.035]]:
         [[0,.037],[side*.17,.05],[side*.27,-.044],[side*.22,-.11],[side*.051,-.089],[0,-.042]];
-      ccsAnimalFin(limb,olive,p,0,.034);
+      const fin=ccsAnimalFin(limb,olive,p,0,.028);
+      fin.scale.x=front?1.30:.90;fin.rotation.z=side*(front?.17:.10);
+      const shoulder=ccsAnimalOval(limb,olive,[side*.076,.004,.016],[.119,.046,.075]);
+      shoulder.rotation.y=side*.22;
       for(let i=0;i<(front?6:4);i++)ccsAnimalOval(limb,scale,[side*(.075+i*.046),.009,-.027+Math.sin(i*4)*.038],[.023,.003,.021]).rotation.y=side*.39;
       fl.push({side,front,limb});
     }

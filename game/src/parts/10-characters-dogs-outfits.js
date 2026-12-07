@@ -4419,10 +4419,14 @@ ${ccsLifeGL}
         (te.position.set(k, 0, D),
           (te.rotation.y = L),
           $ ? o && te.add(tt(q, 2.2, 0.06, S, 0, 1.1, 0)) : te.add(tt(q, 2.2, 0.08, S, 0, 1.1, -0.35)));
-        for (let U of [0.05, 0.75, 1.45, 2.15])
-          if ((ccsRoundedMesh(te,q,.08,$?1.3:.7,.034,_,0,U,0), M))
-            for (let W of $ ? [-0.66, 0.66] : [0.36]) te.add(tt(q, 0.09, 0.02, M, 0, U + 0.02, W));
-        for (let U of [-q / 2, q / 2]) te.add(tt(0.08, 2.2, $ ? 1.3 : 0.7, o ? S : _, U, 1.1, 0));
+        for (const level of [.05,.75,1.45,2.15]) {
+          const shelf=new R(ccsShelfSlab(q,.084,$?1.3:.70,.17),_);
+          shelf.position.y=level;te.add(shelf);
+          if(M) for(const side of $ ? [-1,1] : [1]){
+            ccsRoundedMesh(te,q-.30,.075,.061,.030,M,0,level+.012,side*($?.65:.35));
+          }
+        }
+        for (let U of [-q / 2, q / 2]) ccsRoundedMesh(te,.105,2.2,$ ? 1.3 : .7,.051,o ? S : _,U,1.1,0);
         r.add(te);
         let Y = Math.max(1, Math.round(q / (F ? 0.82 : 1.1))),
           O = $ ? [L, L + Math.PI] : [L];
@@ -4446,20 +4450,21 @@ ${ccsLifeGL}
             }
         }
       };
-    const backShelf=i.id==="groom"?{x:4.22,len:4.27}:{x:2.6,len:7.2};
+    const clinic = i.id === "clinic";
+    const backShelf=clinic?{x:3.25,len:5.55}:i.id==="groom"?{x:4.22,len:4.27}:{x:2.6,len:7.2};
     if (o) for (let k of y.shelves) C(k.x, k.z, k.ry, k.len, k.both);
     else {
       C(backShelf.x,-c/2+.55,0,backShelf.len);
-      C(-a/2+.45,.9,Math.PI/2,6.2);
-      C(a/2-.45,.9,-Math.PI/2,6.2);
+      if (!clinic) C(-a/2+.45,.9,Math.PI/2,6.2);
+      if (!clinic) C(a/2-.45,.9,-Math.PI/2,6.2);
     }
     let P = o
       ? O7(t)
       : [
           { x: t.x + x, z: t.z + b, hw: 2, hd: 0.7 },
           { x: t.x + backShelf.x, z: t.z - c / 2 + 0.55, hw: backShelf.len/2+.16, hd: 0.6 },
-          { x: t.x - a / 2 + 0.45, z: t.z + 0.9, hw: 0.6, hd: 3.3 },
-          { x: t.x + a / 2 - 0.45, z: t.z + 0.9, hw: 0.6, hd: 3.3 },
+          ...(clinic ? [] : [{ x: t.x - a / 2 + 0.45, z: t.z + 0.9, hw: 0.6, hd: 3.3 },
+          { x: t.x + a / 2 - 0.45, z: t.z + 0.9, hw: 0.6, hd: 3.3 }]),
         ];
     F && !o && i.id !== "petshop" && i.id !== "groom" && (C(2.4, -0.4, 0, 3.6, !0), P.push({ x: t.x + 2.4, z: t.z - 0.4, hw: 2, hd: 0.8 })); // v112: ร้านสัตว์เลี้ยงไม่ตั้งชั้นกลางร้าน (บังคอกน้องหมา)
     let I = [];
@@ -5659,11 +5664,27 @@ ${ccsLifeGL}
     return (c3(e, 0.44, 0.055, kt(16446438, 0.5)), (e.position.y = 0.09), i.add(e), i);
   }
   function l3() {
-    let i = new J(),
-      e = kt(8014374, 0.45);
-    for (let t = 0; t < 3; t++)
-      zt(i, new vt(0.13 - t * 0.035, 0.06 - t * 0.008, 8, 18), e, 0, 0.06 + t * 0.08, 0, 1, 1, 1, Math.PI / 2, 0, 0);
-    return (zt(i, new yt(0.05, 0.1, 8), e, 0, 0.3, 0), i);
+    const group = new J(), variant = Math.floor(Math.random()*3);
+    const mat = kt([0x68462e,0x745038,0x583c2a][variant],.91);
+    // Each rounded segment follows its own bent, tapered axis.
+    const pieces = [
+      [[0,.057,0,.32,.055,.52]],
+      [[-.041,.051,.012,.235,.050,.18],[.052,.049,-.019,.195,.046,2.37]],
+      [[-.065,.049,0,.146,.048,.47],[.041,.056,-.043,.173,.054,1.27],[.021,.044,.066,.104,.040,2.43]]
+    ][variant];
+    for (const [x,y,z,length,radius,angle] of pieces) {
+      const geo = new we(1,22,14), attr=geo.attributes.position;
+      for(let k=0;k<attr.count;k++){
+        const u=attr.getX(k), v=attr.getY(k), w=attr.getZ(k);
+        const girth=radius*(.96+.08*Math.sin(u*9)+.055*Math.cos(w*8+u*3));
+        attr.setXYZ(k,u*length*.5,v*girth+.015*u*u,w*girth+.045*(u*u-.44));
+      }
+      geo.computeVertexNormals();
+      const part=new R(geo,mat);part.position.set(x,y,z);part.rotation.y=angle;
+      part.castShadow=true;group.add(part);
+    }
+    group.rotation.y=Math.random()*Math.PI*2;
+    return group;
   }
   function tM() {
     let i = new J(),
