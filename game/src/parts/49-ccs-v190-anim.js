@@ -303,6 +303,7 @@
     void P;
   }
   // หลังวางท่าตัว: ลอยน้ำ/กระโดด/ยุบตัว + ลิ้น + เสียง
+  const ccsJumpPawY = new Kt(), ccsJumpPawZ = new Kt();
   function ccsAnimPost(i, a, l, c, e, t) {
     let S = i.ccsA,
       s = i.uni,
@@ -323,7 +324,21 @@
     if (S.air > 0.3 && S.sw < 0.5) {
       let k = Math.max(-1, Math.min(1, (i.ccsJv ?? 0) / 5)),
         q = S.air;
-      (s.uGal && (s.uGal.value = 1), (s.uPhase.value = (-Math.PI / 2) * k), (s.uAmp.value = s.uAmp.value * (1 - q) + 0.45 * q), (b.rotation.x -= 0.2 * k * q));
+      if (P && i.ccsGroundSpeed != null && s.uPawStepY) {
+        // Fold on ascent, keep the paws tucked at the crest, then reach for the ground.
+        const extend = Math.max(0, -k);
+        const tuck = 1 - extend;
+        s.uAmp.value *= 1 - q;
+        s.uPawStepY.value.multiplyScalar(1 - q);
+        s.uPawStepZ.value.multiplyScalar(1 - q);
+        s.uPawStepY.value.addScaledVector(ccsJumpPawY.set(0.17, 0.17, 0.12, 0.12), tuck * q);
+        s.uPawStepZ.value.addScaledVector(ccsJumpPawZ.set(
+          0.12 * extend - 0.13 * tuck, 0.12 * extend - 0.13 * tuck,
+          -0.13 - 0.06 * Math.max(0, k), -0.13 - 0.06 * Math.max(0, k)), q);
+        b.rotation.x -= 0.17 * k * q;
+      } else {
+        (s.uGal && (s.uGal.value = 1), (s.uPhase.value = (-Math.PI / 2) * k), (s.uAmp.value = s.uAmp.value * (1 - q) + 0.45 * q), (b.rotation.x -= 0.2 * k * q));
+      }
     }
     if (S.brake > 0) {
       S.brake -= e;
@@ -349,7 +364,12 @@
     if (S.land > 0) {
       S.land -= e;
       let q = Math.sin(Math.sqrt(1 - Math.max(0, S.land) / 0.32) * Math.PI);
-      ((b.scale.y *= 1 - 0.14 * q), (b.scale.x *= 1 + 0.07 * q), (b.scale.z *= 1 + 0.05 * q), (b.position.y -= 0.025 * q));
+      if (P && i.ccsGroundSpeed != null) {
+        b.scale.y *= 1 - 0.11 * q;
+        b.rotation.x += 0.09 * q;
+      } else {
+        ((b.scale.y *= 1 - 0.14 * q), (b.scale.x *= 1 + 0.07 * q), (b.scale.z *= 1 + 0.05 * q), (b.position.y -= 0.025 * q));
+      }
     }
     // ลิ้น
     l.tng > 0.02 && (s.uJaw.value = S.lkT > 0 ? Math.max(s.uJaw.value * 0.5, S.lkJ ?? 0.3) : Math.max(s.uJaw.value, Math.min(0.95, 0.3 + 0.55 * l.tng)));

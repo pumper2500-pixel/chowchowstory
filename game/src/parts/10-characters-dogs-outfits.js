@@ -54,6 +54,41 @@ float ccsWearM(vec3 p, float b) {
     let e = Math.PI * 2;
     return ((((i + Math.PI) % e) + e) % e) - Math.PI;
   }
+  // Phase is measured in strides. During stance the paw travels backward at a
+  // steady rate. During swing it returns forward and clears the ground.
+  function ccsPawCycle(phase, stance, stride, lift) {
+    const p = phase - Math.floor(phase);
+    if (p < stance) return [0, stride * (0.5 - p / stance)];
+    const swing = (p - stance) / (1 - stance);
+    return [lift * Math.sin(Math.PI * swing) ** 2,
+      stride * (swing * swing * (3 - 2 * swing) - 0.5)];
+  }
+  function ccsApplyPlayerGait(rig, dt, speed) {
+    const scale = rig.root.scale.x || 1;
+    const stride = Math.min(0.56, 0.19 + speed * 0.035);
+    const run = Math.max(0, Math.min(1, (speed - 6.7) / 3.5));
+    const stance = 0.72 - run * 0.16;
+    const gait = rig.ccsPlayerGait ?? (rig.ccsPlayerGait = { phase: 0, weight: 0, run: 0 });
+    const targetWeight = Math.min(1, speed / 0.9);
+    gait.weight += (targetWeight - gait.weight) * (1 - Math.exp(-dt * 16));
+    gait.run += (run - gait.run) * (1 - Math.exp(-dt * 5));
+    const direction = rig.ccsBack ? -1 : 1;
+    const rate = Math.min(4, speed * stance / (stride * scale));
+    gait.phase = (gait.phase + dt * rate * direction) % 1;
+    const lift = 0.085 + 0.075 * gait.run;
+    const offsets = [0, 0.5, 0.24 + 0.26 * gait.run, 0.74 + 0.26 * gait.run];
+    for (let paw = 0; paw < offsets.length; paw++) {
+      const [up, forward] = ccsPawCycle(gait.phase + offsets[paw], stance, stride, lift);
+      rig.uni.uPawStepY.value.setComponent(paw, up * gait.weight);
+      rig.uni.uPawStepZ.value.setComponent(paw, forward * gait.weight);
+    }
+    rig.uni.uAmp.value = 0;
+    const beat = gait.phase * 2 * Math.PI;
+    rig.body.position.y = (0.008 + 0.018 * gait.run) * Math.cos(beat * 2) * gait.weight
+      + 0.004 * Math.sin(rig.t * 2.2);
+    rig.body.rotation.z = Math.sin(beat) * 0.045 * gait.weight * (1 - 0.55 * gait.run);
+    rig.body.rotation.x = (0.024 * Math.sin(beat * 2 - 0.5) + 0.031 * gait.run) * gait.weight;
+  }
   function Qi(i, e, t, n) {
     ((i.t += e), i.face?.update(e), i.life && ccsLifeTick(i, e, t));
     let s = t > 0.3,
@@ -117,6 +152,15 @@ float ccsWearM(vec3 p, float b) {
         if (v) {
           let _ = Math.max(0, x.value - 0.12);
           ((v.visible = _ > 0.02), v.scale.set(1, 0.4 + _ * 0.9, 0.5 + _ * 0.7), (v.rotation.x = 0.35 + _ * 0.5));
+        }
+      }
+      if (i.chowF && i === Le[0]?.rig && y?.uPawStepY) {
+        const playerSpeed = i.ccsGroundSpeed;
+        if (playerSpeed != null) ccsApplyPlayerGait(i, e, playerSpeed);
+        else {
+          y.uPawStepY.value.set(0, 0, 0, 0);
+          y.uPawStepZ.value.set(0, 0, 0, 0);
+          if (i.ccsPlayerGait) i.ccsPlayerGait.weight = 0;
         }
       }
       (i.tongue && (i.tongue.scale.y = s ? 0.75 + Math.sin(i.t * 14) * 0.2 : 0.5), L7(i, e, s));
@@ -759,6 +803,8 @@ vObj = position;`,
     r.add(a);
     let l = {
         uPhase: { value: 0 },
+        uPawStepY: { value: new Kt(0, 0, 0, 0) },
+        uPawStepZ: { value: new Kt(0, 0, 0, 0) },
         uAmp: { value: 0 },
         uWag: { value: 0 },
         uJaw: { value: 1 },
@@ -1285,6 +1331,7 @@ varying float vFm, vRear;
 uniform float uChow, uPhase, uAmp, uWag, uJaw, uHip, uZF, uZB, uZMid, uTailZ, uTailY, uTailY1, uTailPZ, uNoseY, uNoseZ, uH, uL, uHeadY, uHeadX, uHeadZ, uFrontC, uRearC, uScr, uScrPh, uGal, uFootOn, uPawF, uPuff, uFurLen, uShellK, uFurT, uHX, uTailSep; uniform vec3 uNeck, uFurVel, uTailRoot, uNose3, uEyeL, uEyeR; uniform mat4 uFootM; uniform vec4 uLegA[4]; uniform float uFlop, uFlopR, uFlopF; uniform vec2 uHeadT; uniform vec4 uFlopP, uGnd, uFlopQ, uPawLift, uHindLift; varying float vGndH; uniform float uShoe3D, uMouthIn; uniform vec4 uHatCut; uniform vec3 uHatC; uniform float uHatHole; uniform float uHatSec[16]; uniform float uGlass, uMuz, uChinF;
 uniform float uPat, uBlink; uniform vec4 uEarA; uniform vec3 uEarC0, uEarC1;
 uniform vec3 uBelly;
+uniform vec4 uPawStepY, uPawStepZ;
 ${ccsWearGL}
 // v162: นอนหมอบ (แพนเค้ก) — พับขาลงราบกับพื้น: ขาหน้าเหยียดไปข้างหน้า ขาหลังเหยียดไปข้างหลัง (หมุนรอบข้อศอก/ข้อเข่าของขาแต่ละข้าง)
 #define CCS_CLOSE 0.0
@@ -1606,6 +1653,10 @@ vec3 ccsFoldN(vec3 n, vec4 f) { float c = cos(f.x), s = sin(f.x); return vec3(n.
         vec3 q = transformed - piv;
         float ca = cos(a), sa = sin(a);
         transformed = piv + vec3(q.x, q.y * ca - q.z * sa, q.y * sa + q.z * ca);
+      }
+      if (legW > 0.0) {
+        int paw = (position.z > uZMid ? 0 : 2) + (position.x > 0.0 ? 1 : 0);
+        transformed.yz += vec2(uPawStepY[paw], uPawStepZ[paw]) * legW;
       }
       { // หัว: หมุนรอบคอ (หันมอง ก้มดม เงยหาว เอียงคอ) \xB7 ค่อย ๆ ไล่น้ำหนักจากคอขึ้นหัว
         float hw = smoothstep(uNeck.z - 0.04 * uL, uNeck.z + 0.1 * uL, position.z) * smoothstep(uNeck.y - 0.14 * uH, uNeck.y + 0.02 * uH, position.y);
@@ -3585,6 +3636,12 @@ ${ccsLifeGL}
       lp.makeTranslation(0, s.hip, w)
         .multiply(Ay.makeRotationX(b))
         .multiply(Wg.makeTranslation(0, -s.hip, -w));
+      const paw = (E ? 0 : 2) + (g > 0 ? 1 : 0);
+      const blend = Math.max(0, Math.min(1, (m.y / s.hip - 0.45) / 0.55));
+      const weight = 1 - blend * blend * (3 - 2 * blend);
+      lp.premultiply(Ay.makeTranslation(0,
+        n.uPawStepY.value.getComponent(paw) * weight,
+        n.uPawStepZ.value.getComponent(paw) * weight));
       let v = f;
       if ((!E && g > 0 && (v *= 1 - Math.min(1, Math.max(0, l))), v > 0.001 && u)) {
         let _ = Wg.identity().elements,

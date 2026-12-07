@@ -2479,6 +2479,7 @@
         p = j.jy > 0.42;
       (u ? O3.copy(S6).multiplyScalar(s).addScaledVector(_6, -o).normalize().multiplyScalar(d) : O3.set(0, 0, 0),
         ho || !j.started ? c0.set(0, 0, 0) : c0.lerp(O3, 1 - Math.exp(-e * (u ? 9 : 11))));
+      const previousX = n.pos.x, previousZ = n.pos.z;
       let m = c0.length();
       if (m > 0.06) {
         Xt.copy(c0).divideScalar(m);
@@ -2505,6 +2506,10 @@
         }
         (Math.abs(s) > 0.15 && (n.face = s > 0 ? 1 : -1), (n.dir = Math.atan2(Xt.x, Xt.z)));
       }
+      // Measure accepted movement, excluding overlap correction and scripted travel.
+      n.rig.ccsGroundSpeed = j.started && !ho && !ccsRide && !j.sleeping && j.wade < 0.19
+        ? Math.hypot(n.pos.x - previousX, n.pos.z - previousZ) / Math.max(e, 0.001)
+        : null;
       if (!Se) {
         let b = vr(n.pos, 0.45);
         if (b > 0.02)
