@@ -1110,21 +1110,13 @@ vec4 brk(vec2 xz, float t, float sh){
       a = new R(
         new Te(n - e, s - t),
         new X({
-          map: (() => {
-            let M = document.createElement("canvas");
-            M.width = M.height = 256;
-            let T = M.getContext("2d");
-            for (let F = 0; F < 8; F++) ((T.fillStyle = F % 2 ? "#79c255" : "#6cb84a"), T.fillRect(F * 32, 0, 32, 256));
-            ((T.strokeStyle = "rgba(255,255,255,.7)"), (T.lineWidth = 4), T.strokeRect(6, 6, 244, 244));
-            let A = new ut(M);
-            return ((A.colorSpace = Ye), A);
-          })(),
+          map: ccsTrainingSurface(),
           roughness: 0.95,
         }),
       );
     ((a.rotation.x = -Math.PI / 2), a.position.set((e + n) / 2, 0.035, (t + s) / 2), (a.receiveShadow = !0), o.add(a));
-    let c = Ae(16777215, 0.6),
-      l = Ae(4163272, 0.5),
+    let c = Ae(0xb7c6b4, 0.7),
+      l = Ae(0x354b45, 0.66),
       h = (M, T, A, F) => {
         let C = Math.hypot(A - M, F - T),
           P = Math.ceil(C / 1.6);
@@ -1146,7 +1138,7 @@ vec4 brk(vec2 xz, float t, float sh){
       },
       f = (e + n) / 2;
     (h(e, t, f - 1.6, t), h(f + 1.6, t, n, t), h(e, s, n, s), h(e, t, e, s), h(n, t, n, s));
-    let d = Ae(16748472, 0.5);
+    let d = Ae(0x536953, 0.65);
     for (let M of [-1, 1]) {
       let T = new R(new re(0.12, 0.12, 2.6, 8), d);
       (T.position.set(f + M * 1.6, 1.3, t), o.add(T));
@@ -1173,10 +1165,10 @@ vec4 brk(vec2 xz, float t, float sh){
     }
     let m = [],
       E = [],
-      g = Ae(14829119, 0.5),
-      y = Ae(16777215, 0.5),
-      x = Ae(16765503, 0.5),
-      b = Ae(4163272, 0.5),
+      g = Ae(0xae5840, 0.62),
+      y = Ae(0xe4dfcf, 0.65),
+      x = Ae(0xd8ad55, 0.73),
+      b = Ae(0x386a72, 0.65),
       w = (M, T, A) => new H(M, T, A);
     {
       let M = t + 3,
@@ -1272,15 +1264,7 @@ vec4 brk(vec2 xz, float t, float sh){
       let M = (t + s) / 2 + 0.2,
         T = n - 7.5,
         A = n - 3,
-        F = (() => {
-          let P = document.createElement("canvas");
-          ((P.width = 256), (P.height = 32));
-          let I = P.getContext("2d"),
-            k = ["#e2463f", "#ffd23f", "#3f86c8", "#6cc24a"];
-          for (let L = 0; L < 8; L++) ((I.fillStyle = k[L % 4]), I.fillRect(L * 32, 0, 32, 32));
-          let D = new ut(P);
-          return ((D.colorSpace = Ye), (D.wrapS = gn), D);
-        })(),
+        F = ccsAgilityTunnelFabric(),
         C = new R(new re(1, 1, A - T, 28, 1, !0), new X({ map: F, side: Ke, roughness: 0.7 }));
       ((C.rotation.z = Math.PI / 2), C.position.set((T + A) / 2, 0.85, M), o.add(C));
       for (let P of [T, A]) {
@@ -1306,11 +1290,12 @@ vec4 brk(vec2 xz, float t, float sh){
         T = e + 5.5,
         A = 1.5,
         F = 2.2,
-        C = new X({ map: Cn(15902298, "#c26d2a"), roughness: 0.7 });
+        C = new X({ map: Cn(0xa87950, "#704728"), roughness: 0.87 });
       for (let k of [-1, 1]) {
         let D = Math.hypot(F, A),
           L = new R(new ee(D, 0.1, 1.8), C);
         (L.position.set(T + (k * F) / 2, A / 2, M), (L.rotation.z = -k * Math.atan2(A, F)), o.add(L));
+        ccsAgilityTread(D, 1.8, c, L);
         let q = new R(new ee(D * 0.3, 0.105, 1.81), x);
         (q.position.set(T + k * (F - D * 0.15 * Math.cos(Math.atan2(A, F))), D * 0.15 * Math.sin(Math.atan2(A, F)), M),
           (q.rotation.z = L.rotation.z),
@@ -1334,14 +1319,16 @@ vec4 brk(vec2 xz, float t, float sh){
         T = n - 9.5,
         A = n - 2,
         F = 0.85,
-        C = new X({ map: Cn(10211568, "#3f86c8"), roughness: 0.7 }),
+        C = new X({ map: Cn(0x5c8076, "#3b6058"), roughness: 0.84 }),
         P = 1.6,
         I = new R(new ee(Math.hypot(P, F), 0.09, 0.85), C);
       (I.position.set(T + P / 2, F / 2, M), (I.rotation.z = Math.atan2(F, P)), o.add(I));
+      ccsAgilityTread(Math.hypot(P, F), 0.85, c, I);
       let k = new R(new ee(A - T - 2 * P, 0.1, 0.85), C);
       (k.position.set((T + A) / 2, F, M), o.add(k));
       let D = new R(new ee(Math.hypot(P, F), 0.09, 0.85), C);
       (D.position.set(A - P / 2, F / 2, M), (D.rotation.z = -Math.atan2(F, P)), o.add(D));
+      ccsAgilityTread(Math.hypot(P, F), 0.85, c, D);
       for (let q of [T + P + 0.2, (T + A) / 2, A - P - 0.2])
         for (let $ of [-1, 1]) {
           let te = new R(new ee(0.06, F, 0.06), y);
@@ -1534,9 +1521,12 @@ vec4 brk(vec2 xz, float t, float sh){
           stamina: 10,
         }));
     }
-    for (let M of m) {
-      let T = new R(new re(0.22, 0.22, 0.04, 16), Ae(16765503, 0.4, { emissive: new ae(5583616) }));
-      (T.position.set(M.start.x, 0.05, M.start.z), o.add(T));
+    for (const [index, station] of m.entries()) {
+      const marker = new R(new Te(.62,.34),new be({map:ei(String(index+1).padStart(2,"0")+"  ›",0x29443d,0xf3deab,256,120)}));
+      marker.rotation.x=-Math.PI/2;
+      marker.position.set(station.start.x,.046,station.start.z);
+      marker.userData.noMerge=true;
+      o.add(marker);
     }
     return (
       Lo(o),

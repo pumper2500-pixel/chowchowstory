@@ -327,29 +327,10 @@
         pt.push({ x: fn.x + 2.3, z: fn.z, hw: 0.8, hd: 0.55 }));
     }
     {
-      let d = ["Bread_1", "Bread_2", "Bread_3"].filter((g) => ze(g)),
-        u = wM((g) => (g % 2 === 0 || !d.length ? _M(0.3) : je(d[(g >> 1) % d.length], 0.34)));
-      (u.position.copy(ni), (u.rotation.y = In), K.add(u));
-      {
-        let g = new H(Math.cos(In), 0, -Math.sin(In)),
-          y = new H(Math.sin(In), 0, Math.cos(In));
-        if (ze("bread_rack")) {
-          let x = je("bread_rack");
-          (x.scale.multiplyScalar(1.25),
-            x.position.copy(ni).addScaledVector(g, -2.05).addScaledVector(y, 0.15),
-            (x.rotation.y = In - Math.PI / 2),
-            K.add(x),
-            pt.push({ x: x.position.x, z: x.position.z, hw: 0.6, hd: 0.6 }));
-        }
-        if (ze("breads"))
-          for (let x of [-0.8, 0.75]) {
-            let b = je("breads");
-            (b.scale.multiplyScalar(0.17),
-              b.position.copy(ni).addScaledVector(g, x).addScaledVector(y, 0.22).setY(0.98),
-              (b.rotation.y = In + (x > 0 ? 0.3 : -0.2)),
-              K.add(b));
-          }
-      }
+      const u = ccsBakeryStall();
+      u.position.copy(ni);
+      u.rotation.y = In;
+      K.add(u);
       pt.push({ x: ni.x, z: ni.z, hw: 0.8, hd: 1.6 });
       let p = mr() ? Zr(Fy) : Ic(Sh[3]),
         m = new H(Math.cos(In), 0, -Math.sin(In)),
@@ -1201,10 +1182,10 @@
   }
   function IA() {
     Wy.forEach((t, n) => {
-      let s = qy(t, K);
+      let s = ccsTownFacade(t, K);
       s.group.userData.prop = "shop";
       let o = t.id === "grocery" && ze("donki_store"),
-        r = o ? cA(s, t) : ze("market") ? oA(s, t) : 0;
+        r = t.top ?? 4.54;
       pt.push(s.solid);
       let a = Xy(t, K, new H(400 + n * 40, 0, 760), g4(t.id), VE.texture, t.id === "grocery" && ze("donki_store"));
       if ((WE.set(a, iE(new H(t.x, 0, t.z), 1, a.W, 4.6, 1.45)), !r)) {

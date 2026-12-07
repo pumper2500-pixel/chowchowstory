@@ -1669,11 +1669,6 @@
     [/^st:ปลานิล/, () => ccsFishModel("tilapia")],
     [/^st:กุ้ง/, () => ccsM("shrimp_001")],
     [/^st:ซุปปลา/, () => ccsM("dk_ramen")],
-    [/^st:ขนมปัง/,   // v214: เลือกก้อนตามนาที (เรียกกี่ครั้งก็ได้ก้อนเดิม — เดิมสลับทุกครั้งที่เรียก ในปากกับที่วางลงพื้นเลยคนละก้อน)
-     () => ccsRackBread(["seed", "oval", "bag"][Math.floor(Date.now() / 6e4) % 3]) ?? ccsM("dk_bread_0")],   // v204: ขนมปังจริงจากชั้นวางร้านลุงปั้ม (3 แบบที่วงไว้ สลับกัน)
-    [/^st:เพรทเซล/, ccsPretzel],
-    [/^st:ชีสเค้ก/, () => ccsM("breadpk_27")],
-    [/^st:วาฟเฟิล/, ccsWaffle],
     [/^st:พาย/, ccsPieModel],
   ];
   // ===== v204: ขนมปังจากโมเดลชั้นวางขนมปังจริง (สแกน 3D) — ตัดเฉพาะก้อนที่เลือก แล้วห่อผิวใหม่ให้ปิดรอบตัว ใช้เท็กซ์เจอร์จริงของก้อนนั้น =====
@@ -2066,6 +2061,8 @@
   }
   // คืนฟังก์ชันสร้างโมเดลอาหารจริงของเมนูนี้ (ไม่มี → null)
   function ccsFoodFn(k) {
+    const pastry = ccsPastryKind(k);
+    if (pastry) return () => ccsPastryModel(pastry);
     for (let [re2, f] of CCS_FOODMAP)
       if (re2.test(k)) {
         let o = null;
