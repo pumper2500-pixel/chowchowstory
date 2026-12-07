@@ -406,7 +406,7 @@
   }
   // รูปที่เมนูใช้แสดงของชิ้นนี้ (ของที่คาบ/วางต้องเหมือนรูปนี้เป๊ะ): รูปภาพร้าน → emoji เมนู → โมเดล 3D ที่ใช้ทำรูปเมนู
   function ccsMenuLook(k, ex, menu) {
-    const ff = !menu || ccsHasMarketFood(k) ? ccsFoodFn(k) : null;
+    const ff = menu ? null : ccsFoodFn(k);
     if (ff) return { t: "model", f: ff, w: ccsPackFind(k) ?? { label: ex?.l } };   // v196: อาหารจริงเป็นโมเดล 3D
     if (ex?.pic) return { t: "img", v: ex.pic };
     if (k.startsWith("st:")) return { t: "emo", v: ex?.icon ?? "🍖" };
@@ -1665,10 +1665,10 @@
     [/^st:อกไก่/, ccsBreastModel],
     [/^st:เรือซาชิมิ/, () => ccsM("sashimi_boat")],
     [/^st:ปลาทู/, () => ccsFishModel("mackerel")],
-    [/^st:แซลมอน/, ccsSalmonModel],
+    [/^st:แซลมอนย่าง/, ccsGrilledSalmon],
     [/^st:ปลานิล/, () => ccsFishModel("tilapia")],
-    [/^st:กุ้ง/, () => ccsM("shrimp_001")],
-    [/^st:ซุปปลา/, () => ccsM("dk_ramen")],
+    [/^st:กุ้ง/, ccsPoachedPrawns],
+    [/^st:ซุปปลา/, ccsFishSoup],
     [/^st:พาย/, ccsPieModel],
   ];
   // ===== v204: ขนมปังจากโมเดลชั้นวางขนมปังจริง (สแกน 3D) — ตัดเฉพาะก้อนที่เลือก แล้วห่อผิวใหม่ให้ปิดรอบตัว ใช้เท็กซ์เจอร์จริงของก้อนนั้น =====

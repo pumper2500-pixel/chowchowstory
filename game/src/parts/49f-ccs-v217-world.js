@@ -174,56 +174,6 @@
     );
   }
   // ---------- 🐈🐦🐢 สัตว์ในเมือง ----------
-  function ccsGullMesh() {
-    let g = new J(), W = new X({ color: 0xf8f8f8, roughness: 0.7 }), G = new X({ color: 0x9aa3ad, roughness: 0.7 }), Y = new X({ color: 0xf2b21b, roughness: 0.5 });
-    let b = new R(new we(0.13, 12, 8), W);
-    (b.scale.set(0.9, 0.85, 1.6), (b.position.y = 0.26), g.add(b));
-    let h = new R(new we(0.075, 10, 8), W);
-    (h.position.set(0, 0.38, 0.2), g.add(h));
-    let k = new R(new re(0.001, 0.022, 0.09, 6), Y);
-    ((k.rotation.x = Math.PI / 2), k.position.set(0, 0.37, 0.3), g.add(k));
-    for (let e of [-1, 1]) {
-      let eye = new R(new we(0.012, 6, 4), new be({ color: 0x111111 }));
-      (eye.position.set(e * 0.045, 0.4, 0.25), g.add(eye));
-      let pv = new J();
-      (pv.position.set(e * 0.09, 0.3, 0), g.add(pv));
-      let w = new R(new ee(0.3, 0.015, 0.16), G);
-      (w.position.x = e * 0.15), pv.add(w);
-      let tip = new R(new ee(0.08, 0.016, 0.1), new X({ color: 0x2b2b2b }));
-      (tip.position.x = e * 0.3), pv.add(tip);
-      g.userData["w" + (e < 0 ? "l" : "r")] = pv;
-      let leg = new R(new re(0.01, 0.01, 0.16, 5), Y);
-      (leg.position.set(e * 0.04, 0.08, 0), g.add(leg));
-    }
-    let t = new R(new ee(0.1, 0.02, 0.12), G);
-    (t.position.set(0, 0.27, -0.22), g.add(t));
-    return g;
-  }
-  function ccsTurtleMesh() {
-    let g = new J(),
-      sh = new R(new we(0.42, 16, 10, 0, Math.PI * 2, 0, Math.PI / 2), new X({ color: 0x6b7a3a, roughness: 0.6 })),
-      rim = new R(new re(0.43, 0.43, 0.05, 18), new X({ color: 0x8a8a52, roughness: 0.7 })),
-      sk = new X({ color: 0x8fa58a, roughness: 0.8 });
-    (sh.scale.set(1, 0.48, 1.18), (sh.position.y = 0.1), (rim.scale.z = 1.18), (rim.position.y = 0.1), g.add(sh), g.add(rim));
-    // ลายกระดอง
-    for (let k = 0; k < 6; k++) {
-      let p = new R(new we(0.1, 8, 5, 0, Math.PI * 2, 0, Math.PI / 2), new X({ color: 0x4f5c28, roughness: 0.6 }));
-      (p.scale.set(1, 0.3, 1), p.position.set(Math.cos(k * 1.05) * 0.2, 0.25, Math.sin(k * 1.05) * 0.25), g.add(p));
-    }
-    let hd = new R(new we(0.11, 12, 8), sk);
-    (hd.scale.set(0.9, 0.8, 1.2), hd.position.set(0, 0.13, 0.55), g.add(hd), (g.userData.head = hd));
-    for (let e of [-1, 1]) {
-      let eye = new R(new we(0.014, 6, 4), new be({ color: 0x111111 }));
-      (eye.position.set(e * 0.06, 0.17, 0.64), g.add(eye));
-      for (let f of [1, -1]) {
-        let fl = new R(new ee(0.28, 0.03, 0.12), sk);
-        (fl.position.set(e * 0.42, 0.06, f * 0.28), (fl.rotation.y = e * f * 0.4), g.add(fl));
-        (g.userData.fl ??= []).push(fl);
-      }
-    }
-    g.scale.setScalar(1.15);
-    return g;
-  }
   function ccsCatMake(k) {
     let def = typeof T1 != "undefined" ? T1.find((q) => q.key === "cat") : null, rig = null;
     try {
@@ -266,12 +216,13 @@
       let g = ccsGullMesh(), p = new H(-20 + k * 9 + Math.random() * 3, 0, 66 + Math.random() * 2.5);
       g.scale.setScalar(1.3);
       (g.position.copy(p), K.add(g));
-      ccsAnim.gulls.push({ g, p, st: "stand", t: Math.random() * 3, dir: Math.random() * 6, h: 0, v: new H(), tg: null });
+      ccsAnim.gulls.push({ g, p, st: "stand", t: Math.random() * 3, dir: Math.random() * 6, h: 0, seed: k*2.1+1, bank:0, yaw:0, tg: null });
     }
     for (let k = 0; k < 2; k++) {
-      let g = ccsTurtleMesh(), p = new H(12 + k * 18, 0, 66.5 + k);
+      let g=ccsTurtleMesh(),p=new H(9.8+k*18,0,65.85+k*.55);
+      for(let j=0;j<10&&!ccsFree(p.x,p.z,.51);j++)p.x+=.73;
       (g.position.copy(p), K.add(g));
-      ccsAnim.turt.push({ g, p, t: 0, dir: Math.PI * (k ? 0.2 : 1.2), n: CCS_TURN[k], st: "crawl", fol: 0 });
+      ccsAnim.turt.push({ g, p, t: 0, dir: Math.PI * (k ? 0.2 : 1.2), n: CCS_TURN[k], st: "crawl", fol: 0, seed:k*2.8, yaw:Math.PI*(k?.2:1.2) });
     }
   }
   function ccsAnimTick(dt, time) {
@@ -308,29 +259,42 @@
       g.g.visible = out;
       if (!out) continue;
       g.t -= dt;
-      let q = Math.hypot(d.pos.x - g.p.x, d.pos.z - g.p.z), wl = g.g.userData.wl, wr = g.g.userData.wr;
+      let q = Math.hypot(d.pos.x - g.p.x, d.pos.z - g.p.z), pace=0;
       if (g.st === "stand") {
-        (wl.rotation.z = 0.15), (wr.rotation.z = -0.15);
-        g.t < 0 && ((g.t = 1 + Math.random() * 3), (g.dir += (Math.random() - 0.5) * 1.5));
-        g.g.position.set(g.p.x, Math.abs(Math.sin(time * 3 + g.dir)) * 0.01, g.p.z);
-        g.g.rotation.y = g.dir;
+        if(g.t<0){
+          g.t=1.4+Math.random()*4;
+          g.dir+=(Math.random()-.5)*1.85;
+          g.walk=g.t*(.25+Math.random()*.38);
+        }
+        if((g.walk??0)>0 && g!==A.thief?.g){
+          g.walk-=dt;
+          const x=g.p.x+Math.sin(g.dir)*dt*.56,z1=g.p.z+Math.cos(g.dir)*dt*.56;
+          if(z1>64&&z1<70&&ccsFree(x,z1,.16)){g.p.set(x,0,z1);pace=1;}else g.walk=0;
+        }
+        g.g.position.set(g.p.x, Math.max(0,b4(g.p.x,g.p.z)),g.p.z);
         q < ((d.spd ?? 0) > 3 ? 4.5 : 1.6) && g !== A.thief?.g && ccsGullFly(g, 16 + Math.random() * 10);
         // ขโมยขนม
         let H0 = typeof ccsHold != "undefined" ? ccsHold : null;
         if (!A.thief && A.theftCD < 0 && H0?.kind === "food" && H0.ph === "carry" && d.pos.z > 55 && !ccsSetOn("beach") && q < 18 && Math.random() < dt * 0.5) ((A.thief = { g, ph: "dive", t: 0 }), (g.st = "dive"), De("🐦 ระวัง! นางนวลบินมาแย่งขนม!", 1800), ke("nope"));
       } else if (g.st === "fly" || g.st === "dive" || g.st === "away") {
-        let flap = Math.sin(time * 16) * 0.8;
-        ((wl.rotation.z = 0.2 + flap), (wr.rotation.z = -0.2 - flap));
-        let tg = g.st === "dive" ? d.pos.clone().setY(0.9) : g.tg, dx = tg.x - g.p.x, dz = tg.z - g.p.z, dy = (g.st === "dive" ? 0.9 : tg.y) - g.h, L = Math.hypot(dx, dz);
-        let sp = g.st === "dive" ? 8 : 6;
-        (g.dir = Math.atan2(dx, dz)), g.p.set(g.p.x + (dx / (L || 1)) * Math.min(L, sp * dt), 0, g.p.z + (dz / (L || 1)) * Math.min(L, sp * dt));
-        let arc = g.st === "fly" ? Math.min(4, L * 0.35) : 0;
-        g.h += (Math.max(dy + g.h, 0) + arc - g.h) * Math.min(1, dt * 3);
-        g.g.position.set(g.p.x, g.h, g.p.z);
-        g.g.rotation.y = g.dir;
+        const target=g.st==="dive"?d.pos:g.tg;
+        const dx=target.x-g.p.x,dz=target.z-g.p.z,dist=Math.hypot(dx,dz);
+        const sp=g.st==="dive"?8:2.5+3.6*Math.min(1,dist/5);
+        g.dir=dist>.03?Math.atan2(dx,dz):g.dir;
+        const step=Math.min(dist,sp*dt);
+        if(dist>.001)g.p.set(g.p.x+dx/dist*step,0,g.p.z+dz/dist*step);
+        const height=g.st==="dive"?.72:Math.min(3.8,dist*.36);
+        g.h+=(height-g.h)*Math.min(1,dt*(dist<1.4?5.8:3.3));
+        g.g.position.set(g.p.x,g.h+Math.max(0,b4(g.p.x,g.p.z)),g.p.z);
+        const L=dist;
         if (g.st === "dive" && L < 0.6) ccsGullSteal(g);
-        else if (L < 0.2 && g.st !== "dive") ((g.st = "stand"), (g.h = 0), (g.t = 2));
+        else if (L < 0.2 && g.h<.11 && g.st !== "dive") ((g.st = "stand"), (g.h = 0), (g.t = 2));
       }
+      const turn=Math.atan2(Math.sin(g.dir-g.yaw),Math.cos(g.dir-g.yaw));
+      g.bank+=(Math.max(-1,Math.min(1,turn*1.6))-g.bank)*Math.min(1,dt*6);
+      g.yaw+=turn*Math.min(1,dt*6);
+      g.g.rotation.y=g.yaw;
+      ccsGullPose(g,dt,time,pace);
     }
     // โจรนางนวลถือขนมไปยืนรอ → น้องวิ่งไปถึง = ได้ขนมคืน + ขนนก
     let T = A.thief;
@@ -345,21 +309,30 @@
       t.g.visible = out;
       if (!out) continue;
       t.t += dt;
-      let fl = t.g.userData.fl ?? [];
       if (t.fol > 0) {
         t.fol -= dt;
         let dx = d.pos.x - t.p.x, dz = d.pos.z - t.p.z, L = Math.hypot(dx, dz);
-        L > 1.6 && ((t.dir = Math.atan2(dx, dz)), t.p.set(t.p.x + (dx / L) * 0.9 * dt, 0, Math.max(64, Math.min(70.5, t.p.z + (dz / L) * 0.9 * dt))));
+        if(L>1.6){
+          t.dir=Math.atan2(dx,dz);
+          const x=t.p.x+(dx/L)*.9*dt,z=Math.max(64,Math.min(70.5,t.p.z+(dz/L)*.9*dt));
+          if(ccsFree(x,z,.45))t.p.set(x,0,z);
+        }
       } else if (t.st === "crawl") {
         let nx = t.p.x + Math.sin(t.dir) * 0.35 * dt, nz = t.p.z + Math.cos(t.dir) * 0.35 * dt;
         nz < 65 || nz > 70.8 || Math.abs(nx) > 80 || !ccsFree(nx, nz, 0.4) ? (t.dir += Math.PI * (0.6 + Math.random() * 0.4)) : t.p.set(nx, 0, nz);
         t.t > 14 && ((t.st = "rest"), (t.t = 0));
       } else t.t > 6 && ((t.st = "crawl"), (t.t = 0), (t.dir += (Math.random() - 0.5) * 1.2));
-      let mv = t.st === "crawl" || t.fol > 0;
-      fl.forEach((f, k) => (f.rotation.x = mv ? Math.sin(time * 3 + k * 1.6) * 0.35 : 0));
-      t.g.userData.head.position.z = 0.55 + (t.greet > 0 ? 0.08 : 0) + Math.sin(time * 1.3) * 0.02;
+      const wet=t.p.z>70.2;
+      ccsTurtlePose(t,dt,time,t.st==="crawl"||t.fol>0,wet);
       t.greet > 0 && (t.greet -= dt);
-      (t.g.position.set(t.p.x, (j.wade && t.p.z > 70 ? 0 : 0) + 0.01, t.p.z), (t.g.rotation.y = t.dir));
+      const turn=Math.atan2(Math.sin(t.dir-t.yaw),Math.cos(t.dir-t.yaw));
+      t.yaw+=turn*Math.min(1,dt*3);
+      const ground=(x,z)=>Math.max(zo(x,z),ccsSurfY(x,z));
+      const x=t.p.x,z=t.p.z,dx=Math.sin(t.yaw)*.35,dz=Math.cos(t.yaw)*.35;
+      const front=ground(x+dx,z+dz),back=ground(x-dx,z-dz);
+      const left=ground(x-dz,z+dx),right=ground(x+dz,z-dx);
+      t.g.position.set(x,Math.max(ground(x,z),(front+back)*.5,(left+right)*.5)+(wet?-.022:.016),z);
+      t.g.rotation.set(-Math.atan2(front-back,.70),t.yaw,Math.atan2(right-left,.70),"YXZ");
     }
   }
   function ccsGullFly(g, dist) {
@@ -368,6 +341,8 @@
       let x = g.p.x + Math.cos(a + k) * dist, zq = 64 + Math.random() * 5;
       if (Math.abs(x) < 70 && ccsFree(x, zq, 0.3)) return void ((g.tg = new H(x, 0, zq)), (g.st = "fly"), ke("pop"));
     }
+    g.tg=new H(g.p.x,0,Math.min(69,g.p.z));
+    g.st="fly";
   }
   function ccsGullSteal(g) {
     let A = ccsAnim, T = A.thief, h = typeof ccsHold != "undefined" ? ccsHold : null, r = Le[0].rig;
@@ -377,7 +352,7 @@
     (ccsHold = null), r.ccsCarryM === food && (r.ccsCarryM = null);
     food?.parent?.remove(food);
     h.w && K.remove(h.w);
-    if (food) (g.g.add(food), food.position.set(0, 0.34, 0.32), food.rotation.set(0, 0, 0));
+    if (food) (g.g.add(food), food.position.set(0, 0.38, 0.33), food.rotation.set(0, 0, 0));
     ((T.ph = "hold"), (T.food = food), (T.k = h.k), (T.ex = h.ex), (T.fx = h.fx), (T.t = 0), (A.theftCD = 180));
     ccsGullFly(g, 12 + Math.random() * 6);
     (ccsActPose("scared", 1.2), rt("🐦 นางนวลแย่งขนมไปแล้ว!", Le[0].pos.clone().setY(1.6), "big"), De("🐦 นางนวลคาบขนมไป! วิ่งตามไปเอาคืนเร็ว (มีเวลา 40 วิ)", 3000));

@@ -7,32 +7,22 @@
     [-0.1717, 0.0297], [-0.1518, -0.0754], [-0.074, -0.1488], [0.0321, -0.1618], [0.1261, -0.1105],
   ];
   function ccsFerris() {
-    if (!ze("fw_wheel") || !ze("fw_base") || !ze("fw_cab")) return;
+    if(ccsFW)return;
     let i = 57,
       e = new H(40, 0, 45),
       t = new J();
     ((t.userData.noCull = !0), t.position.copy(e), K.add(t));
-    let n = vp.fw_base.clone(!0);
-    (n.position.set(0, 0, 0), n.scale.setScalar(i), t.add(n));
-    let s = new J();
-    (s.position.set(0, 0.2274 * i, 0), t.add(s));
-    let o = vp.fw_wheel.clone(!0);
-    (o.position.set(0, 0, 0), o.scale.setScalar(i), s.add(o));
-    let r = [];
-    for (let [c, l] of FW_PIV) {
-      let h = vp.fw_cab.clone(!0);
-      (h.position.set(0, 0, 0), h.scale.setScalar(i));
-      let f = new J();
-      (f.add(h), t.add(f), r.push({ g: f, a: Math.atan2(l - 0.008, c), r: Math.hypot(c, l - 0.008) * i, sw: 0, sv: 0 }));
+    const height=.2274*i;
+    ccsWheelSupport(t,height);
+    const s=new J();s.position.y=height;t.add(s);
+    const r=[];
+    for(const [index,[c,l]] of FW_PIV.entries()){
+      const f=new J();ccsWheelCabin(f,index);t.add(f);
+      r.push({g:f,a:Math.atan2(l-.008,c),r:Math.hypot(c,l-.008)*i,sw:0,sv:0});
     }
-    let a = [];
-    (t.traverse((c) => {
-      if (!c.isMesh) return;
-      ((c.castShadow = !0), (c.receiveShadow = !0));
-      let l = c.material;
-      l.emissiveMap && !a.includes(l) && ((c.material = l = l.clone()), a.push(l));
-    }),
-      pt.push({ x: e.x, z: e.z, hw: 7.9, hd: 3.7 }));
+    ccsWheelTruss(s,r);
+    const a=[];
+    pt.push({x:e.x,z:e.z,hw:7.9,hd:3.7});
     // v95: ทางเข้าเครื่องเล่น — ซุ้มประตูโค้งไฟวิบวับ, ป้ายชื่อ, ตู้ขายตั๋ว, ทางเดินปูหิน, ราวกั้นคิว, กระถางดอกไม้, เสาไฟ
     let c = new H(e.x, 0, e.z + 4.6);
     ccsFWEntrance(e, c, a);
@@ -46,10 +36,11 @@
       e = [],
       t = [],
       n = (d, u, p, m, E) => (e.push(Math.cos(d) * u, Math.sin(d) * u, p), t.push({ a: d, r: u, k: m, s: E }));
-    for (let d of [-1.38, 1.38]) {
-      for (let u = 0; u < 150; u++) n((u / 150) * Math.PI * 2, 10.05, d, 0, u / 150);
-      for (let u = 0; u < 80; u++) n((u / 80) * Math.PI * 2, 5.45, d, 1, u / 80);
-      for (let u of i.cabs) for (let p = 0; p < 26; p++) n(u.a, 1.3 + (p / 25) * 8.4, d, 2, p / 25);
+    for (let d of [-1.56, 1.56]) {
+      for (let u=0;u<180;u++)n(u/180*Math.PI*2,9.89,d,0,u/180);
+      for (let u=0;u<90;u++)n(u/90*Math.PI*2,5.46,d,1,u/90);
+      for(let u=0;u<42;u++)n(u/42*Math.PI*2,2.06,d,3,u/42);
+      for(const u of i.cabs)for(let p=0;p<21;p++)n(u.a+.030,2.20+p*.37,d,2,p/20);
     }
     let s = new qe();
     s.setAttribute("position", new Fe(e, 3));
@@ -59,34 +50,34 @@
         let u = d.createRadialGradient(32, 32, 0, 32, 32, 32);
         (u.addColorStop(0, "rgba(255,255,255,1)"), u.addColorStop(0.25, "rgba(255,255,255,.85)"), u.addColorStop(0.6, "rgba(255,255,255,.18)"), u.addColorStop(1, "rgba(255,255,255,0)"), (d.fillStyle = u), d.fillRect(0, 0, 64, 64));
       }),
-      a = new bs(s, new ls({ size: 0.42, map: r, vertexColors: !0, transparent: !0, depthWrite: !1, blending: $i, toneMapped: !1 })),
-      c = new bs(s, new ls({ size: 1.5, map: r, vertexColors: !0, transparent: !0, opacity: 0.38, depthWrite: !1, blending: $i, toneMapped: !1 }));
+      a = new bs(s, new ls({ size: 0.29, map: r, vertexColors: !0, transparent: !0, depthWrite: !1, blending: $i, toneMapped: !1 })),
+      c = new bs(s, new ls({ size: 0.79, map: r, vertexColors: !0, transparent: !0, opacity: 0.28, depthWrite: !1, blending: $i, toneMapped: !1 }));
     for (let d of [a, c]) ((d.frustumCulled = !1), (d.visible = !1), i.hub.add(d));
     // ไฟในกระเช้า: หลอดไฟ + แสงฟุ้ง + ตัวกระเช้าเรืองแสงอุ่น ๆ
-    let l = [],
-      h = [];
+    const l=[];
     for (let d of i.cabs) {
-      d.g.traverse((m) => {
-        if (!m.isMesh) return;
-        let E = m.material;
-        i.mats.includes(E) && ((E.emissiveMap = E.map), (E.needsUpdate = !0), h.push(E));
-      });
-      let u = new R(new we(0.16, 10, 8), new be({ color: 16770992, toneMapped: !1 }));
-      (u.position.set(0, -0.05 * i.S + 1.55, 0), d.g.add(u));
+      let u = new R(new we(0.085, 10, 8), new be({ color: 16770992, toneMapped: !1 }));
+      (u.position.set(0,-.61,0), d.g.add(u));
       let p = new zi(new vi({ map: r, color: 16764032, transparent: !0, depthWrite: !1, blending: $i, opacity: 0, toneMapped: !1 }));
-      (p.scale.setScalar(3.2), p.position.copy(u.position), d.g.add(p), l.push({ b: u, g: p }));
+      (p.scale.setScalar(1.35), p.position.copy(u.position), d.g.add(p), l.push({ b: u, g: p }));
     }
-    ((i.mats = i.mats.filter((d) => !h.includes(d))), (i.led = { pts: [a, c], col: o, info: t, geo: s, cabL: l, cabM: h, mode: 0, mt: 0, tw: new Float32Array(t.length) }));
+    i.led={pts:[a,c],col:o,info:t,geo:s,cabL:l,mode:0,mt:0,bands:ccsWheelLightBands(i.hub)};
   }
   var ccsFWC = null;
   function ccsFWLedTick(i, e, t) {
     let n = ccsFW?.led;
     if (!n) return;
     for (let o of n.pts) o.visible = t;
+    for(const band of n.bands.bands)band.visible=t;
     for (let o of n.cabL) ((o.g.material.opacity = t ? 0.55 + 0.08 * Math.sin(e * 3 + o.b.id) : 0), (o.b.material.color.setHex(t ? 16770992 : 13421772)));
-    for (let o of n.cabM) (o.emissive.setHex(16767392), (o.emissiveIntensity = t ? 0.55 : 0));
-    if (!t) return;
+    if (!t){n.rise=0;return;}
     ((n.mt += i), n.mt > 9 && ((n.mt = 0), (n.mode = (n.mode + 1) % 6)));
+    const elapsed=(n.elapsed=(n.elapsed??0)+i);
+    const phase=elapsed*.084;
+    const dayNight=Math.min(1,(n.rise=(n.rise??0)+i)*2);
+    n.pts[1].material.opacity=.34*dayNight;
+    n.bands.fade.value=.68+dayNight*.32;
+    n.bands.time.value=e;
     let s = ccsFWC ?? (ccsFWC = new ae()),
       o = n.col,
       r = n.mode,
@@ -96,18 +87,16 @@
         h = 1,
         f = 0,
         d = 1;
-      if (r === 0) f = l.a / (Math.PI * 2) + a * 0.15; // รุ้งหมุนรอบวง
-      else if (r === 1) ((f = a * 0.07 + l.k * 0.33), (h = 0.25 + 0.75 * Math.max(0, Math.sin(l.r * 0.9 - a * 6)))); // คลื่นสีวิ่งจากแกนออกขอบ
-      else if (r === 2) {
-        // ประกายสุ่ม 16 ล้านสี
-        (n.tw[c] -= i * 1.6), n.tw[c] <= 0 && Math.random() < i * 1.4 && (n.tw[c] = 1);
-        ((f = (c * 0.6180339) % 1), (h = 0.12 + 0.88 * Math.max(0, n.tw[c])));
-      } else if (r === 3) ((f = a * 0.12), (h = 0.55 + 0.45 * Math.sin(a * 3.2))); // หายใจเปลี่ยนสีทั้งวง
-      else if (r === 4) {
-        // ดาวหางไล่รอบวง
-        let u = (l.s - a * 0.25 + 10) % 1;
-        ((f = l.k === 2 ? a * 0.1 + 0.5 : a * 0.1), (h = l.k === 2 ? 0.35 + 0.65 * ((Math.floor(a * 4) + Math.floor(l.s * 8)) % 2) : Math.max(0.08, Math.pow(1 - u, 4))));
-      } else ((f = Math.floor(l.a / (Math.PI / 5) + a * 1.5) * 0.17 + l.k * 0.08), (d = 1), (h = (Math.floor(a * 3) + l.k) % 2 ? 1 : 0.45)); // บล็อกสีกระพริบสลับ
+      const angle=l.a/(Math.PI*2);
+      const blend=.5+.5*Math.sin(phase);
+      const sweep=.5+.5*Math.cos(l.a*3-a*2.3);
+      const pulse=.5+.5*Math.sin(l.r*1.06-a*3.20);
+      f=angle*.68+phase*.66+l.k*.115+(pulse-.5)*.13*blend;
+      h=.27+sweep*.35+pulse*.14;
+      if(l.k===2)h*=.42+.58*pulse;
+      if(l.k===3){f=.09+.16*Math.sin(phase*.7);h=.73+.17*sweep;}
+      if(r===2||r===5)h+=.12*Math.pow(sweep,6)*pulse;
+      d=.9;
       (s.setHSL(((f % 1) + 1) % 1, d, 0.55), (o[c * 3] = s.r * h), (o[c * 3 + 1] = s.g * h), (o[c * 3 + 2] = s.b * h));
     }
     n.geo.attributes.color.needsUpdate = !0;
@@ -2617,37 +2606,6 @@
         let D = new R(new re(0.005, 0.005, 0.9399999999999995, 4), new be({ color: 3355443 }));
         (D.position.set(F + Math.cos(P) * k, (4.6 + 3.66) / 2, C - Math.sin(P) * k), e.add(D));
       }
-    }
-    for (let T = 0; T < 3; T++) {
-      let A = 7 + T * 1.2,
-        F = 6.35,
-        C = new R(new re(0.5, 0.42, 0.62, 18), new X({ color: [15073298, 16769280, 42576][T], roughness: 0.6 }));
-      (C.position.set(A, 0.31, F), e.add(C));
-      let P = [];
-      for (let D = 0; D < 9; D++) {
-        let L = D * 2.4,
-          q = 0.12 + (D % 3) * 0.1;
-        P.push({
-          p: new H(A + Math.cos(L) * q, 0.62 + (D > 5 ? 0.08 : 0), F + Math.sin(L) * q),
-          ry: r() * 6,
-          size: 0.16,
-        });
-      }
-      l.push({ names: Np.fresh.slice(T * 6, T * 6 + 7), pts: P });
-      let I = ro(
-        [
-          "ผักสด",
-          "ผลไม้",
-          "ไข่+เห็ด",
-        ][T],
-        T,
-        0.6,
-        0.3,
-        `฿${[10, 15, 12][T]}`,
-      );
-      (I.position.set(A, 1.25, F), e.add(I));
-      let k = new R(new re(0.012, 0.012, 0.6, 6), a);
-      (k.position.set(A, 0.92, F), e.add(k), i.solids.push({ x: t.x + A, z: t.z + F, hw: 0.52, hd: 0.52 }));
     }
     for (let T of l) for (let [A, F] of F3(T.names, T.pts)) ad(e, A, F);
     for (const [index,[x,z,yaw]] of [

@@ -4322,7 +4322,9 @@ ${ccsLifeGL}
     }
     Ep(r, a, c, l, s, i.trim, i.door, t3, B7);
     let p = new R(new gt(0.85, 40), new be({ map: r3(i) }));
-    (p.position.set(0, 3.1, -c / 2 + 0.06), r.add(p));
+    if(i.id!=="groom"&&i.id!=="clinic"){
+      p.position.set(0,3.16,-c/2+.06);r.add(p);
+    }
     let m = new R(new gt(2, 40), Ve(i.awning[1], 0.95));
     ((m.rotation.x = -Math.PI / 2), m.position.set(0, 0.01, 2.2), m.scale.set(1.5, 1, 1), r.add(m));
     let E = new R(new Te(2, 1), Ve(9067051, 0.95));
@@ -4444,18 +4446,22 @@ ${ccsLifeGL}
             }
         }
       };
+    const backShelf=i.id==="groom"?{x:4.22,len:4.27}:{x:2.6,len:7.2};
     if (o) for (let k of y.shelves) C(k.x, k.z, k.ry, k.len, k.both);
-    else
-      (C(2.6, -c / 2 + 0.55, 0, 7.2), C(-a / 2 + 0.45, 0.9, Math.PI / 2, 6.2), C(a / 2 - 0.45, 0.9, -Math.PI / 2, 6.2));
+    else {
+      C(backShelf.x,-c/2+.55,0,backShelf.len);
+      C(-a/2+.45,.9,Math.PI/2,6.2);
+      C(a/2-.45,.9,-Math.PI/2,6.2);
+    }
     let P = o
       ? O7(t)
       : [
           { x: t.x + x, z: t.z + b, hw: 2, hd: 0.7 },
-          { x: t.x + 2.6, z: t.z - c / 2 + 0.55, hw: 3.8, hd: 0.6 },
+          { x: t.x + backShelf.x, z: t.z - c / 2 + 0.55, hw: backShelf.len/2+.16, hd: 0.6 },
           { x: t.x - a / 2 + 0.45, z: t.z + 0.9, hw: 0.6, hd: 3.3 },
           { x: t.x + a / 2 - 0.45, z: t.z + 0.9, hw: 0.6, hd: 3.3 },
         ];
-    F && !o && i.id !== "petshop" && (C(2.4, -0.4, 0, 3.6, !0), P.push({ x: t.x + 2.4, z: t.z - 0.4, hw: 2, hd: 0.8 })); // v112: ร้านสัตว์เลี้ยงไม่ตั้งชั้นกลางร้าน (บังคอกน้องหมา)
+    F && !o && i.id !== "petshop" && i.id !== "groom" && (C(2.4, -0.4, 0, 3.6, !0), P.push({ x: t.x + 2.4, z: t.z - 0.4, hw: 2, hd: 0.8 })); // v112: ร้านสัตว์เลี้ยงไม่ตั้งชั้นกลางร้าน (บังคอกน้องหมา)
     let I = [];
     return (
       (n = n.filter((k) => !k.noShelf)), // v113: ตู้โชว์ (สินค้าชิ้นใหญ่) ไม่วางบนชั้น

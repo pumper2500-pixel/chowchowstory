@@ -3948,7 +3948,7 @@
     let s = e
         .map(
           (r, a) =>
-            `<div class="row"><span class="ic">${(e === DE && ccsFoodThumb("st:" + r.name)) || (r.pic ? `<img src="${RT(r.pic)}" alt="" style="width:46px;height:46px;display:block;object-fit:contain">` : `<span class="emo">${r.icon}</span>`)}</span><div><b>${r.name}</b><small>${ccsPriceF(e, r) < 1 ? `<s>${r.price}</s> ${Math.round(r.price * ccsPriceF(e, r))}` : r.price} 💰 \xB7 ${r.bait ? `เหยื่อ ×${r.n} (มี ${z.bait?.[r.bait] ?? 0})` : `+${r.food}🍖${r.energy ? " +" + r.energy + "⚡" : ""}`} \xB7 ${r.note}</small></div><button data-food="${a}" ${z.money < r.price ? "disabled" : ""}>ซื้อ</button></div>`,
+            `<div class="row"><span class="ic">${((e === DE || (e === Yk && r.pic === "salmonfish")) && ccsFoodThumb("st:" + r.name)) || (r.pic ? `<img src="${RT(r.pic)}" alt="" style="width:46px;height:46px;display:block;object-fit:contain">` : `<span class="emo">${r.icon}</span>`)}</span><div><b>${r.name}</b><small>${ccsPriceF(e, r) < 1 ? `<s>${r.price}</s> ${Math.round(r.price * ccsPriceF(e, r))}` : r.price} 💰 \xB7 ${r.bait ? `เหยื่อ ×${r.n} (มี ${z.bait?.[r.bait] ?? 0})` : `+${r.food}🍖${r.energy ? " +" + r.energy + "⚡" : ""}`} \xB7 ${r.note}</small></div><button data-food="${a}" ${z.money < r.price ? "disabled" : ""}>ซื้อ</button></div>`,
         )
         .join(""),
       o = n === "sell" ? _T(i) : n === "trade" ? Kk() : n === "beach" ? ccsBeachSellHTML() : "";
@@ -4267,10 +4267,8 @@
             u = a.key.startsWith("hat:") ? a.key.slice(4) : "",
             p = !!u && n.includes(u),
             m = p ? (pb(u) ? "ถอด" : "ใส่") : "ซื้อ";
-          if(i.def.id==="grocery" && ccsHasMarketFood(a.key))
-            f=`<span class="emo" data-market-thumb="${a.key}">${f}</span>`;
-          else if(ccsMartEmo[a.key]) f=`<span class="emo">${ccsMartEmo[a.key]}</span>`;
-          else if(a.thumb||a.make) f=ccsThumb("w:"+a.key,a.thumb||a.make)||f;
+          // v185: ถูกจังมาร์ท — ใช้ emoji อาหารแทนภาพเรนเดอร์ตัวเล็กสำหรับของที่มี emoji ตรงตัว (ไม่ซ้ำกันในเมนู)
+          ccsMartEmo[a.key] ? (f = `<span class="emo">${ccsMartEmo[a.key]}</span>`) : (a.thumb || a.make) && (f = ccsThumb("w:" + a.key, a.thumb || a.make) || f);
           return `<div class="row"><span class="ic">${f}</span><div><b>${h}</b><small>${p ? "✅ มีแล้ว" : a.price + " 💰"}${d ? " \xB7 " + d : ""}</small></div><button data-ware="${c}" ${!p && z.money < a.price ? "disabled" : ""}>${m}</button></div>`;
         })
         .join(""),
@@ -4281,7 +4279,6 @@
       r = i.def.id === "grocery" ? _T("grocery") : "";
     (Gi(`${i.def.name} 🛍`, `<p class="note">💰 ${z.money}</p>${o}${s}${r}`),
       r && ST(i.inside.keeperSpot, () => v1(i)),
-      i.def.id==="grocery" && ccsMarketMenuThumbnails(),
       document.getElementById("toCat")?.addEventListener("click", () => {
         (ke("pop"), OE());
       }),

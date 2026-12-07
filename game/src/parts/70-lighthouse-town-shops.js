@@ -1198,7 +1198,7 @@
       let a = Xy(t, K, new H(400 + n * 40, 0, 760), g4(t.id), VE.texture, o);
       WE.set(a, iE(new H(t.x,0,t.z),1,a.W,4.6,1.45));
       if ((OH(t.id, a), CA(t.id, a), o && fA(a), t.id === "groom")) {
-        let f = RM();
+        let f = ccsGroomTub();
         (f.position.set(-4.7, 0, 3.7),
           (f.userData.noMerge = !0),
           a.group.add(f),

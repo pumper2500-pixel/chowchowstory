@@ -1,5 +1,5 @@
   const ccsMarketRecipes = {
-    kibble:"kibble", can:"pate", beef:"braised", chicken:"shredded", salmon:"salmon",
+    kibble:"kibble", can:"pate", beef:"steak", chicken:"drum", salmon:"fish",
     snack:"biscuit", water:"water", fruit:"fruit", chew:"chew",
     "dk:bento":"bento", "dk:ramen":"ramen", "dk:nuggets":"nuggets", "dk:chips":"chips",
     "dk:bread":"loaf", "dk:soda":"soda", "dk:milk":"milk", "dk:cereal":"cereal",
@@ -7,14 +7,21 @@
     "dk:icecream":"icecream", "dk:sandw":"sandwich", "dk:melonpan":"melonpan",
     "dk:cookie":"cookie", "dk:sashimi":"sashimi", "dk:seafood":"seafood", "dk:drum":"drum",
     "dk:kitkat":"wafer", "dk:ribeye":"ribeye", "dk:tbone":"steak", "dk:shabu":"shabu",
-    "dk:chkpk":"poached", "dk:porkpk":"pork", "dk:salmonpk":"salmon",
+    "dk:chkpk":"boiledBird", "dk:porkpk":"pork", "dk:salmonpk":"salmon",
     "dk:wholechk":"boiledBird", "dk:roastchk":"roastBird", "dk:sausage":"sausage", "dk:cola":"cola",
   };
   const ccsHasMarketFood = key => Object.prototype.hasOwnProperty.call(ccsMarketRecipes,key);
   const ccsMarketFoodCache = new Map();
   function ccsMarketFood(key) {
     const kind = ccsMarketRecipes[key];
+    // Where the original menu shows a rendered asset, use that same asset in the scene.
+    const original=g4("grocery").find(item=>item.key===key);
+    if(original && !ccsMartEmo[key]){
+      const source=original.make();
+      if(source && !new mt().setFromObject(source).isEmpty())return source;
+    }
     if (kind === "loaf") return ccsPastryModel(kind);
+    if (kind === "fish") return ccsFishModel("mackerel");
     if (ccsMarketFoodCache.has(kind)) return ccsMarketFoodCache.get(kind).clone(true);
     const g = new J(), dice = bM(120 + kind.length * 53);
     const put = (geo, mat, x=0, y=0, z=0) => {
@@ -120,10 +127,16 @@
         }
       }else seeds(40,[tint(0x8d592f),tint(0x5d3827),tint(0xb17b49)],.176,.252,.031);
     }else if(kind==="pate"){
-      const m=tint(0x9e583c,.58), silver=tint(0xbec5c3,.21);
-      put(new re(.184,.177,.127,30),m,0,.088,0);
-      seeds(29,[tint(0xc48967),tint(0x82442e),tint(0xd5a27b)],.148,.165,.018);
-      const lid=put(new vt(.185,.008,6,30),silver,0,.022,0);lid.rotation.x=Math.PI/2;
+      const metal=tint(0xb9c3c5,.26), pate=tint(0x9e583c,.58);
+      put(new re(.183,.178,.152,30),metal,0,.087,0);
+      const label=ei("อาหารกระป๋อง",0xbf6450,0xffe3bd,256,96);
+      put(new re(.185,.185,.105,30,1,true),new X({map:label,roughness:.54}),0,.087,0).rotation.y=Math.PI;
+      oval(pate,0,.164,0,.164,.023,.164);
+      seeds(19,[tint(0xc48967),tint(0x82442e)],.181,.155,.014);
+      const rim=put(new vt(.177,.012,8,28),metal,0,.161,0);rim.rotation.x=Math.PI/2;
+      const lid=put(new re(.177,.177,.014,28),metal,0,.219,-.152);
+      lid.rotation.x=-.55;
+      const pull=put(new vt(.035,.008,6,16),metal,.03,.235,-.175);pull.rotation.x=1;
     }else if(kind==="chew"||kind==="biscuit"){
       const mat=kind==="chew"?tint(0xc5a17c):skin;
       const m=round(.31,.075,.13,.035,mat,0,.053,0);
@@ -169,9 +182,17 @@
         }
       }
       if(kind!=="sushi")for(let i=0;i<3;i++)oval(moss,-.18+i*.15,.098,.128,.068,.021,.024);
-    }else if(kind==="nuggets"||kind==="chips"||kind==="cookie"||kind==="wafer"){
-      const mat=kind==="wafer"?tint(0x819348):kind==="chips"?tint(0xeab966):skin;
-      for(let i=0;i<(kind==="chips"?7:kind==="cookie"?2:3);i++){
+    }else if(kind==="chips"){
+      const caseM=tint(0xb94332,.55), fries=tint(0xe6b463,.64);
+      round(.25,.165,.123,.033,caseM,0,.085,0);
+      const stamp=put(new gt(.047,18),white,0,.084,.063);stamp.scale.y=.48;
+      for(let i=0;i<11;i++){
+        const chip=round(.024,.115+dice()*.062,.024,.007,i%3?fries:crumb,(i%5-2)*.038,.19+dice()*.024,(Math.floor(i/5)-.5)*.033);
+        chip.rotation.z=(i%5-2)*-.095;
+      }
+    }else if(kind==="nuggets"||kind==="cookie"||kind==="wafer"){
+      const mat=kind==="wafer"?tint(0x819348):skin;
+      for(let i=0;i<(kind==="cookie"?2:3);i++){
         const x=(i%3-1)*.13,z=(Math.floor(i/3)-.5)*.12;
         if(kind==="wafer"){
           for(let j=0;j<3;j++)round(.103,.012,.255,.005,j===1?crumb:mat,x,.018+j*.014,z).rotation.y=(i-1)*.08;
@@ -179,7 +200,7 @@
         }else{
           const m=oval(mat,x,.042+i*.009,z,kind==="cookie"?.115:.091,kind==="nuggets"?.041:.018,kind==="cookie"?.102:.064);
           m.rotation.set(.12+i*.072,.38+i*.9,.10*(i%3-1));
-          if(kind!=="chips")for(let k=0;k<9;k++)oval(kind==="cookie"?tint(0x553121):crumb,x+Math.sin(k*11)*.061,.069+i*.009,z+Math.cos(k*11)*.049,.011,.007,.01);
+          for(let k=0;k<9;k++)oval(kind==="cookie"?tint(0x553121):crumb,x+Math.sin(k*11)*.061,.069+i*.009,z+Math.cos(k*11)*.049,.011,.007,.01);
         }
       }
     }else if(kind==="icecream"){
@@ -209,28 +230,4 @@
     }
     ccsMarketFoodCache.set(kind,g);
     return g.clone(true);
-  }
-  let ccsMarketThumbObserver, ccsMarketThumbFrame;
-  function ccsMarketMenuThumbnails(){
-    ccsMarketThumbObserver?.disconnect();
-    cancelAnimationFrame(ccsMarketThumbFrame);
-    const slots=document.querySelectorAll("#pbody [data-market-thumb]");
-    if(!slots.length)return;
-    const queue=[];
-    const draw=()=>{
-      const slot=queue.shift();
-      if(slot?.isConnected){
-        const thumb=ccsFoodThumb(slot.dataset.marketThumb);
-        if(thumb)slot.replaceWith(document.createRange().createContextualFragment(thumb));
-      }
-      ccsMarketThumbFrame=queue.length?requestAnimationFrame(draw):0;
-    };
-    ccsMarketThumbObserver=new IntersectionObserver((entries,observer)=>{
-      for(const {target,isIntersecting} of entries)if(isIntersecting){
-        observer.unobserve(target);queue.push(target);
-      }
-      if(queue.length&&!ccsMarketThumbFrame)ccsMarketThumbFrame=requestAnimationFrame(draw);
-    });
-    ccsMarketThumbFrame=0;
-    for(const slot of slots)ccsMarketThumbObserver.observe(slot);
   }

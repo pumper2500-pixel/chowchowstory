@@ -1016,12 +1016,12 @@
     vH = new H(od.x + 1.25, 0, od.z),
     ccsStall = null;
   {
-    let i = SM();
+    let i = ccsSeafoodCounter();
     (i.position.copy(od),
       (i.rotation.y = Math.PI / 2),
       K.add(i),
       (ccsStall = i),
-      pt.push({ x: od.x, z: od.z, hw: 0.95 / 2 + 0.05, hd: 2.1 / 2 + 0.05 }));
+      pt.push({ x: od.x, z: od.z, hw: .62, hd: 1.36 }));
   }
   var YE = [],
     i1 = [],
@@ -2177,13 +2177,12 @@ void main(){ float y = vUv.y, x = (vUv.x-0.5)*2.0;
         ["Toy_03", 0.9, 1.4, 0.6],
       ],
       clinic: [
-        ["Wash_Basin_07", -1.75, -4.05, 0],
         ["Plants_15", 4.9, 3.95, 0],
         ["Plants_15", -1, 3.95, 0],
       ],
       groom: [
-        ["Wash_Basin_07", -1.75, -4.05, 0],
-        ["Toothbrush_01", -1.95, -4.05, 0, 0.95],
+        ["Wash_Basin_07", -3.45, -3.96, 0],
+        ["Toothbrush_01", -3.46, -4.02, 0, 0.95],
       ],
       grocery: [
         ["Fridge_01", -1.75, -3.95, 0],
@@ -2236,6 +2235,7 @@ void main(){ float y = vUv.y, x = (vUv.x-0.5)*2.0;
     for (let [n, s, o, r, a] of [
       ...DH.filter(
         (c) =>
+          !((i === "clinic" || i === "groom" || i === "petshop") && /Clock_03|Picture_17/.test(c[0])) &&
           !((i === "groom" || (i === "grocery" && ze("dk_chips_0"))) && /Armchair|Coffee_Table|Plants_05/.test(c[0])) &&
           !(t && c[0] === "Plants_15"),
       ),

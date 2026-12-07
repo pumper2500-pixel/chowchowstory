@@ -137,8 +137,7 @@
     const g=a.group;
     for(const [x,z,ry,index,label] of [
       [-5.2,2.53,0,2,"ขนมกรุบ"],[-5.2,-3.72,Math.PI,4,"ของใช้และอาหารเม็ด"],
-      [7.7,-5.4,0,0,"ผลไม้สด"],[9.4,-5.4,0,1,"ขนมปังอบใหม่"],
-      [7.8,-3.8,-Math.PI/2,3,"อาหารพร้อมกิน"],
+      [7.7,-6.73,0,0,"ผลไม้สด"],[9.4,-6.73,0,1,"ขนมปังอบใหม่"],
     ]){
       const rack=new J();rack.position.set(x,0,z);rack.rotation.y=ry;g.add(rack);
       ccsMarketDisplay(rack,label,index);
@@ -214,13 +213,13 @@
       }
     }else if(groom){
       banner("โซนอาบน้ำ", -W+.12,3.83,3.14,2.44,Math.PI/2);
-      banner("โต๊ะตัดแต่งขน", 2.1,3.74,-D+.13,2.55);
+      banner("โต๊ะตัดแต่งขน", .2,3.67,-D+.13,2.55);
       const tileMat=Ae(0xe8ced0,.44);
       const splash=add(2.7,1.91,.085,.041,tileMat,-W+.14,2.19,3.42);splash.rotation.y=Math.PI/2;
       for(let i=0;i<6;i++)for(let k=0;k<2;k++){
         const grout=add(.012,1.84,.018,.005,k?shell:middle,-W+.189,2.18,2.34+i*.43+k*.025);grout.rotation.y=Math.PI/2;
       }
-      const station=new J();station.position.set(.95,0,-3.62);g.add(station);
+      const station=new J();station.position.set(.2,0,-4.29);g.add(station);
       ccsRoundedMesh(station,1.66,.128,.89,.059,frame,0,.848,0);
       ccsRoundedMesh(station,1.57,.043,.80,.018,middle,0,.926,0);
       ccsRoundedMesh(station,1.24,.11,.65,.049,steel,0,.091,0);
@@ -229,11 +228,11 @@
       for(let i=0;i<14;i++)ccsRoundedMesh(station,.018,.013,.67,.005,mat,(i-6.5)*.10,.952,0);
       ccsDesignTube(station,[[.76,.8,-.30],[.76,1.92,-.30],[.62,2.08,-.30],[.22,2.08,-.30]],.031,brass);
       ccsDesignTube(station,[[.22,2.08,-.30],[.15,1.93,-.23],[.11,1.82,-.15],[.14,1.72,-.12]],.016,frame);
-      a.solids.push({x:a.origin.x+.95,z:a.origin.z-3.62,hw:.863,hd:.48});
+      a.solids.push({x:a.origin.x+.2,z:a.origin.z-4.29,hw:.863,hd:.48});
       const mirror=new R(new we(1,28,16),Ae(0xc2d4da,.19,{metalness:.64}));
-      mirror.scale.set(1.02,.69,.055);mirror.position.set(.21,2.59,-D+.181);g.add(mirror);
-      const trim=new R(new vt(1,.044,10,42),brass);trim.scale.set(1.041,.707,1);trim.position.set(.21,2.59,-D+.226);g.add(trim);
-      for(const [x,z] of [[-2.47,-D+.54],[-.92,-D+.54]]){
+      mirror.scale.set(.89,.64,.055);mirror.position.set(.20,2.58,-D+.181);g.add(mirror);
+      const trim=new R(new vt(1,.044,10,42),brass);trim.scale.set(.909,.665,1);trim.position.set(.20,2.58,-D+.226);g.add(trim);
+      for(const [x,z] of [[-2.65,-D+.54],[-1.42,-D+.54]]){
         add(.98,.68,.54,.10,frame,x,.34,z);
         add(1.04,.063,.60,.028,shell,x,.71,z);
         for(let i=0;i<4;i++){

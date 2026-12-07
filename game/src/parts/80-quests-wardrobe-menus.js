@@ -1360,7 +1360,7 @@
     return ((i._bl = Math.max(0, Math.min(0.45, s - 0.03))), i._bl);
   }
   // v88: ประตูบานเลื่อนไม้ (บานไม้ทึบ + บานกระจกกรอบไม้ บนรางเลื่อน) ให้ตรงกับประตูบ้านด้านนอก
-  function ccsSlideDoor() {
+  function ccsSlideDoor(view, width, height, center) {
     // v89: ประตูกระจกบานเลื่อน 2 บาน กรอบไม้ มองออกไปเห็นวิวทะเล
     let i = new J(),
       e = new X({ map: Cn(9070127, "#5a3a1c"), roughness: 0.75 }),
@@ -1373,23 +1373,12 @@
         let m = new R(new ee(c, l, h), f);
         return (m.position.set(d, u, p), i.add(m), m);
       };
-    // วิวทะเลด้านนอก (ฟ้า ทะเล คลื่น หาดทราย ต้นมะพร้าว)
-    let v = ss(512, 512, (c) => {
-        let l = c.createLinearGradient(0, 0, 0, 300);
-        (l.addColorStop(0, "#5fb4ee"), l.addColorStop(1, "#cfeefc"), (c.fillStyle = l), c.fillRect(0, 0, 512, 300));
-        ((c.fillStyle = "rgba(255,255,255,.85)"), [[90, 70, 46], [140, 80, 34], [380, 110, 40], [420, 100, 30]].forEach(([h, f, d]) => (c.beginPath(), c.arc(h, f, d, 0, 7), c.fill())));
-        ((c.fillStyle = "#fff6c8"), c.beginPath(), c.arc(330, 230, 26, 0, 7), c.fill());
-        let h = c.createLinearGradient(0, 290, 0, 400);
-        (h.addColorStop(0, "#1f86b8"), h.addColorStop(1, "#3cc4c9"), (c.fillStyle = h), c.fillRect(0, 290, 512, 110));
-        c.strokeStyle = "rgba(255,255,255,.7)";
-        for (let f = 0; f < 6; f++) ((c.lineWidth = 2 + f * 0.6), c.beginPath(), c.moveTo(0, 310 + f * 16), c.bezierCurveTo(130, 300 + f * 16, 380, 322 + f * 16, 512, 308 + f * 16), c.stroke());
-        ((c.fillStyle = "#f3dfae"), c.fillRect(0, 400, 512, 112), (c.fillStyle = "#e7cf96"), c.fillRect(0, 470, 512, 42));
-        ((c.strokeStyle = "#7a5530"), (c.lineWidth = 14), c.beginPath(), c.moveTo(70, 500), c.quadraticCurveTo(90, 300, 130, 170), c.stroke());
-        c.fillStyle = "#2f8a3e";
-        for (let f = 0; f < 6; f++) (c.beginPath(), c.ellipse(130, 170, 90, 18, -0.4 + f * 0.62, 0, 7), c.fill());
-      }),
-      _ = new R(new Te(o, r), new be({ map: v }));
-    ((_.rotation.y = Math.PI), _.position.set(0, 0.18 + r / 2, -0.045), i.add(_));
+    const backdrop=new Te(o,r),uv=backdrop.attributes.uv,pos=backdrop.attributes.position;
+    for(let i=0;i<uv.count;i++)uv.setXY(i,.5-(center-pos.getX(i))/width,(r/2+pos.getY(i))/height);
+    const outside=new R(backdrop,new be({map:view}));
+    outside.rotation.y=Math.PI;
+    outside.position.set(0,.18+r/2,-.045);
+    i.add(outside);
     // วงกบ + ราง
     (a(o + 0.24, 0.14, 0.16, t, 0, r + 0.25, -0.1), a(0.12, r + 0.1, 0.16, t, -o / 2 - 0.06, 0.18 + r / 2, -0.1), a(0.12, r + 0.1, 0.16, t, o / 2 + 0.06, 0.18 + r / 2, -0.1));
     (a(o + 0.1, 0.05, 0.08, n, 0, r + 0.16, -0.2), a(o + 0.1, 0.03, 0.1, n, 0, 0.2, -0.2));
@@ -1549,9 +1538,10 @@
   function ccsStallExtras() {
     if (!ccsStall || ccsStall.userData.ext) return;
     ccsStall.userData.ext = !0;
+    ccsStockSeafood();
     let i = (o) => Math.max(od.y, Cr ? Cr.heightAt(o.x, o.z) : 0);
     for (let o of [-1.55, 1.55]) {
-      let r = new H(od.x + 1.25, 0, od.z + o);
+      let r = new H(od.x + .52, 0, od.z + o * 1.29);
       if (((r.y = i(r)), ze("tiki_torch"))) {
         let a = je("tiki_torch", 2);
         (a.position.copy(r).setY(r.y - 0.12), K.add(a));
@@ -1563,8 +1553,8 @@
           }));
         let l = lE(0.55, 0.3);
         (c ? l.position.set((c.min.x + c.max.x) / 2, c.min.y + 0.02, (c.min.z + c.max.z) / 2) : l.position.set(r.x, r.y + 1.82, r.z), (l.visible = !1), K.add(l), hE.push(l), i1.push(l));
-        let h = new En(16747056, 0, 9, 1.6);
-        (h.position.copy(l.position).add(new H(0, 0.35, 0)), K.add(h), u4.push(h), pd(l.position.x, l.position.z, 2.4, 0.9));
+        let h = new En(16747056, 0, 6, 1.8);
+        (h.position.copy(l.position).add(new H(0, 0.35, 0)), K.add(h), u4.push(h), pd(l.position.x, l.position.z, 1.85, 0.65));
       }
       pt.push({ x: r.x, z: r.z, hw: 0.14, hd: 0.14 });
     }
@@ -1802,17 +1792,7 @@
       ((s.userData.tree = !1), s.position.set(e * ccsGS, 0.02, t * ccsGS), (s.rotation.y = e + t), wn.g.add(s));
     }
     ccsGardenStatue();
-    // v82: รุ้งโมเดลใหม่ (Rainbow) แทนซุ้มรุ้งเดิม คร่อมหลังรูปปั้น
-    if (ze("rainbow_arc")) {
-      // v83: รุ้งใหญ่ขึ้นและอยู่หลังรูปปั้น วงในสูงกว่าหัวรูปปั้น ไม่ทับกัน
-      let e = je("rainbow_arc", 15.5 * ccsGS);
-      (e.position.set(0, 0.02, -11.7 * ccsGS),
-        e.traverse((t) => {
-          let n = t;
-          n.isMesh && ((n.castShadow = !1), (n.userData.noMerge = !0));
-        }),
-        wn.g.add(e));
-    }
+    ccsGardenLandscape(wn.g);
   }
   function FC(i, e) {
     if (!wn.petals) return;
@@ -1837,7 +1817,7 @@
     if (((wn.g.visible = t && !Se), !t)) return;
     wn.statue || ccsGardenStatue();
     let n = 1 - Math.min(1, Math.max(0, (Math.sin((j.time - 0.25) * Math.PI * 2) + 0.15) * 3));
-    for (let r of wn.lanterns) r.emissiveIntensity = 0.1 + n * 2.4;
+    for (let r of wn.lanterns) r.emissiveIntensity = 0.09 + n * (r.isMeshPhysicalMaterial ? .7 : 1.35);
     let s = wn.petals.geometry.attributes.position;
     for (let r = 0; r < s.count; r++) {
       let a = s.getY(r) - i * 0.35,
