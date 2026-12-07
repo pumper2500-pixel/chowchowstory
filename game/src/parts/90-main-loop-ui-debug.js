@@ -1580,26 +1580,18 @@
   }
   var Pk = 0;
   function Ik() {
-    if (!LE) return BM();
-    let i = LE.clone(!0);
-    kk(i, Ck[Pk++ % 3]);
-    let e = new J(),
-      t = new J();
-    (t.add(i), e.add(t), (t.rotation.y = Fk), t.updateMatrixWorld(!0));
-    let o = 0.72 / new mt().setFromObject(t).getSize(new H()).y;
-    (t.scale.setScalar(o), t.updateMatrixWorld(!0));
-    let r = new mt().setFromObject(t),
-      a = r.getCenter(new H());
-    return (
-      t.position.set(-a.x, -r.min.y, -a.z),
-      i.traverse((c) => {
-        c.castShadow = !0;
-      }),
-      e
-    );
+    const asset = ccsPrepareHen();
+    if (!asset) return BM();
+    const group = new J();
+    const mesh = new R(asset.geometry, asset.material);
+    mesh.castShadow = true;
+    mesh.receiveShadow = true;
+    group.add(mesh);
+    group.userData.henMesh = mesh;
+    kk(group, Ck[Pk++ % 3]);
+    return group;
   }
-  var Fk = 0,
-    i4 = -1,
+  var i4 = -1,
     Xh = 0;
   function wd() {
     for (; Td.length < z.chickens + 6;) {
@@ -1662,11 +1654,7 @@
         e.laying > 0)
       ) {
         if (
-          ((e.laying -= i),
-          (e.g.rotation.x = 0),
-          (e.g.rotation.z = Math.sin(e.t * 14) * 0.08),
-          e.g.position.set(e.pos.x, -0.06, e.pos.z),
-          e.laying <= 0)
+          ((e.laying -= i), ccsHenAnimate(e, i, "lay"), e.laying <= 0)
         ) {
           e.g.rotation.z = 0;
           let t = new H(-Math.sin(e.g.rotation.y), 0, -Math.cos(e.g.rotation.y)),
@@ -1693,21 +1681,28 @@
         }
         continue;
       }
-      if (e.wait > 0) ((e.wait -= i), (e.g.rotation.x = Math.sin(e.t * 8) > 0.6 ? 0.25 : 0));
-      else {
-        Xt.copy(e.target).sub(e.pos);
-        let t = Xt.length();
-        t < 0.2
-          ? ((e.wait = 1 + Math.random() * 3),
-            e.target
-              .copy(Ti)
-              .add(new H((Math.random() - 0.5) * 2 * (w0 - 0.5), 0, (Math.random() - 0.5) * 2 * (v0 - 0.5))))
-          : (Xt.divideScalar(t),
-            e.pos.addScaledVector(Xt, Math.min(t, 1.4 * i)),
-            (e.g.rotation.y = Math.atan2(Xt.x, Xt.z)),
-            (e.g.rotation.x = 0));
+      if (e.wait > 0) {
+        e.wait -= i;
+        ccsHenAnimate(e, i, "idle");
+        continue;
       }
-      e.g.position.set(e.pos.x, Math.abs(Math.sin(e.t * 10)) * (e.wait > 0 ? 0 : 0.08), e.pos.z);
+      Xt.copy(e.target).sub(e.pos);
+      const distance = Xt.length();
+      if (distance < 0.18) {
+        ccsHenChooseAction(e);
+        e.target.copy(Ti).add(new H(
+          (Math.random() - 0.5) * 2 * (w0 - 0.55), 0,
+          (Math.random() - 0.5) * 2 * (v0 - 0.55)));
+        ccsHenAnimate(e, i, "idle");
+        continue;
+      }
+      Xt.divideScalar(distance);
+      const yaw = Math.atan2(Xt.x, Xt.z);
+      const turn = ccsWrapA(yaw - e.g.rotation.y);
+      e.g.rotation.y += turn * (1 - Math.exp(-i * 7));
+      const speed = (0.9 + 0.24 * Math.sin(e.t * 0.78)) * (0.42 + 0.58 * Math.max(0, Math.cos(turn)));
+      e.pos.addScaledVector(Xt, Math.min(distance, speed * i));
+      ccsHenAnimate(e, i, "walk", speed);
     }
   }
   var fl = new zi(new vi({ map: io("st_quest", 16777215, 16756768), transparent: !0, depthTest: !1 }));

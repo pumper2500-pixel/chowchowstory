@@ -688,37 +688,15 @@
     }
   }
   function ccsFestDecoBuild(F) {
-    ccsFestDeco && (ccsFestDeco.g.parent?.remove(ccsFestDeco.g), ccsFestDeco.snow && K.remove(ccsFestDeco.snow), ccsFestDeco.extra?.forEach((o) => K.remove(o)), ccsFestDeco.sol && pt.includes(ccsFestDeco.sol) && pt.splice(pt.indexOf(ccsFestDeco.sol), 1));
+    ccsFestDeco && (ccsDisposeChristmas(ccsFestDeco), ccsFestDeco.g.parent?.remove(ccsFestDeco.g), ccsFestDeco.snow && K.remove(ccsFestDeco.snow), ccsFestDeco.extra?.forEach((o) => K.remove(o)), ccsFestDeco.sol && pt.includes(ccsFestDeco.sol) && pt.splice(pt.indexOf(ccsFestDeco.sol), 1));
     let g = new J(), D = { id: F.id, g, lights: [], fx: [] };
     // จุดตั้งของตกแต่งหลัก: สนามหญ้าโล่งระหว่างเมืองกับชายหาด (ทางเดินไปทะเล)
     let c = new H(-17, 0, 53.5);
     for (let q = 0; q < 12 && !ccsFree(c.x, c.z, 2.2); q++) c.x += 1.5;
     let add = (m, x, y, zq) => (m.position.set(c.x + x, y, c.z + zq), g.add(m), m);
     if (F.id === "xmas") {
-      let gm = new X({ color: 0x1d6b33, roughness: 0.8 });
-      for (let k = 0; k < 4; k++) add(new R(new re(0.01, 1.7 - k * 0.36, 1.5, 14), gm), 0, 1.0 + k * 0.85, 0);
-      add(new R(new re(0.22, 0.26, 0.6, 10), new X({ color: 0x6a4024 })), 0, 0.3, 0);
-      let st = add(new R(new we(0.28, 5, 2), new be({ color: 0xffe14a })), 0, 4.4, 0);
-      D.fx.push((t) => (st.rotation.y = t));
-      let cols = [0xff4040, 0xffd040, 0x40a0ff, 0xff60d0, 0x60ff80];
-      for (let k = 0; k < 34; k++) {
-        let h = 0.6 + (k / 34) * 3.3, r = (1.65 - (h - 0.4) * 0.4) * 0.92, a = k * 2.4;
-        let b = add(new R(new we(0.07, 8, 6), new be({ color: cols[k % 5] })), Math.cos(a) * r, h, Math.sin(a) * r);
-        D.lights.push(b);
-      }
-      for (let k = 0; k < 6; k++) {
-        let bx = add(new R(new ee(0.45, 0.4, 0.45), new X({ color: cols[k % 5], roughness: 0.6 })), Math.cos(k) * 2.2, 0.2, Math.sin(k) * 2.2);
-        bx.rotation.y = k;
-        add(new R(new ee(0.47, 0.08, 0.1), new X({ color: 0xffffff })), Math.cos(k) * 2.2, 0.41, Math.sin(k) * 2.2).rotation.y = k;
-      }
-      pt.push((D.sol = { x: c.x, z: c.z, hw: 1.5, hd: 1.5 }));
-      // หิมะโปรยรอบกล้อง
-      let N = 700, pos = new Float32Array(N * 3);
-      for (let k = 0; k < N; k++) ((pos[k * 3] = (Math.random() - 0.5) * 40), (pos[k * 3 + 1] = Math.random() * 14), (pos[k * 3 + 2] = (Math.random() - 0.5) * 40));
-      let geo = new qe();
-      geo.setAttribute("position", new Je(pos, 3));
-      let sn = new bs(geo, new ls({ color: 0xffffff, size: 0.09, transparent: !0, opacity: 0.85, depthWrite: !1 }));
-      ((sn.frustumCulled = !1), K.add(sn), (D.snow = sn));
+      ccsBuildChristmasTree(D, c);
+      ccsBuildChristmasSnow(D);
     } else if (F.id === "halloween") {
       for (let k = 0; k < 7; k++) {
         let a = (k / 7) * Math.PI * 2, p = add(new R(new we(0.4, 14, 10), new X({ color: 0xff7a1a, roughness: 0.6, emissive: 0xff5a00, emissiveIntensity: 0.5 })), Math.cos(a) * 2.6, 0.32, Math.sin(a) * 2.6);
@@ -753,7 +731,7 @@
         }
       }
     }
-    g.traverse((o) => o.isMesh && (o.castShadow = !0));
+    g.traverse((o) => o.isMesh && !o.userData.noFestivalShadow && (o.castShadow = !0));
     K.add(g);
     ccsFestDeco = D;
   }
@@ -793,7 +771,7 @@
   function ccsFestTick(dt, time) {
     let F = ccsFestNow();
     if (!F) {
-      ccsFestDeco && (ccsFestDeco.g.parent?.remove(ccsFestDeco.g), ccsFestDeco.snow && K.remove(ccsFestDeco.snow), ccsFestDeco.extra?.forEach((o) => K.remove(o)), ccsFestDeco.sol && pt.includes(ccsFestDeco.sol) && pt.splice(pt.indexOf(ccsFestDeco.sol), 1), (ccsFestDeco = null));
+      ccsFestDeco && (ccsDisposeChristmas(ccsFestDeco), ccsFestDeco.g.parent?.remove(ccsFestDeco.g), ccsFestDeco.snow && K.remove(ccsFestDeco.snow), ccsFestDeco.extra?.forEach((o) => K.remove(o)), ccsFestDeco.sol && pt.includes(ccsFestDeco.sol) && pt.splice(pt.indexOf(ccsFestDeco.sol), 1), (ccsFestDeco = null));
       ccsFestTok && (ccsFestTok.items.forEach((o) => K.remove(o.g)), (ccsFestTok = null));
       return;
     }
@@ -803,19 +781,7 @@
     let D = ccsFestDeco, out = !Se;
     D.g.visible = out;
     D.fx.forEach((f) => f(time));
-    D.lights.forEach((b, k) => b.material.color && D.id === "xmas" && (b.visible = Math.sin(time * 3 + k * 1.7) > -0.4));
-    if (D.snow) {
-      D.snow.visible = out;
-      let a = D.snow.geometry.attributes.position, cp = Lt.position;
-      for (let k = 0; k < a.count; k++) {
-        let y = a.array[k * 3 + 1] - dt * (0.8 + (k % 5) * 0.12);
-        y < 0 && (y += 14);
-        a.array[k * 3 + 1] = y;
-        a.array[k * 3] += Math.sin(time + k) * dt * 0.15;
-      }
-      a.needsUpdate = !0;
-      D.snow.position.set(Math.round(cp.x / 20) * 20, 0, Math.round(cp.z / 20) * 20);
-    }
+    if (D.snow) ccsChristmasSnowTick(D, dt, time, out);
     for (let o of ccsFestTok?.items ?? []) ((o.g.visible = out), (o.sp.rotation.y = time * 1.6), (o.sp.position.y = 0.6 + Math.sin(time * 2.4 + o.p.x) * 0.08));
     ccsFireworkTick(dt);
     ccsFireworkFx(dt);
