@@ -983,6 +983,8 @@
             "beach",
           ),
       );
+    if(!Se&&ccsDrinkMachines.some(machine=>e.distanceTo(machine.front)<1.05))
+      return nt("🥤 หยอดเหรียญตู้กดน้ำญี่ปุ่น",ccsDrinkMachineMenu);
     if (e.distanceTo(fn.clone().setZ(fn.z - 1.4)) < 1.8 || e.distanceTo(fn) < 2)
       return nt(
         "🍗 สั่งไก่ย่างป้าอู้ด \xB7 ดูเมนู",
@@ -1029,7 +1031,7 @@
           );
     }
     if (ccsCoaster?.riding) return nt("🎢 กำลังนั่งรถไฟเหาะ…", null, !0);
-    if (ccsCoaster && !Se && e.distanceTo(ccsCoaster.gate)<2.3) return nt("🎢 ขึ้นรถไฟเหาะ 50💰", ccsCoasterStart);
+    if (ccsCoaster && !Se && e.distanceTo(ccsCoaster.gate)<2.3) return ccsCoaster.auto ? nt("🎢 รอรถกลับสถานี",null,!0) : nt("🎢 ขึ้นรถไฟเหาะ 50💰", ccsCoasterStart);
     if (ccsRide) return nt(ccsRide.k >= 0 ? "🎡 กำลังชมวิว… ลากจอ/จอยขวา หมุนมุมมอง" : "🎡 กำลังขึ้นกระเช้า…", null, !0);
     if (ccsFW && !Se && e.distanceTo(ccsFW.gate) < 2.2)
       return nt("🎡 ขึ้นชิงช้าสวรรค์ชมวิว 50💰", ccsRideStart);

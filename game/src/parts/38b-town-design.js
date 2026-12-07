@@ -98,6 +98,7 @@
         add(.29,3.12,.28,.11,coral,x,1.62,.22);
         add(.062,2.72,.096,.031,side<0?cyan:pink,x,1.67,.389);
         for(let i=0;i<3;i++){
+          if(side>0)continue;
           const x0=side*(1.43+i*.88);
           const rack=new J();rack.position.set(x0,0,.72+(i%2)*.18);rack.rotation.y=side*(.12+i*.031);
           g.add(rack);

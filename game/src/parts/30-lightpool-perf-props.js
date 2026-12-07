@@ -630,7 +630,7 @@
       );
     })(),
     u0 = new zi(new vi({ map: xH, fog: !1, depthWrite: !1, transparent: !0, toneMapped: !1 }));
-  u0.scale.setScalar(34);
+  u0.scale.setScalar(43);
   u0.renderOrder = -8;
   var sl = new zi(new vi({ map: yH, fog: !1, depthWrite: !1, transparent: !0, blending: $i }));
   sl.scale.setScalar(120);

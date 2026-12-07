@@ -327,6 +327,7 @@
         pt.push({ x: fn.x + 2.3, z: fn.z, hw: 0.8, hd: 0.55 }));
     }
     {
+      ccsBakeryDrinkMachines();
       const u = ccsBakeryStall();
       u.position.copy(ni);
       u.rotation.y = In;
@@ -662,7 +663,7 @@
       Si("barrel_001", 34.6, -12.1, 0, 0.9, [0.4, 0.4]),
       Si("barrel_001", 34.2, -13.3, 1, 0.8, [0.4, 0.4]),
       Si("cart_001", 44.5, -13.6, -0.6, 3.6, [1.6, 1]),
-      Si("log_001", -24, 38, 0.2, 2.6, [1.2, 0.5]),
+
       Si("Bus_Stop_02", -9, Mt + 0.6, Math.PI, void 0, [2.3, 0.7]),
       Si("Van", 36, -19.1, Math.PI / 2, 5, [2.6, 1.2]),
       qC());
@@ -1208,7 +1209,7 @@
       t.id === "clinic" && typeof ccsClinicDecor == "function" && ccsSafe(ccsClinicDecor, a);   // v204: ของในคลินิก
       ccsTownInterior(a);
       if(t.id==="grocery"){
-        for(const side of [-1,1])for(let i=0;i<3;i++)
+        for(const side of [-1])for(let i=0;i<3;i++)
           pt.push({x:t.x+side*(1.43+i*.88),z:t.z+.72+(i%2)*.18,hw:.43,hd:.36});
       }
       let l = Ic({ ...zy[n], plain: !0 });
@@ -2171,8 +2172,8 @@
     let h = (i - 0.25) * Math.PI * 2;
     // v83: แสงต่ำมากตอนกลางคืน/เช้ามืดทำเงายาวคลุมทั้งหาด ตัดเป็นเส้นตรงที่ขอบเงา → ให้แสงสูงพอ และเงาจางลงตอนมืด
     ((ii.shadow.intensity = 0.25 + 0.75 * Math.max(0, Math.min(1, (l - 0.15) / 0.5))),
-    sd.set(Math.cos(h) * 0.8, Math.max(0.6, Math.abs(Math.sin(h))), 0.45).normalize(),
-      h0.sunDir.value.set(Math.cos(h)*.86,Math.sin(h),.36).normalize());
+    sd.set(.12, Math.max(.24, Math.abs(Math.sin(h))), -Math.cos(h)).normalize(),
+      h0.sunDir.value.set(.12,Math.sin(h),-Math.cos(h)).normalize());
     h0.sunCol.value.copy(ii.color);
     h0.storm.value = r;
     h0.rain.value = a;
@@ -2180,14 +2181,14 @@
     h0.daylight.value = Math.max(.05,Math.min(1,(l-.12)*1.25));
     let f = l < 0.6;
     {
-      Dp.set(-Math.cos(h) * 0.8, -Math.sin(h) * 0.55, -0.6).normalize();
+      Dp.set(-.12, -Math.sin(h)*.82, Math.cos(h)).normalize();
       let g = Dp.y,
         y = Math.sin(h),
         x =
           Math.max(0, Math.min(1, (g - 0.02) / 0.15)) *
           Math.max(0, Math.min(1, (-y - 0.03) / 0.12)) *
           Math.max(0, Math.min(1, (0.6 - l) / 0.3)) *
-          (1 - 0.8 * r);
+          (1 - 0.58 * r);
       (u0.position.copy(Lt.position).addScaledVector(Dp, 360),
         sl.position.copy(u0.position),
         ME.position.copy(Dp).multiplyScalar(80),
@@ -2334,6 +2335,7 @@
       ccsPhysTick(Math.min(0.05, e), Le[0], t),
       ccsFWTick(Math.min(0.05, e), t),
       ccsCoasterTick(Math.min(.05,e),t),
+      ccsBoardwalkGuests(Math.min(.05,e)),
       ccsVolcanoTick(Math.min(0.05, e), t),
       tl.update(e),
       ccsWTick(e),

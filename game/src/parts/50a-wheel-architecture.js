@@ -137,7 +137,7 @@
             float hue=a*.61-time*.56+channel*1.55+palette*1.25;
             vec3 rgb=.55+.45*cos(hue+vec3(0.,2.094,4.188));
             float chase=.54+.46*cos(a*4.-time*2.7+channel);
-            gl_FragColor=vec4(rgb*(.83+chase*.26),mask*fade*(.55+chase*.45));
+            gl_FragColor=vec4(rgb*(.83+chase*.26)*1.30,mask*fade*(.55+chase*.45));
             #include <colorspace_fragment>
           }`
       });

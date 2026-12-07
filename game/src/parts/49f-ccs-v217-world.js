@@ -322,15 +322,18 @@
         const dx=x-t.p.x,dz=z-t.p.z,length=Math.hypot(dx,dz);
         if(length<.05)return true;
         t.dir=Math.atan2(dx,dz);
-        const step=Math.min(1,dt*speed/length);
-        const nextX=t.p.x+dx*step,nextZ=t.p.z+dz*step;
-        if(ccsFree(nextX,nextZ,.32,true))t.p.set(nextX,0,nextZ);
-        else if(ccsFree(t.p.x,nextZ,.32,true))t.p.z=nextZ;
-        else if(ccsFree(nextX,t.p.z,.32,true))t.p.x=nextX;
-        else {
-          const side=t.seed?1:-1;
-          if(ccsFree(t.p.x+side*dt*speed,t.p.z,.32,true))t.p.x+=side*dt*speed;
-        }
+        const target=new H(x,0,z);
+        if(!ccsLOS(t.p.x,t.p.z,x,z,.62,true,.45)){
+          if(!t.detour||t.p.distanceTo(t.detour)<.6||t.detour.distanceTo(target)>14){
+            t.detour=ccsTurtleDetour(t.p,target);
+          }
+          if(t.detour)target.copy(t.detour);
+        }else t.detour=null;
+        const offset=target.sub(t.p).normalize();
+        t.pos=t.p;
+        ccsSteerMove(t,offset.x,offset.z,speed,dt,.60,true);
+        t.p.z=Math.max(Rt-9,Math.min(Rt+5,t.p.z));
+        t.dir=t.stA??t.dir;
         return false;
       };
       let moving=false;

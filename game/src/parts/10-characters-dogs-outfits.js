@@ -6549,6 +6549,14 @@ ${ccsLifeGL}
             let he = new mt().setFromObject(N),
               le = d.worldToLocal(new H((he.min.x + he.max.x) / 2, he.max.y, (he.min.z + he.max.z) / 2)),
               ve = new H(N.position.x, 0, N.position.z).normalize();
+            const pinMaterial=new X({color:0xb7cad0,metalness:.83,roughness:.28});
+            const pin=new R(new re(.024,.024,.079,14),pinMaterial);
+            const axis=new H(ve.z,0,-ve.x).normalize();
+            pin.quaternion.setFromUnitVectors(new H(0,1,0),axis);
+            pin.position.copy(le);d.add(pin);
+            const washer=new R(new vt(.026,.007,6,14),pinMaterial);
+            washer.quaternion.setFromUnitVectors(new H(0,0,1),axis);
+            washer.position.copy(le).addScaledVector(axis,.043);d.add(washer);
             return {
               o: N,
               p0: N.position.clone(),
@@ -6567,7 +6575,7 @@ ${ccsLifeGL}
               he.o.quaternion.copy(g).multiply(he.q0),
               he.o.position.copy(he.p0).sub(he.hinge).applyQuaternion(g).add(he.hinge));
       },
-      x = (N, he, le = 2.2) => y(E + Math.max(-le * he, Math.min(le * he, N - E))),
+      x = (N, he, le = 2.2) => y(E + (N-E)*(1-Math.exp(-he*le*3.2))),
       b = [],
       w = [];
     // v108: ตู้คีบมีตุ๊กตาแค่ 10 ตัว (วันละ 2 แบบ แบบละ 5 ตัว) วางบนพื้นตู้ชั้นเดียว ไม่ล้นตู้

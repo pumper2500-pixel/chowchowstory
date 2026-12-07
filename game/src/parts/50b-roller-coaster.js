@@ -23,55 +23,47 @@
       });
       const mixer=new dr(model);
       mixer.clipAction(clip).play();
-      const key=clip.tracks.find(track=>track.name.endsWith(".position"));
-      if(!key)throw Error("Missing coaster path");
-      const path=[];
-      // Sample by distance, keeping light spacing consistent on the lift and the drop.
-      let previous=new H(...key.values.slice(0,3)),distance=0;
-      for(let i=1;i<key.times.length;i++){
-        const next=new H(...key.values.slice(i*3,i*3+3));
-        const length=next.distanceTo(previous);
-        distance+=length;
-        if(distance>=.31){path.push(next.clone());distance=0;}
-        previous=next;
-      }
-      const xyz=[], pattern=[];
-      for(let i=0;i<path.length;i++)for(const side of [-1,1]){
-        const p=path[i];xyz.push(p.x+side*.88,p.y-.18,p.z);
-        pattern.push({angle:i/path.length*Math.PI*2,side});
-      }
-      const geo=new qe(), colors=new Je(new Float32Array(xyz.length),3);
-      geo.setAttribute("position",new Fe(xyz,3));geo.setAttribute("color",colors);
-      const texture=ss(32,32,ctx=>{
-        const halo=ctx.createRadialGradient(16,16,0,16,16,16);
-        halo.addColorStop(0,"white");halo.addColorStop(.23,"#fff");halo.addColorStop(1,"#fff0");
-        ctx.fillStyle=halo;ctx.fillRect(0,0,32,32);
-      });
-      const rgb=[];
-      for(const [size,opacity] of [[.20,.95],[.51,.24]]){
-        const lights=new bs(geo,new ls({size,map:texture,vertexColors:true,transparent:true,opacity,depthWrite:false,blending:$i,toneMapped:false}));
-        lights.name="Coaster RGB";lights.visible=false;model.add(lights);rgb.push(lights);
-      }
-      const booth=new J();booth.position.set(root.position.x+4.9,0,root.position.z-19.6);booth.rotation.y=Math.PI;K.add(booth);
+      const track=model.getObjectByName("Object_8");
+      if(!track?.isMesh)throw Error("Missing steel rail surface");
+      const railMaterial=track.material.clone();
+      const railClock={value:0}, railPower={value:0};
+      railMaterial.onBeforeCompile=shader=>{
+        shader.uniforms.railClock=railClock;shader.uniforms.railPower=railPower;
+        shader.vertexShader="varying vec3 railPos;\n"+shader.vertexShader.replace(
+          "#include <begin_vertex>","#include <begin_vertex>\nrailPos=position;");
+        shader.fragmentShader="uniform float railClock, railPower; varying vec3 railPos;\n"+shader.fragmentShader.replace(
+          "#include <emissivemap_fragment>",`#include <emissivemap_fragment>
+          float phase=railPos.z*.23+railPos.y*.14-railClock*1.32;
+          vec3 rainbow=.56+.44*cos(phase+vec3(0.,2.094,4.189));
+          float chase=.68+.32*cos(railPos.z*.44+railPos.y*.31-railClock*2.6);
+          totalEmissiveRadiance+=rainbow*chase*railPower;`);
+      };
+      railMaterial.customProgramCacheKey=()=>"the-fall-rail-strip";
+      track.material=railMaterial;
+      const booth=new J();booth.position.set(root.position.x+4.9,0,root.position.z-15.45);booth.rotation.y=Math.PI;K.add(booth);
       const navy=Ae(0x253954,.54), coral=Ae(0xe76748,.62), cream=Ae(0xffdfa2,.54);
       const block=(w,h,d,r,material,x,y,z)=>ccsRoundedMesh(booth,w,h,d,r,material,x,y,z);
-      block(2.42,.78,1.45,.13,navy,0,.41,0);
-      block(2.54,.12,1.62,.05,cream,0,.85,0);
+      block(2.42,.64,.24,.10,navy,0,.32,.61);
+      block(2.54,.105,.34,.045,cream,0,.69,.61);
+      for(const x of [-1.08,1.08]){
+        block(.24,.64,1.31,.10,navy,x,.32,-.07);
+        block(.34,.105,1.39,.044,cream,x,.69,-.07);
+      }
       for(const x of [-1.11,1.11])for(const z of [-.59,.59])block(.12,1.39,.12,.046,navy,x,1.52,z);
       block(2.71,.28,1.83,.12,coral,0,2.25,0);
       ccsDesignSign(booth,"รถไฟเหาะ · THE FALL",2.5,.35,0,2.23,.936,0x253954,0xffdfa2,0,.55);
       ccsDesignSign(booth,"ตั๋ว 50 💰",1.57,.33,0,.46,.747,0xb44b33,0xffdfa2);
       const lamp=new En(0xffd8ac,0,8,1.5);lamp.position.set(0,2.04,.36);booth.add(lamp);H0.push({l:lamp,on:7});
       const seller=Ic(Sh[5]), sellerAt=booth.position.clone();
-      sellerAt.y=.19;seller.root.position.copy(sellerAt);seller.yaw=Math.PI;
+      sellerAt.y=0;seller.root.position.copy(sellerAt);seller.yaw=Math.PI;
       seller.root.rotation.y=Math.PI;K.add(seller.root);
       y0.push({rig:seller,at:sellerAt,yaw:Math.PI,t:5,moodT:2,happy:false,
         lines:["🎢 ตั๋วรถไฟเหาะ 50 เหรียญจ้า","ขึ้นไปชมวิวทะเลได้เลย!"]});
       const gate=booth.position.clone().add(new H(0,0,-1.55));
       const exit=gate.clone().add(new H(0,0,-1.0));
-      const pathX=gate.x, archZ=gate.z-5.5;
+      const pathX=gate.x, archZ=gate.z-4.4;
       const tile=Ae(0xd3b493,.89);
-      for(let i=0;i<13;i++)
+      for(let i=0;i<9;i++)
         ccsRoundedMesh(K,2.75,.058,.60,.024,tile,pathX,.024,gate.z+.25-i*.61);
       for(const side of [-1,1]){
         ccsRoundedMesh(K,.22,2.64,.22,.052,navy,pathX+side*1.62,1.32,archZ);
@@ -88,12 +80,12 @@
       pt.push({x:root.position.x,z:root.position.z+3.3,hw:3.65,hd:24.8});
       K.add(root);
       mixer.setTime(0);
-      ccsCoaster={root,model,mixer,clip,vehicle,gate,seat,rider,rgb,colors,pattern,exit,riding:false,elapsed:0};
+      ccsCoaster={root,model,mixer,clip,vehicle,gate,seat,rider,railClock,railPower,exit,riding:false,elapsed:0};
     }catch(error){console.warn("Coaster asset",error);}
   }
   function ccsCoasterStart(){
     const ride=ccsCoaster;
-    if(!ride||ride.riding||ccsRide||Se||ho||j.sleeping||Le[0].pos.distanceTo(ride.gate)>2.3)return;
+    if(!ride||ride.riding||ride.auto||ccsRide||Se||ho||j.sleeping||Le[0].pos.distanceTo(ride.gate)>2.3)return;
     if(z.money<CCS_COASTER_PRICE)return void De("ตั๋วรถไฟเหาะราคา 50 💰",2000);
     z.money-=CCS_COASTER_PRICE;
     ride.riding=true;ride.elapsed=0;
@@ -111,23 +103,28 @@
     const ride=ccsCoaster;
     if(!ride)return;
     const night=j.time>.79||j.time<.21;
-    for(const lights of ride.rgb)lights.visible=night;
-    if(night){
-      const mode=Math.floor(time/10)%ccsWheelPatterns.length,color=ccsFWC??(ccsFWC=new ae());
-      ride.pattern.forEach(({angle,side},i)=>ccsWheelColor(color,mode,angle,angle/6.283,side+1,time).toArray(ride.colors.array,i*3));
-      ride.colors.needsUpdate=true;
-    }
-    if(!ride.riding)return;
+    ride.railClock.value=time;
+    ride.railPower.value=night?1.30:0;
+    if(!ride.riding&&!ride.auto)return;
     ride.elapsed=Math.min(ride.clip.duration,ride.elapsed+dt*3.8);
     ride.mixer.setTime(Math.min(ride.clip.duration-.001,ride.elapsed));
     if(ride.audio)ccsCoasterAudioTick(ride,dt);
+    if(ride.guest?.phase==="aboard"){
+      const guest=ride.guest;
+      ride.vehicle.localToWorld(guest.rig.root.position.set(.24,.28,-.42));
+      guest.rig.root.rotation.y=Math.atan2(ride.vehicle.matrixWorld.elements[8],ride.vehicle.matrixWorld.elements[10])+Math.PI;
+      if(ride.elapsed>115&&!ride.cheered){ride.cheered=true;ccsCoasterCheer(ride.root.position);}
+    }
     if(ride.elapsed<ride.clip.duration)return;
     if(ride.audio){
       for(const source of ride.audio.sources)source.stop(ride.audio.context.currentTime+.12);
       ride.audio.gain.gain.setTargetAtTime(0,ride.audio.context.currentTime,.03);
       ride.audio=null;
     }
-    ride.mixer.setTime(0);ride.riding=false;
+    ride.mixer.setTime(0);
+    if(ride.guest?.phase==="aboard")ccsRideGuestExit(ride.guest,ride.exit);
+    if(ride.auto){ride.auto=false;return;}
+    ride.riding=false;
     const dog=Le[0];dog.pos.copy(ride.exit);
     ccsActPose("none",0);
     j.jy=0;j.gy=b4(dog.pos.x,dog.pos.z);j.vy=0;

@@ -50,6 +50,11 @@
           color=mix(color,lit,smoothstep(.65,.88,high)*smoothstep(.04,.32,dir.y)*.19*(1.-storm));
         }
       }
+      float disk=smoothstep(.99958,.99976,alignment)*smoothstep(-.033,.045,sun.y);
+      vec3 diskWhite=mix(vec3(1.,.46,.13),vec3(1.,.92,.68),smoothstep(.015,.32,sun.y));
+      color=mix(color,diskWhite*2.8,disk*(1.-storm*.58));
+      float twilight=1.-smoothstep(.025,.25,abs(sun.y));
+      color+=vec3(.32,.106,.04)*twilight*pow(alignment,8.)*(1.-smoothstep(.02,.54,elevation))*(1.-storm);
       gl_FragColor=vec4(color,1.);
       #include <tonemapping_fragment>
       #include <colorspace_fragment>

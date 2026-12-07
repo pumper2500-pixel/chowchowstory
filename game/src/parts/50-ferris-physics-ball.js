@@ -59,7 +59,7 @@
       let u = new R(new we(0.085, 10, 8), new be({ color: 16770992, toneMapped: !1 }));
       (u.position.set(0,-.61,0), d.g.add(u));
       let p = new zi(new vi({ map: r, color: 16764032, transparent: !0, depthWrite: !1, blending: $i, opacity: 0, toneMapped: !1 }));
-      (p.scale.setScalar(1.35), p.position.copy(u.position), d.g.add(p), l.push({ b: u, g: p }));
+      (p.scale.setScalar(1.35), p.position.copy(u.position), d.g.add(p), l.push({ b: u, g: p, light: ccsCabLight(d.g) }));
     }
     i.led={pts:[a,c],col:o,info:t,geo:s,cabL:l,mode:0,mt:0,bands:ccsWheelLightBands(i.hub)};
   }
@@ -69,7 +69,8 @@
     if (!n) return;
     for (let o of n.pts) o.visible = t;
     for(const band of n.bands.bands)band.visible=t;
-    for (let o of n.cabL) ((o.g.material.opacity = t ? 0.55 + 0.08 * Math.sin(e * 3 + o.b.id) : 0), (o.b.material.color.setHex(t ? 16770992 : 13421772)));
+    for (let o of n.cabL) ((o.g.material.opacity = t ? 0.71 + 0.10 * Math.sin(e * 3 + o.b.id) : 0), (o.b.material.color.setHex(t ? 16770992 : 13421772)));
+    for (const lamp of n.cabL) lamp.light.intensity=t?2.0:0;
     if (!t){n.rise=0;return;}
     n.mt=(n.mt+i)%100;
     const index=Math.floor(n.mt/10), next=(index+1)%ccsWheelPatterns.length;
@@ -84,7 +85,7 @@
         ccsWheelColor(second,next,angle,radius,point.k,e);
         first.lerp(second,blend);
       }
-      first.multiplyScalar(fade).toArray(n.col,k*3);
+      first.multiplyScalar(fade*1.30).toArray(n.col,k*3);
     }
     n.bands.time.value=e;
     n.bands.fade.value=.85*fade;
@@ -175,7 +176,14 @@
         BG = new X({ color: 9419999, roughness: 0.1, transparent: !0, opacity: 0.35 });
       // v107: เคาน์เตอร์เตี้ยลง (0.7) ให้เห็นตัวคนขายตั๋วตั้งแต่อกขึ้นไป ไม่จมในซุ้ม
       // ซุ้มสูงขึ้น (หลังคา 2.45) + แท่นยืนในซุ้ม 0.45 → เห็นคนขายตั้งแต่อกขึ้นไป
-      (o(1.6, 0.7, 1.3, BM, A, 0.35, F), o(1.6, 1.7, 1.3, BG, A, 1.55, F), o(1.7, 0.1, 1.4, BM, A, 2.45, F), o(1.7, 0.06, 1.4, BM, A, 0.73, F), o(1.4, 0.45, 0.6, BM, A, 0.225, F - 0.25));
+      o(1.6,.62,.22,BM,A,.31,F+.54);
+      o(1.7,.068,.31,BM,A,.653,F+.54);
+      for(const dx of [-.69,.69]){
+        o(.22,.62,1.13,BM,A+dx,.31,F-.04);
+        o(.29,.068,1.19,BM,A+dx,.653,F-.04);
+        o(.034,.72,1.09,BG,A+dx,1.04,F-.03);
+      }
+      o(1.7,.10,1.4,BM,A,2.45,F);
       for (let C of [-0.75, 0.75]) for (let P of [-0.6, 0.6]) o(0.08, 1.7, 0.08, BM, A + C, 1.55, F + P);
       let C = new R(new yt(1.35, 0.75, 4), new X({ color: 14031922, roughness: 0.5 }));
       ((C.rotation.y = Math.PI / 4), C.position.set(A, 2.88, F), (C.castShadow = !0), n.add(C));
@@ -214,7 +222,7 @@
                 "Hat_01",
               ])
             : Ic(Sh[5]),
-          k = new H(A, 0.45, F - 0.2); // ยืนบนแท่นในซุ้ม
+          k = new H(A, 0, F - 0.13); // ยืนบนแท่นในซุ้ม
         (I.root.position.copy(k),
           (I.yaw = Math.PI),
           K.add(I.root),
@@ -1823,36 +1831,12 @@
     let h = 4.1 * n;
     if (ze("vend_red")) {
       s.updateMatrixWorld(!0);
-      let f = new mt(),
-        d = new mt();
-      if (
-        (t.traverse((u) => {
-          let p = u;
-          p.isMesh &&
-            (/^(Vending_Machine|Magazine_Rack|Mag_)/.test(p.name)
-              ? (f.union(new mt().setFromObject(p)), (p.visible = !1))
-              : /^Bargain_/.test(p.name)
-                ? (d.union(new mt().setFromObject(p)), (p.visible = !1))
-                : /^(Gacha_|Blade_Sign_)/.test(p.name) && (p.visible = !1));
-        }),
-        !f.isEmpty())
-      ) {
-        let u = f.min.z + 0.05,
-          p = (f.min.x + f.max.x) / 2,
-          m = je("vend_red", 0),
-          E = je("vend_star"),
-          g = 1.95 / 1.9;
-        (m.scale.multiplyScalar(g),
-          E.scale.multiplyScalar(g),
-          m.position.set(p - 0.62, 0, u + 0.39),
-          E.position.set(p + 0.62, 0, u + 0.36),
-          K.add(m, E));
-        for (let y of [m, E])
-          y.traverse((x) => {
-            let b = x;
-            b.isMesh && ((b.castShadow = !0), (b.receiveShadow = !0));
-          });
-      }
+      const d = new mt();
+      t.traverse(node=>{
+        if(!node.isMesh)return;
+        if(/^(Vending_Machine|Magazine_Rack|Mag_|Gacha_|Blade_Sign_)/.test(node.name))node.visible=false;
+        if(/^Bargain_/.test(node.name)){d.union(new mt().setFromObject(node));node.visible=false;}
+      });
       if (!d.isEmpty() && ze("dk_pile_apples_r")) {
         let u = new X({ color: 12159573, roughness: 0.85 }),
           p = (d.min.z + d.max.z) / 2,
