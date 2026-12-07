@@ -4250,9 +4250,9 @@
       document.getElementById("toToys")?.addEventListener("click", () => v1(i, !0)));
   }
   var ccsMartEmo = {
-    kibble: "🥣", can: "🥫", beef: "🥩", chicken: "🍗", salmon: "🐟", chick: "🐣", "dk:bento": "🍱", "dk:ramen": "🍜", "dk:chips": "🍟", "dk:bread": "🍞", "dk:milk": "🥛",
+    kibble: "🥣", can: "🥫", salmon: "🐟", chick: "🐣", "dk:bento": "🍱", "dk:ramen": "🍜", "dk:chips": "🍟", "dk:bread": "🍞", "dk:milk": "🥛",
     "dk:sushi": "🍣", "dk:icecream": "🍨", "dk:sandw": "🥪", "dk:cookie": "🍪", "dk:seafood": "🍤", "dk:kitkat": "🍫",
-    "dk:tbone": "🍖", "dk:shabu": "🍲", "dk:sausage": "🌭", "dk:porkpk": "🐖", "dk:chkpk": "🐔", "dk:wholechk": "🐓",
+    "dk:tbone": "🍖", "dk:sausage": "🌭", "dk:roastchk": "🐔",
   };
   function v1(i, e = !1) {
     if (i.def.id === "petshop" && !e) return gb(i);

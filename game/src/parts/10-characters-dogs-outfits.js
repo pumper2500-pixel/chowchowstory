@@ -5664,27 +5664,11 @@ ${ccsLifeGL}
     return (c3(e, 0.44, 0.055, kt(16446438, 0.5)), (e.position.y = 0.09), i.add(e), i);
   }
   function l3() {
-    const group = new J(), variant = Math.floor(Math.random()*3);
-    const mat = kt([0x68462e,0x745038,0x583c2a][variant],.91);
-    // Each rounded segment follows its own bent, tapered axis.
-    const pieces = [
-      [[0,.057,0,.32,.055,.52]],
-      [[-.041,.051,.012,.235,.050,.18],[.052,.049,-.019,.195,.046,2.37]],
-      [[-.065,.049,0,.146,.048,.47],[.041,.056,-.043,.173,.054,1.27],[.021,.044,.066,.104,.040,2.43]]
-    ][variant];
-    for (const [x,y,z,length,radius,angle] of pieces) {
-      const geo = new we(1,22,14), attr=geo.attributes.position;
-      for(let k=0;k<attr.count;k++){
-        const u=attr.getX(k), v=attr.getY(k), w=attr.getZ(k);
-        const girth=radius*(.96+.08*Math.sin(u*9)+.055*Math.cos(w*8+u*3));
-        attr.setXYZ(k,u*length*.5,v*girth+.015*u*u,w*girth+.045*(u*u-.44));
-      }
-      geo.computeVertexNormals();
-      const part=new R(geo,mat);part.position.set(x,y,z);part.rotation.y=angle;
-      part.castShadow=true;group.add(part);
-    }
-    group.rotation.y=Math.random()*Math.PI*2;
-    return group;
+    let i = new J(),
+      e = kt(8014374, 0.45);
+    for (let t = 0; t < 3; t++)
+      zt(i, new vt(0.13 - t * 0.035, 0.06 - t * 0.008, 8, 18), e, 0, 0.06 + t * 0.08, 0, 1, 1, 1, Math.PI / 2, 0, 0);
+    return (zt(i, new yt(0.05, 0.1, 8), e, 0, 0.3, 0), i);
   }
   function tM() {
     let i = new J(),

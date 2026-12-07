@@ -180,6 +180,7 @@
     root.scale.setScalar(1.12);root.userData.crawl={body,head,fl};return root;
   }
   function ccsTurtlePose(t,dt,time,moving,wet){
+    if(t.g.userData.uploadedTurtle)return ccsUploadedTurtlePose(t,dt,time,moving,wet);
     const {body,head,fl}=t.g.userData.crawl;
     const strength=t.stroke=(t.stroke??0)+((moving?1:0)-(t.stroke??0))*(1-Math.exp(-dt*4));
     const wave=time*(wet?2.7:4.7)+t.seed;
@@ -195,4 +196,54 @@
     head.position.z=.335+(t.greet>0?.085:0)+(.5+Math.sin(wave))*.028*strength;
     head.rotation.x=.14*Math.sin(time*1.35+t.seed)+(t.greet>0?-.22:0);
     head.rotation.y=.12*Math.sin(time*1.2+t.seed)*(1-strength);
+  }
+
+  // Sea turtle low poly by C.J..Goldman (CC BY 4.0). Geometry and UVs from the supplied GLB.
+  // The source has no skeleton; deform the flippers with a feathered shoulder joint.
+  function ccsUploadedTurtle(asset){
+    const root=new J(), body=new J(), model=asset.scene.clone(true);
+    const oriented=new J();model.rotation.y=Math.PI;oriented.add(model);
+    const bounds=new mt().setFromObject(oriented,true), center=bounds.getCenter(new H());
+    const scale=1.44/Math.max(...bounds.getSize(new H()).toArray());
+    const limbs=[];
+    oriented.updateMatrixWorld(true);
+    oriented.traverse(mesh=>{
+      if(!mesh.isMesh)return;
+      const geo=mesh.geometry.clone();geo.applyMatrix4(mesh.matrixWorld);
+      geo.translate(-center.x,-bounds.min.y,-center.z);geo.scale(scale,scale,scale);
+      const part=new R(geo,mesh.material);
+      part.castShadow=true;part.frustumCulled=false;body.add(part);
+      if(/turt lp arms down/i.test(mesh.name.replaceAll("_"," "))){
+        const pos=geo.getAttribute("position"), rest=pos.array.slice(), weights=new Float32Array(pos.count);
+        for(let i=0;i<pos.count;i++){
+          const x=Math.abs(pos.getX(i)),z=pos.getZ(i);
+          const reach=Math.max(0,Math.min(1,(x-(z>0?.24:.20))/(z>0?.36:.26)));
+          weights[i]=reach*reach*(3-2*reach);
+        }
+        limbs.push({geo,pos,rest,weights});
+      }
+    });
+    root.add(body);root.userData.uploadedTurtle={body,limbs};return root;
+  }
+  function ccsUploadedTurtlePose(t,dt,time,moving,wet){
+    const {body,limbs}=t.g.userData.uploadedTurtle;
+    const strength=t.stroke=(t.stroke??0)+((moving?1:0)-(t.stroke??0))*(1-Math.exp(-dt*4));
+    const beat=time*(wet?2.9:5.6)+t.seed;
+    body.position.y=.012*strength*Math.sin(beat*2);
+    body.rotation.z=.036*strength*Math.sin(beat);
+    body.rotation.x=.025*strength*Math.cos(beat)-.075*(t.greet>0);
+    const stroke=[];
+    for(const side of [-1,1])for(const front of [false,true]){
+      const phase=beat+(front?0:2.4)+(wet||side>0?0:Math.PI);
+      stroke.push({lift:Math.cos(phase)*strength*(wet?.29:.11),sweep:Math.sin(phase)*strength*(front?.142:.075)});
+    }
+    for(const {geo,pos,rest,weights} of limbs){
+      for(let i=0;i<weights.length;i++){
+        const k=i*3,x=rest[k],y=rest[k+1],z=rest[k+2],w=weights[i];
+        if(w===0)continue;
+        const motion=stroke[(x>0?2:0)+(z>0?1:0)];
+        pos.setXYZ(i,x*(1-.075*w*Math.abs(motion.sweep)),Math.max(.008,y+w*motion.lift),z+w*motion.sweep);
+      }
+      pos.needsUpdate=true;geo.computeVertexNormals();
+    }
   }

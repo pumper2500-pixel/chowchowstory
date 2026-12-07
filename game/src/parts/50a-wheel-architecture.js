@@ -101,24 +101,40 @@
     group.traverse(o=>{if(o.material===glass)o.castShadow=false;});
     oo(group);
   }
+  const ccsWheelPatterns=[
+    (a,r,k,t)=>[a+t*.045,.78+.20*Math.cos(a*18-t*2)],                         // Rainbow spiral
+    (a,r,k,t)=>[.54+.15*Math.sin(a*6-r*5+t),.62+.35*Math.sin(a*12+t*1.7)],    // Aurora
+    (a,r,k,t)=>[.05+.13*r,.29+.70*Math.pow(Math.max(0,Math.cos(a*18-t*2.3)),7)], // Golden comet
+    (a,r,k,t)=>[.52+.12*r,.28+.70*Math.pow(.5+.5*Math.cos(r*18-t*2.8),4)],     // Blue ripples
+    (a,r,k,t)=>[.9+.16*Math.sin(t*.72+r*2),.55+.42*Math.sin(t*2.4-r*7)],       // Heartbeat
+    (a,r,k,t)=>[.08+.19*(Math.floor(a*12+t*.7)%2),.51+.46*Math.cos(a*30+t*2+r*6)], // Carnival
+    (a,r,k,t)=>[.67+.11*Math.sin(a*21+r*3+t*.3),.33+.65*Math.pow(.5+.5*Math.sin(a*131+r*27+t*1.5),9)], // Stars
+    (a,r,k,t)=>[.29+.26*r,.27+.71*Math.pow(.5+.5*Math.cos(a*6.283-t*1.7),9)],   // Radar
+    (a,r,k,t)=>[.85+.23*Math.cos(a*25-r*8+t),.36+.62*Math.pow(.5+.5*Math.cos(a*31+r*12-t*2),4)], // Flower
+    (a,r,k,t)=>[.12+.48*(k%2)+.13*Math.sin(t*.65+a*9),.55+.43*Math.cos(a*13+t*2.7-r*9)] // Fire and ice
+  ];
+  function ccsWheelColor(color,index,angle,radius,ring,time){
+    const [hue,level]=ccsWheelPatterns[index](angle/(Math.PI*2),radius,ring,time);
+    return color.setHSL(((hue%1)+1)%1,.94,.54).multiplyScalar(Math.max(.09,level));
+  }
   function ccsWheelLightBands(group){
-    const time={value:0}, fade={value:0}, bands=[];
+    const time={value:0}, fade={value:0}, palette={value:0}, bands=[];
     for(const side of [-1,1])for(const [i,radius] of [9.89,5.46,2.06].entries()){
       const material=new Qt({
         transparent:true,depthWrite:false,blending:$i,toneMapped:false,
-        uniforms:{time,fade,channel:{value:i}},
+        uniforms:{time,fade,palette,channel:{value:i}},
         vertexShader:`
           varying vec2 ring;
           void main(){ring=position.xy;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}
         `,
         fragmentShader:`
-          uniform float time; uniform float fade; uniform float channel;
+          uniform float time; uniform float fade; uniform float channel; uniform float palette;
           varying vec2 ring;
           void main(){
             float a=atan(ring.y,ring.x);
             float section=abs(fract(a*2.86479+.5)-.5);
             float mask=1.-smoothstep(.435,.49,section);
-            float hue=a*.61-time*.56+channel*1.55;
+            float hue=a*.61-time*.56+channel*1.55+palette*1.25;
             vec3 rgb=.55+.45*cos(hue+vec3(0.,2.094,4.188));
             float chase=.54+.46*cos(a*4.-time*2.7+channel);
             gl_FragColor=vec4(rgb*(.83+chase*.26),mask*fade*(.55+chase*.45));
@@ -128,5 +144,5 @@
       const band=new R(new vt(radius,i===0?.062:.047,6,144),material);
       band.position.z=side*1.61;band.frustumCulled=false;band.visible=false;group.add(band);bands.push(band);
     }
-    return {time,fade,bands};
+    return {time,fade,palette,bands};
   }

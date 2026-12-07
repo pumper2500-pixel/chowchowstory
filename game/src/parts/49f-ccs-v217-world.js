@@ -224,6 +224,14 @@
       (g.position.copy(p), K.add(g));
       ccsAnim.turt.push({ g, p, t: 0, dir: Math.PI * (k ? 0.2 : 1.2), n: CCS_TURN[k], st: "crawl", fol: 0, seed:k*2.8, yaw:Math.PI*(k?.2:1.2) });
     }
+    d7("/farm/sea_turtle_low_poly.glb").then(asset=>{
+      for(const t of ccsAnim.turt){
+        const rig=ccsUploadedTurtle(asset);
+        if(!rig.userData.uploadedTurtle.limbs.length)throw Error("Sea turtle flipper geometry unavailable");
+        rig.position.copy(t.g.position);rig.rotation.copy(t.g.rotation);rig.visible=t.g.visible;
+        K.remove(t.g);t.g=rig;K.add(rig);
+      }
+    }).catch(error=>console.warn("Sea turtle asset",error));
   }
   function ccsAnimTick(dt, time) {
     ccsAnimInit();
@@ -319,7 +327,7 @@
         }
       } else if (t.st === "crawl") {
         let nx = t.p.x + Math.sin(t.dir) * 0.35 * dt, nz = t.p.z + Math.cos(t.dir) * 0.35 * dt;
-        nz < 65 || nz > 70.8 || Math.abs(nx) > 80 || !ccsFree(nx, nz, 0.4) ? (t.dir += Math.PI * (0.6 + Math.random() * 0.4)) : t.p.set(nx, 0, nz);
+        nz < 65 || nz > 73.65 || Math.abs(nx) > 80 || !ccsFree(nx, nz, 0.4) ? (t.dir += Math.PI * (0.6 + Math.random() * 0.4)) : t.p.set(nx, 0, nz);
         t.t > 14 && ((t.st = "rest"), (t.t = 0));
       } else t.t > 6 && ((t.st = "crawl"), (t.t = 0), (t.dir += (Math.random() - 0.5) * 1.2));
       const wet=t.p.z>70.2;
@@ -331,7 +339,9 @@
       const x=t.p.x,z=t.p.z,dx=Math.sin(t.yaw)*.35,dz=Math.cos(t.yaw)*.35;
       const front=ground(x+dx,z+dz),back=ground(x-dx,z-dz);
       const left=ground(x-dz,z+dx),right=ground(x+dz,z-dx);
-      t.g.position.set(x,Math.max(ground(x,z),(front+back)*.5,(left+right)*.5)+(wet?-.022:.016),z);
+      const level=Math.max(ground(x,z),(front+back)*.5,(left+right)*.5);
+      const swim=Math.max(0,Math.min(1,(z-71.65)/1.2));
+      t.g.position.set(x,level+(1-swim)*.016+swim*(Ph-level-.095+.044*Math.sin(time*2.6+t.seed)),z);
       t.g.rotation.set(-Math.atan2(front-back,.70),t.yaw,Math.atan2(right-left,.70),"YXZ");
     }
   }

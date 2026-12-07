@@ -71,34 +71,24 @@
     for(const band of n.bands.bands)band.visible=t;
     for (let o of n.cabL) ((o.g.material.opacity = t ? 0.55 + 0.08 * Math.sin(e * 3 + o.b.id) : 0), (o.b.material.color.setHex(t ? 16770992 : 13421772)));
     if (!t){n.rise=0;return;}
-    ((n.mt += i), n.mt > 9 && ((n.mt = 0), (n.mode = (n.mode + 1) % 6)));
-    const elapsed=(n.elapsed=(n.elapsed??0)+i);
-    const phase=elapsed*.084;
-    const dayNight=Math.min(1,(n.rise=(n.rise??0)+i)*2);
-    n.pts[1].material.opacity=.34*dayNight;
-    n.bands.fade.value=.68+dayNight*.32;
-    n.bands.time.value=e;
-    let s = ccsFWC ?? (ccsFWC = new ae()),
-      o = n.col,
-      r = n.mode,
-      a = e;
-    for (let c = 0; c < n.info.length; c++) {
-      let l = n.info[c],
-        h = 1,
-        f = 0,
-        d = 1;
-      const angle=l.a/(Math.PI*2);
-      const blend=.5+.5*Math.sin(phase);
-      const sweep=.5+.5*Math.cos(l.a*3-a*2.3);
-      const pulse=.5+.5*Math.sin(l.r*1.06-a*3.20);
-      f=angle*.68+phase*.66+l.k*.115+(pulse-.5)*.13*blend;
-      h=.27+sweep*.35+pulse*.14;
-      if(l.k===2)h*=.42+.58*pulse;
-      if(l.k===3){f=.09+.16*Math.sin(phase*.7);h=.73+.17*sweep;}
-      if(r===2||r===5)h+=.12*Math.pow(sweep,6)*pulse;
-      d=.9;
-      (s.setHSL(((f % 1) + 1) % 1, d, 0.55), (o[c * 3] = s.r * h), (o[c * 3 + 1] = s.g * h), (o[c * 3 + 2] = s.b * h));
+    n.mt=(n.mt+i)%100;
+    const index=Math.floor(n.mt/10), next=(index+1)%ccsWheelPatterns.length;
+    const blend=Math.max(0,Math.min(1,(n.mt%10-8.5)/1.5));
+    const fade=Math.min(1,(n.rise=(n.rise??0)+i)*2);
+    const first=ccsFWC ?? (ccsFWC=new ae()), second=n.second??(n.second=new ae());
+    n.pts[1].material.opacity=.34*fade;
+    for(let k=0;k<n.info.length;k++){
+      const point=n.info[k], angle=point.a+ccsFW.ang, radius=point.r/9.89;
+      ccsWheelColor(first,index,angle,radius,point.k,e);
+      if(blend){
+        ccsWheelColor(second,next,angle,radius,point.k,e);
+        first.lerp(second,blend);
+      }
+      first.multiplyScalar(fade).toArray(n.col,k*3);
     }
+    n.bands.time.value=e;
+    n.bands.fade.value=.85*fade;
+    n.bands.palette.value=(index+blend)%10;
     n.geo.attributes.color.needsUpdate = !0;
   }
   function ccsFWEntrance(i, e, t) {

@@ -7,6 +7,7 @@ if (process.env.VERCEL) {
   const dir = "public/farm";
   let n = 0, bytes = 0;
   for (const f of readdirSync(dir)) {
+    if (f === "sea_turtle_low_poly.glb") continue; // Co-published with the turtle rig.
     if (!/\.(glb|mp3)$/i.test(f)) continue;
     const p = join(dir, f);
     bytes += statSync(p).size;

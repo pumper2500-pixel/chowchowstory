@@ -16,7 +16,7 @@
     const kind = ccsMarketRecipes[key];
     // Where the original menu shows a rendered asset, use that same asset in the scene.
     const original=g4("grocery").find(item=>item.key===key);
-    if(original && !ccsMartEmo[key]){
+    if(original && (!ccsMartEmo[key] || key==="dk:milk" || key==="dk:roastchk")){
       const source=original.make();
       if(source && !new mt().setFromObject(source).isEmpty())return source;
     }

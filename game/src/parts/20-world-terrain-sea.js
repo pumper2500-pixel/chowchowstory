@@ -28,14 +28,14 @@ vec4 ripS(vec2 xz){
     // v128: คลื่นหัวแตกเข้าหาฝั่ง (shoaling breaker) — คลื่นมาเป็นชุด (set) ลูกใหญ่สลับลูกเล็ก ยิ่งน้ำตื้นยิ่งชันแล้วแตกเป็นฟอง
     ccsBrkGL = `
 uniform float uSea;
-float brkPh(vec2 xz, float t, float sh){ float d = xz.y - sh; return 0.62832*(-d - 3.4*t) + 0.45*sin(xz.x*0.045 + 0.7) + 0.25*sin(xz.x*0.11 - 1.3); }
+float brkPh(vec2 xz, float t, float sh){ float d = xz.y - sh; return 0.62832*(-d - 3.4*t + .58*sin(d*.13+t*.46)) + 0.45*sin(xz.x*0.045 + 0.7) + 0.25*sin(xz.x*0.11 - 1.3); }
 float brkSet(float f){ float s = 0.5 + 0.5*sin(f/7.3 + 0.8*sin(f/19.0)); return 0.22 + 1.45*s*s*s; }
 // คืนค่า: x=ความสูง, y=ความแรงหัวแตก(0-1), z=สัดส่วนเฟส (0=ยอด), w=แอมพลิจูด
 vec4 brk(vec2 xz, float t, float sh){
   float d = xz.y - sh; if (d < 0.0 || d > 40.0) return vec4(0.0);
   float f = brkPh(xz, t, sh), E = brkSet(f);
   float A = 0.16 * uSea * E * (1.0 - smoothstep(16.0, 40.0, d)) * (1.0 + 0.9*(1.0 - smoothstep(4.0, 14.0, d)));
-  float db = 1.5 + A*9.0;                                   // ลูกใหญ่แตกไกลฝั่งกว่า
+  float db = 2.1 + A*9.0;                                   // ลูกใหญ่แตกไกลฝั่งกว่า
   float br = (1.0 - smoothstep(db - 0.5, db + 2.5, d));
   A *= mix(1.0, 0.35, (1.0 - smoothstep(db - 4.0, db, d))) * smoothstep(0.0, 1.5, d);   // แตกแล้วกลายเป็นฟองยุบลง
   float s = 0.5 + 0.5*sin(f);
@@ -315,7 +315,9 @@ vec4 brk(vec2 xz, float t, float sh){
       #endif
         vec3 V = normalize(uCam - vW);
         float fres = pow(1.0 - max(dot(n, V), 0.0), 3.0);
-        c = mix(c, uSky*1.05, fres*0.35);
+        c = mix(c, uSky*1.03, fres*mix(.22,.49,smoothstep(1.0,22.0,d)));
+        float tintDepth = 1.0-exp(-max(wd,0.0)*.51);
+        c = mix(c, c*vec3(.54,.79,.91), tintDepth*.49);
         // แสงแดดสะท้อนระยิบ
         vec3 H = normalize(uSun + V);
         float spec = pow(max(dot(n, H), 0.0), 140.0) * (1.0 - uNight*0.85);
@@ -329,7 +331,10 @@ vec4 brk(vec2 xz, float t, float sh){
           float gl = pow(rl, 260.0) * (0.3 + 2.2*mk) * (0.35 + lo) + pow(rl, 35.0) * lo * 0.35 * (0.4 + mk);
           c += mix(vec3(1.0, 0.96, 0.85), vec3(1.0, 0.62, 0.25), lo) * gl * (1.0 - uNight) * smoothstep(2.0, 12.0, d); }
         // แสงลายน้ำในที่ตื้น
-        float ca = pow(abs(sin(fbm(vW.xz*0.8 + uT*0.35)*9.0)), 6.0);
+        vec2 caP=vW.xz*.95+n.xz*.56;
+        float ca1=sin(caP.x*3.2+caP.y*2.6-uT*.81+2.1*sin(caP.y*1.34+uT*.35));
+        float ca2=sin(caP.x*4.1-caP.y*2.2+uT*.68+1.75*sin(caP.x*1.12-uT*.43));
+        float ca=pow(max(0.0,1.0-abs(ca1+ca2)*2.5),3.0)*exp(-max(wd,0.0)*1.8);
         c += vec3(0.9,1.0,0.95) * ca * 0.22 * (1.0 - smoothstep(0.0, 9.0, d));
         // ระลอกรอบตัว: ด้านที่หันรับแสงสว่าง ด้านหลังเงาเข้ม (มีมิติแบบผิวน้ำจริง) + ลายแสงใต้น้ำถูกบิด
         c *= 1.0 + clamp(dot(vec2(-rp.x, -rp.y), normalize(uSun.xz + vec2(0.001))) * 0.8, -0.18, 0.16) * rp.w;
@@ -340,7 +345,9 @@ vec4 brk(vec2 xz, float t, float sh){
         // ฟองคลื่นแตก: หัวคลื่นขาวตอนแตก + ฟองลากท้ายคลื่นที่จางลงเรื่อย ๆ (ลูกใหญ่ฟองเยอะ)
         float fn = fbm(vW.xz*1.3 + vec2(0.0, uT*0.6));
         float band = bk.y * ( smoothstep(0.9, 0.995, 1.0 - bk.z) * 1.2 + exp(-bk.z*5.0) * 0.8 ) * smoothstep(0.32, 0.62, fn + bk.w*1.2);
-        band = clamp(band * smoothstep(0.02, 0.12, bk.w), 0.0, 1.0);
+        float wake = vn(vW.xz*vec2(3.2,1.15)+vec2(0.0,uT*1.8));
+        float lace = 1.0-smoothstep(.026,.11,abs(fn-.51));
+        band = clamp(band * smoothstep(.025,.13,bk.w)*(.32+.43*wake+.52*lace),0.0,1.0);
         // ฟองฟุ้งรอบตัวน้องเมื่อน้ำกระเพื่อมแรง
         band += smoothstep(0.22, 0.6, rg) * smoothstep(0.45, 0.75, fbm(vW.xz*5.0 + uT)) * 0.45;
         float crest = smoothstep(0.75, 1.0, vWave) * smoothstep(10.0, 40.0, d) * 0.35 * fbm(vW.xz*2.0);
@@ -454,7 +461,7 @@ vec4 brk(vec2 xz, float t, float sh){
         // ลายลูกไม้ละเอียด: ฟองเป็นตาข่าย (เส้นขอบของ noise สองความถี่)
         float n1 = fbm(p*3.2 + vec2(0.0, t*(back > 0.5 ? -0.45 : 0.7)) + off);
         float n2 = vn(p*9.0 + vec2(t*0.3, off*3.0));
-        float net = (1.0 - smoothstep(0.0, 0.06, abs(n1 - 0.5))) * (0.55 + 0.45*n2);
+        float net = (1.0 - smoothstep(0.012, 0.049, abs(n1 - 0.5))) * (0.55 + 0.45*n2);
         float streak = smoothstep(0.62, 0.8, vn(vec2(p.x*6.0, p.y*0.8 - t*0.9*back))) * back;    // ทางฟองยาวตอนน้ำไหลกลับ
         float lace = clamp(net*(0.5 + 0.5*back) + streak*0.6 + smoothstep(0.7, 0.9, n2)*0.25, 0.0, 1.0) * inS * (1.0 - smoothstep(0.5, 3.5, dz)*0.6);
         float wetR = R / max(0.05, (u < 0.32 ? 1.0 : 1.0 - pow((u - 0.32)/0.68, 1.6)));
@@ -476,7 +483,8 @@ vec4 brk(vec2 xz, float t, float sh){
         vec3 nn = normalize(vec3((fbm(vW.xz*4.0+uT)-0.5)*0.5, 1.0, (fbm(vW.xz*4.0-uT*0.8)-0.5)*0.5));
         float sp = pow(max(dot(nn, normalize(uSun + V)), 0.0), 140.0);
         water += vec3(1.0)*sp*1.3*(1.0 - uNight*0.85);
-        float fo = clamp(max(s1.y, s2.y)*0.95 + max(s1.z, s2.z)*0.85, 0.0, 1.0);
+        float breakup = mix(.48,1.0,vn2(vW.xz*vec2(3.2,1.5)+vec2(0.0,uT*.75)));
+        float fo = clamp(max(s1.y,s2.y)*breakup + max(s1.z,s2.z)*.64,0.0,1.0);
         vec3 c = mix(water, vec3(0.97, 0.99, 1.0), fo);
         float a = inSheet * mix(0.25, 0.6, th);
         a = max(a, fo*0.95);
@@ -1671,8 +1679,7 @@ vec4 brk(vec2 xz, float t, float sh){
       s("Plants_15", -7.3, -5.3, 0),
       s("Light_05", 7.3, -5.3, 0),
       s("Clock_03", 3.6, -5.95, 0, 3, !1),
-      s("b_nessie", 6.1, 3.6, -0.8),
-      s("b_towel2", -5.2, -1.2, 0.1, 0.012, !1)); // v106: เอานกนางนวลบนตู้โชว์ออก
+      s("b_nessie", 6.1, 3.6, -0.8)); // v106: เอานกนางนวลบนตู้โชว์ออก
     let o = new R(
       new Te(2.4, 1.2),
       new be({

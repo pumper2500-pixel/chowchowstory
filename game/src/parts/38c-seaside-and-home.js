@@ -170,19 +170,6 @@
     ccsRoundedMesh(group,.30,.03,.25,.014,cream,-.39,.553,-3.59).rotation.y=-.11;
     const tray=new R(new re(.18,.164,.034,25),brass);tray.position.set(.28,.51,-3.60);group.add(tray);
     rect(-.15,-3.60,.96,.49);
-    const consoleX=-6.78,consoleZ=-.84;
-    ccsRoundedMesh(group,1.02,.70,2.55,.085,oak,consoleX,.48,consoleZ);
-    ccsRoundedMesh(group,1.08,.13,2.62,.059,stoneTop(),consoleX,.89,consoleZ);
-    for(let i=0;i<3;i++){
-      const z=consoleZ+.78*(i-1);
-      ccsRoundedMesh(group,.052,.55,.721,.024,teal,consoleX+.53,.52,z);
-      ccsRoundedMesh(group,.06,.052,.22,.023,brass,consoleX+.59,.66,z);
-    }
-    rect(consoleX,consoleZ,.57,1.31);
-    for(const z of [-1.47,-1.08]){
-      const pot=new R(new ks([[0,0],[.13,0],[.155,.12],[.103,.31],[.092,.32],[.074,.31]].map(p=>new me(...p)),20),z<-1.2?rust:teal);
-      pot.position.set(consoleX,.95,z);group.add(pot);
-    }
     const curtain=Ae(0xe4c9a9,.91);
     for(const x of [-.07,2.87]){
       for(let i=0;i<6;i++){
