@@ -303,7 +303,6 @@
     void P;
   }
   // หลังวางท่าตัว: ลอยน้ำ/กระโดด/ยุบตัว + ลิ้น + เสียง
-  const ccsJumpPawY = new Kt(), ccsJumpPawZ = new Kt();
   function ccsAnimPost(i, a, l, c, e, t) {
     let S = i.ccsA,
       s = i.uni,
@@ -321,27 +320,10 @@
       ((b.position.y += (Math.min(1.5, Math.max(0, d - 0.42 * qz) / rs) - (sf * qz * Math.min(1, Math.max(0, (d - 0.42 * qz) / (0.14 * qz)))) / rs) * k + Math.sin(i.t * 2.2) * 0.012 * k), (b.rotation.x -= 0.16 * k), (S.swP += e * (t ? 7.5 : 4)));
       (s.uGal && (s.uGal.value *= 1 - k), k > 0.5 && (s.uPhase.value = S.swP), (s.uAmp.value = s.uAmp.value * (1 - k) + (t ? 0.55 : 0.32) * k));
     }
-    const playerJump = P && i.ccsGroundSpeed != null && s.uPawStepY;
-    if (S.air > (playerJump ? 0.002 : 0.3) && S.sw < 0.5) {
+    if (S.air > 0.3 && S.sw < 0.5) {
       let k = Math.max(-1, Math.min(1, (i.ccsJv ?? 0) / 5)),
         q = S.air;
-      if (playerJump) {
-        const rise = Math.max(0, Math.min(1, (i.ccsJy ?? 0) / 0.28));
-        const reach = Math.max(0, Math.min(1, (0.48 - (i.ccsJy ?? 0)) / 0.43));
-        const extend = k < 0 ? reach * reach * (3 - 2 * reach) : 0;
-        const tuck = rise * (1 - extend);
-        s.uAmp.value *= 1 - q;
-        s.uPawStepY.value.multiplyScalar(1 - q);
-        s.uPawStepZ.value.multiplyScalar(1 - q);
-        s.uPawFlex.value.multiplyScalar(1 - q);
-        s.uPawStepY.value.addScaledVector(ccsJumpPawY.set(0.115, 0.13, 0.105, 0.095), tuck * q);
-        s.uPawStepZ.value.addScaledVector(ccsJumpPawZ.set(
-          0.11 * extend - 0.09 * tuck, 0.085 * extend - 0.095 * tuck,
-          -0.16 * rise + 0.10 * extend, -0.14 * rise + 0.09 * extend), q);
-        b.rotation.x -= 0.13 * k * q;
-      } else {
-        (s.uGal && (s.uGal.value = 1), (s.uPhase.value = (-Math.PI / 2) * k), (s.uAmp.value = s.uAmp.value * (1 - q) + 0.45 * q), (b.rotation.x -= 0.2 * k * q));
-      }
+      (s.uGal && (s.uGal.value = 1), (s.uPhase.value = (-Math.PI / 2) * k), (s.uAmp.value = s.uAmp.value * (1 - q) + 0.45 * q), (b.rotation.x -= 0.2 * k * q));
     }
     if (S.brake > 0) {
       S.brake -= e;
@@ -367,12 +349,7 @@
     if (S.land > 0) {
       S.land -= e;
       let q = Math.sin(Math.sqrt(1 - Math.max(0, S.land) / 0.32) * Math.PI);
-      if (P && i.ccsGroundSpeed != null) {
-        b.scale.y *= 1 - 0.11 * q;
-        b.rotation.x += 0.09 * q;
-      } else {
-        ((b.scale.y *= 1 - 0.14 * q), (b.scale.x *= 1 + 0.07 * q), (b.scale.z *= 1 + 0.05 * q), (b.position.y -= 0.025 * q));
-      }
+      ((b.scale.y *= 1 - 0.14 * q), (b.scale.x *= 1 + 0.07 * q), (b.scale.z *= 1 + 0.05 * q), (b.position.y -= 0.025 * q));
     }
     // ลิ้น
     l.tng > 0.02 && (s.uJaw.value = S.lkT > 0 ? Math.max(s.uJaw.value * 0.5, S.lkJ ?? 0.3) : Math.max(s.uJaw.value, Math.min(0.95, 0.3 + 0.55 * l.tng)));
