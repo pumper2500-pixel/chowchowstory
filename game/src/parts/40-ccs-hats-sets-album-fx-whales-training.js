@@ -609,7 +609,6 @@
   var ccsWhM = {},
     ccsWh = null,
     ccsWhT = 0,
-    ccsWhUni = { value: 0 },
     ccsSpouts = [];
   async function ccsWhaleLoad(o, p, s) {
     for (let [k, u] of [["orca", o], ["pilot", p], ["sperm", s]])
@@ -661,9 +660,9 @@ varying float vJz;
         if (!t.isMesh) return;
         let n = t.material.clone();
         ((n.onBeforeCompile = (c) => {
-          ((c.uniforms.uWT = ccsWhUni),
+          ((c.uniforms.uWT = a.stroke ??= { value: 0 }),
             (c.vertexShader = `uniform float uWT;
-` + c.vertexShader.replace("#include <begin_vertex>", "#include <begin_vertex>\n float tw = clamp(-transformed.z / 9.7, 0.0, 1.0);\n transformed.y += 0.55 * sin(uWT * 1.25 + transformed.z * 0.26) * tw * tw;")));
+` + c.vertexShader.replace("#include <begin_vertex>", "#include <begin_vertex>\n float tw = clamp(-transformed.z / 9.7, 0.0, 1.0);\n transformed.y += 0.55 * sin(uWT + transformed.z * 0.26) * tw * tw;")));
         }),
           (n.customProgramCacheKey = () => "spermbend"),
           (t.material = n));
@@ -736,11 +735,11 @@ varying float vJz;
     };
     (r(t, 40, Rt + 50), r(n, -60, Rt + 62), r(s, 5, Rt + 74), (ccsWh = { all: i, pods: [t, n, s] }));
   }
-  function ccsSpout(i, e = 1) {
+  function ccsSpout(i, e = 1, yaw = null) {
     let t = ccsSoft();
     for (let n = 0; n < 7; n++) {
       let s = new zi(new vi({ map: t, transparent: !0, depthWrite: !1, opacity: 0.75, color: 15661823 }));
-      (s.position.copy(i), s.scale.setScalar(0.3 * e), K.add(s), ccsSpouts.push({ s, t: 0, d: 1.5 + Math.random() * 0.5, v: (2.6 + n * 0.45) * e, dx: (Math.random() - 0.5) * 0.4 * e, dz: (Math.random() - 0.5) * 0.4 * e, e }));
+      (s.position.copy(i), s.scale.setScalar(0.3 * e), K.add(s), ccsSpouts.push({ s, t: 0, d: 1.5 + Math.random() * 0.5, v: (2.6 + n * 0.45) * e, dx: ((Math.random() - 0.5) * 0.4 + (yaw == null ? 0 : Math.sin(yaw - 0.61) * 2.05)) * e, dz: ((Math.random() - 0.5) * 0.4 + (yaw == null ? 0 : Math.cos(yaw - 0.61) * 2.05)) * e, e }));
     }
   }
   function ccsWhAct(w, k, dur) {
@@ -784,7 +783,7 @@ varying float vJz;
     if (n > 0.3) {
       let s = Math.atan2(e, t),
         o = Math.atan2(Math.sin(s - w.yaw), Math.cos(s - w.yaw)),
-        r = (w.k === "sperm" ? 0.25 : 0.7) * dt,
+        r = (w.k === "sperm" ? 0.24 : w.k === "pilot" ? 0.58 : 0.76) * dt,
         L = w.size * 0.5 + 3 + w.spd * 1.2,
         q = ccsObsPush(w.pos.x + Math.sin(w.yaw) * L, w.pos.z + Math.cos(w.yaw) * L, w.size * 0.25);
       // มองล่วงหน้า: ถ้าทางข้างหน้าชนสะพาน/เกาะ ให้เลี้ยวหลบไปทางที่ถูกดันออก
@@ -794,7 +793,7 @@ varying float vJz;
         o = c > 0 ? 1.4 : -1.4;
         n > L * 1.5 || (o *= 0.6);
       }
-      ((w.yaw += Math.max(-r, Math.min(r, o))), (w.roll += (-o * 0.6 - w.roll) * Math.min(1, dt * 2)));
+      ((w.yaw += Math.max(-r, Math.min(r, o))), (w.roll += (-Math.max(-1, Math.min(1, o)) * ccsWhNatural[w.k].bank - w.roll) * Math.min(1, dt * 2)));
     }
     ((w.spd += (spd - w.spd) * Math.min(1, dt * 0.8)), (w.pos.x += Math.sin(w.yaw) * w.spd * dt), (w.pos.z += Math.cos(w.yaw) * w.spd * dt), (w.pos.z = Math.max(ccsZMin(w), Math.min(Rt + 280, w.pos.z))), (w.pos.x = Math.max(-230, Math.min(230, w.pos.x))), ccsWhCollide(w));
     return n;
@@ -811,7 +810,7 @@ varying float vJz;
       ((t.t += dt), t.s.position.set(t.s.position.x + t.dx * dt, t.s.position.y + t.v * dt, t.s.position.z + t.dz * dt), (t.v *= Math.pow(0.35, dt)), t.s.scale.setScalar((0.3 + t.t * 1.3) * t.e), (t.s.material.opacity = 0.75 * Math.max(0, 1 - t.t / t.d)), t.t > t.d && (K.remove(t.s), t.s.material.dispose(), ccsSpouts.splice(e, 1)));
     }
     if (!i) return;
-    ((ccsWhT += dt), (ccsWhUni.value = ccsWhT));
+    ccsWhT += dt;
     let e = Le[0]?.pos;
     for (let t of ccsWh.pods) {
       let n = t.m[0];
@@ -877,20 +876,12 @@ varying float vJz;
       for (let o of t.m) {
         let r = o.y;
         o.br += dt;
-        let a = t.k === "sperm" ? 26 : 7,
-          c = t.k === "sperm" ? 14 : 2.4;
-        if (t.k === "sperm" && t.mode === "roam") {
-          // วาฬสเปิร์ม: ลอยหายใจนาน ๆ แล้วยกหางดำลึก หายไปนานก่อนโผล่ที่ใหม่
-          let l = o.br % 70;
-          (l < 26 ? ((o.ty = s.y[0]), (o.vis = 1)) : l < 31 ? (o.ty = -3.4) : ((o.ty = -3.4), (o.vis = 0), l > 68 && (ccsWhRand(t), o.pos.copy(t.tgt).add(new H(8, 0, 8)))), l < 26 && o.br % 6 < dt && ccsSpout(ccsWhPos(o, 0.42).setY(Ph + 0.6), 2.2));
-        } else ((o.vis = 1), (o.ty = o.br % a < c || t.mode === "linger" ? s.y[0] : s.y[1]), o.br % a < dt && t.mode !== "hunt" && ccsSpout(ccsWhPos(o, 0.3).setY(Ph + 0.3), o.size / 4.5));
-        let l = 0,
-          h = 0,
-          f = 0;
+        const glidePitch = ccsWhSurface(o, t, s, dt);
+        let l = 0, h = 0, f = 0;
         if (o.act) {
           let d = o.act;
           d.t += dt;
-          let u = d.t / d.dur;
+          let u = Math.min(1, d.t / d.dur);
           if (d.k === "breach") {
             // breach แบบธรรมชาติ: พุ่งขึ้นเกือบตั้งฉาก ลำตัวพ้นน้ำ 2/3 บิดตัวตะแคง แล้วล้มหงายตูมลงน้ำ
             let p = 0.35 + o.size * 0.24,
@@ -916,9 +907,10 @@ varying float vJz;
             ((l = -0.75 * p), (o.y = s.y[0] + 0.1), u > 0.55 && d.sp === 0 && ((d.sp = 1), ccsSplashW(ccsWhPos(o, -0.48), Ph, 1.3), ke("splash"), d.wet && e && e.z > Rt + 18 && (ccsSplashW(new H(e.x, 0, e.z + 1), Ph, 1.6), rt("💦 เปียกปอน! ออร์กาแกล้ง 😆", e.clone().setY(1.5), "big"))));
           } else if (d.k === "eat") {
             // โผล่งับปลา
-            let p = Math.sin(u * Math.PI);
-            ((l = 0.7 * p), (o.y = s.y[0] + p * 0.5), (o.jawT = u < 0.45 ? 0.55 : 0), d.sp === 0 && u > 0.35 && ((d.sp = 1), ccsSplashW(o.pos.clone(), Ph, 1), ke("splash"), ccsSparkle(o.pos.clone().setY(1.2), 6), rt("❤️ งั่ม!", o.pos.clone().setY(1.6), "big")), (f = 0.6));
+            let p = Math.sin(u * Math.PI), rise = o.k === "orca" ? .52 : o.k === "pilot" ? .24 : .14;
+            ((l = (o.k === "orca" ? .64 : .24) * p), (o.y = s.y[0] + p * rise), (o.jawT = u < 0.45 ? 0.55 : 0), d.sp === 0 && u > 0.35 && ((d.sp = 1), ccsSplashW(o.pos.clone(), Ph, 1), ke("splash"), ccsSparkle(o.pos.clone().setY(1.2), 6), rt("❤️ งั่ม!", o.pos.clone().setY(1.6), "big")), (f = 0.6));
           }
+          o.y = d.y0 + (o.y-d.y0)*ccsWhEase(u/.18);
           u >= 1 && (o.act = null);
         } else if (o.beg > 0) {
           // ท่าขอปลา: ยกหัวพ้นน้ำ อ้าปาก ส่ายหัวเบา ๆ
@@ -931,9 +923,26 @@ varying float vJz;
         o.y = Math.max(o.y, Lc(o.pos.z) + o.size * 0.15);
         ccsWake(o, dt);
         let d = (o.y - r) / Math.max(1e-4, dt);
-        (o.act || o.beg > 0 || (l = Math.max(-0.5, Math.min(0.5, Math.atan2(d, Math.max(0.5, o.spd)) * 0.8)) + Math.sin(ccsWhT * 1.3 + o.size) * 0.04), (o.pitch += (l - o.pitch) * Math.min(1, dt * 4)), (o.roll *= Math.pow(0.5, dt)));
-        let u = o.a.root;
-        (u.position.set(o.pos.x, o.y, o.pos.z), u.rotation.set(0, o.yaw, 0), u.rotateX(-o.pitch), u.rotateZ(o.roll + h), o.a.mixer?.update(dt * (0.5 + Math.min(1.5, o.spd / s.spd) * 0.6) * (1 - f * 0.7)));
+        const style = ccsWhNatural[o.k], thrust = Math.min(1.5,o.spd/s.spd);
+        const rhythm = style.stroke*(.5+.7*thrust);
+        o.stroke = (o.stroke ?? o.size) + dt*rhythm*6.283;
+        if (!o.act && !(o.beg > 0)) {
+          const slope = Math.atan2(d, Math.max(.55, o.spd));
+          l = Math.max(-.52, Math.min(.46, slope*.68)) + glidePitch + .032*Math.sin(o.stroke);
+          h = Math.cos(o.stroke)*.032*(o.k==="pilot" ? 1 : .5);
+        }
+        o.pitch += (l-o.pitch)*(1-Math.exp(-dt*(o.k==="sperm" ? 2.5 : 4.6)));
+        o.roll *= Math.exp(-dt*.52);
+        const wave = ccsSeaH(o.pos.x,o.pos.z)-Ph;
+        const weight = Math.max(0,1-Math.abs(o.y-s.y[0])/1.8);
+        const u = o.a.root;
+        u.position.set(o.pos.x,o.y+wave*weight*.55,o.pos.z);
+        u.rotation.set(0,o.yaw,0);
+        u.rotateX(-o.pitch);
+        u.rotateZ(o.roll+h);
+        const glide = o.k==="pilot" ? .73+.24*Math.cos(o.br*1.7) : o.k==="orca" ? .94+.18*Math.sin(o.br*2) : .56;
+        o.a.mixer?.update(dt*glide*(.55+thrust*.7)*(1-f*.74));
+        if(o.a.stroke) o.a.stroke.value=o.stroke;
         o.a.jaw && ((o.jaw = (o.jaw ?? 0) + ((o.jawT ?? 0) - (o.jaw ?? 0)) * Math.min(1, dt * (o.jawT > (o.jaw ?? 0) ? 6 : 14))), (o.a.jaw.value = o.jaw));
       }
     }
@@ -954,49 +963,6 @@ varying float vJz;
     let i = ccsWh?.pods.find((e) => e.k === "orca");
     return i && i.mode === "beg" && i.m[0].beg > 0.75 && !i.m[0].act ? i : null;
   }
-  // เหยื่อแบบเหมือนจริง: แซลมอนใช้โมเดลปลาจริง · หมึก/หมึกยักษ์ปั้นตัว+หนวด
-  function ccsBaitMesh(k) {
-    if (k === "salmon") {
-      // แซลมอนทั้งตัว: ท้องเงิน หลังเทาอมเขียว ข้างลำตัวชมพู ครีบหาง/หลัง
-      let i = new J(),
-        e = new R(new we(0.1, 16, 12), Ae(13942950, 0.35, { metalness: 0.3 }));
-      (e.scale.set(0.9, 1.15, 4.2), i.add(e));
-      let t = new R(new we(0.1, 16, 12, 0, Math.PI * 2, 0, Math.PI * 0.42), Ae(4610660, 0.4, { metalness: 0.25 }));
-      ((t.scale.set(0.93, 1.18, 4.25), (t.position.y = 0.004)), i.add(t));
-      let n = new R(new ee(0.012, 0.05, 0.62), Ae(15238784, 0.5));
-      ((n.position.set(0, -0.01, 0), (n.scale.x = 8.5)), i.add(n));
-      let s = new qe();
-      (s.setAttribute("position", new Fe([0, 0, -0.36, 0, 0.13, -0.56, 0, -0.13, -0.56], 3)), s.computeVertexNormals());
-      let o = new R(s, Ae(4610660, 0.5, { side: Ke }));
-      i.add(o);
-      let r = new qe();
-      (r.setAttribute("position", new Fe([0, 0.1, 0.05, 0, 0.19, -0.03, 0, 0.1, -0.12], 3)), r.computeVertexNormals());
-      i.add(new R(r, Ae(4610660, 0.5, { side: Ke })));
-      for (let a of [-1, 1]) {
-        let c = new R(new we(0.014, 8, 6), Ae(1118481, 0.2));
-        (c.position.set(a * 0.07, 0.03, 0.33), i.add(c));
-      }
-      return i;
-    }
-    let i = new J(),
-      e = k === "giant" ? 1.9 : 1,
-      t = Ae(k === "giant" ? 12729402 : 15762611, 0.45),
-      n = new R(new we(0.09, 14, 10), t);
-    (n.scale.set(1, 1, 2.6), (n.position.z = 0.17), i.add(n));
-    let s = new R(new yt(0.11, 0.14, 4), t);
-    ((s.rotation.x = Math.PI / 2), (s.position.z = 0.42), (s.scale.y = 0.25), i.add(s));
-    for (let o of [-1, 1]) {
-      let r = new R(new we(0.022, 8, 6), Ae(1118481, 0.2));
-      (r.position.set(o * 0.075, 0.03, -0.03), i.add(r));
-    }
-    for (let o = 0; o < 10; o++) {
-      let r = o / 10 * Math.PI * 2,
-        a = o >= 8 ? 0.42 : 0.24,
-        c = new R(new re(0.016, 0.006, a, 5), t);
-      ((c.rotation.x = Math.PI / 2 + Math.sin(r) * 0.25), (c.rotation.y = Math.cos(r) * 0.25), c.position.set(Math.cos(r) * 0.04, Math.sin(r) * 0.04, -0.08 - a / 2), i.add(c));
-    }
-    return (i.scale.setScalar(e), i);
-  }
   function ccsWhaleThrow(k) {
     let i = Le[0],
       e = ccsBaitDef[k];
@@ -1005,7 +971,7 @@ varying float vJz;
     if (!(t[k] > 0)) return void De(`ไม่มี${e.n} ซื้อได้ที่แผงปลาลุงทะเลริมหาด 🐟`, 2400);
     if (ccsBaitFly) return void De("รอเหยื่อลงน้ำก่อนนะ 🐟", 1200); // v129: กันโยนซ้อน (เหยื่อชิ้นแรกค้างกลางอากาศ)
     ((t[k] -= 1), qs());
-    let n = ccsBaitMesh(k);
+    let n = ccsBaitModel(k);
     K.add(n);
     let o = ccsWhFeedPt(),
       r = k === "salmon" && ccsOrcaBeg();
@@ -1029,9 +995,25 @@ varying float vJz;
       (Ai("whalefeed"), Ai("orcamouth"), ccsSnapSoon("🐳 ป้อนแซลมอนเข้าปากออร์กา", 0.05, "mouth"), (f.orca = d + ((ccsHG("shark") ? 2 : 1) + (ccsSetOn("sailor") ? 1 : 0)) * (ccsBuffOn("whale") ? 2 : 1)), Math.floor(f.orca / 5) > Math.floor(d / 5) && setTimeout(() => ccsWhGift("orca"), 1500), _t(z));
       return;
     }
-    let e = Math.min(1, i.t / 0.9);
-    if ((i.g.position.lerpVectors(i.from, i.to, e), (i.g.position.y = i.from.y + (Ph - i.from.y) * e + 3 * e * (1 - e)), (i.g.rotation.x += dt * 9), e < 1)) return;
-    (K.remove(i.g), ccsSplashW(i.to.clone(), Ph, 0.5), ke("splash"), (ccsBaitFly = null));
+    const flight = .85;
+    const e = Math.min(1, i.t/flight);
+    if (e < 1) {
+      i.g.position.lerpVectors(i.from, i.to, e);
+      i.g.position.y = i.from.y+(Ph-i.from.y)*e+3.6*e*(1-e);
+      i.g.rotation.set(-.85+e*1.88,Math.atan2(i.to.x-i.from.x,i.to.z-i.from.z),Math.sin(e*4.5)*.46,"YXZ");
+      return;
+    }
+    if (!i.splashed) {
+      i.splashed = true;
+      ccsSplashW(i.to.clone(), Ph, i.k==="giant" ? .82 : .47);
+      ke("splash");
+    }
+    const sink = Math.min(1,(i.t-flight)/.63);
+    i.g.position.set(i.to.x,ccsSeaH(i.to.x,i.to.z)-.14-sink*.74,i.to.z);
+    i.g.rotation.x += dt*.62;
+    if (sink < 1) return;
+    K.remove(i.g);
+    ccsBaitFly = null;
     let t = ccsBaitDef[i.k].who,
       n = ccsWh.pods.find((a) => a.k === t);
     if (!n || !n.m[0]) return void De(`${ccsWhInfo[t].n}ยังไม่อยู่แถวนี้ ลองใหม่อีกทีนะ`, 2200);

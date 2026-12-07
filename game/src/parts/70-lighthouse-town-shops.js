@@ -31,7 +31,7 @@
   // v81: ประภาคารบนเกาะเล็กกลางทะเล (โมเดล Lighthouse) · ลำแสงหมุนตอนกลางคืน
   var ccsLH = { g: null, beam: null, glow: null, lampM: null, t: 0 };
   function ccsLighthouse() {
-    if (ccsLH.g || !ze("lighthouse")) return;
+    if (ccsLH.g) return;
     let i = new J();
     (i.position.set(41, 0, Rt + 94), K.add(i)); // v82: ไกลออกไปอีก ~20%
     let e = (d, u) => {
@@ -62,22 +62,12 @@
         let m = je("coconut_palm", 5.5);
         (m.position.set(d, 1.6, u), (m.rotation.y = p), i.add(m));
       }
-    let r = je("lighthouse", 15);
-    (r.position.set(0, 1.55, 0), i.add(r));
-    let a = 0;
-    (r.updateMatrixWorld(!0),
-      r.traverse((d) => {
-        let u = d;
-        if (!u.isMesh) return;
-        ((u.castShadow = !1), (u.receiveShadow = !1));
-        for (let p of Array.isArray(u.material) ? u.material : [u.material])
-          /LampGlass|Window/.test(p.name) && ((p.emissive = new ae(16766336)), (p.emissiveIntensity = 0.2), (p.toneMapped = !1), /LampGlass/.test(p.name) && (ccsLH.lampM = p));
-        if (u.name === "Lamp" || /LampGlass/.test(u.material?.name ?? "")) {
-          let p = new mt().setFromObject(u);
-          a = Math.max(a, (p.min.y + p.max.y) / 2 - i.position.y);
-        }
-      }));
-    a || (a = 1.55 + 15 * 0.74);
+    const {tower,lamp,windowMat,focalHeight} = ccsLighthouseTower();
+    tower.position.y = 1.52;
+    i.add(tower);
+    ccsLH.lampM = lamp;
+    ccsLH.windowM = windowMat;
+    const a = tower.position.y+focalHeight;
     // ลำแสง: กรวยใส 2 อัน หันออกคนละทาง หมุนรอบเสา
     let c = document.createElement("canvas");
     ((c.width = 4), (c.height = 128));
@@ -88,10 +78,10 @@
       g = new J();
     g.position.set(0, a, 0);
     for (let d of [1, -1]) {
-      let u = new re(0.25, 5.5, 75, 20, 1, !0);
-      u.translate(0, -37.5, 0);
+      let u = new re(0.21, 3.75, 84, 18, 1, true);
+      u.translate(0, -42, 0);
       let p = new R(u, f);
-      ((p.rotation.z = (d * Math.PI) / 2), (p.rotation.x = 0), (p.userData.noOcc = !0), (p.frustumCulled = !1), g.add(p));
+      ((p.rotation.z = (d * Math.PI) / 2), (p.rotation.y = d * 0.10), (p.userData.noOcc = !0), (p.frustumCulled = !1), g.add(p));
     }
     i.add(g);
     let y = new zi(new vi({ map: CC, color: 16771776, transparent: !0, opacity: 0.9, depthWrite: !1, blending: $i, fog: !1 }));
@@ -100,10 +90,22 @@
   }
   function ccsLighthouseTick(i) {
     if (!ccsLH.g) return;
-    let e = 1 - Math.min(1, Math.max(0, (Math.sin((j.time - 0.25) * Math.PI * 2) + 0.15) * 3));
-    ((ccsLH.t += i), (ccsLH.beam.rotation.y = ccsLH.t * 0.7), (ccsLH.beam.visible = e > 0.02 && !Se), (ccsLH.beamM.opacity = 0.42 * e));
-    ((ccsLH.glow.material.opacity = 0.25 + e * 0.75 * (0.8 + 0.2 * Math.sin(ccsLH.t * 6))), ccsLH.glow.scale.setScalar(4 + e * 6));
-    ccsLH.lampM && (ccsLH.lampM.emissiveIntensity = 0.2 + e * 2.5);
+    const sun = Math.sin((j.time-.25)*Math.PI*2);
+    const night = 1-ccsWhEase((sun+.19)/.37);
+    const mist = Math.max(Math.max(0, co.cur.o-.27)*.71, co.cur.r*.79);
+    const active = Math.max(night, mist*.52);
+    ccsLH.t += i;
+    ccsLH.beam.rotation.y = ccsLH.t*.51;
+    ccsLH.beam.visible = active>.02 && !Se;
+    ccsLH.beamM.opacity = active*(.10+.29*mist);
+    const eye = Math.atan2(Lt.position.x-ccsLH.g.position.x,Lt.position.z-ccsLH.g.position.z);
+    const alignment = Math.abs(Math.sin(eye-ccsLH.beam.rotation.y));
+    const flash = alignment**42;
+    ccsLH.glow.visible = active>.03 && !Se;
+    ccsLH.glow.material.opacity = active*(.16+.60*flash);
+    ccsLH.glow.scale.setScalar(2.85+3.7*flash);
+    ccsLH.lampM.emissiveIntensity = active*(.95+1.35*flash);
+    ccsLH.windowM.emissiveIntensity = night*.9;
   }
   // v112: ทางเท้าใหม่จากโมเดล Sidewalk (บล็อกปูถนน + แถบอิฐแดง + ขอบคันหิน + รางหินคิวบ์)
   var ccsOldSW;
@@ -2190,13 +2192,18 @@
     ((x0.intensity = 0.19 + l * 1.25 + co.cur.flash * 2.2),
       x0.color.setHex(14478591).lerp(oa.setHex(3820154), Math.max(0, Math.min(1, (0.6 - l) / 0.5))),
       x0.groundColor.setHex(8034908).lerp(oa.setHex(1053720), Math.max(0, Math.min(1, (0.6 - l) / 0.5))),
-      (ii.intensity = l * 1.3 * (0.82 + 0.38 * CL)),
+      (ii.intensity = l * 1.3 * (0.82 + 0.38 * CL) * (1-.49*a)),
       ii.color.setHex(t.sun).lerp(oa.setHex(n.sun), s));
     let h = (i - 0.25) * Math.PI * 2;
     // v83: แสงต่ำมากตอนกลางคืน/เช้ามืดทำเงายาวคลุมทั้งหาด ตัดเป็นเส้นตรงที่ขอบเงา → ให้แสงสูงพอ และเงาจางลงตอนมืด
     ((ii.shadow.intensity = 0.25 + 0.75 * Math.max(0, Math.min(1, (l - 0.15) / 0.5))),
     sd.set(Math.cos(h) * 0.8, Math.max(0.6, Math.abs(Math.sin(h))), 0.45).normalize(),
-      h0.sunDir.value.copy(sd).setY(Math.sin(h)));
+      h0.sunDir.value.set(Math.cos(h)*.86,Math.sin(h),.36).normalize());
+    h0.sunCol.value.copy(ii.color);
+    h0.storm.value = r;
+    h0.rain.value = a;
+    h0.cloudCover.value = .45 + .45*(1-CL);
+    h0.daylight.value = Math.max(.05,Math.min(1,(l-.12)*1.25));
     let f = l < 0.6;
     {
       Dp.set(-Math.cos(h) * 0.8, -Math.sin(h) * 0.55, -0.6).normalize();

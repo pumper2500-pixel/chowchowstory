@@ -526,117 +526,9 @@ vec4 brk(vec2 xz, float t, float sh){
       o = new R(s, n);
     return ((o.rotation.x = -Math.PI / 2), (o.renderOrder = 2), { mesh: o, u: t });
   }
-  function K7(i) {
-    let n = document.createElement("canvas");
-    ((n.width = 512), (n.height = 288));
-    let s = n.getContext("2d"),
-      o = i,
-      r = () => ((o = (o * 16807) % 2147483647), (o - 1) / 2147483646),
-      a = [],
-      c = 9 + Math.floor(r() * 6);
-    for (let d = 0; d < c; d++) {
-      let u = d / (c - 1),
-        p = 512 * (0.14 + u * 0.72) + (r() - 0.5) * 40,
-        m = Math.sin(u * Math.PI),
-        E = 34 + m * 62 * (0.7 + r() * 0.5),
-        g = 288 * 0.74 - m * 70 - E * 0.35 + (r() - 0.5) * 18;
-      a.push([p, g, E]);
-    }
-    for (let d = 0; d < 7; d++) a.push([512 * (0.22 + r() * 0.56), 288 * (0.35 + r() * 0.2), 30 + r() * 34]);
-    for (let [d, u, p] of a) {
-      let m = s.createRadialGradient(d, u + p * 0.3, p * 0.2, d, u + p * 0.25, p * 1.05);
-      (m.addColorStop(0, "rgba(176,184,222,0.95)"),
-        m.addColorStop(0.75, "rgba(170,178,215,0.75)"),
-        m.addColorStop(1, "rgba(170,178,215,0)"),
-        (s.fillStyle = m),
-        s.beginPath(),
-        s.arc(d, u + p * 0.25, p * 1.05, 0, Math.PI * 2),
-        s.fill());
-    }
-    for (let [d, u, p] of a) {
-      let m = s.createRadialGradient(d - p * 0.2, u - p * 0.35, p * 0.1, d, u - p * 0.1, p * 0.95);
-      (m.addColorStop(0, "rgba(255,255,255,1)"),
-        m.addColorStop(0.6, "rgba(250,251,255,0.92)"),
-        m.addColorStop(1, "rgba(240,244,255,0)"),
-        (s.fillStyle = m),
-        s.beginPath(),
-        s.arc(d, u - p * 0.1, p * 0.95, 0, Math.PI * 2),
-        s.fill());
-    }
-    let l = s.createLinearGradient(0, 288 * 0.62, 0, 288 * 0.86);
-    (l.addColorStop(0, "rgba(160,170,210,0)"),
-      l.addColorStop(1, "rgba(150,160,205,0)"),
-      (s.fillStyle = l),
-      s.fillRect(0, 288 * 0.62, 512, 288 * 0.24),
-      (s.globalCompositeOperation = "destination-out"));
-    let h = s.createLinearGradient(0, 288 * 0.8, 0, 288 * 0.95);
-    (h.addColorStop(0, "rgba(0,0,0,0)"),
-      h.addColorStop(1, "rgba(0,0,0,1)"),
-      (s.fillStyle = h),
-      s.fillRect(0, 288 * 0.8, 512, 288 * 0.2));
-    let f = new ut(n);
-    return ((f.colorSpace = Ye), f);
-  }
-  var ccsCloudInfo = { mode: "loading", err: "" };
-  function dM(i) {
-    // v137: เมฆเป็นโมเดล 3D (cloud.glb = แผ่นภาพเมฆ 400 แผ่นซ้อนเป็นก้อน มีเงาในเนื้อเมฆ) แทนภาพเมฆ 2D แบบเดิม
-    //   โหลดไม่ได้ → กลับไปใช้ภาพเมฆแบบเดิม (K7)
-    let e = [],
-      mt3 = null;
-    // dM ถูกเรียกตอนสร้างฉาก ก่อนตัวโหลดโมเดล (Zt) ถูกกำหนด → เลื่อนไปโหลดหลังสคริปต์รันจบ · รอรายชื่อไฟล์บน Cloudflare (D4) ก่อนเหมือนโมเดลอื่น · โหลดพลาดลองใหม่ 2 ครั้ง
-    let ld = async () => {
-        await D4;
-        for (let k = 0; ; k++)
-          try {
-            return await Po(Zt("cloud"));
-          } catch (x) {
-            if (((ccsCloudInfo.err = String(x?.message ?? x)), k >= 2)) throw x;
-            await new Promise((w) => setTimeout(w, 1500 * (k + 1)));
-          }
-      };
-    Promise.resolve()
-      .then(ld)
-      .then((v) => {
-        let src = null;
-        (v.scene.updateMatrixWorld(!0), v.scene.traverse((o) => { o.isMesh && !src && (src = o); }));
-        let g = src.geometry.clone().applyMatrix4(src.matrixWorld);
-        mt3 = new be({ map: src.material.map, vertexColors: !0, transparent: !0, depthWrite: !1, fog: !1, side: 2, color: 16777215 });
-        for (let s = 0; s < 18; s++) {
-          let m = new R(g, mt3),
-            a = (s / 18) * Math.PI * 2 + Math.random() * 0.25,
-            c = 230 + Math.random() * 150,
-            l = 50 + Math.random() * 60;
-          (m.scale.set(l, l * (0.75 + Math.random() * 0.4), l * (0.8 + Math.random() * 0.5)),
-            (m.rotation.y = Math.random() * Math.PI * 2),
-            m.position.set(Math.cos(a) * c, 74 + Math.random() * 40 + (c - 230) * 0.12, Math.sin(a) * c), // ฐานเมฆอยู่เหนือขอบฟ้าเสมอ (ไม่ดูเหมือนเนินบนพื้น)
-            (m.renderOrder = -1),
-            (m.userData.noOcc = !0),
-            (m.userData.noMerge = !0),
-            (m.castShadow = m.receiveShadow = !1),
-            i.add(m),
-            e.push({ s: m, v: 0.8 + Math.random() * 1.2 }));
-        }
-        ((ccsCloudInfo.mode = "3d"), console.log("[cloud] 3D", e.length));
-      })
-      .catch((x) => {
-        ((ccsCloudInfo.mode = "2d-fallback"), (ccsCloudInfo.err = String(x?.message ?? x)), console.warn("[cloud] fallback", x));
-        try { localStorage.setItem("ccs-cloudErr", ccsCloudInfo.err); } catch {}
-        let t = [1, 2, 3, 4, 5, 6].map((s) => K7(s * 7919));
-        for (let s = 0; s < 26; s++) {
-          let r = new zi(new vi({ map: t[s % t.length], transparent: !0, depthWrite: !1, fog: !1, color: new ae(1, 1, 1) })),
-            a = (s / 26) * Math.PI * 2 + Math.random() * 0.2,
-            c = 230 + Math.random() * 150,
-            l = 90 + Math.random() * 90;
-          (r.scale.set(l, l * 0.56, 1), r.position.set(Math.cos(a) * c, 58 + Math.random() * 50 + (c - 230) * 0.15, Math.sin(a) * c), (r.renderOrder = -1), i.add(r), e.push({ s: r, v: 0.8 + Math.random() * 1.2, sp: 1 }));
-        }
-      });
-    return (s, o, r = 1) => {
-      for (let a of e) {
-        ((a.s.position.x += a.v * s), a.s.position.x > 420 && (a.s.position.x = -420));
-        a.sp && (a.s.material.color.copy(o), (a.s.material.opacity = r));
-      }
-      mt3 && (mt3.color.copy(o), (mt3.opacity = r));
-    };
+  var ccsCloudInfo = { mode: "procedural-sky", err: "" };
+  function dM() {
+    return (dt) => { h0.clock.value += dt; };
   }
   function fM(i) {
     // v183: เลิกใช้ลูกกลม low-poly เป็นหยดน้ำ (ดูเป็นเม็ดกลมหกเหลี่ยม) — หยดน้ำทั้งหมดไปอยู่ในระบบ GPU (ccsWSplash)
@@ -4053,8 +3945,8 @@ vec4 brk(vec2 xz, float t, float sh){
         y.connect(x).connect(c).connect(a).connect(g.destination),
         y.start());
     }
+    const rainTick = ccsMakeCoastalRain(i);
     let h = document.getElementById("flash"),
-      f = document.querySelector(".rain"),
       d = 3,
       u = 0,
       p = [],
@@ -4067,10 +3959,7 @@ vec4 brk(vec2 xz, float t, float sh){
         (m.r += (_.r - m.r) * S),
         (m.rb += (_.rb - m.rb) * S),
         document.body.classList.toggle("raining", m.r > 0.25),
-        f &&
-          ((f.style.opacity = w ? "0" : String(Math.min(1, m.r * 1.15))),
-          (f.style.display = m.r > 0.02 && !w ? "block" : "none"),
-          f.style.setProperty("--rs", m.r > 0.7 ? "0.32s" : "0.45s")),
+        rainTick(g, x, m.r, w, y),
         m.o > 0.55 && ((d -= g), d < 0))
       ) {
         d = 5 + Math.random() * 9;
@@ -4924,6 +4813,8 @@ vec4 brk(vec2 xz, float t, float sh){
         bottom: { value: new ae(16773590) },
         sunDir: { value: new H(0, 1, 0) },
         sunCol: { value: new ae(16774344) },
+        clock: { value: 0 }, storm: { value: 0 }, rain: { value: 0 },
+        daylight: { value: 1 }, cloudCover: { value: .5 }, skyDetail: { value: GE ? 0 : 1 },
       },
       t = new Qt({
         side: Wn,
@@ -4932,10 +4823,7 @@ vec4 brk(vec2 xz, float t, float sh){
         uniforms: e,
         vertexShader:
           "varying vec3 vP; void main(){ vP = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }",
-        fragmentShader: `uniform vec3 top; uniform vec3 bottom; uniform vec3 sunDir; uniform vec3 sunCol; varying vec3 vP;
-      void main(){ float h = clamp(vP.y*2.6+0.04,0.0,1.0); vec3 c = mix(bottom, top, pow(h,0.55)); c = mix(c, top*0.82, smoothstep(0.35,1.0,vP.y));
-        float s = max(dot(normalize(vP), normalize(sunDir)),0.0); c += sunCol * (pow(s,180.0)*0.9 + pow(s,8.0)*0.18);
-        gl_FragColor = vec4(c,1.0); }`,
+        fragmentShader: ccsCloudFragment,
       }),
       n = new R(new we(400, 32, 16), t);
     return ((n.renderOrder = -10), i.add(n), { dome: n, u: e });
