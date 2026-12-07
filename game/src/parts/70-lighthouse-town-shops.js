@@ -2560,7 +2560,7 @@
         (j.prevJy = j.jy),
         j.sleeping && (n.spd = 0),
         Qp(n, e),
-        (n.rig.root.position.y = j.gy + j.jy - j.wade),
+        (n.rig.root.position.y = ccsCoaster?.riding ? ccsCoaster.rider.y : j.gy + j.jy - j.wade),
         j.sleeping &&
           ((n.rig.body.scale.y = 0.82 + Math.sin(i / 600) * 0.03), (n.rig.body.position.y = Se === Rn ? 0 : -0.12)),
         JH(e, n),
