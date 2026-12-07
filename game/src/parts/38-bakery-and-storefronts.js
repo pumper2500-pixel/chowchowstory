@@ -185,18 +185,12 @@
     const glassF=new X({color:0xafc9cb,emissive:0xffd998,emissiveIntensity:0,transparent:true,opacity:.17,depthWrite:false,roughness:.15,side:Ke});
     const nightM=[], goods=theme.goods.map(c=>paint(c));
     const box=(a,b,c,mat,x,y,z)=>{const m=tt(a,b,c,mat,x,y,z);g.add(m);return m;};
-    const sign=(text,width,height,y)=>{
-      const map=ei(text,theme.accent,0xfff3db,768,126);
-      const material=new X({map,emissiveMap:map,emissive:0xffd9a1,emissiveIntensity:.12,roughness:.72});
-      nightM.push({m:material,day:.12,night:.77});
-      const m=new R(new Te(width,height),material);m.position.set(0,y,.134);g.add(m);
-    };
     box(w-.02,h,d-.78,wall,0,h/2,-(d+.78)/2);
     box(w+.12,.23,d-.16,plinth,0,.115,-d/2);
     box(w+.32,.22,d+.25,roof,0,h+.08,-d/2);
     box(w+.37,.08,d+.33,accent,0,h-.12,-d/2);
     box(w-.1,1.28,.77,wall,0,h-.64,-.387);
-    const doorW=def.id==="grocery"?1.82:1.38,doorH=2.98,bay=(w-doorW)/2-.30,bayY=1.89,bayH=2.27;
+    const doorW=def.id==="grocery"?2.14:1.44,doorH=2.98,bay=(w-doorW)/2-.30,bayY=1.89,bayH=2.27;
     const backdrop=new X({map:$y(def),roughness:.83});
     for(const side of [-1,1]){
       const x=side*(doorW/2+bay/2+.085);
@@ -229,25 +223,8 @@
       box(doorW/2-.12,.23,.06,roof,side*doorW/4,.116,.063);
     }
     box(doorW+.45,.046,.87,plinth,0,.025,.39);
-    if(def.id==="groom"){
-      for(let i=0;i<13;i++){
-        const x=(i+.5)*w/13-w/2,mat=i%2?accent:wall;
-        box(w/13+.01,.084,1.16,mat,x,3.24,.56).rotation.x=.35;
-        box(w/13+.01,.135,.074,mat,x,2.99,1.075);
-      }
-    }else{
-      box(w+.17,.155,1.14,def.id==="petshop"?timber:roof,0,3.27,.49);
-      box(w,.03,.054,lampM,0,3.186,.88);
-    }
-    box(w-.34,.87,.125,accent,0,3.86,.06);
-    sign(theme.name,w*.75,.48,3.98);sign(theme.tag,w*.59,.20,3.63);
-    if(def.id==="clinic"){
-      const cross=paint(0xf3dbca);
-      box(.16,.54,.055,cross,w/2-.48,3.89,.142);
-      box(.54,.16,.055,cross,w/2-.48,3.89,.142);
-    }else if(def.id==="petshop"){
-      for(const side of [-1,1])for(let k=0;k<7;k++)box(.057,2.9,.04,timber,side*(w/2-.16-k*.055),1.62,.095);
-    }
+    ccsShopStreetDesign(g,def,nightM);
+    Lo(g);
     def.fz=def.z;def.top=h;g.userData.prop="shop";scene.add(g);
     return {group:g,door:new H(def.x,0,def.z+.9),glassM,lampM,nightM,glassF,vitrine:[],
       solid:{x:def.x,z:def.z-d/2,hw:w/2+.3,hd:d/2+.35}};

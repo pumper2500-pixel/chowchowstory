@@ -2956,6 +2956,7 @@
         l = i.origin.z + 0.6,
         h = new R(new Te(n, s), new X({ color: [16770026, 15136511, 16774084][a], roughness: 0.9 }));
       ((h.rotation.x = -Math.PI / 2), h.position.set(r, 0.015, 0.6), i.group.add(h));
+      ccsPenFurniture(i.group,r,.6,a);
       let f = n / 2,
         d = s / 2;
       for (let [u, p, m, E] of [
@@ -2965,13 +2966,13 @@
         [f, -d, f, d],
       ]) {
         let g = Math.hypot(m - u, E - p),
-          y = new R(new ee(g, 0.06, 0.05), e);
+          y = new R(new Dc(g, 0.065, 0.065,1,.025), e);
         (y.position.set(r + (u + m) / 2, 0.45, 0.6 + (p + E) / 2), (y.rotation.y = -Math.atan2(E - p, m - u)), i.group.add(y));
         for (let [x, b] of [
           [u, p],
           [m, E],
         ]) {
-          let w = new R(new re(0.05, 0.05, 0.55, 8), t);
+          let w = new R(new re(0.056, 0.076, 0.55, 12), t);
           (w.position.set(r + x, 0.27, 0.6 + b), i.group.add(w));
         }
       }
@@ -4266,8 +4267,10 @@
             u = a.key.startsWith("hat:") ? a.key.slice(4) : "",
             p = !!u && n.includes(u),
             m = p ? (pb(u) ? "ถอด" : "ใส่") : "ซื้อ";
-          // v185: ถูกจังมาร์ท — ใช้ emoji อาหารแทนภาพเรนเดอร์ตัวเล็กสำหรับของที่มี emoji ตรงตัว (ไม่ซ้ำกันในเมนู)
-          ccsMartEmo[a.key] ? (f = `<span class="emo">${ccsMartEmo[a.key]}</span>`) : (a.thumb || a.make) && (f = ccsThumb("w:" + a.key, a.thumb || a.make) || f);
+          if(i.def.id==="grocery" && ccsHasMarketFood(a.key))
+            f=`<span class="emo" data-market-thumb="${a.key}">${f}</span>`;
+          else if(ccsMartEmo[a.key]) f=`<span class="emo">${ccsMartEmo[a.key]}</span>`;
+          else if(a.thumb||a.make) f=ccsThumb("w:"+a.key,a.thumb||a.make)||f;
           return `<div class="row"><span class="ic">${f}</span><div><b>${h}</b><small>${p ? "✅ มีแล้ว" : a.price + " 💰"}${d ? " \xB7 " + d : ""}</small></div><button data-ware="${c}" ${!p && z.money < a.price ? "disabled" : ""}>${m}</button></div>`;
         })
         .join(""),
@@ -4278,6 +4281,7 @@
       r = i.def.id === "grocery" ? _T("grocery") : "";
     (Gi(`${i.def.name} 🛍`, `<p class="note">💰 ${z.money}</p>${o}${s}${r}`),
       r && ST(i.inside.keeperSpot, () => v1(i)),
+      i.def.id==="grocery" && ccsMarketMenuThumbnails(),
       document.getElementById("toCat")?.addEventListener("click", () => {
         (ke("pop"), OE());
       }),

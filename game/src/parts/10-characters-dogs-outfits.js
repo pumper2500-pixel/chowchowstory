@@ -4171,7 +4171,8 @@ ${ccsLifeGL}
   function jy(i) {
     if (i === "grocery" || i === "pet")
       return Cn(i === "pet" ? 14267498 : 13208139, i === "pet" ? "#9a7a3a" : "#8a5a2b");
-    let e = { chow: ["#ffe3ea", "#fff6e5"], clinic: ["#f4f8fb", "#dfeaf1"], groom: ["#d9f1fb", "#ffffff"] },
+    if(i==="petshop")return Cn(0xc6a37a,"#9a7957");
+    let e = { chow: ["#ffe3ea", "#fff6e5"], clinic: ["#eeeae0", "#dfe9e3"], groom: ["#f0dbd5", "#fff3e4"] },
       [t, n] = e[i] ?? ["#eee", "#fff"];
     return Qr(256, 256, (s) => {
       for (let o = 0; o < 4; o++)
@@ -4288,7 +4289,7 @@ ${ccsLifeGL}
       h = o
         ? new X({ map: N7(a, c), roughness: 0.35, metalness: 0.05 })
         : new X({ map: jy(i.id), roughness: i.id === "clinic" || i.id === "groom" ? 0.35 : 0.75 });
-    o || h.map.repeat.set(4, 3);
+    if(!o)h.map.repeat.set(i.id==="petshop"?2:4,3);
     let f = new X({ map: o ? G7() : $y(i), roughness: 0.9, side: Ke }),
       d = new R(new Te(a, c), h);
     ((d.rotation.x = -Math.PI / 2), (d.receiveShadow = !0), r.add(d));
@@ -4364,7 +4365,13 @@ ${ccsLifeGL}
           (U.position.set(Y - 0.45, 0.82, L.qz - 0.55), r.add(U));
         }
       }
-    } else (r.add(tt(3.6, 0.64, 0.9, g, x, 0.32, b)), r.add(tt(3.8, 0.08, 1.1, w, x, 0.68, b)));
+    } else {
+      const front=Ae({clinic:0x6d9b94,groom:0x9c6079,petshop:0x597a7d}[i.id]??0x935f41,.65);
+      ccsRoundedMesh(r,3.67,.63,.96,.13,front,x,.348,b);
+      ccsRoundedMesh(r,3.51,.53,.04,.018,g,x,.33,b+.484);
+      ccsRoundedMesh(r,3.82,.085,1.10,.04,w,x,.684,b);
+      ccsRoundedMesh(r,3.40,.07,.044,.019,Ae(0xc19360,.37,{metalness:.4}),x,.57,b+.511);
+    }
     if (!o) {
       // v204: กล่องแดงบนเคาน์เตอร์ → คลินิก: กล่องปฐมพยาบาลขาวกาชาดแดง · ร้านอื่น: เครื่องคิดเงิน
       if (i.id === "clinic" && typeof ccsCrossTex == "function") {
@@ -4386,13 +4393,13 @@ ${ccsLifeGL}
     }
     for (let k of [-4, 0, 4]) {
       // v82: โคมกระดาษสาแบบเดียวกับบ้านข้าวต้ม ทุกร้าน
-      if (!ccsRiceLamp(r, k, l, 0)) {
+      if (o && !ccsRiceLamp(r, k, l, 0)) {
         let D = new R(new yt(0.45, 0.35, 16, 1, !0), Ve(i.trim, 0.6, { side: Ke }));
         (D.position.set(k, l - 0.6, 0), r.add(D));
         let L = new R(new we(0.14, 10, 8), new be({ color: 16773568 }));
         (L.position.set(k, l - 0.75, 0), r.add(L));
       }
-      let q = new En(16767392, 8, 12, 1.6);
+      let q = new En(i.id==="clinic"?0xe4f5ff:0xffe2c5, o?8:6, 12, 1.6);
       (q.position.set(k, l - 0.9, 0), r.add(q));
     }
     let v = new En(16773336, 4, 16, 1.4);
@@ -4411,7 +4418,7 @@ ${ccsLifeGL}
           (te.rotation.y = L),
           $ ? o && te.add(tt(q, 2.2, 0.06, S, 0, 1.1, 0)) : te.add(tt(q, 2.2, 0.08, S, 0, 1.1, -0.35)));
         for (let U of [0.05, 0.75, 1.45, 2.15])
-          if ((te.add(tt(q, 0.08, $ ? 1.3 : 0.7, _, 0, U, 0)), M))
+          if ((ccsRoundedMesh(te,q,.08,$?1.3:.7,.034,_,0,U,0), M))
             for (let W of $ ? [-0.66, 0.66] : [0.36]) te.add(tt(q, 0.09, 0.02, M, 0, U + 0.02, W));
         for (let U of [-q / 2, q / 2]) te.add(tt(0.08, 2.2, $ ? 1.3 : 0.7, o ? S : _, U, 1.1, 0));
         r.add(te);

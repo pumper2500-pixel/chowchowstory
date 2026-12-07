@@ -1170,16 +1170,30 @@ vec4 brk(vec2 xz, float t, float sh){
       x = Ae(0xd8ad55, 0.73),
       b = Ae(0x386a72, 0.65),
       w = (M, T, A) => new H(M, T, A);
+    const steel=Ae(0x5c6c6d,.38,{metalness:.5}),
+      grip=new X({map:ccsAgilityTunnelFabric(),roughness:.82}),
+      rubber=Ae(0x314044,.89);
+    const round=(group,w,h,d,edge,mat,x,y,z)=>ccsRoundedMesh(group,w,h,d,edge,mat,x,y,z);
+    const brace=(group,a,b,r,mat=steel)=>{
+      const start=new H(...a),end=new H(...b),axis=end.clone().sub(start);
+      const part=new R(new re(r,r,axis.length(),8),mat);
+      part.position.copy(start).lerp(end,.5);
+      part.quaternion.setFromUnitVectors(new H(0,1,0),axis.normalize());
+      group.add(part);return part;
+    };
     {
       let M = t + 3,
         T = [e + 4, e + 7, e + 10];
       for (let C of T) {
         for (let k of [-1, 1]) {
-          let D = new R(new ee(0.1, 0.8, 0.1), y);
-          (D.position.set(C, 0.4, M + k * 0.8), o.add(D));
+          round(o,.14,.77,.16,.039,y,C,.385,M+k*.8);
+          round(o,.21,.063,.20,.026,rubber,C,.032,M+k*.8);
+          round(o,.155,.088,.173,.035,b,C,.751,M+k*.8);
+          for(const h of [.35,.48,.60])round(o,.079,.053,.16,.023,steel,C+.065,h,M+k*.775);
         }
-        let P = new R(new re(0.04, 0.04, 1.6, 8), g);
-        ((P.rotation.x = Math.PI / 2), P.position.set(C, 0.48, M), o.add(P));
+        brace(o,[C,.48,M-.80],[C,.48,M+.80],.052,g);
+        for(const z0 of [-.62,-.19,.24,.65])
+          brace(o,[C,.48,M+z0-.044],[C,.48,M+z0+.044],.054,y);
         let I = new R(new re(0.04, 0.04, 1.6, 8), y);
         ((I.rotation.x = Math.PI / 2),
           I.position.set(C, 0.22, M),
@@ -1209,15 +1223,21 @@ vec4 brk(vec2 xz, float t, float sh){
         A = new J();
       A.position.set(M, 0, T);
       for (let D of [-1, 1]) {
-        let L = new R(new ee(0.14, 2.6, 0.14), b);
-        (L.position.set(0, 1.3, D * 1.25), A.add(L));
+        round(A,.21,2.59,.20,.05,b,0,1.295,D*1.25);
+        round(A,.27,.087,.23,.029,rubber,0,.045,D*1.25);
+        brace(A,[0,2.03,D*1.25],[0,2.57,D*.95],.039,steel);
       }
-      let F = new R(new ee(0.14, 0.14, 2.64), b);
-      ((F.position.y = 2.6), A.add(F));
+      round(A,.21,.18,2.70,.062,b,0,2.61,0);
       let C = new R(new vt(0.78, 0.17, 12, 32), Ae(2829099, 0.85));
       ((C.rotation.y = Math.PI / 2), (C.position.y = 1.25), A.add(C));
       let P = new R(new vt(0.78, 0.175, 6, 32, Math.PI / 2), x);
       ((P.rotation.y = Math.PI / 2), (P.position.y = 1.25), A.add(P));
+      const treadRubber=Ae(0x606168,.82);
+      for(let i=0;i<24;i++){
+        const angle=i*Math.PI/12;
+        const block=round(A,.163,.031,.069,.014,treadRubber,0,1.25+Math.cos(angle)*.936,Math.sin(angle)*.936);
+        block.rotation.x=angle;
+      }
       for (let D of [-1, 1]) {
         let L = new R(new re(0.02, 0.02, 0.95, 4), y);
         (L.position.set(0, 2.1, D * 0.72), (L.rotation.x = D * 0.75), A.add(L));
@@ -1239,10 +1259,10 @@ vec4 brk(vec2 xz, float t, float sh){
       let M = (t + s) / 2,
         T = [0, 1, 2, 3, 4, 5].map((F) => e + 3 + F * 0.95);
       for (let [F, C] of T.entries()) {
-        let P = new R(new re(0.035, 0.035, 1.1, 8), F % 2 ? x : b);
-        (P.position.set(C, 0.55, M), o.add(P));
-        let I = new R(new re(0.12, 0.12, 0.05, 10), y);
-        (I.position.set(C, 0.03, M), o.add(I));
+        brace(o,[C,.04,M],[C,1.1,M],.048,F%2?x:b);
+        for(const y0 of [.22,.63,.98])brace(o,[C,y0,M],[C,y0+.10,M],.0495,y);
+        const foot=new R(new re(.079,.133,.061,14),rubber);
+        foot.position.set(C,.031,M);o.add(foot);
       }
       let A = [w(e + 1.4, 0, M)];
       for (let [F, C] of T.entries()) {
@@ -1267,10 +1287,13 @@ vec4 brk(vec2 xz, float t, float sh){
         F = ccsAgilityTunnelFabric(),
         C = new R(new re(1, 1, A - T, 28, 1, !0), new X({ map: F, side: Ke, roughness: 0.7 }));
       ((C.rotation.z = Math.PI / 2), C.position.set((T + A) / 2, 0.85, M), o.add(C));
-      for (let P of [T, A]) {
-        let I = new R(new vt(1, 0.08, 6, 28), y);
-        ((I.rotation.y = Math.PI / 2), I.position.set(P, 0.85, M), o.add(I));
+      for(let i=0;i<=14;i++){
+        const end=i===0||i===14;
+        const ring=new R(new vt(end?1:1.004,end?.082:.025,8,30),end?y:b);
+        ring.rotation.y=Math.PI/2;ring.position.set(T+(A-T)*i/14,.85,M);o.add(ring);
       }
+      for(const x0 of [T+.52,A-.52])for(const side of [-1,1])
+        round(o,.48,.22,.15,.047,rubber,x0,.114,M+side*.95);
       (r.push(
         { x: (T + A) / 2, z: M - 1, hw: (A - T) / 2, hd: 0.06 },
         { x: (T + A) / 2, z: M + 1, hw: (A - T) / 2, hd: 0.06 },
@@ -1296,10 +1319,18 @@ vec4 brk(vec2 xz, float t, float sh){
           L = new R(new ee(D, 0.1, 1.8), C);
         (L.position.set(T + (k * F) / 2, A / 2, M), (L.rotation.z = -k * Math.atan2(A, F)), o.add(L));
         ccsAgilityTread(D, 1.8, c, L);
+        for(const side of [-1,1]){
+          round(L,D-.09,.21,.088,.038,b,0,-.141,side*.839);
+          round(L,D-.09,.036,.031,.015,y,0,-.104,side*.893);
+        }
         let q = new R(new ee(D * 0.3, 0.105, 1.81), x);
         (q.position.set(T + k * (F - D * 0.15 * Math.cos(Math.atan2(A, F))), D * 0.15 * Math.sin(Math.atan2(A, F)), M),
           (q.rotation.z = L.rotation.z),
           o.add(q));
+      }
+      for(const side of [-1,1]){
+        brace(o,[T-1.79,.22,M+side*.78],[T+1.79,.22,M+side*.78],.052);
+        brace(o,[T-.88,.22,M+side*.78],[T+.62,1.0,M+side*.78],.037);
       }
       E.push((k, D) => (Math.abs(D - M) < 0.95 && Math.abs(k - T) < F ? A * (1 - Math.abs(k - T) / F) + 0.05 : 0));
       let P = w(T - F - 0.9, 0, M),
@@ -1326,13 +1357,17 @@ vec4 brk(vec2 xz, float t, float sh){
       ccsAgilityTread(Math.hypot(P, F), 0.85, c, I);
       let k = new R(new ee(A - T - 2 * P, 0.1, 0.85), C);
       (k.position.set((T + A) / 2, F, M), o.add(k));
+      for(const plank of [I,k])for(const side of [-1,1])
+        round(plank,plank.geometry.parameters.width-.043,.172,.063,.026,b,0,-.128,side*.379);
       let D = new R(new ee(Math.hypot(P, F), 0.09, 0.85), C);
       (D.position.set(A - P / 2, F / 2, M), (D.rotation.z = -Math.atan2(F, P)), o.add(D));
       ccsAgilityTread(Math.hypot(P, F), 0.85, c, D);
+      for(const side of [-1,1])round(D,Math.hypot(P,F)-.043,.172,.063,.026,b,0,-.128,side*.379);
       for (let q of [T + P + 0.2, (T + A) / 2, A - P - 0.2])
         for (let $ of [-1, 1]) {
-          let te = new R(new ee(0.06, F, 0.06), y);
-          (te.position.set(q, F / 2, M + $ * 0.36), o.add(te));
+          brace(o,[q,.070,M+$*.38],[q,F-.05,M+$*.34],.053,steel);
+          round(o,.26,.057,.118,.024,rubber,q,.035,M+$*.36);
+          brace(o,[q,.29,M+$*.33],[q+.21,.62,M+$*.34],.025,b);
         }
       E.push((q, $) =>
         Math.abs($ - M) > 0.45 || q < T || q > A
@@ -1366,6 +1401,9 @@ vec4 brk(vec2 xz, float t, float sh){
       (P.position.set(T, F, M), (P.userData.noMerge = !0), o.add(P));
       let I = new R(new ee(A, 0.08, 0.7), new X({ map: Cn(16765503, "#c99a00"), roughness: 0.7 }));
       P.add(I);
+      for(const side of [-1,1])round(P,A-.084,.152,.063,.026,steel,0,-.104,side*.323);
+      brace(o,[T,.33,M-.37],[T,.33,M+.37],.048,steel);
+      for(const side of [-1,1])round(o,.36,.065,.17,.025,rubber,T,.034,M+side*.23);
       for (let q of [-1, 1]) {
         let $ = new R(new ee(0.5, 0.085, 0.71), b);
         (($.position.x = q * (A / 2 - 0.25)), P.add($));
@@ -1405,8 +1443,10 @@ vec4 brk(vec2 xz, float t, float sh){
       let M = t + 6.4,
         T = e + 12.5;
       for (let C = 0; C < 4; C++) {
-        let P = new R(new ee(0.42, 0.12, 1.3), C % 2 ? y : g);
-        (P.position.set(T + C * 0.6, 0.08, M), (P.rotation.z = 0.25), o.add(P));
+        const deck=round(o,.44,.14,1.30,.046,C%2?y:g,T+C*.6,.09,M);
+        deck.rotation.z=.25;
+        for(const side of [-1,1])
+          round(deck,.355,.053,.050,.023,steel,0,-.05,side*.613);
       }
       for (let C of [-0.45, 2.25])
         for (let P of [-1, 1]) {
@@ -1431,13 +1471,13 @@ vec4 brk(vec2 xz, float t, float sh){
         T = [n - 7.5, n - 5.7, n - 3.9],
         A = [Ae(16740241, 0.4), Ae(6080757, 0.4), Ae(10215773, 0.4)];
       T.forEach((C, P) => {
-        let I = new R(new vt(0.5, 0.05, 8, 28), A[P]);
+        let I = new R(new vt(.514,.064,10,32),A[P]);
         ((I.rotation.y = Math.PI / 2), I.position.set(C, 0.75, M), o.add(I));
         for (let k of [-1, 1]) {
-          let D = new R(new re(0.04, 0.04, 1.3, 6), y);
-          (D.position.set(C, 0.65, M + k * 0.55),
-            o.add(D),
-            r.push({ x: C, z: M + k * 0.55, hw: 0.06, hd: 0.06, low: !0 }));
+          brace(o,[C,.043,M+k*.55],[C,1.3,M+k*.55],.046,y);
+          round(o,.18,.055,.15,.023,rubber,C,.03,M+k*.55);
+          round(o,.104,.18,.10,.031,steel,C,.75,M+k*.55);
+          r.push({x:C,z:M+k*.55,hw:.06,hd:.06,low:!0});
         }
       });
       let F = [w(T[0] - 1.8, 0, M)];
@@ -1459,17 +1499,18 @@ vec4 brk(vec2 xz, float t, float sh){
     {
       let M = (t + s) / 2,
         T = e + 13.5,
-        A = 0.55,
-        F = new R(new ee(1.3, 0.1, 1.3), Ae(4163272, 0.5));
-      (F.position.set(T, A, M), o.add(F));
+        A = .55;
+      round(o,1.3,.15,1.3,.060,b,T,A-.016,M);
+      round(o,1.21,.041,1.21,.017,grip,T,A+.038,M);
+      round(o,1.095,.038,1.095,.017,y,T,A-.14,M);
       for (let [k, D] of [
         [-0.55, -0.55],
         [0.55, -0.55],
         [-0.55, 0.55],
         [0.55, 0.55],
       ]) {
-        let L = new R(new ee(0.08, A, 0.08), y);
-        (L.position.set(T + k, A / 2, M + D), o.add(L));
+        brace(o,[T+k,.043,M+D],[T+.92*k,A-.04,M+.92*D],.048,y);
+        round(o,.151,.055,.151,.025,rubber,T+k,.032,M+D);
       }
       (E.push((k, D) => (Math.abs(k - T) < 0.62 && Math.abs(D - M) < 0.62 ? A + 0.06 : 0)),
         r.push({ x: T, z: M, hw: 0.65, hd: 0.65, low: !0 }));
@@ -1496,10 +1537,12 @@ vec4 brk(vec2 xz, float t, float sh){
         A = [0.3, 0.6, 0.9],
         F = [Ae(16748472, 0.5), Ae(16765503, 0.5), Ae(10215773, 0.5)];
       (T.forEach((k, D) => {
-        let L = new R(new ee(1, A[D], 1), F[D]);
-        (L.position.set(k, A[D] / 2, M),
-          o.add(L),
-          E.push((q, $) => (Math.abs(q - k) < 0.5 && Math.abs($ - M) < 0.5 ? A[D] + 0.04 : 0)));
+        const top=A[D];
+        round(o,.95,top-.083,.94,.038,F[D],k,top/2,M);
+        round(o,1,.071,1,.032,grip,k,top+.003,M);
+        round(o,.92,.056,.91,.024,rubber,k,.039,M);
+        round(o,.42,.045,.018,.008,y,k,Math.max(.14,top*.57),M+.474);
+        E.push((q,$)=>(Math.abs(q-k)<.5&&Math.abs($-M)<.5?A[D]+.04:0));
       }),
         r.push({ x: T[1], z: M, hw: 2, hd: 0.5, low: !0 }));
       let C = [w(T[0] - 2, 0, M)],

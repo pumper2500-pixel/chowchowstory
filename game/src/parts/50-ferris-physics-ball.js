@@ -2650,37 +2650,30 @@
       (k.position.set(A, 0.92, F), e.add(k), i.solids.push({ x: t.x + A, z: t.z + F, hw: 0.52, hd: 0.52 }));
     }
     for (let T of l) for (let [A, F] of F3(T.names, T.pts)) ad(e, A, F);
-    let w = (T, A, F) =>
-        !i.solids.some((C) => Math.abs(t.x + T - C.x) < C.hw + F && Math.abs(t.z + A - C.z) < C.hd + F) &&
-        Math.abs(T) < n / 2 - 1.6 &&
-        A > -s / 2 + 1.6 &&
-        A < s / 2 - 1.2,
-      v = [];
-    for (let T = 0, A = 0; T < 46 && A < 900; A++) {
-      let F = -n / 2 + 1 + r() * (n - 2),
-        C = -s / 2 + 1 + r() * (s - 2.5),
-        P = 0.6 + r() * 0.8,
-        I = 0.32 + r() * 0.25;
-      if (!w(F, C, P / 2 + 0.25) || v.some((L) => Math.hypot(L.x - F, L.y - C) < 1.3)) continue;
-      (v.push(new me(F, C)), T++);
-      let k = ro(sa[T % sa.length], Math.floor(r() * 8), P, I);
-      (k.position.set(F, 2.75 + r() * 0.9, C),
-        (k.rotation.y = (r() < 0.5 ? 0 : Math.PI / 2) + (r() - 0.5) * 0.3),
-        (k.userData.noOcc = !0),
-        e.add(k));
-      let D = new R(new re(0.004, 0.004, 4.4 - k.position.y, 4), new be({ color: 3355443 }));
-      (D.position.set(F, (4.4 + k.position.y + I / 2) / 2, C), e.add(D));
+    for (const [index,[x,z,yaw]] of [
+      [-7,-5,0],[-3.7,-5,.14],[.4,-5,-.12],[4.3,-5,0],
+      [-8.4,-2,Math.PI/2],[-8.4,1.1,Math.PI/2],[8.5,-3,-Math.PI/2],[8.5,.6,-Math.PI/2],
+      [-6.3,3.3,.13],[-2.55,2.4,-.13],[5.65,3.3,.14],[8.9,3.9,-.12],
+    ].entries()) {
+      const sign=ro(sa[index%sa.length],index%8,1.12,.34);
+      const y=4.01+(index%3)*.08;
+      sign.position.set(x,y,z);
+      sign.rotation.y=yaw;
+      sign.userData.noOcc=true;
+      const cord=new R(new re(.005,.005,4.53-y,6),a);
+      cord.position.set(x,(4.53+y)/2,z);
+      e.add(sign,cord);
     }
     let _ = [15073298, 16769280, 42576, 1929176, 16742912, 16732067],
       S = new qe();
     (S.setAttribute("position", new Fe([-0.13, 0, 0, 0.13, 0, 0, 0, -0.24, 0], 3)), S.computeVertexNormals());
     let M = _.map((T) => new be({ color: T, side: Ke, toneMapped: !1 }));
-    for (let T = 0; T < 7; T++) {
-      let A = -s / 2 + 1.2 + T * ((s - 2.4) / 6),
-        F = Math.floor(n / 0.32);
+    for (let T = 0; T < 4; T++) {
+      let A = -s / 2 + 1.2 + T * ((s - 2.4) / 3),
+        F = Math.floor(n / 0.38);
       for (let C = 0; C < F; C++) {
-        let P = -n / 2 + 0.2 + C * 0.32,
-          I = 4.25 - Math.sin((C / (F - 1)) * Math.PI) * 0.45,
+        let P = -n / 2 + 0.2 + C * 0.38,
+          I = 4.46 - Math.sin((C / (F - 1)) * Math.PI) * 0.19,
           k = new R(S, M[(C + T) % 6]);
         (k.position.set(P, I, A), (k.userData.noOcc = !0), e.add(k));
       }

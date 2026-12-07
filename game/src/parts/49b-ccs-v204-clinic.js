@@ -105,7 +105,7 @@
       white = mt2(16316664, 0.45),
       bm = (t, o = {}) => new be({ map: t, transparent: !0, ...o }),
       box = (w, h, d, m, x, y, z2) => {
-        let o = new R(new ee(w, h, d), m);
+        let o = new R(new Dc(w,h,d,1,Math.min(w,h,d)*.25), m);
         return (o.position.set(x, y, z2), (o.castShadow = !0), (o.receiveShadow = !0), G.add(o), o);
       },
       cyl = (r, h, m, x, y, z2, rt2 = r) => {
@@ -133,7 +133,9 @@
     box(1.38, 0.05, 0.75, mt2(5089495, 0.6), tx, th + 0.02, tz);
     plane(0.42, 0.42, bm(ccsCrossTex("#4da9d7")), tx, th + 0.047, tz).rotation.set(-Math.PI / 2, 0, 0);
     for (let [dx, dz] of [[-0.62, -0.32], [0.62, -0.32], [-0.62, 0.32], [0.62, 0.32]]) cyl(0.03, th - 0.06, steel, tx + dx, (th - 0.06) / 2, tz + dz);
-    box(1.3, 0.03, 0.66, steel, tx, 0.22, tz);
+    box(1.3,.055,.66,steel,tx,.22,tz);
+    box(1.40,.10,.78,mt2(0x5d8c8c,.73),tx,th-.056,tz);
+    for(const x of [-.61,.61])for(const z of [-.30,.30])cyl(.066,.046,mt2(0x526466,.64),tx+x,.036,tz+z);
     // บันไดเล็กให้น้องปีนขึ้นโต๊ะ
     box(0.5, 0.3, 0.42, mt2(5089495, 0.6), tx + 0.35, 0.15, tz + 0.66);
     // ---- เครื่องวัดชีพจร (บนรถเข็น) + เสาน้ำเกลือ + โคมไฟตรวจ ----
@@ -391,14 +393,14 @@
     let wood = new X({ color: 12884085, roughness: 0.7 }), cush = new X({ color: 5089495, roughness: 0.8 }), steel = new X({ color: 13687518, roughness: 0.3, metalness: 0.8 });
     let bx = W - 1.25, bz0 = 0.9, bL = 3.2;
     let add = (o, x, y, zz) => (o.position.set(x, y, zz), (o.castShadow = !0), (o.receiveShadow = !0), G.add(o), o);
-    add(new R(new ee(0.62, 0.08, bL), wood), bx, 0.44, bz0 + bL / 2);
-    add(new R(new ee(0.56, 0.06, bL - 0.1), cush), bx, 0.5, bz0 + bL / 2);
-    add(new R(new ee(0.08, 0.5, bL), wood), bx + 0.3, 0.72, bz0 + bL / 2);
+    add(new R(new Dc(.62,.08,bL,2,.038), wood), bx, 0.44, bz0 + bL / 2);
+    add(new R(new Dc(.56,.06,bL-.10,2,.029), cush), bx, 0.5, bz0 + bL / 2);
+    add(new R(new Dc(.10,.5,bL,2,.044), wood), bx + 0.3, 0.72, bz0 + bL / 2);
     for (let q of [0.15, bL / 2, bL - 0.15]) add(new R(new re(0.03, 0.03, 0.42, 8), steel), bx - 0.2, 0.21, bz0 + q), add(new R(new re(0.03, 0.03, 0.42, 8), steel), bx + 0.22, 0.21, bz0 + q);
     // กล่องใส่แมว (มีลูกกรงหน้า + ป้ายชื่อ) วางบนม้านั่ง
     let car = new J(), cm = new X({ color: 16745596, roughness: 0.5 });
     let at = (o, x, y, zz) => (o.position.set(x, y, zz), o);
-    (car.add(new R(new ee(0.46, 0.34, 0.36), cm)), car.add(at(new R(new ee(0.48, 0.05, 0.38), new X({ color: 15724527, roughness: 0.5 })), 0, 0.19, 0)));
+    (car.add(new R(new Dc(.46,.34,.36,2,.085), cm)), car.add(at(new R(new Dc(.48,.05,.38,2,.022), new X({ color: 15724527, roughness: 0.5 })), 0, 0.19, 0)));
     for (let k = -2; k <= 2; k++) car.add(at(new R(new re(0.008, 0.008, 0.26, 4), steel), -0.235, 0, k * 0.06));
     let face = new R(new Te(0.22, 0.2), new be({ map: ccsCvTex(128, 128, (g) => { (g.fillStyle = "#2b2219"), g.fillRect(0, 0, 128, 128), (g.font = "84px sans-serif"), (g.textAlign = "center"), (g.textBaseline = "middle"), g.fillText("🐱", 64, 70); }) }));
     ((face.position.set(-0.226, -0.01, 0)), (face.rotation.y = -Math.PI / 2), car.add(face));

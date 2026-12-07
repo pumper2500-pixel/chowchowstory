@@ -406,7 +406,7 @@
   }
   // รูปที่เมนูใช้แสดงของชิ้นนี้ (ของที่คาบ/วางต้องเหมือนรูปนี้เป๊ะ): รูปภาพร้าน → emoji เมนู → โมเดล 3D ที่ใช้ทำรูปเมนู
   function ccsMenuLook(k, ex, menu) {
-    let ff = menu ? null : ccsFoodFn(k);   // v196b: เมนู/เป้ใช้รูปแบบเดิม · โมเดลอาหารจริงเฉพาะตอนคาบ/วาง
+    const ff = !menu || ccsHasMarketFood(k) ? ccsFoodFn(k) : null;
     if (ff) return { t: "model", f: ff, w: ccsPackFind(k) ?? { label: ex?.l } };   // v196: อาหารจริงเป็นโมเดล 3D
     if (ex?.pic) return { t: "img", v: ex.pic };
     if (k.startsWith("st:")) return { t: "emo", v: ex?.icon ?? "🍖" };
@@ -2061,6 +2061,7 @@
   }
   // คืนฟังก์ชันสร้างโมเดลอาหารจริงของเมนูนี้ (ไม่มี → null)
   function ccsFoodFn(k) {
+    if (ccsHasMarketFood(k)) return () => ccsMarketFood(k);
     const pastry = ccsPastryKind(k);
     if (pastry) return () => ccsPastryModel(pastry);
     for (let [re2, f] of CCS_FOODMAP)

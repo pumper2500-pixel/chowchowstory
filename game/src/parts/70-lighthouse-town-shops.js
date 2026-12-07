@@ -331,6 +331,15 @@
       u.position.copy(ni);
       u.rotation.y = In;
       K.add(u);
+      const hasRack = ze("bread_rack");
+      const rack = hasRack ? je("bread_rack") : ccsBakerySideRack();
+      if (hasRack) rack.scale.multiplyScalar(1.25);
+      rack.position.copy(ni).addScaledVector(new H(Math.cos(In),0,-Math.sin(In)),-2.05)
+        .addScaledVector(new H(Math.sin(In),0,Math.cos(In)),.15);
+      rack.rotation.y = In - Math.PI / 2;
+      Lo(rack);
+      K.add(rack);
+      pt.push({x:rack.position.x,z:rack.position.z,hw:.6,hd:.6});
       pt.push({ x: ni.x, z: ni.z, hw: 0.8, hd: 1.6 });
       let p = mr() ? Zr(Fy) : Ic(Sh[3]),
         m = new H(Math.cos(In), 0, -Math.sin(In)),
@@ -1184,18 +1193,10 @@
     Wy.forEach((t, n) => {
       let s = ccsTownFacade(t, K);
       s.group.userData.prop = "shop";
-      let o = t.id === "grocery" && ze("donki_store"),
-        r = t.top ?? 4.54;
+      const o = t.id === "grocery" && ze("donki_store");
       pt.push(s.solid);
-      let a = Xy(t, K, new H(400 + n * 40, 0, 760), g4(t.id), VE.texture, t.id === "grocery" && ze("donki_store"));
-      if ((WE.set(a, iE(new H(t.x, 0, t.z), 1, a.W, 4.6, 1.45)), !r)) {
-        let f = (F4[t.id] ?? []).filter((d) => ze(d));
-        s.vitrine.forEach((d, u) => {
-          if (!f.length) return;
-          let p = je(f[(u * 5 + n) % f.length], 0.34);
-          (p.position.copy(d), (p.rotation.y = ((u % 3) - 1) * 0.35), K.add(p));
-        });
-      }
+      let a = Xy(t, K, new H(400 + n * 40, 0, 760), g4(t.id), VE.texture, o);
+      WE.set(a, iE(new H(t.x,0,t.z),1,a.W,4.6,1.45));
       if ((OH(t.id, a), CA(t.id, a), o && fA(a), t.id === "groom")) {
         let f = RM();
         (f.position.set(-4.7, 0, 3.7),
@@ -1205,19 +1206,11 @@
           a.solids.push({ x: a.origin.x - 4.7, z: a.origin.z + 3.7, hw: 1.1, hd: 0.65 }));
       }
       t.id === "clinic" && typeof ccsClinicDecor == "function" && ccsSafe(ccsClinicDecor, a);   // v204: ของในคลินิก
-      let c = vM(t, r, o);
-      (K.add(c.group),
-        I4.push(c),
-        c.group.updateMatrixWorld(!0),
-        c.group.traverse((f) => {
-          let d = f;
-          if (!d.isMesh) return;
-          let u = new mt().setFromObject(d),
-            p = u.getSize(new H());
-          if (u.min.y > 0.6 || p.y < 0.15 || u.min.z < t.z - 0.05 || Math.max(p.x, p.z) < 0.25) return;
-          let m = u.getCenter(new H());
-          pt.push({ x: m.x, z: m.z, hw: p.x / 2, hd: p.z / 2 });
-        }));
+      ccsTownInterior(a);
+      if(t.id==="grocery"){
+        for(const side of [-1,1])for(let i=0;i<3;i++)
+          pt.push({x:t.x+side*(1.43+i*.88),z:t.z+.72+(i%2)*.18,hw:.43,hd:.36});
+      }
       let l = Ic({ ...zy[n], plain: !0 });
       (l.root.position.copy(a.keeperSpot), K.add(l.root), kA(t, a));
       let h = new En(16763e3, 0, 11, 1.4);
