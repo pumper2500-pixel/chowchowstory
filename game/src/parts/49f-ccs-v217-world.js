@@ -411,7 +411,7 @@
     for (let c of A.cats) {
       if (Math.hypot(d.pos.x - c.p.x, d.pos.z - c.p.z) > 1.5 || c.st === "flee") continue;
       return (
-        nt(`🐈 ทักทายแมว${c.n}`, () => {
+        nt(`🐈 คุยหรือให้อาหารแมว${c.n}`, () => ccsCatFeedMenu(c, () => {
           ((c.greet = 2.5), c.rig?.uni && c.rig?.M && Io(c.rig, "happy"), ccsActPose(["tilt", "bow", "happy"][Math.floor(Math.random() * 3)], 2), ke("pop"));
           let k = "c" + c.n, first = !gd[k];
           gd[k] = 1;
@@ -419,7 +419,7 @@
           (m && ((z.money += m), Ei()), rt(`🐈 เมี้ยว~${m ? ` ของฝาก +${m}💰` : ""}`, c.p.clone().setY(0.9), "cool"));
           first && ccsDailyEv("animal");
           _t(z);
-        }),
+        })),
         !0
       );
     }
@@ -708,6 +708,8 @@
     if (F.id === "xmas") {
       ccsBuildChristmasTree(D, c);
       ccsBuildChristmasSnow(D);
+      D.artCenter=c.clone();
+      ccsWinterProps(D);
     } else if (F.id === "halloween") {
       for (let k = 0; k < 7; k++) {
         let a = (k / 7) * Math.PI * 2, p = add(new R(new we(0.4, 14, 10), new X({ color: 0xff7a1a, roughness: 0.6, emissive: 0xff5a00, emissiveIntensity: 0.5 })), Math.cos(a) * 2.6, 0.32, Math.sin(a) * 2.6);

@@ -2753,7 +2753,7 @@
       let n = t.shop && t.shop.stage !== "go" && t.shop.stage !== "enter";
       t.rig.root.visible = n ? !Se || Se === t.shop.ins : !Se && t.pos.distanceToSquared(e) < (pa ? 3025 : 5625);
     }
-    for (let t of wi) t.rig.root.visible = !Se && t.pos.distanceToSquared(e) < 5625;
+    for (let t of wi) t.rig.root.visible = !Se && t.rig.root.position.distanceToSquared(e) < 5625;
     if (pa && !Se) {
       let t = Nn.filter((n) => n.rig.root.visible && !(n.shop && n.shop.stage !== "go")).sort(
         (n, s) => n.pos.distanceToSquared(e) - s.pos.distanceToSquared(e),

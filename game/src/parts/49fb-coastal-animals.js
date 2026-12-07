@@ -227,6 +227,9 @@
   }
   function ccsUploadedTurtlePose(t,dt,time,moving,wet){
     const {body,limbs}=t.g.userData.uploadedTurtle;
+    if((t.deformWait??0)>0){t.deformWait-=dt;t.deformDt=(t.deformDt??0)+dt;return;}
+    dt+=t.deformDt??0;t.deformDt=0;
+    t.deformWait=Le[0]?.pos.distanceToSquared(t.p)>900?.16:.029;
     const strength=t.stroke=(t.stroke??0)+((moving?1:0)-(t.stroke??0))*(1-Math.exp(-dt*4));
     const beat=time*(wet?2.9:5.6)+t.seed;
     body.position.y=.012*strength*Math.sin(beat*2);

@@ -63,8 +63,8 @@
       const exit=gate.clone().add(new H(0,0,-1.0));
       const pathX=gate.x, archZ=gate.z-4.4;
       const tile=Ae(0xd3b493,.89);
-      for(let i=0;i<9;i++)
-        ccsRoundedMesh(K,2.75,.058,.60,.024,tile,pathX,.024,gate.z+.25-i*.61);
+      const pathStart=gate.z+.55, curb=Mt+.03;
+      ccsRoundedMesh(K,2.75,.058,pathStart-curb,.024,tile,pathX,.024,(pathStart+curb)/2);
       for(const side of [-1,1]){
         ccsRoundedMesh(K,.22,2.64,.22,.052,navy,pathX+side*1.62,1.32,archZ);
         pt.push({x:pathX+side*1.62,z:archZ,hw:.13,hd:.13});
@@ -80,7 +80,8 @@
       pt.push({x:root.position.x,z:root.position.z+3.3,hw:3.65,hd:24.8});
       K.add(root);
       mixer.setTime(0);
-      ccsCoaster={root,model,mixer,clip,vehicle,gate,seat,rider,railClock,railPower,exit,riding:false,elapsed:0};
+      const course=ccsCoasterCourse(clip,scale);
+      ccsCoaster={root,model,mixer,clip,vehicle,gate,seat,rider,railClock,railPower,exit,course,riding:false,elapsed:0};
     }catch(error){console.warn("Coaster asset",error);}
   }
   function ccsCoasterStart(){
@@ -88,9 +89,9 @@
     if(!ride||ride.riding||ride.auto||ccsRide||Se||ho||j.sleeping||Le[0].pos.distanceTo(ride.gate)>2.3)return;
     if(z.money<CCS_COASTER_PRICE)return void De("ตั๋วรถไฟเหาะราคา 50 💰",2000);
     z.money-=CCS_COASTER_PRICE;
-    ride.riding=true;ride.elapsed=0;
+    ride.riding=true;ccsResetCoasterMotion(ride);
     j.yaw=Math.PI+.16;j.pitch=.22;j.vy=0;
-    ccsActPose("sit",ride.clip.duration/3.8+2);
+    ccsActPose("sit",180);
     ride.audio=ccsCoasterAudio();
     ride.lastPosition=ride.vehicle.getWorldPosition(new H());
     ride.audioPosition=new H();
@@ -106,16 +107,18 @@
     ride.railClock.value=time;
     ride.railPower.value=night?1.30:0;
     if(!ride.riding&&!ride.auto)return;
-    ride.elapsed=Math.min(ride.clip.duration,ride.elapsed+dt*3.8);
-    ride.mixer.setTime(Math.min(ride.clip.duration-.001,ride.elapsed));
+    const finished=ccsAdvanceCoaster(ride,dt);
     if(ride.audio)ccsCoasterAudioTick(ride,dt);
     if(ride.guest?.phase==="aboard"){
       const guest=ride.guest;
-      ride.vehicle.localToWorld(guest.rig.root.position.set(.24,.28,-.42));
-      guest.rig.root.rotation.y=Math.atan2(ride.vehicle.matrixWorld.elements[8],ride.vehicle.matrixWorld.elements[10])+Math.PI;
+      const yaw=Math.atan2(ride.vehicle.matrixWorld.elements[8],ride.vehicle.matrixWorld.elements[10])+Math.PI;
+      ride.vehicle.localToWorld(guest.rig.root.position.set(.02,-.19,.38));
+      ccsGuestSeat(guest.rig,dt,yaw,.34);
+      ride.vehicle.getWorldQuaternion(guest.attitude??(guest.attitude=new At()));
+      guest.rig.root.quaternion.copy(guest.attitude).multiply(ccsCoasterForward);
       if(ride.elapsed>115&&!ride.cheered){ride.cheered=true;ccsCoasterCheer(ride.root.position);}
     }
-    if(ride.elapsed<ride.clip.duration)return;
+    if(!finished)return;
     if(ride.audio){
       for(const source of ride.audio.sources)source.stop(ride.audio.context.currentTime+.12);
       ride.audio.gain.gain.setTargetAtTime(0,ride.audio.context.currentTime,.03);
@@ -147,6 +150,43 @@
     Lt.lookAt(x,y+.45,z);
   }
 
+  const ccsCoasterForward=new At().setFromAxisAngle(new H(0,1,0),Math.PI);
+  function ccsCoasterCourse(clip,scale){
+    const key=clip.tracks.find(t=>t.name.endsWith(".position"));
+    const length=key.times.length, distances=new Float32Array(length);
+    let summit=0;
+    for(let i=1;i<length;i++){
+      const n=i*3, p=n-3, v=key.values;
+      distances[i]=distances[i-1]+Math.hypot(v[n]-v[p],v[n+1]-v[p+1],v[n+2]-v[p+2])*scale;
+      if(v[n+1]>v[summit*3+1])summit=i;
+    }
+    return {key,distances,total:distances[length-1],lift:distances[summit],scale};
+  }
+  function ccsResetCoasterMotion(ride){
+    ride.distance=0;ride.speed=.4;ride.sample=0;ride.elapsed=0;
+  }
+  function ccsAdvanceCoaster(ride,dt){
+    const {key,distances,total,lift}=ride.course;
+    let i=ride.sample;
+    const meters=Math.max(.001,distances[i+1]-distances[i]);
+    const grade=(key.values[(i+1)*3+1]-key.values[i*3+1])*ride.course.scale/meters;
+    const remaining=total-ride.distance;
+    const brakeSpeed=Math.sqrt(.9+2*3.1*remaining);
+    if(ride.distance<lift){
+      const chainSpeed=ride.distance<2?1.85:2.7;
+      ride.speed+=(chainSpeed-ride.speed)*Math.min(1,dt*2.4);
+    }else{
+      ride.speed=Math.max(1.35,Math.min(23,ride.speed+dt*(-9.81*grade-.15-.009*ride.speed**2)));
+    }
+    if(brakeSpeed<ride.speed)ride.speed=Math.max(brakeSpeed,ride.speed-dt*5.6);
+    ride.distance=Math.min(total,ride.distance+ride.speed*dt);
+    while(i<distances.length-2&&distances[i+1]<ride.distance)i++;
+    ride.sample=i;
+    const blend=Math.min(1,(ride.distance-distances[i])/Math.max(.00001,distances[i+1]-distances[i]));
+    ride.elapsed=key.times[i]+(key.times[i+1]-key.times[i])*blend;
+    ride.mixer.setTime(Math.min(ride.clip.duration-.001,ride.elapsed));
+    return ride.distance>=total;
+  }
   function ccsCoasterAudio(){
     const context=_i();
     if(!context)return null;

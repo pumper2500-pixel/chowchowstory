@@ -4237,7 +4237,7 @@
       ).join("");
     (Gi(
       "ร้านสัตว์เลี้ยง 🐶",
-      `<p class="note">💰 ${z.money} \xB7 เพื่อนของน้องตอนนี้ ${e.length}/${w1} ตัว</p>${Pr.map((q, s) => `<div class="row"><span class="ic">${q.sale?.icon ?? "🐶"}</span><div><b>${q.sale?.name ?? "เพื่อน"}</b><small>ตอนนี้: ${ccsCompMode(s) === "h" ? "🏠 เฝ้าบ้าน" : "🐾 เดินตาม"}</small></div><button data-cmode="${s}">${ccsCompMode(s) === "h" ? "🐾 ให้เดินตาม" : "🏠 ให้เฝ้าบ้าน"}</button></div>`).join("")}${t}<button class="catbtn" id="toToys">🧸 ดูของเล่น ตุ๊กตา ขนม</button>`,
+      `<p class="note">💰 ${z.money} \xB7 เพื่อนของน้องตอนนี้ ${e.length}/${w1} ตัว</p>${Pr.map((q, s) => `<div class="row"><span class="ic">${q.sale?.icon ?? "🐶"}</span><div><b>${q.sale?.name ?? "เพื่อน"}</b><small>ตอนนี้: ${ccsCompMode(s) === "h" ? "🏠 เฝ้าบ้าน" : "🐾 เดินตาม"}</small></div><button data-cmode="${s}">${ccsCompMode(s) === "h" ? "🐾 ให้เดินตาม" : "🏠 ให้เฝ้าบ้าน"}</button></div>`).join("")}${t}<button class="catbtn" id="toCatFood">🐱 ซื้ออาหารแมว</button><button class="catbtn" id="toToys">🧸 ดูของเล่น ตุ๊กตา ขนม</button>`,
     ),
       document.querySelectorAll("[data-dog]").forEach((n) =>
         n.addEventListener("click", () => {
@@ -4245,6 +4245,7 @@
         }),
       ),
       document.querySelectorAll("[data-cmode]").forEach((n) => n.addEventListener("click", () => (ccsCompSet(+n.dataset.cmode, ccsCompMode(+n.dataset.cmode) === "h" ? "f" : "h"), gb(i)))),
+      document.getElementById("toCatFood")?.addEventListener("click",()=>ccsCatFoodShop(()=>gb(i))),
       document.getElementById("toToys")?.addEventListener("click", () => v1(i, !0)));
   }
   var ccsMartEmo = {

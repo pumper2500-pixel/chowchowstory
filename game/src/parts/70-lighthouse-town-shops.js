@@ -2336,6 +2336,7 @@
       ccsFWTick(Math.min(0.05, e), t),
       ccsCoasterTick(Math.min(.05,e),t),
       ccsBoardwalkGuests(Math.min(.05,e)),
+      ccsBeachLife(Math.min(.05,e)),
       ccsVolcanoTick(Math.min(0.05, e), t),
       tl.update(e),
       ccsWTick(e),

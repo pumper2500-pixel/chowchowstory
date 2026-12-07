@@ -6637,7 +6637,7 @@ ${ccsLifeGL}
           let ve = new mt().setFromObject(T.obj);
           ((le = e.worldToLocal(ve.max.clone()).y - 0.07), C.copy(T.obj.position));
         }
-        F = Math.max(0.12, Math.min(0.95, he - le));
+        F = Math.max(0.12, Math.min(1.22, he - le + (T ? .075 : 0)));
       },
       k = (N, he) => {
         if (_ >= 0 || !b.length) return he(null);
@@ -6653,7 +6653,7 @@ ${ccsLifeGL}
           I());
       },
       D = new me(-0.24, -0.2),
-      L = new me(-0.25, 0.3),
+      L = new me(-0.25, 0.225),
       q = 0,
       $ = 0,
       te = 0,
@@ -6662,7 +6662,10 @@ ${ccsLifeGL}
           c && a.forEach((N, he) => f(N, new H(c[he].x + q, c[he].y - te, c[he].z + $))));
       },
       O = (N, he) => {
-        ((q = N - D.x), ($ = he - D.y), Y());
+        const tip=W();
+        q+=N-tip.x;
+        $+=he-tip.z;
+        Y();
       },
       U = (N) => {
         ((te = N), Y());
@@ -6776,19 +6779,29 @@ ${ccsLifeGL}
             let V = W();
             Q = V.y - (T ? T.obj.position.y : V.y);
           }
-          if ((x(T ? -0.1 : 0.18, le, 2.4), T)) {
+          if ((x(T ? .26 : .40, le, 4.3), T)) {
             let V = W(),
               B = (_ - 2.4) / 0.4;
             ((T.obj.position.x = ve(C.x, V.x, B)), (T.obj.position.z = ve(C.z, V.z, B)));
           }
         } else if (_ < 3.9) {
           let V = (_ - 2.8) / 1.1;
-          if ((U(ve(He, 0, V)), S && T)) (at(), slip((1 - gr) * (V < 0.25 ? 2.6 : 1.1)), _ - le < 2.8 && T && wake(T.obj.position.x, T.obj.position.y, T.obj.position.z, 2));
+          if ((U(ve(He, 0, V)), S && T)) (at(), slip(Math.max(0,.92-gr) * (V < 0.25 ? 1.45 : .55)), _ - le < 2.8 && T && wake(T.obj.position.x, T.obj.position.y, T.obj.position.z, 2));
           else if (T && !T.aw && _ - le < 2.8) ((S = !1), release(T));
         } else if (_ < 5.1) {
           let V = (_ - 3.9) / 1.2;
-          (O(ve(P.x, L.x, V), ve(P.z, L.y, V)), S && T ? (at(), slip((1 - gr) * 0.9)) : x(0, le));
-        } else if (_ < 5.6) (x(-0.55, le, 3), S && T && ((S = !1), release(T)), U(0));
+          (O(ve(P.x, L.x, V), ve(P.z, L.y, V)), S && T ? (at(), slip(Math.max(0,.92-gr) * .65)) : x(0, le));
+        } else if (_ < 5.6) {
+          O(L.x,L.y);U(0);
+          x(-0.55,le,3);
+          if(S&&T){
+            at();
+            // A suspended prize enters the open chute from above its lip.
+            T.top=inChute(T.obj.position.x,T.obj.position.z);
+            S=false;
+            release(T);
+          }
+        }
         else if (_ < 9 && act > 0) (O(D.x, D.y), U(0), y(0));
         else {
           (O(D.x, D.y), U(0), y(0), Pe.set(D.x, D.y));
@@ -6821,9 +6834,9 @@ ${ccsLifeGL}
             Math.hypot(He.obj.position.x - he.x, He.obj.position.z - he.z) - (He.obj.position.y > 1.1 ? 0.03 : 0);
           at < ve && ((ve = at), (le = He));
         }
-        ((T = ve < 0.15 ? le : null),
-          (gr = Math.max(0, Math.min(1, 1 - ve / 0.12)) * (0.6 + Math.random() * 0.4)),
-          (S = !!T && gr > 0.22),
+        ((T = ve < 0.145 ? le : null),
+          (gr = Math.max(0, Math.min(1, 1.13 - ve / 0.14)) * (0.83 + Math.random() * 0.17)),
+          (S = !!T && ve < .135),
           (M = -1),
           (Wn = null),
           I(),

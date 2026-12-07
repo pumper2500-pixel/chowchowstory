@@ -59,7 +59,7 @@
       let u = new R(new we(0.085, 10, 8), new be({ color: 16770992, toneMapped: !1 }));
       (u.position.set(0,-.61,0), d.g.add(u));
       let p = new zi(new vi({ map: r, color: 16764032, transparent: !0, depthWrite: !1, blending: $i, opacity: 0, toneMapped: !1 }));
-      (p.scale.setScalar(1.35), p.position.copy(u.position), d.g.add(p), l.push({ b: u, g: p, light: ccsCabLight(d.g) }));
+      (p.scale.setScalar(1.35), p.position.copy(u.position), d.g.add(p), l.push({ b: u, g: p }));
     }
     i.led={pts:[a,c],col:o,info:t,geo:s,cabL:l,mode:0,mt:0,bands:ccsWheelLightBands(i.hub)};
   }
@@ -70,7 +70,7 @@
     for (let o of n.pts) o.visible = t;
     for(const band of n.bands.bands)band.visible=t;
     for (let o of n.cabL) ((o.g.material.opacity = t ? 0.71 + 0.10 * Math.sin(e * 3 + o.b.id) : 0), (o.b.material.color.setHex(t ? 16770992 : 13421772)));
-    for (const lamp of n.cabL) lamp.light.intensity=t?2.0:0;
+    ccsCabinLightTick(n,i,t);
     if (!t){n.rise=0;return;}
     n.mt=(n.mt+i)%100;
     const index=Math.floor(n.mt/10), next=(index+1)%ccsWheelPatterns.length;
@@ -390,6 +390,11 @@
           (F.fragmentShader = F.fragmentShader.replace("#include <common>", "#include <common>\nuniform float uHaze; uniform vec3 uHazeCol;").replace("#include <dithering_fragment>", "#include <dithering_fragment>\ngl_FragColor.rgb = mix(gl_FragColor.rgb, uHazeCol, clamp(uHaze, 0.0, 0.9));")));
       };
     });
+    for(const [x,z,size,turn] of [[-119,52,.67,.72],[127,86,.58,-.96],[186,35,.38,.52]]){
+      const island=t.clone(true);island.position.set(x,Ph-3,z);
+      island.rotation.y=turn;island.scale.multiplyScalar(size);e.add(island);
+      island.traverse(mesh=>{if(mesh.isMesh){mesh.castShadow=false;mesh.receiveShadow=false;}});
+    }
     e.updateMatrixWorld(!0);
     let o = new mt().setFromObject(t),
       r = ccsSoftTex(),
@@ -803,7 +808,7 @@
     (lk(i, e), mT(i, e));
     let t = wi.length + Nn.length ? [...wi, ...Nn] : wi;
     for (let n of t) {
-      if (n.shop && n.shop.stage !== "go") continue;
+      if (n.boardwalk || n.beachVisit || (n.shop && n.shop.stage !== "go")) continue;
       if (n.fadeOut !== void 0) {
         Qi(n.rig, i, 0, null);
         continue;
@@ -3342,6 +3347,7 @@
       }
     ccsFieldPath(s);
     ccsCoasterLoad();
+    ccsLoadBoardwalkArt();
     let l = uA();
     K.add(l);
     let h = { m: l, pos: xt.clone(), vel: new H(), y: 0, vy: 0, r: 0.3 };

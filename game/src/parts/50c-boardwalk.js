@@ -1,6 +1,20 @@
-  function ccsCabLight(cabin){
-    const light=new En(0xffdfad,0,2.6,1.7);
-    light.position.set(0,-.54,0);cabin.add(light);return light;
+  function ccsCabinLightTick(led,dt,night){
+    if(!led.pool){
+      led.pool=Array.from({length:3},()=>{const lamp=new En(0xffdfad,0,2.6,1.7);K.add(lamp);return lamp;});
+    }
+    led.check=(led.check??0)-dt;
+    if(led.check<=0){
+      led.check=.22;
+      const now=(led.cameraLocal??(led.cameraLocal=new H())).copy(Lt.position).sub(ccsFW.root.position);
+      led.nearest=ccsFW.cabs.slice().sort((a,b)=>
+        a.g.position.distanceToSquared(now)-
+        b.g.position.distanceToSquared(now)).slice(0,3);
+    }
+    led.pool.forEach((light,i)=>{
+      const cabin=led.nearest[i]?.g;
+      light.intensity=night&&cabin?2.0:0;
+      if(night&&cabin)cabin.localToWorld(light.position.set(0,-.54,0));
+    });
   }
   function ccsTurtleDetour(from,to){
     const step=.8, cols=37, middle=18, minZ=Rt-9, rows=18;
@@ -24,8 +38,17 @@
     }
     return best;
   }
+  function ccsGuestSeat(rig,dt,yaw,height){
+    Qg(rig,true,yaw,height);
+    Qi(rig,dt,0,yaw);
+    if(!rig.bones&&rig.legs?.length){
+      rig.body.position.y=height-.68;
+      for(const leg of rig.legs)leg.rotation.x=-Math.PI*.45;
+    }
+  }
   function ccsRideGuestExit(guest,exit){
-    guest.phase="leave";guest.pos.copy(exit);
+    Qg(guest.rig,false);guest.rig.root.rotation.set(0,guest.rig.yaw,0);
+    guest.phase="leave";guest.leaveTime=0;guest.pos.copy(exit);guest.pos.y=b4(exit.x,exit.z);
     guest.goal.copy(guest.start);guest.rig.root.position.copy(guest.pos);
   }
   function ccsBoardwalkGuests(dt){
@@ -40,38 +63,52 @@
         const start=candidates.map(([x,z])=>gate.clone().add(new H(x,0,z)))
           .find(point=>ccsLOS(point.x,point.z,gate.x,gate.z,.39,true,.45));
         if(!start){owner.guestTimer=5;continue;}
-        const rig=Ic(Sh[isCoaster?2:4]);K.add(rig.root);
-        owner.guest={rig,start,pos:start.clone(),goal:gate.clone(),phase:"walk",elapsed:0};
+        const npc=wi.filter(npc=>!npc.boardwalk && !npc.shop && !npc.beachVisit && npc.seat===undefined &&
+          npc.pos.distanceTo(gate)<17 && ccsLOS(npc.pos.x,npc.pos.z,gate.x,gate.z,.4,true,.55))
+          .sort((a,b)=>a.pos.distanceToSquared(gate)-b.pos.distanceToSquared(gate))[0];
+        if(npc){
+          npc.boardwalk=true;
+          owner.guest={rig:npc.rig,npc,start:npc.pos.clone(),pos:npc.pos,goal:gate.clone(),phase:"walk",elapsed:0};
+        }else if(!owner.hadGuest){
+          const rig=Ic(Sh[isCoaster?2:4]);K.add(rig.root);
+          owner.guest={rig,start,pos:start.clone(),goal:gate.clone(),phase:"walk",elapsed:0};
+          owner.hadGuest=true;
+        }else{owner.guestTimer=4;continue;}
       }
       const g=owner.guest;
       if(g.phase==="aboard"){
         if(!isCoaster){
           g.elapsed+=Math.max(0,owner.spd??owner.w)*dt;
           const cab=owner.cabs[g.cab].g;
-          cab.localToWorld(g.rig.root.position.set(.19,-1.06,0));
-          g.rig.root.rotation.y=Math.PI*.33;
+          cab.localToWorld(g.rig.root.position.set(.23,-2.70,-.51));
+          ccsGuestSeat(g.rig,dt,0,.495);
           if(g.elapsed>Math.PI*2-.1&&Math.sin(owner.cabs[g.cab].a+owner.ang)<-.96)
             ccsRideGuestExit(g,gate.clone().add(new H(-.9,0,1.4)));
         }
         continue;
       }
-      const toward=g.goal.clone().sub(g.pos), dist=toward.length();
-      if(dist>.6){
+      const toward=g.goal.clone().sub(g.pos).setY(0), dist=toward.length();
+      if(g.phase==="leave")g.leaveTime+=dt;
+      if(dist>.6&&!(g.phase==="leave"&&g.leaveTime>12)){
         ccsSteerMove(g,toward.x/dist,toward.z/dist,1.8,dt,.36,true);
-        g.rig.root.position.copy(g.pos);Qi(g.rig,dt,1.8,g.stA??0);continue;
+        g.pos.y=b4(g.pos.x,g.pos.z);g.rig.root.position.copy(g.pos);Qi(g.rig,dt,1.8,g.stA??0);continue;
       }
       if(g.phase==="leave"){
-        K.remove(g.rig.root);owner.guest=null;owner.guestTimer=20;continue;
+        const npc=g.npc??{rig:g.rig,pos:g.pos,target:g.pos.clone(),speed:1.85,t:0,talkT:0,name:"คนเที่ยวชายหาด",face:1};
+        npc.boardwalk=false;npc.wait=.2;npc.path=g0(npc.pos);npc.target.copy(npc.path.shift()??npc.pos);
+        if(!g.npc)wi.push(npc);
+        owner.guest=null;owner.guestTimer=20;continue;
       }
       Qi(g.rig,dt,0,0);
       if(isCoaster){
         if(owner.riding||owner.auto)continue;
-        owner.auto=true;owner.elapsed=0;owner.cheered=false;
+        owner.auto=true;ccsResetCoasterMotion(owner);owner.cheered=false;
       }else{
         g.cab=owner.cabs.findIndex((cab,k)=>k!==ccsRide?.k&&Math.sin(cab.a+owner.ang)<-.965);
         if(g.cab<0)continue;
       }
       g.phase="aboard";g.elapsed=0;
+      ccsGuestSeat(g.rig,dt,0,isCoaster?.34:.495);
     }
   }
   function ccsCoasterCheer(position){
