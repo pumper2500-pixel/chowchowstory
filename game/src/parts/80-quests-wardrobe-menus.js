@@ -1366,7 +1366,7 @@
       e = new X({ map: Cn(9070127, "#5a3a1c"), roughness: 0.75 }),
       t = new X({ color: 13152156, roughness: 0.7 }),
       n = new X({ color: 2763306, roughness: 0.6, metalness: 0.5 }),
-      s = new X({ color: 15201279, roughness: 0.05, metalness: 0.1, transparent: !0, opacity: 0.18, depthWrite: !1 }),
+      s = ccsClearGlass(),
       o = 2.4,
       r = 2.45,
       a = (c, l, h, f, d, u, p) => {
@@ -1375,7 +1375,7 @@
       };
     const backdrop=new Te(o,r),uv=backdrop.attributes.uv,pos=backdrop.attributes.position;
     for(let i=0;i<uv.count;i++)uv.setXY(i,.5-(center-pos.getX(i))/width,(r/2+pos.getY(i))/height);
-    const outside=new R(backdrop,new be({map:view}));
+    const outside=new R(backdrop,new be({map:view,toneMapped:false}));
     outside.rotation.y=Math.PI;
     outside.position.set(0,.18+r/2,-.045);
     i.add(outside);
@@ -1385,8 +1385,8 @@
     let c = o / 2 + 0.04;
     for (let [l, h] of [[o / 4, -0.17], [-o / 4, -0.12]]) {
       (a(c, 0.1, 0.05, e, l, 0.25, h), a(c, 0.1, 0.05, e, l, r + 0.1, h), a(0.1, r - 0.06, 0.05, e, l - c / 2 + 0.05, 0.18 + r / 2, h), a(0.1, r - 0.06, 0.05, e, l + c / 2 - 0.05, 0.18 + r / 2, h));
-      let f = new R(new ee(c - 0.18, r - 0.26, 0.012), s);
-      (f.position.set(l, 0.18 + r / 2, h), i.add(f));
+      let f = new R(new Te(c - 0.18, r - 0.26), s);
+      (f.position.set(l, 0.18 + r / 2, h), f.renderOrder=3, i.add(f));
     }
     return (a(0.04, 0.34, 0.05, n, 0.1, 1.25, -0.21), a(0.04, 0.34, 0.05, n, -0.1, 1.25, -0.08), i);
   }
@@ -2138,10 +2138,10 @@
       (ha.fov = i.fov),
       (ha.aspect = i.aspect),
       (ha.near = i.near),
-      (ha.far = GE ? 32 : 60), // v79: วิวนอกหน้าต่างเห็นแค่ถนนหน้าร้าน ไม่ต้องวาดทั้งเมือง (เดิม ~2,100 draw call ต่อครั้ง)
+      (ha.far = i.far ?? (GE ? 32 : 60)), // v79: วิวนอกหน้าต่างเห็นแค่ถนนหน้าร้าน ไม่ต้องวาดทั้งเมือง (เดิม ~2,100 draw call ต่อครั้ง)
       ha.updateProjectionMatrix(),
       ha.lookAt(i.look),
-      dn.setRenderTarget(VE),
+      dn.setRenderTarget(i.target ?? VE),
       dn.render(K, ha),
       dn.setRenderTarget(null));
   }

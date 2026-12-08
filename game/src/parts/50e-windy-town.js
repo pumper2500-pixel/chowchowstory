@@ -58,15 +58,21 @@
       shader.vertexShader="varying vec3 treeLocal; uniform float treeClock, treeGust; attribute float leafMask;\n"+shader.vertexShader.replace(
         "#include <begin_vertex>",`#include <begin_vertex>
           treeLocal=position;
+          mat4 trunkFrame=modelMatrix;
           #ifdef USE_INSTANCING
-          vec3 treeWorld=(modelMatrix*instanceMatrix*vec4(position,1.)).xyz;
-          #else
-          vec3 treeWorld=(modelMatrix*vec4(position,1.)).xyz;
+          trunkFrame=modelMatrix*instanceMatrix;
           #endif
-          float fringe=clamp(dot(abs(normal),vec3(.44,.22,.44)),.12,.8);
-          float breeze=sin(treeClock*${palm?"2.3":"1.45"}+treeWorld.x*.94+treeWorld.z*.63);
-          transformed.x+=breeze*fringe*leafMask*treeGust*${palm?".058":".027"};
-          transformed.z+=cos(treeClock*1.35+treeWorld.z*.12)*leafMask*treeGust*${palm?".024":".012"};`);
+          vec3 treeWorld=(trunkFrame*vec4(position,1.)).xyz;
+          // Wind pushes the leaves in the same world direction regardless of tree orientation.
+          vec3 wind=normalize(vec3(.87,0.,.49));
+          vec3 localWind=vec3(dot(wind,normalize(trunkFrame[0].xyz)),
+            dot(wind,normalize(trunkFrame[1].xyz)),dot(wind,normalize(trunkFrame[2].xyz)));
+          float front=dot(treeWorld,wind);
+          float gust=.53+.33*sin(treeClock*.92-front*.20)+.12*sin(treeClock*1.57-front*.34);
+          float flutter=.12*sin(treeClock*3.45+dot(position,vec3(5.9,3.4,6.1)));
+          float flex=leafMask*treeGust*(gust+flutter)*${palm?".068":".031"};
+          transformed+=localWind*flex;
+          transformed.y-=abs(flex)*.16;`);
       shader.fragmentShader="varying vec3 treeLocal;\n"+shader.fragmentShader.replace(
         "#include <color_fragment>",`#include <color_fragment>
           float leafLight=sin(dot(treeLocal,vec3(3.4,8.2,4.7)));

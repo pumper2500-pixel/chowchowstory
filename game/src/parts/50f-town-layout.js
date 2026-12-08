@@ -118,3 +118,23 @@
     if(toward.lengthSq()<1)toward.set(0,0,-1);
     return pos.clone().add(toward.setLength(5)).setY(0);
   }
+
+  function ccsClearGlass(){
+    return new be({color:0xcde4e8,transparent:true,opacity:.048,depthWrite:false,side:Ke});
+  }
+
+  function ccsPuppy(coat){
+    const rig=ui(coat,.52);
+    const mesh=rig.poseMesh;
+    mesh.geometry.computeBoundingBox();
+    rig.puppy={pawFloor:Math.max(-.09,Math.min(.09,mesh.geometry.boundingBox.min.y*mesh.scale.y))};
+    rig.root.userData.puppyFur=true;
+    rig.ud.uFurLen.value=.039;
+    rig.ud.uFurDen.value=126;
+    if(coat==="black"){
+      const {uDark,uLight}=rig.coatUni;
+      uDark.value.setHex(0x1d1a18);
+      uLight.value.setHex(0x83796f);
+    }
+    return rig;
+  }

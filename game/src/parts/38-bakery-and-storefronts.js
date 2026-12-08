@@ -127,8 +127,11 @@
     bar(2.78,.81,1.07,tile,0,.53,0);
     bar(3.05,.10,1.23,cream,0,.99,0);
     for(let i=0;i<12;i++)bar(.031,.72,.036,walnut,-1.23+i*.224,.52,.558);
-    const plaque=bar(1.15,.33,.045,walnut,0,.54,.602);
-    plaque.add(new R(new Te(1.03,.25),new be({map:ei("อบใหม่ทุกเช้า",0x422a20,0xf3d5a4,512,124)}))).children.at(-1).position.z=.029;
+    bar(1.96,.48,.06,walnut,0,.535,.604);
+    const plaque=new R(new Te(1.86,.405),new be({map:ei("PRETZEL",0x49291e,0xffe2aa,1024,240)}));
+    plaque.position.set(0,.535,.642);
+    plaque.name="bakery-pretzel-sign";
+    g.add(plaque);
     for(const x of [-1.30,1.30]) for(const z of [-.35,.47]){
       bar(.048,.86,.046,brass,x,1.47,z);
       bar(.086,2.36,.085,walnut,x,2.04,z-.06);
@@ -182,7 +185,7 @@
     const timber=new X({map:Cn(0xb38058,"#81553c"),roughness:.74});
     const lampM=new X({color:0xffdeac,emissive:0xffbc72,emissiveIntensity:.12});
     const glassM=new X({color:0xb9d2d1,emissive:0xffe1aa,emissiveIntensity:.12,roughness:.32});
-    const glassF=new be({color:0xcde4e8,transparent:true,opacity:.048,depthWrite:false,side:Ke});
+    const glassF=ccsClearGlass();
     const nightM=[];
     const box=(a,b,c,mat,x,y,z)=>{const m=tt(a,b,c,mat,x,y,z);g.add(m);return m;};
     box(w-.02,h,d-.78,wall,0,h/2,-(d+.78)/2);

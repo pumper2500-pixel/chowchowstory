@@ -477,6 +477,7 @@
   K.fog = new uc(14676471, 70, 240);
   var Lt = new Tn(50, 1, 0.25, 700),
     VE = new qn(1024, 314, { type: Zi }),
+    ccsHomeView = new qn(GE ? 1024 : 1792, GE ? 270 : 470, { type: Zi }),
     ha = new Tn(40, 1024 / 314, 0.3, 320);
   ha.layers.enableAll();
   var WE = new Map(),

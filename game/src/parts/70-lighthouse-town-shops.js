@@ -231,10 +231,12 @@
       (d.position.set(Ut.x, 0, Ut.z + 0.2), K.add(d));
     }
     if (
-      ((Rn = MM(K, new H(620, 0, 760), VE.texture)),
+      ((Rn = MM(K, new H(620, 0, 760), ccsHomeView.texture)),
       WE.set(
         Rn,
-        i ? iE(new H(mo.x, 0, Ut.z + 1.1), 1, 16, 4.2, 3) : iE(mo.clone().add(new H(0, 0, 1.1)), -1, 16, 4.2, 1.2),
+        i
+          ? {...iE(new H(mo.x,0,Ut.z+4.45),1,16,4.2,.10),target:ccsHomeView,far:640}
+          : {...iE(mo.clone().add(new H(0,0,1.1)),-1,16,4.2,1.2),target:ccsHomeView,far:640},
       ),
       (_4 = Rn.cabinet),
       H1(),
@@ -332,19 +334,26 @@
         pt.push({ x: fn.x + 2.3, z: fn.z, hw: 0.8, hd: 0.55 }));
     }
     {
-      ccsBakeryDrinkMachines();
       const u = ccsBakeryStall();
       u.position.copy(ni);
       u.rotation.y = In;
       K.add(u);
-      const rack = ccsBakerySideRack();
-      rack.position.copy(ni).addScaledVector(new H(Math.cos(In),0,-Math.sin(In)),-2.46)
-        .addScaledVector(new H(Math.sin(In),0,Math.cos(In)),.16);
-      rack.rotation.y = In;
+      const rack = ze("bread_rack") ? je("bread_rack",1.23) : ccsBakerySideRack();
+      const side=new H(Math.cos(In),0,-Math.sin(In));
+      const front=new H(Math.sin(In),0,Math.cos(In));
+      rack.rotation.y=In;
+      const stallBox=new mt().setFromObject(u,true), rackBox=new mt().setFromObject(rack,true);
+      const stallHalf=stallBox.getSize(new H()).dot(new H(Math.abs(side.x),0,Math.abs(side.z)))*.5;
+      const rackHalf=rackBox.getSize(new H()).dot(new H(Math.abs(side.x),0,Math.abs(side.z)))*.5;
+      const rackCenter=rackBox.getCenter(new H());
+      rack.position.copy(ni).addScaledVector(side,-stallHalf-rackHalf-.28).addScaledVector(front,.13);
+      rack.position.sub(rackCenter.setY(rackBox.min.y));
+      rack.name="bakery-original-rack";
       Lo(rack);
       K.add(rack);
-      const bounds=new mt().setFromObject(rack), center=bounds.getCenter(new H()), span=bounds.getSize(new H());
+      const bounds=new mt().setFromObject(rack,true), center=bounds.getCenter(new H()), span=bounds.getSize(new H());
       pt.push({x:center.x,z:center.z,hw:span.x*.5,hd:span.z*.5});
+      ccsBakeryDrinkMachines(bounds.min.z);
       pt.push({ x: ni.x, z: ni.z, hw: 0.8, hd: 1.6 });
       let p = mr() ? Zr(Fy) : Ic(Sh[3]),
         m = new H(Math.cos(In), 0, -Math.sin(In)),
@@ -2302,7 +2311,7 @@
   }
   function U4b(i) {
     TE++;
-    let e = Math.min(0.05, (i - H6) / 1e3);
+    let e = Math.max(0, Math.min(0.05, (i - H6) / 1e3));
     ((H6 = i), j.started && ccsAdvanceClock(e));
     let t = i / 1e3;
     if (
@@ -2759,7 +2768,7 @@
       let s = Math.min(0.1, e);
       (lC(s, Le[0]), pC(s, Le[0]), Q4(s, Le[0]), sT(s, Le[0]), FC(s, Le[0]), BC(s, Le[0]), oC(s), j.started && p0());
     }
-    (nk(Math.min(0.1, e)), rE ? S0.render() : dn.render(K, Lt), ccsSnapTick(Math.min(0.1, e)), ccsSnapAfterRender(), requestAnimationFrame(U4));
+    (nk(Math.min(0.1, e)), rE ? S0.render() : dn.render(K, Lt), ccsSnapTick(Math.min(0.1, e)), ccsSnapAfterRender(), ccsFirstFrameRendered(), requestAnimationFrame(U4));
   }
   var rn = { list: [], t: 0, rebuild: 0, fade: new Map(), ray: new Ls(), lift: !1, ro: 0 },
     $A = 0.14;

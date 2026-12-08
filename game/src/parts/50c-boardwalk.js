@@ -3,7 +3,7 @@
       led.pool=Array.from({length:3},()=>{const lamp=new En(0xffdfad,0,2.6,1.7);K.add(lamp);return lamp;});
     }
     led.check=(led.check??0)-dt;
-    if(led.check<=0){
+    if(!led.nearest||led.check<=0){
       led.check=.22;
       const now=(led.cameraLocal??(led.cameraLocal=new H())).copy(Lt.position).sub(ccsFW.root.position);
       led.nearest=ccsFW.cabs.slice().sort((a,b)=>
@@ -134,10 +134,10 @@
     {key:"dk:milk",name:"นมสดกล่อง",icon:"🥛",price:25,help:"นมกล่องแช่เย็น"},
     {key:"dk:soda",name:"น้ำอัดลมส้ม",icon:"🍊",price:30,help:"เครื่องดื่มเย็น"}
   ];
-  function ccsBakeryDrinkMachines(){
+  function ccsBakeryDrinkMachines(rackEdge){
     for(const [i,key] of ["vend_red","vend_star"].entries()){
       if(!ze(key))continue;
-      const pos=new H(ni.x-.38,0,ni.z-4.62-i*1.48), model=je(key,1.95);
+      const pos=new H(ni.x-.38,0,Math.min(ni.z-4.62,rackEdge-1.15)-i*1.48), model=je(key,1.95);
       model.position.copy(pos);model.rotation.y=In;K.add(model);
       pt.push({x:pos.x,z:pos.z,hw:.43,hd:.53});
       ccsDrinkMachines.push({pos,front:pos.clone().add(new H(-.95,0,0))});

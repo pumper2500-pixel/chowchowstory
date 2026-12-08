@@ -119,6 +119,11 @@ float ccsWearM(vec3 p, float b) {
           ((v.visible = _ > 0.02), v.scale.set(1, 0.4 + _ * 0.9, 0.5 + _ * 0.7), (v.rotation.x = 0.35 + _ * 0.5));
         }
       }
+      if (i.puppy && !i.ccsSwimD && (i.ccsJy??0)<=.01) {
+        // Keep the standing paws on the surface while leaving the adult pose rig intact.
+        i.body.position.y -= i.puppy.pawFloor * i.body.scale.y;
+        if(!s)i.body.position.y -= Math.sin(i.t * 2) * .008;
+      }
       (i.tongue && (i.tongue.scale.y = s ? 0.75 + Math.sin(i.t * 14) * 0.2 : 0.5), L7(i, e, s));
     } else
       (i.legs.forEach((h, f) => {
@@ -1807,6 +1812,7 @@ vec3 ccsFoldN(vec3 n, vec4 f) { float c = cos(f.x), s = sin(f.x); return vec3(n.
           (d.uShoeStyle.value = v.shoeStyle ?? 0));
       }),
       (w.ud = d),
+      (w.coatUni = f),
       (w.setDirt = (v) => {
         d.uDirt.value = v;
       }),
@@ -4238,7 +4244,7 @@ ${ccsLifeGL}
       },
       u = Ve(o, 0.5),
       p = Ve(r, 0.45, { metalness: 0.2 }),
-      m = new X({ color: 13954295, roughness: 0.04, metalness: 0.1, transparent: !0, opacity: 0.065, depthWrite: !1 }),
+      m = ccsClearGlass(),
       E = 1.6,
       g = 2.5,
       y = t / 2 - 0.08;

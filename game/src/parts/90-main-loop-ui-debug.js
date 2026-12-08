@@ -3985,7 +3985,7 @@
         icon: "🐻",
         price: 1200,
         note: "ขนฟูนุ่ม ขี้อ้อน",
-        make: () => ui("cream", 0.52),
+        make: () => ccsPuppy("cream"),
       },
       {
         key: "chow_black",
@@ -3993,7 +3993,7 @@
         icon: "🐼",
         price: 1400,
         note: "หายาก เท่สุด ๆ",
-        make: () => ui("black", 0.52),
+        make: () => ccsPuppy("black"),
       },
       {
         key: "poodle",
@@ -4104,6 +4104,11 @@
         (ccsLifeOn(n), K.add(n.root));
         let s = Le[0],
           o = (e ?? s?.pos ?? new H()).clone().add(new H(Math.random() - 0.5, 0, 1 + Pr.length * 0.8));
+        if(n.puppy){
+          o.y=0;
+          n.root.position.copy(o);
+          n.root.position.y=Se?0:b4(o.x,o.z);
+        }
         Pr.push({ rig: n, pos: o, spd: 0, dir: null, sale: t, stuck: 0 });
       } catch (n) {
         console.warn("comp", n);
@@ -4209,7 +4214,7 @@
               aq < 0.7 && aq > 1e-3 && ((t.pos.x += (ax / aq) * (0.7 - aq) * 0.5), (t.pos.z += (az / aq) * (0.7 - aq) * 0.5));
             }
         }
-        (t.rig.root.position.copy(t.pos), (t.rig.root.position.y = x4(t.pos, t.rig.yaw, b4)));
+        (t.rig.root.position.copy(t.pos), (t.rig.root.position.y = t.rig.puppy ? b4(t.pos.x,t.pos.z) : x4(t.pos, t.rig.yaw, b4)));
         {
           let c = t,
             l = go(t.pos.x, t.pos.z);
@@ -4722,6 +4727,25 @@
       Vt.stroke(),
       Vt.restore());
   }
+  let ccsFirstFramePending=false;
+  function ccsFirstFrameRendered(){
+    if(!ccsFirstFramePending)return;
+    ccsFirstFramePending=false;
+    const gl=dn.getContext(), fence=gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE,0);
+    gl.flush();
+    function ready(){
+      if(gl.isContextLost()){ccsFirstFramePending=true;return;}
+      if(fence&&gl.clientWaitSync(fence,0,0)===gl.TIMEOUT_EXPIRED){
+        requestAnimationFrame(ready);
+        return;
+      }
+      if(fence)gl.deleteSync(fence);
+      it("start").disabled=false;
+      document.body.classList.add("ready");
+      ccsLoading(100);
+    }
+    requestAnimationFrame(ready);
+  }
   function ccsLoading(percent) {
     it("sceneLoading").value = percent;
     it("scenePercent").textContent = percent + "%";
@@ -4756,6 +4780,7 @@
           bn(Zt("market")),
           bn(Zt("roast")),
           bn(Zt("breads")),
+          bn(Zt("breadrack")),
           bn(Zt("city")),
           bn(Zt("city2")),
           bn(Zt("beach")),
@@ -5168,15 +5193,12 @@
       ccsLoading(95),
       await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))),
       ek(),
-      ccsLoading(100),
-      (it("start").disabled = false),
-      document.body.classList.add("ready"));
+      ccsLoading(98));
     {
       let n = setInterval(() => {
         j.started && (clearInterval(n), setTimeout(XC, 6e3));
       }, 1e3);
     }
-    requestAnimationFrame(U4);
     {
       let n = it("coats"),
         s = {
@@ -5205,11 +5227,12 @@
         }));
     }
     it("start").addEventListener("click", () => {
-      (GM(),
-        (j.started = !0),
-        typeof ccsPackUI == "function" && ccsPackUI(),
+      if(it("start").disabled||j.started)return;
+      ((j.started = !0),
         it("menu").classList.add("hide"),
         document.body.classList.add("playing"),
+        GM(),
+        typeof ccsPackUI == "function" && ccsPackUI(),
         _i(),
         R1(z.music),
         (it("musicBtn").textContent = z.music ? "🎵" : "🔇"),
@@ -5220,6 +5243,9 @@
           4500,
         ));
     });
+    H6=performance.now();
+    ccsFirstFramePending=true;
+    requestAnimationFrame(U4);
   })();
   it("wardBtn").addEventListener("click", () => _0());
   it("poopBtn").addEventListener("click", () => {

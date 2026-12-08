@@ -765,8 +765,11 @@
         (ccsFurV.applyQuaternion(q).divideScalar(sc * 6).clampLength(0, 1), f.d.uFurVel.value.lerp(ccsFurV, Math.min(1, e * 6)));
       }
       ((f.last = (f.last ?? new H()).copy(ccsFurW)), (f.d.uFurT.value += e));
-      let me = !1;
-      for (let o = f.p; o; o = o.parent) o === Le[0]?.rig?.root && (me = !0);
+      let me = !1, puppy = !1;
+      for (let o = f.p; o; o = o.parent) {
+        if(o===Le[0]?.rig?.root)me=!0;
+        if(o.userData.puppyFur)puppy=!0;
+      }
       // v151: เชาเชาทุกตัว (ตัวเล็ก/ในคอก/ตามเมือง) มีขนฟูตลอด เหมือนตัวหลัก — ไม่มีจำกัดจำนวนแล้ว (เดิมสลับกันติด ๆ ดับ ๆ)
       //   ไกลมาก ๆ ใช้ชั้นขนครึ่งเดียว (ขนยังอยู่ ทรงเท่าเดิม) จะได้ไม่หนักเครื่อง · กันกระพริบด้วยช่วงระยะสองค่า
       // v182: ลดชั้นขนตามระยะ (ใกล้ครบทุกชั้น · กลาง ½ · ไกล ¼ · ไกลมาก ไม่มีชั้นขน) · ชั้นขนไม่ทำเงา (ตัวหลักทำเงาแทน) — เดิมชั้นขนทุกชั้นทำเงาด้วย หนักมาก
@@ -774,7 +777,7 @@
       // v213: เชาเชาทุกตัวที่อยู่ในระยะมองเห็นชัด ได้ชั้นขนเท่าตัวหลักเป๊ะ (เดิมมือถือ/แท็บเล็ตห่าง 12 ม. ก็เหลือขนครึ่งเดียว → ดูตัวเกลี้ยง)
       //   ไกลมากค่อยลดเหลือ ½ แล้ว ¼ · ไม่ใช้ระดับ ⅛ แล้ว (เหลือชั้นนอกสุดชั้นเดียว ขนบางจนดูเหมือนไม่มีขน)
       let base = ccsFurMobile ? 2 : 1,
-        lv = me ? base : dd < (ccsFurMobile ? 26 : 34) ? base : dd < (ccsFurMobile ? 38 : 50) ? base * 2 : dd < (ccsFurMobile ? 50 : 70) ? 4 : 0;
+        lv = me || (puppy && dd<34) ? base : dd < (ccsFurMobile ? 26 : 34) ? base : dd < (ccsFurMobile ? 38 : 50) ? base * 2 : dd < (ccsFurMobile ? 50 : 70) ? 4 : 0;
       lv && f.list.length < 8 && (lv = Math.max(1, Math.round((lv * f.list.length) / 8)));
       if (f.lv !== lv || f.vis !== vis) {
         ((f.lv = lv), (f.vis = vis));
