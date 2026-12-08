@@ -665,12 +665,7 @@
         let x = lo.findIndex((b) => Math.hypot(b.x - y.x, b.z - y.z) < 0.6);
         x >= 0 && lo.splice(x, 1);
       }
-      let E = new bt({ color: 8368233 });
-      for (let g = 0; g < 9; g++) {
-        let y = Math.PI + 0.15 + (g / 8) * (Math.PI - 0.3),
-          x = new R(new we(40 + (g % 3) * 14, 20, 10, 0, Math.PI * 2, 0, Math.PI / 2), E);
-        ((x.scale.y = 0.35 + (g % 2) * 0.12), x.position.set(Math.cos(y) * 230, -2, Math.sin(y) * 200 - 20), K.add(x));
-      }
+      ccsDistantMountains(K);
     }
     (Si("stall_001", 37, -13.1, 0, 3.3, [1.4, 1.3]),
       Si("table_001", 41, -14.1, 0.3, 2.2, [1, 0.8]),
