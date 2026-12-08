@@ -1,16 +1,29 @@
+  function ccsTownShoppingTrip(npc){
+    const shop=zn.find(entry=>entry.def.id==="grocery");
+    if(!shop?.inside||!mr()||(npc.shopCD??0)>performance.now()/1e3)return false;
+    if([...wi,...Nn].filter(customer=>customer.shop).length>=6)return false;
+    const entrance=shop.door.clone().add(new H(0,0,.6));
+    const route=ccsTownRoute(npc.pos,entrance);
+    if(!route?.length)return false;
+    npc.shop={ins:shop.inside,door:shop.door.clone(),stage:"go",spots:[],path:[],t:0,fade:1,fromRide:true};
+    npc.wait=.2;npc.life=200;
+    npc.path=route;npc.target.copy(npc.path.shift());
+    return true;
+  }
   function mT(i, e) {
     let t = zn.find((o) => o.def.id === "grocery");
     if (!t || !mr()) return;
     let n = t.inside;
+    const residents=[...wi,...Nn];
     X3 -= i;
     let s = performance.now() / 1e3;
     if ((K6 -= i) < 0) {
       K6 = 10 + Math.random() * 12;
-      let o = Nn.filter((r) => r.shop).length;
+      let o = residents.filter((r) => r.shop).length;
       if (o < 6) {
         let r = Nn.filter(
             (c) =>
-              !c.shop &&
+              ccsEligibleVisitor(c) &&
               !c.sus &&
               (c.shopCD ?? 0) < s &&
               !c.leave &&
@@ -28,11 +41,15 @@
         });
       }
     }
-    for (let o of Nn) {
+    for (let o of residents) {
       let r = o.shop;
       if (!r) continue;
       if (((r.t += i), r.stage === "go")) {
-        (o.pos.distanceTo(r.door) < 1.3 || r.t > 70) && ((r.stage = "enter"), (r.fade = 0.7), o.vel?.set(0, 0, 0));
+        if(o.pos.distanceTo(r.door)<1.3||r.t>70&&!r.fromRide){
+          r.stage="enter";r.fade=.7;o.vel?.set(0,0,0);
+        }else if(r.t>100){
+          o.shop=void 0;o.path=g0(o.pos);o.target.copy(o.path.shift()??o.pos);
+        }
         continue;
       }
       if (r.stage === "enter" || r.stage === "out") {
@@ -85,7 +102,7 @@
         continue;
       }
       if (r.stage === "q") {
-        let f = Nn.filter((u) => u.shop?.ins === n && u.shop.stage === "q").sort(
+        let f = residents.filter((u) => u.shop?.ins === n && u.shop.stage === "q").sort(
             (u, p) => (u.shop.qT ?? 0) - (p.shop.qT ?? 0),
           ),
           d = $6(n, f.indexOf(o));
@@ -100,7 +117,7 @@
           u = Math.hypot(f, d),
           p = o.speed * 0.75,
           m = 1;
-        for (let g of Nn)
+        for (let g of residents)
           g !== o &&
             g.shop?.ins === n &&
             g.shop.stage !== "go" &&
@@ -160,7 +177,7 @@
     if (!mr()) return;
     let t = sk();
     for (let n of Nn)
-      if (!(n.shop || n.sus)) {
+      if (!(n.shop || n.sus || n.boardwalk || n.beachVisit || n.foodTrip)) {
         if (((n.life = (n.life ?? 60) - i), !n.leave && n.life < 0 && n.wait <= 0 && !((n.sitT ?? 0) > 0))) {
           n.seat !== void 0 && ((ua[n.seat].who = null), (n.seat = void 0));
           let s = t[0],
@@ -2934,64 +2951,58 @@
   }
   var wT = [],
     vT = [];
-  // v112: คอกน้องหมาใหญ่ขึ้น คอกละ 4 ตัว คละสายพันธุ์ เดินเล่น/หยุดดมพื้น/กระโดดเล่น/หันมองคนแบบเป็นธรรมชาติ
-  function $k(i) {
-    let e = new X({ color: 16777215, roughness: 0.5 }),
-      t = new X({ color: 15895592, roughness: 0.5 }),
-      n = 3.2,
-      s = 2.4,
-      o = [
-        [["chow_cream", 1], ["labrador", 0.6], ["chihuahua", 1], ["bulldog", 0.85]],
-        [["chow_black", 1], ["poodle", 1], ["sharpei", 0.78], ["pharaoh", 0.6]],   // v213: ลบเชาเชาสีแดง/บลูออก
-        [["chow_cream", 1], ["chow_black", 1], ["bulldogpup", 0.95], ["chihuahua", 1]],   // v214: ลบเชาเชาสีขาวด้วย เหลือครีม/ดำ
-      ];
-    [-3.5, 0, 3.5].forEach((r, a) => {
-      let c = i.origin.x + r,
-        l = i.origin.z + 0.6,
-        h = new R(new Te(n, s), new X({ color: [16770026, 15136511, 16774084][a], roughness: 0.9 }));
-      ((h.rotation.x = -Math.PI / 2), h.position.set(r, 0.015, 0.6), i.group.add(h));
-      ccsPenFurniture(i.group,r,.6,a);
-      let f = n / 2,
-        d = s / 2;
-      for (let [u, p, m, E] of [
-        [-f, -d, f, -d],
-        [-f, d, f, d],
-        [-f, -d, -f, d],
-        [f, -d, f, d],
-      ]) {
-        let g = Math.hypot(m - u, E - p),
-          y = new R(new Dc(g, 0.065, 0.065,1,.025), e);
-        (y.position.set(r + (u + m) / 2, 0.45, 0.6 + (p + E) / 2), (y.rotation.y = -Math.atan2(E - p, m - u)), i.group.add(y));
-        for (let [x, b] of [
-          [u, p],
-          [m, E],
-        ]) {
-          let w = new R(new re(0.056, 0.076, 0.55, 12), t);
-          (w.position.set(r + x, 0.27, 0.6 + b), i.group.add(w));
-        }
-      }
-      (i.solids.push({ x: c, z: l, hw: f + 0.1, hd: d + 0.1 }), vT.push(new H(c, 0, l + d + 0.45)));
-      let pen = { x: c, z: l, hw: f - 0.32, hd: d - 0.3 };
-      o[a].forEach(([u, p], m) => {
-        try {
-          let E = T1.find((y) => y.key === u);
-          if (!E || (E.need && !E.need())) return;
-          let g = E.make();
-          if (!g) return;
-          {
-            // v115: ทุกตัวในคอกขนาดเท่าลูกเชาเชา (สูง ~0.6 ม.) ชิวาวาเล็กกว่านิดหน่อย
-            g.root.updateMatrixWorld(!0);
-            let y = new mt().setFromObject(g.root, !0).getSize(new H()).y || 0.6,
-              x = u === "chihuahua" ? 0.5 : u === "bulldog" || u === "bulldogpup" ? 0.52 : 0.6;
-            (g.root.scale.multiplyScalar(x / y), (p = x / 0.6));
-          }
-          let y = new H(c + (m % 2 ? 0.7 : -0.7), 0, l + (m < 2 ? -0.45 : 0.45));
-          (g.root.position.copy(y), (g.yaw = Math.random() * 6), ccsLifeOn(g), K.add(g.root), wT.push({ rig: g, pos: y, pen: pen, st: 0, tt: Math.random() * 2, tgt: y.clone(), sp: 0, hop: 0, r: 0.32 * p + 0.12, base: y }));
-        } catch (E) {
-          console.warn("pen dog", u, E);
-        }
-      });
-    });
+  function $k(shop) {
+    const railMaterial=new X({color:0xffffff,roughness:.5});
+    const postMaterial=new X({color:0xf28b28,roughness:.5});
+    const width=10.8, depth=4, centerZ=.7, halfW=width/2, halfD=depth/2;
+    const enclosure=new J();
+    enclosure.name="petshop-dog-enclosure";
+    enclosure.position.z=centerZ;
+    shop.group.add(enclosure);
+    const mat=new R(new Te(width,depth),new X({color:0xffe6cf,roughness:.9}));
+    mat.rotation.x=-Math.PI/2;mat.position.y=.015;
+    enclosure.add(mat);
+    const railGeometry=new Dc(width,.065,.065,1,.025);
+    const postGeometry=new re(.056,.076,.55,12);
+    const post=(x,z)=>{
+      const mesh=new R(postGeometry,postMaterial);
+      mesh.position.set(x,.27,z);enclosure.add(mesh);
+    };
+    for(const side of [-1,1]){
+      const longRail=new R(railGeometry,railMaterial);
+      longRail.position.set(0,.45,side*halfD);enclosure.add(longRail);
+      const endRail=new R(new Dc(depth,.065,.065,1,.025),railMaterial);
+      endRail.position.set(side*halfW,.45,0);endRail.rotation.y=Math.PI/2;
+      enclosure.add(endRail);
+      for(let i=0;i<=5;i++)post(-halfW+i*width/5,side*halfD);
+      post(side*halfW,0);
+    }
+    const fixtures=[];
+    for(const [index,x] of [-3.6,0,3.6].entries()){
+      ccsPenFurniture(enclosure,x,-.48,index);
+      fixtures.push({x:shop.origin.x+x-.65,z:shop.origin.z+centerZ-1.415,r:.57},{x:shop.origin.x+x+1.11,z:shop.origin.z+centerZ-1.47,r:.16});
+      vT.push(new H(shop.origin.x+x,0,shop.origin.z+centerZ+halfD+.45));
+    }
+    const pen={x:shop.origin.x,z:shop.origin.z+centerZ,hw:halfW-.4,hd:halfD-.4,fixtures};
+    shop.solids.push({x:pen.x,z:pen.z,hw:halfW+.1,hd:halfD+.1});
+    const breeds=["chow_cream","labrador","chihuahua","bulldog","chow_black","poodle",
+      "sharpei","pharaoh","chow_cream","chow_black","bulldogpup","chihuahua"];
+    for(const [index,breed] of breeds.entries()){
+      try{
+        const entry=T1.find(dog=>dog.key===breed);
+        if(!entry||entry.need&&!entry.need())continue;
+        const rig=entry.make();
+        if(!rig)continue;
+        rig.root.updateMatrixWorld(true);
+        const height=new mt().setFromObject(rig.root,true).getSize(new H()).y||.6;
+        const size=breed==="chihuahua"?.5:breed==="bulldog"||breed==="bulldogpup"?.52:.6;
+        rig.root.scale.multiplyScalar(size/height);
+        const pos=new H(pen.x+(index%4-1.5)*2.24,0,pen.z+Math.floor(index/4)*.9-.78);
+        rig.root.position.copy(pos);rig.yaw=Math.random()*Math.PI*2;
+        ccsLifeOn(rig);K.add(rig.root);
+        wT.push({rig,pos,pen,st:0,tt:Math.random()*2,tgt:pos.clone(),sp:0,hop:0,r:.32*size/.6+.12,base:pos});
+      }catch(error){console.warn("pen dog",breed,error);}
+    }
   }
   function ccsPenTick(i) {
     let e = Le[0]?.pos;
@@ -3004,7 +3015,8 @@
         if (((t.sp += (0 - t.sp) * Math.min(1, i * 6)), t.tt <= 0)) {
           let o = 0;
           do (t.tgt.set(n.x + (Math.random() * 2 - 1) * n.hw, 0, n.z + (Math.random() * 2 - 1) * n.hd), o++);
-          while (o < 6 && wT.some((r) => r !== t && r.pen === n && r.pos.distanceTo(t.tgt) < 0.6));
+          while (o < 6 && (n.fixtures.some(f=>Math.hypot(f.x-t.tgt.x,f.z-t.tgt.z)<f.r+t.r) ||
+            wT.some((r) => r !== t && r.pen === n && r.pos.distanceTo(t.tgt) < 0.6)));
           ((t.st = 1), (t.tt = 6), (t.want = 0.45 + Math.random() * 0.6), Math.random() < 0.15 && (t.want = 1.6));
         }
       } else {
@@ -3025,6 +3037,14 @@
             f = t.r + a.r;
           h < f && h > 1e-3 && ((o += (c / h) * (f - h) * 0.5), (r += (l / h) * (f - h) * 0.5));
         }
+      for(const fixture of n.fixtures){
+        const dx=t.pos.x-fixture.x,dz=t.pos.z-fixture.z;
+        const distance=Math.hypot(dx,dz), clearance=t.r+fixture.r;
+        if(distance>1e-3&&distance<clearance){
+          const push=(clearance-distance)*Math.min(1,i*9)/distance;
+          o+=dx*push;r+=dz*push;
+        }
+      }
       ((t.pos.x = Math.max(n.x - n.hw, Math.min(n.x + n.hw, t.pos.x + o))), (t.pos.z = Math.max(n.z - n.hd, Math.min(n.z + n.hd, t.pos.z + r))));
       // กระโดดดีใจเบา ๆ ตอนหยุด
       let c = 0;

@@ -127,8 +127,12 @@
     bar(2.78,.81,1.07,tile,0,.53,0);
     bar(3.05,.10,1.23,cream,0,.99,0);
     for(let i=0;i<12;i++)bar(.031,.72,.036,walnut,-1.23+i*.224,.52,.558);
-    bar(1.96,.48,.06,walnut,0,.535,.604);
-    const plaque=new R(new Te(1.86,.405),new be({map:ei("PRETZEL",0x49291e,0xffe2aa,1024,240)}));
+    bar(.9,.74,.06,walnut,0,.535,.604);
+    const image=new Image(), logo=new ut(image);
+    logo.colorSpace=Ye;
+    image.onload=()=>{logo.needsUpdate=true;};
+    image.src=window.__IMG["pretzel-logo"];
+    const plaque=new R(new Te(.83,.83*754/916),new be({map:logo}));
     plaque.position.set(0,.535,.642);
     plaque.name="bakery-pretzel-sign";
     g.add(plaque);

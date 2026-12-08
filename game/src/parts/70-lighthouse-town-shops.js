@@ -338,10 +338,11 @@
       u.position.copy(ni);
       u.rotation.y = In;
       K.add(u);
-      const rack = ze("bread_rack") ? je("bread_rack",1.23) : ccsBakerySideRack();
+      const originalRack=ze("bread_rack");
+      const rack = originalRack ? je("bread_rack",1.23) : ccsBakerySideRack();
       const side=new H(Math.cos(In),0,-Math.sin(In));
       const front=new H(Math.sin(In),0,Math.cos(In));
-      rack.rotation.y=In;
+      rack.rotation.y=originalRack?In-Math.PI/2:In;
       const stallBox=new mt().setFromObject(u,true), rackBox=new mt().setFromObject(rack,true);
       const stallHalf=stallBox.getSize(new H()).dot(new H(Math.abs(side.x),0,Math.abs(side.z)))*.5;
       const rackHalf=rackBox.getSize(new H()).dot(new H(Math.abs(side.x),0,Math.abs(side.z)))*.5;

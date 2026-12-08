@@ -4412,6 +4412,9 @@ ${ccsLifeGL}
     }
     let v = new En(16773336, 4, 16, 1.4);
     (v.position.set(0, 3, 3.5), r.add(v));
+    const petshop=i.id==="petshop";
+    const retail=n.filter(item=>!item.noShelf);
+    const stockRows=petshop?[.85,1.55,.15]:[.85];
     let _ = o
         ? new X({ color: 16053494, roughness: 0.45, metalness: 0.35 })
         : new X({ map: Cn(11565636, "#7a4a24"), roughness: 0.7 }),
@@ -4422,6 +4425,7 @@ ${ccsLifeGL}
       F = n.length > 13,
       C = (k, D, L, q, $ = !1) => {
         let te = new J();
+        if(petshop)te.name="petshop-stock-shelf";
         (te.position.set(k, 0, D),
           (te.rotation.y = L),
           $ ? o && te.add(tt(q, 2.2, 0.06, S, 0, 1.1, 0)) : te.add(tt(q, 2.2, 0.08, S, 0, 1.1, -0.35)));
@@ -4434,18 +4438,18 @@ ${ccsLifeGL}
         }
         for (let U of [-q / 2, q / 2]) ccsRoundedMesh(te,.105,2.2,$ ? 1.3 : .7,.051,o ? S : _,U,1.1,0);
         r.add(te);
-        let Y = Math.max(1, Math.round(q / (F ? 0.82 : 1.1))),
+        let Y = petshop ? Math.max(10,Math.ceil(retail.length/stockRows.length)) : Math.max(1, Math.round(q / (F ? 0.82 : 1.1))),
           O = $ ? [L, L + Math.PI] : [L];
         for (let U of O) {
           let W = $ ? 0.35 : 0;
-          for (let Z = 0; Z < Y; Z++) {
+          for (const itemY of stockRows) for (let Z = 0; Z < Y; Z++) {
             let fe = -q / 2 + (Z + 0.5) * (q / Y),
               _e = k + Math.cos(L) * fe + Math.sin(U) * W,
               ge = D - Math.sin(L) * fe + Math.cos(U) * W;
-            T.push([_e + Math.sin(U) * 1, ge + Math.cos(U) * 1, U]);
+            T.push([_e + Math.sin(U) * 1, ge + Math.cos(U) * 1, U, itemY, q/Y]);
           }
           let Q = Math.max(2, Math.round(q / 0.55));
-          for (let Z of [0.13, 1.53, 2.23])
+          for (let Z of petshop?[2.23]:[0.13, 1.53, 2.23])
             for (let fe = 0; fe < Q; fe++) {
               let _e = -q / 2 + (fe + 0.5) * (q / Q);
               A.push({
@@ -4457,36 +4461,35 @@ ${ccsLifeGL}
         }
       };
     const clinic = i.id === "clinic";
-    const backShelf=clinic?{x:3.25,len:5.55}:i.id==="groom"?{x:4.22,len:4.27}:{x:2.6,len:7.2};
+    const backShelf=petshop?{x:2.5,len:8.6}:clinic?{x:3.25,len:5.55}:i.id==="groom"?{x:4.22,len:4.27}:{x:2.6,len:7.2};
     if (o) for (let k of y.shelves) C(k.x, k.z, k.ry, k.len, k.both);
     else {
       C(backShelf.x,-c/2+.55,0,backShelf.len);
-      if (!clinic) C(-a/2+.45,.9,Math.PI/2,6.2);
-      if (!clinic) C(a/2-.45,.9,-Math.PI/2,6.2);
+      if (!clinic&&!petshop) C(-a/2+.45,.9,Math.PI/2,6.2);
+      if (!clinic&&!petshop) C(a/2-.45,.9,-Math.PI/2,6.2);
     }
     let P = o
       ? O7(t)
       : [
           { x: t.x + x, z: t.z + b, hw: 2, hd: 0.7 },
           { x: t.x + backShelf.x, z: t.z - c / 2 + 0.55, hw: backShelf.len/2+.16, hd: 0.6 },
-          ...(clinic ? [] : [{ x: t.x - a / 2 + 0.45, z: t.z + 0.9, hw: 0.6, hd: 3.3 },
+          ...(clinic||petshop ? [] : [{ x: t.x - a / 2 + 0.45, z: t.z + 0.9, hw: 0.6, hd: 3.3 },
           { x: t.x + a / 2 - 0.45, z: t.z + 0.9, hw: 0.6, hd: 3.3 }]),
         ];
     F && !o && i.id !== "petshop" && i.id !== "groom" && (C(2.4, -0.4, 0, 3.6, !0), P.push({ x: t.x + 2.4, z: t.z - 0.4, hw: 2, hd: 0.8 })); // v112: ร้านสัตว์เลี้ยงไม่ตั้งชั้นกลางร้าน (บังคอกน้องหมา)
     let I = [];
     return (
-      (n = n.filter((k) => !k.noShelf)), // v113: ตู้โชว์ (สินค้าชิ้นใหญ่) ไม่วางบนชั้น
-      n.slice(0, T.length).forEach((k, D) => {
-        let [L, q, $] = T[D],
+      retail.slice(0, T.length).forEach((k, D) => {
+        let [L, q, $, itemY, pitch] = T[D],
           te = k.make();
-        (te.position.set(L - Math.sin($) * 1, 0.85, q - Math.cos($) * 1),
+        (te.position.set(L - Math.sin($) * 1, itemY, q - Math.cos($) * 1),
           (te.rotation.y = $),
           te.traverse((O) => {
             O.castShadow = !0;
           }),
           r.add(te));
-        let Y = new R(new Te(0.62, 0.22), new be({ map: ei(`${k.price}฿`, 16777215, 2366485, 192, 72) }));
-        (Y.position.set(L - Math.sin($) * 0.62, 0.66, q - Math.cos($) * 0.62),
+        let Y = new R(new Te(petshop?Math.min(.62,pitch-.09):.62, petshop?.15:.22), new be({ map: ei(`${k.price}฿`, 16777215, 2366485, 192, 72) }));
+        (Y.position.set(L - Math.sin($) * 0.62, petshop?itemY-.095:itemY-.19, q - Math.cos($) * 0.62),
           (Y.rotation.y = $),
           r.add(Y),
           I.push({ key: k.key, label: k.label, price: k.price, pos: new H(L, 0, q).add(t), mesh: te }));

@@ -113,12 +113,6 @@
     }
     return null;
   }
-  function ccsTownExitGoal(pos,start){
-    const toward=start.clone().sub(pos).setY(0);
-    if(toward.lengthSq()<1)toward.set(0,0,-1);
-    return pos.clone().add(toward.setLength(5)).setY(0);
-  }
-
   function ccsClearGlass(){
     return new be({color:0xcde4e8,transparent:true,opacity:.048,depthWrite:false,side:Ke});
   }

@@ -271,10 +271,6 @@
     bed.rotation.x=-Math.PI/2;bed.scale.set(1.21,.565,1);bed.position.set(x-.65,.155,z-.935);group.add(bed);
     const bowl=new R(new ks([[0,.014],[.115,.014],[.136,.033],[.157,.106],[.141,.109],[.121,.053],[0,.053]].map(v=>new me(...v)),22),metal);
     bowl.position.set(x+1.11,0,z-.99);group.add(bowl);
-    for(const side of [-1,1]){
-      const rail=ccsRoundedMesh(group,2.38,.045,.057,.022,wood,x+side*1.56,.45,z);
-      rail.rotation.y=Math.PI/2;
-    }
   }
   function ccsBakerySideRack(){
     const g=new J(), wood=Ae(0x916244,.73), edge=Ae(0x5e422e,.64);

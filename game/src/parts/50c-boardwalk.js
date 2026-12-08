@@ -46,27 +46,64 @@
       for(const leg of rig.legs)leg.rotation.x=-Math.PI*.45;
     }
   }
+  let ccsRideClock=0, ccsRideTurn=0;
+  const ccsRideHistory=new WeakMap();
+  function ccsPickRideGuest(gate){
+    const candidates=[...wi,...Nn].filter(npc=>
+      ccsEligibleVisitor(npc)&&!npc.sus&&!npc.leave&&(npc.fadeIn??1)>=1&&
+      (ccsRideHistory.get(npc)?.readyAt??0)<=ccsRideClock
+    ).map(npc=>({npc,turn:ccsRideHistory.get(npc)?.turn??0,tie:Math.random()}));
+    candidates.sort((a,b)=>a.turn-b.turn||a.tie-b.tie);
+    for(const {npc} of candidates){
+      const route=ccsTownRoute(npc.pos,gate);
+      if(!route?.length)continue;
+      ccsRideHistory.set(npc,{turn:++ccsRideTurn,readyAt:Infinity});
+      npc.vel?.set(0,0,0);
+      return {npc,route};
+    }
+    return null;
+  }
   function ccsRideGuestExit(guest,exit){
     Qg(guest.rig,false);guest.rig.root.rotation.set(0,guest.rig.yaw,0);
     guest.phase="leave";guest.leaveTime=0;guest.pos.copy(exit);guest.pos.y=b4(exit.x,exit.z);
-    guest.goal=ccsTownExitGoal(guest.pos,guest.start);
-    guest.roam231=ccsTownRoute(guest.pos,guest.goal)??[guest.goal];
+    guest.goal=new H(guest.gate.x,0,Math.sign(guest.gate.z)*ns);
+    guest.roam231=ccsTownRoute(guest.pos,guest.goal)??[];
     guest.roamStall=0;guest.crossWait=false;
     guest.rig.root.position.copy(guest.pos);
   }
+  function ccsFinishRideVisit(guest){
+    const {npc}=guest;
+    const history=ccsRideHistory.get(npc);
+    history.readyAt=ccsRideClock+95+Math.random()*55;
+    npc.boardwalk=false;
+    npc.vel?.set(0,0,0);
+    if(guest.phase==="leave"&&Math.random()<.4&&ccsTownShoppingTrip(npc))return;
+    npc.wait=.2;
+    npc.life=Math.max(npc.life??0,85);
+    const direction=Math.random()<.5?-1:1;
+    const side=Math.sign(npc.pos.z)||1;
+    const sidewalkX=offset=>Math.max(-53,Math.min(53,npc.pos.x+offset));
+    for(const offset of [direction*25,-direction*25]){
+      const route=ccsTownRoute(npc.pos,new H(sidewalkX(offset),0,side*ns));
+      if(!route?.length)continue;
+      npc.path=route;npc.target.copy(npc.path.shift());return;
+    }
+    npc.path=g0(npc.pos);npc.target.copy(npc.path.shift()??npc.pos);
+  }
   function ccsBoardwalkGuests(dt){
     if(!j.started||Se)return;
+    ccsRideClock+=dt;
     for(const owner of [ccsCoaster,ccsFW]){
       if(!owner)continue;
       const isCoaster=owner===ccsCoaster, gate=isCoaster?owner.gate:owner.gate.clone().add(new H(0,0,2.8));
       if(!owner.guest){
         owner.guestTimer=(owner.guestTimer??(isCoaster?12:24))-dt;
         if(owner.guestTimer>0)continue;
-        const visitor=ccsFindTownVisitor(gate);
+        const visitor=ccsPickRideGuest(gate);
         if(!visitor){owner.guestTimer=3;continue;}
         const {npc,route}=visitor;
         npc.boardwalk=true;
-        owner.guest={rig:npc.rig,npc,start:npc.pos.clone(),pos:npc.pos,goal:gate,roam231:route,phase:"walk",elapsed:0,walkTime:0};
+        owner.guest={rig:npc.rig,npc,pos:npc.pos,gate,goal:gate,roam231:route,phase:"walk",elapsed:0,walkTime:0};
       }
       const g=owner.guest;
       if(g.phase==="aboard"){
@@ -84,8 +121,13 @@
       const leaving=g.phase==="leave";
       g.walkTime=(g.walkTime??0)+dt;
       if(leaving)g.leaveTime+=dt;
-      if(dist>.95&&!(leaving?g.leaveTime>14:g.walkTime>120)){
-        if(!g.roam231.length)g.roam231=[g.goal];
+      if(dist>.95&&!(leaving?g.leaveTime>55:g.walkTime>120)){
+        if(!g.roam231.length){
+          g.roam231=ccsTownRoute(g.pos,g.goal)??[];
+          if(!g.roam231.length){
+            ccsFinishRideVisit(g);owner.guest=null;owner.guestTimer=4;continue;
+          }
+        }
         const moving=ccsRoamStep(g,g.pos,1.95,dt,.28,.29);
         g.pos.y=b4(g.pos.x,g.pos.z);
         g.rig.root.position.copy(g.pos);
@@ -93,10 +135,8 @@
         continue;
       }
       if(leaving||dist>.95){
-        const npc=g.npc;
-        npc.boardwalk=false;npc.wait=.2;npc.path=g0(npc.pos);
-        npc.vel?.set(0,0,0);npc.target.copy(npc.path.shift()??npc.pos);
-        owner.guest=null;owner.guestTimer=8;continue;
+        ccsFinishRideVisit(g);
+        owner.guest=null;owner.guestTimer=6+Math.random()*7;continue;
       }
       Qi(g.rig,dt,0,0);
       if(isCoaster){
