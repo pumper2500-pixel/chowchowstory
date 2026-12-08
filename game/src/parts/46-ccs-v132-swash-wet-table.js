@@ -57,7 +57,6 @@
   function ccsWetTick(e, n) {
     if (!n || !n.rig) return;
     ccsShakeFxTick(e);
-    ccsFurTick(e);
     let w = ccsWet,
       rg = n.rig,
       hgt = Math.max(0.3, rg.height ?? 0.8),
@@ -756,7 +755,12 @@
       f.p.getWorldPosition(ccsFurW);
       let vis = !ccsFurOff;
       for (let o = f.p; o && vis; o = o.parent) o.visible || (vis = !1);
-      let dd = ccsFurW.distanceTo(cam);
+      const dd=ccsFurW.distanceTo(cam);
+      if(!vis){
+        if(f.vis!==false)for(const shell of f.list)shell.visible=false;
+        f.vis=false;f.last=null;
+        continue;
+      }
       // ความเร็วในแกนของตัวหมา (ให้ปลายขนลู่ไปทางตรงข้าม)
       if (f.last && e > 0) {
         ccsFurV.subVectors(ccsFurW, f.last).divideScalar(Math.max(e, 0.001));

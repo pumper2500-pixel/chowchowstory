@@ -2986,7 +2986,7 @@
     const pen={x:shop.origin.x,z:shop.origin.z+centerZ,hw:halfW-.4,hd:halfD-.4,fixtures};
     shop.solids.push({x:pen.x,z:pen.z,hw:halfW+.1,hd:halfD+.1});
     const breeds=["chow_cream","labrador","chihuahua","bulldog","chow_black","poodle",
-      "sharpei","pharaoh","chow_cream","chow_black","bulldogpup","chihuahua"];
+      "sharpei","pharaoh","chow_red","bulldogpup","chihuahua"];
     for(const [index,breed] of breeds.entries()){
       try{
         const entry=T1.find(dog=>dog.key===breed);
@@ -4000,6 +4000,14 @@
   }
   var T1 = [
       {
+        key: "chow_red",
+        name: "ลูกเชาเชาสีส้มแดง",
+        icon: "🦁",
+        price: 1200,
+        note: "ร่าเริง ชอบวิ่ง",
+        make: () => ccsPuppy("orange"),
+      },
+      {
         key: "chow_cream",
         name: "ลูกเชาเชาสีครีม",
         icon: "🐻",
@@ -4121,6 +4129,8 @@
     if (t)
       try {
         let n = t.make();
+        n.root.userData.noMerge=true;
+        n.root.userData.noCull=true;
         (ccsLifeOn(n), K.add(n.root));
         let s = Le[0],
           o = (e ?? s?.pos ?? new H()).clone().add(new H(Math.random() - 0.5, 0, 1 + Pr.length * 0.8));
@@ -4172,8 +4182,9 @@
     (Vs.length && Vs[0].distanceTo(e.pos) > 4 && (Vs.length = 0),
       (!Vs.length || Vs[0].distanceTo(e.pos) > 0.35) && (Vs.unshift(e.pos.clone()), Vs.length > 60 && Vs.pop()),
       Pr.forEach((t, n) => {
-        if (((t.rig.root.visible = !Se), Se)) return;
-        if (ccsCompMode(n) === "h") return void ((t.rig.root.visible = !1), (t.homeP = null));   // v203: เฝ้าบ้านอยู่ ไม่เดินตาม
+        ccsCompLeaveHome(t);
+        t.rig.root.visible=ccsCompMode(n)!=="h";
+        if(!t.rig.root.visible)return;
         if (ccsCompFunTick(t, i)) return;   // v203: กำลังกินของขวัญ / วิ่งเล่นกับน้อง
         if (typeof ccsCompOutTick == "function" && ccsCompOutTick(t, n, i)) return;   // v204: ปวดอึ → ย่อตัวอึข้างทาง
         let s =
@@ -4912,7 +4923,7 @@
       ze("beach_house") || pt.push({ x: Ut.x, z: Ut.z + 2.9, hw: 2.8, hd: 2.1 }),
       pt.push({ x: Oc.x, z: Oc.z, hw: 0.9, hd: 0.7 }),
       fk());
-    z.comps && (z.comps = z.comps.map((k) => (k === "chow_red" || k === "chow_white" ? "chow_cream" : k === "chow_blue" ? "chow_black" : k)));   // v213: เชาเชาสีแดง/บลูเลิกใช้ → เปลี่ยนเป็นครีม/ดำ
+    z.comps && (z.comps = z.comps.map((k) => (k === "chow_white" ? "chow_cream" : k === "chow_blue" ? "chow_black" : k)));
     for (let n of z.comps ?? []) BE(n, mo.clone().add(new H(0, 0, 2.6)));
     (Le[0].pos.copy(mo).add(new H(0, 0, 0.9)), (j.yaw = 0), (Le[0].dir = 0));
     for (let n of Le.slice(1)) z.found.includes(n.idx) && (n.found = !0);

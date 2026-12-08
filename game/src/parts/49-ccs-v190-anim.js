@@ -1288,7 +1288,7 @@
   }
   function ccsCompSet(n, m) {
     let t = Pr[n];
-    (((z.compMode ??= [])[n] = m), _t(z), t && ((t.homeP = null), (t.fun = null)));
+    (((z.compMode ??= [])[n] = m), _t(z), t && ((t.folGo = false), (t.fun = null)));
     De(m === "h" ? `🏠 ${t?.sale?.name ?? "เพื่อน"} กลับไปเฝ้าบ้านแล้ว · เข้าบ้านไปเล่นด้วยกันได้นะ` : `🐾 ${t?.sale?.name ?? "เพื่อน"} จะเดินตามไปทุกที่`, 2600);
   }
   function ccsCompChoose(n) {   // เลือกตอนรับเลี้ยง: เดินตาม / เฝ้าบ้าน
@@ -1430,45 +1430,78 @@
     }
     return !1;
   }
-  function ccsCompHomeTick(t, n, i) {   // เพื่อนในบ้าน: เฝ้าบ้าน (เดินเล่น/นอนข้างเบาะ/ใช้ชีวิตเอง) · v204: ตัวที่เดินตามก็เข้าบ้านมาด้วย
-    let inHome = typeof Rn != "undefined" && Rn && Se === Rn;
-    t.rig.root.visible = !!inHome;
-    if (!inHome) return;
-    let B = Rn.bounds, mg = 0.8, fol = ccsCompMode(n) !== "h", d0 = Le[0].pos;
-    if (!t.homeP) {
-      let p = new H();
-      if (fol) {   // เดินตามเข้าประตูมาด้วย → โผล่ข้าง ๆ น้อง
-        for (let q = 0; q < 16; q++) if ((p.set(d0.x + Math.sin(n * 2.1 + q) * 1.1, 0, d0.z - 0.3 + Math.cos(n * 2.1 + q) * 0.9), !ri(p, 0.35) && p.x > B.x0 && p.x < B.x1 && p.z > B.z0 && p.z < B.z1)) break;
-      } else for (let q = 0; q < 20; q++) if ((p.set(B.x0 + mg + Math.random() * (B.x1 - B.x0 - 2 * mg), 0, B.z0 + mg + Math.random() * (B.z1 - B.z0 - 2 * mg)), !ri(p, 0.35))) break;
-      ((t.homeP = p.clone()), t.pos.copy(p), (t.hw = 0));
+  function ccsCompLeaveHome(companion){
+    if(!companion.homeP)return;
+    if(companion.act?.y)companion.act.y.busy=null;
+    companion.act=null;
+    companion.homeP=null;
+    companion.path=null;
+    companion.folGo=false;
+    companion.spd=0;
+    companion.vel?.set(0,0,0);
+  }
+  function ccsCompHomeTick(t,n,dt){
+    const rig=t.rig, player=Le[0], bounds=Rn.bounds;
+    const follows=ccsCompMode(n)!=="h", sleeping=!!j.sleeping, margin=.8;
+    rig.root.visible=true;
+    const free=point=>point.x>=bounds.x0+margin&&point.x<=bounds.x1-margin&&
+      point.z>=bounds.z0+margin&&point.z<=bounds.z1-margin&&!ri(point,.35);
+    const roomPoint=()=>new H(
+      bounds.x0+margin+Math.random()*(bounds.x1-bounds.x0-2*margin),0,
+      bounds.z0+margin+Math.random()*(bounds.z1-bounds.z0-2*margin)
+    );
+    if(!t.homeP){
+      const p=player.pos.clone().setY(0);
+      for(let attempt=0;attempt<24;attempt++){
+        const angle=n*2.1+attempt;
+        const candidate=follows&&attempt<12
+          ?player.pos.clone().setY(0).add(new H(1.25*Math.sin(angle),0,1.25*Math.cos(angle)))
+          :roomPoint();
+        if(free(candidate)){p.copy(candidate);break;}
+      }
+      t.homeP=p.clone();t.pos.copy(p);t.hw=2+Math.random()*2;
+      t.path=null;t.blk=0;t.spd=0;t.wade=0;
+      rig.ccsSwimD=0;rig.ccsJy=0;
+      if(rig.ccsA){rig.ccsA.sw=0;rig.ccsA.d0=0;rig.ccsA.wen=0;rig.ccsA.wex=0;}
+      if(!t.fun){rig.pose=Gy();B6.delete(rig);}
+      rig.root.position.copy(p);
     }
-    if (t.fun && t.act) (t.act.y && (t.act.y.busy = null), (t.act = null));
-    if (ccsCompFunTick(t, i)) return;
-    let sleeping = !!j.sleeping;
-    if (fol && !sleeping) {   // ตัวที่เดินตาม: น้องเดินไปไกล → ตามไป (เลิกกิจกรรม)
-      let q = Math.hypot(t.pos.x - d0.x, t.pos.z - d0.z);
-      t.folGo = ((Le[0].spd ?? 0) > 0.4 && q > 2.4) || (t.folGo && q > 1.4);   // น้องหยุดอยู่ → เพื่อนไปทำกิจกรรมของตัวเองได้
-      t.folGo && (t.act && (t.act.y && (t.act.y.busy = null), (t.act = null)), t.homeP.set(d0.x, 0, d0.z), (t.hw = 2));
+    const stopActivity=()=>{
+      if(t.act?.y)t.act.y.busy=null;
+      t.act=null;
+    };
+    if(t.fun||sleeping)stopActivity();
+    if(ccsCompFunTick(t,dt))return;
+    const dx=player.pos.x-t.pos.x,dz=player.pos.z-t.pos.z;
+    const playerDistance=Math.hypot(dx,dz);
+    const wasFollowing=t.folGo;
+    t.folGo=follows&&!sleeping&&((player.spd>.4&&playerDistance>2.4)||(wasFollowing&&playerDistance>1.55));
+    if(t.folGo){
+      stopActivity();
+      const goal=new H(player.pos.x-dx/playerDistance*1.3,0,player.pos.z-dz/playerDistance*1.3);
+      if(free(goal))t.homeP.copy(goal);
+      t.hw=2;
+    }else if(wasFollowing){
+      t.homeP.copy(t.pos);t.hw=2;
     }
-    if (!sleeping && !t.folGo && typeof ccsCompLife == "function" && ccsCompLife(t, n, i)) return;   // v204: เล่นของเล่น · กิน/ดื่มที่ชาม · อึบนแผ่นรองซับ · มาอ้อน
-    if (sleeping) {   // น้องนอน → เพื่อนเดินไปนอนข้างเบาะ
-      let bs = Rn.bedRect ?? { x: Rn.bed.x, z: Rn.bed.z, hw: 0.8, hd: 0.8 };
-      t.homeP.set(bs.x + (n % 2 ? 1 : -1) * (bs.hw + 0.5), 0, bs.z + (n - 1) * 0.6);
-    } else if ((t.hw = (t.hw ?? 0) - i) < 0) {
-      t.hw = 4 + Math.random() * 6;
-      let p = new H();
-      for (let q = 0; q < 12; q++) if ((p.set(B.x0 + mg + Math.random() * (B.x1 - B.x0 - 2 * mg), 0, B.z0 + mg + Math.random() * (B.z1 - B.z0 - 2 * mg)), !ri(p, 0.35))) { t.homeP.copy(p); break; }
+    if(!sleeping&&!t.folGo&&ccsCompLife(t,n,dt))return;
+    if(sleeping){
+      const bed=Rn.bedRect??{x:Rn.bed.x,z:Rn.bed.z,hw:.8};
+      t.homeP.set(bed.x+(n%2?1:-1)*(bed.hw+.5),0,bed.z+(n-1)*.6);
+    }else if(!t.folGo&&t.pos.distanceToSquared(t.homeP)<.1&&(t.hw-=dt)<=0){
+      t.hw=3+Math.random()*4;
+      for(let attempt=0;attempt<12;attempt++){
+        const candidate=roomPoint();
+        if(candidate.distanceToSquared(t.pos)>1&&free(candidate)){t.homeP.copy(candidate);break;}
+      }
     }
-    let dx = t.homeP.x - t.pos.x, dz = t.homeP.z - t.pos.z, L = Math.hypot(dx, dz);
-    if (L > 0.25) {   // v214: เดินอ้อมเฟอร์นิเจอร์ตามเส้นทาง · ไปไม่ได้จริง ๆ ค่อยเปลี่ยนที่หมาย
-      ccsPathWalk(t, t.homeP, t.folGo ? 2.6 : 1.6, i, 0.25);
-      (t.blk ?? 0) > 1.6 && ((t.hw = 0), (t.blk = 0), (t.path = null));
-    } else t.spd = 0;
-    {
-      let d0 = Le[0].pos, dx = t.pos.x - d0.x, dz = t.pos.z - d0.z, q = Math.hypot(dx, dz);
-      !sleeping && q < 0.95 && q > 1e-3 && ((t.pos.x = d0.x + (dx / q) * 0.95), (t.pos.z = d0.z + (dz / q) * 0.95));
+    const remaining=ccsPathWalk(t,t.homeP,t.folGo?2.6:1.6,dt,.25);
+    if(t.blk>1.6){
+      t.homeP.copy(t.pos);t.hw=1.5;t.blk=0;t.path=null;
     }
-    (t.rig.root.position.set(t.pos.x, 0, t.pos.z), hT(t.rig, i, t.spd > 0.3, sleeping && L < 0.4, !1), Qi(t.rig, i, t.spd, t.spd > 0.3 ? t.dir : null));
+    rig.root.position.copy(t.pos).setY(0);
+    hT(rig,dt,t.spd>.3,sleeping&&remaining<.4,false);
+    Qi(rig,dt,t.spd,t.spd>.3?t.dir:null);
   }
   function ccsDrinkFx(r) {
     if (typeof ccsWEmit != "function") return;

@@ -2629,6 +2629,7 @@
         w && Math.abs(b - i4) > 0.01 && (w(b), (i4 = b));
       }
       HT(e, n);
+      ccsFurTick(e);
       let x = n;
       for (let b of Le.slice(1)) {
         if (!b.found) {

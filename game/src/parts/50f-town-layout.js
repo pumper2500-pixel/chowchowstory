@@ -122,13 +122,15 @@
     const mesh=rig.poseMesh;
     mesh.geometry.computeBoundingBox();
     rig.puppy={pawFloor:Math.max(-.09,Math.min(.09,mesh.geometry.boundingBox.min.y*mesh.scale.y))};
+    // Parked puppies can be motionless during the static mesh scan.
+    rig.root.userData.noMerge=true;
     rig.root.userData.puppyFur=true;
     rig.ud.uFurLen.value=.039;
     rig.ud.uFurDen.value=126;
     if(coat==="black"){
       const {uDark,uLight}=rig.coatUni;
-      uDark.value.setHex(0x1d1a18);
-      uLight.value.setHex(0x83796f);
+      uDark.value.setHex(0x1d1a18).multiplyScalar(.6);
+      uLight.value.setHex(0x83796f).multiplyScalar(.6);
     }
     return rig;
   }
