@@ -925,12 +925,6 @@
       let m = new R(new ee(340, 0.03, Xc - 0.2), new bt({ map: c }));
       (m.position.set(0, 0.025, u + Math.sign(u) * 0.1), (m.receiveShadow = !0), K.add(m), (ccsOldSW = ccsOldSW || []).push(p, m));
     }
-    let l = new R(new gt(12, 40), new bt({ map: s }));
-    ((l.rotation.x = -Math.PI / 2),
-      l.position.set(49, 0.035, 21.5),
-      (l.receiveShadow = !0),
-      K.add(l),
-      l.scale.setScalar(0.72));
     let h = new R(new gt(7, 40), new bt({ color: 7311210 }));
     ((h.rotation.x = -Math.PI / 2), h.position.set(-46, 0.03, 40), K.add(h));
     let f = d3(7).mesh;

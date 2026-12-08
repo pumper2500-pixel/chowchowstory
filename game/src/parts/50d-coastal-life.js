@@ -41,28 +41,22 @@
     const price=25, owned=z.catFood??0;
     const item=ccsBoardwalkModels.get("cat-food");
     const preview=item?ccsThumb("cat-food",()=>ccsFitBoardwalkArt(item,.5)):"🐱";
-    Gi("อาหารแมว",`<p>มี ${owned} ถุง · ${z.money} 💰</p><div class="row"><span class="ic">${preview}</span><div><b>อาหารแมวสูตรปลา</b><small>25 💰 · เพิ่มความรักกับแมวตัวที่ป้อน</small></div><button id="buyCatFood" ${z.money<price?"disabled":""}>ซื้อ</button></div><button id="catShopBack">กลับร้านสัตว์เลี้ยง</button>`);
+    Gi("อาหารแมว",`<p>มี ${owned} ถุง · ${z.money} 💰</p><div class="row"><span class="ic">${preview}</span><div><b>อาหารแมวสูตรปลา</b><small>25 💰 · เพิ่มความรักกับแมวตัวที่ป้อน</small></div><button id="buyCatFood" ${z.money<price?"disabled":""}>ซื้อ</button></div>${owned?'<button id="catCarry">คาบอาหารไปให้แมว</button>':""}<button id="catShopBack">กลับร้านสัตว์เลี้ยง</button>`);
     document.querySelector("#buyCatFood").onclick=()=>{
       if(z.money<price)return;
       z.money-=price;z.catFood=owned+1;ke("coin");Ei();_t(z);ccsCatFoodShop(back);
     };
     document.querySelector("#catShopBack").onclick=back;
+    const carry=document.querySelector("#catCarry");
+    if(carry)carry.onclick=()=>{if(ccsStartCatCarry())qs();};
   }
   function ccsCatFeedMenu(cat,greet){
     const value=z.catAffection?.[cat.n]??0;
-    Gi("🐱 "+cat.n,`<p>ความรัก ${value}/100 · อาหารแมว ${z.catFood??0} ถุง</p><button id="catGreet">ทักทาย</button><button id="catFeed" ${z.catFood>0&&value<100?"":"disabled"}>ให้อาหาร</button>`);
+    Gi("🐱 "+cat.n,`<p>ความรัก ${value}/100 · อาหารแมว ${z.catFood??0} ถุง</p><button id="catGreet">ทักทาย</button><button id="catFeed" ${(z.catFood>0||ccsHold?.k===CCS_CAT_PACK)&&value<100?"":"disabled"}>${ccsHold?.k===CCS_CAT_PACK?"ให้อาหาร":"คาบอาหารออกจากกระเป๋า"}</button>`);
     document.querySelector("#catGreet").onclick=()=>{qs();greet();};
     document.querySelector("#catFeed").onclick=()=>{
-      if(!z.catFood||value>=100||Le[0].pos.distanceTo(cat.p)>2)return;
-      z.catFood--; (z.catAffection??={})[cat.n]=Math.min(100,value+12);
-      cat.greet=3;ccsActPose("bow",1.5);ke("heart");qs();
-      const pack=ccsBoardwalkModels.get("cat-food");
-      if(pack){
-        const prop=ccsFitBoardwalkArt(pack,.34);
-        prop.position.copy(cat.p).setY(b4(cat.p.x,cat.p.z)+.05);K.add(prop);
-        setTimeout(()=>K.remove(prop),2800);
-      }
-      ccsBondAdd(3,"animal");rt("🐱 ความรัก +"+(z.catAffection[cat.n]-value),cat.p.clone().setY(1.1),"cool");_t(z);
+      if(ccsHold?.k===CCS_CAT_PACK)ccsDeliverCatFood(cat);
+      else if(ccsStartCatCarry())qs();
     };
   }
   let ccsBeachTimer=15, ccsBeachVisitor=null;
@@ -74,7 +68,7 @@
       ccsBeachTimer=8;
       const beach=Le[0].pos;
       if(beach.z<43)return;
-      const candidates=wi.filter(n=>!n.boardwalk&&!n.shop&&n.seat===undefined&&n.pos.z>45&&n.pos.z<Rt-.5);
+      const candidates=wi.filter(n=>!n.boardwalk&&!n.shop&&!n.foodTrip&&n.seat===undefined&&n.pos.z>45&&n.pos.z<Rt-.5);
       if(!candidates.length)return;
       const npc=candidates[Math.random()*candidates.length|0];
       const activities=[["ชมทะเล",65],["เดินเล่นริมหาด",68.7],["เดินลุยน้ำตื้น",Rt+.55]];

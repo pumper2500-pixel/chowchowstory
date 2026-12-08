@@ -182,8 +182,8 @@
     const timber=new X({map:Cn(0xb38058,"#81553c"),roughness:.74});
     const lampM=new X({color:0xffdeac,emissive:0xffbc72,emissiveIntensity:.12});
     const glassM=new X({color:0xb9d2d1,emissive:0xffe1aa,emissiveIntensity:.12,roughness:.32});
-    const glassF=new X({color:0xafc9cb,emissive:0xffd998,emissiveIntensity:0,transparent:true,opacity:.17,depthWrite:false,roughness:.15,side:Ke});
-    const nightM=[], goods=theme.goods.map(c=>paint(c));
+    const glassF=new be({color:0xcde4e8,transparent:true,opacity:.048,depthWrite:false,side:Ke});
+    const nightM=[];
     const box=(a,b,c,mat,x,y,z)=>{const m=tt(a,b,c,mat,x,y,z);g.add(m);return m;};
     box(w-.02,h,d-.78,wall,0,h/2,-(d+.78)/2);
     box(w+.12,.23,d-.16,plinth,0,.115,-d/2);
@@ -191,7 +191,6 @@
     box(w+.37,.08,d+.33,accent,0,h-.12,-d/2);
     box(w-.1,1.28,.77,wall,0,h-.64,-.387);
     const doorW=def.id==="grocery"?2.14:1.44,doorH=2.98,bay=(w-doorW)/2-.30,bayY=1.89,bayH=2.27;
-    const backdrop=new X({map:$y(def),roughness:.83});
     for(const side of [-1,1]){
       const x=side*(doorW/2+bay/2+.085);
       box(.28,h,.80,wall,side*(w/2-.14),h/2,-.39);
@@ -199,25 +198,14 @@
       box(bay+.12,.10,.25,accent,x,.815,.065);
       box(bay+.1,.12,.20,roof,x,bayY+bayH/2+.043,.016);
       for(const edge of [-1,0,1])box(.067,bayH+.13,.11,roof,x+edge*bay/2,bayY,.028);
-      box(bay,bayH,.027,backdrop,x,bayY,-.67);
-      const n=Math.min(6,Math.ceil(bay/.46));
-      for(let row=0;row<2;row++){
-        const y=.99+row*.82;
-        box(bay-.22,.06,.52,def.id==="grocery"?plinth:timber,x,y,-.39);
-        for(let k=0;k<n;k++){
-          const dx=(k-(n-1)/2)*(bay-.40)/n, height=.20+(k%3)*.056;
-          const stock=box(.17+(k%2)*.06,height,.215,goods[(k+row)%3],x+dx,y+.035+height/2,-.32);
-          stock.rotation.y=(k%3-1)*.15;
-          if(def.id==="groom"||def.id==="clinic")box(.084,.045,.083,roof,x+dx,y+.045+height,-.32);
-        }
-      }
       const pane=new R(new Te(bay-.04,bayH),glassF);
       pane.position.set(x,bayY,.065);pane.renderOrder=3;g.add(pane);
       box(.13,.265,.134,lampM,x,3.29,.19);
     }
     box(doorW,.15,.23,roof,0,3.07,.038);
     for(const edge of [-1,0,1])box(.09,doorH,.14,roof,edge*doorW/2,doorH/2,.048);
-    box(doorW-.19,doorH-.14,.028,glassM,0,doorH/2,-.35);
+    const doorPane=new R(new Te(doorW-.19,doorH-.14),glassF);
+    doorPane.position.set(0,doorH/2,.073);doorPane.renderOrder=3;g.add(doorPane);
     for(const side of [-1,1]){
       box(.052,.43,.103,accent,side*.20,1.29,.14);
       box(doorW/2-.12,.23,.06,roof,side*doorW/4,.116,.063);

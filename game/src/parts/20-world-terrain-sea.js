@@ -866,7 +866,8 @@ vec4 brk(vec2 xz, float t, float sh){
       let r = (o * o) / (s.r * s.r * 2.4) + ((e - s.z) * (e - s.z)) / (s.r * s.r * 0.7);
       r < 5 && (n += s.h * Math.exp(-r));
     }
-    return n * t;
+    const fade=1-Math.max(0,Math.min(1,(8-Math.abs(i-60))/3));
+    return n*t*fade;
   }
   function mM(i, e) {
     let n = Rt - 12,

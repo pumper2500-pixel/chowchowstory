@@ -406,6 +406,7 @@
   }
   // รูปที่เมนูใช้แสดงของชิ้นนี้ (ของที่คาบ/วางต้องเหมือนรูปนี้เป๊ะ): รูปภาพร้าน → emoji เมนู → โมเดล 3D ที่ใช้ทำรูปเมนู
   function ccsMenuLook(k, ex, menu) {
+    if(k===CCS_CAT_PACK)return {t:"model",f:ccsCatCarryModel,w:{label:"อาหารแมว"}};
     const ff = !menu || ccsHasMarketFood(k) ? ccsFoodFn(k) : null;
     if (ff) return { t: "model", f: ff, w: ccsPackFind(k) ?? { label: ex?.l } };   // v196: อาหารจริงเป็นโมเดล 3D
     if (ex?.pic) return { t: "img", v: ex.pic };
@@ -566,6 +567,7 @@
       src = ccsItemSrc(k, ex),
       g = ccsBakeMouth(r, src, (src.userData.card ? 0.17 : 0.21) * big);
     ((ccsHold = { k, l, fx, ex, kind, big, src, g, ph: "carry", t: 0, still: 0, pt: 0 }), (r.ccsCarryM = g), (r.ccsCarryT = 1e9), ke("pop"));
+    if(k===CCS_CAT_PACK){De("🐱 คาบอาหารแมวอยู่ เดินไปหาแมวแล้วกดให้อาหาร",3200);return;}
     let nm = ccsItemName(l);
     De(
       kind === "food"
@@ -597,6 +599,10 @@
     let cA = (typeof ccsClinicAction == "function" ? ccsClinicAction(d) : null) ?? (typeof ccsPadAction == "function" ? ccsPadAction(d) : null) ?? (typeof ccsCompAction == "function" ? ccsCompAction(d) : null);
     if (cA) return cA;
     let h = ccsHold;
+    if(h?.k===CCS_CAT_PACK){
+      const cat=ccsNearbyFeedCat(d.pos);
+      return cat ? [`🐱 ป้อนอาหารให้${cat.n}`,()=>ccsDeliverCatFood(cat)] : null;
+    }
     if (h && h.ph === "carry" && h.kind === "toy" && h.free) return [`🎾 โยน${ccsItemName(h.l)}เล่น (วิ่งไปเก็บ/สะบัด/กัด)`, () => ccsHoldToss()];   // v205: คาบอยู่ → โยนเล่นได้ทุกที่
     if (h && h.ph === "carry" && h.kind === "toy" && (!Se || ccsAtHome())) return [`🐾 วาง${ccsItemName(h.l)}ตรงนี้ ให้น้องกัดเล่น`, () => ccsHoldPlace()];
     if (ccsPlay) return null;
@@ -612,7 +618,7 @@
   }
   function ccsHoldPlace() {
     let h = ccsHold;
-    h && h.ph === "carry" && ((h.ph = "drop"), (h.pt = 0), ccsActPose("drop", 0.9));
+    h && h.k!==CCS_CAT_PACK && h.ph === "carry" && ((h.ph = "drop"), (h.pt = 0), ccsActPose("drop", 0.9));
   }
   function ccsGroundY(r) {
     return r.root.position.y;
@@ -627,7 +633,7 @@
     ccsHomeToysTick(r, e);
     ccsRollTick(e);
     let h = ccsHold;
-    if (!h) return;
+    if (!h||h.k===CCS_CAT_PACK) return;
     h.t += e;
     let d = Le[0];
     if (h.ph === "carry") {
@@ -736,6 +742,7 @@
     if (!h) return;
     ccsHold = null;
     (h.g && (h.g.parent?.remove(h.g), h.g.traverse((o) => o.isMesh && o.geometry.dispose())), r && r.ccsCarryM === h.g && (r.ccsCarryM = null));
+    if(h.k===CCS_CAT_PACK)return;
     if (h.gift) {
       // ของฟรีจากจาน: กินหมดแล้วค่อยได้ค่าอิ่ม · จานหายไปพร้อมป้าย
       (h.w.visible = !1), typeof ccsGiftReward == "function" && ccsGiftReward(h.gift, Le[0].pos.clone().setY(1.4));

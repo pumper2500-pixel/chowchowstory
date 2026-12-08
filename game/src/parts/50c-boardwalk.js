@@ -63,7 +63,7 @@
         const start=candidates.map(([x,z])=>gate.clone().add(new H(x,0,z)))
           .find(point=>ccsLOS(point.x,point.z,gate.x,gate.z,.39,true,.45));
         if(!start){owner.guestTimer=5;continue;}
-        const npc=wi.filter(npc=>!npc.boardwalk && !npc.shop && !npc.beachVisit && npc.seat===undefined &&
+        const npc=wi.filter(npc=>!npc.boardwalk && !npc.shop && !npc.beachVisit && !npc.foodTrip && npc.seat===undefined &&
           npc.pos.distanceTo(gate)<17 && ccsLOS(npc.pos.x,npc.pos.z,gate.x,gate.z,.4,true,.55))
           .sort((a,b)=>a.pos.distanceToSquared(gate)-b.pos.distanceToSquared(gate))[0];
         if(npc){

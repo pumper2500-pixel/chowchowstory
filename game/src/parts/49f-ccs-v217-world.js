@@ -248,18 +248,26 @@
         ccsFree(nx, nz, 0.25) ? c.p.set(nx, 0, nz) : (c.dir += 1.4);
         c.spd = 5;
         c.t < 0 && ((c.st = "idle"), (c.t = 3));
-      } else if (c.st === "walk" && c.tg) {
-        let dx = c.tg.x - c.p.x, dz = c.tg.z - c.p.z, L = Math.hypot(dx, dz);
-        if (L < 0.2 || c.t < 0) ((c.st = "idle"), (c.t = 3 + Math.random() * 6), (c.spd = 0), c.rig?.uni && c.rig?.M && Io(c.rig, ["sit", "lie", "sit"][Math.floor(Math.random() * 3)]));
-        else ((c.dir = Math.atan2(dx, dz)), (c.spd = 0.9), c.p.set(c.p.x + (dx / L) * 0.9 * dt, 0, c.p.z + (dz / L) * 0.9 * dt));
-      } else if (c.t < 0) {
-        let tg = new H(c.home.x + (Math.random() - 0.5) * 7, 0, c.home.z + 1.2 + Math.random() * 2.2);
-        ccsFree(tg.x, tg.z, 0.3) && ((c.tg = tg), (c.st = "walk"), (c.t = 9), c.rig?.uni && c.rig?.M && Io(c.rig, "none"));
-        c.t < 0 && (c.t = 1);
+      } else {
+        if(c.t<=0||!c.roam231){
+          c.t=12+Math.random()*19;
+          if(c.st==="walk"){
+            c.st="idle";c.spd=0;c.t=2+Math.random()*4;
+            if(c.rig?.uni&&c.rig?.M)Io(c.rig,["sit","lie","groom","yawn"][Math.random()*4|0]);
+          }else{
+            c.st="walk";ccsPickRoam(c,c.p);
+            if(c.rig?.uni&&c.rig?.M)Io(c.rig,"none");
+          }
+        }
+        if(c.st==="walk"){
+          c.spd=ccsRoamStep(c,c.p,1.45,dt,.34)?1.45:0;
+          c.dir=c.stA??c.dir;
+          if(!c.roam231.length)c.t=0;
+        }
       }
       c.greet > 0 && ((c.greet -= dt), (c.dir = Math.atan2(d.pos.x - c.p.x, d.pos.z - c.p.z)));
-      c.o.position.set(c.p.x, 0, c.p.z);
-      c.rig ? Qi(c.rig, dt, c.spd, c.dir) : ((c.o.rotation.y = c.dir), c.g.userData.tail && (c.g.userData.tail.rotation.z = Math.sin(time * 2) * 0.4), (c.o.position.y = c.spd > 0.5 ? Math.abs(Math.sin(time * 12)) * 0.03 : 0));
+      c.o.position.set(c.p.x,b4(c.p.x,c.p.z),c.p.z);
+      c.rig ? Qi(c.rig, dt, c.spd, c.dir) : ((c.o.rotation.y = c.dir), c.g.userData.tail && (c.g.userData.tail.rotation.z = Math.sin(time * 2) * 0.4), (c.o.position.y += c.spd > 0.5 ? Math.abs(Math.sin(time * 12))*.03 : 0));
     }
     // นางนวล: ยืนบนหาด น้องวิ่งเข้าใกล้ = บินหนี · ถือขนมเดินบนหาด = โฉบมาแย่ง
     A.theftCD -= dt;

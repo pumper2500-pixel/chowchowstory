@@ -1114,10 +1114,8 @@
       f < s && ((s = f), (n = h));
     }
     if (n) {
-      let h = n;
-      return nt(
-        `🤚 ทักทาย/ลูบหัว${h.def.name}`,
-        () => {
+      const h = n;
+      const greet = () => {
           (Uc(),
             (h.wait = Math.max(h.wait, 2.5)),
             (h.spd = 0),
@@ -1128,8 +1126,10 @@
               2800,
             ),
             h.petT <= 0 && ((j.score += 3), (z.energy = Math.min(100, z.energy + 3)), (h.petT = 30)));
-        },
-      );
+      };
+      return h.def.kind.startsWith("แมว")
+        ? nt(`🐱 คุยหรือให้อาหาร${h.def.name}`,()=>ccsCatFeedMenu(ccsTownCat(h),greet))
+        : nt(`🤚 ทักทาย/ลูบหัว${h.def.name}`,greet);
     }
     let o = null,
       r = 2.3;
@@ -4822,7 +4822,7 @@
       t = (n) => () => {
         let s = e[Math.floor(Math.random() * e.length)],
           o = new H(s.x + (Math.random() - 0.5) * n, 0, s.z + (Math.random() - 0.5) * n);
-        return Math.hypot(o.x, o.z) > E0 + 8 || i(o) ? null : o;
+        return Math.hypot(o.x, o.z) > E0 + 8 || ccsCoasterLand(o.x,o.z) || i(o) ? null : o;
       };
     {
       let n = si === "low" ? 6e3 : si === "high" ? 34e3 : pa ? 9e3 : innerWidth < 700 ? 14e3 : 22e3;

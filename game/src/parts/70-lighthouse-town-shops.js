@@ -59,7 +59,7 @@
       [3.4, -2.2, 2.1],
     ])
       if (ze("coconut_palm")) {
-        let m = je("coconut_palm", 5.5);
+        let m = Zp("coconut_palm", 5.5);
         (m.position.set(d, 1.6, u), (m.rotation.y = p), i.add(m));
       }
     const {tower,lamp,windowMat,focalHeight} = ccsLighthouseTower();
@@ -1088,7 +1088,7 @@
       u = d.z + e.D / 2,
       p = new H(d.x + (c - i.x), s / 2, u + h),
       m = new H(d.x + (c - i.x), s / 2, u - 20),
-      E = new R(new Te(a, s), new be({ map: f.texture }));
+      E = new R(new Te(a, s), new be({ map: f.texture, toneMapped:false }));
     (E.position.set(c, s / 2, n - l), K.add(E));
     let g = new be({ color: 3813416 });
     for (let y of [-1, 1]) {
@@ -2239,10 +2239,7 @@
     for (let g of zn) {
       ((g.glassM.emissiveIntensity = u ? 0.9 : 0), (g.lampM.emissiveIntensity = u ? 2.5 : 0.2));
       for (let y of g.nightM) y.m.emissiveIntensity = u ? y.night : y.day;
-      (g.glassF.emissive.setHex(16767114),
-        (g.glassF.emissiveIntensity = u ? 0.55 : 0),
-        (g.glassF.opacity = u ? 0.34 : 0.22),
-        (g.shopLight.intensity = u ? 9 : 0));
+      g.shopLight.intensity = u ? 9 : 0;
     }
     let p = (s < 0.5 ? t : n).name;
     p !== v6 && ((v6 = p), j.started && De(p));
@@ -2337,6 +2334,8 @@
       ccsCoasterTick(Math.min(.05,e),t),
       ccsBoardwalkGuests(Math.min(.05,e)),
       ccsBeachLife(Math.min(.05,e)),
+      ccsTownFoodLife(Math.min(.05,e)),
+      ccsTreeWind(t),
       ccsVolcanoTick(Math.min(0.05, e), t),
       tl.update(e),
       ccsWTick(e),
@@ -2665,6 +2664,11 @@
       for (let b of gl) b.c.update(e);
       for (let b of El) {
         b.petT > 0 && (b.petT -= e);
+        if(!Se&&b.def.beast!=="redpanda"&&
+          !["a7","a8","a9","a10"].includes(b.def.key)){
+          ccsRoamDog(b,n,e);
+          continue;
+        }
         let w = b.pos.distanceTo(n.pos) < 3;
         if ((po(b.pos) && b.wait > 0 && (b.wait = 0), b.wait > 0)) ((b.wait -= e), (b.spd = 0));
         else {

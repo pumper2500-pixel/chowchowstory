@@ -4222,7 +4222,7 @@ ${ccsLifeGL}
   var t3 = 3.2,
     B7 = -3.4;
   function Ep(i, e, t, n, s, o, r, a, c, l = 3.6) {
-    let h = s ? new be({ map: s }) : new be({ color: 12575735 }),
+    let h = s ? new be({ map: s, toneMapped:false }) : new be({ color: 12575735 }),
       f = t / 2 - 0.02,
       d = (x, b, w, v) => {
         let _ = new Te(w, v),
@@ -4238,7 +4238,7 @@ ${ccsLifeGL}
       },
       u = Ve(o, 0.5),
       p = Ve(r, 0.45, { metalness: 0.2 }),
-      m = new X({ color: 13954295, roughness: 0.04, metalness: 0.1, transparent: !0, opacity: 0.16, depthWrite: !1 }),
+      m = new X({ color: 13954295, roughness: 0.04, metalness: 0.1, transparent: !0, opacity: 0.065, depthWrite: !1 }),
       E = 1.6,
       g = 2.5,
       y = t / 2 - 0.08;

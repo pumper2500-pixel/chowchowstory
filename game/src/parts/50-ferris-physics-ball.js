@@ -808,7 +808,7 @@
     (lk(i, e), mT(i, e));
     let t = wi.length + Nn.length ? [...wi, ...Nn] : wi;
     for (let n of t) {
-      if (n.boardwalk || n.beachVisit || (n.shop && n.shop.stage !== "go")) continue;
+      if (n.boardwalk || n.beachVisit || n.foodTrip || (n.shop && n.shop.stage !== "go")) continue;
       if (n.fadeOut !== void 0) {
         Qi(n.rig, i, 0, null);
         continue;
@@ -1443,7 +1443,7 @@
         y = 0;
       for (let x = 0; x < f * 3 && y < f; x++) {
         let b = e();
-        if (!b) continue;
+        if (!b || ccsCoasterLand(b.x,b.z)) continue;
         m.setFromAxisAngle(g, Math.random() * Math.PI * 2);
         let w = 0.75 + Math.random() * 0.6;
         E.set(w, w * (0.85 + Math.random() * 0.35), w);
@@ -1510,7 +1510,15 @@
     Cr = null,
     S4 = { coconut_palm: 1, lptree_1: 1, lptree_2: 1 };
   function Zp(i, e) {
-    let t = je(i, e * (S4[i] ?? 1));
+    const crown=je(i,e*(S4[i]??1)), t=new J();
+    t.add(crown);
+    const palm=i==="coconut_palm";
+    crown.traverse(mesh=>{
+      if(!mesh.isMesh)return;
+      mesh.material=Array.isArray(mesh.material)?mesh.material.map(m=>ccsTreeFinish(m,palm)):ccsTreeFinish(mesh.material,palm);
+    });
+    ccsWindTrees.push({tree:t,crown,palm,seed:Math.random()*6.28});
+    t.userData.noMerge=true;
     // v82: ใบไม้ร่วงใต้ต้นไม้จริง (Autumn Leaves)
     if (/^tree_r/.test(i) && ze("leaf_set")) {
       let n = t.scale.x || 1;
@@ -1544,7 +1552,8 @@
         if (k3.has(s)) return k3.get(s);
         let o = s.clone();
         return (
-          (o.onBeforeCompile = (r) => {
+          (o.onBeforeCompile = (r, renderer) => {
+            s.onBeforeCompile(r, renderer);
             ((r.uniforms.uY0 = { value: 1.2 }),
               (r.uniforms.uY1 = { value: 7.5 }),
               (r.vertexShader =
@@ -1571,7 +1580,7 @@
               diffuseColor.rgb = mix(c, a2 * clamp(l, 0.55, 1.25), purple); } }`,
                 )));
           }),
-          (o.customProgramCacheKey = () => "autumn"),
+          (o.customProgramCacheKey = () => "autumn-" + s.customProgramCacheKey()),
           k3.set(s, o),
           o
         );
