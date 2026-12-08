@@ -26,12 +26,7 @@
   function ccsRareMesh(id) {
     let g = new J();
     if (id === "shell") {
-      let m = new R(new we(0.13, 14, 8, 0, Math.PI * 2, 0, Math.PI / 2), ccsRareMat(0xff9ec4));
-      (m.scale.set(1, 0.5, 0.9), g.add(m));
-      for (let k = -2; k <= 2; k++) {
-        let r = new R(new ee(0.012, 0.03, 0.2), ccsRareMat(0xffd6e6));
-        ((r.rotation.y = k * 0.32), (r.position.y = 0.035), g.add(r));
-      }
+      g.add(ccsScallop(.16,0xdb8fa5));
     } else if (id === "starfish") {
       for (let k = 0; k < 5; k++) {
         let a = new R(new re(0.012, 0.05, 0.17, 6), ccsRareMat(0xff8a2a));
@@ -240,12 +235,12 @@
     for (let c of A.cats) {
       c.o.visible = out;
       if (!out) continue;
-      c.t -= dt;
+      if(!c.crossWait&&Math.abs(c.p.z)>=vn+.12)c.t -= dt;
       let q = Math.hypot(d.pos.x - c.p.x, d.pos.z - c.p.z);
-      if (q < 2.2 && (d.spd ?? 0) > 5 && c.st !== "flee") ((c.st = "flee"), (c.t = 1.6), (c.dir = Math.atan2(c.p.x - d.pos.x, c.p.z - d.pos.z)), rt("🙀 ฟ่อ!", c.p.clone().setY(0.9), "cool"), ke("nope"));
+      if (q < 2.2 && (d.spd ?? 0) > 5 && Math.abs(c.p.z)>=vn+.12 && c.st !== "flee") ((c.st = "flee"), (c.t = 1.6), (c.dir = Math.atan2(c.p.x - d.pos.x, c.p.z - d.pos.z)), rt("🙀 ฟ่อ!", c.p.clone().setY(0.9), "cool"), ke("nope"));
       if (c.st === "flee") {
         let nx = c.p.x + Math.sin(c.dir) * 5 * dt, nz = c.p.z + Math.cos(c.dir) * 5 * dt;
-        ccsFree(nx, nz, 0.25) ? c.p.set(nx, 0, nz) : (c.dir += 1.4);
+        Math.abs(nz)>=vn+.12 && ccsFree(nx, nz, 0.25) ? c.p.set(nx, 0, nz) : (c.dir += 1.4);
         c.spd = 5;
         c.t < 0 && ((c.st = "idle"), (c.t = 3));
       } else {
@@ -262,7 +257,7 @@
         if(c.st==="walk"){
           c.spd=ccsRoamStep(c,c.p,1.45,dt,.34)?1.45:0;
           c.dir=c.stA??c.dir;
-          if(!c.roam231.length)c.t=0;
+          if(!c.roam231.length){c.crossWait=false;c.t=0;}
         }
       }
       c.greet > 0 && ((c.greet -= dt), (c.dir = Math.atan2(d.pos.x - c.p.x, d.pos.z - c.p.z)));
@@ -331,6 +326,10 @@
         if(length<.05)return true;
         t.dir=Math.atan2(dx,dz);
         const target=new H(x,0,z);
+        if(Math.abs((t.lastGoalDistance??Infinity)-length)>.15){
+          t.lastGoalDistance=length;t.blockedTime=0;
+        }else t.blockedTime=(t.blockedTime??0)+dt;
+        if(t.blockedTime>2.1){t.detour=null;t.blockedTime=0;t.stSide=undefined;}
         if(!ccsLOS(t.p.x,t.p.z,x,z,.62,true,.45)){
           if(!t.detour||t.p.distanceTo(t.detour)<.6||t.detour.distanceTo(target)>14){
             t.detour=ccsTurtleDetour(t.p,target);
@@ -367,7 +366,7 @@
       t.greet > 0 && (t.greet -= dt);
       const turn=Math.atan2(Math.sin(t.dir-t.yaw),Math.cos(t.dir-t.yaw));
       t.yaw+=turn*Math.min(1,dt*3);
-      const ground=(x,z)=>Math.max(zo(x,z),ccsSurfY(x,z));
+      const ground=(x,z)=>Math.max(0,ccsSurfY(x,z));
       const x=t.p.x,z=t.p.z,dx=Math.sin(t.yaw)*.35,dz=Math.cos(t.yaw)*.35;
       const front=ground(x+dx,z+dz),back=ground(x-dx,z-dz);
       const left=ground(x-dz,z+dx),right=ground(x+dz,z-dx);

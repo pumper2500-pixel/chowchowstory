@@ -311,10 +311,6 @@
           o[m] = 0;
           continue;
         }
-        if (Math.hypot(c.x - ll.x, c.z - ll.z) < 6.5) {
-          o[m] = 0;
-          continue;
-        }
         if (Mr(c) && !(Math.abs(c.z) < vn + 0.2 && kE.some((y) => Math.abs(c.x - y) < el / 2 - 0.35))) {
           o[m] = 0;
           continue;
@@ -4726,67 +4722,79 @@
       Vt.stroke(),
       Vt.restore());
   }
+  function ccsLoading(percent) {
+    it("sceneLoading").value = percent;
+    it("scenePercent").textContent = percent + "%";
+  }
   (async () => {
     (j.time = Number.isFinite(z.clock) && z.clock >= 0 && z.clock < 1 ? z.clock : .25,
       G4(j.time),
       await D4,
-      await Promise.all([
-        Promise.race([
-          Promise.all(
-            ["700 64px Mitr", "600 64px Mitr", "500 64px Mitr"].map((n) => document.fonts.load(n, "ก ChowChow")),
-          ).catch(() => null),
-          new Promise((n) => setTimeout(n, 5e3)),
-        ]),
-        $g(Zt("animals")),
-        Po(Zt("hen"))
-          .then((n) => {
-            LE = n.scene;
-          })
-          .catch(() => null),
-        Dy(Zt("cute")),
-        bn(Zt("food")),
-        bn(Zt("food2")),
-        bn(Zt("furniture")),
-        bn(Zt("claw")),
-        bn(Zt("fantasy")),
-        bn(Zt("trees")),
-        bn(Zt("fountain")),
-        bn(Zt("market")),
-        bn(Zt("roast")),
-        bn(Zt("breads")),
-        bn(Zt("breadrack")),
-        bn(Zt("city")),
-        bn(Zt("city2")),
-        bn(Zt("beach")),
-        bn(Zt("dogbed")),
-        bn(Zt("beachkit")),
-        bn(Zt("r25")),
-        bn(Zt("r27")),
-        bn(Zt("r28")),
-        bn(Zt("r31")),
-        bn(Zt("r34")),
-        bn(Zt("grassvar")),
-        bn(Zt("r56")),
-        bn(Zt("r56b")),
-        bn(Zt("r81")),
-        bn(Zt("r82")),
-        bn(Zt("r93")),
-        bn(Zt("r102")),
-        bn(Zt("r104")),
-        bn(Zt("r105")),
-        bn(Zt("r109")),
-        bn(Zt("r111")),
-        bn(Zt("r112")),
-        $g(Zt("horse2")),
-        QM(Zt("fish"), Zt("dolphin")),
-      ]),
+      ccsLoading(5),
+      await (async () => {
+        const assets = [
+          Promise.race([
+            Promise.all(
+              ["700 64px Mitr", "600 64px Mitr", "500 64px Mitr"].map((n) => document.fonts.load(n, "ก ChowChow")),
+            ).catch(() => null),
+            new Promise((n) => setTimeout(n, 5e3)),
+          ]),
+          $g(Zt("animals")),
+          Po(Zt("hen"))
+            .then((n) => {
+              LE = n.scene;
+            })
+            .catch(() => null),
+          Dy(Zt("cute")),
+          bn(Zt("food")),
+          bn(Zt("food2")),
+          bn(Zt("furniture")),
+          bn(Zt("claw")),
+          bn(Zt("fantasy")),
+          bn(Zt("trees")),
+          bn(Zt("fountain")),
+          bn(Zt("market")),
+          bn(Zt("roast")),
+          bn(Zt("breads")),
+          bn(Zt("city")),
+          bn(Zt("city2")),
+          bn(Zt("beach")),
+          bn(Zt("dogbed")),
+          bn(Zt("beachkit")),
+          bn(Zt("r25")),
+          bn(Zt("r27")),
+          bn(Zt("r28")),
+          bn(Zt("r31")),
+          bn(Zt("r34")),
+          bn(Zt("grassvar")),
+          bn(Zt("r56")),
+          bn(Zt("r56b")),
+          bn(Zt("r81")),
+          bn(Zt("r82")),
+          bn(Zt("r93")),
+          bn(Zt("r102")),
+          bn(Zt("r104")),
+          bn(Zt("r105")),
+          bn(Zt("r109")),
+          bn(Zt("r111")),
+          bn(Zt("r112")),
+          $g(Zt("horse2")),
+          QM(Zt("fish"), Zt("dolphin")),
+        ];
+        let finished = 0;
+        await Promise.all(assets.map(asset => Promise.resolve(asset).finally(() => {
+          ccsLoading(5 + Math.floor(++finished * 68 / assets.length));
+        })));
+      })(),
       nM(ze, je),
       (sE = e6(K, tl)),
       IA(),
       wA(),
       TA(),
       RA(),
-      await VA());
+      ccsLoading(81),
+      await Promise.all([VA(),ccsCoasterReady]),
+      ccsLoading(90));
     {
       let n = zn.find((s) => s.def.id === "petshop");
       n && $k(n.inside);
@@ -4798,6 +4806,7 @@
         eb(n, 1) ||
         Math.abs(n.z) < Mt + 0.6 ||
         (Math.abs(n.x + 46) < 3.5 && n.z > -12 && n.z < 48) ||
+        (Math.abs(n.x + 49.2) < 1.6 && Math.abs(n.z - 28.1) < 2) ||
         (Math.abs(n.x - 30) < 3.5 && n.z < -2 && n.z > -42) ||
         Math.hypot(n.x - 48, n.z) < 12.5 ||
         Math.hypot(n.x + 46, n.z - 40) < 8 ||
@@ -5156,7 +5165,11 @@
         } catch (e) {}
       }, 20000),
       ccsSafe(ccsWInit),   // v183: สร้างระบบหยดน้ำก่อนคอมไพล์ shader ล่วงหน้า → กระโดดลงน้ำครั้งแรกไม่กระตุก
+      ccsLoading(95),
+      await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))),
       ek(),
+      ccsLoading(100),
+      (it("start").disabled = false),
       document.body.classList.add("ready"));
     {
       let n = setInterval(() => {

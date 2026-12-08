@@ -5,7 +5,7 @@
       if (!ze(t)) return null;
       let l = je(t, r);
       return (
-        l.position.set(n, zo(n, s) - 0.02 + c, s),
+        l.position.set(n, 0.01 + c, s),
         (l.rotation.y = o),
         l.traverse((h) => {
           ((h.castShadow = !0), (h.receiveShadow = !0));
@@ -18,14 +18,19 @@
     [-138, -122, -68, -50, -28, 18, 34, 58, 92, 118, 136].forEach((t, n) => {
       let s = Rt - 5.2 - (n % 3) * 0.7,
         o = Math.sin(n * 12.9898) * 0.5 + 0.5;
-      (i("k_umbrella", t, s, o * 6, 4.4, [0.18, 0.18]),
+      if(i("k_umbrella", t, s, o * 6, 4.4, [0.18, 0.18]))ccsBeachShelters.push({x:t,z:s});
+      (
         i("k_chair", t - 1, s + 0.4, E6, 2, [0.4, 0.95]),
         n % 2 === 0 && i("k_chair", t + 1.1, s + 0.4, E6, 2, [0.4, 0.95]),
         n % 3 === 0 && i("k_surf", t + 2.6, s - 1, 0.4 + o, 2.1, [0.15, 0.15], -0.25),
         n % 3 === 1 && i("k_ring", t + 2.2, s + 0.6, o * 3, 0.85),
-        n % 2 === 1 && i("k_castle", t - 2.8, s + 2, o * 2, 0.75, [0.3, 0.3]),
         n % 4 === 2 && i("b_towel2", t + 2.4, s + 1.6, o, void 0, void 0, 0.01),
-        i("k_shells", t + (o - 0.5) * 3, s + 2.6, o * 6, 4.2));
+        [0,1,2].forEach(index=>{
+          const shell=ccsScallop(.105+index*.015,[0xe4ab8c,0xffe0b8,0xcf9daa][index]);
+          shell.position.set(t+(index-1)*.34,.035,s+2.6+index*.24);
+          shell.rotation.y=o*6+index*2;
+          K.add(shell);
+        }));
     });
   }
   // v81: ประภาคารบนเกาะเล็กกลางทะเล (โมเดล Lighthouse) · ลำแสงหมุนตอนกลางคืน
@@ -332,15 +337,14 @@
       u.position.copy(ni);
       u.rotation.y = In;
       K.add(u);
-      const hasRack = ze("bread_rack");
-      const rack = hasRack ? je("bread_rack") : ccsBakerySideRack();
-      if (hasRack) rack.scale.multiplyScalar(1.25);
-      rack.position.copy(ni).addScaledVector(new H(Math.cos(In),0,-Math.sin(In)),-2.05)
-        .addScaledVector(new H(Math.sin(In),0,Math.cos(In)),.15);
-      rack.rotation.y = In - Math.PI / 2;
+      const rack = ccsBakerySideRack();
+      rack.position.copy(ni).addScaledVector(new H(Math.cos(In),0,-Math.sin(In)),-2.46)
+        .addScaledVector(new H(Math.sin(In),0,Math.cos(In)),.16);
+      rack.rotation.y = In;
       Lo(rack);
       K.add(rack);
-      pt.push({x:rack.position.x,z:rack.position.z,hw:.6,hd:.6});
+      const bounds=new mt().setFromObject(rack), center=bounds.getCenter(new H()), span=bounds.getSize(new H());
+      pt.push({x:center.x,z:center.z,hw:span.x*.5,hd:span.z*.5});
       pt.push({ x: ni.x, z: ni.z, hw: 0.8, hd: 1.6 });
       let p = mr() ? Zr(Fy) : Ic(Sh[3]),
         m = new H(Math.cos(In), 0, -Math.sin(In)),
@@ -575,7 +579,7 @@
             if ((Math.abs(g - 8) < 2.5 && Math.abs(y - 60) < 2.5) || (Math.abs(g + 6) < 2.5 && Math.abs(y - 58) < 2.5))
               continue;
             let b = Zp("coconut_palm", 6.2 + ((m * 13.1) % 1) * 2.8);
-            (b.position.set(g, zo(g, y) - 0.05, y),
+            (b.position.set(g, 0.015, y),
               (b.rotation.y = m * 6.28),
               (b.rotation.x = 0.06 + ((m * 5.7) % 1) * 0.1),
               K.add(b),
@@ -605,7 +609,7 @@
     ])
       if (Si("cactus_001", d, u, m, p)) {
         let E = K.children[K.children.length - 1];
-        ((E.position.y = zo(d, u) - 0.05), lo.push(new H(d, 0, u)));
+        ((E.position.y = 0.015), lo.push(new H(d, 0, u)));
       }
     {
       let d = ze("tree_r1") ? ["lptree_1", "tree_r1", "lptree_2", "tree_r4", "tree_r3", "tree_r1", "tree_r2"] : ["lptree_1", "fir_001", "lptree_2", "fabulous_tree_001"],
@@ -1236,7 +1240,7 @@
       [-16, Mt + 0.5, Math.PI],
       [4, Mt + 0.5, Math.PI],
       [40, Mt + 0.5, Math.PI],
-      [-43.6, 28.1, -Math.PI / 2],
+      [-49.2, 28.1, Math.PI / 2],
       [-37.6, 40, -Math.PI / 2],
       [-46, 49.6, Math.PI],
     ]) {
@@ -1248,7 +1252,7 @@
       for (let h of [-0.55, 0.55])
         ua.push({
           p: new H(t + c * h + r * 0.2, 0, n + l * h + a * 0.2),
-          front: new H(t + c * h + r * 0.95, 0, n + l * h + a * 0.95),
+          front: new H(t + c * h + r * 1.25, 0, n + l * h + a * 1.25),
           yaw: s,
           who: null,
         });
@@ -1281,10 +1285,8 @@
             : { x: t, z: n, hw: 1.2, hd: 0.4, low: !0 },
         ));
     }
-    EM(K, ll.x, ll.z);
   }
-  var FA = null,
-    ll = new H(49, 0, 21.5);
+  var FA = null;
   function zA(i) {
     let e = new R(new gt(i, 20), new be({ color: 1981460, transparent: !0, opacity: 0.22, depthWrite: !1 }));
     return ((e.rotation.x = -Math.PI / 2), K.add(e), e);

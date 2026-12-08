@@ -410,15 +410,15 @@ vec4 brk(vec2 xz, float t, float sh){
     let n = t.getAttribute("position");
     // v139: แผ่นน้ำต้องอยู่เหนือ "ทรายเนินริมหาด" (mM) ด้วย — เดิมวางตามพื้นหาด (Lc) อย่างเดียว ทรายเนินที่สูง 3 ซม.
     //        จึงบังแผ่นน้ำ และขอบทรายเนินเป็นเส้นตรงทีละ 1 ม. → ขอบคลื่นซัดเป็นเหลี่ยม/ขั้นบันได
-    let dune = (x, z) => {
+    let shore = (x, z) => {
       if (Math.abs(x) > 160 || z < Rt - 12 || z > Rt - 1) return -9;
       let yb = Rt - 1.7 + 0.55 * Math.sin(x * 0.13) + 0.35 * Math.sin(x * 0.37 + 1) + 0.15 * Math.sin(x * 1.1);
-      return z > yb + 0.3 ? -9 : 0.03 + (z >= Ap(x) && z <= yb ? zo(x, z) * Math.min(1, (yb - z) / 0.8) : 0);
+      return z > yb + 0.3 ? -9 : 0.03;
     };
     for (let o = 0; o < n.count; o++) {
       let r = n.getZ(o) + Rt - 4.5;
       n.setZ(o, r);
-      n.setY(o, Math.max(Lc(r), Ph + 0.06, dune(n.getX(o), r)) + 0.02);
+      n.setY(o, Math.max(Lc(r), Ph + 0.06, shore(n.getX(o), r)) + 0.02);
     }
     t.computeBoundingSphere();
     let s = new Qt({
@@ -849,26 +849,6 @@ vec4 brk(vec2 xz, float t, float sh){
       0.35 * Math.sin(i * 1.3)
     );
   }
-  var J7 = Array.from({ length: 30 }, (i, e) => ({
-    x: -150 + e * 10.3 + (Sp(e) - 0.5) * 6,
-    z: Rt - 3.6 - Sp(e + 50) * 2.6,
-    r: 1.8 + Sp(e + 9) * 2,
-    h: 0.28 + Sp(e + 3) * 0.32,
-  }));
-  function zo(i, e) {
-    if (e < Rt - 13 || e > Rt - 0.8) return 0;
-    let t = Math.max(0, Math.min(1, (e - Ap(i)) / 1.2)) * Math.max(0, Math.min(1, (Rt - 1.3 - e) / 1.6));
-    if (t <= 0) return 0;
-    let n = 0;
-    for (let s of J7) {
-      let o = i - s.x;
-      if (Math.abs(o) > s.r * 4) continue;
-      let r = (o * o) / (s.r * s.r * 2.4) + ((e - s.z) * (e - s.z)) / (s.r * s.r * 0.7);
-      r < 5 && (n += s.h * Math.exp(-r));
-    }
-    const fade=1-Math.max(0,Math.min(1,(8-Math.abs(i-60))/3));
-    return n*t*fade;
-  }
   function mM(i, e) {
     let n = Rt - 12,
       s = Rt - 1,
@@ -877,19 +857,17 @@ vec4 brk(vec2 xz, float t, float sh){
     let r = o.getAttribute("position"),
       a = [],
       c = new ae(15785130),
-      l = new ae(16246980),
-      h = new ae(14861450);
+      wetSand = new ae(13217402),
+      surfSand = new ae(9414794);
     for (let u = 0; u < r.count; u++) {
       let p = r.getX(u),
         m = r.getZ(u) + (n + s) / 2,
         E = Ap(p),
         g = m >= E,
         y = Rt - 1.7 + 0.55 * Math.sin(p * 0.13) + 0.35 * Math.sin(p * 0.37 + 1) + 0.15 * Math.sin(p * 1.1);
-      (r.setZ(u, g ? m : E), r.setY(u, m > y ? -0.12 : g ? 0.03 + zo(p, m) * Math.min(1, (y - m) / 0.8) : 0.03));
-      let x = zo(p, m) / 0.4,
-        b = c.clone().lerp(l, Math.min(1, x)),
-        w = Math.max(0, Math.min(1, (m - (y - 3.2)) / 3.2)),
-        v = b.lerp(lM(p, m, new ae(15785130), new ae(13217402), new ae(9414794)), w * w * (3 - 2 * w));
+      (r.setZ(u, g ? m : E), r.setY(u, m > y ? -0.12 : 0.03));
+      let w = Math.max(0, Math.min(1, (m - (y - 3.2)) / 3.2)),
+        v = c.clone().lerp(lM(p, m, c, wetSand, surfSand), w * w * (3 - 2 * w));
       a.push(v.r, v.g, v.b);
     }
     (o.setAttribute("color", new Fe(a, 3)), o.computeVertexNormals());
@@ -897,43 +875,6 @@ vec4 brk(vec2 xz, float t, float sh){
     e && ((e.wrapS = e.wrapT = gn), e.repeat.set(320 / 6, (s - n) / 6));
     let d = new R(o, f);
     return ((d.receiveShadow = !0), i.add(d), d);
-  }
-  var gM = (i) => 5.6 + 0.9 * Math.sin(3 * i + 0.6) + 0.5 * Math.sin(5 * i + 2.1) + 0.3 * Math.sin(9 * i);
-  function Hp(i, e) {
-    let t = Math.hypot(i, e);
-    if (t > 7.5) return 0;
-    let n = gM(Math.atan2(e, i)),
-      s = 1 - (t / n) * (t / n);
-    return s <= 0 ? 0 : 0.95 * s * s + 0.05 * Math.sin(i * 1.7) * Math.sin(e * 1.3) * s;
-  }
-  function EM(i, e, t) {
-    let n = new Te(15, 15, 90, 90);
-    n.rotateX(-Math.PI / 2);
-    let s = n.getAttribute("position"),
-      o = [],
-      r = new ae(15323032),
-      a = new ae(16313544);
-    for (let h = 0; h < s.count; h++) {
-      let f = s.getX(h),
-        d = s.getZ(h),
-        u = Hp(f, d);
-      s.setY(h, u > 0 ? 0.06 + u : -0.08);
-      let p = r.clone().lerp(a, Math.min(1, u / 0.9));
-      o.push(p.r, p.g, p.b);
-    }
-    (n.setAttribute("color", new Fe(o, 3)), n.computeVertexNormals());
-    let c = new R(n, new bt({ vertexColors: !0 }));
-    (c.position.set(e, 0, t), (c.receiveShadow = !0), i.add(c));
-    let l = new bt({ color: 9416282 });
-    for (let h = 0; h < 9; h++) {
-      let f = h * 0.7 + 0.3,
-        d = gM(f) * 0.82,
-        u = new R(new yt(0.18, 0.55, 5), l);
-      (u.position.set(e + Math.cos(f) * d, 0.25 + Hp(Math.cos(f) * d, Math.sin(f) * d), t + Math.sin(f) * d),
-        (u.rotation.z = ((h % 3) - 1) * 0.25),
-        i.add(u));
-    }
-    return c;
   }
   var Ih = new H();
   function Gs(i, e, t, n, s, o) {
@@ -1115,15 +1056,16 @@ vec4 brk(vec2 xz, float t, float sh){
   function xM(i, e, t, n, s) {
     let o = new J();
     i.add(o);
+    const west = e - 2.7, east = n + 3.2, north = t - 1.1, south = s + 1.6;
     let r = [],
       a = new R(
-        new Te(n - e, s - t),
+        new Te(east - west, south - north),
         new X({
           map: ccsTrainingSurface(),
           roughness: 0.95,
         }),
       );
-    ((a.rotation.x = -Math.PI / 2), a.position.set((e + n) / 2, 0.035, (t + s) / 2), (a.receiveShadow = !0), o.add(a));
+    ((a.rotation.x = -Math.PI / 2), a.position.set((west + east) / 2, 0.035, (north + south) / 2), (a.receiveShadow = !0), o.add(a));
     let c = Ae(0xb7c6b4, 0.7),
       l = Ae(0x354b45, 0.66),
       h = (M, T, A, F) => {
@@ -1146,14 +1088,14 @@ vec4 brk(vec2 xz, float t, float sh){
         });
       },
       f = (e + n) / 2;
-    (h(e, t, f - 1.6, t), h(f + 1.6, t, n, t), h(e, s, n, s), h(e, t, e, s), h(n, t, n, s));
+    (h(west, north, f - 1.6, north), h(f + 1.6, north, east, north), h(west, south, east, south), h(west, north, west, south), h(east, north, east, south));
     let d = Ae(0x536953, 0.65);
     for (let M of [-1, 1]) {
       let T = new R(new re(0.12, 0.12, 2.6, 8), d);
-      (T.position.set(f + M * 1.6, 1.3, t), o.add(T));
+      (T.position.set(f + M * 1.6, 1.3, north), o.add(T));
     }
     let u = new R(new vt(1.6, 0.12, 8, 24, Math.PI), d);
-    (u.position.set(f, 2.6, t), o.add(u));
+    (u.position.set(f, 2.6, north), o.add(u));
     let p = new R(
       new Te(3.2, 0.55),
       new be({
@@ -1167,10 +1109,10 @@ vec4 brk(vec2 xz, float t, float sh){
         side: Ke,
       }),
     );
-    (p.position.set(f, 3.35, t - 0.04), (p.rotation.y = Math.PI), (p.material.side = ji), o.add(p));
+    (p.position.set(f, 3.35, north - 0.04), (p.rotation.y = Math.PI), (p.material.side = ji), o.add(p));
     {
       let M = p.clone();
-      ((M.rotation.y = 0), (M.position.z = t + 0.04), o.add(M));
+      ((M.rotation.y = 0), (M.position.z = north + 0.04), o.add(M));
     }
     let m = [],
       E = [],
@@ -1586,6 +1528,7 @@ vec4 brk(vec2 xz, float t, float sh){
       {
         group: o,
         stations: m,
+        bounds: {x0:west,x1:east,z0:north,z1:south},
         solids: r,
         heightAt: (M, T) => {
           let A = 0;

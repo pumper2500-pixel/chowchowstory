@@ -9,6 +9,8 @@ import { transform } from "esbuild";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const out = join(here, "..", "public", "farm", "index.html");
+const version = readFileSync(join(here, "..", "public", "farm", "sw.js"), "utf8").match(/Farm-v(\d+)/)?.[1];
+if (!version) throw new Error("Missing game version in public/farm/sw.js");
 const dev = process.argv.includes("--dev");
 
 // 1) รูปไอคอน (window.__IMG) — ลำดับตาม img/_order.json, รูปใหม่ที่ไม่มีในรายการต่อท้ายตามชื่อ
@@ -43,6 +45,7 @@ if (code.includes("</script")) throw new Error("โค้ดมีคำว่�
 
 // 3) ประกอบ
 const html = readFileSync(join(here, "index.template.html"), "utf8")
+  .replace("<!--VERSION-->", version)
   .replace("<!--STYLE-->", () => readFileSync(join(here, "style.css"), "utf8"))
   .replace("<!--IMG-->", () => `<script>window.__IMG=${JSON.stringify(img)}</script>`)
   // v190: รอฟอนต์ Mitr (ไทย+อังกฤษ ทุกน้ำหนัก) ก่อนเริ่มสร้างโลก — ป้ายร้าน/ป้ายในฉากวาดตัวอักษรลงภาพตอนเริ่มเกม

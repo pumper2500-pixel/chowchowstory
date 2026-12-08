@@ -261,7 +261,7 @@
     for (let q = 1; q <= k; q++) if (!ccsFree(ax + ((bx - ax) * q) / k, az + ((bz - az) * q) / k, r, out)) return !1;
     return !0;
   }
-  function ccsSteerMove(t, ux, uz, sp, i, r = 0.3, out = !1) {
+  function ccsSteerMove(t, ux, uz, sp, i, r = 0.3, out = !1, allowed = null) {
     let st = sp * i;
     if (!(st > 1e-5)) return !0;
     let p = t.pos, a0 = Math.atan2(ux, uz), side = t.stSide ?? (Math.random() < 0.5 ? 1 : -1), look = Math.max(0.42, st * 3);
@@ -269,6 +269,7 @@
     let here = ccsFree(p.x, p.z, r, out), OF = [0, 0.35, 0.7, 1.05, 1.4, 1.8, 2.2, 2.6],
       ok = (a, pass) => {
         let x = p.x + Math.sin(a) * st, zq = p.z + Math.cos(a) * st;
+        if (allowed && !allowed(x,zq)) return !1;
         if (here && !ccsFree(x, zq, r, out)) return !1;
         return pass || ccsFree(p.x + Math.sin(a) * look, p.z + Math.cos(a) * look, r, out);
       };

@@ -92,13 +92,7 @@
   function ccsLootMesh(k) {
     let i = new J();
     if (k === "shell") {
-      // หอยพัดลายเส้น
-      let e = new R(new we(0.17, 16, 6, 0, Math.PI * 2, 0, Math.PI / 2), Ae(16767421, 0.45));
-      ((e.scale.set(1, 0.38, 1.15), (e.rotation.y = Math.random() * 6), (e.position.y = 0.01)), i.add(e));
-      for (let t = 0; t < 5; t++) {
-        let n = new R(new ee(0.008, 0.012, 0.3), Ae(16029585, 0.5));
-        (n.position.set(0, 0.045, 0), (n.rotation.y = -(t / 4) * Math.PI + Math.PI / 2), e.add(n));
-      }
+      i.add(ccsScallop(.17,0xf7c598));
     } else if (k === "kelp")
       for (let e = 0; e < 4; e++) {
         let t = new R(new ee(0.05, 0.02, 0.42), Ae(3833451, 0.55));

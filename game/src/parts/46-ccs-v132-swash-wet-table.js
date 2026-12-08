@@ -64,9 +64,9 @@
       lvl = 0,
       sw = null;
     ((w.msgT -= e), (w.hopT -= e), (w.shakeT -= e));
-    if (!Se && j.started) {
+    if (j.started) {
       // 1) คลื่นซัดหาด (เฉพาะบนทรายริมทะเล ไม่ใช่บนท่าเรือ)
-      if (n.pos.z > Rt - 9 && n.pos.z < Rt + 2 && ba(n.pos.x, n.pos.z) === null && Rd(n.pos.x, n.pos.z) === null && j.jy < 0.15) {
+      if (!Se && n.pos.z > Rt - 9 && n.pos.z < Rt + 2 && ba(n.pos.x, n.pos.z) === null && Rd(n.pos.x, n.pos.z) === null && j.jy < 0.15) {
         sw = ccsSwashAt(n.pos.x, n.pos.z);
         if (sw.in > 0) {
           lvl = 0.16 + 0.18 * sw.in * Math.min(1.3, sw.big);
@@ -87,10 +87,15 @@
         w.prevIn = sw.in;
       } else w.prevIn = 0;
       // 2) ลุยน้ำ/ว่ายน้ำ
-      j.wade > 0.03 && (lvl = Math.max(lvl, Math.min(1.25, j.wade / hgt + 0.18 + (j.wade > 0.32 ? 0.6 : 0))));
-      // 3) ฝนตก (ไม่ได้ใส่ชุดกันฝน) → เปียกทั้งตัวแบบบาง ๆ
-      let rain = co?.cur?.r > 0.3 && !(ccsSetOn("rain") || ccsHG("rain"));
-      rain && ((w.y = 1.25), (w.v = Math.min(0.6, w.v + e * 0.02)));
+      !Se && j.wade > 0.03 && (lvl = Math.max(lvl, Math.min(1.25, j.wade / hgt + 0.18 + (j.wade > 0.32 ? 0.6 : 0))));
+      // Rain builds on the coat outdoors. Shelter stops exposure and lets it dry.
+      const rainStrength = Se || ccsRainRoof(n.pos) || ccsSetOn("rain") || ccsHG("rain") ? 0 : co.cur.r;
+      const rain = rainStrength > .12;
+      if(rain){
+        w.y = 1.25;
+        w.v = Math.min(1,w.v + e * (.035 + .075 * rainStrength));
+        if(w.v>.34)w.flat=Math.max(w.flat,w.v);
+      }
       if (lvl > 0) {
         ((w.y = Math.max(w.y, lvl)), (w.v = Math.min(1, w.v + e * 3)), (w.src = lvl), (w.outT = 0));
         lvl > 0.3 && (w.flat = 1);   // v144: ลงน้ำถึงตัว → ขนลีบ (จนกว่าจะสะบัดตัว)
@@ -99,11 +104,14 @@
         // ขึ้นจากน้ำ: แห้งช้า ๆ (แดดแรงแห้งเร็ว กลางคืน/ฝนแห้งช้า)
         let hr = ((j.time ?? 0.5) % 1) * 24,
           dry = (rain ? 0 : 1) * (hr >= 7 && hr < 18 ? 1 / 55 : 1 / 110);
-        ((w.v = Math.max(0, w.v - e * dry)), (w.outT += e), w.v < 0.03 && ((w.y = 0), (w.v = 0)), w.v < 0.15 && (w.flat = 0));
+        ((w.v = Math.max(0, w.v - e * dry)), (w.outT += e), !rain && w.v < 0.03 && ((w.y = 0), (w.v = 0)), w.v < 0.15 && (w.flat = 0));
         // v182: น้ำหยดติ๋ง ๆ จากขน/ท้องตอนตัวยังเปียก (หลังสะบัดก็ยังหยดอยู่บ้าง)
         w.y > 0.2 && ccsWDrip(e, rg.root.position, hgt, w.v * Math.min(1, w.y), rg.yaw ?? n.dir ?? 0, n.spd ?? 0);
         // เปียกมาก (ลงน้ำถึงตัว) → หยุดยืนแล้วสะบัดตัว 1-2 ครั้ง ไล่น้ำ
-        if (w.y > 0.38 && w.v > 0.3 && w.shakes < 2 && w.outT > 0.5 && w.shakeT < 0 && n.spd < 0.1 && j.jy <= 0.001 && !j.sleeping) ccsDoShake(n);
+        const needsShake=w.y>.38 && w.v>(rain?.52:.28);
+        const canShake= w.outT>.5 && w.shakeT<0 && n.spd<.25 && j.jy<=.001 &&
+          !j.sleeping && !ho && !ccsRide && !ccsCoaster?.riding && !ccsHold;
+        if(needsShake&&canShake)ccsDoShake(n);
       }
     } else w.prevIn = 0;
     let vv = Math.round(w.v * 50) / 50,

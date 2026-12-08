@@ -1515,10 +1515,9 @@
     const palm=i==="coconut_palm";
     crown.traverse(mesh=>{
       if(!mesh.isMesh)return;
+      ccsLeafMask(mesh);
       mesh.material=Array.isArray(mesh.material)?mesh.material.map(m=>ccsTreeFinish(m,palm)):ccsTreeFinish(mesh.material,palm);
     });
-    ccsWindTrees.push({tree:t,crown,palm,seed:Math.random()*6.28});
-    t.userData.noMerge=true;
     // v82: ใบไม้ร่วงใต้ต้นไม้จริง (Autumn Leaves)
     if (/^tree_r/.test(i) && ze("leaf_set")) {
       let n = t.scale.x || 1;
@@ -3355,7 +3354,7 @@
           pt.push({ x: xt.x + f, z: xt.z + s + 2.2, hw: 0.9, hd: 0.3 }));
       }
     ccsFieldPath(s);
-    ccsCoasterLoad();
+    ccsCoasterReady=ccsCoasterLoad();
     ccsLoadBoardwalkArt();
     let l = uA();
     K.add(l);

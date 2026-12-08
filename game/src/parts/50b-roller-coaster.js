@@ -1,4 +1,4 @@
-  var ccsCoaster=null;
+  var ccsCoaster=null, ccsCoasterReady=null;
   const CCS_COASTER_PRICE=50;
   async function ccsCoasterLoad(){
     try{

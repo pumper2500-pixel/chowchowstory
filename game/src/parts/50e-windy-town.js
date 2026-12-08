@@ -42,7 +42,7 @@
     return (z>Mt-.08&&z<23&&Math.abs(x-64.9)<2.95) ||
       (Math.abs(x-60)<6.2&&z>14&&z<64);
   }
-  const ccsWindTrees=[], ccsTreeMats=new WeakMap(), ccsTreeClock={value:0};
+  const ccsTreeMats=new WeakMap(), ccsTreeClock={value:0}, ccsTreeGust={value:1};
   function ccsTreeFinish(source,palm){
     if(!source)return source;
     let cache=ccsTreeMats.get(source);
@@ -54,7 +54,8 @@
     material.onBeforeCompile=(shader,renderer)=>{
       original?.call(source,shader,renderer);
       shader.uniforms.treeClock=ccsTreeClock;
-      shader.vertexShader="varying vec3 treeLocal; uniform float treeClock;\n"+shader.vertexShader.replace(
+      shader.uniforms.treeGust=ccsTreeGust;
+      shader.vertexShader="varying vec3 treeLocal; uniform float treeClock, treeGust; attribute float leafMask;\n"+shader.vertexShader.replace(
         "#include <begin_vertex>",`#include <begin_vertex>
           treeLocal=position;
           #ifdef USE_INSTANCING
@@ -64,10 +65,8 @@
           #endif
           float fringe=clamp(dot(abs(normal),vec3(.44,.22,.44)),.12,.8);
           float breeze=sin(treeClock*${palm?"2.3":"1.45"}+treeWorld.x*.94+treeWorld.z*.63);
-          transformed.x+=breeze*fringe*${palm?".016":".009"};
-          float sway=smoothstep(.35,7.,treeWorld.y);
-          transformed.x+=sway*sway*sin(treeClock*1.35+treeWorld.z*.12)*${palm?".05":".022"};
-          transformed.z+=breeze*fringe*.007;`);
+          transformed.x+=breeze*fringe*leafMask*treeGust*${palm?".058":".027"};
+          transformed.z+=cos(treeClock*1.35+treeWorld.z*.12)*leafMask*treeGust*${palm?".024":".012"};`);
       shader.fragmentShader="varying vec3 treeLocal;\n"+shader.fragmentShader.replace(
         "#include <color_fragment>",`#include <color_fragment>
           float leafLight=sin(dot(treeLocal,vec3(3.4,8.2,4.7)));
@@ -77,50 +76,50 @@
     material.customProgramCacheKey=()=>"tree-detail-"+kind;
     return cache[kind]=material;
   }
-  let ccsLastWind=0;
   function ccsTreeWind(time){
     ccsTreeClock.value=time;
-    if(time-ccsLastWind<.073)return;
-    ccsLastWind=time;
-    const storm=co.cur.r??0;
-    for(const {tree,crown,palm,seed} of ccsWindTrees){
-      if(tree.userData.inst?.length)continue;
-      const parent=tree.parent;
-      const x=tree.position.x+(parent===K?0:parent?.position.x??0);
-      const z=tree.position.z+(parent===K?0:parent?.position.z??0);
-      if((x-Lt.position.x)**2+(z-Lt.position.z)**2>115**2)continue;
-      const power=(palm?.023:.010)*(1+storm*1.8);
-      const gust=Math.sin(time*.66+seed)*.58+Math.sin(time*1.69+x*.11+seed)*.31;
-      crown.rotation.z=gust*power;
-      crown.rotation.x=Math.cos(time*.92+seed)*power*.62;
-    }
+    ccsTreeGust.value=1+(co.cur.r??0)*1.45;
   }
   function ccsPickRoam(agent,pos){
     const zones=[[-41,26],[19,22],[46,46],[-24,55],[-64,-29],[55,-50],[-50,-81],[67,24],[-20,-30],[25,57],[-89,45],[93,-30]];
     const [x,z]=zones[Math.random()*zones.length|0];
     const goal=new H(x+(Math.random()-.5)*14,0,z+(Math.random()-.5)*12);
     const current=pos.clone();current.y=0;
-    let route=qt.ready?dl(current,goal):null;
+    let route=ccsTownRoute(current,goal);
     if(!route?.length){
       const angle=Math.random()*6.283,length=4+Math.random()*12;
       const nearby=current.clone().add(new H(Math.sin(angle)*length,0,Math.cos(angle)*length));
       route=[ccsFree(nearby.x,nearby.z,.44,true)?nearby:current];
     }
-    agent.roam231=route;agent.roamStall=0;agent.pos=pos;
+    agent.roam231=route;agent.roamStall=0;agent.crossWait=false;agent.pos=pos;
   }
   function ccsRoamStep(agent,pos,speed,dt,radius,near=.5){
     const path=agent.roam231;
     if(!path?.length)return false;
-    const goal=path[0], dx=goal.x-pos.x,dz=goal.z-pos.z,length=Math.hypot(dx,dz);
-    if(length<Math.max(near,speed*dt)){path.shift();return path.length>0;}
-    if(ccsSteerMove(agent,dx/length,dz/length,speed,dt,radius,true)){
+    const goal=path[0], side=Math.sign(pos.z), inStreet=Math.abs(pos.z)<vn+.12;
+    const across=side!==Math.sign(goal.z) || Math.abs(goal.z)<vn+.12;
+    const onApproach=Math.abs(pos.z)<vn+1.25;
+    const signalAllows=ccsCrossingOpen(speed);
+    agent.crossWait=!inStreet&&across&&onApproach&&Math.abs(pos.x-b0)<.32&&!signalAllows;
+    if(agent.crossWait)return false;
+    const aim=!inStreet&&across&&onApproach&&Math.abs(pos.x-b0)>=.32
+      ? new H(b0,0,side*(vn+.6)) : goal;
+    const dx=aim.x-pos.x,dz=aim.z-pos.z,length=Math.hypot(dx,dz);
+    if(length<Math.max(aim===goal?near:.12,speed*dt)){
+      if(aim===goal)path.shift();
+      return path.length>0;
+    }
+    const allowed=(x,z)=>Math.abs(z)>=vn+.12 || Math.abs(x-b0)<el/2-.25 &&
+      (inStreet||signalAllows);
+    if(ccsSteerMove(agent,dx/length,dz/length,speed,dt,radius,true,allowed)){
       agent.roamStall=0;return true;
     }
-    agent.roamStall+=dt;
+    agent.roamStall=(agent.roamStall??0)+dt;
     if(agent.roamStall>2.5)path.length=0;
     return false;
   }
   function ccsRoamDog(dog,player,dt){
+    if(dog.crossWait)dog.wait=0;
     dog.roamTimer=(dog.roamTimer??(1+Math.random()*8))-dt;
     dog.wait=Math.max(0,(dog.wait??0)-dt);
     if(!dog.wait&&dog.roamTimer<=0&&!dog.roam231?.length){
@@ -135,7 +134,7 @@
     const yaw=moving?dog.stA:close?Math.atan2(player.pos.x-dog.pos.x,player.pos.z-dog.pos.z):dog.rig.yaw;
     hT(dog.rig,dt,moving,false,false);Qi(dog.rig,dt,dog.spd,yaw);
   }
-  let ccsFoodTrip=null,ccsFoodTripTimer=13;
+  let ccsFoodTrip=null,ccsFoodTripTimer=4,ccsFoodStop=0;
   function ccsTownFoodLife(dt){
     if(!j.started||Se)return;
     if(!ccsFoodTrip){
@@ -146,16 +145,17 @@
         {at:fn.clone().setZ(fn.z-1.5),key:"dk:drum",name:"ซื้อไก่ย่าง"},
         {at:ni.clone().addScaledVector(new H(Math.sin(In),0,Math.cos(In)),1.5),key:"dk:bread",name:"ซื้อขนมปัง"},
         ...ccsDrinkMachines.map(m=>({at:m.front,key:"water",name:"กดน้ำดื่ม"}))
-      ].filter(s=>Le[0].pos.distanceTo(s.at)<45);
-      if(!spots.length)return;
-      const stand=spots[Math.random()*spots.length|0];
-      const bench=ua.filter(b=>!b.who&&b.front.distanceTo(stand.at)<29).sort((a,b)=>a.front.distanceToSquared(stand.at)-b.front.distanceToSquared(stand.at))[0];
+      ];
+      const stand=spots[ccsFoodStop++%spots.length];
+      const benches=ua.filter(b=>!b.who&&b.front.distanceTo(stand.at)<29)
+        .sort((a,b)=>a.front.distanceToSquared(stand.at)-b.front.distanceToSquared(stand.at));
+      const bench=benches.find(b=>ccsFree(b.front.x,b.front.z,.29,true)&&IE(b.front.x,b.front.z))??benches[0];
       if(!bench)return;
-      const guests=wi.filter(a=>!a.boardwalk&&!a.beachVisit&&!a.shop&&!a.foodTrip&&a.seat===undefined&&a.pos.distanceTo(stand.at)<26);
-      const npc=guests[Math.random()*guests.length|0];
-      if(!npc)return;
+      const visitor=ccsFindTownVisitor(stand.at);
+      if(!visitor)return;
+      const {npc,route}=visitor;
       npc.foodTrip=true;bench.who=npc;
-      ccsFoodTrip={npc,stand,bench,phase:"buy",time:30,pos:npc.pos,roam231:(qt.ready?dl(npc.pos,stand.at):null)??[stand.at]};
+      ccsFoodTrip={npc,stand,bench,phase:"buy",time:130,pos:npc.pos,roam231:route};
     }
     const trip=ccsFoodTrip,{npc,stand,bench}=trip;
     trip.time-=dt;
@@ -163,11 +163,10 @@
       if(trip.food)trip.food.removeFromParent();
       Qg(npc.rig,false);bench.who=null;npc.foodTrip=false;
       npc.path=g0(npc.pos);npc.target.copy(npc.path.shift()??npc.pos);
-      ccsFoodTrip=null;ccsFoodTripTimer=22+Math.random()*25;
+      ccsFoodTrip=null;ccsFoodTripTimer=3+Math.random()*4;
     };
     if(trip.phase==="eat"){
-      Qg(npc.rig,true,bench.yaw,.32,true);
-      Qi(npc.rig,dt,0,bench.yaw);
+      ccsGuestSeat(npc.rig,dt,bench.yaw,.32,true);
       if(trip.food&&!trip.hand){
         const sip=Math.max(0,Math.sin((11-trip.time)*1.7));
         trip.food.position.set(.21,.69+sip*.24,.24);
@@ -176,6 +175,19 @@
       if(trip.time<=0){
         npc.pos.copy(bench.front);npc.rig.root.position.copy(npc.pos);finish();
       }
+      return;
+    }
+    if(trip.phase==="order"){
+      Qi(npc.rig,dt,0,Math.atan2(stand.at.x-npc.pos.x,stand.at.z-npc.pos.z));
+      if(trip.time>0)return;
+      trip.food=ccsFitBoardwalkArt(ccsMarketFood(stand.key),.21);
+      npc.rig.root.add(trip.food);
+      trip.food.position.set(.20,.64,.22);
+      ccsHoldAdd(npc.rig,trip.food,"RightHand");
+      trip.hand=npc.rig.hands.RightHand;
+      trip.phase="chair";
+      trip.roam231=ccsTownRoute(npc.pos,bench.front)??[bench.front];
+      trip.time=85;
       return;
     }
     const goal=trip.phase==="buy"?stand.at:bench.front;
@@ -189,13 +201,7 @@
     if(!arrived){finish();return;}
     if(trip.phase==="buy"){
       if(Le[0].pos.distanceTo(npc.pos)<11)Ln(npc.pos.clone().setY(1.5),stand.name);
-      const food=ccsMarketFood(stand.key);
-      trip.food=ccsFitBoardwalkArt(food,.21);
-      npc.rig.root.add(trip.food);
-      trip.food.position.set(.20,.64,.22);
-      ccsHoldAdd(npc.rig,trip.food,"RightHand");
-      trip.hand=npc.rig.hands.RightHand;
-      trip.phase="chair";trip.roam231=(qt.ready?dl(npc.pos,bench.front):null)??[bench.front];trip.time=30;
+      trip.phase="order";trip.time=1.15;
     }else{
       npc.pos.copy(bench.p);npc.rig.root.position.copy(npc.pos);
       trip.phase="eat";trip.time=11;

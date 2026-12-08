@@ -1229,9 +1229,7 @@
       (geo.computeVertexNormals(), M(geo, 16742451, 0.8));
       for (let q = 0; q < 5; q++) { let b = M(new we(0.012, 6, 4), 16772829); let a = (q / 5) * Math.PI * 2 + Math.PI / 10; b.position.set(Math.cos(a) * 0.07, 0.03, Math.sin(a) * 0.07); }
     } else if (k === "shell") {
-      let m = M(new we(0.12, 14, 8, 0, Math.PI * 2, 0, Math.PI / 2), 16762060, 0.45);
-      m.scale.set(1, 0.55, 1.15);
-      for (let q = -2; q <= 2; q++) { let r2 = M(new re(0.006, 0.006, 0.24, 4), 15438269); (r2.rotation.x = Math.PI / 2), (r2.rotation.z = q * 0.32), r2.position.set(0, 0.035, 0); }
+      g.add(ccsScallop(.14,0xe5aa8f));
     } else if (k === "duck") {
       let b = M(new we(0.12, 14, 10), 16766976, 0.4); b.scale.set(1, 0.75, 1.25);
       let h = M(new we(0.075, 12, 9), 16766976, 0.4); h.position.set(0, 0.12, 0.1);

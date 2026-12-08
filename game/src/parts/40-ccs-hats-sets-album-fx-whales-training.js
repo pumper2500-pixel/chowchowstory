@@ -1742,8 +1742,6 @@ varying float vJz;
       KH(i, e),
       ba(i, e) ?? 0,
       Rd(i, e) ?? 0,
-      zo(i, e),
-      Hp(i - ll.x, e - ll.z),
       Math.abs(Math.hypot(i - kn.x, e - kn.z) - 7.31) < 0.4 ? 0.6 : 0,
     );
   }

@@ -433,7 +433,7 @@
       a = (d, u) => {
         if (ze("tiki_torch")) {
           let E = je("tiki_torch", 2);
-          (E.position.set(d, Math.max(zo(d, u), mE(d, u)) - 0.12, u), (E.rotation.y = d * 1.7), K.add(E));
+          (E.position.set(d, mE(d, u) - 0.12, u), (E.rotation.y = d * 1.7), K.add(E));
           let g = null;
           (E.updateMatrixWorld(!0),
             E.traverse((b) => {
@@ -512,18 +512,17 @@
       l("b_sofa_small", 3.95, ao, -1.6, -Math.PI / 2, void 0, [0.38, 0.38]));
     {
       let d = l("b_seagull", 4.72, ao + 0.95, 3.4, -0.6, 0.45);
-      d && (d.position.y = Math.max(mE(d.position.x, d.position.z), zo(d.position.x, d.position.z)));
+      d && (d.position.y = mE(d.position.x, d.position.z));
     }
-    let h = (d, u) => zo(i + d, e + u);
-    (l("b_sunbed", -3.2, h(-3.2, 10.6), 10.6, 0, void 0, [0.38, 1]),
-      l("b_sunbed", -1.1, h(-1.1, 10.6), 10.6, 0, void 0, [0.38, 1]),
-      l("b_umbrella", -2.15, h(-2.15, 10), 10, 0, void 0, [0.12, 0.12]),
-      l("b_sunbed_table", -2.15, h(-2.15, 11.9), 11.9, 0, void 0, [0.26, 0.26]),
-      l("b_pineapple", -2.15, h(-2.15, 11.9) + 0.33, 11.9, 0),
-      l("b_coolbox", 0.3, h(0.3, 10.6), 10.6, 0, void 0, [0.3, 0.2]),
-      l("b_towel", 2.2, h(2.2, 11) + 0.01, 11, 0),
-      l("b_flipflops", 2.2, h(2.2, 12.6), 12.6, 0),
-      l("b_campfire", 6.4, h(6.4, 10.4), 10.4, 0, void 0, [0.34, 0.34]),
+    (l("b_sunbed", -3.2, 0, 10.6, 0, void 0, [0.38, 1]),
+      l("b_sunbed", -1.1, 0, 10.6, 0, void 0, [0.38, 1]),
+      l("b_umbrella", -2.15, 0, 10, 0, void 0, [0.12, 0.12]),
+      l("b_sunbed_table", -2.15, 0, 11.9, 0, void 0, [0.26, 0.26]),
+      l("b_pineapple", -2.15, 0.33, 11.9, 0),
+      l("b_coolbox", 0.3, 0, 10.6, 0, void 0, [0.3, 0.2]),
+      l("b_towel", 2.2, 0.01, 11, 0),
+      l("b_flipflops", 2.2, 0, 12.6, 0),
+      l("b_campfire", 6.4, 0, 10.4, 0, void 0, [0.34, 0.34]),
       l("b_cabin", -9.2, 0, 7.5, Math.PI, void 0, [1.6, 1.55]),
       l("b_bike", -5.3, 0, -2.4, Math.PI / 2));
     let f = p3("บ้านข้าวต้ม 🐾");

@@ -72,12 +72,9 @@
     <li>⌨️ คอม: WASD เดิน · Q E หมุน · Space กระโดด · F/Enter ทำ · 🎮 จอย Xbox: A กระโดด · X ทำ · Y แต่งตัว · LB/RB ซูม</li>
   </ul>
   <div class="coats" id="coats"></div>
-  <button id="start">ออกเดิน 🐾</button>
-  <p style="font-size:10px;opacity:.6;margin:6px 0 0">โมเดลกระบะทราย: “Sandbox” by Hene (Sketchfab, CC-BY 4.0)</p>
-  <p style="font-size:10px;opacity:.7;margin:4px 0"><a style="color:inherit" href="https://sketchfab.com/3d-models/sea-turtle-low-poly-c92be549c8194136914883309a13a6b5" target="_blank" rel="noopener">Sea Turtle Low Poly · C.J..Goldman</a> · <a style="color:inherit" href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a> · Animated and textures resized</p>
-  <p style="font-size:10px;opacity:.7;margin:4px 0"><a style="color:inherit" href="https://sketchfab.com/3d-models/15-the-fall-3december2019-944ae8b39a644addab31ce99bf4ae0fa" target="_blank" rel="noopener">The Fall · Canary Games</a> · <a style="color:inherit" href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a></p>
-  <p style="font-size:10px;opacity:.7;margin:4px 0"><a style="color:inherit" href="https://sketchfab.com/3d-models/cats-food-pack-2a76bbc0c45e44fab26f4e5eccbebfe1" target="_blank" rel="noopener">Cat’s Food Pack · CGpub</a> · <a style="color:inherit" href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a> · Textures resized</p>
-  <div class="load">กำลังสร้างเมือง…</div>
+  <div class="load" aria-live="polite"><label for="sceneLoading">Loading <output id="scenePercent">1%</output></label><progress id="sceneLoading" value="1" max="100">1%</progress></div>
+  <button id="start" disabled>ออกเดิน 🐾</button>
+  <div class="gameBuild"><span>v.<!--VERSION--></span> · <a href="credits.html" target="_blank" rel="noopener">เครดิต</a></div>
 </div></div>
 <div id="rotate"><div><span class="ph">📱</span><b>หมุนมือถือเป็นแนวนอน</b>เกมนี้เล่นแนวนอน กดปุ่มถนัดกว่า เห็นเมืองกว้างกว่า<small>ถ้าจอไม่หมุน: ปิด "ล็อกการหมุนจอ" ในศูนย์ควบคุมก่อน</small><button id="rotFull">⛶ เต็มจอแนวนอน</button></div></div>
 <script>(function(){var mb=document.getElementById('moreBtn'),mo=document.getElementById('more');mb.onclick=function(e){e.stopPropagation();var on=mo.classList.toggle('on');mb.classList.toggle('on',on);mb.setAttribute('aria-expanded',on)};mo.addEventListener('click',function(e){if(e.target.id!=='qBtn'&&e.target.id!=='musicBtn'){mo.classList.remove('on');mb.classList.remove('on')}});
