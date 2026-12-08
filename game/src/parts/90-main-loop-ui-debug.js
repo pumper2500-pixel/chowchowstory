@@ -4139,6 +4139,7 @@
           n.root.position.copy(o);
           n.root.position.y=Se?0:b4(o.x,o.z);
         }
+        n.root.visible=!Se&&ccsCompCanAppear(Pr.length);
         Pr.push({ rig: n, pos: o, spd: 0, dir: null, sale: t, stuck: 0 });
       } catch (n) {
         console.warn("comp", n);
@@ -4163,7 +4164,6 @@
       return;
     }
     ((z.money -= i.price), e.push(i.key), BE(i.key), (((z.compMode ??= [])[e.length - 1] = "f")), setTimeout(() => ccsCompChoose(Pr.length - 1), 450));   // v203: เลือกเดินตาม/เฝ้าบ้าน
-    for (let t of Pr) t.rig.root.visible = !Se;
     (ke("catch"),
       De(
         `🐾 ${i.name} มาเป็นเพื่อนแล้ว! จะเดินตามไปทุกที่เลย`,
@@ -4176,14 +4176,17 @@
   function HT(i, e) {
     if (Se) {
       Vs.length = 0;
-      Pr.forEach((t, n) => (ccsCompMode(n) === "h" || Se === Rn ? ccsCompHomeTick(t, n, i) : (t.rig.root.visible = !1)));   // v203: เพื่อนที่เฝ้าบ้านอยู่ในบ้าน · v204: ตัวที่เดินตามเข้าบ้านด้วย
+      Pr.forEach((t,n)=>{
+        if(ccsCompCanAppear(n))ccsCompHomeTick(t,n,i);
+        else t.rig.root.visible=false;
+      });   // v203: เพื่อนที่เฝ้าบ้านอยู่ในบ้าน · v204: ตัวที่เดินตามเข้าบ้านด้วย
       return;
     }
     (Vs.length && Vs[0].distanceTo(e.pos) > 4 && (Vs.length = 0),
       (!Vs.length || Vs[0].distanceTo(e.pos) > 0.35) && (Vs.unshift(e.pos.clone()), Vs.length > 60 && Vs.pop()),
       Pr.forEach((t, n) => {
         ccsCompLeaveHome(t);
-        t.rig.root.visible=ccsCompMode(n)!=="h";
+        t.rig.root.visible=ccsCompCanAppear(n);
         if(!t.rig.root.visible)return;
         if (ccsCompFunTick(t, i)) return;   // v203: กำลังกินของขวัญ / วิ่งเล่นกับน้อง
         if (typeof ccsCompOutTick == "function" && ccsCompOutTick(t, n, i)) return;   // v204: ปวดอึ → ย่อตัวอึข้างทาง

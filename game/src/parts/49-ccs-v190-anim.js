@@ -1286,9 +1286,13 @@
   function ccsCompMode(n) {
     return (z.compMode ?? [])[n] === "h" ? "h" : "f";
   }
+  function ccsCompCanAppear(index){
+    return Se ? ccsAtHome() : ccsCompMode(index)==="f";
+  }
   function ccsCompSet(n, m) {
     let t = Pr[n];
     (((z.compMode ??= [])[n] = m), _t(z), t && ((t.folGo = false), (t.fun = null)));
+    if(t&&!ccsCompCanAppear(n))t.rig.root.visible=false;
     De(m === "h" ? `🏠 ${t?.sale?.name ?? "เพื่อน"} กลับไปเฝ้าบ้านแล้ว · เข้าบ้านไปเล่นด้วยกันได้นะ` : `🐾 ${t?.sale?.name ?? "เพื่อน"} จะเดินตามไปทุกที่`, 2600);
   }
   function ccsCompChoose(n) {   // เลือกตอนรับเลี้ยง: เดินตาม / เฝ้าบ้าน
@@ -1441,6 +1445,7 @@
     companion.vel?.set(0,0,0);
   }
   function ccsCompHomeTick(t,n,dt){
+    if(!ccsAtHome())return;
     const rig=t.rig, player=Le[0], bounds=Rn.bounds;
     const follows=ccsCompMode(n)!=="h", sleeping=!!j.sleeping, margin=.8;
     rig.root.visible=true;
