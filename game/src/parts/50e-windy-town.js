@@ -108,11 +108,11 @@
     }
     agent.roam231=route;agent.roamStall=0;agent.pos=pos;
   }
-  function ccsRoamStep(agent,pos,speed,dt,radius){
+  function ccsRoamStep(agent,pos,speed,dt,radius,near=.5){
     const path=agent.roam231;
     if(!path?.length)return false;
     const goal=path[0], dx=goal.x-pos.x,dz=goal.z-pos.z,length=Math.hypot(dx,dz);
-    if(length<Math.max(.5,speed*dt)){path.shift();return path.length>0;}
+    if(length<Math.max(near,speed*dt)){path.shift();return path.length>0;}
     if(ccsSteerMove(agent,dx/length,dz/length,speed,dt,radius,true)){
       agent.roamStall=0;return true;
     }
@@ -182,7 +182,7 @@
     if(!trip.roam231.length)trip.roam231=[goal];
     const arrived=npc.pos.distanceToSquared(goal)<.85;
     if(!arrived&&trip.time>0){
-      const moving=ccsRoamStep(trip,npc.pos,1.85,dt,.36);
+      const moving=ccsRoamStep(trip,npc.pos,1.85,dt,.28,.28);
       npc.rig.root.position.copy(npc.pos).setY(b4(npc.pos.x,npc.pos.z));
       Qi(npc.rig,dt,moving?1.85:0,trip.stA??npc.rig.yaw);return;
     }

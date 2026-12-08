@@ -1236,6 +1236,7 @@
       [-16, Mt + 0.5, Math.PI],
       [4, Mt + 0.5, Math.PI],
       [40, Mt + 0.5, Math.PI],
+      [-43.6, 28.1, -Math.PI / 2],
       [-37.6, 40, -Math.PI / 2],
       [-46, 49.6, Math.PI],
     ]) {
@@ -1247,7 +1248,7 @@
       for (let h of [-0.55, 0.55])
         ua.push({
           p: new H(t + c * h + r * 0.2, 0, n + l * h + a * 0.2),
-          front: new H(t + c * h + r * 0.75, 0, n + l * h + a * 0.75),
+          front: new H(t + c * h + r * 0.95, 0, n + l * h + a * 0.95),
           yaw: s,
           who: null,
         });
