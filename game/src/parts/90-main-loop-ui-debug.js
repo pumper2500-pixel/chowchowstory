@@ -1021,6 +1021,7 @@
       return nt("💧 ดื่มน้ำบ่อ", () => {
         (mi(0, 30), ke("water"), rt("💧 +30", e.clone().setY(1), "cool"), ccsActPose("drink", 2.4));
       });
+    if (ccsWillowPhotoPrompt(e)) return;
     if (HA(e)) return;
     if (!Se && e.distanceTo(Hr) < 2.4)
       return nt(
@@ -4838,6 +4839,7 @@
           bn(Zt("r112")),
           $g(Zt("horse2")),
           QM(Zt("fish"), Zt("dolphin")),
+          ccsCoastalDecorLoad(),
         ];
         let finished = 0;
         await Promise.all(assets.map(asset => Promise.resolve(asset).finally(() => {
@@ -4891,7 +4893,7 @@
           o = new H(s.x + (Math.random() - 0.5) * n, 0, s.z + (Math.random() - 0.5) * n);
         return Math.hypot(o.x, o.z) > E0 + 8 || ccsCoasterLand(o.x,o.z) || i(o) ? null : o;
       };
-    WM(K, 700, t(12));
+    ccsWillowPondPlace();
     {
       let n = kn,
         s = new be({ color: 10479871, transparent: !0, opacity: 0.9, toneMapped: !1 });
@@ -4921,6 +4923,7 @@
       ze("beach_house") || pt.push({ x: Ut.x, z: Ut.z + 2.9, hw: 2.8, hd: 2.1 }),
       pt.push({ x: Oc.x, z: Oc.z, hw: 0.9, hd: 0.7 }),
       fk());
+    ccsMeadowPlant(t(12));
     z.comps && (z.comps = z.comps.map((k) => (k === "chow_white" ? "chow_cream" : k === "chow_blue" ? "chow_black" : k)));
     for (let n of z.comps ?? []) BE(n, mo.clone().add(new H(0, 0, 2.6)));
     (Le[0].pos.copy(mo).add(new H(0, 0, 0.9)), (j.yaw = 0), (Le[0].dir = 0));

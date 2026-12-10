@@ -269,9 +269,10 @@ vec4 brk(vec2 xz, float t, float sh){
       void main(){
         float d = vW.z - uShore;
         float wd = vW.y - sandY(vW.z);       // ความลึกน้ำจริงเหนือพื้นทราย
-        // สีตามความลึก: ใสอมฟ้า → เขียวมรกต → ฟ้า → น้ำเงินเข้ม
-        vec3 c = mix(vec3(0.62,0.93,0.90), vec3(0.18,0.76,0.70), smoothstep(-1.0, 7.0, d));
-        c = mix(c, vec3(0.10,0.55,0.78), smoothstep(8.0, 26.0, d));
+        // Keep the emerald shelf visible through the middle of the pier, then shade into offshore blue.
+        float offshore = smoothstep(9.0, 28.0, d);
+        vec3 c = mix(vec3(0.34,0.88,0.66), vec3(0.03,0.64,0.43), smoothstep(0.0, 6.0, d));
+        c = mix(c, vec3(0.08,0.52,0.75), offshore);
         c = mix(c, vec3(0.05,0.23,0.52), smoothstep(30.0, 110.0, d));
         // ผิวคลื่นจริงจากภาพ ocean wave ของพี่ปั๊ม: สองชั้นเลื่อนสวนกัน ให้รายละเอียดคลื่น/ฟองเม็ดเล็ก แต่คงสีไล่ความลึกเดิม
         vec3 wv = vec3(0.5);
@@ -315,7 +316,7 @@ vec4 brk(vec2 xz, float t, float sh){
       #endif
         vec3 V = normalize(uCam - vW);
         float fres = pow(1.0 - max(dot(n, V), 0.0), 3.0);
-        c = mix(c, uSky*1.03, fres*mix(.22,.49,smoothstep(1.0,22.0,d)));
+        c = mix(c, uSky*1.03, fres*mix(.13,.49,offshore));
         float tintDepth = 1.0-exp(-max(wd,0.0)*.51);
         c = mix(c, c*vec3(.54,.79,.91), tintDepth*.49);
         // แสงแดดสะท้อนระยิบ
@@ -334,8 +335,8 @@ vec4 brk(vec2 xz, float t, float sh){
         vec2 caP=vW.xz*.95+n.xz*.56;
         float ca1=sin(caP.x*3.2+caP.y*2.6-uT*.81+2.1*sin(caP.y*1.34+uT*.35));
         float ca2=sin(caP.x*4.1-caP.y*2.2+uT*.68+1.75*sin(caP.x*1.12-uT*.43));
-        float ca=pow(max(0.0,1.0-abs(ca1+ca2)*2.5),3.0)*exp(-max(wd,0.0)*1.8);
-        c += vec3(0.9,1.0,0.95) * ca * 0.22 * (1.0 - smoothstep(0.0, 9.0, d));
+        float ca=pow(max(0.0,1.0-abs(ca1+ca2)*2.5),3.0)*exp(-max(wd,0.0)*0.59);
+        c += vec3(0.9,1.0,0.95) * ca * 0.4 * (1.0 - offshore);
         // ระลอกรอบตัว: ด้านที่หันรับแสงสว่าง ด้านหลังเงาเข้ม (มีมิติแบบผิวน้ำจริง) + ลายแสงใต้น้ำถูกบิด
         c *= 1.0 + clamp(dot(vec2(-rp.x, -rp.y), normalize(uSun.xz + vec2(0.001))) * 0.8, -0.18, 0.16) * rp.w;
         // ฟองคลื่นริมฝั่ง + แนวคลื่นซัดเข้าหาด
@@ -355,7 +356,9 @@ vec4 brk(vec2 xz, float t, float sh){
         c *= mix(1.0, 0.35, uNight);
         float dist = length(vW - uCam);
         c = mix(c, uFog, smoothstep(150.0, 420.0, dist) * 0.85);
-        float a = mix(0.5, 0.97, smoothstep(0.05, 1.6, wd));
+        float pathDepth = max(wd,0.0) / max(0.62, abs(V.y));
+        float shelfOpacity = mix(.14, .58, 1.0 - exp(-pathDepth * .56));
+        float a = mix(shelfOpacity, .98, offshore);
         a = min(1.0, a + rg * 0.35);
         a = max(a, min(foam, 1.0)*0.55);
         // v183: กลางคืนพื้นทรายใต้น้ำแทบไม่โดนแสง — ถ้าน้ำยังโปร่งเหมือนกลางวันจะเห็นพื้นมืดทะลุขึ้นมาเป็นแถบเงาดำพาดทะเล
@@ -374,8 +377,8 @@ vec4 brk(vec2 xz, float t, float sh){
     let c = a.getAttribute("position"),
       l = [],
       h = new ae(15785130),
-      f = new ae(13217402),
-      d = new ae(9414794);
+      f = new ae(15062696),
+      d = new ae(10655080);
     for (let E = 0; E < c.count; E++) {
       let g = c.getZ(E) + Rt + 25,
         y = c.getX(E),
@@ -4309,29 +4312,6 @@ vec4 brk(vec2 xz, float t, float sh){
       }),
       n = new R(new we(400, 32, 16), t);
     return ((n.renderOrder = -10), i.add(n), { dome: n, u: e });
-  }
-  function WM(i, e, t) {
-    let n = [16748472, 16769126, 16777215, 11902192, 16751210],
-      s = new we(0.11, 6, 4);
-    s.translate(0, 0.42, 0);
-    let o = new di(s, new bt({ color: 16777215 }), e),
-      r = new re(0.015, 0.015, 0.4, 3);
-    r.translate(0, 0.2, 0);
-    let a = new di(r, new bt({ color: 4099642 }), e),
-      c = new Oe(),
-      l = new ae(),
-      h = 0;
-    for (let f = 0; f < e * 3 && h < e; f++) {
-      let d = t();
-      d &&
-        (c.makeTranslation(d.x, 0, d.z),
-        o.setMatrixAt(h, c),
-        a.setMatrixAt(h, c),
-        l.setHex(n[h % n.length]),
-        o.setColorAt(h, l),
-        h++);
-    }
-    ((o.count = a.count = h), i.add(o, a));
   }
   var ccsPierLen = 24.5; // ความยาวท่าเรือ (จาก Rt-1 ถึง Rt+23.5)
   function qM(i, e) {
