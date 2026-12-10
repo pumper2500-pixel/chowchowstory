@@ -431,27 +431,6 @@
     ccsQb = new At(),
     ccsVa = new H(),
     ccsUp = new H(0, 1, 0);
-  function ccsBrkY(i, e, t) {
-    // v128: สูตรเดียวกับคลื่นหัวแตกใน shader (ของลอยน้ำขึ้นลงตามคลื่นที่เห็นจริง)
-    let n = e - Rt;
-    if (n < 0 || n > 40) return 0;
-    let s = 0.62832 * (-n - 3.4 * t) + 0.45 * Math.sin(i * 0.045 + 0.7) + 0.25 * Math.sin(i * 0.11 - 1.3),
-      o = 0.5 + 0.5 * Math.sin(s / 7.3 + 0.8 * Math.sin(s / 19)),
-      r = 0.22 + 1.45 * o * o * o,
-      a = (x, y, v) => ((v = Math.max(0, Math.min(1, (v - x) / (y - x)))), v * v * (3 - 2 * v)),
-      c = 0.16 * ccsSeaV * r * a(40, 16, n) * (1 + 0.9 * a(14, 4, n)),
-      l = 1.5 + c * 9;
-    c *= (1 + (0.35 - 1) * a(l, l - 4, n)) * a(0, 1.5, n);
-    let h = 0.5 + 0.5 * Math.sin(s),
-      f = Math.pow(h, 1 + 3 * a(26, 5, n));
-    return c * (f * 1.7 - 0.45);
-  }
-  function ccsWaveY(i, e, t) {
-    let n = Math.max(0, e - Rt),
-      s = (0.015 + 0.22 * Math.min(1, Math.max(0, (n - 4) / 36))) * ccsSeaV,
-      o = Math.sin(i * 0.21 + t * 0.9) * 0.45 + Math.sin(e * 0.33 - t * 1.35 + i * 0.07) * 0.4 + Math.sin((i - e) * 0.6 + t * 2.1) * 0.15;
-    return Ph + o * s + 0.02 * Math.sin(t * 1.7 + i * 0.9 + e * 0.6) + ccsBrkY(i, e, ccsSeaT || t);
-  }
   function ccsMkCone() {
     let i = new J(),
       e = new X({ color: 16737792, roughness: 0.55 }),
@@ -701,7 +680,7 @@
     // ลูกบอลชายหาดลอยน้ำ
     for (let a of _d)
       if (a.beach && a.pos.z > Rt - 1.3) {
-        let c = ccsWaveY(a.pos.x, a.pos.z, t);
+        let c = ccsSeaH(a.pos.x, a.pos.z);
         (a.m.position.y = Math.max(a.m.position.y, c + a.r * 0.55), (a.vel.z -= 0.25 * i), (a.vel.x += Math.sin(t * 0.3) * 0.05 * i));
       }
     // ---- ของลอยน้ำ (v111: แรงลอยตัว + คลื่นพัด + ลม + เอียงตามผิวน้ำ + ชนกันเอง) ----
@@ -720,11 +699,11 @@
         ((a.vx += ((a.hx - a.x) * 0.02 + Math.sin(t * 0.21 + a.hx) * 0.05) * i), (a.vz += ((a.hz - a.z) * 0.02 + Math.cos(t * 0.17 + a.hz) * 0.04) * i));
         let c = Math.pow(0.97, i * 60);
         ((a.vx *= c), (a.vz *= c), (a.yv *= c), (a.x += a.vx * i), (a.z = Math.max(Rt + 1.2, a.z + a.vz * i)), (a.yaw += (a.yv + 0.08) * i));
-        let l = ccsWaveY(a.x, a.z, t),
+        let l = ccsSeaH(a.x, a.z),
           h = 0.35;
         ((a.g.position.x = a.x), (a.g.position.z = a.z), (a.g.position.y += (l - a.g.position.y) * Math.min(1, i * 8)));
-        let f = (ccsWaveY(a.x + h, a.z, t) - ccsWaveY(a.x - h, a.z, t)) / (2 * h),
-          d = (ccsWaveY(a.x, a.z + h, t) - ccsWaveY(a.x, a.z - h, t)) / (2 * h);
+        let f = (ccsSeaH(a.x + h, a.z) - ccsSeaH(a.x - h, a.z)) / (2 * h),
+          d = (ccsSeaH(a.x, a.z + h) - ccsSeaH(a.x, a.z - h)) / (2 * h);
         a.g.rotation.set(Math.atan(d) * 1.4, a.yaw, -Math.atan(f) * 1.4, "YXZ");
         continue;
       }
@@ -758,9 +737,9 @@
         }
       }
       // ผิวน้ำ + พื้น (ทะเลลาดลึก / ชายหาด) → ลอยน้ำ หรือ เกยหาด
-      let f = ccsWaveY(a.x, a.z, t),
-        d = (ccsWaveY(a.x + h, a.z, t) - ccsWaveY(a.x - h, a.z, t)) / (2 * h),
-        u = (ccsWaveY(a.x, a.z + h, t) - ccsWaveY(a.x, a.z - h, t)) / (2 * h),
+      let f = ccsSeaH(a.x, a.z),
+        d = (ccsSeaH(a.x + h, a.z) - ccsSeaH(a.x - h, a.z)) / (2 * h),
+        u = (ccsSeaH(a.x, a.z + h) - ccsSeaH(a.x, a.z - h)) / (2 * h),
         gH = a.z > Rt - 1.35 ? Lc(a.z) : b4(a.x, a.z),
         rest = gH + a.dr,
         wet = f > rest - 0.01,
@@ -791,7 +770,7 @@
     let r = ccsSplash,
       a = n.z > Rt - 1.0 && go(n.x, n.z) > 0.04;
     if (a) {
-      let c = ccsWaveY(n.x, n.z, t);
+      let c = ccsSeaH(n.x, n.z);
       (r.wasIn || (ccsSplashAt(n.x, c, n.z, 14), ccsRingAt(n.x, c, n.z)), (r.acc += i * Math.min(1, s / 3)), (r.ringAcc += i));
       for (; r.acc > 0.06; ) ((r.acc -= 0.06), ccsSplashAt(n.x, c, n.z, 2));
       r.ringAcc > (s > 0.6 ? 0.35 : 1.4) && ((r.ringAcc = 0), ccsRingAt(n.x, c, n.z));

@@ -503,7 +503,6 @@
     h0 = UM(K).u;
   hM(
     K,
-    new jr().load(id("sea_wave")),
     v3() !== "low" && innerWidth >= 900 && !/Android|iPhone|iPad|Mobi/i.test(navigator.userAgent),
   );
   var tl = fM(K),

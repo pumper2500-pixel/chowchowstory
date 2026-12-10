@@ -1,5 +1,5 @@
   // ===== v132: คลื่นซัดหาดมีผลกับน้อง — ขนเปียก (เข้มขึ้นตามระดับน้ำ แล้วค่อย ๆ แห้ง) · น้ำกระเซ็นตอนหัวคลื่นถึงตัว · ขึ้นจากน้ำแล้วสะบัดตัว =====
-  // สูตรระยะซัดขึ้นหาดเหมือนใน shader ของ ccsSwashMk (hash แบบไม่ใช้ sin จึงได้ค่าเดียวกันทั้ง CPU/GPU)
+  // สูตรระยะซัดขึ้นหาดเหมือนใน shader ของ ccsOceanSwashGL (hash แบบไม่ใช้ sin จึงได้ค่าเดียวกันทั้ง CPU/GPU)
   var ccsFr = (v) => v - Math.floor(v);
   function ccsHs2(x, y) {
     let a = ccsFr(x * 0.1031),
@@ -39,11 +39,11 @@
   }
   // คืนค่าว่าจุด (x,z) อยู่ใต้แผ่นน้ำคลื่นซัดไหม: in=0..1 (ลึกแค่ไหนจากหัวน้ำ), up=กำลังซัดขึ้น, big=ขนาดลูก, k=ลำดับลูก
   function ccsSwashAt(x, z) {
-    let e0 = Rt + 1.2,
+    let e0 = Rt + 0.85,
       best = { in: 0, up: !1, big: 0, k: -1, dz: -9 };
-    for (let off of [0, 0.5]) {
+    for (let off of [0, 0.48]) {
       let r = ccsReach(x + off * 37 + (ccsFb2(x * 0.6 + off, z * 0.6 + off) - 0.5) * 1.2, ccsSwPh + off * 0.86),
-        dz = z - (e0 - r.R);
+        dz = z - (e0 - r.R + (ccsVn2(x * 0.64, ccsSeaT * 0.26 + off) - 0.5) * 0.78);
       dz > best.dz && (best = { in: Math.max(0, Math.min(1, (dz + 0.04) / 0.5)), up: r.u < 0.32, big: r.big, k: r.k + off * 1e3, dz });
     }
     return best;

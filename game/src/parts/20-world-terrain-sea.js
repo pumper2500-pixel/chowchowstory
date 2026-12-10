@@ -4,8 +4,7 @@
     let e = i - (Rt - 1.35);
     return e <= 0 ? 0 : -Math.min(3, e * 0.085 + e * e * 0.004);
   }
-  var ccsBrkGL = "",
-    oM = `
+  var oM = `
 float hsh(vec2 p){ return fract(sin(dot(p, vec2(127.1,311.7)))*43758.5453); }
 float vn(vec2 p){ vec2 i=floor(p), f=fract(p); vec2 u=f*f*(3.0-2.0*f);
   return mix(mix(hsh(i),hsh(i+vec2(1,0)),u.x), mix(hsh(i+vec2(0,1)),hsh(i+vec2(1,1)),u.x), u.y); }
@@ -23,24 +22,6 @@ vec4 ripS(vec2 xz){
   float hd = texture2D(uRipT, u - vec2(0.0, px)).r, hu = texture2D(uRipT, u + vec2(0.0, px)).r;
   float h = texture2D(uRipT, u).r;
   return vec4((hr - hl) / (2.0*dx), (hu - hd) / (2.0*dx), h, ed);
-}
-`,
-    // v128: คลื่นหัวแตกเข้าหาฝั่ง (shoaling breaker) — คลื่นมาเป็นชุด (set) ลูกใหญ่สลับลูกเล็ก ยิ่งน้ำตื้นยิ่งชันแล้วแตกเป็นฟอง
-    ccsBrkGL = `
-uniform float uSea;
-float brkPh(vec2 xz, float t, float sh){ float d = xz.y - sh; return 0.62832*(-d - 3.4*t + .58*sin(d*.13+t*.46)) + 0.45*sin(xz.x*0.045 + 0.7) + 0.25*sin(xz.x*0.11 - 1.3); }
-float brkSet(float f){ float s = 0.5 + 0.5*sin(f/7.3 + 0.8*sin(f/19.0)); return 0.22 + 1.45*s*s*s; }
-// คืนค่า: x=ความสูง, y=ความแรงหัวแตก(0-1), z=สัดส่วนเฟส (0=ยอด), w=แอมพลิจูด
-vec4 brk(vec2 xz, float t, float sh){
-  float d = xz.y - sh; if (d < 0.0 || d > 40.0) return vec4(0.0);
-  float f = brkPh(xz, t, sh), E = brkSet(f);
-  float A = 0.16 * uSea * E * (1.0 - smoothstep(16.0, 40.0, d)) * (1.0 + 0.9*(1.0 - smoothstep(4.0, 14.0, d)));
-  float db = 2.1 + A*9.0;                                   // ลูกใหญ่แตกไกลฝั่งกว่า
-  float br = (1.0 - smoothstep(db - 0.5, db + 2.5, d));
-  A *= mix(1.0, 0.35, (1.0 - smoothstep(db - 4.0, db, d))) * smoothstep(0.0, 1.5, d);   // แตกแล้วกลายเป็นฟองยุบลง
-  float s = 0.5 + 0.5*sin(f);
-  float pr = pow(s, 1.0 + 3.0*(1.0 - smoothstep(5.0, 26.0, d)));   // ตื้นขึ้น → ยอดแหลม ท้องคลื่นแบน
-  return vec4(A*(pr*1.7 - 0.45), br, fract((1.5708 - f)/6.2832), A);
 }
 `,
     rM = [];
@@ -216,224 +197,7 @@ vec4 brk(vec2 xz, float t, float sh){
       a = r * r * (3 - 2 * r);
     return o < 6 ? t.clone().lerp(n, a) : n.clone().lerp(s, Math.min(1, (o - 6) / 25));
   }
-  function hM(i, e, t = !1) {
-    let n = cM();
-    e && ((e.wrapS = e.wrapT = gn), (e.colorSpace = Ye));
-    let s = new Qt({
-        uniforms: { ...n, uShore: { value: Rt }, uWave: { value: e ?? null }, uHasWave: { value: e ? 1 : 0 } },
-        transparent: !0,
-        depthWrite: !1,
-        fog: !1,
-        defines: t ? { HQ: 1 } : {},
-        vertexShader: `uniform float uT, uShore; varying vec3 vW; varying float vWave; varying vec3 vN; varying float vFoam;
-      // คลื่นมหาสมุทรแบบ Gerstner (PC): หลายลูกคลื่นซ้อนกัน ยอดแหลม ท้องคลื่นกว้าง วิ่งเข้าหาฝั่ง
-      vec3 gerst(vec2 xz, vec2 dir, float L, float A, float Q, float sp, inout vec3 T, inout vec3 B){
-        float k = 6.2831/L; vec2 d = normalize(dir); float f = k*(dot(d, xz) - sp*uT); float c = cos(f), s = sin(f);
-        T += vec3(-Q*d.x*d.x*A*k*s, d.x*A*k*c, -Q*d.x*d.y*A*k*s); B += vec3(-Q*d.x*d.y*A*k*s, d.y*A*k*c, -Q*d.y*d.y*A*k*s);
-        return vec3(Q*A*d.x*c, A*s, Q*A*d.y*c); }
-      ${ccsBrkGL}
-      // กลุ่มคลื่น (wave group): คลื่นลึกเดินทางเป็นชุด ความเร็วกลุ่ม = ครึ่งหนึ่งของความเร็วคลื่น → ลูกใหญ่โผล่-หายสลับลูกเล็ก
-      float grp(vec2 p, vec2 dir, float L, float sp, float ph){ vec2 d = normalize(dir); float kg = 6.2831/(L*7.0);
-        float x = dot(d, p) - sp*0.5*uT; float g = 0.5 + 0.5*sin(kg*x + ph + 1.3*sin(kg*0.31*x + ph*2.0)); return (0.3 + 1.25*g*g) * uSea; }
-      void main(){ vec4 w = modelMatrix*vec4(position,1.0);
-        float d = max(0.0, w.z - uShore);
-        float amp = (0.015 + 0.22*smoothstep(4.0, 40.0, d)) * grp(w.xz, vec2(0.1,-1.0), 30.0, 4.0, 0.0);
-        float h = sin(w.x*0.21 + uT*0.9)*0.45 + sin(w.z*0.33 - uT*1.35 + w.x*0.07)*0.4 + sin((w.x - w.z)*0.6 + uT*2.1)*0.15;
-        vN = vec3(0.0, 1.0, 0.0); vFoam = 0.0;
-      #ifdef HQ
-        float ga = smoothstep(3.0, 45.0, d);                   // ริมหาดคลื่นเบา ออกไปไกลคลื่นสูง
-        vec3 T = vec3(1.0,0.0,0.0), B = vec3(0.0,0.0,1.0); vec3 off = vec3(0.0); vec2 p = w.xz;
-        float q = clamp(uSea, 0.4, 2.0);
-        off += gerst(p, vec2(0.15,-1.0), 38.0, 0.6*ga*grp(p, vec2(0.15,-1.0), 38.0, 5.2, 0.0), 0.55, 5.2, T, B);
-        off += gerst(p, vec2(-0.35,-1.0), 21.0, 0.34*ga*grp(p, vec2(-0.35,-1.0), 21.0, 4.1, 2.1), 0.6, 4.1, T, B);
-        off += gerst(p, vec2(0.6,-0.8), 13.0, 0.26*ga*grp(p, vec2(0.6,-0.8), 13.0, 3.3, 4.0), 0.65, 3.3, T, B);
-        off += gerst(p, vec2(-0.8,-0.6), 7.5, 0.14*ga*q, 0.7, 2.6, T, B);
-        off += gerst(p, vec2(0.3,-0.95), 4.2, 0.07*ga*q, 0.7, 1.9, T, B);
-        off += gerst(p, vec2(1.0,-0.2), 2.6, 0.035*ga*(0.6+0.4*q), 0.6, 1.5, T, B);
-        w.xyz += off; w.y += h*amp*0.4; vN = normalize(cross(B, T)); vWave = off.y / max(0.3, 1.9*ga) ;
-        vFoam = clamp((off.y - 0.55*ga*min(q, 1.3)) / max(0.2, 0.9*ga), 0.0, 1.0);   // ยอดคลื่นสูง → ฟองขาว (ทะเลแรง → ยอดแตกฟองบ่อยขึ้น)
-      #else
-        w.y += h*amp; vWave = h;
-      #endif
-        { vec4 b = brk(w.xz, uT, uShore); float s0 = pow(1.0 - b.z, 6.0) + pow(b.z, 10.0);
-          w.y += b.x; w.z -= b.w * 1.1 * b.y * s0;            // ยอดคลื่นโน้มไปข้างหน้าตอนจะแตก
-          vWave = max(vWave, b.x / max(0.15, b.w*1.3)); }
-        // v130: ใต้/รอบท่าเรือ คลื่นเบาลง (เสาเข็มสลายแรงคลื่น) ไม่ให้ยอดคลื่นท่วมพื้นไม้
-        { float pm = 1.0 - 0.85 * (1.0 - smoothstep(2.4, 6.0, abs(w.x))) * (1.0 - smoothstep(uShore + 23.0, uShore + 30.0, w.z)) * smoothstep(uShore + 1.5, uShore + 5.0, w.z);   // v132: ไม่กดคลื่นตรงแนวน้ำริมหาด (เดิมขอบน้ำซ้าย/ขวาท่าเป็นขั้นบันได)
-          w.y = ${Ph.toFixed(3)} + (w.y - ${Ph.toFixed(3)}) * pm; }
-        vW = w.xyz; gl_Position = projectionMatrix*viewMatrix*w; }`,
-        fragmentShader: `uniform float uT, uShore, uNight, uHasWave; uniform sampler2D uWave; uniform vec3 uSun, uSky, uFog, uCam; varying vec3 vW; varying float vWave; varying vec3 vN; varying float vFoam;
-      ${oM}
-      ${ccsBrkGL}
-      float sandY(float z){ float d = z - (uShore - 1.35); if (d <= 0.0) return 0.0; return -min(3.0, d*0.085 + d*d*0.004); }
-      void main(){
-        float d = vW.z - uShore;
-        float wd = vW.y - sandY(vW.z);       // ความลึกน้ำจริงเหนือพื้นทราย
-        // Keep the emerald shelf visible through the middle of the pier, then shade into offshore blue.
-        float offshore = smoothstep(9.0, 28.0, d);
-        vec3 c = mix(vec3(0.34,0.88,0.66), vec3(0.03,0.64,0.43), smoothstep(0.0, 6.0, d));
-        c = mix(c, vec3(0.08,0.52,0.75), offshore);
-        c = mix(c, vec3(0.05,0.23,0.52), smoothstep(30.0, 110.0, d));
-        // ผิวคลื่นจริงจากภาพ ocean wave ของพี่ปั๊ม: สองชั้นเลื่อนสวนกัน ให้รายละเอียดคลื่น/ฟองเม็ดเล็ก แต่คงสีไล่ความลึกเดิม
-        vec3 wv = vec3(0.5);
-        if (uHasWave > 0.5) { vec3 w1 = texture2D(uWave, vW.xz/16.0 + vec2(uT*0.012, uT*0.02)).rgb; vec3 w2 = texture2D(uWave, vW.xz/27.0 + vec2(-uT*0.009, uT*0.013) + 0.37).rgb; wv = (w1 + w2) * 0.5;
-          float lum = dot(wv, vec3(0.3, 0.59, 0.11)); float deepK = smoothstep(1.5, 18.0, d);
-          c *= mix(1.0, 0.55 + lum * 1.55, deepK * 0.85);                            // ลายคลื่นเข้ม-สว่างตามภาพ
-          c += vec3(0.85, 0.95, 1.0) * smoothstep(0.5, 0.8, max(w1.g, w2.g)) * 0.35 * deepK * (1.0 - uNight*0.7); }   // ฟองเม็ดเล็กระยิบ
-        // normal จากระลอกเล็ก
-        vec2 p = vW.xz*0.55; float e = 0.06;
-        float h0 = rip(p,uT), hx = rip(p+vec2(e,0.0),uT), hz = rip(p+vec2(0.0,e),uT);
-        float chop = 0.75 + 0.25*clamp(uSea, 0.4, 2.0);
-        vec3 n = normalize(vec3((-(hx-h0)/e*0.14 + (wv.r-0.45)*0.5*uHasWave)*chop, 1.0, (-(hz-h0)/e*0.14 + (wv.b-0.5)*0.5*uHasWave)*chop));
-        // คลื่นลมละเอียด (wind chop) ในน้ำลึก: ยอดแหลมหลายทิศ ความแรงตามสภาพทะเล → ผิวน้ำเป็นเกล็ดแสงระยิบเหมือนทะเลจริง
-      #ifdef HQ
-        { float dk = smoothstep(3.0, 25.0, d) * clamp(uSea, 0.4, 2.0);
-          vec2 cg = vec2(0.0);
-          for (int i = 0; i < 4; i++) { float fi = float(i); float ang = -1.2 + fi*0.85 + 0.3*sin(fi*7.1); vec2 dr = vec2(sin(ang), -cos(ang));
-            float L = 3.2 / (1.0 + fi*0.75); float k = 6.2831/L; float ph = k*dot(dr, vW.xz) - sqrt(9.8*k)*uT + fi*1.7 + 2.0*vn(vW.xz*0.07 + fi);
-            float s = 0.5 + 0.5*sin(ph); cg += dr * (pow(s, 2.5) - 0.3) * k * cos(ph) * 0.045 / (1.0 + fi*0.3); }
-          n = normalize(n + vec3(-cg.x, 0.0, -cg.y) * dk); }
-      #endif
-        // คลื่นหัวแตก: ความชันจากสูตรเดียวกับ vertex
-        vec4 bk = brk(vW.xz, uT, uShore);
-      #ifdef HQ
-        { float be = 0.25; float bx = brk(vW.xz + vec2(be, 0.0), uT, uShore).x, bz = brk(vW.xz + vec2(0.0, be), uT, uShore).x;
-          n = normalize(n + vec3(-(bx - bk.x)/be, 0.0, -(bz - bk.x)/be) * 0.9); }
-      #endif
-        // คลื่นรอบตัวน้อง (heightfield) → ความชันจริง ใช้ทั้งแสงสะท้อน การหักเห และฟอง
-        vec4 rp = ripS(vW.xz);
-        float rg = length(rp.xy) * rp.w;
-        n = normalize(n + vec3(-rp.x, 0.0, -rp.y) * 1.8 * rp.w);
-      #ifdef HQ
-        n = normalize(vec3(vN.x + n.x*0.6, vN.y, vN.z + n.z*0.6));
-        { vec3 L = normalize(uSun); vec3 V0 = normalize(uCam - vW);
-          // แสงทะลุยอดคลื่น (subsurface): ยอดคลื่นที่หันรับแสงจะใสเป็นเขียวมรกต
-          float sss = pow(max(dot(V0, -vec3(L.x, -0.2, L.z)), 0.0), 3.0) * smoothstep(0.0, 0.9, vWave) * (1.0 - uNight);
-          c += vec3(0.05, 0.42, 0.38) * sss * 1.4 * smoothstep(4.0, 20.0, d);
-          c *= mix(0.78, 1.08, smoothstep(-0.6, 0.8, vWave));   // ท้องคลื่นเข้ม ยอดคลื่นสว่าง
-          float fo = vFoam * smoothstep(0.35, 0.7, fbm(vW.xz*0.9 + uT*0.3)) + vFoam*vFoam*0.5;
-          c = mix(c, vec3(0.95, 0.98, 1.0) * (1.0 - uNight*0.6), clamp(fo * 0.8, 0.0, 0.75)); }
-      #endif
-        vec3 V = normalize(uCam - vW);
-        float fres = pow(1.0 - max(dot(n, V), 0.0), 3.0);
-        c = mix(c, uSky*1.03, fres*mix(.13,.49,offshore));
-        float tintDepth = 1.0-exp(-max(wd,0.0)*.51);
-        c = mix(c, c*vec3(.54,.79,.91), tintDepth*.49);
-        // แสงแดดสะท้อนระยิบ
-        vec3 H = normalize(uSun + V);
-        float spec = pow(max(dot(n, H), 0.0), 140.0) * (1.0 - uNight*0.85);
-      #ifdef HQ
-        spec += pow(max(dot(n, H), 0.0), 18.0) * 0.12 * (1.0 - uNight*0.9);   // ประกายแดดกว้างบนผิวคลื่น
-      #endif
-        c += vec3(1.0,0.97,0.9) * spec * 1.6;
-        // v128: ทางแสงอาทิตย์บนทะเล (sun glitter) — แดดต่ำ (เช้า/เย็น) เกล็ดแสงสีส้มทองระยิบตามยอดคลื่นเล็ก
-        { vec3 L = normalize(uSun); vec3 Rf = reflect(-V, n); float lo = 1.0 - smoothstep(0.08, 0.45, L.y);
-          float rl = max(dot(Rf, L), 0.0), mk = smoothstep(0.5, 0.85, vn(vW.xz*6.0 + uT*2.2));
-          float gl = pow(rl, 260.0) * (0.3 + 2.2*mk) * (0.35 + lo) + pow(rl, 35.0) * lo * 0.35 * (0.4 + mk);
-          c += mix(vec3(1.0, 0.96, 0.85), vec3(1.0, 0.62, 0.25), lo) * gl * (1.0 - uNight) * smoothstep(2.0, 12.0, d); }
-        // แสงลายน้ำในที่ตื้น
-        vec2 caP=vW.xz*.95+n.xz*.56;
-        float ca1=sin(caP.x*3.2+caP.y*2.6-uT*.81+2.1*sin(caP.y*1.34+uT*.35));
-        float ca2=sin(caP.x*4.1-caP.y*2.2+uT*.68+1.75*sin(caP.x*1.12-uT*.43));
-        float ca=pow(max(0.0,1.0-abs(ca1+ca2)*2.5),3.0)*exp(-max(wd,0.0)*0.59);
-        c += vec3(0.9,1.0,0.95) * ca * 0.4 * (1.0 - offshore);
-        // ระลอกรอบตัว: ด้านที่หันรับแสงสว่าง ด้านหลังเงาเข้ม (มีมิติแบบผิวน้ำจริง) + ลายแสงใต้น้ำถูกบิด
-        c *= 1.0 + clamp(dot(vec2(-rp.x, -rp.y), normalize(uSun.xz + vec2(0.001))) * 0.8, -0.18, 0.16) * rp.w;
-        // ฟองคลื่นริมฝั่ง + แนวคลื่นซัดเข้าหาด
-        float edge = 0.10 + 0.08*sin(vW.x*0.23 + uT*0.9) + 0.06*fbm(vW.xz*0.6 + uT*0.25);
-        float foam = (1.0 - smoothstep(edge*0.4, edge + 0.12, wd)) * smoothstep(0.0, 0.03, wd);
-        foam += smoothstep(0.9, 1.0, sin(wd*22.0 - uT*2.4 + fbm(vW.xz*0.5)*2.0)) * (1.0 - smoothstep(0.1, 0.5, wd)) * 0.6;
-        // ฟองคลื่นแตก: หัวคลื่นขาวตอนแตก + ฟองลากท้ายคลื่นที่จางลงเรื่อย ๆ (ลูกใหญ่ฟองเยอะ)
-        float fn = fbm(vW.xz*1.3 + vec2(0.0, uT*0.6));
-        float band = bk.y * ( smoothstep(0.9, 0.995, 1.0 - bk.z) * 1.2 + exp(-bk.z*5.0) * 0.8 ) * smoothstep(0.32, 0.62, fn + bk.w*1.2);
-        float wake = vn(vW.xz*vec2(3.2,1.15)+vec2(0.0,uT*1.8));
-        float lace = 1.0-smoothstep(.026,.11,abs(fn-.51));
-        band = clamp(band * smoothstep(.025,.13,bk.w)*(.32+.43*wake+.52*lace),0.0,1.0);
-        // ฟองฟุ้งรอบตัวน้องเมื่อน้ำกระเพื่อมแรง
-        band += smoothstep(0.22, 0.6, rg) * smoothstep(0.45, 0.75, fbm(vW.xz*5.0 + uT)) * 0.45;
-        float crest = smoothstep(0.75, 1.0, vWave) * smoothstep(10.0, 40.0, d) * 0.35 * fbm(vW.xz*2.0);
-        c = mix(c, vec3(1.0), clamp(foam*0.55 + band*0.55 + crest, 0.0, 1.0));
-        c *= mix(1.0, 0.35, uNight);
-        float dist = length(vW - uCam);
-        c = mix(c, uFog, smoothstep(150.0, 420.0, dist) * 0.85);
-        float pathDepth = max(wd,0.0) / max(0.62, abs(V.y));
-        float shelfOpacity = mix(.14, .58, 1.0 - exp(-pathDepth * .56));
-        float a = mix(shelfOpacity, .98, offshore);
-        a = min(1.0, a + rg * 0.35);
-        a = max(a, min(foam, 1.0)*0.55);
-        // v183: กลางคืนพื้นทรายใต้น้ำแทบไม่โดนแสง — ถ้าน้ำยังโปร่งเหมือนกลางวันจะเห็นพื้นมืดทะลุขึ้นมาเป็นแถบเงาดำพาดทะเล
-        //        → กลางคืนน้ำลึกเกิน ~10 ซม. ทึบเร็วขึ้น สีไล่จากริมหาดไปทะเลลึกต่อเนื่องเหมือนกลางวัน
-        a = mix(a, max(a, 0.95), uNight * smoothstep(0.08, 0.7, wd));
-        a *= smoothstep(0.0, 0.05, wd);
-        a *= smoothstep(uShore + 1.2, uShore + 2.8, vW.z);   // v139: ริมฝั่งให้แผ่นคลื่นซัด (คำนวณขอบทีละพิกเซล) เป็นน้ำแทน — ขอบน้ำของทะเลเกิดจากตาข่ายหยาบ (4 ม.) จึงเป็นเหลี่ยม/ขั้นบันได
-        gl_FragColor = vec4(c, a); }`,
-      }),
-      o = new Te(900, 420, t ? 640 : 220, t ? 300 : 110);
-    o.rotateX(-Math.PI / 2);
-    let r = new R(o, s);
-    (r.position.set(0, Ph, Rt - 4 + 210), (r.renderOrder = 2), i.add(r));
-    let a = new Te(900, 70, 450, 70);
-    a.rotateX(-Math.PI / 2);
-    let c = a.getAttribute("position"),
-      l = [],
-      h = new ae(15785130),
-      f = new ae(15062696),
-      d = new ae(10655080);
-    for (let E = 0; E < c.count; E++) {
-      let g = c.getZ(E) + Rt + 25,
-        y = c.getX(E),
-        x = Lc(g);
-      c.setY(E, x);
-      let b = lM(y, g, h, f, d),
-        w = 0.92 + Math.random() * 0.1;
-      l.push(b.r * w, b.g * w, b.b * w);
-    }
-    (a.setAttribute("color", new Fe(l, 3)), a.computeVertexNormals());
-    let u = new R(a, new bt({ vertexColors: !0 }));
-    (a.translate(0, 0, Rt + 25), (u.receiveShadow = !0), i.add(u));
-    ccsSwashMk(i);
-    let p = new bt({ color: 16773600 }),
-      m = new bt({ color: 15895658 });
-    for (let E = 0; E < 40; E++) {
-      let g = (Math.random() - 0.5) * 180,
-        y = Rt - 7 + Math.random() * 6,
-        b =
-          E % 3 === 0
-            ? new R(new re(0.16, 0.16, 0.03, 5), m)
-            : new R(new we(0.08, 6, 4, 0, Math.PI * 2, 0, Math.PI / 2), p);
-      (b.position.set(g, Lc(y) + 0.02, y), (b.rotation.y = Math.random() * 6), i.add(b));
-    }
-    return n;
-  }
-  // ===== v129: คลื่นซัดขึ้นหาด (swash) — แผ่นน้ำบาง ๆ วิ่งขึ้นทรายแล้วไหลกลับ ขอบเป็นแฉกไม่ตรง ระยะซัดขึ้นตามความแรงทะเล/พายุ ทิ้งรอยทรายเปียก =====
-  function ccsSwashMk(i) {
-    let e = cM(),
-      t = new Te(900, 15, 720, 75);
-    t.rotateX(-Math.PI / 2);
-    let n = t.getAttribute("position");
-    // v139: แผ่นน้ำต้องอยู่เหนือ "ทรายเนินริมหาด" (mM) ด้วย — เดิมวางตามพื้นหาด (Lc) อย่างเดียว ทรายเนินที่สูง 3 ซม.
-    //        จึงบังแผ่นน้ำ และขอบทรายเนินเป็นเส้นตรงทีละ 1 ม. → ขอบคลื่นซัดเป็นเหลี่ยม/ขั้นบันได
-    let shore = (x, z) => {
-      if (Math.abs(x) > 160 || z < Rt - 12 || z > Rt - 1) return -9;
-      let yb = Rt - 1.7 + 0.55 * Math.sin(x * 0.13) + 0.35 * Math.sin(x * 0.37 + 1) + 0.15 * Math.sin(x * 1.1);
-      return z > yb + 0.3 ? -9 : 0.03;
-    };
-    for (let o = 0; o < n.count; o++) {
-      let r = n.getZ(o) + Rt - 4.5;
-      n.setZ(o, r);
-      n.setY(o, Math.max(Lc(r), Ph + 0.06, shore(n.getX(o), r)) + 0.02);
-    }
-    t.computeBoundingSphere();
-    let s = new Qt({
-      uniforms: { ...e, uShore: { value: Rt } },
-      transparent: !0,
-      depthWrite: !1,
-      fog: !1,
-      vertexShader: "varying vec3 vW; void main(){ vec4 w = modelMatrix*vec4(position,1.0); vW = w.xyz; gl_Position = projectionMatrix*viewMatrix*w; }",
-      fragmentShader: `uniform float uT, uNight, uShore, uSwPh; uniform vec3 uSun, uSky, uFog, uCam; varying vec3 vW;
-      ${oM}
-      ${ccsBrkGL}
-      // v132: hash แบบไม่ใช้ sin (ผลเหมือนกันบน CPU) → ตัวเกมคำนวณระยะคลื่นซัดตรงกับภาพ ใช้ทำให้น้องเปียก/น้ำกระเซ็น (ccsSwashAt)
+  var ccsOceanSwashGL = `
       float hs2(vec2 p){ vec3 p3 = fract(vec3(p.xyx) * 0.1031); p3 += dot(p3, p3.yzx + 33.33); return fract((p3.x + p3.y) * p3.z); }
       float vn2(vec2 p){ vec2 i=floor(p), f=fract(p); vec2 u=f*f*(3.0-2.0*f);
         return mix(mix(hs2(i),hs2(i+vec2(1,0)),u.x), mix(hs2(i+vec2(0,1)),hs2(i+vec2(1,1)),u.x), u.y); }
@@ -451,59 +215,228 @@ vec4 brk(vec2 xz, float t, float sh){
         float run = u < 0.32 ? 1.0 - pow(1.0 - u/0.32, 2.2) : 1.0 - pow((u - 0.32)/0.68, 1.6);
         return R * max(run, 0.0);
       }
-      // ชั้นคลื่นซัดหนึ่งลูก: คืนค่า x=ความครอบคลุม y=ฟองหัวน้ำ z=ฟองลายลูกไม้ w=ทรายเปียก
-      vec4 swashL(vec2 p, float t, float off, float edge0){
-        float u, big; float R = reach(p.x + off*37.0 + (fb2(p*0.6 + off) - 0.5)*1.2, uSwPh + off*0.86, u, big);
-        float ez = edge0 - R + (fbm(vec2(p.x*0.9, t*0.3 + off)) - 0.5)*0.35 + (vn(vec2(p.x*3.2, off*5.0)) - 0.5)*0.12;   // ขอบขรุขระสองระดับ
-        float inS = smoothstep(ez - 0.04, ez + 0.08, p.y);
-        float back = smoothstep(0.32, 0.45, u);
-        float dz = p.y - ez;
-        // หัวน้ำ: เส้นฟองหนาที่ขอบ + เส้นฟองบาง ๆ อีกชั้นตามหลัง (ฟองแตกเป็นสาย)
-        float lip = (1.0 - smoothstep(0.0, 0.22 + 0.2*big, dz)) * inS;
-        float lip2 = exp(-pow((dz - 0.55 - 0.3*big) * 6.0, 2.0)) * inS * smoothstep(0.35, 0.6, vn(vec2(p.x*2.2, t*0.5 + off)));
-        // ลายลูกไม้ละเอียด: ฟองเป็นตาข่าย (เส้นขอบของ noise สองความถี่)
-        float n1 = fbm(p*3.2 + vec2(0.0, t*(back > 0.5 ? -0.45 : 0.7)) + off);
-        float n2 = vn(p*9.0 + vec2(t*0.3, off*3.0));
-        float net = (1.0 - smoothstep(0.012, 0.049, abs(n1 - 0.5))) * (0.55 + 0.45*n2);
-        float streak = smoothstep(0.62, 0.8, vn(vec2(p.x*6.0, p.y*0.8 - t*0.9*back))) * back;    // ทางฟองยาวตอนน้ำไหลกลับ
-        float lace = clamp(net*(0.5 + 0.5*back) + streak*0.6 + smoothstep(0.7, 0.9, n2)*0.25, 0.0, 1.0) * inS * (1.0 - smoothstep(0.5, 3.5, dz)*0.6);
-        float wetR = R / max(0.05, (u < 0.32 ? 1.0 : 1.0 - pow((u - 0.32)/0.68, 1.6)));
-        float wet = (1.0 - inS) * smoothstep(edge0 - wetR - 0.2, edge0 - wetR + 0.6, p.y) * back * (1.0 - smoothstep(0.55, 1.0, u));
-        return vec4(inS * (1.0 - 0.35*back*smoothstep(0.0, 1.0, 1.0 - clamp(dz, 0.0, 1.0))), clamp(lip + lip2*0.7, 0.0, 1.0), lace, wet);
-      }
-      void main(){
-        float sandY = vW.z - (uShore - 1.35) <= 0.0 ? 0.0 : -min(3.0, (vW.z - uShore + 1.35)*0.085 + (vW.z - uShore + 1.35)*(vW.z - uShore + 1.35)*0.004);
-        float edge0 = uShore + 1.2;
-        // คลื่นซ้อนสองลูก: ลูกใหม่ซัดขึ้นมาตอนลูกเก่ายังไหลกลับ (เห็นเส้นฟองตัดกันแบบหาดจริง)
-        vec4 s1 = swashL(vW.xz, uT, 0.0, edge0);
-        vec4 s2 = swashL(vW.xz, uT, 0.5, edge0);
-        float inSheet = max(s1.x, s2.x);
-        float th = clamp((vW.z - (edge0 - 1.0)) / 3.5, 0.0, 1.0);
-        vec3 water = mix(vec3(0.72,0.93,0.91), vec3(0.35,0.78,0.78), th);
-        vec3 V = normalize(uCam - vW);
-        float fres = pow(1.0 - max(V.y, 0.0), 3.0);
-        water = mix(water, uSky, fres*0.4);
-        vec3 nn = normalize(vec3((fbm(vW.xz*4.0+uT)-0.5)*0.5, 1.0, (fbm(vW.xz*4.0-uT*0.8)-0.5)*0.5));
-        float sp = pow(max(dot(nn, normalize(uSun + V)), 0.0), 140.0);
-        water += vec3(1.0)*sp*1.3*(1.0 - uNight*0.85);
-        float breakup = mix(.48,1.0,vn2(vW.xz*vec2(3.2,1.5)+vec2(0.0,uT*.75)));
-        float fo = clamp(max(s1.y,s2.y)*breakup + max(s1.z,s2.z)*.64,0.0,1.0);
-        vec3 c = mix(water, vec3(0.97, 0.99, 1.0), fo);
-        float a = inSheet * mix(0.25, 0.6, th);
-        a = max(a, fo*0.95);
-        float wet = max(s1.w, s2.w) * (1.0 - inSheet);
-        c = mix(c, vec3(0.55, 0.48, 0.36), wet);
-        a = max(a, wet*0.32);
-        a *= 1.0 - smoothstep(-0.02, 0.06, Ph - sandY);
-        a *= 1.0 - smoothstep(uShore + 2.3, uShore + 3.0, vW.z);   // v139: ปลายแผ่นค่อย ๆ จางไปต่อกับทะเล (ไม่เห็นรอยต่อ)
-        c *= mix(1.0, 0.35, uNight);
-        if (a < 0.01) discard;
-        gl_FragColor = vec4(c, a); }`,
+      vec3 oceanSwash(vec2 p, float off, float line) {
+        float u, big;
+        float run = reach(p.x + off*37.0 + (fb2(p*.6+off)-.5)*1.2, uSwPh+off*.86, u, big);
+        float front = line-run + (vn2(vec2(p.x*.64,uT*.26+off))-.5)*.78;
+        float behind = p.y-front;
+        float inWater = smoothstep(-.11,.21,behind);
+        float ebb = smoothstep(.32,.64,u);
+        vec2 flow = p*vec2(1.55,2.5)+vec2(uT*.23,uT*mix(1.2,-.72,ebb));
+        float lumps = fbm(flow + vec2(vn(flow*.48),vn(flow*.34+11.0))*1.7);
+        float fizz = vn(flow*2.9);
+        float porous = smoothstep(.29,.74,lumps+.20*fizz);
+        float lip = inWater*exp(-max(0.0,behind)*mix(2.6,4.5,ebb));
+        float trailing = inWater*(1.0-smoothstep(.28,2.0+big,behind));
+        float foam = porous*(lip*.84+trailing*.59*smoothstep(.36,.68,lumps+fizz*.27));
+        float wet = (1.0-inWater)*smoothstep(front-1.5,front-.12,p.y)*ebb;
+        return vec3(inWater,foam,wet);
+      }`;
+  // Gravity waves travel towards the coast at dispersion-dependent speeds.
+  // The same terms drive the GPU surface and the CPU buoyancy samples.
+  var ccsOceanWaves = [
+    [0.15, -1, 26, 0.32, 0.6],
+    [-0.47, -1, 17, 0.23, 2.3],
+    [0.63, -1, 10.5, 0.15, 4.6],
+    [-0.9, -0.5, 6.5, 0.075, 0.2],
+    [0.86, -0.55, 4.2, 0.043, 3.5],
+  ].map(([x, z, length, amplitude, phase]) => {
+    const magnitude = Math.hypot(x, z), k = 2 * Math.PI / length;
+    return [x / magnitude * k, z / magnitude * k, Math.sqrt(9.81 * k), amplitude, phase];
+  });
+  var ccsOceanSurfaceGL = `
+  uniform float uT, uSea;
+  float oceanScale(vec2 p) {
+    float d = p.y - ${Rt.toFixed(1)};
+    float shoal = smoothstep(-0.6, 4.7, d) * (0.52 + 0.48*smoothstep(6.0, 23.0, d));
+    float breakZone = smoothstep(0.0, 3.0, d) * (1.0 - smoothstep(6.0, 18.0, d));
+    float groups = 0.79 + 0.21*sin(p.x*0.039 - p.y*0.062 - uT*0.51);
+    float pier = 1.0 - 0.53*(1.0 - smoothstep(1.9, 6.8, abs(p.x)))*(1.0 - smoothstep(23.0, 29.0, d));
+    return (shoal + 0.23*breakZone) * groups * pier * clamp(uSea, 0.45, 1.85);
+  }
+  vec3 oceanWave(vec2 p) {
+    vec3 wave = vec3(0.0);
+    ${ccsOceanWaves.map(([x, z, omega, amplitude, offset]) => `{
+      vec2 k = vec2(${x.toFixed(9)}, ${z.toFixed(9)});
+      float phase = dot(k,p) - ${omega.toFixed(9)}*uT + ${offset.toFixed(2)};
+      float s = sin(phase), c = cos(phase), a = ${amplitude.toFixed(3)};
+      wave += a * vec3(s + 0.25*(s*s - 0.5), k * c*(1.0 + 0.5*s));
+    }`).join("\n")}
+    return wave * oceanScale(p);
+  }
+  float oceanBed(float z) {
+    float d = max(0.0, z - ${(Rt - 1.35).toFixed(2)});
+    return -min(3.0, 0.085*d + 0.004*d*d);
+  }
+  float oceanBank(float z) {
+    return oceanBed(z) + 0.035*(1.0 - smoothstep(${(Rt - 3).toFixed(1)}, ${(Rt - 0.9).toFixed(1)}, z));
+  }`;
+
+  function ccsSeaH(x, z) {
+    const uniforms = rM[0];
+    if (!uniforms) return Ph;
+    const time = uniforms.uT.value, d = z - Rt;
+    const smooth = ccsOceanSmooth;
+    const shoal = smooth(-0.6, 4.7, d) * (0.52 + 0.48 * smooth(6, 23, d));
+    const breakZone = smooth(0, 3, d) * (1 - smooth(6, 18, d));
+    const groups = 0.79 + 0.21 * Math.sin(x * 0.039 - z * 0.062 - time * 0.51);
+    const pier = 1 - 0.53 * (1 - smooth(1.9, 6.8, Math.abs(x))) * (1 - smooth(23, 29, d));
+    const scale = (shoal + 0.23 * breakZone) * groups * pier * Math.max(0.45, Math.min(1.85, uniforms.uSea.value));
+    let height = 0;
+    for (const [kx, kz, omega, amplitude, offset] of ccsOceanWaves) {
+      const crest = Math.sin(kx * x + kz * z - omega * time + offset);
+      height += amplitude * (crest + 0.25 * (crest * crest - 0.5));
+    }
+    return Ph + height * scale;
+  }
+
+  function ccsOceanSmooth(start, end, value) {
+    const t = Math.max(0, Math.min(1, (value - start) / (end - start)));
+    return t * t * (3 - 2 * t);
+  }
+
+  function hM(scene, highQuality) {
+    const uniforms = cM();
+    const material = new Qt({
+      uniforms,
+      transparent: true,
+      depthWrite: false,
+      fog: false,
+      vertexShader: `
+        varying vec3 world, waveNormal;
+        varying float height, wetDepth;
+        ${ccsOceanSurfaceGL}
+        void main() {
+          world = (modelMatrix * vec4(position,1.0)).xyz;
+          vec3 w = oceanWave(world.xz);
+          height = w.x;
+          waveNormal = vec3(-w.y, 1.0, -w.z);
+          float bank = oceanBank(world.z);
+          wetDepth = world.y + w.x - bank;
+          // Let the same surface extend up the bank as a thin swash over the wet sand.
+          float swashZone = 1.0 - smoothstep(${(Rt + 0.4).toFixed(1)}, ${(Rt + 2.5).toFixed(1)}, world.z);
+          world.y = mix(world.y + w.x, max(world.y + w.x, bank + 0.023), swashZone);
+          gl_Position = projectionMatrix * viewMatrix * vec4(world,1.0);
+        }`,
+      fragmentShader: `
+        varying vec3 world, waveNormal;
+        varying float height, wetDepth;
+        uniform float uT, uNight, uSea, uSwPh;
+        uniform vec3 uSun, uSky, uFog, uCam;
+        ${oM}
+        ${ccsOceanSwashGL}
+        vec2 windSlopes(vec2 p, float t) {
+          vec2 warp = vec2(vn(p*.44 + t*.15),vn(p*.51 - t*.12+12.7)) - .5;
+          p += warp*.8;
+          return vec2(.92,.39)*sin(dot(p,vec2(4.7,2.0))-t*5.8)*.075
+            + vec2(-.49,.87)*sin(dot(p,vec2(-5.1,8.9))+t*6.7)*.057
+            + vec2(.65,-.76)*sin(dot(p,vec2(9.1,-10.6))-t*8.1)*.042
+            + vec2(.21,.98)*sin(dot(p,vec2(5.5,25.6))+t*9.6)*.027;
+        }
+        void main() {
+          vec2 p = world.xz;
+          float d = p.y - ${Rt.toFixed(1)};
+          float line = ${(Rt + 0.85).toFixed(2)};
+          float swashWeight = 1.0 - smoothstep(0.4,4.7,d);
+          vec3 sheet = vec3(0.0);
+          if (swashWeight > 0.0) {
+            sheet = max(oceanSwash(p,0.0,line), oceanSwash(p,.48,line));
+          }
+          float coverage = mix(smoothstep(-.025,.13,wetDepth), 1.0, smoothstep(.45,2.7,d));
+          coverage = max(coverage, sheet.x*swashWeight);
+          if (coverage < .008 && sheet.z < .01) discard;
+
+          vec3 V = normalize(uCam-world);
+          float distanceToEye = length(uCam-world);
+          vec4 ripple = ripS(p);
+          float windFade = 1.0 - smoothstep(35.0,150.0,distanceToEye);
+          vec2 slope = windSlopes(p,uT)*windFade * mix(.48,1.10, smoothstep(0.0,10.0,d));
+          vec3 N = normalize(waveNormal + vec3(-slope.x-.93*ripple.x*ripple.w,0.0,-slope.y-.93*ripple.y*ripple.w));
+          float viewCos = clamp(dot(N,V),.0,1.0);
+          float fresnel = .025 + .56*pow(1.0-viewCos,4.0);
+          float depth = max(0.0, wetDepth);
+          float offshore = smoothstep(10.0,45.0,d);
+          vec3 sea = mix(vec3(.125,.59,.47),vec3(.05,.33,.38),offshore);
+          sea = mix(sea,vec3(.065,.26,.35),smoothstep(55.0,195.0,d));
+          sea *= 0.92 + 0.19*dot(N,uSun) + clamp(height*.14,-.11,.15);
+          vec3 reflected = reflect(-V,N);
+          vec3 sky = mix(uFog,uSky,smoothstep(-.10,.70,reflected.y));
+          float cloud = smoothstep(.48,.72,fbm(reflected.xz/max(.25,reflected.y+.42)*2.6+vec2(uT*.006,1.9)));
+          sky = mix(sky,vec3(.88,.92,.92),cloud*.4*(1.0-uNight));
+          vec3 color = mix(sea,sky,fresnel);
+          vec3 halfway = normalize(uSun+V);
+          float spec = dot(N,halfway);
+          float sparkle = pow(max(spec,0.0),175.0)*1.15 + pow(max(spec,0.0),42.0)*.17;
+          color += vec3(1.0,.94,.82)*sparkle*(1.0-uNight*.94);
+
+          // Foam follows broken crests and disperses as irregular patches with the backwash.
+          float foamNoise = fbm(p*vec2(.68,1.05)+vec2(.15*uT,.53*uT));
+          float detail = vn(p*6.4+vec2(.28*uT,1.5*uT));
+          float broken = smoothstep(.37,.68,foamNoise+detail*.16);
+          float breakZone = smoothstep(0.9,2.5,d) * (1.0-smoothstep(8.0,18.0,d));
+          float shoalingFoam = smoothstep(.055,.25,height)*breakZone*broken;
+          float caps = smoothstep(.46,.81,height)*smoothstep(13.0,45.0,d)*broken*.55;
+          float foam = clamp(sheet.y*swashWeight + shoalingFoam + caps,0.0,.94);
+
+          float path = depth / max(.48,abs(V.y));
+          float body = 1.0 - exp(-path * mix(.47,.85,uNight));
+          float opacity = mix(.09,.65,body);
+          opacity = mix(opacity,.98,smoothstep(12.0,33.0,d));
+          opacity = max(opacity,fresnel*.60);
+          opacity = max(opacity,foam*.86);
+          color = mix(color,vec3(.89,.93,.89),foam*.91);
+          color *= mix(1.0,.37,uNight);
+          color = mix(color,uFog,smoothstep(132.0,420.0,distanceToEye)*.83);
+          float damp = sheet.z*swashWeight*(1.0-coverage);
+          color = mix(color,vec3(.23,.19,.14)*mix(1.0,.45,uNight),damp);
+          gl_FragColor = vec4(color, max(opacity*coverage,damp*.38));
+        }`,
     });
-    s.fragmentShader = s.fragmentShader.replace("Ph - sandY", "(" + Ph.toFixed(3) + ") - sandY");
-    let o = new R(t, s);
-    ((o.renderOrder = 2), (o.frustumCulled = !1), i.add(o));
-    return o;
+    const surface = new Te(900, 420, highQuality ? 354 : 226, highQuality ? 200 : 132);
+    surface.rotateX(-Math.PI / 2);
+    const vertices = surface.getAttribute("position");
+    for (let index = 0; index < vertices.count; index++) {
+      const x = vertices.getX(index) / 450;
+      const z = (vertices.getZ(index) + 210) / 420;
+      // More samples along the playable shoreline, fewer at the horizon.
+      vertices.setX(index, Math.sign(x) * Math.pow(Math.abs(x), 1.65) * 450);
+      vertices.setZ(index, Rt - 12 + (z < 0.71 ? z / 0.71 * 69 : 69 + (z - 0.71) / 0.29 * 351));
+    }
+    surface.computeBoundingSphere();
+    const ocean = new R(surface, material);
+    ocean.name = "Coastal ocean surface";
+    ocean.position.y = Ph;
+    ocean.renderOrder = 2;
+    scene.add(ocean);
+
+    const floor = new Te(900, 85, 360, 85);
+    floor.rotateX(-Math.PI / 2);
+    const sand = floor.getAttribute("position"), colors = [];
+    const dry = new ae(15785130), shallow = new ae(15062696), offshore = new ae(10655080);
+    for (let index = 0; index < sand.count; index++) {
+      const z = sand.getZ(index) + Rt + 31;
+      sand.setZ(index, z);
+      sand.setY(index, Lc(z) - 0.008);
+      const color = lM(sand.getX(index), z, dry, shallow, offshore);
+      const variation = 0.94 + Math.random() * 0.085;
+      colors.push(color.r * variation, color.g * variation, color.b * variation);
+    }
+    floor.setAttribute("color",new Fe(colors,3));
+    floor.computeVertexNormals();
+    const seabed = new R(floor,new bt({ vertexColors: true }));
+    seabed.receiveShadow = true;
+    scene.add(seabed);
+
+    const shells = new bt({ color: 16773600 }), pebbles = new bt({ color: 15895658 });
+    for (let index = 0; index < 40; index++) {
+      const x = (Math.random() - 0.5) * 180, z = Rt - 7 + Math.random() * 6;
+      const item = index % 3 === 0
+        ? new R(new re(0.16, 0.16, 0.03, 5), pebbles)
+        : new R(new we(0.08, 6, 4, 0, Math.PI * 2, 0, Math.PI / 2), shells);
+      item.position.set(x,Lc(z)+0.045,z);
+      item.rotation.y = Math.random() * 6;
+      scene.add(item);
+    }
   }
   function d3(i, e) {
     let t = cM(),
@@ -860,15 +793,16 @@ vec4 brk(vec2 xz, float t, float sh){
     let r = o.getAttribute("position"),
       a = [],
       c = new ae(15785130),
-      wetSand = new ae(13217402),
-      surfSand = new ae(9414794);
+      wetSand = new ae(15062696),
+      surfSand = new ae(10655080);
     for (let u = 0; u < r.count; u++) {
       let p = r.getX(u),
         m = r.getZ(u) + (n + s) / 2,
         E = Ap(p),
         g = m >= E,
         y = Rt - 1.7 + 0.55 * Math.sin(p * 0.13) + 0.35 * Math.sin(p * 0.37 + 1) + 0.15 * Math.sin(p * 1.1);
-      (r.setZ(u, g ? m : E), r.setY(u, m > y ? -0.12 : 0.03));
+      r.setZ(u, g ? m : E);
+      r.setY(u, Lc(m) + 0.035 * (1 - ccsOceanSmooth(Rt - 3, Rt - 0.9, m)));
       let w = Math.max(0, Math.min(1, (m - (y - 3.2)) / 3.2)),
         v = c.clone().lerp(lM(p, m, c, wetSand, surfSand), w * w * (3 - 2 * w));
       a.push(v.r, v.g, v.b);

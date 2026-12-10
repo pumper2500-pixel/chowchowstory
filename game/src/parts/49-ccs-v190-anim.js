@@ -1171,38 +1171,7 @@
     }
   }
   // ===== v202: กิจกรรมในทะเล — ของลอยน้ำให้ว่ายไปเก็บ (ปลาดาว เปลือกหอย เป็ดยาง ขวดจดหมาย) =====
-  var CCS_SEA_SINK = 0.48,
-    ccsSeaHQ = null;
-  // ความสูงผิวทะเล ณ จุดใด ๆ (คำนวณแบบเดียวกับ shader ทะเล: คลื่น Gerstner + คลื่นหัวแตกเข้าฝั่ง)
-  function ccsSeaH(x, zz) {
-    let U = typeof rM != "undefined" && rM[0];
-    if (!U) return Ph;
-    ccsSeaHQ ??= typeof v3 == "function" && v3() !== "low" && innerWidth >= 900 && !/Android|iPhone|iPad|Mobi/i.test(navigator.userAgent);
-    let T = U.uT.value, q0 = U.uSea.value, sh = Rt, d = Math.max(0, zz - sh),
-      ss = (a, b, v) => { let t = Math.max(0, Math.min(1, (v - a) / (b - a))); return t * t * (3 - 2 * t); },
-      grp = (dx, dz, L, sp, ph) => { let n = Math.hypot(dx, dz); dx /= n; dz /= n; let kg = 6.2831 / (L * 7), X = dx * x + dz * zz - sp * 0.5 * T, g = 0.5 + 0.5 * Math.sin(kg * X + ph + 1.3 * Math.sin(kg * 0.31 * X + ph * 2)); return (0.3 + 1.25 * g * g) * q0; },
-      ger = (dx, dz, L, A, sp) => { let n = Math.hypot(dx, dz); return A * Math.sin((6.2831 / L) * ((dx / n) * x + (dz / n) * zz - sp * T)); },
-      amp = (0.015 + 0.22 * ss(4, 40, d)) * grp(0.1, -1, 30, 4, 0),
-      h = Math.sin(x * 0.21 + T * 0.9) * 0.45 + Math.sin(zz * 0.33 - T * 1.35 + x * 0.07) * 0.4 + Math.sin((x - zz) * 0.6 + T * 2.1) * 0.15,
-      y = Ph;
-    if (ccsSeaHQ) {
-      let ga = ss(3, 45, d), q = Math.max(0.4, Math.min(2, q0));
-      y += ger(0.15, -1, 38, 0.6 * ga * grp(0.15, -1, 38, 5.2, 0), 5.2) + ger(-0.35, -1, 21, 0.34 * ga * grp(-0.35, -1, 21, 4.1, 2.1), 4.1) + ger(0.6, -0.8, 13, 0.26 * ga * grp(0.6, -0.8, 13, 3.3, 4), 3.3) + ger(-0.8, -0.6, 7.5, 0.14 * ga * q, 2.6) + ger(0.3, -0.95, 4.2, 0.07 * ga * q, 1.9) + ger(1, -0.2, 2.6, 0.035 * ga * (0.6 + 0.4 * q), 1.5) + h * amp * 0.4;
-    } else y += h * amp;
-    let db0 = zz - sh;
-    if (db0 >= 0 && db0 <= 40) {   // คลื่นหัวแตกเข้าฝั่ง
-      let f = 0.62832 * (-db0 - 3.4 * T) + 0.45 * Math.sin(x * 0.045 + 0.7) + 0.25 * Math.sin(x * 0.11 - 1.3),
-        s0 = 0.5 + 0.5 * Math.sin(f / 7.3 + 0.8 * Math.sin(f / 19)),
-        E = 0.22 + 1.45 * s0 * s0 * s0,
-        A = 0.16 * q0 * E * (1 - ss(16, 40, db0)) * (1 + 0.9 * (1 - ss(4, 14, db0))),
-        db = 1.5 + A * 9;
-      A *= (1 - 0.65 * (1 - ss(db - 4, db, db0))) * ss(0, 1.5, db0);
-      let pr = Math.pow(0.5 + 0.5 * Math.sin(f), 1 + 3 * (1 - ss(5, 26, db0)));
-      y += A * (pr * 1.7 - 0.45);
-    }
-    let pm = 1 - 0.85 * (1 - ss(2.4, 6, Math.abs(x))) * (1 - ss(sh + 23, sh + 30, zz)) * ss(sh + 1.5, sh + 5, zz);
-    return Ph + (y - Ph) * pm;
-  }
+  var CCS_SEA_SINK = 0.48;
   var ccsSea = null,
     CCS_SEA_ITEMS = [
       { k: "star", n: "ปลาดาว ⭐", c: 8, w: 4 },
@@ -1264,14 +1233,16 @@
       ccsSea = [];
       for (let q = 0; q < 6; q++) { let o = {}; (ccsSeaSpawn(o), ccsSea.push(o)); }
     }
-    let near = !Se && d.pos.z > Rt - 25 && Math.abs(d.pos.x) < 45,
-      tm = performance.now() / 1000;
+    let near = !Se && d.pos.z > Rt - 25 && Math.abs(d.pos.x) < 45;
     for (let o of ccsSea) {
       if (o.wait > 0) { (o.wait -= e) <= 0 && ccsSeaSpawn(o); continue; }
       o.g.visible = !Se;
       if (!near) continue;
       let g = o.g, sy = ccsSeaH(g.position.x, g.position.z);
-      ((g.position.y = sy + 0.01 + Math.sin(tm * 1.6 + o.ph) * 0.03), (g.rotation.x = Math.sin(tm * 1.1 + o.ph) * 0.12), (g.rotation.z = Math.cos(tm * 1.3 + o.ph) * 0.12), (g.rotation.y += e * 0.15));
+      const pitch = (ccsSeaH(g.position.x, g.position.z + .35) - sy) / .35;
+      const roll = (ccsSeaH(g.position.x + .35, g.position.z) - sy) / .35;
+      g.position.y += (sy + .02 - g.position.y) * Math.min(1, e * 10);
+      g.rotation.set(Math.atan(pitch), g.rotation.y + e * .15, -Math.atan(roll), "YXZ");
       if (Math.hypot(g.position.x - d.pos.x, g.position.z - d.pos.z) < 0.75 * ((r.root.scale.x || 0.8) / 0.8)) {
         let t = o.t;
         ((z.money = (z.money ?? 0) + t.c), ke("pop"), rt(`${t.n.split(" ").pop()} +${t.c} 🪙`, d.pos.clone().setY(1.3), "cool"), Ei(), _t(z));
