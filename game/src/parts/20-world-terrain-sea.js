@@ -4298,7 +4298,12 @@ vec4 brk(vec2 xz, float t, float sh){
         fog: !1,
         uniforms: e,
         vertexShader:
-          "varying vec3 vP; void main(){ vP = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }",
+          `varying vec3 vP, horizonRay;
+          void main(){
+            vP=normalize(position);
+            horizonRay=(modelMatrix*vec4(position,1.)).xyz-cameraPosition;
+            gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);
+          }`,
         fragmentShader: ccsCloudFragment,
       }),
       n = new R(new we(400, 32, 16), t);

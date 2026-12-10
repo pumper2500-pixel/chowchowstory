@@ -665,7 +665,6 @@
         let x = lo.findIndex((b) => Math.hypot(b.x - y.x, b.z - y.z) < 0.6);
         x >= 0 && lo.splice(x, 1);
       }
-      ccsDistantMountains(K);
     }
     (Si("stall_001", 37, -13.1, 0, 3.3, [1.4, 1.3]),
       Si("table_001", 41, -14.1, 0.3, 2.2, [1, 0.8]),
