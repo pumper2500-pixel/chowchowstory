@@ -278,7 +278,7 @@
   }
   function ccsGardenLandscape(g){
     const frame=Ae(0xc4a36c,.52,{metalness:.47}), base=Ae(0x9c9d80,.81);
-    const ivory=Ae(0xc5ae8d,.83), dirt=Ae(0x596440,.94), grass=Ae(0x718259,.91);
+    const ivory=Ae(0xc5ae8d,.83), dirt=Ae(0x596440,.94);
     const colors=[0xb26375,0xdb856b,0xe8b760,0x79b78c,0x619ab5,0x7d84bc];
     const z=-11.72*ccsGS;
     const arch=new J();arch.position.set(0,.12,z);g.add(arch);
@@ -329,11 +329,9 @@
         ccsRoundedMesh(g,.145,.17,2.18,.063,sand,x+side*1.18,.135,pz);
       }
       const back=x+plot.side*.84;
-      for(let k=0;k<3;k++){
-        const v=new R(new we(1,12,8),k===1?dirt:grass);
-        v.scale.set(.22,.19+sizes()*.08,.18);
-        v.position.set(back,.22,pz+(.6*k-.59));g.add(v);
-      }
+      const mound=new R(new we(1,12,8),dirt);
+      mound.scale.set(.22,.23,.18);
+      mound.position.set(back,.22,pz+.01);g.add(mound);
       const stem=new di(new re(.016,.024,1,6),leafMat,17);
       const blooms=new di(new we(1,8,6),new X({roughness:.82}),17);
       const palette=[0xd48d99,0xe4b55e,0xdaacc4,0xf0dfb5,0xa79aca];

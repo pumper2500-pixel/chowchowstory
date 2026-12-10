@@ -40,12 +40,12 @@
           ((m.castShadow = !0), (m.receiveShadow = !0), o.meshes.push(m));
           for (let mt2 of Array.isArray(m.material) ? m.material : [m.material]) mt2 && ((mt2.transparent = !1), mt2.envMapIntensity !== void 0 && (mt2.envMapIntensity = 0.6));
         });
-        (o.g.add(s), o.g.updateMatrixWorld(!0), (o.ready = !0), (o.top = ccsBoxSand(o, 0, 0) ?? sz.y * k), ccsBoxPiles(o), (ccsGndN = -1), ccsBoxClearGrass(o));
+        (o.g.add(s), o.g.updateMatrixWorld(!0), (o.ready = !0), (o.top = ccsBoxSand(o, 0, 0) ?? sz.y * k), ccsBoxPiles(o), (ccsGndN = -1), ccsBoxClearPlants(o));
       });
     }
   }
-  // ไม่ให้หญ้า/ดอกไม้ขึ้นในกระบะ (ซ่อนต้นที่อยู่ในกรอบกระบะ)
-  function ccsBoxClearGrass(o) {
+  // ไม่ให้ต้นไม้หรือดอกไม้ซ้อนกับกระบะ (ซ่อนต้นที่อยู่ในกรอบกระบะ)
+  function ccsBoxClearPlants(o) {
     try {
       let M = new Oe(), Z = new Oe().makeScale(0, 0, 0), P = new H(), r = o.def.w * 0.5 + 0.35, c = Math.cos(-o.def.rot), sn = Math.sin(-o.def.rot);
       K.traverse((m) => {
@@ -164,7 +164,7 @@
       ((V.fillStyle = n >= CCS_BOX_MAX ? "#B07040" : "#F2D28B"), V.fillRect((o.def.x - 1.4) * t, (o.def.z - 1.4) * t, 2.8 * t, 2.8 * t), (V.strokeStyle = "#7A4A1E"), (V.lineWidth = 1.4), V.strokeRect((o.def.x - 1.4) * t, (o.def.z - 1.4) * t, 2.8 * t, 2.8 * t));
     }
   }
-  // ===== v182: ประสิทธิภาพ — แบ่ง InstancedMesh ที่กระจายทั้งเมือง (ต้นไม้ พุ่มไม้ หญ้า ของประดับซ้ำ ๆ) เป็นก้อนตามพื้นที่ 32 ม.
+  // ===== v182: ประสิทธิภาพ — แบ่ง InstancedMesh ที่กระจายทั้งเมือง (ต้นไม้ พุ่มไม้ ของประดับซ้ำ ๆ) เป็นก้อนตามพื้นที่ 32 ม.
   //   เดิมทั้งก้อนถูกวาดทุกเฟรม (รวมเงา) แม้อยู่หลังกล้อง → ตอนนี้วาดเฉพาะก้อนที่อยู่ในมุมกล้อง/เงาจริง
   var ccsChunked = !1;
   function ccsChunkInst() {

@@ -2571,7 +2571,6 @@
     for (let t of K.children) {
       if (
         _r.includes(t) ||
-        t.userData.grassTile ||
         t.userData.noCull ||
         t === ii ||
         t.isLight ||
@@ -2735,7 +2734,6 @@
     let e = Lt.position;
     {
       let t = (pa || si === "low" ? 85 : si === "high" ? 150 : 115) * (1 + 0.6 * ccsClar),
-        n = pa || si === "low" ? 55 : 80,
         s = new H();
       for (let o of E1) {
         let r = s.copy(o.o.position).add(o.d).distanceTo(e) - o.r > (Se ? 60 : t);
@@ -2743,10 +2741,6 @@
           o.off = r;
           for (let a of o.meshes) a.layers.set(r ? 31 : 0);
         }
-      }
-      for (let o of v4) {
-        let r = o.boundingSphere;
-        o.visible = !Se && !!r && r.center.distanceTo(e) - r.radius < n;
       }
     }
     for (let t of Nn) {

@@ -2314,8 +2314,7 @@
     ((H6 = i), j.started && ccsAdvanceClock(e));
     let t = i / 1e3;
     if (
-      (oE && (oE.value = t),
-      co.update(e, j.time % 1, Lt, sd, !!Se, j.started ? _i() : null),
+      (co.update(e, j.time % 1, Lt, sd, !!Se, j.started ? _i() : null),
       bH(e, N4, yE ? 0.18 + 0.4 * co.cur.o : 1),
       j.started)
     ) {

@@ -4825,7 +4825,6 @@
           bn(Zt("r28")),
           bn(Zt("r31")),
           bn(Zt("r34")),
-          bn(Zt("grassvar")),
           bn(Zt("r56")),
           bn(Zt("r56b")),
           bn(Zt("r81")),
@@ -4892,10 +4891,6 @@
           o = new H(s.x + (Math.random() - 0.5) * n, 0, s.z + (Math.random() - 0.5) * n);
         return Math.hypot(o.x, o.z) > E0 + 8 || ccsCoasterLand(o.x,o.z) || i(o) ? null : o;
       };
-    {
-      let n = si === "low" ? 6e3 : si === "high" ? 34e3 : pa ? 9e3 : innerWidth < 700 ? 14e3 : 22e3;
-      oE = ze("grassclump_0") ? iA(Math.round(n / 3), t(11)) : VM(K, n, t(11));
-    }
     WM(K, 700, t(12));
     {
       let n = kn,
@@ -5320,7 +5315,7 @@
     let e = ["auto", "low", "mid", "high"],
       t = {
         auto: "ปรับความละเอียดเองตามความเร็วเครื่อง ให้ลื่นใกล้ 60fps",
-        low: "ภาพต่ำ: ไม่มีเงา หญ้าน้อย ลื่นที่สุด (หญ้าเปลี่ยนหลังเปิดเกมใหม่)",
+        low: "ภาพต่ำ: ปิดเงาและลดความละเอียดเพื่อให้เล่นลื่นขึ้น",
         mid: "ภาพกลาง: มีเงา ความละเอียดพอดี",
         high: "ภาพสูง: เงาคม แสงเรือง (ใช้เครื่องแรง)",
       };

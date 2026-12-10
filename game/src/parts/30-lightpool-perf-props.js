@@ -510,7 +510,6 @@
     sE = null,
     bH = dM(K),
     co = AM(K),
-    oE = null,
     nl = qM(K, Rt + 1);
   nl.ship.visible = !1;
   var is = 1.35,

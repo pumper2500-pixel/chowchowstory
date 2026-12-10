@@ -1,6 +1,7 @@
   const ccsCloudFragment = `
     uniform vec3 top, bottom, sunDir, sunCol;
     uniform float clock, storm, rain, daylight, cloudCover, skyDetail;
+    uniform float shorelineZ;
     varying vec3 vP, horizonRay;
     float landHash(vec2 p) {
       vec3 p3 = fract(p.xyx * .1031);
@@ -29,15 +30,15 @@
       float crags=noise2(p*6.6-3.);
       return .42*massif+.46*massif*ridges+.12*crags;
     }
-    vec3 mountainHorizon(vec3 sky, vec3 ray) {
-      if(ray.y<-.04||ray.y>.15||ray.z>.55)return sky;
+    vec3 mountainHorizon(vec3 sky, vec3 ray, float worldZ) {
+      if(ray.y<-.04||ray.y>.15||worldZ>=shorelineZ)return sky;
       vec2 bearing=normalize(ray.xz);
-      // The coastline opens toward +Z. Only landward bearings have a skyline.
-      float inland=1.-smoothstep(.19,.55,bearing.y);
+      // Taper the silhouette to the shoreline in world space as the camera moves.
+      float inland=smoothstep(0.,24.,shorelineZ-worldZ);
       float groundHaze=smoothstep(-.035,.027,ray.y);
       float visibility=inland*groundHaze*(1.-storm*.48-rain*.25);
-      float farPeak=.054+.078*ridgeHeight(bearing,2.1);
-      float nearPeak=.029+.071*ridgeHeight(bearing,9.4);
+      float farPeak=mix(-.035,.054+.078*ridgeHeight(bearing,2.1),inland);
+      float nearPeak=mix(-.035,.029+.071*ridgeHeight(bearing,9.4),inland);
       float farMask=(1.-smoothstep(farPeak-.0025,farPeak+.0018,ray.y))*visibility;
       float nearMask=(1.-smoothstep(nearPeak-.0018,nearPeak+.0016,ray.y))*visibility;
       vec3 farTint=mix(vec3(.039,.062,.108),vec3(.39,.52,.61),daylight);
@@ -78,7 +79,7 @@
       color=mix(color,diskWhite*2.8,disk*(1.-storm*.58));
       float twilight=1.-smoothstep(.025,.25,abs(sun.y));
       color+=vec3(.32,.106,.04)*twilight*pow(alignment,8.)*(1.-smoothstep(.02,.54,elevation))*(1.-storm);
-      color=mountainHorizon(color,normalize(horizonRay));
+      color=mountainHorizon(color,normalize(horizonRay),cameraPosition.z+horizonRay.z);
       gl_FragColor=vec4(color,1.);
       #include <tonemapping_fragment>
       #include <colorspace_fragment>

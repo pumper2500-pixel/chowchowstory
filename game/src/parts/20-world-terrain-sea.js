@@ -4289,6 +4289,7 @@ vec4 brk(vec2 xz, float t, float sh){
         bottom: { value: new ae(16773590) },
         sunDir: { value: new H(0, 1, 0) },
         sunCol: { value: new ae(16774344) },
+        shorelineZ: { value: Rt },
         clock: { value: 0 }, storm: { value: 0 }, rain: { value: 0 },
         daylight: { value: 1 }, cloudCover: { value: .5 }, skyDetail: { value: GE ? 0 : 1 },
       },
@@ -4308,54 +4309,6 @@ vec4 brk(vec2 xz, float t, float sh){
       }),
       n = new R(new we(400, 32, 16), t);
     return ((n.renderOrder = -10), i.add(n), { dome: n, u: e });
-  }
-  function VM(i, e, t) {
-    let n = new Te(0.11, 0.55, 1, 3);
-    n.translate(0, 0.275, 0);
-    let s = n.attributes.position,
-      o = [];
-    for (let p = 0; p < s.count; p++) {
-      let m = s.getY(p);
-      s.setX(p, s.getX(p) * (1 - m / 0.6));
-      let E = m / 0.55;
-      o.push(0.25 + E * 0.4, 0.5 + E * 0.32, 0.18 + E * 0.12);
-    }
-    n.setAttribute("color", new Fe(o, 3));
-    let r = new bt({ vertexColors: !0, side: Ke }),
-      a = { value: 0 };
-    r.onBeforeCompile = (p) => {
-      ((p.uniforms.time = a),
-        (p.vertexShader =
-          `uniform float time;
-` +
-          p.vertexShader.replace(
-            "#include <begin_vertex>",
-            `#include <begin_vertex>
-      vec4 ip = instanceMatrix * vec4(0.0,0.0,0.0,1.0);
-      float sway = sin(time*1.8 + ip.x*0.35 + ip.z*0.25) + 0.4*sin(time*3.1 + ip.x*1.3);
-      transformed.x += sway * 0.12 * pow(position.y/0.55, 2.0);
-      transformed.z += sway * 0.05 * pow(position.y/0.55, 2.0);`,
-          )));
-    };
-    let c = new di(n, r, e),
-      l = new Oe(),
-      h = new At(),
-      f = new H(),
-      d = new ae(),
-      u = 0;
-    for (let p = 0; p < e * 3 && u < e; p++) {
-      let m = t();
-      if (!m) continue;
-      h.setFromAxisAngle(new H(0, 1, 0), Math.random() * Math.PI);
-      let E = 0.7 + Math.random() * 0.8;
-      (f.set(E, E, E),
-        l.compose(m, h, f),
-        c.setMatrixAt(u, l),
-        d.setHSL(0.22 + Math.random() * 0.06, 0.5, 0.42 + Math.random() * 0.15),
-        c.setColorAt(u, d),
-        u++);
-    }
-    return ((c.count = u), (c.receiveShadow = !0), i.add(c), a);
   }
   function WM(i, e, t) {
     let n = [16748472, 16769126, 16777215, 11902192, 16751210],
