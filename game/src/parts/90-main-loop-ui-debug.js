@@ -1021,7 +1021,6 @@
       return nt("💧 ดื่มน้ำบ่อ", () => {
         (mi(0, 30), ke("water"), rt("💧 +30", e.clone().setY(1), "cool"), ccsActPose("drink", 2.4));
       });
-    if (!Se && kartPark && Math.hypot(e.x-kartPark.gate.x,e.z-kartPark.gate.z)<3) return nt("🏁 แข่งโกคาร์ท 3 รอบ",kartStart);
     if (HA(e)) return;
     if (!Se && e.distanceTo(Hr) < 2.4)
       return nt(
@@ -4922,7 +4921,6 @@
       ze("beach_house") || pt.push({ x: Ut.x, z: Ut.z + 2.9, hw: 2.8, hd: 2.1 }),
       pt.push({ x: Oc.x, z: Oc.z, hw: 0.9, hd: 0.7 }),
       fk());
-    kartBuild();
     ccsMeadowPlant(t(12));
     z.comps && (z.comps = z.comps.map((k) => (k === "chow_white" ? "chow_cream" : k === "chow_blue" ? "chow_black" : k)));
     for (let n of z.comps ?? []) BE(n, mo.clone().add(new H(0, 0, 2.6)));

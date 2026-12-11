@@ -2311,7 +2311,6 @@
   function U4b(i) {
     TE++;
     let e = Math.max(0, Math.min(0.05, (i - H6) / 1e3));
-    if(kartRace){H6=i;kartTick(e);dn.render(K,Lt);requestAnimationFrame(U4);return;}
     ((H6 = i), j.started && ccsAdvanceClock(e));
     let t = i / 1e3;
     if (
