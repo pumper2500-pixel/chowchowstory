@@ -32,7 +32,7 @@
       ph = t + 0.35 * ccsVn2(x * 0.018, 3.1) + 0.15 * Math.sin(x * 0.07),   // v183: t = เฟสสะสม (รอบ) ตรงกับ shader
       k = Math.floor(ph),
       u = ph - k,
-      big = 0.45 + 0.9 * Math.pow(ccsHs2(k, 7.3), 1.5),
+      big = ccsSurfBank.values[((k%8)+8)%8],
       lobe = 0.65 + 0.5 * ccsVn2(x * 0.11 + k * 3.7, k) + 0.25 * Math.sin(x * 0.42 + k),
       run = u < 0.32 ? 1 - Math.pow(1 - u / 0.32, 2.2) : 1 - Math.pow((u - 0.32) / 0.68, 1.6);
     return { R: (1.1 + 5.8 * st) * big * lobe * Math.max(run, 0), u, big, k };

@@ -1,5 +1,5 @@
 // เก็บเกมไว้ในเครื่อง เล่นได้แม้ไม่มีเน็ต (ยกเว้นฟอนต์) — เปลี่ยน VERSION เมื่ออัปเดตเกม
-const VERSION = "Farm-v247-continuous-shoreline";
+const VERSION = "Farm-v248-six-weather-wave-sizes";
 const FILES = ["./", "./manifest.webmanifest", "./credits/", "./icon-192.png", "./icon-512.png", "./sea_turtle_low_poly.glb", "./the-fall.glb.gz", "./cat-food.glb.gz", "./sashimi-plate.glb.gz", "./winter-props.glb.gz", "./coastal/meadow-flowers.glb", "./coastal/harbor-porpoise.glb"];
 self.addEventListener("install", (e) => { e.waitUntil(caches.open(VERSION).then((c) => c.addAll(FILES)).then(() => self.skipWaiting())); });
 self.addEventListener("activate", (e) => { e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== VERSION && k !== "ccs-cdn").map((k) => caches.delete(k)))).then(() => self.clients.claim())); });

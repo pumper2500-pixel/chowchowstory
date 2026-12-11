@@ -25,12 +25,41 @@ vec4 ripS(vec2 xz){
 }
 `,
     rM = [];
+  // Each travelling crest keeps its weather-weighted draw for its lifetime.
+  const ccsWaveSizes = [.48,.68,.87,1.05,1.26,1.49];
+  function ccsWaveBank(size) {
+    return { values:new Float32Array(size).fill(1), newest:-Infinity };
+  }
+  const ccsSwellBank = ccsWaveBank(64), ccsSurfBank = ccsWaveBank(8);
+  function ccsDrawWave(wind) {
+    const center = 5 * ccsOceanSmooth(.32,1.84,wind);
+    const weights = ccsWaveSizes.map((_,i)=>Math.exp(-.34*(i-center)**2));
+    let roll = Math.random()*weights.reduce((a,b)=>a+b,0);
+    for(let i=0;i<weights.length-1;i++){
+      roll-=weights[i];
+      if(roll<=0)return ccsWaveSizes[i];
+    }
+    return ccsWaveSizes[5];
+  }
+  function ccsFillWaveBank(bank,last,wind) {
+    const size=bank.values.length;
+    for(let id=Math.max(bank.newest+1,last-size+1);id<=last;id++){
+      bank.values[((id%size)+size)%size]=ccsDrawWave(wind);
+    }
+    bank.newest=last;
+  }
   function aM(i, e, t, n, s, o) {
     // v183: เฟสคลื่นซัดหาดสะสมทีละเฟรม (คาบ 10 วิ ตอนทะเลสงบ → 7.5 วิ ตอนคลื่นลมแรง แบบหาดจริง)
     let dt = Math.max(0, Math.min(0.1, i - ccsSeaT));
     ccsSeaT = i;
     let ss = ccsSeaState(i, dt);
     ccsSwPh += dt / (10 - 2.5 * Math.max(0, Math.min(1, (ss - 0.75) / 1.1)));
+    const waveWeather = .65*ccsWindSea+.35*ss;
+    const lead = ccsOceanWaves[0];
+    // Include the entire mesh offshore and both ends of the beach.
+    const newest = Math.ceil((lead[2]*i-lead[4]-lead[1]*(Rt+408)+Math.abs(lead[0])*450)/(2*Math.PI))+2;
+    ccsFillWaveBank(ccsSwellBank,newest,waveWeather);
+    ccsFillWaveBank(ccsSurfBank,Math.floor(ccsSwPh)+2,waveWeather);
     ccsNightS += (o - ccsNightS) * Math.min(1, dt * 0.6);   // v183: กลางวัน↔กลางคืนของผิวน้ำเปลี่ยนนุ่ม ๆ ไม่กระพริบ
     for (let r of rM) ((r.uWindSea.value = ccsWindSea), (r.uSea.value = ss), (r.uSwPh.value = ccsSwPh));
     for (let r of rM)
@@ -55,6 +84,8 @@ vec4 ripS(vec2 xz){
       uCam: { value: new H() },
       uSea: { value: 1 },
       uWindSea: { value: 1 },
+      uSwellSizes: { value: ccsSwellBank.values },
+      uSurfSizes: { value: ccsSurfBank.values },
       uSwPh: { value: 0 },
       uRipT: { value: ccsRipGet().tex },
       uRipC: { value: ccsRip.c },
@@ -204,6 +235,7 @@ vec4 ripS(vec2 xz){
     return o < 6 ? t.clone().lerp(n, a) : n.clone().lerp(s, Math.min(1, (o - 6) / 25));
   }
   var ccsOceanSwashGL = `
+      uniform float uSurfSizes[8];
       float hs2(vec2 p){ vec3 p3 = fract(vec3(p.xyx) * 0.1031); p3 += dot(p3, p3.yzx + 33.33); return fract((p3.x + p3.y) * p3.z); }
       float vn2(vec2 p){ vec2 i=floor(p), f=fract(p); vec2 u=f*f*(3.0-2.0*f);
         return mix(mix(hs2(i),hs2(i+vec2(1,0)),u.x), mix(hs2(i+vec2(0,1)),hs2(i+vec2(1,1)),u.x), u.y); }
@@ -214,7 +246,7 @@ vec4 ripS(vec2 xz){
         // v183: t = เฟสสะสม (รอบ) จาก CPU — เดิมใช้ t/คาบ ทำให้ตอนคาบเปลี่ยนตามความแรงทะเล เฟสกระโดด → คลื่นวิ่งเร็วผิดธรรมชาติเป็นบางจังหวะ
         float ph = t + 0.35*vn2(vec2(x*0.018, 3.1)) + 0.15*sin(x*0.07);   // คลื่นเข้าเฉียง ๆ ไม่พร้อมกันทั้งหาด
         float k = floor(ph); u = fract(ph);
-        big = 0.45 + 0.9*pow(hs2(vec2(k, 7.3)), 1.5);                         // ลูกใหญ่/ลูกเล็กสลับ
+        big = uSurfSizes[int(mod(k,8.0))];                         // ลูกใหญ่/ลูกเล็กสลับ
         float lobe = 0.65 + 0.5*vn2(vec2(x*0.11 + k*3.7, k)) + 0.25*sin(x*0.42 + k);   // แฉก (beach cusps)
         float R = (1.1 + 5.8*storm) * big * lobe;
         // ซัดขึ้นเร็ว (เบรกด้วยแรงเสียดทาน/แรงโน้มถ่วง) แล้วไหลลงช้า ๆ
@@ -254,6 +286,7 @@ vec4 ripS(vec2 xz){
   });
   var ccsOceanSurfaceGL = `
   uniform float uT, uSea, uWindSea;
+  uniform float uSwellSizes[64];
   float oceanScale(vec2 p) {
     float d = p.y - ${Rt.toFixed(1)};
     float shoal = smoothstep(-0.6, 4.7, d) * (0.52 + 0.48*smoothstep(6.0, 23.0, d));
@@ -265,14 +298,21 @@ vec4 ripS(vec2 xz){
   }
   vec3 oceanWave(vec2 p) {
     vec3 wave = vec3(0.0);
-    ${ccsOceanWaves.map(([x, z, omega, amplitude, offset]) => `{
+    float size = 1.0;
+    vec2 sizeGradient = vec2(0.0);
+    ${ccsOceanWaves.map(([x, z, omega, amplitude, offset], index) => `{
       vec2 k = vec2(${x.toFixed(9)}, ${z.toFixed(9)});
       float phase = dot(k,p) - ${omega.toFixed(9)}*uT + ${offset.toFixed(2)};
+      ${index===0 ? `float cycle = .25-phase/6.283185307;
+      float id = floor(cycle), f = fract(cycle);
+      float left = uSwellSizes[int(mod(id,64.0))], right = uSwellSizes[int(mod(id+1.0,64.0))];
+      size = mix(left,right,f*f*(3.0-2.0*f));
+      sizeGradient = -(right-left)*6.0*f*(1.0-f)*k/6.283185307;` : ""}
       float s = sin(phase), c = cos(phase), a = ${amplitude.toFixed(3)};
       float response = mix(1.0, uWindSea/max(.45,uSea), smoothstep(.25,1.3,length(k)));
       wave += a * response * vec3(s + 0.36*(s*s - 0.5), k * c*(1.0 + 0.72*s));
     }`).join("\n")}
-    return wave * oceanScale(p);
+    return vec3(size*wave.x, size*wave.yz+wave.x*sizeGradient)*oceanScale(p);
   }
   float oceanBed(float z) {
     float d = max(0.0, z - ${(Rt - 1.35).toFixed(2)});
@@ -299,7 +339,12 @@ vec4 ripS(vec2 xz){
       const response = 1 + (uniforms.uWindSea.value / Math.max(.45, uniforms.uSea.value) - 1) * smooth(.25, 1.3, Math.hypot(kx,kz));
       height += amplitude * response * (crest + 0.36 * (crest * crest - 0.5));
     }
-    return Ph + height * scale;
+    const [kx,kz,omega,,offset]=ccsOceanWaves[0];
+    const cycle=.25-(kx*x+kz*z-omega*time+offset)/(2*Math.PI);
+    const id=Math.floor(cycle), slot=((id%64)+64)%64;
+    const sizes=ccsSwellBank.values;
+    const size=sizes[slot]+(sizes[(slot+1)%64]-sizes[slot])*smooth(0,1,cycle-id);
+    return Ph + height * scale * size;
   }
 
   function ccsOceanSmooth(start, end, value) {
