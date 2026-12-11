@@ -235,7 +235,8 @@ vec4 ripS(vec2 xz){
         float porous = smoothstep(.29,.74,lumps+.20*fizz);
         float lip = inWater*exp(-max(0.0,behind)*mix(2.6,4.5,ebb));
         float trailing = inWater*(1.0-smoothstep(.28,2.0+big,behind));
-        float foam = porous*(lip*.84+trailing*.59*smoothstep(.36,.68,lumps+fizz*.27));
+        float bubbles = smoothstep(.35,.67,lumps+.16*fizz);
+        float foam = porous*(lip*.65 + trailing*.34*bubbles);
         float wet = (1.0-inWater)*smoothstep(front-1.5,front-.12,p.y)*ebb;
         return vec3(inWater,foam*cycleFade,wet*cycleFade);
       }`;
@@ -259,7 +260,8 @@ vec4 ripS(vec2 xz){
     float breakZone = smoothstep(0.0, 3.0, d) * (1.0 - smoothstep(6.0, 18.0, d));
     float groups = 0.79 + 0.21*sin(p.x*0.039 - p.y*0.062 - uT*0.51);
     float pier = 1.0 - 0.53*(1.0 - smoothstep(1.9, 6.8, abs(p.x)))*(1.0 - smoothstep(23.0, 29.0, d));
-    return (shoal + 0.23*breakZone) * groups * pier * clamp(uSea, 0.45, 1.85);
+    float depthLimit = mix(.26,1.0,smoothstep(.4,10.0,d));
+    return depthLimit * (shoal + 0.23*breakZone) * groups * pier * clamp(uSea, 0.45, 1.85);
   }
   vec3 oceanWave(vec2 p) {
     vec3 wave = vec3(0.0);
@@ -289,7 +291,8 @@ vec4 ripS(vec2 xz){
     const breakZone = smooth(0, 3, d) * (1 - smooth(6, 18, d));
     const groups = 0.79 + 0.21 * Math.sin(x * 0.039 - z * 0.062 - time * 0.51);
     const pier = 1 - 0.53 * (1 - smooth(1.9, 6.8, Math.abs(x))) * (1 - smooth(23, 29, d));
-    const scale = (shoal + 0.23 * breakZone) * groups * pier * Math.max(0.45, Math.min(1.85, uniforms.uSea.value));
+    const depthLimit = .26 + .74 * smooth(.4,10,d);
+    const scale = depthLimit * (shoal + 0.23 * breakZone) * groups * pier * Math.max(0.45, Math.min(1.85, uniforms.uSea.value));
     let height = 0;
     for (const [kx, kz, omega, amplitude, offset] of ccsOceanWaves) {
       const crest = Math.sin(kx * x + kz * z - omega * time + offset);
@@ -318,9 +321,9 @@ vec4 ripS(vec2 xz){
           world = (modelMatrix * vec4(position,1.0)).xyz;
           vec3 w = oceanWave(world.xz);
           float bank = oceanBank(world.z);
-          // Let the same surface extend up the bank as a thin swash over the wet sand.
-          float swashZone = 1.0 - smoothstep(${(Rt + 0.4).toFixed(1)}, ${(Rt + 2.5).toFixed(1)}, world.z);
-          world.y = mix(world.y + w.x, max(world.y + w.x, bank + 0.042), swashZone);
+          // Keep the swash sheet above the sloping sand through every trough.
+          // Its visible edge is set by coverage, not by triangles crossing the bed.
+          world.y = max(world.y + w.x, bank + 0.065);
           gl_Position = projectionMatrix * viewMatrix * vec4(world,1.0);
         }`,
       fragmentShader: `
@@ -402,7 +405,9 @@ vec4 ripS(vec2 xz){
           opacity = max(opacity,fresnel*.60);
           opacity = max(opacity,foam*.86);
           color = mix(color,vec3(.89,.93,.89),foam*.91);
-          color *= mix(1.0,.37,uNight);
+          // Sky fill keeps the water contour readable after sunset.
+          color = color*mix(1.0,.44,uNight) + uNight*vec3(.012,.023,.041)
+            *(.45+.55*clamp(N.y,0.0,1.0));
           color = mix(color,uFog,smoothstep(132.0,420.0,distanceToEye)*.83);
           float damp = sheet.z*swashWeight*(1.0-coverage);
           color = mix(color,vec3(.23,.19,.14)*mix(1.0,.45,uNight),damp);
