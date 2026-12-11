@@ -373,58 +373,69 @@
     });
   }
   function ccsVolcano() {
+    ccsLoadLimestone().catch(error=>console.error("Coastal island",error));
+  }
+  async function ccsLoadLimestone() {
+    const response=await fetch("/farm/island/limestone.bin");
+    if(!response.ok)throw Error("Island mesh HTTP "+response.status);
+    const data=new DataView(await response.arrayBuffer());
     const g = new J();
     g.position.set(-60,Ph,Rt+242);
     g.userData.noCull=true;
     K.add(g);
-    // Each shelf has an irregular outline and recessed seams between beds.
-    const pos=[],colors=[],indices=[],plants=[];
-    function shelf(cx,cz,rx,rz,height,seed) {
-      const count=64,levels=20,start=pos.length/3;
-      for(let j=0;j<=levels;j++){
-        const t=j/levels;
-        for(let k=0;k<count;k++){
-          const a=k*2*Math.PI/count;
-          const outline=1+.09*Math.sin(3*a+seed)+.045*Math.sin(7*a-seed)+.025*Math.sin(13*a+seed);
-          const seam=Math.sin(t*31+.35*Math.sin(a*3));
-          const radius=outline*(1-.11*t+.032*seam);
-          const x=cx+rx*radius*Math.cos(a), z=cz+rz*radius*Math.sin(a);
-          const y=-3+t*(height+3)*(1+.12*Math.cos(3*a+seed)+.055*Math.sin(8*a-seed));
-          pos.push(x,y,z);
-          const tint=.89+.09*seam+.055*Math.sin(9*a+2*seed+t*5);
-          const c=new ae(j===levels?0x688447:j===0?0x67594a:seam<-.65?0xad8562:0xe5c797).multiplyScalar(tint);
-          colors.push(c.r,c.g,c.b);
-          const i=start+j*count+k, n=start+j*count+(k+1)%count;
-          if(j<levels)indices.push(i,i+count,n,n,i+count,n+count);
-          if(j===levels&&k%2===0)plants.push([cx+(x-cx)*.91,y-.28,cz+(z-cz)*.91,Math.min(3.4,rx*.28)]);
-        }
+    // Bottle Sea source coordinates face +Z. Rotate the coast toward our beach.
+    const scale=.34, count=data.getUint32(0,true), indexCount=data.getUint32(4,true);
+    const pos=new Float32Array(count*3), norm=new Float32Array(count*3), colors=new Float32Array(count*3);
+    const indices=new Uint32Array(indexCount), plants=[], stone=new ae();
+    for(let i=0;i<count;i++){
+      const p=8+i*12, j=i*3;
+      for(let k=0;k<3;k++){
+        const axis=k===1?1:-1;
+        pos[j+k]=data.getInt16(p+2*k,true)*axis*scale/48;
+        norm[j+k]=data.getInt8(p+9+k)*axis/127;
       }
-      const center=pos.length/3;pos.push(cx,height+1,cz);colors.push(.12,.23,.064);
-      const top=start+levels*count;
-      for(let k=0;k<count;k++)indices.push(center,top+(k+1)%count,top+k);
+      stone.setRGB(data.getUint8(p+6)/255,data.getUint8(p+7)/255,data.getUint8(p+8)/255).convertSRGBToLinear();
+      stone.toArray(colors,j);
+      if(norm[j+1]>.76 && pos[j+1]>1.5 && (Math.imul(i,2654435761)>>>0)%23===0)
+        plants.push([pos[j],pos[j+1],pos[j+2]]);
     }
-    shelf(0,0,57,25,28,1);shelf(-52,11,34,22,18,2);shelf(55,9,32,21,20,4);
-    const rocks=[[-45,-38,5,10],[-22,-35,3,6],[13,-41,5,14],[42,-36,7,11],[70,-32,3,6]];
-    rocks.forEach(([x,z,r,h],k)=>shelf(x,z,r,r*.8,h,k+.6));
-    const geo=new qe();geo.setAttribute("position",new Fe(pos,3));geo.setAttribute("color",new Fe(colors,3));geo.setIndex(indices);geo.computeVertexNormals();
-    g.add(new R(geo,new bt({vertexColors:true,side:Ke,fog:false})));
-    const canopy=new di(new we(1,7,5),new bt({color:0x587844,fog:false}),plants.length), transform=new J();
-    plants.forEach(([x,y,z,r],k)=>{
-      transform.position.set(x,y,z);transform.scale.set(r, r*(.46+.28*Math.sin(k)**2),r*.85);
-      transform.rotation.y=k*2.4;transform.updateMatrix();canopy.setMatrixAt(k,transform.matrix);
+    for(let i=0;i<indexCount;i++)indices[i]=data.getUint32(8+12*count+i*4,true);
+    const geo=new qe();
+    geo.setAttribute("position",new Fe(pos,3));geo.setAttribute("normal",new Fe(norm,3));geo.setAttribute("color",new Fe(colors,3));
+    geo.setIndex(Array.from(indices));
+    const limestone=new bt({vertexColors:true,fog:false});
+    // Modulate the baked rock colour in object space so detail also wraps the stacks.
+    limestone.onBeforeCompile=shader=>{
+      shader.vertexShader="varying vec3 coastPoint;\n"+shader.vertexShader.replace("#include <begin_vertex>","#include <begin_vertex>\ncoastPoint=position;");
+      shader.fragmentShader=`varying vec3 coastPoint;
+        float coastHash(vec3 p){p=fract(p*.1031);p+=dot(p,p.yzx+33.33);return fract((p.x+p.y)*p.z);}
+        float coastNoise(vec3 p){
+          vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
+          return mix(mix(mix(coastHash(i),coastHash(i+vec3(1,0,0)),f.x),mix(coastHash(i+vec3(0,1,0)),coastHash(i+vec3(1,1,0)),f.x),f.y),
+                     mix(mix(coastHash(i+vec3(0,0,1)),coastHash(i+vec3(1,0,1)),f.x),mix(coastHash(i+vec3(0,1,1)),coastHash(i+vec3(1,1,1)),f.x),f.y),f.z);}
+        `+shader.fragmentShader.replace("#include <color_fragment>",`#include <color_fragment>
+          float weathering=coastNoise(coastPoint*vec3(1.8,.6,1.8));
+          float fissure=coastNoise(coastPoint*vec3(.57,2.7,.57)+weathering);
+          float fade=1.-smoothstep(.2,1.4,length(fwidth(coastPoint)));
+          diffuseColor.rgb*=mix(1.,(.76+.46*weathering)*(.77+.30*smoothstep(.18,.54,fissure)),fade);`);
+    };
+    g.add(new R(geo,limestone));
+    const canopy=new di(new we(1,7,5),new bt({fog:false}),plants.length), transform=new J();
+    plants.forEach(([x,y,z],i)=>{
+      const size=.45+.8*Math.sin(i*27.3)**2;
+      transform.position.set(x,y+size*.33,z);transform.scale.set(size,size*(.6+.32*Math.cos(i)),size*.84);
+      transform.rotation.set(.15*Math.sin(i),i*2.4,.17*Math.cos(i));transform.updateMatrix();canopy.setMatrixAt(i,transform.matrix);
+      canopy.setColorAt(i,stone.setHSL(.22+.045*Math.sin(i),.40,.20+.09*Math.cos(i*1.7)));
     });
     canopy.computeBoundingSphere();g.add(canopy);
-
-    // Sample the actual escarpment so the waterfall starts at its lip
-    // and clears projecting rock shelves on its way down.
-    const wall=new Array(21);
-    for(let j=0;j<=20;j++){const id=(j*64+48)*3;wall[j]=new H(pos[id],pos[id+1],pos[id+2]);}
-    const lip=wall[20], curtain=new Te(1,1,12,32), verts=curtain.getAttribute("position"),uv=curtain.getAttribute("uv");
+    const rocks=[[-103.02, -73.78, 1.87], [-80.24, -63.92, 1.22], [-88.4, -47.6, 2.89], [-70.72, -52.36, 1.16], [-96.22, -57.12, 0.88], [-117.3, -81.6, 1.5], [-47.6, -34, 1.87], [-42.16, -38.08, 1.02], [-121.04, -31.28, 4.08], [-127.84, -38.08, 1.7], [-19.72, -38.08, 2.21], [-25.16, -42.16, 1.09], [23.8, -51.0, 1.43], [135.32, -29.92, 2.72], [144.16, -22.44, 1.7], [-149.6, -6.8, 3.06], [159.8, 3.4, 2.38]];
+    const path=[30.7, 31.9, 32.5, 33.1, 33.203, 33.352, 33.539, 33.753, 33.983, 34.22, 34.457, 34.694, 34.921, 35.138, 35.347, 35.549, 35.744, 35.933, 36.117, 36.295, 36.469, 36.639, 36.804, 36.966, 37.125, 37.28, 37.432, 37.581, 37.728, 37.871, 38.013, 38.152, 38.289, 38.423, 38.556, 38.687, 38.816, 38.943, 39.068, 39.192, 39.314, 39.435, 39.554, 39.672, 39.788, 39.904, 40.017, 40.13, 40.241, 40.352, 40.461, 40.569, 40.676, 40.782, 40.887, 40.991, 41.094, 41.196, 41.298, 41.398, 41.498];
+    const lip=new H(-149*scale,59*scale,-path[0]*scale);
+    const curtain=new Te(1,1,12,60),verts=curtain.getAttribute("position"),uv=curtain.getAttribute("uv");
     for(let i=0;i<verts.count;i++){
-      const u=uv.getX(i),v=uv.getY(i),fall=1-v;
-      const row=Math.max(0,Math.min(20,Math.round(v*20)));
-      const z=Math.min(lip.z-.4-4.2*Math.sqrt(fall),wall[row].z-1.2);
-      verts.setXYZ(i,lip.x+(u-.5)*(3.2+2.8*fall),lip.y*v,z-.18*Math.sin(u*22));
+      const u=uv.getX(i),v=uv.getY(i),h=(1-v)*59;
+      const width=(2.2+4.6*(1-v)**1.1)*2*scale;
+      verts.setXYZ(i,lip.x+(u-.5)*width,lip.y*v,-scale*path[Math.round(h)]-.1*Math.sin(u*21));
     }
     curtain.computeBoundingSphere();
     const clock={value:0}, light={value:1};
