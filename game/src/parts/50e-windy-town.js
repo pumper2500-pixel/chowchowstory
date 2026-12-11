@@ -54,8 +54,9 @@
     material.onBeforeCompile=(shader,renderer)=>{
       original?.call(source,shader,renderer);
       shader.uniforms.treeClock=ccsTreeClock;
+      shader.uniforms.treeWindHeading=h0.windHeading;
       shader.uniforms.treeGust=ccsTreeGust;
-      shader.vertexShader="varying vec3 treeLocal; uniform float treeClock, treeGust; attribute float leafMask;\n"+shader.vertexShader.replace(
+      shader.vertexShader="varying vec3 treeLocal; uniform vec3 treeWindHeading; uniform float treeClock, treeGust; attribute float leafMask;\n"+shader.vertexShader.replace(
         "#include <begin_vertex>",`#include <begin_vertex>
           treeLocal=position;
           mat4 trunkFrame=modelMatrix;
@@ -64,7 +65,7 @@
           #endif
           vec3 treeWorld=(trunkFrame*vec4(position,1.)).xyz;
           // Wind pushes the leaves in the same world direction regardless of tree orientation.
-          vec3 wind=normalize(vec3(.87,0.,.49));
+          vec3 wind=treeWindHeading;
           vec3 localWind=vec3(dot(wind,normalize(trunkFrame[0].xyz)),
             dot(wind,normalize(trunkFrame[1].xyz)),dot(wind,normalize(trunkFrame[2].xyz)));
           float front=dot(treeWorld,wind);

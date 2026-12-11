@@ -543,7 +543,22 @@ vec4 ripS(vec2 xz){
   }
   var ccsCloudInfo = { mode: "procedural-sky", err: "" };
   function dM() {
-    return (dt) => { h0.clock.value += dt; };
+    let heading = Math.random()*2*Math.PI;
+    let target = heading, remaining = 0, breeze = .038, speed = breeze;
+    return dt => {
+      remaining -= dt;
+      if (remaining <= 0) {
+        target = heading + (Math.random()-.5)*Math.PI*1.45;
+        remaining = 22 + Math.random()*43;
+        breeze = .028 + Math.random()*.031;
+      }
+      heading += (target-heading)*(-Math.expm1(-dt/9));
+      const strength = breeze*(1 + .8*h0.storm.value + .9*h0.rain.value);
+      speed += (strength-speed)*(-Math.expm1(-dt/5));
+      h0.windHeading.value.set(Math.cos(heading),0,Math.sin(heading));
+      h0.cloudOffset.value.addScaledVector(h0.windHeading.value,speed*dt);
+      h0.clock.value += dt;
+    };
   }
   function fM(i) {
     // v183: เลิกใช้ลูกกลม low-poly เป็นหยดน้ำ (ดูเป็นเม็ดกลมหกเหลี่ยม) — หยดน้ำทั้งหมดไปอยู่ในระบบ GPU (ccsWSplash)
@@ -4270,6 +4285,7 @@ vec4 ripS(vec2 xz){
         sunDir: { value: new H(0, 1, 0) },
         sunCol: { value: new ae(16774344) },
         shorelineZ: { value: Rt },
+        cloudOffset: { value: new H() }, windHeading: { value: new H(1,0,0) },
         clock: { value: 0 }, storm: { value: 0 }, rain: { value: 0 },
         daylight: { value: 1 }, cloudCover: { value: .5 }, skyDetail: { value: GE ? 0 : 1 },
       },
