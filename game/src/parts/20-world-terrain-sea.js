@@ -4279,13 +4279,18 @@ vec4 ripS(vec2 xz){
     return ((c.wrapS = c.wrapT = gn), (c.colorSpace = Ye), (c.anisotropy = 4), c);
   }
   function UM(i) {
+    const image = new Image();
+    const density = new ut(image);
+    density.wrapS = density.wrapT = gn;
+    image.onload = () => { density.needsUpdate = true; };
+    image.src = window.__IMG.cloud_density;
     let e = {
         top: { value: new ae(8177394) },
         bottom: { value: new ae(16773590) },
         sunDir: { value: new H(0, 1, 0) },
         sunCol: { value: new ae(16774344) },
         shorelineZ: { value: Rt },
-        cloudOffset: { value: new H() }, windHeading: { value: new H(1,0,0) },
+        cloudDensity: { value: density }, cloudOffset: { value: new H() }, windHeading: { value: new H(1,0,0) },
         clock: { value: 0 }, storm: { value: 0 }, rain: { value: 0 },
         daylight: { value: 1 }, cloudCover: { value: .5 }, skyDetail: { value: GE ? 0 : 1 },
       },
@@ -4304,7 +4309,7 @@ vec4 ripS(vec2 xz){
         fragmentShader: ccsCloudFragment,
       }),
       n = new R(new we(400, 32, 16), t);
-    return ((n.renderOrder = -10), i.add(n), { dome: n, u: e });
+    return ((n.renderOrder = 10000), i.add(n), { dome: n, u: e });
   }
   var ccsPierLen = 24.5; // ความยาวท่าเรือ (จาก Rt-1 ถึง Rt+23.5)
   function qM(i, e) {

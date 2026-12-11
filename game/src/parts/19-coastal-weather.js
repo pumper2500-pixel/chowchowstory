@@ -3,6 +3,7 @@
     uniform float clock, storm, rain, daylight, cloudCover, skyDetail;
     uniform float shorelineZ;
     uniform vec3 cloudOffset;
+    uniform sampler2D cloudDensity;
     varying vec3 vP, horizonRay;
     float landHash(vec2 p) {
       vec3 p3 = fract(p.xyx * .1031);
@@ -16,13 +17,8 @@
         mix(landHash(i+vec2(0,1)),landHash(i+vec2(1,1)),f.x),f.y);
     }
     float fbm(vec2 p) {
-      float f=0., w=.54;
-      for(int i=0;i<4;i++){
-        f+=w*noise2(p);
-        p=mat2(1.68,1.24,-1.24,1.68)*p;
-        w*=.48;
-      }
-      return f;
+      // One filtered sample of four precomputed noise octaves.
+      return texture2D(cloudDensity,p/16.0).r;
     }
     float ridgeHeight(vec2 bearing, float seed) {
       vec2 p=bearing*8.4+vec2(seed,seed*.73);
@@ -62,25 +58,22 @@
         vec2 plane=dir.xz/(dir.y+.16)*2.1;
         vec2 wind=-cloudOffset.xz;
         vec2 p=plane+wind+vec2(15.4,8.1);
-        float bank=fbm(p*.53);
-        vec2 warp=vec2(bank,noise2(p*.82+12.3))-.5;
-        vec2 lobes=p*2.55+warp*2.3;
-        float body=fbm(lobes);
-        float density=.58*bank+.42*body;
+        vec3 field=texture2D(cloudDensity,p/28.0).rgb;
+        float density=field.r;
         float threshold=mix(.55-.065*cloudCover,.31,storm);
         float edge=density-threshold;
         float horizon=smoothstep(.006,.095,elevation);
         float feather=clamp(fwidth(edge)*1.4,.009,.032);
         float clouds=smoothstep(-feather,.029+feather,edge)*horizon;
         vec2 towardSun=normalize(sun.xz+vec2(.001));
-        float lightFace=clamp(.55+3.6*(body-fbm(lobes+towardSun*.28)),0.,1.);
+        float lightFace=clamp(.55+3.6*dot(vec2(.5)-field.gb,towardSun),0.,1.);
         vec3 lit=mix(vec3(.13,.18,.28),vec3(.98,.99,1.),daylight);
         lit=mix(lit,vec3(1.,.57,.34),sunVis*(1.-smoothstep(.02,.29,sun.y))*.78);
         vec3 shade=mix(vec3(.042,.062,.11),vec3(.34,.48,.67),daylight);
         vec3 cotton=mix(shade,lit,clamp(lightFace+.28-.9*max(0.,edge),0.,1.));
         cotton=mix(cotton,mix(vec3(.06,.09,.15),vec3(.27,.34,.42),daylight),clamp(.68*storm+.20*rain,0.,1.));
         if(skyDetail>.5){
-          vec2 wisps=(plane+wind*.58)*vec2(.87,3.6)+warp*.75;
+          vec2 wisps=(plane+wind*.58)*vec2(.87,3.6);
           float high=smoothstep(.49,.76,fbm(wisps+32.))*.38*horizon*(1.-storm);
           color=mix(color,lit,high);
         }
