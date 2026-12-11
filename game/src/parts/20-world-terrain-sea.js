@@ -242,9 +242,9 @@ vec4 ripS(vec2 xz){
   // Gravity waves travel towards the coast at dispersion-dependent speeds.
   // The same terms drive the GPU surface and the CPU buoyancy samples.
   var ccsOceanWaves = [
-    [0.15, -1, 26, 0.32, 0.6],
-    [-0.47, -1, 17, 0.23, 2.3],
-    [0.63, -1, 10.5, 0.15, 4.6],
+    [0.15, -1, 31, 0.66, 0.6],
+    [-0.47, -1, 18, 0.34, 2.3],
+    [0.63, -1, 10.5, 0.20, 4.6],
     [-0.9, -0.5, 6.5, 0.075, 0.2],
     [0.86, -0.55, 4.2, 0.043, 3.5],
   ].map(([x, z, length, amplitude, phase]) => {
@@ -268,7 +268,7 @@ vec4 ripS(vec2 xz){
       float phase = dot(k,p) - ${omega.toFixed(9)}*uT + ${offset.toFixed(2)};
       float s = sin(phase), c = cos(phase), a = ${amplitude.toFixed(3)};
       float response = mix(1.0, uWindSea/max(.45,uSea), smoothstep(.25,1.3,length(k)));
-      wave += a * response * vec3(s + 0.25*(s*s - 0.5), k * c*(1.0 + 0.5*s));
+      wave += a * response * vec3(s + 0.36*(s*s - 0.5), k * c*(1.0 + 0.72*s));
     }`).join("\n")}
     return wave * oceanScale(p);
   }
@@ -294,7 +294,7 @@ vec4 ripS(vec2 xz){
     for (const [kx, kz, omega, amplitude, offset] of ccsOceanWaves) {
       const crest = Math.sin(kx * x + kz * z - omega * time + offset);
       const response = 1 + (uniforms.uWindSea.value / Math.max(.45, uniforms.uSea.value) - 1) * smooth(.25, 1.3, Math.hypot(kx,kz));
-      height += amplitude * response * (crest + 0.25 * (crest * crest - 0.5));
+      height += amplitude * response * (crest + 0.36 * (crest * crest - 0.5));
     }
     return Ph + height * scale;
   }
@@ -364,9 +364,11 @@ vec4 ripS(vec2 xz){
           float fresnel = .025 + .56*pow(1.0-viewCos,4.0);
           float depth = max(0.0, ${Ph.toFixed(4)} + swell.x - oceanBank(p.y));
           float offshore = smoothstep(10.0,45.0,d);
-          vec3 sea = mix(vec3(.125,.59,.47),vec3(.05,.33,.38),offshore);
-          sea = mix(sea,vec3(.065,.26,.35),smoothstep(55.0,195.0,d));
-          sea *= 0.92 + 0.19*dot(N,uSun) + clamp(swell.x*.08,-.07,.08);
+          vec3 sea = mix(vec3(.12,.56,.43),vec3(.025,.175,.245),offshore);
+          float crest = smoothstep(.06,.88,swell.x/max(.55,uSea));
+          float transmission = crest * (.30 + .70*pow(max(dot(-V,uSun),0.0),2.0));
+          sea *= .78 + .27*max(dot(N,uSun),0.0);
+          sea += vec3(.025,.43,.26)*transmission*(1.0-uNight);
           vec3 reflected = reflect(-V,N);
           vec3 sky = mix(uFog,uSky,smoothstep(-.10,.70,reflected.y));
           float cloud = smoothstep(.48,.72,fbm(reflected.xz/max(.25,reflected.y+.42)*2.6+vec2(uT*.006,1.9)));
@@ -374,7 +376,9 @@ vec4 ripS(vec2 xz){
           vec3 color = mix(sea,sky,fresnel);
           vec3 halfway = normalize(uSun+V);
           float spec = dot(N,halfway);
-          float sparkle = pow(max(spec,0.0),175.0)*1.15 + pow(max(spec,0.0),42.0)*.17;
+          float rough = clamp(length(fwidth(N))*1.8,0.0,1.0);
+          float gloss = mix(190.0,40.0,rough);
+          float sparkle = pow(max(spec,0.0),gloss)*(gloss/155.0) + pow(max(spec,0.0),28.0)*.20;
           color += vec3(1.0,.94,.82)*sparkle*(1.0-uNight*.94);
 
           // Foam follows broken crests and disperses as irregular patches with the backwash.
@@ -383,7 +387,12 @@ vec4 ripS(vec2 xz){
           float broken = smoothstep(.37,.68,foamNoise+detail*.16);
           float breakZone = smoothstep(0.9,2.5,d) * (1.0-smoothstep(8.0,18.0,d));
           float shoalingFoam = smoothstep(.12,.33,swell.x)*breakZone*smoothstep(.50,.78,foamNoise+detail*.12)*.46;
-          float caps = smoothstep(.46,.81,swell.x)*smoothstep(13.0,45.0,d)*broken*.55;
+          float crestChop = smoothstep(.25,.92,swell.x/max(.55,uSea));
+          float filament = abs(foamNoise + .14*detail - .55);
+          float filterWidth = max(.023,fwidth(filament));
+          float lace = 1.0-smoothstep(.018,.018+filterWidth,filament);
+          float caps = crestChop*crestChop*smoothstep(5.0,21.0,d)
+            *mix(.12*broken,.76*lace+.15*broken,windFade)*clamp(uWindSea,.25,1.25);
           float foam = clamp(sheet.y*swashWeight + shoalingFoam + caps,0.0,.94);
 
           float path = depth / max(.48,abs(V.y));
