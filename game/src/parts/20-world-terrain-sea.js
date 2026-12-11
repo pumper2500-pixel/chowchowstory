@@ -303,35 +303,33 @@ vec4 ripS(vec2 xz){
       depthWrite: false,
       fog: false,
       vertexShader: `
-        varying vec3 world, waveNormal;
-        varying float height, wetDepth;
+        varying vec3 world;
         ${ccsOceanSurfaceGL}
         void main() {
           world = (modelMatrix * vec4(position,1.0)).xyz;
           vec3 w = oceanWave(world.xz);
-          height = w.x;
-          waveNormal = vec3(-w.y, 1.0, -w.z);
           float bank = oceanBank(world.z);
-          wetDepth = world.y + w.x - bank;
           // Let the same surface extend up the bank as a thin swash over the wet sand.
           float swashZone = 1.0 - smoothstep(${(Rt + 0.4).toFixed(1)}, ${(Rt + 2.5).toFixed(1)}, world.z);
           world.y = mix(world.y + w.x, max(world.y + w.x, bank + 0.023), swashZone);
           gl_Position = projectionMatrix * viewMatrix * vec4(world,1.0);
         }`,
       fragmentShader: `
-        varying vec3 world, waveNormal;
-        varying float height, wetDepth;
-        uniform float uT, uNight, uSea, uSwPh;
+        varying vec3 world;
+        uniform float uNight, uSwPh;
+        ${ccsOceanSurfaceGL}
         uniform vec3 uSun, uSky, uFog, uCam;
         ${oM}
         ${ccsOceanSwashGL}
         vec2 windSlopes(vec2 p, float t) {
-          vec2 warp = vec2(vn(p*.44 + t*.15),vn(p*.51 - t*.12+12.7)) - .5;
-          p += warp*.8;
-          return vec2(.92,.39)*sin(dot(p,vec2(4.7,2.0))-t*5.8)*.075
-            + vec2(-.49,.87)*sin(dot(p,vec2(-5.1,8.9))+t*6.7)*.057
-            + vec2(.65,-.76)*sin(dot(p,vec2(9.1,-10.6))-t*8.1)*.042
-            + vec2(.21,.98)*sin(dot(p,vec2(5.5,25.6))+t*9.6)*.027;
+          // Advect two scales of irregular wind chop. Fade unresolved detail per pixel.
+          vec2 drift = vec2(.32,-.21)*t;
+          vec2 q = p*1.23 + drift;
+          q += vec2(vn(q*.32),vn(q*.37+8.4))*.95;
+          vec2 fine = vec2(dot(p,vec2(1.7,2.1)),dot(p,vec2(-2.1,1.7))) - drift*1.4;
+          float footprint = max(length(dFdx(p)),length(dFdy(p)));
+          return vec2(vn(q+6.3)-vn(q-6.3),vn(q+18.1)-vn(q-18.1))*.13
+            + vec2(vn(fine)-.5,vn(fine+22.6)-.5)*.085*(1.0-smoothstep(.08,.35,footprint));
         }
         void main() {
           vec2 p = world.xz;
@@ -342,7 +340,8 @@ vec4 ripS(vec2 xz){
           if (swashWeight > 0.0) {
             sheet = max(oceanSwash(p,0.0,line), oceanSwash(p,.48,line));
           }
-          float coverage = mix(smoothstep(-.025,.13,wetDepth), 1.0, smoothstep(.45,2.7,d));
+          vec3 swell = oceanWave(p);
+          float coverage = mix(smoothstep(-.025,.13,${Ph.toFixed(4)} + swell.x - oceanBank(p.y)), 1.0, smoothstep(.45,2.7,d));
           coverage = max(coverage, sheet.x*swashWeight);
           if (coverage < .008 && sheet.z < .01) discard;
 
@@ -351,14 +350,14 @@ vec4 ripS(vec2 xz){
           vec4 ripple = ripS(p);
           float windFade = 1.0 - smoothstep(35.0,150.0,distanceToEye);
           vec2 slope = windSlopes(p,uT)*windFade * mix(.48,1.10, smoothstep(0.0,10.0,d));
-          vec3 N = normalize(waveNormal + vec3(-slope.x-.93*ripple.x*ripple.w,0.0,-slope.y-.93*ripple.y*ripple.w));
+          vec3 N = normalize(vec3(-swell.y,1.0,-swell.z) + vec3(-slope.x-.93*ripple.x*ripple.w,0.0,-slope.y-.93*ripple.y*ripple.w));
           float viewCos = clamp(dot(N,V),.0,1.0);
           float fresnel = .025 + .56*pow(1.0-viewCos,4.0);
-          float depth = max(0.0, wetDepth);
+          float depth = max(0.0, ${Ph.toFixed(4)} + swell.x - oceanBank(p.y));
           float offshore = smoothstep(10.0,45.0,d);
           vec3 sea = mix(vec3(.125,.59,.47),vec3(.05,.33,.38),offshore);
           sea = mix(sea,vec3(.065,.26,.35),smoothstep(55.0,195.0,d));
-          sea *= 0.92 + 0.19*dot(N,uSun) + clamp(height*.14,-.11,.15);
+          sea *= 0.92 + 0.19*dot(N,uSun) + clamp(swell.x*.08,-.07,.08);
           vec3 reflected = reflect(-V,N);
           vec3 sky = mix(uFog,uSky,smoothstep(-.10,.70,reflected.y));
           float cloud = smoothstep(.48,.72,fbm(reflected.xz/max(.25,reflected.y+.42)*2.6+vec2(uT*.006,1.9)));
@@ -374,8 +373,8 @@ vec4 ripS(vec2 xz){
           float detail = vn(p*6.4+vec2(.28*uT,1.5*uT));
           float broken = smoothstep(.37,.68,foamNoise+detail*.16);
           float breakZone = smoothstep(0.9,2.5,d) * (1.0-smoothstep(8.0,18.0,d));
-          float shoalingFoam = smoothstep(.055,.25,height)*breakZone*broken;
-          float caps = smoothstep(.46,.81,height)*smoothstep(13.0,45.0,d)*broken*.55;
+          float shoalingFoam = smoothstep(.12,.33,swell.x)*breakZone*smoothstep(.50,.78,foamNoise+detail*.12)*.46;
+          float caps = smoothstep(.46,.81,swell.x)*smoothstep(13.0,45.0,d)*broken*.55;
           float foam = clamp(sheet.y*swashWeight + shoalingFoam + caps,0.0,.94);
 
           float path = depth / max(.48,abs(V.y));
@@ -418,7 +417,7 @@ vec4 ripS(vec2 xz){
       sand.setZ(index, z);
       sand.setY(index, Lc(z) - 0.008);
       const color = lM(sand.getX(index), z, dry, shallow, offshore);
-      const variation = 0.94 + Math.random() * 0.085;
+      const variation = 0.98 + 0.018 * Math.sin(sand.getX(index) * 0.19 + Math.sin(z * 0.21)) * Math.cos(z * 0.35);
       colors.push(color.r * variation, color.g * variation, color.b * variation);
     }
     floor.setAttribute("color",new Fe(colors,3));

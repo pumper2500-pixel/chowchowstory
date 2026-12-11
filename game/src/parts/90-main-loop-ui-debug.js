@@ -1021,7 +1021,6 @@
       return nt("💧 ดื่มน้ำบ่อ", () => {
         (mi(0, 30), ke("water"), rt("💧 +30", e.clone().setY(1), "cool"), ccsActPose("drink", 2.4));
       });
-    if (ccsWillowPhotoPrompt(e)) return;
     if (HA(e)) return;
     if (!Se && e.distanceTo(Hr) < 2.4)
       return nt(
@@ -4893,7 +4892,6 @@
           o = new H(s.x + (Math.random() - 0.5) * n, 0, s.z + (Math.random() - 0.5) * n);
         return Math.hypot(o.x, o.z) > E0 + 8 || ccsCoasterLand(o.x,o.z) || i(o) ? null : o;
       };
-    ccsWillowPondPlace();
     {
       let n = kn,
         s = new be({ color: 10479871, transparent: !0, opacity: 0.9, toneMapped: !1 });
