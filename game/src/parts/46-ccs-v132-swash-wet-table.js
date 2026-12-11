@@ -29,24 +29,18 @@
   }
   function ccsReach(x, t) {
     let st = Math.max(0, Math.min(1, (ccsSeaV - 0.75) / 1.1)),
-      ph = t + 0.35 * ccsVn2(x * 0.018, 3.1) + 0.15 * Math.sin(x * 0.07),   // v183: t = เฟสสะสม (รอบ) ตรงกับ shader
-      k = Math.floor(ph),
-      u = ph - k,
-      big = ccsSurfBank.values[((k%8)+8)%8],
-      lobe = 0.65 + 0.5 * ccsVn2(x * 0.11 + k * 3.7, k) + 0.25 * Math.sin(x * 0.42 + k),
+      ph = t - x*ccsOceanWaves[0][0]/(2*Math.PI) + .19*Math.sin(x*.27)+.10*Math.sin(x*.71+.8),
+      k = Math.floor(ph), u = ph-k,
+      big = ccsSwellBank.values[((k%64)+64)%64],
+      lobe = .84+.22*Math.sin(x*.54+k*1.3)+.13*Math.sin(x*.91-k*.7),
       run = u < 0.32 ? 1 - Math.pow(1 - u / 0.32, 2.2) : 1 - Math.pow((u - 0.32) / 0.68, 1.6);
-    return { R: (1.1 + 5.8 * st) * big * lobe * Math.max(run, 0), u, big, k };
+    return { R: (2.8 + 1.3 * st) * big * big * lobe * Math.max(run, 0), u, big, k };
   }
   // คืนค่าว่าจุด (x,z) อยู่ใต้แผ่นน้ำคลื่นซัดไหม: in=0..1 (ลึกแค่ไหนจากหัวน้ำ), up=กำลังซัดขึ้น, big=ขนาดลูก, k=ลำดับลูก
   function ccsSwashAt(x, z) {
-    let e0 = Rt + 0.85,
-      best = { in: 0, up: !1, big: 0, k: -1, dz: -9 };
-    for (let off of [0, 0.48]) {
-      let r = ccsReach(x + off * 37 + (ccsFb2(x * 0.6 + off, z * 0.6 + off) - 0.5) * 1.2, ccsSwPh + off * 0.86),
-        dz = z - (e0 - r.R + (ccsVn2(x * 0.64, ccsSeaT * 0.26 + off) - 0.5) * 0.78);
-      dz > best.dz && (best = { in: Math.max(0, Math.min(1, (dz + 0.04) / 0.5)), up: r.u < 0.32, big: r.big, k: r.k + off * 1e3, dz });
-    }
-    return best;
+    const wave = ccsReach(x,ccsSwPh);
+    const dz = z-(Rt+.85-wave.R+(ccsVn2(x*.64,ccsSeaT*.26)-.5)*.78);
+    return {in:ccsOceanSmooth(-.11,.21,dz),up:wave.u<.32,big:wave.big,k:wave.k,dz};
   }
   var ccsWet = { flat: 0, v: 0, y: 0, src: 0, prevIn: 0, k: -1, msgT: 0, hopT: 0, outT: 0, shakes: 0, shakeT: 0, applied: -1, appliedY: -1 },
     ccsShakeFx = null;

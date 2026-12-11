@@ -30,7 +30,7 @@ vec4 ripS(vec2 xz){
   function ccsWaveBank(size) {
     return { values:new Float32Array(size).fill(1), newest:-Infinity };
   }
-  const ccsSwellBank = ccsWaveBank(64), ccsSurfBank = ccsWaveBank(8);
+  const ccsSwellBank = ccsWaveBank(64);
   function ccsDrawWave(wind) {
     const center = 5 * ccsOceanSmooth(.32,1.84,wind);
     const weights = ccsWaveSizes.map((_,i)=>Math.exp(-.34*(i-center)**2));
@@ -53,13 +53,12 @@ vec4 ripS(vec2 xz){
     let dt = Math.max(0, Math.min(0.1, i - ccsSeaT));
     ccsSeaT = i;
     let ss = ccsSeaState(i, dt);
-    ccsSwPh += dt / (10 - 2.5 * Math.max(0, Math.min(1, (ss - 0.75) / 1.1)));
     const waveWeather = .65*ccsWindSea+.35*ss;
     const lead = ccsOceanWaves[0];
+    ccsSwPh = .25 + (lead[2]*i-lead[1]*(Rt+1)-lead[4])/(2*Math.PI);
     // Include the entire mesh offshore and both ends of the beach.
     const newest = Math.ceil((lead[2]*i-lead[4]-lead[1]*(Rt+408)+Math.abs(lead[0])*450)/(2*Math.PI))+2;
     ccsFillWaveBank(ccsSwellBank,newest,waveWeather);
-    ccsFillWaveBank(ccsSurfBank,Math.floor(ccsSwPh)+2,waveWeather);
     ccsNightS += (o - ccsNightS) * Math.min(1, dt * 0.6);   // v183: กลางวัน↔กลางคืนของผิวน้ำเปลี่ยนนุ่ม ๆ ไม่กระพริบ
     for (let r of rM) ((r.uWindSea.value = ccsWindSea), (r.uSea.value = ss), (r.uSwPh.value = ccsSwPh));
     for (let r of rM)
@@ -85,7 +84,7 @@ vec4 ripS(vec2 xz){
       uSea: { value: 1 },
       uWindSea: { value: 1 },
       uSwellSizes: { value: ccsSwellBank.values },
-      uSurfSizes: { value: ccsSurfBank.values },
+      uShoreK: { value: ccsOceanWaves[0][0]/(2*Math.PI) },
       uSwPh: { value: 0 },
       uRipT: { value: ccsRipGet().tex },
       uRipC: { value: ccsRip.c },
@@ -235,7 +234,7 @@ vec4 ripS(vec2 xz){
     return o < 6 ? t.clone().lerp(n, a) : n.clone().lerp(s, Math.min(1, (o - 6) / 25));
   }
   var ccsOceanSwashGL = `
-      uniform float uSurfSizes[8];
+      uniform float uShoreK;
       float hs2(vec2 p){ vec3 p3 = fract(vec3(p.xyx) * 0.1031); p3 += dot(p3, p3.yzx + 33.33); return fract((p3.x + p3.y) * p3.z); }
       float vn2(vec2 p){ vec2 i=floor(p), f=fract(p); vec2 u=f*f*(3.0-2.0*f);
         return mix(mix(hs2(i),hs2(i+vec2(1,0)),u.x), mix(hs2(i+vec2(0,1)),hs2(i+vec2(1,1)),u.x), u.y); }
@@ -244,19 +243,19 @@ vec4 ripS(vec2 xz){
       float reach(float x, float t, out float u, out float big){
         float storm = clamp((uSea - 0.75) / 1.1, 0.0, 1.0);
         // v183: t = เฟสสะสม (รอบ) จาก CPU — เดิมใช้ t/คาบ ทำให้ตอนคาบเปลี่ยนตามความแรงทะเล เฟสกระโดด → คลื่นวิ่งเร็วผิดธรรมชาติเป็นบางจังหวะ
-        float ph = t + 0.35*vn2(vec2(x*0.018, 3.1)) + 0.15*sin(x*0.07);   // คลื่นเข้าเฉียง ๆ ไม่พร้อมกันทั้งหาด
+        float ph = t - x*uShoreK + .19*sin(x*.27)+.10*sin(x*.71+.8);
         float k = floor(ph); u = fract(ph);
-        big = uSurfSizes[int(mod(k,8.0))];                         // ลูกใหญ่/ลูกเล็กสลับ
-        float lobe = 0.65 + 0.5*vn2(vec2(x*0.11 + k*3.7, k)) + 0.25*sin(x*0.42 + k);   // แฉก (beach cusps)
-        float R = (1.1 + 5.8*storm) * big * lobe;
+        big = uSwellSizes[int(mod(k,64.0))];
+        float lobe = .84 + .22*sin(x*.54+k*1.3) + .13*sin(x*.91-k*.7);
+        float R = (2.8+1.3*storm)*big*big*lobe;
         // ซัดขึ้นเร็ว (เบรกด้วยแรงเสียดทาน/แรงโน้มถ่วง) แล้วไหลลงช้า ๆ
         float run = u < 0.32 ? 1.0 - pow(1.0 - u/0.32, 2.2) : 1.0 - pow((u - 0.32)/0.68, 1.6);
         return R * max(run, 0.0);
       }
-      vec3 oceanSwash(vec2 p, float off, float line) {
+      vec3 oceanSwash(vec2 p, float line) {
         float u, big;
-        float run = reach(p.x + off*37.0 + (fb2(p*.6+off)-.5)*1.2, uSwPh+off*.86, u, big);
-        float front = line-run + (vn2(vec2(p.x*.64,uT*.26+off))-.5)*.78;
+        float run = reach(p.x, uSwPh, u, big);
+        float front = line-run + (vn2(vec2(p.x*.64,uT*.26))-.5)*.78;
         float behind = p.y-front;
         float inWater = smoothstep(-.11,.21,behind);
         float ebb = smoothstep(.32,.64,u);
@@ -395,7 +394,7 @@ vec4 ripS(vec2 xz){
           float swashWeight = 1.0 - smoothstep(0.4,4.7,d);
           vec3 sheet = vec3(0.0);
           if (swashWeight > 0.0) {
-            sheet = max(oceanSwash(p,0.0,line), oceanSwash(p,.48,line));
+            sheet = oceanSwash(p,line);
           }
           vec3 swell = oceanWave(p);
           float coverage = mix(smoothstep(-.025,.13,${Ph.toFixed(4)} + swell.x - oceanBank(p.y)), 1.0, smoothstep(.45,2.7,d));
@@ -448,6 +447,7 @@ vec4 ripS(vec2 xz){
           float opacity = mix(.09,.65,body);
           opacity = mix(opacity,.98,smoothstep(12.0,33.0,d));
           opacity = max(opacity,fresnel*.60);
+          opacity = max(opacity, sheet.x*swashWeight*.29);
           opacity = max(opacity,foam*.86);
           color = mix(color,vec3(.89,.93,.89),foam*.91);
           // Sky fill keeps the water contour readable after sunset.
