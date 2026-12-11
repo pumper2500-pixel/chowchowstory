@@ -1048,6 +1048,7 @@
     if (ccsRide) return nt(ccsRide.k >= 0 ? "🎡 กำลังชมวิว… ลากจอ/จอยขวา หมุนมุมมอง" : "🎡 กำลังขึ้นกระเช้า…", null, !0);
     if (ccsFW && !Se && e.distanceTo(ccsFW.gate) < 2.2)
       return nt("🎡 ขึ้นชิงช้าสวรรค์ชมวิว 50💰", ccsRideStart);
+    if(manateeAtPier(e))return nt("🌿 เรียก / เล่นกับ Manatee",manateeMenu);
     if (ccsPierEnd(e) && ccsWh) {
       let h = ccsWh.pods.find((f) => f.k === "orca");
       if (ccsOrcaBeg() && (z.bait?.salmon ?? 0) > 0 && !ccsBaitFly) return nt(`🐟 ป้อนแซลมอนเข้าปากออร์กา (มี ${z.bait.salmon})`, () => ccsWhaleThrow("salmon"));
@@ -3756,6 +3757,7 @@
       },
     ],
     Yk = [
+      { icon:"🌿", seagrass:true, name:"หญ้าทะเลสด", price:10, note:"ให้น้อง Manatee ข้างสะพาน", lines:["น้องชอบใบหญ้าสด ๆ"] },
       { icon: "🎣", bait: "salmon", n: 3, name: "แซลมอนทั้งตัว (เหยื่อออร์กา)", price: 60, food: 0, note: "โยนที่ปลายท่าเรือ ฝูงออร์กาจะว่ายมากิน", lines: ["ออร์กาชอบแซลมอนที่สุด ยืนปลายท่าโยนไกล ๆ นะ", "ฝูงวาฬเพชรฆาตฉลาดมาก ให้บ่อย ๆ เดี๋ยวมาเล่นด้วย"] },
       { icon: "🦑", bait: "squid", n: 4, name: "ปลาหมึกสด (เหยื่อวาฬนำร่อง)", price: 40, food: 0, note: "วาฬนำร่องชอบหมึก มากันทั้งฝูง", lines: ["วาฬนำร่องว่ายกันเป็นครอบครัวเลยนะ", "หมึกสดจากเรือเช้านี้ วาฬชอบ"] },
       { icon: "🐙", bait: "giant", n: 2, name: "หมึกยักษ์ (เหยื่อวาฬสเปิร์ม)", price: 90, food: 0, note: "วาฬสเปิร์มดำลึกล่าหมึกยักษ์ ให้แล้วอาจได้ของหายาก", lines: ["วาฬสเปิร์มตัวใหญ่สุดในทะเลนี้ ชอบหมึกยักษ์", "ถ้ามันโผล่มาหายใจ จะเห็นน้ำพุ่งสูงเลย"] },
@@ -3962,7 +3964,7 @@
     let s = e
         .map(
           (r, a) =>
-            `<div class="row"><span class="ic">${((e === DE || (e === Yk && r.pic === "salmonfish")) && ccsFoodThumb("st:" + r.name)) || (r.pic ? `<img src="${RT(r.pic)}" alt="" style="width:46px;height:46px;display:block;object-fit:contain">` : `<span class="emo">${r.icon}</span>`)}</span><div><b>${r.name}</b><small>${ccsPriceF(e, r) < 1 ? `<s>${r.price}</s> ${Math.round(r.price * ccsPriceF(e, r))}` : r.price} 💰 \xB7 ${r.bait ? `เหยื่อ ×${r.n} (มี ${z.bait?.[r.bait] ?? 0})` : `+${r.food}🍖${r.energy ? " +" + r.energy + "⚡" : ""}`} \xB7 ${r.note}</small></div><button data-food="${a}" ${z.money < r.price ? "disabled" : ""}>ซื้อ</button></div>`,
+            `<div class="row"><span class="ic">${((e === DE || (e === Yk && r.pic === "salmonfish")) && ccsFoodThumb("st:" + r.name)) || (r.pic ? `<img src="${RT(r.pic)}" alt="" style="width:46px;height:46px;display:block;object-fit:contain">` : `<span class="emo">${r.icon}</span>`)}</span><div><b>${r.name}</b><small>${ccsPriceF(e, r) < 1 ? `<s>${r.price}</s> ${Math.round(r.price * ccsPriceF(e, r))}` : r.price} 💰 \xB7 ${r.seagrass ? `1 กำ (มี ${z.seagrass??0})` : r.bait ? `เหยื่อ ×${r.n} (มี ${z.bait?.[r.bait] ?? 0})` : `+${r.food}🍖${r.energy ? " +" + r.energy + "⚡" : ""}`} \xB7 ${r.note}</small></div><button data-food="${a}" ${z.money < Math.round(r.price*ccsPriceF(e,r)) ? "disabled" : ""}>ซื้อ</button></div>`,
         )
         .join(""),
       o = n === "sell" ? _T(i) : n === "trade" ? Kk() : n === "beach" ? ccsBeachSellHTML() : "";
@@ -3977,6 +3979,7 @@
             ke("nope");
             return;
           }
+          if(a.seagrass){z.money-=c;z.seagrass=(z.seagrass??0)+1;_t(z);Ei();ke("coin");De("🌿 ได้หญ้าทะเลสด 1 กำ",1600);dd(i,e,t,n);return;}
           if (a.bait) {
             // v121: เหยื่อให้ปลาวาฬ (เก็บไว้โยนที่ท่าเรือ ไม่ได้กินเอง)
             (((z.bait ??= {})[a.bait] = (z.bait[a.bait] ?? 0) + a.n), (z.money -= c), ke("coin"), Ei(), Ln(t, a.lines[Math.floor(Math.random() * a.lines.length)]), De(`ได้ ${a.icon} ${a.name.split(" (")[0]} ×${a.n} ไปโยนที่ปลายท่าเรือนะ 🐳`, 2400), _t(z), dd(i, e, t, n));
