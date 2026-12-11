@@ -417,6 +417,8 @@
           float weathering=coastNoise(coastPoint*vec3(1.8,.6,1.8));
           float fissure=coastNoise(coastPoint*vec3(.57,2.7,.57)+weathering);
           float fade=1.-smoothstep(.2,1.4,length(fwidth(coastPoint)));
+          float damp=(1.-smoothstep(1.4,4.2,abs(coastPoint.x+50.66)+weathering*.6))*(1.-smoothstep(17.,22.,coastPoint.y))*(1.-smoothstep(5.,13.,abs(coastPoint.z+10.)));
+          diffuseColor.rgb*=mix(vec3(1.),vec3(.50,.60,.62),damp);
           diffuseColor.rgb*=mix(1.,(.76+.46*weathering)*(.77+.30*smoothstep(.18,.54,fissure)),fade);`);
     };
     g.add(new R(geo,limestone));
@@ -441,17 +443,43 @@
     const clock={value:0}, light={value:1};
     const falling=new R(curtain,new Qt({side:Ke,transparent:true,depthWrite:false,uniforms:{clock,light},
       vertexShader:"varying vec2 v; void main(){v=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}",
-      fragmentShader:`uniform float clock,light; varying vec2 v; void main(){
-        float transit=sqrt(max(.001,1.-v.y));
-        float threads=.5+.5*sin(52.*v.x+2.*sin(13.*v.x+11.*transit-clock*3.));
-        float streak=.5+.5*sin(44.*transit-6.*clock+threads*3.);
-        float edge=smoothstep(0.,.13,min(v.x,1.-v.x)+.035*sin(20.*transit-clock*3.));
-        gl_FragColor=vec4(mix(vec3(.46,.72,.74),vec3(.97,.99,1.),threads*.55+streak*.36)*light,edge*(.55+.42*threads));}`}));
+      fragmentShader:`uniform float clock,light;
+        varying vec2 v;
+        float hash(vec2 p){return fract(sin(dot(mod(p,251.),vec2(127.1,311.7)))*4375.5453);}
+        float grain(vec2 p){
+          vec2 cell=floor(p),f=fract(p);f=f*f*(3.-2.*f);
+          return mix(mix(hash(cell),hash(cell+vec2(1,0)),f.x),mix(hash(cell+vec2(0,1)),hash(cell+1.),f.x),f.y);
+        }
+        void main(){
+          float drop=1.-v.y, transit=sqrt(max(.001,drop));
+          float travel=transit*3.5-clock;
+          float x=v.x+.06*drop*(grain(vec2(v.x*4.,travel*2.))-.5);
+          float folds=grain(vec2(x*6.,travel*1.5));
+          vec2 fineUV=vec2(x*27.+folds,travel*4.);
+          float fine=mix(grain(fineUV),.5,smoothstep(.25,1.,fwidth(fineUV.x)));
+          float plume=smoothstep(.15,.78,drop)*grain(vec2(x*9.,travel*3.5));
+          float foam=smoothstep(.25,.82,.48*folds+.32*fine+.45*plume+.15*drop);
+          float spread=.06+.08*drop;
+          float edge=smoothstep(.015,.015+max(fwidth(x),.035),min(x,1.-x)-spread*grain(vec2(x*4.,travel*3.)));
+          vec3 water=mix(vec3(.25,.58,.60),vec3(.58,.76,.81),transit);
+          gl_FragColor=vec4(mix(water,vec3(.98,.99,1.),foam)*light,edge*(.27+.66*foam+.05*folds));
+        }`}));
     falling.renderOrder=4;g.add(falling);
     const sprayMap=ccsSoftTex(),breakers=[];
     const foot=verts.getZ(verts.count-1);
     for(const [x,z,r,permanent] of [[lip.x,foot,3.8,true],...rocks.map(([x,z,r])=>[x,z-r*.78,r,false])]){
       const foam=new R(new Te(1,1),new be({map:sprayMap,color:0xf2fff9,transparent:true,depthWrite:false,fog:false}));
+      if(permanent){
+        foam.material.onBeforeCompile=shader=>{
+          shader.uniforms.fallTime=clock;
+          shader.fragmentShader="uniform float fallTime;\n"+shader.fragmentShader.replace("#include <map_fragment>",`#include <map_fragment>
+            vec2 offset=vMapUv-.5;
+            float radius=length(offset);
+            float front=radius*29.-fallTime*3.+.65*sin(19.*offset.x+fallTime)+.51*sin(23.*offset.y-fallTime*.7);
+            float lace=smoothstep(-.25,.82,cos(front));
+            diffuseColor.a*=.25+.75*max(lace,1.-smoothstep(.04,.17,radius));`);
+        };
+      }
       foam.rotation.x=-Math.PI/2;foam.renderOrder=5;g.add(foam);
       const mist=new zi(new vi({map:sprayMap,color:0xf2fffc,transparent:true,depthWrite:false,fog:false}));
       mist.renderOrder=6;g.add(mist);
