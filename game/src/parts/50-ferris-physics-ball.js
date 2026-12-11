@@ -380,20 +380,47 @@
     // v96: เอาภูเขาไฟออก — เหลือเกาะ Tacana (ภูเขาป่าจริง) ตั้งกลางทะเลไกล ๆ เป็นวิว
     let t = je("volcano_isle", 165);
     (t.position.set(0, Ph - 2.5, 0), e.add(t));
-    t.traverse((A) => {
-      if (!A.isMesh) return;
-      ((A.material = A.material.clone()), (A.material.fog = !1), (A.receiveShadow = !0));
-      // หมอกระยะไกล (aerial perspective) ตามความใสของอากาศรายวัน
-      A.material.onBeforeCompile = (F) => {
-        ((F.uniforms.uHaze = ccsHaze),
-          (F.uniforms.uHazeCol = ccsHazeCol),
-          (F.fragmentShader = F.fragmentShader.replace("#include <common>", "#include <common>\nuniform float uHaze; uniform vec3 uHazeCol;").replace("#include <dithering_fragment>", "#include <dithering_fragment>\ngl_FragColor.rgb = mix(gl_FragColor.rgb, uHazeCol, clamp(uHaze, 0.0, 0.9));")));
+    t.scale.y *= 1.14;
+    t.traverse((mesh) => {
+      if (!mesh.isMesh) return;
+      mesh.material = mesh.material.clone();
+      mesh.material.fog = false;
+      mesh.receiveShadow = true;
+      mesh.material.onBeforeCompile = (shader) => {
+        shader.uniforms.uHaze = ccsHaze;
+        shader.uniforms.uHazeCol = ccsHazeCol;
+        shader.uniforms.uIslandSun = { value: sd };
+        shader.vertexShader = shader.vertexShader
+          .replace("#include <common>", "#include <common>\nvarying vec3 islandWorld;")
+          .replace("#include <project_vertex>", "#include <project_vertex>\nislandWorld = (modelMatrix * vec4(transformed,1.0)).xyz;");
+        shader.fragmentShader = shader.fragmentShader
+          .replace("#include <common>", "#include <common>\nvarying vec3 islandWorld; uniform vec3 uIslandSun,uHazeCol; uniform float uHaze;")
+          .replace("#include <tonemapping_fragment>", `
+            vec3 face = normalize(cross(dFdx(islandWorld),dFdy(islandWorld)));
+            float steep = 1.0-abs(face.y);
+            float relief = dot(face,normalize(uIslandSun));
+            float shore = 1.0-smoothstep(.4,3.4,islandWorld.y);
+            gl_FragColor.rgb *= (0.89 + 0.25*relief) * mix(vec3(.91,1.04,.95),vec3(1.11,1.02,.96),smoothstep(.38,.8,steep));
+            gl_FragColor.rgb *= 1.0-.22*shore;
+            float depth = smoothstep(235.0,470.0,length(islandWorld-cameraPosition));
+            gl_FragColor.rgb = mix(gl_FragColor.rgb,uHazeCol,clamp(uHaze*(.34+.95*depth)+.09*depth,0.0,.78));
+            #include <tonemapping_fragment>
+          `);
       };
     });
-    for(const [x,z,size,turn] of [[-119,52,.67,.72],[127,86,.58,-.96],[186,35,.38,.52]]){
-      const island=t.clone(true);island.position.set(x,Ph-3,z);
-      island.rotation.y=turn;island.scale.multiplyScalar(size);e.add(island);
-      island.traverse(mesh=>{if(mesh.isMesh){mesh.castShadow=false;mesh.receiveShadow=false;}});
+    // Foreground headlands frame the main summit. The taller back ridge shows
+    // through the saddle while the outer islets taper towards open water.
+    const ridges = [
+      [-45,-32,.69,.32,.44,.84], [51,-21,.51,.25,.49,-.61],
+      [-111,39,.77,.55,.69,.93], [56,66,.89,.99,.74,-.79],
+      [138,79,.63,.47,.51,-1.12], [182,38,.35,.24,.34,.58],
+    ];
+    for (const [x,z,width,height,depth,turn] of ridges) {
+      const ridge = t.clone(true);
+      ridge.position.set(x,Ph-3,z);
+      ridge.rotation.y = turn;
+      ridge.scale.multiply(new H(width,height,depth));
+      e.add(ridge);
     }
     e.updateMatrixWorld(!0);
     let o = new mt().setFromObject(t),
