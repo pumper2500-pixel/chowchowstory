@@ -2337,7 +2337,7 @@
               ),
         (B3 = s));
     }
-    (aM(t, Lt.position, sd, h0.top.value, h0.bottom.value, yE),
+    (aM(t, Lt.position, h0.sunDir.value, h0.top.value, h0.bottom.value, yE),
       xA(e, Le[0]),
       ccsPhysTick(Math.min(0.05, e), Le[0], t),
       ccsFWTick(Math.min(0.05, e), t),

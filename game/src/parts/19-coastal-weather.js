@@ -48,11 +48,12 @@
       float elevation=max(0.,dir.y);
       float h=pow(clamp(elevation,0.,1.),.58);
       float clearDay=smoothstep(.09,.50,sun.y)*daylight*(1.-storm)*(1.-rain);
-      vec3 blue=mix(vec3(.47,.76,1.),vec3(.003,.078,.36),h);
+      vec3 blue=mix(vec3(.64,.78,.88),vec3(.034,.17,.46),h);
       vec3 color=mix(mix(bottom,top,h),blue,.95*clearDay);
       float alignment=max(0.,dot(dir,sun));
       float sunVis=smoothstep(-.075,.11,sun.y)*daylight*(1.-.86*storm);
-      color+=sunCol*(pow(alignment,26.)*.23+pow(alignment,160.)*.42)*sunVis;
+      color+=sunCol*(pow(alignment,18.)*.13+pow(alignment,160.)*.37)*sunVis;
+      color+=sunCol*pow(alignment,6.)*.23*exp(-elevation*7.)*sunVis;
       float veil=0.;
       if(dir.y>.006){
         vec2 plane=dir.xz/(dir.y+.30)*2.3;

@@ -353,6 +353,8 @@ vec4 ripS(vec2 xz){
 
   function hM(scene, highQuality) {
     const uniforms = cM();
+    for(const key of ["cloudDensity","cloudOffset","sunCol","storm","rain","daylight","cloudCover"])
+      uniforms[key]=h0[key];
     const material = new Qt({
       uniforms,
       transparent: true,
@@ -372,7 +374,14 @@ vec4 ripS(vec2 xz){
         }`,
       fragmentShader: `
         varying vec3 world;
-        uniform float uNight, uSwPh;
+        uniform float uNight, uSwPh, storm, rain, daylight, cloudCover;
+        uniform sampler2D cloudDensity;
+        uniform vec3 cloudOffset,sunCol;
+        float seaCloud(vec3 dir){
+          vec2 p=dir.xz/(max(dir.y,0.)+.30)*2.3-cloudOffset.xz+vec2(15.4,8.1);
+          float edge=texture2D(cloudDensity,p/28.).r-mix(.55-.065*cloudCover,.31,storm);
+          return smoothstep(-.02,.045,edge)*smoothstep(.006,.095,dir.y);
+        }
         ${ccsOceanSurfaceGL}
         uniform vec3 uSun, uSky, uFog, uCam;
         ${oM}
@@ -408,25 +417,31 @@ vec4 ripS(vec2 xz){
           vec2 slope = windSlopes(p,uT)*windFade*clamp(uWindSea,.22,1.8) * mix(.48,1.10, smoothstep(0.0,10.0,d));
           vec3 N = normalize(vec3(-swell.y,1.0,-swell.z) + vec3(-slope.x-.93*ripple.x*ripple.w,0.0,-slope.y-.93*ripple.y*ripple.w));
           float viewCos = clamp(dot(N,V),.0,1.0);
-          float fresnel = .025 + .56*pow(1.0-viewCos,4.0);
+          float fresnel = .022 + .94*pow(1.0-viewCos,5.0);
           float depth = max(0.0, ${Ph.toFixed(4)} + swell.x - oceanBank(p.y));
           float offshore = smoothstep(10.0,45.0,d);
-          vec3 sea = mix(vec3(.12,.56,.43),vec3(.025,.175,.245),offshore);
+          vec3 sea = mix(vec3(.065,.39,.265),vec3(.008,.076,.15),offshore);
           float crest = smoothstep(.06,.88,swell.x/max(.55,uSea));
           float transmission = crest * (.30 + .70*pow(max(dot(-V,uSun),0.0),2.0));
           sea *= .78 + .27*max(dot(N,uSun),0.0);
           sea += vec3(.025,.43,.26)*transmission*(1.0-uNight);
           vec3 reflected = reflect(-V,N);
-          vec3 sky = mix(uFog,uSky,smoothstep(-.10,.70,reflected.y));
-          float cloud = smoothstep(.48,.72,fbm(reflected.xz/max(.25,reflected.y+.42)*2.6+vec2(uT*.006,1.9)));
-          sky = mix(sky,vec3(.88,.92,.92),cloud*.4*(1.0-uNight));
-          vec3 color = mix(sea,sky,fresnel);
-          vec3 halfway = normalize(uSun+V);
-          float spec = dot(N,halfway);
-          float rough = clamp(length(fwidth(N))*1.8,0.0,1.0);
-          float gloss = mix(190.0,40.0,rough);
-          float sparkle = pow(max(spec,0.0),gloss)*(gloss/155.0) + pow(max(spec,0.0),28.0)*.20;
-          color += vec3(1.0,.94,.82)*sparkle*(1.0-uNight*.94);
+          float elevation=pow(clamp(reflected.y,0.,1.),.58);
+          float clearDay=smoothstep(.09,.50,uSun.y)*daylight*(1.-storm)*(1.-rain);
+          vec3 sky=mix(mix(uFog,uSky,elevation),mix(vec3(.64,.78,.88),vec3(.034,.17,.46),elevation),.95*clearDay);
+          sky=mix(sky,mix(vec3(.085,.11,.16),vec3(.87,.9,.95),daylight),seaCloud(reflected)*.72);
+          vec3 color=mix(sea,sky,fresnel);
+          // GGX sun glitter. Unresolved wave normals broaden the highlight at the horizon.
+          vec3 halfVector=normalize(uSun+V+vec3(0.,.00001,0.));
+          float nh=clamp(dot(N,halfVector),0.,1.);
+          float nv=max(viewCos,.035),nl=max(dot(N,uSun),0.);
+          float alpha=clamp(.045+.027*uWindSea+.32*length(fwidth(N)),.055,.28);
+          float a2=alpha*alpha, denom=(1.-nh*nh)+nh*nh*a2;
+          float distribution=a2/(3.14159*denom*denom);
+          float fh=.022+.978*pow(1.-clamp(dot(V,halfVector),0.,1.),5.);
+          float visibility=.5/max(.025,nl*sqrt(nv*nv*(1.-a2)+a2)+nv*sqrt(nl*nl*(1.-a2)+a2));
+          float sunlight=smoothstep(-.005,.07,uSun.y)*daylight*(1.-.83*storm)*(1.-.52*rain)*(1.-.82*seaCloud(uSun));
+          vec3 glitter=sunCol*min(7.,distribution*visibility*fh*nl*3.2)*sunlight;
 
           // Foam follows broken crests and disperses as irregular patches with the backwash.
           float foamNoise = fbm(p*vec2(.68,1.05)+vec2(.15*uT,.53*uT));
@@ -453,10 +468,13 @@ vec4 ripS(vec2 xz){
           // Sky fill keeps the water contour readable after sunset.
           color = color*mix(1.0,.44,uNight) + uNight*vec3(.012,.023,.041)
             *(.45+.55*clamp(N.y,0.0,1.0));
-          color = mix(color,uFog,smoothstep(132.0,420.0,distanceToEye)*.83);
+          color = mix(color,uFog,smoothstep(132.0,420.0,distanceToEye)*.68);
+          color+=glitter*(1.-foam)*(1.-.58*smoothstep(130.,420.,distanceToEye));
           float damp = sheet.z*swashWeight*(1.0-coverage);
           color = mix(color,vec3(.23,.19,.14)*mix(1.0,.45,uNight),damp);
           gl_FragColor = vec4(color, max(opacity*coverage,damp*.38));
+          #include <tonemapping_fragment>
+          #include <colorspace_fragment>
         }`,
     });
     const surface = new Te(900, 420, highQuality ? 354 : 226, highQuality ? 200 : 132);
