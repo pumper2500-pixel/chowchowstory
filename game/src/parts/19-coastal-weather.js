@@ -55,7 +55,7 @@
       color+=sunCol*(pow(alignment,26.)*.23+pow(alignment,160.)*.42)*sunVis;
       float veil=0.;
       if(dir.y>.006){
-        vec2 plane=dir.xz/(dir.y+.16)*2.1;
+        vec2 plane=dir.xz/(dir.y+.30)*2.3;
         vec2 wind=-cloudOffset.xz;
         vec2 p=plane+wind+vec2(15.4,8.1);
         vec3 field=texture2D(cloudDensity,p/28.0).rgb;
@@ -72,11 +72,6 @@
         vec3 shade=mix(vec3(.042,.062,.11),vec3(.34,.48,.67),daylight);
         vec3 cotton=mix(shade,lit,clamp(lightFace+.28-.9*max(0.,edge),0.,1.));
         cotton=mix(cotton,mix(vec3(.06,.09,.15),vec3(.27,.34,.42),daylight),clamp(.68*storm+.20*rain,0.,1.));
-        if(skyDetail>.5){
-          vec2 wisps=(plane+wind*.58)*vec2(.87,3.6);
-          float high=smoothstep(.49,.76,fbm(wisps+32.))*.38*horizon*(1.-storm);
-          color=mix(color,lit,high);
-        }
         color=mix(color,cotton,clouds*.97);
         veil=clouds;
       }

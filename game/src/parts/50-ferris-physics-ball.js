@@ -373,81 +373,96 @@
     });
   }
   function ccsVolcano() {
-    if (!ze("volcano_isle")) return;
-    let i = new H(-60, 0, Rt + 305),
-      e = new J();
-    ((e.userData.noCull = !0), e.position.copy(i), K.add(e)); // v95: วัตถุใหญ่ไกล ๆ ไม่ซ่อนตามระยะ
-    // v96: เอาภูเขาไฟออก — เหลือเกาะ Tacana (ภูเขาป่าจริง) ตั้งกลางทะเลไกล ๆ เป็นวิว
-    let t = je("volcano_isle", 165);
-    (t.position.set(0, Ph - 2.5, 0), e.add(t));
-    t.scale.y *= 1.14;
-    t.traverse((mesh) => {
-      if (!mesh.isMesh) return;
-      mesh.material = mesh.material.clone();
-      mesh.material.fog = false;
-      mesh.receiveShadow = true;
-      mesh.material.onBeforeCompile = (shader) => {
-        shader.uniforms.uHaze = ccsHaze;
-        shader.uniforms.uHazeCol = ccsHazeCol;
-        shader.uniforms.uIslandSun = { value: sd };
-        shader.vertexShader = shader.vertexShader
-          .replace("#include <common>", "#include <common>\nvarying vec3 islandWorld;")
-          .replace("#include <project_vertex>", "#include <project_vertex>\nislandWorld = (modelMatrix * vec4(transformed,1.0)).xyz;");
-        shader.fragmentShader = shader.fragmentShader
-          .replace("#include <common>", "#include <common>\nvarying vec3 islandWorld; uniform vec3 uIslandSun,uHazeCol; uniform float uHaze;")
-          .replace("#include <tonemapping_fragment>", `
-            vec3 face = normalize(cross(dFdx(islandWorld),dFdy(islandWorld)));
-            float steep = 1.0-abs(face.y);
-            float relief = dot(face,normalize(uIslandSun));
-            float shore = 1.0-smoothstep(.4,3.4,islandWorld.y);
-            gl_FragColor.rgb *= (0.89 + 0.25*relief) * mix(vec3(.91,1.04,.95),vec3(1.11,1.02,.96),smoothstep(.38,.8,steep));
-            gl_FragColor.rgb *= 1.0-.22*shore;
-            float depth = smoothstep(235.0,470.0,length(islandWorld-cameraPosition));
-            gl_FragColor.rgb = mix(gl_FragColor.rgb,uHazeCol,clamp(uHaze*(.34+.95*depth)+.09*depth,0.0,.78));
-            #include <tonemapping_fragment>
-          `);
-      };
-    });
-    // Foreground headlands frame the main summit. The taller back ridge shows
-    // through the saddle while the outer islets taper towards open water.
-    const ridges = [
-      [-45,-32,.69,.32,.44,.84], [51,-21,.51,.25,.49,-.61],
-      [-111,39,.77,.55,.69,.93], [56,66,.89,.99,.74,-.79],
-      [138,79,.63,.47,.51,-1.12], [182,38,.35,.24,.34,.58],
-    ];
-    for (const [x,z,width,height,depth,turn] of ridges) {
-      const ridge = t.clone(true);
-      ridge.position.set(x,Ph-3,z);
-      ridge.rotation.y = turn;
-      ridge.scale.multiply(new H(width,height,depth));
-      e.add(ridge);
-    }
-    e.updateMatrixWorld(!0);
-    let o = new mt().setFromObject(t),
-      r = ccsSoftTex(),
-      a = [];
-    for (let A = 0; A < 9; A++) {
-      let F = new zi(new vi({ map: r, color: 16777215, transparent: !0, opacity: 0, depthWrite: !1, fog: !1 }));
-      (e.add(F), a.push({ s: F, ang: (A / 9) * Math.PI * 2, rad: 12 + (A % 3) * 9, h: 0.68 + (A % 4) * 0.08, sz: 34 + (A % 3) * 14 }));
-    }
-    ccsIsle = { g: e, top: e.worldToLocal(new H((o.min.x + o.max.x) / 2, o.max.y, (o.min.z + o.max.z) / 2)), cap: a, amt: 0 };
-    return;
-  }
-  function ccsVolcanoTick(i, e) {
-    if (ccsIsle) {
-      // เมฆปกคลุมยอดเขา: มากตอนเช้า/เย็น, วันฟ้าหม่น, ฟ้าครึ้ม; วันฟ้าใสแทบไม่มี
-      let n = j.time % 1,
-        s = Math.max(0, 1 - Math.abs(n - 0.27) / 0.08) * 0.9 + Math.max(0, 1 - Math.abs(n - 0.75) / 0.07) * 0.6,
-        o = Math.min(1, s * (1 - 0.6 * ccsClar) + (1 - ccsClar) * 0.55 + co.cur.o * 0.8 + 0.25 * Math.max(0, Math.sin(e * 0.021)));
-      ccsIsle.amt += (o - ccsIsle.amt) * Math.min(1, i * 0.3);
-      let r = n > 0.79 || n < 0.21,
-        a = ccsIsle.top;
-      for (let c of ccsIsle.cap) {
-        c.ang += i * 0.012;
-        (c.s.position.set(a.x + Math.cos(c.ang) * c.rad, a.y * c.h + Math.sin(e * 0.05 + c.ang) * 2, a.z + Math.sin(c.ang) * c.rad * 0.6), c.s.scale.set(c.sz * 1.6, c.sz * 0.7, 1), (c.s.material.opacity = ccsIsle.amt * 0.75), c.s.material.color.copy(ccsHazeCol.value).lerp(oa.setHex(16777215), r ? 0.1 : 0.7));
+    const g = new J();
+    g.position.set(-60,Ph,Rt+242);
+    g.userData.noCull=true;
+    K.add(g);
+    // Each shelf has an irregular outline and recessed seams between beds.
+    const pos=[],colors=[],indices=[],plants=[];
+    function shelf(cx,cz,rx,rz,height,seed) {
+      const count=64,levels=20,start=pos.length/3;
+      for(let j=0;j<=levels;j++){
+        const t=j/levels;
+        for(let k=0;k<count;k++){
+          const a=k*2*Math.PI/count;
+          const outline=1+.09*Math.sin(3*a+seed)+.045*Math.sin(7*a-seed)+.025*Math.sin(13*a+seed);
+          const seam=Math.sin(t*31+.35*Math.sin(a*3));
+          const radius=outline*(1-.11*t+.032*seam);
+          const x=cx+rx*radius*Math.cos(a), z=cz+rz*radius*Math.sin(a);
+          const y=-3+t*(height+3)*(1+.12*Math.cos(3*a+seed)+.055*Math.sin(8*a-seed));
+          pos.push(x,y,z);
+          const tint=.89+.09*seam+.055*Math.sin(9*a+2*seed+t*5);
+          const c=new ae(j===levels?0x688447:j===0?0x67594a:seam<-.65?0xad8562:0xe5c797).multiplyScalar(tint);
+          colors.push(c.r,c.g,c.b);
+          const i=start+j*count+k, n=start+j*count+(k+1)%count;
+          if(j<levels)indices.push(i,i+count,n,n,i+count,n+count);
+          if(j===levels&&k%2===0)plants.push([cx+(x-cx)*.91,y-.28,cz+(z-cz)*.91,Math.min(3.4,rx*.28)]);
+        }
       }
+      const center=pos.length/3;pos.push(cx,height+1,cz);colors.push(.12,.23,.064);
+      const top=start+levels*count;
+      for(let k=0;k<count;k++)indices.push(center,top+(k+1)%count,top+k);
     }
-  // v103: ลบระบบภูเขาไฟปะทุออกแล้ว (เหลือแค่เกาะ Tacana + เมฆคลุมยอด)
+    shelf(0,0,57,25,28,1);shelf(-52,11,34,22,18,2);shelf(55,9,32,21,20,4);
+    const rocks=[[-45,-38,5,10],[-22,-35,3,6],[13,-41,5,14],[42,-36,7,11],[70,-32,3,6]];
+    rocks.forEach(([x,z,r,h],k)=>shelf(x,z,r,r*.8,h,k+.6));
+    const geo=new qe();geo.setAttribute("position",new Fe(pos,3));geo.setAttribute("color",new Fe(colors,3));geo.setIndex(indices);geo.computeVertexNormals();
+    g.add(new R(geo,new bt({vertexColors:true,side:Ke,fog:false})));
+    const canopy=new di(new we(1,7,5),new bt({color:0x587844,fog:false}),plants.length), transform=new J();
+    plants.forEach(([x,y,z,r],k)=>{
+      transform.position.set(x,y,z);transform.scale.set(r, r*(.46+.28*Math.sin(k)**2),r*.85);
+      transform.rotation.y=k*2.4;transform.updateMatrix();canopy.setMatrixAt(k,transform.matrix);
+    });
+    canopy.computeBoundingSphere();g.add(canopy);
+
+    // Sample the actual escarpment so the waterfall starts at its lip
+    // and clears projecting rock shelves on its way down.
+    const wall=new Array(21);
+    for(let j=0;j<=20;j++){const id=(j*64+48)*3;wall[j]=new H(pos[id],pos[id+1],pos[id+2]);}
+    const lip=wall[20], curtain=new Te(1,1,12,32), verts=curtain.getAttribute("position"),uv=curtain.getAttribute("uv");
+    for(let i=0;i<verts.count;i++){
+      const u=uv.getX(i),v=uv.getY(i),fall=1-v;
+      const row=Math.max(0,Math.min(20,Math.round(v*20)));
+      const z=Math.min(lip.z-.4-4.2*Math.sqrt(fall),wall[row].z-1.2);
+      verts.setXYZ(i,lip.x+(u-.5)*(3.2+2.8*fall),lip.y*v,z-.18*Math.sin(u*22));
+    }
+    curtain.computeBoundingSphere();
+    const clock={value:0}, light={value:1};
+    const falling=new R(curtain,new Qt({side:Ke,transparent:true,depthWrite:false,uniforms:{clock,light},
+      vertexShader:"varying vec2 v; void main(){v=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}",
+      fragmentShader:`uniform float clock,light; varying vec2 v; void main(){
+        float transit=sqrt(max(.001,1.-v.y));
+        float threads=.5+.5*sin(52.*v.x+2.*sin(13.*v.x+11.*transit-clock*3.));
+        float streak=.5+.5*sin(44.*transit-6.*clock+threads*3.);
+        float edge=smoothstep(0.,.13,min(v.x,1.-v.x)+.035*sin(20.*transit-clock*3.));
+        gl_FragColor=vec4(mix(vec3(.46,.72,.74),vec3(.97,.99,1.),threads*.55+streak*.36)*light,edge*(.55+.42*threads));}`}));
+    falling.renderOrder=4;g.add(falling);
+    const sprayMap=ccsSoftTex(),breakers=[];
+    const foot=verts.getZ(verts.count-1);
+    for(const [x,z,r,permanent] of [[lip.x,foot,3.8,true],...rocks.map(([x,z,r])=>[x,z-r*.78,r,false])]){
+      const foam=new R(new Te(1,1),new be({map:sprayMap,color:0xf2fff9,transparent:true,depthWrite:false,fog:false}));
+      foam.rotation.x=-Math.PI/2;foam.renderOrder=5;g.add(foam);
+      const mist=new zi(new vi({map:sprayMap,color:0xf2fffc,transparent:true,depthWrite:false,fog:false}));
+      mist.renderOrder=6;g.add(mist);
+      breakers.push({x,z,r,foam,mist,permanent,burst:0,prev:0});
+    }
+    ccsIsle={g,clock,light,breakers};
+  }
+  function ccsVolcanoTick(dt,time) {
+    if(!ccsIsle)return;
+    const {g,clock,light,breakers}=ccsIsle;
+    clock.value=time;light.value=.24+.76*h0.daylight.value;
+    for(const b of breakers){
+      const y=ccsSeaH(g.position.x+b.x,g.position.z+b.z)-Ph;
+      const speed=(y-b.prev)/Math.max(.001,dt);b.prev=y;
+      const hit=b.permanent?.65+.18*Math.sin(time*3):Math.min(1,Math.max(0,speed*.9+y*.24));
+      b.burst+=(hit-b.burst)*Math.min(1,dt*(hit>b.burst?8:1.7));
+      b.foam.position.set(b.x,y+.18,b.z-1);b.foam.scale.set(b.r*(2.4+b.burst),b.r*(1.6+b.burst),1);
+      b.foam.material.opacity=.18+.70*b.burst;b.foam.material.color.setScalar(light.value);
+      b.mist.position.set(b.x+.65*Math.sin(time+b.x),y+.5+b.burst*b.r*.45,b.z);
+      b.mist.scale.set(b.r*(1.1+b.burst),b.r*(.35+1.6*b.burst),1);
+      b.mist.material.opacity=b.burst*.72;b.mist.material.color.setScalar(light.value);
+    }
   }
   // ===== v93: ฟิสิกส์ไดนามิก — ของในฉากชนแล้วล้ม/กลิ้ง, ของลอยน้ำตามคลื่น, น้ำกระเซ็น =====
   var ccsBodies = [],
