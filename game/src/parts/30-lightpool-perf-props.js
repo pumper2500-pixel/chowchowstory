@@ -830,7 +830,7 @@
     e.repeat.set(36, 24);
     let t = 260 + Rt - 3,
       n = new R(new Te(560, t), new bt({ map: e }));
-    ((n.rotation.x = -Math.PI / 2), n.position.set(0, 0.01, Rt - 3 - t / 2), (n.receiveShadow = !0), K.add(n), mM(K));
+    ((n.rotation.x = -Math.PI / 2), n.position.set(0, 0.01, Rt - 3 - t / 2), (n.receiveShadow = !0), K.add(n));
     let s = Fp("#f0dcb0", ["#e0c48e", "#f8ead0", "#d4b582"], 256, 220);
     s.repeat.set(4, 4);
     let o = (u, p, m, E) => {

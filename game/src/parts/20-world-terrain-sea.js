@@ -29,10 +29,10 @@ vec4 ripS(vec2 xz){
     // v183: เฟสคลื่นซัดหาดสะสมทีละเฟรม (คาบ 10 วิ ตอนทะเลสงบ → 7.5 วิ ตอนคลื่นลมแรง แบบหาดจริง)
     let dt = Math.max(0, Math.min(0.1, i - ccsSeaT));
     ccsSeaT = i;
-    let ss = ccsSeaState(i);
+    let ss = ccsSeaState(i, dt);
     ccsSwPh += dt / (10 - 2.5 * Math.max(0, Math.min(1, (ss - 0.75) / 1.1)));
     ccsNightS += (o - ccsNightS) * Math.min(1, dt * 0.6);   // v183: กลางวัน↔กลางคืนของผิวน้ำเปลี่ยนนุ่ม ๆ ไม่กระพริบ
-    for (let r of rM) ((r.uSea.value = ss), (r.uSwPh.value = ccsSwPh));
+    for (let r of rM) ((r.uWindSea.value = ccsWindSea), (r.uSea.value = ss), (r.uSwPh.value = ccsSwPh));
     for (let r of rM)
       ((r.uT.value = i),
         r.uCam.value.copy(e),
@@ -54,6 +54,7 @@ vec4 ripS(vec2 xz){
       uNight: { value: 0 },
       uCam: { value: new H() },
       uSea: { value: 1 },
+      uWindSea: { value: 1 },
       uSwPh: { value: 0 },
       uRipT: { value: ccsRipGet().tex },
       uRipC: { value: ccsRip.c },
@@ -64,13 +65,18 @@ vec4 ripS(vec2 xz){
     ccsSwPh = 0,
     ccsNightS = 0,
     ccsSeaV = 1,
+    ccsWindSea = 1,
     ccsRip = null;
-  function ccsSeaState(i) {
-    // ช่วงคลื่นลมแรงสลับสงบ (คาบหลายนาที, ไม่ซ้ำกันง่าย) + ฝน/พายุทำให้แรงขึ้น
-    let e = 0.5 + 0.26 * Math.sin((i / 211) * 6.2832) + 0.16 * Math.sin((i / 97) * 6.2832 + 1.1) + 0.08 * Math.sin((i / 41) * 6.2832 + 2.3),
-      t = typeof co != "undefined" && co?.cur?.r ? co.cur.r : 0,
-      n = 0.45 + e * 1.15 + t * 0.7;
-    return (window.__seaOv && ((ccsSeaV = window.__seaOv), 1)) ? ccsSeaV : ((ccsSeaV += (n - ccsSeaV) * 0.01), ccsSeaV);
+  function ccsSeaState(time, dt) {
+    const weather = typeof co !== "undefined" ? co?.cur : null;
+    const breeze = 0.5 + 0.28*Math.sin(time/48) + 0.16*Math.sin(time/17 + 1.1);
+    const gust = 0.5 + 0.5*Math.sin(time/5.3 + Math.sin(time/13));
+    const wind = 0.20 + breeze*0.62 + gust*0.16 + (weather?.o ?? 0)*0.33 + (weather?.r ?? 0)*0.99;
+    const target = window.__seaOv || wind;
+    // Wind chop builds first. Long swell retains energy after the squall passes.
+    ccsWindSea += (target - ccsWindSea) * -Math.expm1(-dt / 3);
+    ccsSeaV += (target - ccsSeaV) * -Math.expm1(-dt / (target > ccsSeaV ? 12 : 32));
+    return ccsSeaV;
   }
   function ccsRipGet() {
     if (ccsRip) return ccsRip;
@@ -222,15 +228,16 @@ vec4 ripS(vec2 xz){
         float behind = p.y-front;
         float inWater = smoothstep(-.11,.21,behind);
         float ebb = smoothstep(.32,.64,u);
-        vec2 flow = p*vec2(1.55,2.5)+vec2(uT*.23,uT*mix(1.2,-.72,ebb));
+        vec2 flow = p*vec2(1.55,2.5)+vec2(uT*.23,uT*.21 - run*.82);
         float lumps = fbm(flow + vec2(vn(flow*.48),vn(flow*.34+11.0))*1.7);
         float fizz = vn(flow*2.9);
+        float cycleFade = smoothstep(0.0,.07,u)*(1.0-smoothstep(.89,1.0,u));
         float porous = smoothstep(.29,.74,lumps+.20*fizz);
         float lip = inWater*exp(-max(0.0,behind)*mix(2.6,4.5,ebb));
         float trailing = inWater*(1.0-smoothstep(.28,2.0+big,behind));
         float foam = porous*(lip*.84+trailing*.59*smoothstep(.36,.68,lumps+fizz*.27));
         float wet = (1.0-inWater)*smoothstep(front-1.5,front-.12,p.y)*ebb;
-        return vec3(inWater,foam,wet);
+        return vec3(inWater,foam*cycleFade,wet*cycleFade);
       }`;
   // Gravity waves travel towards the coast at dispersion-dependent speeds.
   // The same terms drive the GPU surface and the CPU buoyancy samples.
@@ -245,7 +252,7 @@ vec4 ripS(vec2 xz){
     return [x / magnitude * k, z / magnitude * k, Math.sqrt(9.81 * k), amplitude, phase];
   });
   var ccsOceanSurfaceGL = `
-  uniform float uT, uSea;
+  uniform float uT, uSea, uWindSea;
   float oceanScale(vec2 p) {
     float d = p.y - ${Rt.toFixed(1)};
     float shoal = smoothstep(-0.6, 4.7, d) * (0.52 + 0.48*smoothstep(6.0, 23.0, d));
@@ -260,7 +267,8 @@ vec4 ripS(vec2 xz){
       vec2 k = vec2(${x.toFixed(9)}, ${z.toFixed(9)});
       float phase = dot(k,p) - ${omega.toFixed(9)}*uT + ${offset.toFixed(2)};
       float s = sin(phase), c = cos(phase), a = ${amplitude.toFixed(3)};
-      wave += a * vec3(s + 0.25*(s*s - 0.5), k * c*(1.0 + 0.5*s));
+      float response = mix(1.0, uWindSea/max(.45,uSea), smoothstep(.25,1.3,length(k)));
+      wave += a * response * vec3(s + 0.25*(s*s - 0.5), k * c*(1.0 + 0.5*s));
     }`).join("\n")}
     return wave * oceanScale(p);
   }
@@ -285,7 +293,8 @@ vec4 ripS(vec2 xz){
     let height = 0;
     for (const [kx, kz, omega, amplitude, offset] of ccsOceanWaves) {
       const crest = Math.sin(kx * x + kz * z - omega * time + offset);
-      height += amplitude * (crest + 0.25 * (crest * crest - 0.5));
+      const response = 1 + (uniforms.uWindSea.value / Math.max(.45, uniforms.uSea.value) - 1) * smooth(.25, 1.3, Math.hypot(kx,kz));
+      height += amplitude * response * (crest + 0.25 * (crest * crest - 0.5));
     }
     return Ph + height * scale;
   }
@@ -311,7 +320,7 @@ vec4 ripS(vec2 xz){
           float bank = oceanBank(world.z);
           // Let the same surface extend up the bank as a thin swash over the wet sand.
           float swashZone = 1.0 - smoothstep(${(Rt + 0.4).toFixed(1)}, ${(Rt + 2.5).toFixed(1)}, world.z);
-          world.y = mix(world.y + w.x, max(world.y + w.x, bank + 0.023), swashZone);
+          world.y = mix(world.y + w.x, max(world.y + w.x, bank + 0.042), swashZone);
           gl_Position = projectionMatrix * viewMatrix * vec4(world,1.0);
         }`,
       fragmentShader: `
@@ -349,7 +358,7 @@ vec4 ripS(vec2 xz){
           float distanceToEye = length(uCam-world);
           vec4 ripple = ripS(p);
           float windFade = 1.0 - smoothstep(35.0,150.0,distanceToEye);
-          vec2 slope = windSlopes(p,uT)*windFade * mix(.48,1.10, smoothstep(0.0,10.0,d));
+          vec2 slope = windSlopes(p,uT)*windFade*clamp(uWindSea,.22,1.8) * mix(.48,1.10, smoothstep(0.0,10.0,d));
           vec3 N = normalize(vec3(-swell.y,1.0,-swell.z) + vec3(-slope.x-.93*ripple.x*ripple.w,0.0,-slope.y-.93*ripple.y*ripple.w));
           float viewCos = clamp(dot(N,V),.0,1.0);
           float fresnel = .025 + .56*pow(1.0-viewCos,4.0);
@@ -405,6 +414,7 @@ vec4 ripS(vec2 xz){
     const ocean = new R(surface, material);
     ocean.name = "Coastal ocean surface";
     ocean.position.y = Ph;
+    ocean.userData.noOcc = true;
     ocean.renderOrder = 2;
     scene.add(ocean);
 
@@ -413,9 +423,11 @@ vec4 ripS(vec2 xz){
     const sand = floor.getAttribute("position"), colors = [];
     const dry = new ae(15785130), shallow = new ae(15062696), offshore = new ae(10655080);
     for (let index = 0; index < sand.count; index++) {
-      const z = sand.getZ(index) + Rt + 31;
+      const fraction = (sand.getZ(index) + 42.5) / 85;
+      const shore = Math.min(Ap(sand.getX(index)), Rt - 3.25);
+      const z = shore + fraction * (Rt + 73.5 - shore);
       sand.setZ(index, z);
-      sand.setY(index, Lc(z) - 0.008);
+      sand.setY(index, Lc(z) + 0.035 * (1 - ccsOceanSmooth(Rt - 3, Rt - 0.9, z)));
       const color = lM(sand.getX(index), z, dry, shallow, offshore);
       const variation = 0.98 + 0.018 * Math.sin(sand.getX(index) * 0.19 + Math.sin(z * 0.21)) * Math.cos(z * 0.35);
       colors.push(color.r * variation, color.g * variation, color.b * variation);
@@ -423,6 +435,7 @@ vec4 ripS(vec2 xz){
     floor.setAttribute("color",new Fe(colors,3));
     floor.computeVertexNormals();
     const seabed = new R(floor,new bt({ vertexColors: true }));
+    seabed.userData.noOcc = true;
     seabed.receiveShadow = true;
     scene.add(seabed);
 
@@ -783,34 +796,6 @@ vec4 ripS(vec2 xz){
       0.7 * Math.sin(i * 0.53 + 0.4) -
       0.35 * Math.sin(i * 1.3)
     );
-  }
-  function mM(i, e) {
-    let n = Rt - 12,
-      s = Rt - 1,
-      o = new Te(320, s - n, 320, 44);
-    o.rotateX(-Math.PI / 2);
-    let r = o.getAttribute("position"),
-      a = [],
-      c = new ae(15785130),
-      wetSand = new ae(15062696),
-      surfSand = new ae(10655080);
-    for (let u = 0; u < r.count; u++) {
-      let p = r.getX(u),
-        m = r.getZ(u) + (n + s) / 2,
-        E = Ap(p),
-        g = m >= E,
-        y = Rt - 1.7 + 0.55 * Math.sin(p * 0.13) + 0.35 * Math.sin(p * 0.37 + 1) + 0.15 * Math.sin(p * 1.1);
-      r.setZ(u, g ? m : E);
-      r.setY(u, Lc(m) + 0.035 * (1 - ccsOceanSmooth(Rt - 3, Rt - 0.9, m)));
-      let w = Math.max(0, Math.min(1, (m - (y - 3.2)) / 3.2)),
-        v = c.clone().lerp(lM(p, m, c, wetSand, surfSand), w * w * (3 - 2 * w));
-      a.push(v.r, v.g, v.b);
-    }
-    (o.setAttribute("color", new Fe(a, 3)), o.computeVertexNormals());
-    let f = new bt({ vertexColors: !0, map: e ?? null });
-    e && ((e.wrapS = e.wrapT = gn), e.repeat.set(320 / 6, (s - n) / 6));
-    let d = new R(o, f);
-    return ((d.receiveShadow = !0), i.add(d), d);
   }
   var Ih = new H();
   function Gs(i, e, t, n, s, o) {
