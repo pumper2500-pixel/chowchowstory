@@ -379,7 +379,7 @@ vec4 ripS(vec2 xz){
         uniform vec3 cloudOffset,sunCol;
         float seaCloud(vec3 dir){
           vec2 p=dir.xz/(max(dir.y,0.)+.30)*2.3-cloudOffset.xz+vec2(15.4,8.1);
-          float edge=texture2D(cloudDensity,p/28.).r-mix(.55-.065*cloudCover,.31,storm);
+          float edge=texture2D(cloudDensity,p/28.).r-mix(.63-.05*cloudCover,.31,storm);
           return smoothstep(-.02,.045,edge)*smoothstep(.006,.095,dir.y);
         }
         ${ccsOceanSurfaceGL}
@@ -576,6 +576,7 @@ vec4 ripS(vec2 xz){
       h0.windHeading.value.set(Math.cos(heading),0,Math.sin(heading));
       h0.cloudOffset.value.addScaledVector(h0.windHeading.value,speed*dt);
       h0.clock.value += dt;
+      ccsCloudModelsTick(Lt.position, h0.cloudOffset.value);
     };
   }
   function fM(i) {

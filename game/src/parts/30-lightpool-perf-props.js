@@ -501,6 +501,7 @@
   K.add(ii, ii.target);
   var sd = new H(0.5, 1, 0.3),
     h0 = UM(K).u;
+  ccsMakeCloudModels(K, h0);
   hM(
     K,
     v3() !== "low" && innerWidth >= 900 && !/Android|iPhone|iPad|Mobi/i.test(navigator.userAgent),
