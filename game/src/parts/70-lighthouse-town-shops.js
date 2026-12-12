@@ -157,7 +157,7 @@
     for (let d of ccsOldSW ?? []) d.visible = !1;
   }
   function TA() {
-    (ccsSidewalk(), ccsLighthouse(), ccsFerris(), ccsVolcano(), ccsStall && Cr && ((ccsStall.position.y = Math.max(0, Cr.heightAt(od.x, od.z))), (od.y = ccsStall.position.y)), ccsStallExtras());
+    (ccsSidewalk(), ccsLighthouse(), ccsFerris(), ccsVolcano(), ccsSeaRocks(), ccsStall && Cr && ((ccsStall.position.y = Math.max(0, Cr.heightAt(od.x, od.z))), (od.y = ccsStall.position.y)), ccsStallExtras());
     if ((IH(), ze("rb_garden"))) {
       ccsGardenModel();
       for (let d = 0; d < yd; d++) T0(d);
@@ -2348,6 +2348,7 @@
       ccsTownFoodLife(Math.min(.05,e)),
       ccsTreeWind(t),
       ccsVolcanoTick(Math.min(0.05, e), t),
+      ccsSeaRocksTick(Math.min(0.05, e), t),
       tl.update(e),
       ccsWTick(e),
       ccsSafe(ccsRipFeed, Math.min(0.05, e), t),

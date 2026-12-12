@@ -177,6 +177,11 @@
   // ===== v267: แผนที่ชายฝั่ง (ความลึกพื้นทะเล, ระยะถึงหิน/เกาะ, พื้นหิน/หญ้าทะเล, ที่กำบังคลื่น) =====
   // r = ความสูงพื้นทะเล (-30..+2 m), g = ระยะถึงสิ่งที่โผล่พ้นน้ำ (0..64 m), b = พื้นหิน, a = ที่กำบังคลื่น
   var ccsCoast = null;
+  // v268: โขดหินกลางทะเล 2 จุด (คลื่นซัดแตกเป็นฟอง/ละออง มีเสียง) — x, z, รัศมี, ความสูง
+  const CCS_SEA_ROCKS = [
+    { x: -36, z: Rt + 46, r: 3.7, h: 4.8, seed: 1.7, rot: .4 },
+    { x: 27, z: Rt + 62, r: 2.8, h: 3.5, seed: 5.3, rot: 2.1 },
+  ];
   function ccsCoastNoise(x, z) {
     const h = (a, b) => { const s = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return s - Math.floor(s); };
     const xi = Math.floor(x), zi = Math.floor(z), fx = x - xi, fz = z - zi, u = fx * fx * (3 - 2 * fx), v = fz * fz * (3 - 2 * fz);
@@ -196,6 +201,7 @@
     };
     // หินกลางทะเลที่รู้ตำแหน่ง: เกาะประภาคาร + เสาสะพาน
     mark(41.05, 166, 9.6);
+    for (const r of CCS_SEA_ROCKS) mark(r.x, r.z, r.r * .92);
     for (let z = Rt + 6; z < Rt + 23.5; z += 3.6) { mark(-1.55, z, .1); mark(1.55, z, .1); }
     if (island) {
       const { pos, ox, oz, rocks } = island;

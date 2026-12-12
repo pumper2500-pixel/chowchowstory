@@ -465,14 +465,43 @@ vec4 ripS(vec2 xz){
           vec2 bp = vBase + Tr.xz*wPath;
           vec4 cb = uLowQ > .5 ? cst : coastAt(bp);
           float bdepth = max(-cb.r,.3);
-          float nb = vn(bp*.11), nb2 = vn(bp*.63+3.1), nb3 = vn(bp*2.3-7.7);
-          float rocky = smoothstep(.5,.62,nb*.55+nb2*.2+cb.b*.5);
-          vec3 bed = mix(vec3(.78,.66,.42),mix(vec3(.052,.066,.028),vec3(.11,.09,.05),nb3),rocky)*(.75+.5*nb2);
-          float k1 = vn(bp*1.25+vec2(uT*.31,uT*.19)+N.xz*.6), k2 = vn(bp*1.61-vec2(uT*.23,uT*.29)-N.xz*.6);
-          float caustic = uLowQ > .5 ? 0.0 : (1.0-smoothstep(0.0,.12,abs(k1-.5))) + (1.0-smoothstep(0.0,.12,abs(k2-.5)));
-          bed *= .89 + caustic*.42*exp(-bdepth*.16)*nearF*sunVis;
+          // v268: แนวปะการังใต้น้ำ — หัวปะการังเป็นก้อนขรุขระหลายสี (ชมพูส้ม ม่วง เหลือง ตะไคร่เขียว)
+          // ขอบแนวหยักเป็นธรรมชาติ ล้อมด้วยทรายขาวสว่าง ร่องระหว่างก้อนมืด
+          float nb = vn(bp*.11), nb2 = vn(bp*.63+3.1);
+          float macro = nb*.55 + cb.b*.5 + nb2*.12;
+          float ragged = vn(bp*1.7+5.3)*.55 + vn(bp*4.3-1.9)*.45;
+          float reef = smoothstep(.55,.58, macro + (ragged-.5)*.13);
+          float halo = smoothstep(.44,.55, macro)*(1.0-reef);
+          float fineF = 1.0 - smoothstep(25.0,90.0,distanceToEye);
+          float c1 = vn(bp*1.15+11.0), c2 = vn(bp*2.9-4.0), c3 = vn(bp*7.4+2.2);
+          float heads = c1*.6 + c2*.3 + (c3-.5)*.2*fineF + .05;
+          float lit = smoothstep(.3,.7,heads);
+          float hue = vn(bp*.18+21.0), hue2 = vn(bp*.27-3.0), hue3 = vn(bp*.22+7.0), alg = vn(bp*.6+1.3);
+          vec3 coral = vec3(.56,.43,.27);
+          coral = mix(coral, vec3(.76,.44,.39), smoothstep(.58,.78,hue));
+          coral = mix(coral, vec3(.50,.36,.56), smoothstep(.66,.84,hue2));
+          coral = mix(coral, vec3(.80,.66,.30), smoothstep(.62,.8,hue3)*.75);
+          coral = mix(coral, vec3(.24,.42,.22), smoothstep(.55,.8,alg)*.55);
+          coral *= mix(.32,1.12,lit)*(.9+.2*c3*fineF);
+          vec3 sand = vec3(.80,.69,.46)*(.84+.32*nb2)*(1.0+.14*halo);
+          vec3 bed = mix(sand, coral, reef);
+          bdepth *= mix(1.0,.62,reef);
+          // แสงระยิบบนพื้นทราย (caustics) แบบเส้นใยบาง ๆ สว่างไม่เท่ากัน ขยับตามผิวคลื่น
+          float caustic = 0.0;
+          if (uLowQ < .5) {
+            vec2 cp = mod((bp*.21 + N.xz*.35)*6.2831853, 6.2831853) - 250.0;
+            vec2 ci = cp; float cc = 1.0;
+            for (int n = 0; n < 4; n++) {
+              float tt = uT*.42*(1.0 - 3.5/float(n+1));
+              ci = cp + vec2(cos(tt-ci.x)+sin(tt+ci.y), sin(tt-ci.y)+cos(tt+ci.x));
+              cc += 1.0/length(vec2(cp.x/(sin(ci.x+tt)/.005), cp.y/(cos(ci.y+tt)/.005)));
+            }
+            cc = 1.17 - pow(cc/4.0, 1.4);
+            caustic = pow(abs(cc), 8.0) * (.55 + .9*vn(bp*.27+uT*.05));
+          }
+          bed *= .9 + caustic*1.1*exp(-bdepth*.17)*nearF*sunVis*mix(1.0,.55,reef);
           vec3 down = sunCol*(.28+.72*max(uSun.y,.1))*sunVis + skyAmb*.75;
-          vec3 through = exp(-vec3(.36,.062,.055)*(wPath+bdepth)*.85);
+          vec3 through = exp(-vec3(.29,.058,.052)*(wPath+bdepth)*.85);
           float deepness = smoothstep(4.0,24.0,column);
           vec3 scatter = mix(vec3(.004,.19,.185),vec3(.003,.04,.078),deepness);
           vec3 wBody = (bed*through*.62 + scatter*(1.0-exp(-wPath*.2))*.78)*down*.5;
@@ -520,7 +549,7 @@ vec4 ripS(vec2 xz){
           if (uFFTon > .5) {
             float fm0 = texture2D(uFfoam,vBase/uFL.x).r, fm1 = texture2D(uFfoam,vBase/uFL.y).g;
             whitecap = (clamp((.55-fm0)*1.5,0.0,1.0)*smoothstep(20.0,60.0,shore) + clamp((.42-fm1)*1.2,0.0,.7)*smoothstep(.45,.7,lace3))
-              *smoothstep(4.0,16.0,d)*clamp(uWindSea,.3,1.5);
+              *smoothstep(4.0,16.0,d)*clamp(uWindSea,.3,1.5)*(1.0-.85*smoothstep(45.0,190.0,distanceToEye))*mix(1.0,.45,uNight);
           }
           float pulse = sin(shore*.62 + uT*1.65 + lace3*13.0);
           float surfW = 1.1 + 3.2*smoothstep(.35,.75,lace3);
@@ -530,6 +559,8 @@ vec4 ripS(vec2 xz){
           float lumpsF = .38*fbm(vBase*.55+fdrift*6.0) + .46*vn(vBase*2.1-fdrift*9.0+slope*.4) + .22*vn(vBase*.23);
           float levelF = 1.04 - fnew*1.02;
           float coverF = smoothstep(levelF-.05,levelF+.17,lumpsF)*smoothstep(.02,.12,fnew);
+          // ไกลตาเกินจะเห็นลายฟอง → ใช้ค่าเฉลี่ยนุ่ม ๆ แทน (ไม่เป็นเส้นขยุกขยุย)
+          coverF = mix(coverF, fnew*.42, smoothstep(28.0,95.0,distanceToEye));
           float thickF = smoothstep(levelF+.05,levelF+.5,lumpsF);
           sea = mix(sea, vec3(.12,.45,.43)*(skyAmb+sunCol*sunVis*.4)*.75, clamp(fnew*.6-coverF*.35,0.0,.45)*.4);
           foam = max(foam, coverF*mix(.45,.95,thickF));
