@@ -103,7 +103,7 @@
         // เปียกมาก (ลงน้ำถึงตัว) → หยุดยืนแล้วสะบัดตัว 1-2 ครั้ง ไล่น้ำ
         const needsShake=w.y>.38 && w.v>(rain?.52:.28);
         const canShake= w.outT>.5 && w.shakeT<0 && n.spd<.25 && j.jy<=.001 &&
-          !j.sleeping && !ho && !ccsRide && !ccsCoaster?.riding && !ccsHold;
+          !j.sleeping && !ho && !ccsRide && !ccsCoaster?.riding && !ccsIsleBoat?.riding && !ccsHold;
         if(needsShake&&canShake)ccsDoShake(n);
       }
     } else w.prevIn = 0;

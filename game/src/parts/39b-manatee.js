@@ -253,6 +253,7 @@
   }
   function mnBond(n, msg) {
     z.manateeBond = (z.manateeBond ?? 0) + n; _t(z);
+    if (typeof ccsIsleXP === "function") ccsIsleXP(8 * n, "ความคุ้นเคย Manatee");
     const unlocked = MANATEE_TRICKS.find(t => t.need === z.manateeBond);
     De(msg + (unlocked ? ` · ปลดล็อก ${unlocked.t}!` : ""), 2400);
     if (z.manateeBond === MANATEE_CALF_BOND) { manateeCalfCheck(); setTimeout(() => De("🍼 ลูก Manatee ว่ายออกมาหาแม่แล้ว!", 2600), 2600); }
@@ -261,6 +262,10 @@
   // ---------- สมองของ Manatee ----------
   function mnPickWild(m) {
     const r = Math.random(), p = m.mom.root.position;
+    m.plotI = -1;
+    // v263: แปลงหญ้าทะเลที่ผู้เล่นปลูกจนโตเต็มที่ Manatee ชอบไปกินก่อน
+    const plot = typeof ccsIslePlotFor === "function" ? ccsIslePlotFor() : null;
+    if (plot && Math.random() < .55) { mnSet("cruise", { tuft: -1 }); m.plotI = plot.i; m.goal.set(plot.x, 0, plot.z); m.next = "graze"; return; }
     if (r < .45) {
       const i = Math.floor(Math.random() * m.tufts.length), t = m.tufts[i];
       mnSet("cruise", { tuft: i }); m.goal.set(t.x, 0, t.z); m.next = "graze";
@@ -312,13 +317,13 @@
       }
       case "graze": {
         const t = m.tufts[m.tuft];
-        goal = t ? mnGoal.set(t.x, 0, t.z) : null;
+        goal = t ? mnGoal.set(t.x, 0, t.z) : m.plotI >= 0 ? mnGoal.set(m.goal.x, 0, m.goal.z) : null;
         Object.assign(want, { speed: .12, amp: .05, freq: .9, depth: wy - floor - .42, walk: 1, hp: -.35, munch: 1, pitch: .38, tuck: .2 });
         if (t) {
           t.eaten = Math.min(1, t.eaten + dt * .07);
           if ((m.t % 1.4) < dt) mnFx("silt", mnTmp.copy(p).addScaledVector(fwd, 1.1).setY(floor + .05));
         }
-        if (m.t > m.dur) mnPickWild(m);
+        if (m.t > m.dur) { if (m.plotI >= 0 && typeof ccsIslePlotGrazed === "function") ccsIslePlotGrazed(m.plotI); mnPickWild(m); }
         break;
       }
       case "rest": {

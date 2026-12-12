@@ -1048,6 +1048,7 @@
     if (ccsRide) return nt(ccsRide.k >= 0 ? "🎡 กำลังชมวิว… ลากจอ/จอยขวา หมุนมุมมอง" : "🎡 กำลังขึ้นกระเช้า…", null, !0);
     if (ccsFW && !Se && e.distanceTo(ccsFW.gate) < 2.2)
       return nt("🎡 ขึ้นชิงช้าสวรรค์ชมวิว 50💰", ccsRideStart);
+    if(typeof ccsIsleAct=="function"&&ccsIsleAct(e))return;   // v263: เรือไปเกาะ · ขุดหาของ · แปลงหญ้าทะเล
     if(manateeAtPier(e))return nt("🌿 เรียก / เล่นกับ Manatee",manateeMenu);
     if (ccsPierEnd(e) && ccsWh) {
       let h = ccsWh.pods.find((f) => f.k === "orca");

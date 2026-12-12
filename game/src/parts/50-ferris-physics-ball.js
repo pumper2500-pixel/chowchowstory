@@ -349,6 +349,7 @@
       (Lt.position.set(ccsRV.x + Math.sin(j.yaw) * Math.cos(n) * t, ccsRV.y + 0.7 + Math.sin(n) * t, ccsRV.z + Math.cos(j.yaw) * Math.cos(n) * t), Lt.lookAt(ccsRV.x, ccsRV.y + 0.6, ccsRV.z));
     }
     if(ccsCoaster?.riding)ccsCoasterCamera();
+    if(ccsIsleBoat?.riding)ccsIsleBoatCamera();   // v263: กล้องตอนล่องเรือไปเกาะ
     ho || (ccsTRCamA = null);
     typeof ccsExamCam == "function" && ccsExamCam(e);   // v204: กล้องตอนตรวจสุขภาพในคลินิก
     if (ccsBath) {
@@ -403,6 +404,7 @@
     const geo=new qe();
     geo.setAttribute("position",new Fe(pos,3));geo.setAttribute("normal",new Fe(norm,3));geo.setAttribute("color",new Fe(colors,3));
     geo.setIndex(Array.from(indices));
+    typeof ccsIsleReady=="function"&&ccsIsleReady({pos,indices});   // v263: พื้นเกาะเดินได้
     const limestone=new bt({vertexColors:true,fog:false});
     // Modulate the baked rock colour in object space so detail also wraps the stacks.
     limestone.onBeforeCompile=shader=>{
