@@ -1,0 +1,14 @@
+// Cloudflare Workers: เว็บหลัก chowchowstory.com ทั้งเว็บ (Next.js static export → โฟลเดอร์ out/)
+// ตั้งค่าใน Cloudflare (Workers Builds): Build command = npm run build · Deploy command = npx wrangler deploy -c wrangler.site.jsonc
+// ไม่มีโค้ดฝั่งเซิร์ฟเวอร์ · ไฟล์เกมหนัก (.glb/.mp3) อยู่ใน out/farm ด้วย (vercel-prune ทำงานเฉพาะบน Vercel)
+// wrangler.jsonc เดิมยังเป็นของ chowchowstory-cdn (ไฟล์เกม) ห้ามแก้ปนกัน
+{
+  "name": "chowchowstory",
+  "compatibility_date": "2025-09-01",
+  "assets": {
+    "directory": "./out",
+    "not_found_handling": "404-page",
+    "html_handling": "auto-trailing-slash"
+  },
+  "workers_dev": true
+}
