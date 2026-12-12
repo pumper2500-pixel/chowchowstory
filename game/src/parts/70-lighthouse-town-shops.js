@@ -2349,6 +2349,7 @@
       ccsTreeWind(t),
       ccsVolcanoTick(Math.min(0.05, e), t),
       ccsSeaRocksTick(Math.min(0.05, e), t),
+      ccsUwTick(Math.min(0.05, e)),
       tl.update(e),
       ccsWTick(e),
       ccsSafe(ccsRipFeed, Math.min(0.05, e), t),

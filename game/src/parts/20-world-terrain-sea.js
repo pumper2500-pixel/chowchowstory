@@ -548,7 +548,8 @@ vec4 ripS(vec2 xz){
           float whitecap = 0.0;
           if (uFFTon > .5) {
             float fm0 = texture2D(uFfoam,vBase/uFL.x).r, fm1 = texture2D(uFfoam,vBase/uFL.y).g;
-            whitecap = (clamp((.55-fm0)*1.5,0.0,1.0)*smoothstep(20.0,60.0,shore) + clamp((.42-fm1)*1.2,0.0,.7)*smoothstep(.45,.7,lace3))
+            float capPatch = smoothstep(.42,.72,vn(vBase*.022+fdrift*1.5));
+            whitecap = (clamp((.44-fm0)*1.4,0.0,1.0)*smoothstep(20.0,60.0,shore) + clamp((.33-fm1)*1.1,0.0,.6)*smoothstep(.5,.75,lace3))*capPatch
               *smoothstep(4.0,16.0,d)*clamp(uWindSea,.3,1.5)*(1.0-.85*smoothstep(45.0,190.0,distanceToEye))*mix(1.0,.45,uNight);
           }
           float pulse = sin(shore*.62 + uT*1.65 + lace3*13.0);
@@ -556,7 +557,8 @@ vec4 ripS(vec2 xz){
           float surf = (clamp(.9-shore/(surfW*.9),0.0,.9) + smoothstep(.7,.98,pulse)*clamp(1.0-shore/(surfW*2.8),0.0,1.0)*.6)
             *(1.0-step(63.0,shore))*clamp(.55+.45*uSea,.6,1.4);
           float fnew = clamp(whitecap + surf*(.55+.5*lace3)*smoothstep(1.0,6.0,d), 0.0, 1.1);
-          float lumpsF = .38*fbm(vBase*.55+fdrift*6.0) + .46*vn(vBase*2.1-fdrift*9.0+slope*.4) + .22*vn(vBase*.23);
+          vec2 qa = vec2(dot(vBase,vec2(.989,.149))*.55, dot(vBase,vec2(-.149,.989))*1.5);   // ฟองยืดไปตามแนวสันคลื่น
+          float lumpsF = .42*fbm(qa*.6+fdrift*6.0) + .38*vn(qa*1.9-fdrift*9.0+slope*.4) + .25*vn(vBase*.23);
           float levelF = 1.04 - fnew*1.02;
           float coverF = smoothstep(levelF-.05,levelF+.17,lumpsF)*smoothstep(.02,.12,fnew);
           // ไกลตาเกินจะเห็นลายฟอง → ใช้ค่าเฉลี่ยนุ่ม ๆ แทน (ไม่เป็นเส้นขยุกขยุย)

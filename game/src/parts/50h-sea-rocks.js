@@ -82,9 +82,8 @@
       g.add(bush);
       K.add(g);
       pt.push({ x: def.x, z: def.z, hw: def.r * .95, hd: def.r * .95 });
-      ccsSeaRockList.push({ def, g, next: 0 });
+      ccsSeaRockList.push({ def, g });
     }
-    window.__rockCrash = (i = 0, s = 1) => ccsSeaRockList[i] && ccsRockCrash(ccsSeaRockList[i], s);   // ดีบัก: สั่งคลื่นกระแทก
   }
   // ===== เสียงคลื่นแตกกระแทกหิน: ตูมทุ้ม + ซ่าคลื่นแตก + ละอองตกเปาะแปะ =====
   function ccsRockCrashSfx(strength, pos) {
@@ -114,65 +113,98 @@
     layer("bandpass", 1500, 420, .7, .06, .75, 1.9, .03, 1);      // ซ่า
     layer("highpass", 2600, 4200, .5, .25, .22, 2.4, .2, 1.3);   // ละอองตก
   }
-  // ===== น้ำกระเซ็นตอนคลื่นกระแทก =====
-  function ccsRockCrash(rk, strength) {
-    const { def, g } = rk, wy = ccsSeaH(def.x, def.z + def.r);
-    const d = Lt.position.distanceTo(g.position), L = ccsWLvl() * Math.max(.3, Math.min(1, 1.5 - d / 120));
-    const big = Math.max(1, Math.min(3, d / 28)), s = strength;
+  // ===== v269: คลื่นกระแทกตามหลักฟิสิกส์ =====
+  // ทิศคลื่น = ทิศเดินทางของคลื่นใหญ่จริง (ccsOceanWaves[0]) · ความเร็วเฟส c = ω/k
+  // ความสูงที่น้ำวิ่งขึ้นหน้าหิน (run-up) ≈ ความสูงคลื่น × 1.4–2.6 (มากขึ้นเมื่อพายุ) → ความเร็วพุ่ง v = √(2gR)
+  // ละอองเล็ก/หมอกน้ำโดนลมพัดไปตามทิศลมจริง (h0.windHeading) แรงตามสภาพอากาศ หยดใหญ่ไปตามโมเมนตัมคลื่นแล้วตกตามแรงโน้มถ่วง
+  var ccsCrashSites = [];
+  function ccsWaveDir() {
+    const [kx, kz, w] = ccsOceanWaves[0], k = Math.hypot(kx, kz);
+    return { x: kx / k, z: kz / k, c: w / k };
+  }
+  function ccsWindNow() {
+    const dir = h0.windHeading?.value ?? new H(1, 0, 0), storm = h0.storm.value, rain = h0.rain.value;
+    const speed = 2.5 + 3 * Math.max(0, (ccsWindSea ?? 1) - .4) + 9 * storm + 4 * rain;   // m/s
+    return { x: dir.x * speed, z: dir.z * speed, speed };
+  }
+  function ccsRockCrash(site, waveH) {
+    const wd = ccsWaveDir(), wind = ccsWindNow(), storm = h0.storm.value;
+    const cx = site.x, cz = site.z, R = site.r;
+    // ด้านที่หันรับคลื่น (ต้นทางคลื่น)
+    const fx = cx - wd.x * R, fz = cz - wd.z * R;
+    const wy = ccsSeaH(fx, fz);
+    // หน้าหินชันเกือบตั้งฉาก: แรงกระแทกดันน้ำพุ่งได้ 2.2–3.4 เท่าของความสูงคลื่น (ยอด–ท้องคลื่น ≈ 2h)
+    const runUp = Math.max(.3, waveH * 2) * (2.2 + 1.2 * Math.random() + 1.2 * storm) * (site.runUp ?? 1);
+    const vUp = Math.min(14, Math.sqrt(2 * 9.81 * runUp));
+    const s = Math.min(1.8, waveH / .38 * (1 + .5 * storm));
+    const d = Lt.position.distanceTo(new H(fx, wy, fz)), L = ccsWLvl() * Math.max(.3, Math.min(1, 1.5 - d / 130));
+    const big = Math.max(1, Math.min(1.8, d / 40));
     const lightF = .07 + .93 * h0.daylight.value;
-    // คลื่นวิ่งเข้าฝั่ง (-z) → ด้านที่โดนกระแทกคือด้านทะเล (+z)
-    const n = Math.round((220 + 240 * s) * L);
+    const tx = -wd.z, tz = wd.x;   // แนวขนานหน้าหิน
+    const arc = Math.min(1.25, (site.arc ?? 1.1)), mass = site.mass ?? 1;
+    const face = (a) => {   // จุดบนหน้าหินที่มุม a (เรเดียน) จากแนวรับคลื่น
+      const ca = Math.cos(a), sa = Math.sin(a);
+      const nx = -wd.x * ca + tx * sa, nz = -wd.z * ca + tz * sa;
+      return { x: cx + nx * R, z: cz + nz * R, nx, nz, w: ca };
+    };
+    // 1) หยดน้ำ: พุ่งขึ้นตาม run-up, ไปตามโมเมนตัมคลื่น (ข้ามหิน) บางส่วนสะท้อนกลับ, หยดเล็กโดนลมพาไปมากกว่า
+    const n = Math.round((150 + 220 * s) * L);
     for (let i = 0; i < n; i++) {
-      const a = (Math.random() - .5) * 2.4, ca = Math.sin(a), sa = Math.cos(a);
-      const x = def.x + ca * def.r * .95, z = def.z + sa * def.r * .95, y = wy + Math.random() * .5;
-      const up = (4.2 + Math.random() * 5.5) * s * (1 - .35 * Math.abs(a) / 1.2);
-      const out = .6 + Math.random() * 2.2, back = Math.random() < .35 ? -(1 + Math.random() * 2.5) : 0;
-      ccsWDrop(x, y, z, ca * out, up, sa * out + back, (.04 + Math.random() * .08) * big, wy, 1, Math.random() * .28, .9 * lightF, .12, .045);
+      const f = face((Math.random() - .5) * 2 * arc), hit = Math.max(.2, f.w);
+      const size = .025 + Math.random() * .07, windK = .045 / size * .35;
+      const up = vUp * hit * (.55 + Math.random() * .6);
+      const carry = wd.c * (.08 + Math.random() * .28) * hit, bounce = -(.4 + Math.random() * 1.6) * (Math.random() < .4 ? 1 : 0);
+      ccsWDrop(f.x - f.nx * .2, wy + Math.random() * .4, f.z - f.nz * .2,
+        wd.x * carry + f.nx * bounce + tx * (Math.random() - .5) * 1.6 + wind.x * windK,
+        up,
+        wd.z * carry + f.nz * bounce + tz * (Math.random() - .5) * 1.6 + wind.z * windK,
+        size * big, wy, 1, Math.random() * .22 * hit, .9 * lightF, .1, .04);
     }
-    // ม่านน้ำพุ่งสูงไต่หน้าผาหิน
-    for (let i = 0; i < 34 * s * L; i++) {
-      const a = (Math.random() - .5) * 1.4;
-      ccsWDrop(def.x + Math.sin(a) * def.r * .85, wy + .3, def.z + Math.cos(a) * def.r * .85, Math.sin(a) * .8, (7 + Math.random() * 3.5) * s, -.6 - Math.random(), (.06 + Math.random() * .09) * big, wy, 1, .08 + Math.random() * .2, .9, .2, .06);
+    // 2) ก้อนน้ำขาวขุ่นที่ไต่หน้าหินขึ้นไปแล้วตกกลับ (แรงโน้มถ่วงเต็ม)
+    for (let i = 0; i < (18 + 22 * s) * L * mass; i++) {
+      const f = face((Math.random() - .5) * 2 * arc * .9), hit = Math.max(.25, f.w);
+      ccsWEmit(1, f.x - f.nx * .3, wy + .2 + Math.random() * .5, f.z - f.nz * .3,
+        wd.x * wd.c * .12 + f.nx * -.4 + wind.x * .05, vUp * hit * (.35 + Math.random() * .4), wd.z * wd.c * .12 + f.nz * -.4 + wind.z * .05,
+        1 + Math.random() * .6, (.45 + Math.random() * .6) * Math.min(1.5, s + .2) * big * (.6 + .4 * mass), .3, .9, (.55 + .3 * mass) * lightF, 1.1, Math.random() * .12);
     }
-    // ก้อนน้ำขาวขุ่นพุ่งขึ้นแล้วตกกลับ (ตัวหลักของคลื่นแตก)
-    for (let i = 0; i < (26 + 26 * s) * L; i++) {
-      const a = (Math.random() - .5) * 2, up = (3 + Math.random() * 4.5) * s;
-      ccsWEmit(1, def.x + Math.sin(a) * def.r * .9, wy + .3 + Math.random() * .6, def.z + Math.cos(a) * def.r * .9,
-        Math.sin(a) * (.8 + Math.random() * 1.5), up, Math.cos(a) * (.8 + Math.random() * 1.5) - .5,
-        1.1 + Math.random() * .7, (.55 + Math.random() * .7) * Math.min(1.5, s + .2) * big * .42, .25, .75, .85 * lightF, 1.1, Math.random() * .15);
+    // 3) ละอองหมอก: แรงต้านอากาศสูง → ลอยไปตามลมจริง จางหายใน 2–4 วิ
+    for (let i = 0; i < (5 + 7 * s) * L * (1 + storm); i++) {
+      const f = face((Math.random() - .5) * 2 * arc), lift = .4 + Math.random() * runUp * .7;
+      ccsWEmit(1, f.x, wy + lift, f.z, wind.x * .8, .5 + Math.random() * .8, wind.z * .8,
+        2 + Math.random() * 1.8, (.6 + Math.random() * .8) * Math.min(1.6, s + .3), .12, -.01, .17 * lightF, 1.7, .15 + Math.random() * .5);
     }
-    // ละอองฟุ้งลอยตามลม
-    const wind = h0.windHeading?.value ?? new H(1, 0, 0);
-    for (let i = 0; i < (6 + 8 * s) * L; i++) {
-      const a = (Math.random() - .5) * 2.6;
-      ccsWEmit(1, def.x + Math.sin(a) * def.r, wy + .6 + Math.random() * 2.4 * s, def.z + Math.cos(a) * def.r,
-        Math.sin(a) * 1.4 + wind.x * 1.2, 1 + Math.random() * 1.6 * s, Math.cos(a) * 1.4 + wind.z * 1.2,
-        2.2 + Math.random() * 1.8, (.6 + Math.random() * .8) * Math.min(1.6, s + .3), 1.1, -.015, .18 * lightF, 1.6, .1 + Math.random() * .5);
+    // 4) ฟองขาวแผ่บนผิวน้ำ: ไหลอ้อมหินไปด้านหลังตามทิศคลื่น
+    for (let i = 0; i < (16 + 18 * s) * L * (.5 + .5 * mass); i++) {
+      const f = face((Math.random() - .5) * 2 * (arc + .5)), r = .2 + Math.random() * 1.4;
+      ccsWEmit(3, f.x + f.nx * r + wd.x * Math.random() * R * .6, wy + .02, f.z + f.nz * r + wd.z * Math.random() * R * .6, 0, 0, 0,
+        3 + Math.random() * 3, (.6 + Math.random() * 1.1) * Math.min(1.5, s + .2), 0, 0, .75 * Math.max(.3, lightF), 1.3, .25 + Math.random() * .6);
     }
-    // ฟองขาวแผ่บนผิวน้ำรอบหินแล้วค่อย ๆ แตกตัว
-    for (let i = 0; i < (16 + 16 * s) * L; i++) {
-      const a = (Math.random() - .5) * 4.2, r = def.r * (.95 + Math.random() * .7);
-      ccsWEmit(3, def.x + Math.sin(a) * r, wy + .02, def.z + Math.cos(a) * r, 0, 0, 0,
-        3 + Math.random() * 3, (.6 + Math.random() * 1.1) * Math.min(1.5, s + .2), 0, 0, .75, 1.3, .25 + Math.random() * .6);
-    }
-    ccsRockCrashSfx(s, g.position);
+    ccsRockCrashSfx(Math.min(1.4, s), new H(fx, wy, fz));
+  }
+  // จุดที่คลื่นกระแทก: โขดหิน + ฐานหินประภาคาร
+  function ccsCrashSitesInit() {
+    if (ccsCrashSites.length) return;
+    for (const rk of ccsSeaRockList) ccsCrashSites.push({ x: rk.def.x, z: rk.def.z, r: rk.def.r, arc: 1.1, next: 0 });
+    ccsCrashSites.push({ x: 41.05, z: 166, r: 8.4, arc: .8, runUp: 1.1, mass: .35, next: 0 });   // ฐานประภาคารเตี้ย: คลื่นซัดขึ้นหิน/ทราย ฟองเยอะ น้ำพุ่งพอประมาณ
+    window.__rockCrash = (i = 0, h = .5) => ccsCrashSites[i] && ccsRockCrash(ccsCrashSites[i], h);   // ดีบัก
+    window.__crashSites = ccsCrashSites;
   }
   function ccsSeaRocksTick(dt, time) {
-    if (!ccsSeaRockList.length) return;
-    for (const rk of ccsSeaRockList) {
-      const { def } = rk, h = ccsSeaH(def.x, def.z + def.r * 1.2) - Ph;
-      if (rk.pt === undefined) { rk.pt = time; rk.prev = h; rk.up = time; continue; }
-      const step = time - rk.pt;
-      if (step <= 0) continue;
-      const rising = h > rk.prev;
-      // ยอดคลื่นมาถึงหน้าหิน (ระดับน้ำหยุดสูงขึ้นหลังจากขึ้นมาสักพัก) → กระแทก แรงตามความสูงคลื่นลูกนั้น
-      if (!rising && rk.wasUp && time - rk.up > .5 && time > rk.next && rk.prev > .08) {
-        const s = Math.max(.45, Math.min(1.6, rk.prev / .36)) * (.85 + Math.random() * .3);
-        ccsRockCrash(rk, s);
-        rk.next = time + 2.6 + Math.random() * 1.5;
+    ccsCrashSitesInit();
+    const wd = ccsWaveDir();
+    for (const st of ccsCrashSites) {
+      // วัดระดับน้ำหน้าหินด้านรับคลื่น
+      const h = ccsSeaH(st.x - wd.x * st.r * 1.15, st.z - wd.z * st.r * 1.15) - Ph;
+      if (st.pt === undefined) { st.pt = time; st.prev = h; st.up = time; continue; }
+      if (time - st.pt <= 0) continue;
+      const rising = h > st.prev;
+      // ยอดคลื่นมาถึง (น้ำหยุดสูงขึ้นหลังจากขึ้นมาสักพัก) → กระแทก แรงตามความสูงคลื่นลูกนั้นจริง
+      if (!rising && st.wasUp && time - st.up > .5 && time > st.next && st.prev > .08) {
+        ccsRockCrash(st, st.prev);
+        st.next = time + 2.2 + Math.random() * 1.2;
       }
-      if (rising && !rk.wasUp) rk.up = time;
-      rk.wasUp = rising;
-      rk.prev = h; rk.pt = time;
+      if (rising && !st.wasUp) st.up = time;
+      st.wasUp = rising;
+      st.prev = h; st.pt = time;
     }
   }
