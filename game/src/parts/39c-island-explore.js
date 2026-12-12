@@ -30,7 +30,7 @@
   ];
   const ISLE_FARE = 20, ISLE_RIDE_SPEED = 12, ISLE_STAGE_MS = 5 * 60 * 1000;
   const ISLE_PLOTS = [[-4.8, 10.2], [-6.6, 10.8], [-8.4, 11.4], [-10.2, 12], [-5.4, 12.8], [-7.2, 13.4], [-9, 14], [-10.8, 14.6]].map(([x, zz]) => new H(x, 0, Rt + zz));
-  const ISLE_PIER_MOOR = new H(3.45, 0, Rt + 21.2);
+  const ISLE_PIER_MOOR = new H(3.25, 0, Rt + 19.6);
   let ccsIsleData = null, ccsIsleHM = null, ccsIsleBoat = null, ccsIsleFx = null, ccsIsleOn = false, ccsIsleSeen = false;
 
   function ccsIsleSave() {
@@ -103,8 +103,12 @@
     if (!ccsIsleHM) return null;
     const lx = x - ISLE.ox, lz = zz - ISLE.oz;
     if (lz < -82 || lz > 88 || lx < -150 || lx > 160) return null;
+    // v264: ท่าเทียบเรือไม้ยื่นลงน้ำเดินได้ · สิ่งก่อสร้างใหญ่กันไม่ให้เดินทะลุ
+    const Jt = typeof ISLE_JETTY !== "undefined" ? ISLE_JETTY : null;
+    if (Jt && lx > Jt.x0 && lx < Jt.x1 && lz > Jt.z0 && lz < Jt.z1) return Ph + Jt.y;
     const h = ccsIsleLocalH(lx, lz);
     if (h < .3) return null;
+    if (typeof ISLE_BLOCKS !== "undefined") for (const b of ISLE_BLOCKS) if ((lx - b.x) ** 2 + (lz - b.z) ** 2 < b.r * b.r) return null;
     const dx = ccsIsleLocalH(lx + .5, lz) - ccsIsleLocalH(lx - .5, lz), dz = ccsIsleLocalH(lx, lz + .5) - ccsIsleLocalH(lx, lz - .5);
     if (Math.hypot(dx, dz) > 1.6) return null;
     return Ph + h;
@@ -118,46 +122,110 @@
   }
 
   // ---------- เรือ ----------
+  // v264: เรือหางยาวของลุงทะเล — หัวเรืองอนประดับผ้าสามสีกับพวงมาลัย หลังคากันแดด เครื่องยนต์หางยาว
+  function ccsIsleWoodTex() {
+    return ccsTexC(512, 256, (g, w, h) => {
+      g.fillStyle = "#9a6a3e"; g.fillRect(0, 0, w, h);
+      for (let k = 0; k < 8; k++) {   // แผ่นไม้ตามความยาวเรือ
+        const y = k * h / 8, tone = 145 + ((k * 37) % 40);
+        g.fillStyle = `rgb(${tone},${Math.round(tone * .68)},${Math.round(tone * .42)})`; g.fillRect(0, y, w, h / 8);
+        g.fillStyle = "#4a2d17"; g.fillRect(0, y, w, 2);
+        for (let q = 0; q < 26; q++) {
+          g.strokeStyle = `rgba(70,40,20,${.08 + Math.random() * .14})`; g.lineWidth = 1 + Math.random();
+          const yy = y + 3 + Math.random() * (h / 8 - 5), x0 = Math.random() * w;
+          g.beginPath(); g.moveTo(x0, yy); g.bezierCurveTo(x0 + 60, yy + 3 * Math.random(), x0 + 120, yy - 3 * Math.random(), x0 + 200, yy); g.stroke();
+        }
+        g.fillStyle = "#3a2412"; for (let q = 0; q < 5; q++) g.fillRect(Math.random() * w, y + h / 16, 3, 3);   // หมุด
+      }
+    });
+  }
   function ccsIsleMakeBoat() {
-    const g = new J(), L = 4.4, N = 22, M = 9, verts = [], cols = [], idx = [];
+    const g = new J(), L = 6.6, N = 40, M = 12, verts = [], cols = [], uvs = [], idx = [];
+    const width = t => .74 * (t < .1 ? .74 + 2.6 * t : 1) * (1 - Math.pow(Math.max(0, (t - .5) / .5), 1.9));
+    const sheer = t => .56 + .22 * Math.pow(Math.max(0, (t - .55) / .45), 2) + 1.15 * Math.pow(Math.max(0, (t - .86) / .14), 2.4);
+    const keel = t => -.36 * Math.pow(Math.sin(Math.PI * Math.min(1, Math.max(.06, t))), .35) - .04;
     for (let i = 0; i <= N; i++) {
-      const t = i / N * 2 - 1, zz = t * L / 2;
-      const bow = t > 0 ? Math.pow(t, 2.2) : Math.pow(-t, 6) * .45;
-      const w = .82 * Math.sqrt(Math.max(0, 1 - bow)), sheer = .62 + .22 * Math.max(0, t) ** 2;
+      const t = i / N, zz = (t - .5) * L, w = width(t), top = sheer(t), bot = keel(t);
       for (let k = 0; k <= M; k++) {
-        const a = (k / M) * Math.PI - Math.PI / 2;
-        const y = sheer - (.7 + .1 * (1 - Math.abs(t))) * Math.cos(a) * Math.cos(a * .35) - .0;
-        verts.push(w * Math.sin(a), y * (w > .05 ? 1 : .6), zz);
-        const band = y > sheer - .14 ? [0.07, .45, .55] : y > -.02 ? [.96, .95, .9] : [.62, .16, .12];
+        const a = (k / M) * Math.PI - Math.PI / 2, c = Math.cos(a);
+        const y = top - (top - bot) * Math.pow(c, 1.5);
+        verts.push(w * Math.sin(a) * (1 - .12 * c), y, zz + (t > .86 ? -.18 * (1 - c) * (t - .86) / .14 : 0));
+        uvs.push(t * 3, k / M);
+        const band = y > top - .13 ? [.12, .38, .78] : y > top - .19 ? [.96, .95, .9] : y < -.18 ? [.42, .2, .14] : [1, 1, 1];
         cols.push(...band);
         if (i < N && k < M) { const p = i * (M + 1) + k; idx.push(p, p + M + 1, p + 1, p + 1, p + M + 1, p + M + 2); }
       }
     }
     const geo = new qe();
-    geo.setAttribute("position", new Fe(verts, 3)); geo.setAttribute("color", new Fe(cols, 3)); geo.setIndex(idx); geo.computeVertexNormals();
-    const hull = new R(geo, new bt({ vertexColors: true, side: Ke }));
-    g.add(hull);
-    const wood = new bt({ color: 0xa8754a }), dark = new bt({ color: 0x3a3f46 });
-    const deck = new R(new ee(1.25, .06, 3.3), wood); deck.position.set(0, .02, -.1); g.add(deck);
-    for (const zz of [-.9, .55]) { const seat = new R(new ee(1.4, .08, .42), wood); seat.position.set(0, .32, zz); g.add(seat); }
-    const rim = new R(new ee(.08, .08, 3.6), wood);
-    for (const x of [-.74, .74]) { const r2 = rim.clone(); r2.position.set(x, .66, -.15); g.add(r2); }
-    const motor = new R(new ee(.34, .5, .38), dark); motor.position.set(0, .55, -2.25); g.add(motor);
-    const cap = new R(new ee(.3, .14, .34), new bt({ color: 0xf2b23a })); cap.position.set(0, .86, -2.25); g.add(cap);
-    const mast = new R(new re(.03, .03, 1.3, 6), wood); mast.position.set(0, 1.25, 1.45); g.add(mast);
-    const flag = new R(new Te(.55, .34), new bt({ color: 0xff6f61, side: Ke })); flag.position.set(.28, 1.72, 1.45); flag.rotation.y = Math.PI / 2; g.add(flag);
-    const ring = new R(new vt(.22, .07, 6, 14), new bt({ color: 0xff7d3a })); ring.position.set(.8, .55, .9); ring.rotation.y = Math.PI / 2; g.add(ring);
+    geo.setAttribute("position", new Fe(verts, 3)); geo.setAttribute("color", new Fe(cols, 3)); geo.setAttribute("uv", new Fe(uvs, 2));
+    geo.setIndex(idx); geo.computeVertexNormals();
+    const woodMap = ccsIsleWoodTex(); woodMap.wrapS = woodMap.wrapT = gn; woodMap.anisotropy = 4;
+    const hull = new R(geo, new X({ map: woodMap, vertexColors: true, side: Ke, roughness: .62 }));
+    hull.castShadow = hull.receiveShadow = true; g.add(hull);
+    const wood = new X({ map: woodMap, color: 0xc89a6a, roughness: .7 }), dark = new X({ color: 0x3b2a1e, roughness: .8 });
+    // ราวกราบเรือตามแนวโค้ง
+    for (const side of [-1, 1]) {
+      const pts = []; for (let i = 0; i <= 24; i++) { const t = .02 + i / 24 * .9; pts.push(new H(side * width(t) * .99, sheer(t) + .02, (t - .5) * L)); }
+      const rail = new R(new Yi(new Xi(pts), 48, .045, 6, false), dark); rail.castShadow = true; g.add(rail);
+    }
+    const floor = new R(new ee(1.0, .04, 4.6), wood); floor.position.set(0, -.12, -.2); g.add(floor);
+    for (const zz of [-2.35, -.6, 1.2]) { const seat = new R(new ee(width(.5 + zz / L) * 1.9, .07, .34), wood); seat.position.set(0, .3, zz); seat.castShadow = true; g.add(seat); }
+    // หลังคากันแดดลายทาง
+    const stripe = ccsTexC(256, 64, (c, w, h) => { for (let k = 0; k < 8; k++) { c.fillStyle = k % 2 ? "#f4f1e6" : "#2f7fc9"; c.fillRect(k * w / 8, 0, w / 8, h); } c.fillStyle = "#e5553b"; c.fillRect(0, h - 8, w, 8); });
+    const roof = new R(new re(1.05, 1.05, 2.4, 18, 1, true, Math.PI - 1.05, 2.1), new X({ map: stripe, side: Ke, roughness: .85 }));
+    roof.rotation.set(Math.PI / 2, 0, 0); roof.scale.set(.62, 1, .28); roof.position.set(0, 1.58, .35); g.add(roof);
+    const poles = [];
+    for (const x of [-.55, .55]) for (const zz of [-.8, 1.5]) { const pole = new R(new re(.025, .025, 1.45, 6), dark); pole.position.set(x * (zz > 0 ? .9 : 1), 1.0, zz); g.add(pole); poles.push(pole); }
+    // หัวเรือ: ผ้าสามสีกับพวงมาลัย
+    const tipT = .995, tip = new H(0, sheer(tipT) - .05, (tipT - .5) * L - .17);
+    const ribbons = [];
+    [0xff4f8b, 0xffd23f, 0x3cc47c, 0xff7a2f, 0x9b6bff].forEach((col, k) => {
+      const rb = new R(new Te(.09, .75, 1, 6), new X({ color: col, side: Ke, roughness: .9 }));
+      rb.geometry.translate(0, -.375, 0); rb.position.copy(tip).add(new H((k - 2) * .05, .02, -.05)); g.add(rb); ribbons.push(rb);
+    });
+    const garland = new J(); garland.position.copy(tip).add(new H(0, -.25, -.12));
+    for (let k = 0; k < 14; k++) {
+      const a = k / 14 * Math.PI * 2, f = new R(new we(.055, 7, 5), new X({ color: k % 3 ? 0xffa21a : 0xffe36e, roughness: .8 }));
+      f.position.set(Math.cos(a) * .2, Math.sin(a) * .2 * .55 - .1, Math.sin(a) * .06); garland.add(f);
+    }
+    g.add(garland);
+    // เครื่องยนต์หางยาว: ตัวเครื่องบนแกนหมุน + เพลายาวลงน้ำ + ใบพัด + คันบังคับ
+    const motor = new J(); motor.position.set(0, .62, -3.15); g.add(motor);
+    const red = new X({ color: 0xd8352a, roughness: .45, metalness: .25 }), steel = new X({ color: 0x9aa3ab, roughness: .35, metalness: .7 });
+    const block = new R(new ee(.42, .36, .55), red); block.position.set(0, .12, 0); block.castShadow = true; motor.add(block);
+    const head = new R(new re(.13, .13, .5, 12), steel); head.rotation.z = Math.PI / 2; head.position.set(0, .34, .02); motor.add(head);
+    const tank = new R(new re(.12, .12, .36, 12), red); tank.rotation.x = Math.PI / 2; tank.position.set(0, .4, -.18); motor.add(tank);
+    const shaft = new R(new re(.035, .035, 3.4, 8), steel); shaft.rotation.x = Math.PI / 2 - .26; shaft.position.set(0, -.38, -1.62); motor.add(shaft);
+    const prop = new J(); prop.position.set(0, -.82, -3.27); motor.add(prop);
+    for (let k = 0; k < 3; k++) { const blade = new R(new ee(.05, .26, .02), steel); blade.position.y = .12; const hub = new J(); hub.rotation.z = k * 2.094; hub.add(blade); prop.add(hub); }
+    const tiller = new R(new re(.025, .025, 1.1, 6), dark); tiller.rotation.x = Math.PI / 2 + .35; tiller.position.set(0, .3, .62); motor.add(tiller);
+    const grip = new R(new re(.04, .04, .18, 8), new X({ color: 0x222222 })); grip.rotation.x = Math.PI / 2 + .35; grip.position.set(0, .12, 1.12); motor.add(grip);
     g.traverse(o => { if (o.isMesh) o.castShadow = true; });
-    g.userData.flag = flag;
+    g.userData = { ribbons, prop, motor, garland, roof, poles };
     return g;
   }
+  // ลุงทะเล: ตัวละครชุดเดียวกับชาวเมือง หมวกกัปตัน เสื้อกั๊กกะลาสี เครางาม
+  function ccsIsleMakeUncle() {
+    if (typeof ko === "undefined" || !ko) return null;
+    try {
+      const rig = Zr(["Body_10", "Ears_10", "Male_Emotion_Happy_01", "Hat_19", "Outwear_06", "Pants_03", "Shoe_Slippers_02", "Beard_02"], 1.5);
+      K.add(rig.root); return rig;
+    } catch (e) { console.warn("Uncle", e); return null; }
+  }
+  const ISLE_UNCLE_LINES = {
+    go: ["ลุงทะเล: จับให้แน่นนะข้าวต้ม ออกเรือล่ะ! ⛵", "ลุงทะเล: วันนี้คลื่นสวย ไปเกาะกันเลย 🌊", "ลุงทะเล: ระวังหมวกปลิวนะเจ้าตัวฟู!"],
+    arrive: ["ลุงทะเล: ถึงอ่าวพระจันทร์แล้ว ลุงรอตรงท่าเทียบเรือนะ ⚓", "ลุงทะเล: ไปสำรวจให้สนุก กลับมาเรียกลุงได้เลย", "ลุงทะเล: ลองดมกลิ่นหาของลับดูสิ 👃"],
+    back: ["ลุงทะเล: กลับบ้านกัน วันนี้ได้อะไรมาบ้าง?", "ลุงทะเล: เหนื่อยไหม นั่งพักในเรือได้เลย"],
+    home: ["ลุงทะเล: ถึงท่าแล้ว ไว้ไปเกาะกันอีกนะ 👋"],
+  };
+  const ccsIsleSay = k => { const l = ISLE_UNCLE_LINES[k]; De(l[Math.floor(Math.random() * l.length)], 3000); };
   function ccsIsleCovePoints() {
-    return { moor: new H(ISLE.ox + 70, 0, ISLE.oz + 8.6), land: new H(ISLE.ox + 70, 0, ISLE.oz + 18.5) };
+    return { moor: new H(ISLE.ox + 70.1, 0, ISLE.oz + 7.2), land: new H(ISLE.ox + 68.2, 0, ISLE.oz + 9.6) };
   }
   function ccsIsleBuildWorld() {
     if (ccsIsleBoat) return;
     const boat = ccsIsleMakeBoat(); K.add(boat);
-    ccsIsleBoat = { boat, riding: false, rider: new H(), t: 0, yaw: 0, bob: Math.random() * 6 };
+    ccsIsleBoat = { boat, riding: false, rider: new H(), t: 0, yaw: 0, bob: Math.random() * 6, uncle: ccsIsleMakeUncle(), seat: new H(), spin: 0 };
     ccsIsleFx = ccsIsleMakeFx();
     ccsIslePlotsBuild();
     ccsIslePlaceBoat();
@@ -182,9 +250,9 @@
     const p2 = dir === "go" ? new H(d.x - 4, 0, d.z - 55) : new H(d.x + 3, 0, d.z + 45);
     B.path = [a, p1, p2, d]; B.dir = dir; B.t = 0; B.riding = true;
     B.len = a.distanceTo(p1) + p1.distanceTo(p2) + p2.distanceTo(d);
-    j.yaw = B.yaw + Math.PI; j.pitch = .25;
+    j.yaw = B.yaw + Math.PI - .75; j.pitch = .42;
     qs(); ke("pop");
-    De(dir === "go" ? "⛵ ออกเรือไปเกาะ! ลากจอเพื่อหมุนดูวิวได้" : "⛵ ล่องเรือกลับท่าเรือ", 2600);
+    ccsIsleSay(dir === "go" ? "go" : "back");
     Ai?.("boat");
   }
   function ccsIsleBezier(P, t, out) {
@@ -215,14 +283,30 @@
       if (B.t >= 1) ccsIsleArrive();
     }
     const sea = ccsSeaH(bp.x, bp.z);
-    bp.y = sea - .18 + .05 * Math.sin(B.bob * 1.7);
+    bp.y = sea - .06 + .05 * Math.sin(B.bob * 1.7);
     const fx = Math.sin(B.yaw), fz = Math.cos(B.yaw);
     const pitch = (ccsSeaH(bp.x - fx * 1.6, bp.z - fz * 1.6) - ccsSeaH(bp.x + fx * 1.6, bp.z + fz * 1.6)) * .25 + .04 * Math.sin(B.bob * 1.3);
     const roll = (ccsSeaH(bp.x + fz * .7, bp.z - fx * .7) - ccsSeaH(bp.x - fz * .7, bp.z + fx * .7)) * .4 + .05 * Math.sin(B.bob * 1.1 + 1);
     B.boat.rotation.set(pitch, B.yaw, roll, "YXZ");
-    B.boat.userData.flag.rotation.x = .25 * Math.sin(B.bob * 6);
     B.boat.updateMatrixWorld();
-    B.rider.set(0, .42, .35).applyMatrix4(B.boat.matrixWorld);
+    B.rider.set(0, .36, .55).applyMatrix4(B.boat.matrixWorld);
+    // ลุงทะเลนั่งท้ายเรือจับคันบังคับ · ใบพัด ผ้า และเครื่องยนต์ขยับตามความเร็ว
+    const U = B.boat.userData, pace = B.riding ? Math.sin(Math.PI * B.t) : 0;
+    B.spin += dt * (4 + 40 * pace); U.prop.rotation.z = B.spin;
+    U.motor.rotation.y = B.riding ? .08 * Math.sin(B.bob * .7) : .02 * Math.sin(B.bob * .4);
+    U.motor.position.y = .62 + (B.riding ? .012 * Math.sin(B.bob * 60) : 0);
+    U.ribbons.forEach((rb, k) => { rb.rotation.x = -.15 - pace * .9 + .22 * Math.sin(B.bob * (5 + k) + k); rb.rotation.z = .12 * Math.sin(B.bob * 3.3 + k * 1.7); });
+    U.garland.rotation.z = .1 * Math.sin(B.bob * 2.1);
+    if (!B.uncle && ccsIsleBoat) B.uncle = ccsIsleMakeUncle();
+    if (B.uncle) {
+      B.seat.set(0, .3, -2.45).applyMatrix4(B.boat.matrixWorld);
+      B.uncle.root.position.copy(B.seat);
+      try { ccsGuestSeat(B.uncle, dt, B.yaw, .42); } catch (e) {}
+      B.uncle.root.rotation.x = B.boat.rotation.x; B.uncle.root.rotation.z = B.boat.rotation.z;
+      const d = Le[0]?.pos ? Le[0].pos.distanceTo(B.seat) : 99;
+      B.uncle.root.visible = d < 160 || B.riding;
+      if (!B.riding && d < 6 && Math.random() < dt * .15) B.uncle.person?.set("happy");
+    }
   }
   function ccsIsleBoatStep(dog) {
     const B = ccsIsleBoat;
@@ -241,7 +325,7 @@
     const toIsland = B.dir === "go";
     s.boatAt = toIsland ? "cove" : "pier"; _t(z);
     ccsIslePlaceBoat();
-    const c = ccsIsleCovePoints(), land = toIsland ? c.land : new H(1.1, 0, Rt + 21.2);
+    const c = ccsIsleCovePoints(), land = toIsland ? c.land : new H(1.3, 0, Rt + 19.6);
     dog.pos.copy(land); j.jy = 0; j.vy = 0; j.gy = Math.max(0, b4(land.x, land.z));
     for (let r = 1; r < Le.length; r++) Le[r]?.pos && Le[r].pos.copy(land).add(new H(-1.1 * r, 0, toIsland ? .8 : -.8));
     Lt.position.add(new H(0, 0, toIsland ? 6 : -6));
@@ -249,7 +333,8 @@
       const first = !s.visits; s.visits = (s.visits ?? 0) + 1; _t(z);
       De(first ? "🏝️ ถึงเกาะแล้ว! กด 👃 ดมกลิ่นหาควันสีทอง แล้วไปขุดหาของลับ · เปิด 🏝️ สมุดนักสำรวจดูเป้าหมาย" : "🏝️ ถึงเกาะแล้ว! ออกสำรวจกันเลย", 4200);
       if (first) ccsIsleXP(10, "มาเกาะครั้งแรก");
-    } else De("⚓ กลับถึงท่าเรือแล้ว", 2000);
+      else ccsIsleSay("arrive");
+    } else ccsIsleSay("home");
   }
 
   // ---------- จุดค้นหา · ควันกลิ่น · ลำแสงจากกล้องส่องทางไกล · หีบสมบัติ ----------
@@ -425,13 +510,13 @@
     if (B?.riding) { nt(B.t > .1 && B.t < .85 ? "⏩ ข้ามไปถึงเลย" : "⛵ กำลังล่องเรือ…", B.t > .1 && B.t < .85 ? () => { B.t = .97; } : null, !(B.t > .1 && B.t < .85)); return true; }
     if (!B || Se || ho) return false;
     const s = ccsIsleSave();
-    if (s.boatAt === "pier" && dog.x > .5 && Math.abs(dog.x) < 2.15 && dog.z > Rt + 19.4 && dog.z < Rt + 23.3) {
+    if (s.boatAt === "pier" && dog.x > .5 && Math.abs(dog.x) < 2.15 && dog.z > Rt + 17.2 && dog.z < Rt + 22.4) {
       const free = ccsIsleRank() >= 2;
       nt(`⛵ ล่องเรือไปสำรวจเกาะ ${free ? "(ฟรี)" : `${ISLE_FARE}💰`}`, () => ccsIsleRideStart("go")); return true;
     }
     if (ccsIsleOn) {
       const c = ccsIsleCovePoints();
-      if (s.boatAt === "cove" && Math.hypot(dog.x - c.land.x, dog.z - c.land.z) < 3.2) { nt("⛵ ขึ้นเรือกลับท่าเรือ", () => ccsIsleRideStart("back")); return true; }
+      if (s.boatAt === "cove" && Math.hypot(dog.x - c.land.x, dog.z - c.land.z) < 2.6) { nt("⛵ ขึ้นเรือกลับท่าเรือ", () => ccsIsleRideStart("back")); return true; }
       const o = ccsIsleSpotNear(dog);
       if (o) {
         const sp = o.s, rank = ccsIsleRank(), day = I0();
@@ -529,9 +614,10 @@
     if (ccsIsleOn && !ccsIsleSeen) { ccsIsleSeen = true; }
     if (!ccsIsleOn && !ccsIsleBoat.riding && s.boatAt === "cove" && dog && dog.z < Rt + 120) { s.boatAt = "pier"; ccsIslePlaceBoat(); }
     ccsIsleBoatTick(dt);
+    if (typeof ccsIsleSceneryTick === "function") ccsIsleSceneryTick(dt);
     ccsIsleFxTick(dt, dog);
     ccsIslePlotsTick(performance.now() / 1000);
   }
   document.getElementById("isleBtn")?.addEventListener("click", () => ccsIsleMenu());
   window.__ccsIsle = { save: ccsIsleSave, ground: ccsIsleGround, ride: ccsIsleRideStart, boat: () => ccsIsleBoat, menu: ccsIsleMenu, use: ccsIsleUse,
-    dig: (i) => ccsIsleDig(ccsIsleFx.list[i]), fx: () => ccsIsleFx, on: () => ccsIsleOn, xp: ccsIsleXP, plant: ccsIslePlant, plotStage: ccsIslePlotStage, spots: ISLE_SPOTS };
+    dig: (i) => ccsIsleDig(ccsIsleFx.list[i]), fx: () => ccsIsleFx, view: (yaw, pitch) => { j.yaw = yaw; j.pitch = pitch; }, lh: (lx, lz) => ccsIsleLocalH(lx, lz), cam: () => [...Lt.position.toArray(), j.gy, j.camLift ?? 0, ccsIsleOn], rig: () => Le[0].rig.root.position.toArray(), tp: (x, zz) => { const o = new H(x - Le[0].pos.x, 0, zz - Le[0].pos.z); Le[0].pos.set(x, 0, zz); j.gy = Math.max(0, b4(x, zz)); Lt.position.add(o); }, pos: () => Le[0].pos.toArray(), on: () => ccsIsleOn, xp: ccsIsleXP, plant: ccsIslePlant, plotStage: ccsIslePlotStage, spots: ISLE_SPOTS };

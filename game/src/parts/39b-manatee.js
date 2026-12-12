@@ -42,13 +42,13 @@
       shader.uniforms.grassTime = manateeGrassTime;
       shader.vertexShader = shader.vertexShader.replace("#include <common>", "#include <common>\nuniform float grassTime;")
         .replace("#include <begin_vertex>", `#include <begin_vertex>
-          vec2 patch = modelMatrix[3].xz;
+          vec2 grassPatch = modelMatrix[3].xz;
           #ifdef USE_INSTANCING
-            patch += instanceMatrix[3].xz;
+            grassPatch += instanceMatrix[3].xz;
           #endif
           float bend=position.y*position.y;
-          transformed.x += bend*(.15+.20*sin(grassTime*1.3+patch.x*.67+patch.y*.35+position.y));
-          transformed.z += bend*.14*sin(grassTime*.93+patch.y*.51+position.x*2.);
+          transformed.x += bend*(.15+.20*sin(grassTime*1.3+grassPatch.x*.67+grassPatch.y*.35+position.y));
+          transformed.z += bend*.14*sin(grassTime*.93+grassPatch.y*.51+position.x*2.);
         `);
     };
     return new R(geometry, material);

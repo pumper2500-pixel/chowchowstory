@@ -2756,10 +2756,18 @@
             (A = Math.max(C.z0 - 0.2, Math.min(C.z1 + 0.05, S))),
             (M = Math.min(M, 3.7)));
         }
+        // v264: บนเกาะพื้นสูงต่ำ กล้องยกตามความสูงพื้นใต้น้อง และไม่จมลงใต้เนินด้านหลัง
+        {
+          const isle = !Se && typeof ccsIsleOn !== "undefined" && ccsIsleOn;
+          const want = isle ? Math.max(j.gy, (typeof ccsIsleGround === "function" ? (ccsIsleGround(T, A) ?? -9) : -9) + .9 - M) : 0;
+          j.camLift = Math.abs(want - (j.camLift ?? 0)) > 6 ? want : (j.camLift ?? 0) + (want - (j.camLift ?? 0)) * Math.min(1, e * 6);
+          M += j.camLift;
+          if (isle && Lt.position.y < M - 6) Lt.position.y = M;
+        }
         if ((ccsBath || Lt.position.lerp(Xt.set(T, uo ? 1.05 : M, A), Math.min(1, e * 6)), uo)) {   // v213: อาบน้ำ = กล้องนิ่งสนิท
           let C = innerHeight < 500 && innerWidth > innerHeight ? 0.75 : 0;
           Lt.lookAt(n.pos.x + Math.cos(v) * C, 0.05 + j.jy, n.pos.z - Math.sin(v) * C);
-        } else Lt.lookAt(n.pos.x - Math.sin(j.yaw) * F * 4, 1.1 + F * 0.25, n.pos.z - Math.cos(j.yaw) * F * 4);
+        } else Lt.lookAt(n.pos.x - Math.sin(j.yaw) * F * 4, 1.1 + F * 0.25 + (j.camLift ?? 0), n.pos.z - Math.cos(j.yaw) * F * 4);
         (ccsBath || MH(n, e), r4(), a4(n));
       }
       ccsCamPost(n, e);

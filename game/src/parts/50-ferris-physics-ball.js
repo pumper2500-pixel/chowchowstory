@@ -405,7 +405,8 @@
     geo.setAttribute("position",new Fe(pos,3));geo.setAttribute("normal",new Fe(norm,3));geo.setAttribute("color",new Fe(colors,3));
     geo.setIndex(Array.from(indices));
     typeof ccsIsleReady=="function"&&ccsIsleReady({pos,indices});   // v263: พื้นเกาะเดินได้
-    const limestone=new bt({vertexColors:true,fog:false});
+    const limestone=typeof ccsIsleTerrainMat=="function"?ccsIsleTerrainMat():new bt({vertexColors:true,fog:false});   // v264: พื้นผิวเกาะละเอียด
+    if(typeof ccsIsleTerrainMat!="function"){
     // Modulate the baked rock colour in object space so detail also wraps the stacks.
     limestone.onBeforeCompile=shader=>{
       shader.vertexShader="varying vec3 coastPoint;\n"+shader.vertexShader.replace("#include <begin_vertex>","#include <begin_vertex>\ncoastPoint=position;");
@@ -423,6 +424,7 @@
           diffuseColor.rgb*=mix(vec3(1.),vec3(.50,.60,.62),damp);
           diffuseColor.rgb*=mix(1.,(.76+.46*weathering)*(.77+.30*smoothstep(.18,.54,fissure)),fade);`);
     };
+    }
     g.add(new R(geo,limestone));
     const canopy=new di(new we(1,7,5),new bt({fog:false}),plants.length), transform=new J();
     plants.forEach(([x,y,z],i)=>{
@@ -432,6 +434,7 @@
       canopy.setColorAt(i,stone.setHSL(.22+.045*Math.sin(i),.40,.20+.09*Math.cos(i*1.7)));
     });
     canopy.computeBoundingSphere();g.add(canopy);
+    typeof ccsIsleCanopy=="function"&&ccsIsleCanopy(canopy);
     const rocks=[[-103.02, -73.78, 1.87], [-80.24, -63.92, 1.22], [-88.4, -47.6, 2.89], [-70.72, -52.36, 1.16], [-96.22, -57.12, 0.88], [-117.3, -81.6, 1.5], [-47.6, -34, 1.87], [-42.16, -38.08, 1.02], [-121.04, -31.28, 4.08], [-127.84, -38.08, 1.7], [-19.72, -38.08, 2.21], [-25.16, -42.16, 1.09], [23.8, -51.0, 1.43], [135.32, -29.92, 2.72], [144.16, -22.44, 1.7], [-149.6, -6.8, 3.06], [159.8, 3.4, 2.38]];
     const path=[30.7, 31.9, 32.5, 33.1, 33.203, 33.352, 33.539, 33.753, 33.983, 34.22, 34.457, 34.694, 34.921, 35.138, 35.347, 35.549, 35.744, 35.933, 36.117, 36.295, 36.469, 36.639, 36.804, 36.966, 37.125, 37.28, 37.432, 37.581, 37.728, 37.871, 38.013, 38.152, 38.289, 38.423, 38.556, 38.687, 38.816, 38.943, 39.068, 39.192, 39.314, 39.435, 39.554, 39.672, 39.788, 39.904, 40.017, 40.13, 40.241, 40.352, 40.461, 40.569, 40.676, 40.782, 40.887, 40.991, 41.094, 41.196, 41.298, 41.398, 41.498];
     const lip=new H(-149*scale,59*scale,-path[0]*scale);
