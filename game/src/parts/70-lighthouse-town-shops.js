@@ -2188,6 +2188,7 @@
     h0.sunCol.value.copy(ii.color);
     h0.storm.value = r;
     h0.rain.value = a;
+    h0.clarity && (h0.clarity.value = CL);
     h0.cloudCover.value = .45 + .45*(1-CL);
     h0.daylight.value = Math.max(.05,Math.min(1,(l-.12)*1.25));
     let f = l < 0.6;

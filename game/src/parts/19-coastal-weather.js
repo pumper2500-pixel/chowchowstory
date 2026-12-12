@@ -20,28 +20,86 @@
       // One filtered sample of four precomputed noise octaves.
       return texture2D(cloudDensity,p/16.0).r;
     }
-    float ridgeHeight(vec2 bearing, float seed) {
-      vec2 p=bearing*8.4+vec2(seed,seed*.73);
-      float massif=noise2(p);
-      float ridges=1.-abs(2.*noise2(p*2.8+2.4)-1.);
-      float crags=noise2(p*6.6-3.);
-      return .42*massif+.46*massif*ridges+.12*crags;
+    // v266: ทิวเขาหลายชั้นแบบมีระยะจริง (Zelda-like draw distance)
+    // แต่ละชั้นอยู่บนทรงกระบอกรัศมี R รอบแผนที่ → เดินแล้วเห็น parallax, แสงแดดตกกระทบตามความลาด,
+    // หิมะบนยอดไกล, หมอกอากาศหนาขึ้นตามระยะ และหมอกในหุบระหว่างชั้น
+    uniform float clarity;
+    float rangeProfile(vec2 q, float seed, float sharp){
+      float m=noise2(q*.5+seed);
+      float r=1.-abs(2.*noise2(q*1.45+seed*1.31)-1.);
+      float c=noise2(q*3.6-seed);
+      float d=noise2(q*9.5+seed*.7);
+      return m*.58+m*r*sharp*.42+c*.13+d*.04;
+    }
+    float rangeHeight(vec2 xz, float R, float H, float width, float seed, float sharp, float shape){
+      float taper=smoothstep(shorelineZ+R*.10,shorelineZ-R*.32,xz.y);
+      float pr=clamp((rangeProfile(xz/width,seed,sharp)-.22)/.66,0.,1.);
+      return H*taper*(.05+pow(pr,shape));
+    }
+    vec4 mountainLayer(vec3 dir, vec3 sun, vec3 haze, float R, float H, float width, float seed,
+                       float sharp, float shape, vec3 albedo, float snowAmt, float mistAmt){
+      vec3 c=cameraPosition;
+      vec2 dxz=dir.xz;
+      float a=dot(dxz,dxz);
+      if(a<1e-5)return vec4(0.);
+      float b=dot(c.xz,dxz), cc=dot(c.xz,c.xz)-R*R;
+      float t=(-b+sqrt(max(b*b-a*cc,0.)))/a;
+      vec3 p=c+dir*t;
+      float h=rangeHeight(p.xz,R,H,width,seed,sharp,shape);
+      float aa=t*.0015;
+      float cover=1.-smoothstep(h-aa,h+aa,p.y);
+      if(cover<=0.)return vec4(0.);
+      vec2 T=normalize(vec2(-p.z,p.x));
+      float slope=0.;
+      if(skyDetail>.5){
+        float e=width*.035;
+        slope=(rangeHeight(p.xz+T*e,R,H,width,seed,sharp,shape)-rangeHeight(p.xz-T*e,R,H,width,seed,sharp,shape))/(2.*e);
+      }
+      float rel=clamp(p.y/max(h,1.),0.,1.);
+      vec2 V=-normalize(dxz);
+      // ร่องหิน/ลำธารบนไหล่เขา
+      float g=noise2(vec2(p.x+p.y*.8,p.z-p.y*.6)/(width*.09));
+      float g2=noise2(vec2(p.x-p.y*.7,p.z+p.y*.9)/(width*.03));
+      float tilt=-slope*1.7*(.35+.65*rel)+(g-.5)*1.3+(g2-.5)*.5;
+      vec3 N=normalize(vec3(V.x,0.,V.y)+vec3(T.x,0.,T.y)*tilt+vec3(0.,.25+1.1*rel*rel,0.));
+      float sunUp=smoothstep(-.06,.12,sun.y);
+      float lam=max(dot(N,sun),0.)*sunUp;
+      vec3 moon=normalize(vec3(-.35,.55,-.76));
+      float moonLam=max(dot(N,moon),0.)*(1.-daylight);
+      vec3 amb=mix(vec3(.04,.055,.10),vec3(.40,.48,.62),daylight)*(.5+.5*N.y);
+      vec3 light=amb+sunCol*lam*1.35*daylight+vec3(.30,.38,.55)*moonLam*.22;
+      vec3 col=albedo*light*(.70+.42*g)*(.88+.24*g2);
+      if(snowAmt>0.){
+        float line=H*.62-(g-.5)*H*.22+(1.-N.y)*H*.08;
+        float snow=smoothstep(line,line+H*.04,p.y)*snowAmt*(.65+.35*smoothstep(.3,.7,g2));
+        col=mix(col,vec3(.93,.96,1.)*(amb*1.15+sunCol*lam*1.25*daylight+vec3(.35,.42,.6)*moonLam*.3),snow);
+      }
+      // อากาศหนาขึ้นตามระยะ (aerial perspective) + หมอกจับที่ฐานเขา
+      float dens=mix(.00085,.00030,clarity)*(1.+storm*2.+rain*1.2);
+      float air=1.-exp(-t*dens);
+      float mist=exp(-max(p.y,0.)/(max(h,1.)*.24))*mistAmt;
+      float hz=clamp(1.-(1.-air)*(1.-mist*(.7+.3*(1.-clarity))),0.,.97);
+      col=mix(col,haze,hz);
+      return vec4(col,cover);
     }
     vec3 mountainHorizon(vec3 sky, vec3 ray, float worldZ) {
-      if(ray.y<-.04||ray.y>.15||worldZ>=shorelineZ)return sky;
-      vec2 bearing=normalize(ray.xz);
-      // Taper the silhouette to the shoreline in world space as the camera moves.
-      float inland=smoothstep(0.,24.,shorelineZ-worldZ);
-      float groundHaze=smoothstep(-.035,.027,ray.y);
-      float visibility=inland*groundHaze*(1.-storm*.48-rain*.25);
-      float farPeak=mix(-.035,.054+.078*ridgeHeight(bearing,2.1),inland);
-      float nearPeak=mix(-.035,.029+.071*ridgeHeight(bearing,9.4),inland);
-      float farMask=(1.-smoothstep(farPeak-.0025,farPeak+.0018,ray.y))*visibility;
-      float nearMask=(1.-smoothstep(nearPeak-.0018,nearPeak+.0016,ray.y))*visibility;
-      vec3 farTint=mix(vec3(.039,.062,.108),vec3(.39,.52,.61),daylight);
-      vec3 nearTint=mix(vec3(.019,.036,.069),vec3(.24,.35,.43),daylight);
-      sky=mix(sky,mix(farTint,bottom,.25),farMask*.70);
-      return mix(sky,mix(nearTint,bottom,.20),nearMask*.78);
+      if(ray.y<-.05||ray.y>.34)return sky;
+      vec3 sun=normalize(sunDir);
+      float groundHaze=smoothstep(-.05,.012,ray.y);
+      // สีหมอกระยะไกล: กลืนกับขอบฟ้า และเรืองแสงเมื่อหันเข้าหาดวงอาทิตย์
+      vec2 hd=normalize(ray.xz), sd=normalize(sun.xz+vec2(1e-4));
+      float toward=pow(max(dot(hd,sd),0.),3.)*smoothstep(-.08,.25,sun.y);
+      vec3 haze=mix(bottom,sky,.62)*mix(1.,.97,daylight)+sunCol*toward*.16*daylight*(1.-storm);
+      haze=mix(haze,mix(vec3(.05,.065,.1),vec3(.58,.62,.67),daylight),storm*.6);
+      vec4 L;
+      vec3 col=sky;
+      // ไกล → ใกล้ (R, H, ความกว้างลอน, seed, ความคม, shape, สี, หิมะ, หมอกหุบ)
+      L=mountainLayer(ray,sun,haze,1150.,225.,215.,3.1,.9,1.4,vec3(.34,.40,.52),1.,.12); col=mix(col,L.rgb,L.a);
+      L=mountainLayer(ray,sun,haze, 780.,138.,135.,7.7,.9,1.35,vec3(.25,.32,.36),.6,.20); col=mix(col,L.rgb,L.a);
+      L=mountainLayer(ray,sun,haze, 540., 72., 95.,12.3,.6,1.2,vec3(.17,.27,.17),.0,.26); col=mix(col,L.rgb,L.a);
+      L=mountainLayer(ray,sun,haze, 400., 42., 66.,18.9,.35,1.1,vec3(.12,.24,.10),.0,.30); col=mix(col,L.rgb,L.a);
+      L=mountainLayer(ray,sun,haze, 310., 22., 46.,24.2,.1,1.0,vec3(.11,.23,.08),.0,.32); col=mix(col,L.rgb,L.a);
+      return mix(sky,col,groundHaze);
     }
     void main(){
       vec3 dir=normalize(vP), sun=normalize(sunDir);

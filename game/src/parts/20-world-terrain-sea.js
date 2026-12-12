@@ -4310,7 +4310,7 @@ vec4 ripS(vec2 xz){
         shorelineZ: { value: Rt },
         cloudDensity: { value: density }, cloudOffset: { value: new H() }, windHeading: { value: new H(1,0,0) },
         clock: { value: 0 }, storm: { value: 0 }, rain: { value: 0 },
-        daylight: { value: 1 }, cloudCover: { value: .5 }, skyDetail: { value: GE ? 0 : 1 },
+        daylight: { value: 1 }, cloudCover: { value: .5 }, skyDetail: { value: GE ? 0 : 1 }, clarity: { value: .7 },
       },
       t = new Qt({
         side: Wn,
