@@ -372,6 +372,29 @@
       (e.addColorStop(0, "rgba(255,255,255,1)"), e.addColorStop(0.5, "rgba(255,255,255,.55)"), e.addColorStop(1, "rgba(255,255,255,0)"), (i.fillStyle = e), i.fillRect(0, 0, 64, 64));
     });
   }
+  // v267: พุ่มไม้บนหน้าผา — ก้อนใบไม้ 4 ก้อนซ้อนกันเป็นกระจุก ผิวขรุขระ ด้านล่าง/ร่องระหว่างก้อนมืดลง
+  function ccsCanopyGeo() {
+    const pos=[], col=[], idx=[];
+    const blobs=[[0,.15,0,1],[.62,-.12,.2,.72],[-.55,-.1,-.25,.7],[.1,-.18,-.6,.66]];
+    for(const [bx,by,bz,br] of blobs){
+      const g=new we(1,9,7), p=g.getAttribute("position"), base=pos.length/3;
+      for(let i=0;i<p.count;i++){
+        let x=p.getX(i),y=p.getY(i),z=p.getZ(i);
+        const n=.82+.18*Math.sin(x*7.1+bx*3)*Math.sin(y*6.3+bz*5)*Math.sin(z*5.7+by*4)+.08*Math.sin(x*13+z*11);
+        x=bx+x*br*n; y=by+y*br*n*.82; z=bz+z*br*n;
+        pos.push(x,y,z);
+        const ao=Math.max(.32,Math.min(1,.62+.38*y/(br+.2)))*(.78+.3*(n-.82)/.18);
+        col.push(ao,ao,ao);
+      }
+      const ix=g.getIndex();
+      for(let i=0;i<ix.count;i++)idx.push(ix.getX(i)+base);
+      g.dispose();
+    }
+    const geo=new qe();
+    geo.setAttribute("position",new Fe(pos,3));geo.setAttribute("color",new Fe(col,3));
+    geo.setIndex(idx);geo.computeVertexNormals();
+    return geo;
+  }
   function ccsVolcano() {
     ccsLoadLimestone().catch(error=>console.error("Coastal island",error));
   }
@@ -396,7 +419,7 @@
       }
       stone.setRGB(data.getUint8(p+6)/255,data.getUint8(p+7)/255,data.getUint8(p+8)/255).convertSRGBToLinear();
       stone.toArray(colors,j);
-      if(norm[j+1]>.76 && pos[j+1]>1.5 && (Math.imul(i,2654435761)>>>0)%23===0)
+      if(norm[j+1]>.76 && pos[j+1]>1.5 && (Math.imul(i,2654435761)>>>0)%(GE?23:12)===0)
         plants.push([pos[j],pos[j+1],pos[j+2]]);
     }
     for(let i=0;i<indexCount;i++)indices[i]=data.getUint32(8+12*count+i*4,true);
@@ -406,8 +429,9 @@
     const limestone=new bt({vertexColors:true,fog:false});
     // Modulate the baked rock colour in object space so detail also wraps the stacks.
     limestone.onBeforeCompile=shader=>{
-      shader.vertexShader="varying vec3 coastPoint;\n"+shader.vertexShader.replace("#include <begin_vertex>","#include <begin_vertex>\ncoastPoint=position;");
+      shader.vertexShader="varying vec3 coastPoint;\nvarying vec3 coastNormal;\n"+shader.vertexShader.replace("#include <begin_vertex>","#include <begin_vertex>\ncoastPoint=position;coastNormal=normal;");
       shader.fragmentShader=`varying vec3 coastPoint;
+        varying vec3 coastNormal;
         float coastHash(vec3 p){p=fract(p*.1031);p+=dot(p,p.yzx+33.33);return fract((p.x+p.y)*p.z);}
         float coastNoise(vec3 p){
           vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
@@ -419,15 +443,30 @@
           float fade=1.-smoothstep(.2,1.4,length(fwidth(coastPoint)));
           float damp=(1.-smoothstep(1.4,4.2,abs(coastPoint.x+50.66)+weathering*.6))*(1.-smoothstep(17.,22.,coastPoint.y))*(1.-smoothstep(5.,13.,abs(coastPoint.z+10.)));
           diffuseColor.rgb*=mix(vec3(1.),vec3(.50,.60,.62),damp);
-          diffuseColor.rgb*=mix(1.,(.76+.46*weathering)*(.77+.30*smoothstep(.18,.54,fissure)),fade);`);
+          diffuseColor.rgb*=mix(1.,(.76+.46*weathering)*(.77+.30*smoothstep(.18,.54,fissure)),fade);
+          // v267: ชั้นหินทรายเรียงเป็นแนวนอน สีครีมสลับส้ม + ขอบชั้นเป็นร่องเงา
+          vec3 cn=normalize(coastNormal);
+          float warp=coastNoise(coastPoint*vec3(.09,.05,.09))*2.6+coastNoise(coastPoint*vec3(.45,.2,.45))*.5;
+          float layer=coastPoint.y*(.85+.35*coastNoise(coastPoint*vec3(.03,.0,.03)))+warp;
+          float lid=floor(layer), lf=fract(layer);
+          float tone=coastNoise(vec3(lid*7.3,lid*1.7,lid*3.1));
+          float groove=smoothstep(.0,.09,lf)*smoothstep(1.,.9,lf);
+          float vertical=1.-smoothstep(.55,.85,abs(cn.y));
+          float gdepth=.78+.22*coastNoise(coastPoint*vec3(.6,.1,.6));
+          diffuseColor.rgb*=mix(vec3(1.),mix(vec3(1.08,.97,.83),vec3(.97,.76,.55),tone)*mix(gdepth,1.,groove),vertical*fade+vertical*(1.-fade)*.6);
+          // ใต้ชะง่อนหินมืด (แทน AO) และเส้นน้ำทะเลกัดเซาะเป็นแถบเปียกมีตะไคร่ที่ฐาน
+          diffuseColor.rgb*=mix(1.,.55,smoothstep(-.05,-.6,cn.y));
+          float wetBand=1.-smoothstep(.3,1.9,coastPoint.y+weathering*.7);
+          diffuseColor.rgb*=mix(vec3(1.),vec3(.36,.38,.3),wetBand*step(-1.5,coastPoint.y));
+          diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.09,.12,.06),wetBand*smoothstep(.45,.75,fissure)*.6);`);
     };
     g.add(new R(geo,limestone));
-    const canopy=new di(new we(1,7,5),new bt({fog:false}),plants.length), transform=new J();
+    const canopy=new di(ccsCanopyGeo(),new bt({vertexColors:true,fog:false}),plants.length), transform=new J();
     plants.forEach(([x,y,z],i)=>{
-      const size=.45+.8*Math.sin(i*27.3)**2;
+      const size=.42+.62*Math.sin(i*27.3)**2;
       transform.position.set(x,y+size*.33,z);transform.scale.set(size,size*(.6+.32*Math.cos(i)),size*.84);
       transform.rotation.set(.15*Math.sin(i),i*2.4,.17*Math.cos(i));transform.updateMatrix();canopy.setMatrixAt(i,transform.matrix);
-      canopy.setColorAt(i,stone.setHSL(.22+.045*Math.sin(i),.40,.20+.09*Math.cos(i*1.7)));
+      canopy.setColorAt(i,stone.setHSL(.24+.05*Math.sin(i),.48,.21+.08*Math.cos(i*1.7)));
     });
     canopy.computeBoundingSphere();g.add(canopy);
     const rocks=[[-103.02, -73.78, 1.87], [-80.24, -63.92, 1.22], [-88.4, -47.6, 2.89], [-70.72, -52.36, 1.16], [-96.22, -57.12, 0.88], [-117.3, -81.6, 1.5], [-47.6, -34, 1.87], [-42.16, -38.08, 1.02], [-121.04, -31.28, 4.08], [-127.84, -38.08, 1.7], [-19.72, -38.08, 2.21], [-25.16, -42.16, 1.09], [23.8, -51.0, 1.43], [135.32, -29.92, 2.72], [144.16, -22.44, 1.7], [-149.6, -6.8, 3.06], [159.8, 3.4, 2.38]];
@@ -486,6 +525,7 @@
       breakers.push({x,z,r,foam,mist,permanent,burst:0,prev:0});
     }
     ccsIsle={g,clock,light,breakers};
+    ccsCoastBuild({pos,ox:g.position.x,oz:g.position.z,rocks});
   }
   function ccsVolcanoTick(dt,time) {
     if(!ccsIsle)return;

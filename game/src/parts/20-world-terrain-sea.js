@@ -61,6 +61,7 @@ vec4 ripS(vec2 xz){
     ccsFillWaveBank(ccsSwellBank,newest,waveWeather);
     ccsNightS += (o - ccsNightS) * Math.min(1, dt * 0.6);   // v183: กลางวัน↔กลางคืนของผิวน้ำเปลี่ยนนุ่ม ๆ ไม่กระพริบ
     for (let r of rM) ((r.uWindSea.value = ccsWindSea), (r.uSea.value = ss), (r.uSwPh.value = ccsSwPh));
+    ccsFFT && ccsFFT.update(i, waveWeather);
     for (let r of rM)
       ((r.uT.value = i),
         r.uCam.value.copy(e),
@@ -362,11 +363,28 @@ vec4 ripS(vec2 xz){
       fog: false,
       vertexShader: `
         varying vec3 world;
+        varying vec2 vBase;
+        varying float vH;
+        uniform vec3 uCam;
         ${ccsOceanSurfaceGL}
+        ${ccsFFTGL}
         void main() {
           world = (modelMatrix * vec4(position,1.0)).xyz;
+          vBase = world.xz;
           vec3 w = oceanWave(world.xz);
           float bank = oceanBank(world.z);
+          // v267: คลื่น FFT ซ้อนบนคลื่นใหญ่ (หดลงในน้ำตื้นริมหาด/ข้างเกาะ)
+          if (uFFTon > .5) {
+            vec4 cst = coastAt(world.xz);
+            float damp = smoothstep(.8,12.0,world.z-${Rt.toFixed(1)}) * mix(.3,1.0,smoothstep(0.0,40.0,cst.g));
+            float dist = length(uCam.xz-world.xz);
+            float lod = clamp(log2(max(dist,1.0)/18.0),0.0,5.0);
+            vec3 f = textureLod(uFd0,world.xz/uFL.x,lod*.5).xyz
+              + textureLod(uFd1,world.xz/uFL.y,lod).xyz*(1.0-smoothstep(40.0,160.0,dist));
+            world.xz += f.xz*damp;
+            w.x += f.y*damp;
+          }
+          vH = w.x;
           // Keep the swash sheet above the sloping sand through every trough.
           // Its visible edge is set by coverage, not by triangles crossing the bed.
           world.y = max(world.y + w.x, bank + 0.065);
@@ -374,6 +392,9 @@ vec4 ripS(vec2 xz){
         }`,
       fragmentShader: `
         varying vec3 world;
+        varying vec2 vBase;
+        varying float vH;
+        uniform float uLowQ;
         uniform float uNight, uSwPh, storm, rain, daylight, cloudCover;
         uniform sampler2D cloudDensity;
         uniform vec3 cloudOffset,sunCol;
@@ -385,6 +406,7 @@ vec4 ripS(vec2 xz){
         uniform vec3 uSun, uSky, uFog, uCam;
         ${oM}
         ${ccsOceanSwashGL}
+        ${ccsFFTGL}
         vec2 windSlopes(vec2 p, float t) {
           // Advect two scales of irregular wind chop. Fade unresolved detail per pixel.
           vec2 drift = vec2(.32,-.21)*t;
@@ -414,6 +436,16 @@ vec4 ripS(vec2 xz){
           vec4 ripple = ripS(p);
           float windFade = 1.0 - smoothstep(35.0,150.0,distanceToEye);
           vec2 slope = windSlopes(p,uT)*windFade*clamp(uWindSea,.22,1.8) * mix(.48,1.10, smoothstep(0.0,10.0,d));
+          vec4 cst = coastAt(vBase);
+          float nearF = 1.0 - smoothstep(60.0,320.0,distanceToEye);
+          if (uFFTon > .5) {
+            // v267: ความชันจากคลื่น FFT ทั้งสามชั้น (mip กรองตามระยะเอง)
+            float fdamp = smoothstep(.8,12.0,d) * mix(.35,1.0,smoothstep(0.0,40.0,cst.g));
+            vec4 g0 = texture2D(uFs0,vBase/uFL.x), g1 = texture2D(uFs1,vBase/uFL.y), g2 = texture2D(uFs2,vBase/uFL.z);
+            vec2 fsl = (g0.xy+g1.xy+g2.xy)*fdamp;
+            vec2 fst = (g0.zw+g1.zw+g2.zw)*fdamp;
+            slope = slope*mix(1.0,.3,smoothstep(1.0,10.0,d)) + fsl/max(vec2(1.0)+fst,vec2(.35));
+          }
           vec3 N = normalize(vec3(-swell.y,1.0,-swell.z) + vec3(-slope.x-.93*ripple.x*ripple.w,0.0,-slope.y-.93*ripple.y*ripple.w));
           float viewCos = clamp(dot(N,V),.0,1.0);
           float fresnel = .022 + .94*pow(1.0-viewCos,5.0);
@@ -424,6 +456,31 @@ vec4 ripS(vec2 xz){
           float transmission = crest * (.30 + .70*pow(max(dot(-V,uSun),0.0),2.0));
           sea *= .78 + .27*max(dot(N,uSun),0.0);
           sea += vec3(.025,.43,.26)*transmission*(1.0-uNight);
+          // v267: น้ำทะเลแบบดูดกลืนแสง — เห็นทรายฟ้าอมเขียวในที่ตื้น หญ้าทะเล/หินเป็นปื้นเข้ม ทะเลลึกน้ำเงินเขียว
+          float sunVis = smoothstep(-.02,.1,uSun.y)*daylight*(1.0-.8*storm)*(1.0-.4*rain);
+          vec3 skyAmb = mix(uFog,uSky,.55)*.62;
+          float column = max(-cst.r + vH, .3);
+          vec3 Tr = refract(-V,N,.75);
+          float wPath = min(column/max(-Tr.y,.4),60.0);
+          vec2 bp = vBase + Tr.xz*wPath;
+          vec4 cb = uLowQ > .5 ? cst : coastAt(bp);
+          float bdepth = max(-cb.r,.3);
+          float nb = vn(bp*.11), nb2 = vn(bp*.63+3.1), nb3 = vn(bp*2.3-7.7);
+          float rocky = smoothstep(.5,.62,nb*.55+nb2*.2+cb.b*.5);
+          vec3 bed = mix(vec3(.78,.66,.42),mix(vec3(.052,.066,.028),vec3(.11,.09,.05),nb3),rocky)*(.75+.5*nb2);
+          float k1 = vn(bp*1.25+vec2(uT*.31,uT*.19)+N.xz*.6), k2 = vn(bp*1.61-vec2(uT*.23,uT*.29)-N.xz*.6);
+          float caustic = uLowQ > .5 ? 0.0 : (1.0-smoothstep(0.0,.12,abs(k1-.5))) + (1.0-smoothstep(0.0,.12,abs(k2-.5)));
+          bed *= .89 + caustic*.42*exp(-bdepth*.16)*nearF*sunVis;
+          vec3 down = sunCol*(.28+.72*max(uSun.y,.1))*sunVis + skyAmb*.75;
+          vec3 through = exp(-vec3(.36,.062,.055)*(wPath+bdepth)*.85);
+          float deepness = smoothstep(4.0,24.0,column);
+          vec3 scatter = mix(vec3(.004,.19,.185),vec3(.003,.04,.078),deepness);
+          vec3 wBody = (bed*through*.62 + scatter*(1.0-exp(-wPath*.2))*.78)*down*.5;
+          float toward = pow(max(dot(-V,normalize(vec3(uSun.x,0.0,uSun.z)+1e-4)),0.0),3.0);
+          float crestLift = smoothstep(-.1,1.0,vH);
+          float lean = clamp(1.0-N.y,0.0,.6)*2.4;
+          wBody += vec3(.006,.12,.095)*sunCol*crestLift*(.15+toward*1.5)*(.25+lean)*nearF*.55*sunVis;
+          sea = mix(sea, wBody*1.45, smoothstep(3.0,16.0,d));
           vec3 reflected = reflect(-V,N);
           float elevation=pow(clamp(reflected.y,0.,1.),.58);
           float clearDay=smoothstep(.09,.50,uSun.y)*daylight*(1.-storm)*(1.-rain);
@@ -455,15 +512,36 @@ vec4 ripS(vec2 xz){
           float caps = crestChop*crestChop*smoothstep(5.0,21.0,d)
             *mix(.12*broken,.76*lace+.15*broken,windFade)*clamp(uWindSea,.25,1.25);
           float foam = clamp(sheet.y*swashWeight + shoalingFoam + caps,0.0,.94);
+          // v267: ฟองหัวคลื่นจาก FFT + ฟองซัดรอบเกาะ/หิน/เสาสะพาน (ระยะถึงแผ่นดินจากแผนที่ชายฝั่ง)
+          float shore = cst.g;
+          vec2 fdrift = vec2(uT*.011,-uT*.008);
+          float lace3 = vn(vBase*.05+fdrift*.5);
+          float whitecap = 0.0;
+          if (uFFTon > .5) {
+            float fm0 = texture2D(uFfoam,vBase/uFL.x).r, fm1 = texture2D(uFfoam,vBase/uFL.y).g;
+            whitecap = (clamp((.55-fm0)*1.5,0.0,1.0)*smoothstep(20.0,60.0,shore) + clamp((.42-fm1)*1.2,0.0,.7)*smoothstep(.45,.7,lace3))
+              *smoothstep(4.0,16.0,d)*clamp(uWindSea,.3,1.5);
+          }
+          float pulse = sin(shore*.62 + uT*1.65 + lace3*13.0);
+          float surfW = 1.1 + 3.2*smoothstep(.35,.75,lace3);
+          float surf = (clamp(.9-shore/(surfW*.9),0.0,.9) + smoothstep(.7,.98,pulse)*clamp(1.0-shore/(surfW*2.8),0.0,1.0)*.6)
+            *(1.0-step(63.0,shore))*clamp(.55+.45*uSea,.6,1.4);
+          float fnew = clamp(whitecap + surf*(.55+.5*lace3)*smoothstep(1.0,6.0,d), 0.0, 1.1);
+          float lumpsF = .38*fbm(vBase*.55+fdrift*6.0) + .46*vn(vBase*2.1-fdrift*9.0+slope*.4) + .22*vn(vBase*.23);
+          float levelF = 1.04 - fnew*1.02;
+          float coverF = smoothstep(levelF-.05,levelF+.17,lumpsF)*smoothstep(.02,.12,fnew);
+          float thickF = smoothstep(levelF+.05,levelF+.5,lumpsF);
+          sea = mix(sea, vec3(.12,.45,.43)*(skyAmb+sunCol*sunVis*.4)*.75, clamp(fnew*.6-coverF*.35,0.0,.45)*.4);
+          foam = max(foam, coverF*mix(.45,.95,thickF));
 
           float path = depth / max(.48,abs(V.y));
           float body = 1.0 - exp(-path * mix(.47,.85,uNight));
           float opacity = mix(.09,.65,body);
-          opacity = mix(opacity,.98,smoothstep(12.0,33.0,d));
+          opacity = mix(opacity,1.0,smoothstep(7.0,18.0,d));
           opacity = max(opacity,fresnel*.60);
           opacity = max(opacity, sheet.x*swashWeight*.29);
           opacity = max(opacity,foam*.86);
-          color = mix(color,vec3(.89,.93,.89),foam*.91);
+          color = mix(color,vec3(.89,.93,.89)*mix(1.0,.3,uNight)*mix(1.0,.8,storm),foam*.91);
           // Sky fill keeps the water contour readable after sunset.
           color = color*mix(1.0,.44,uNight) + uNight*vec3(.012,.023,.041)
             *(.45+.55*clamp(N.y,0.0,1.0));
@@ -475,6 +553,14 @@ vec4 ripS(vec2 xz){
           #include <tonemapping_fragment>
           #include <colorspace_fragment>
         }`,
+    });
+    ccsFFT = ccsFFTInit(dn, highQuality ? 128 : 64);
+    ccsCoastBuild(null);
+    Object.assign(uniforms, {
+      uLowQ: { value: highQuality ? 0 : 1 }, uFFTon: { value: ccsFFT ? 1 : 0 }, uFL: { value: ccsFFT ? ccsFFT.L : new H(1, 1, 1) },
+      uFd0: { value: ccsFFT?.disp[0] ?? null }, uFd1: { value: ccsFFT?.disp[1] ?? null }, uFd2: { value: ccsFFT?.disp[2] ?? null },
+      uFs0: { value: ccsFFT?.slope[0] ?? null }, uFs1: { value: ccsFFT?.slope[1] ?? null }, uFs2: { value: ccsFFT?.slope[2] ?? null },
+      uFfoam: ccsFFT ? ccsFFT.foam : { value: null }, uCoast: { value: ccsCoast.tex }, uCoastBox: { value: ccsCoast.box },
     });
     const surface = new Te(900, 420, highQuality ? 354 : 226, highQuality ? 200 : 132);
     surface.rotateX(-Math.PI / 2);
