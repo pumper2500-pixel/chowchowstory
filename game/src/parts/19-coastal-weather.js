@@ -54,44 +54,10 @@
       float sunVis=smoothstep(-.075,.11,sun.y)*daylight*(1.-.86*storm);
       color+=sunCol*(pow(alignment,18.)*.13+pow(alignment,160.)*.37)*sunVis;
       color+=sunCol*pow(alignment,6.)*.23*exp(-elevation*7.)*sunVis;
-      float veil=0.;
-      if(dir.y>.006){
-        vec2 plane=dir.xz/(dir.y+.30)*2.3;
-        vec2 wind=-cloudOffset.xz;
-        vec2 p=plane+wind+vec2(15.4,8.1);
-        vec3 field=texture2D(cloudDensity,p/28.0).rgb;
-        // Finer billows drift a little faster and break up the outline.
-        float puff=texture2D(cloudDensity,(p+wind*.35)/7.7+vec2(.37,.11)).r;
-        float threshold=mix(.63-.05*cloudCover,.31,storm);
-        float core=field.r-threshold;
-        float edge=core+(puff-.55)*.11*(1.-smoothstep(0.,.13,core));
-        float horizon=smoothstep(.006,.095,elevation);
-        float feather=clamp(fwidth(edge)*1.4,.008,.03);
-        float thick=smoothstep(0.,.17,edge);
-        float clouds=smoothstep(-feather,.032+feather,edge)*mix(.8,1.,thick)*horizon;
-        // Light from the sun by day, from the moon (opposite side) at night.
-        vec2 lightDir=normalize((sun.y>-.02?sun.xz:-sun.xz)+vec2(.001));
-        float ahead=texture2D(cloudDensity,(p+lightDir*1.7)/28.0).r-threshold;
-        float shadow=smoothstep(-.02,.15,ahead)*thick;
-        float lightFace=clamp(.5+3.2*dot(vec2(.5)-field.gb,lightDir),0.,1.);
-        float lowSun=(1.-smoothstep(0.,.48,abs(sun.y)))*smoothstep(.08,.3,daylight);
-        float dayMix=smoothstep(.05,.7,daylight);
-        vec3 lit=mix(vec3(.085,.10,.145),vec3(1.,.99,.97),dayMix);
-        lit=mix(lit,mix(vec3(1.,.56,.36),vec3(1.,.74,.66),smoothstep(.0,-.12,sun.y)),lowSun*.85);
-        vec3 shade=mix(vec3(.012,.016,.028),mix(vec3(.55,.61,.73),top,.12),dayMix);
-        shade=mix(shade,bottom*.42+vec3(.05,.015,.07),lowSun*.8);
-        float light=clamp(.74+.85*(lightFace-.5)+.9*(puff-.5)-.3*thick-.3*shadow-.1*(1.-dayMix),0.,1.);
-        vec3 cotton=mix(shade,lit,light);
-        // Thin rims glow when looking toward the sun.
-        cotton+=sunCol*pow(alignment,5.)*(1.-thick)*sunVis*.55;
-        cotton=mix(cotton,mix(vec3(.05,.07,.11),vec3(.29,.33,.39),daylight),clamp(.68*storm+.20*rain,0.,1.));
-        // Distant clouds sink into the horizon haze.
-        cotton=mix(cotton,bottom,(1.-smoothstep(.02,.2,elevation))*.38);
-        clouds*=mix(.86,1.,daylight);
-        clouds*=mix(.55,.97,storm);
-        color=mix(color,cotton,clouds);
-        veil=clouds;
-      }
+      float veil=clamp(storm*1.1,0.,1.);
+      // พายุ: ฟ้าครึ้มสีเทาเรียบทั้งผืน (ไม่มีลายปื้น)
+      color=mix(color,mix(vec3(.045,.05,.065),vec3(.5,.53,.58),daylight)*(1.-.22*rain)*mix(.82,1.,h),veil*.88);
+      // v262: ชั้นเมฆแบบปื้นถูกถอดออก ท้องฟ้าใช้เมฆก้อนจากโมเดล (20c-sky-cloud-models) อย่างเดียว
       float disk=smoothstep(.99958,.99976,alignment)*smoothstep(-.033,.045,sun.y);
       vec3 diskWhite=mix(vec3(1.,.46,.13),vec3(1.,.92,.68),smoothstep(.015,.32,sun.y));
       color=mix(color,diskWhite*2.8,disk*(1.-storm*.58)*(1.-.88*veil));

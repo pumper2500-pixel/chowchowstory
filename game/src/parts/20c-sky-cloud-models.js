@@ -95,7 +95,7 @@
     mesh.name = "Sky cloud models";
     scene.add(mesh);
     ccsCloudModels = { mesh, list, aCenter, aSize, aUV, aSeed };
-    ccsCloudInfo.mode = "procedural-sky+cloud-models";
+    ccsCloudInfo.mode = "cloud-models";
   }
   function ccsCloudModelsTick(cam, offset) {
     const m = ccsCloudModels; if (!m) return;
