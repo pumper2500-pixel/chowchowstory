@@ -500,10 +500,17 @@
           float foam=smoothstep(.25,.82,.48*folds+.32*fine+.45*plume+.15*drop);
           float spread=.06+.08*drop;
           float edge=smoothstep(.015,.015+max(fwidth(x),.035),min(x,1.-x)-spread*grain(vec2(x*4.,travel*3.)));
-          vec3 water=mix(vec3(.25,.58,.60),vec3(.58,.76,.81),transit);
-          gl_FragColor=vec4(mix(water,vec3(.98,.99,1.),foam)*light,edge*(.27+.66*foam+.05*folds));
+          vec3 water=mix(vec3(.32,.62,.64),vec3(.7,.84,.88),transit);
+          float streak=smoothstep(.35,.9,grain(vec2(x*18.,travel*.9)));
+          gl_FragColor=vec4(mix(water,vec3(.98,.99,1.),clamp(foam+streak*.35,0.,1.))*light,edge*(.34+.62*foam+.12*streak+.05*folds));
         }`}));
     falling.renderOrder=4;g.add(falling);
+    // v271: สายน้ำเส้นเล็กสองข้าง (ไหลจากร่องหินต่ำลงมา) ใช้ shader เดียวกันแต่แคบและบางกว่า
+    for(const [dx,top,wide] of [[-2.3*scale*2.2,.82,.42],[2.6*scale*2.2,.68,.32]]){
+      const side=new R(curtain.clone(),falling.material);
+      side.scale.set(wide,top,1);side.position.set(lip.x*(1-wide)+dx,0,-.25);
+      side.renderOrder=4;g.add(side);
+    }
     const sprayMap=ccsSoftTex(),breakers=[];
     const foot=verts.getZ(verts.count-1);
     for(const [x,z,r,permanent] of [[lip.x,foot,3.8,true],...rocks.map(([x,z,r])=>[x,z-r*.78,r,false])]){
@@ -524,12 +531,40 @@
       mist.renderOrder=6;g.add(mist);
       breakers.push({x,z,r,foam,mist,permanent,burst:0,prev:0});
     }
-    ccsIsle={g,clock,light,breakers};
+    // v271: นกนางนวลบินวนเหนือหน้าผาน้ำตก
+    const footW=new H(g.position.x+lip.x,Ph,g.position.z+foot), birds=[];
+    for(let i=0;i<8;i++){
+      const bird={g:ccsGullMesh(),st:"fly",h:3,seed:i*1.7+.4,bank:0,open:1,R:12+i*3.1+Math.random()*4,alt:14+Math.random()*20,w:(i%3?1:-1)*(.16+Math.random()*.1),a0:Math.random()*6.28};
+      bird.g.scale.setScalar(2.2);K.add(bird.g);birds.push(bird);
+    }
+    ccsIsle={g,clock,light,breakers,footW,birds,mistAcc:0};
     ccsCoastBuild({pos,ox:g.position.x,oz:g.position.z,rocks});
   }
   function ccsVolcanoTick(dt,time) {
     if(!ccsIsle)return;
-    const {g,clock,light,breakers}=ccsIsle;
+    const {g,clock,light,breakers,footW,birds}=ccsIsle;
+    // ละอองน้ำตกฟุ้งขึ้นจากแอ่งตลอดเวลา ลอยไปตามลม (ปล่อยเมื่อกล้องอยู่ใกล้พอจะเห็น)
+    const camD=Lt.position.distanceTo(footW);
+    if(camD<380&&dt>0){
+      const wind=h0.windHeading?.value??new H(1,0,0), lf=.1+.9*h0.daylight.value;
+      ccsIsle.mistAcc+=dt*(camD<160?14:6);
+      for(;ccsIsle.mistAcc>=1;ccsIsle.mistAcc--){
+        const sx=footW.x+(Math.random()-.5)*3.2, sz=footW.z-.5-Math.random()*2;
+        ccsWEmit(1,sx,Ph+.4+Math.random()*1.6,sz,wind.x*.9+(Math.random()-.5)*.8,.9+Math.random()*1.4,wind.z*.9-.6-Math.random()*.8,
+          3+Math.random()*2.5,1.8+Math.random()*2.4,.15,-.02,.34*lf,1.7,0);
+        if(Math.random()<.45)ccsWEmit(3,sx,Ph+.03,sz-Math.random()*2.5,0,0,0,3+Math.random()*2,1+Math.random()*1.4,0,0,.6*lf,1.2,0);
+        if(camD<160&&Math.random()<.6)for(let k=0;k<5;k++)ccsWDrop(sx,Ph+.2,sz,(Math.random()-.5)*2.2,2.5+Math.random()*3,-.8-Math.random()*1.8,.05+Math.random()*.06,Ph,1,Math.random()*.3,.8*lf,.1,.04);
+      }
+    }
+    for(const b of birds){
+      const a=b.a0+b.w*time, h=b.alt+3*Math.sin(time*.3+b.seed);
+      const x=footW.x+Math.cos(a)*b.R, z=footW.z-14+Math.sin(a)*b.R*.8;
+      const vx=-Math.sin(a)*b.w, vz=Math.cos(a)*b.w*.8;
+      b.g.position.set(x,Ph+h,z);
+      b.g.rotation.y=Math.atan2(vx,vz);
+      b.bank=Math.sign(b.w)*.75;
+      ccsGullPose(b,dt,time,0);
+    }
     clock.value=time;light.value=.24+.76*h0.daylight.value;
     for(const b of breakers){
       const y=ccsSeaH(g.position.x+b.x,g.position.z+b.z)-Ph;

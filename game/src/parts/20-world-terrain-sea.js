@@ -62,6 +62,7 @@ vec4 ripS(vec2 xz){
     ccsNightS += (o - ccsNightS) * Math.min(1, dt * 0.6);   // v183: กลางวัน↔กลางคืนของผิวน้ำเปลี่ยนนุ่ม ๆ ไม่กระพริบ
     for (let r of rM) ((r.uWindSea.value = ccsWindSea), (r.uSea.value = ss), (r.uSwPh.value = ccsSwPh));
     ccsFFT && ccsFFT.update(i, waveWeather);
+    ccsBedCaustK.value = Math.max(0, Math.min(1, (t.y + .02) / .12)) * (h0.daylight?.value ?? 1) * (1 - .8 * (h0.storm?.value ?? 0));
     for (let r of rM)
       ((r.uT.value = i),
         r.uCam.value.copy(e),
@@ -352,6 +353,7 @@ vec4 ripS(vec2 xz){
     return t * t * (3 - 2 * t);
   }
 
+  var ccsBedCaustK = { value: 1 };
   function hM(scene, highQuality) {
     const uniforms = cM();
     for(const key of ["cloudDensity","cloudOffset","sunCol","storm","rain","daylight","cloudCover"])
@@ -467,8 +469,8 @@ vec4 ripS(vec2 xz){
           float bdepth = max(-cb.r,.3);
           // v270: พื้นทะเลกลับเป็นแบบ v267 — ปื้นเงาเข้มเรียบ ๆ (หญ้าทะเล/หิน) บนทราย
           float nb = vn(bp*.11), nb2 = vn(bp*.63+3.1), nb3 = vn(bp*2.3-7.7);
-          float rocky = smoothstep(.5,.62,nb*.55+nb2*.2+cb.b*.5);
-          vec3 bed = mix(vec3(.78,.66,.42),mix(vec3(.052,.066,.028),vec3(.11,.09,.05),nb3),rocky)*(.75+.5*nb2);
+          float rocky = 0.0;
+          vec3 bed = vec3(.78,.66,.42)*(.82+.36*nb2);
           // แสงระยิบบนพื้นทราย (caustics) แบบเส้นใยบาง ๆ สว่างไม่เท่ากัน ขยับตามผิวคลื่น
           float caustic = 0.0;
           if (uLowQ < .5) {
@@ -492,7 +494,7 @@ vec4 ripS(vec2 xz){
           float crestLift = smoothstep(-.1,1.0,vH);
           float lean = clamp(1.0-N.y,0.0,.6)*2.4;
           wBody += vec3(.006,.12,.095)*sunCol*crestLift*(.15+toward*1.5)*(.25+lean)*nearF*.55*sunVis;
-          sea = mix(sea, wBody*1.45, smoothstep(3.0,16.0,d));
+          sea = mix(sea, wBody*1.45, smoothstep(44.0,66.0,d));
           vec3 reflected = reflect(-V,N);
           float elevation=pow(clamp(reflected.y,0.,1.),.58);
           float clearDay=smoothstep(.09,.50,uSun.y)*daylight*(1.-storm)*(1.-rain);
@@ -551,9 +553,9 @@ vec4 ripS(vec2 xz){
           foam = max(foam, coverF*mix(.45,.95,thickF));
 
           float path = depth / max(.48,abs(V.y));
-          float body = 1.0 - exp(-path * mix(.47,.85,uNight));
+          float body = 1.0 - exp(-path * mix(.34,.85,uNight));
           float opacity = mix(.09,.65,body);
-          opacity = mix(opacity,1.0,smoothstep(7.0,18.0,d));
+          opacity = mix(opacity,1.0,smoothstep(44.0,66.0,d));
           opacity = max(opacity,fresnel*.60);
           opacity = max(opacity, sheet.x*swashWeight*.29);
           opacity = max(opacity,foam*.86);
@@ -612,7 +614,37 @@ vec4 ripS(vec2 xz){
     }
     floor.setAttribute("color",new Fe(colors,3));
     floor.computeVertexNormals();
-    const seabed = new R(floor,new bt({ vertexColors: true }));
+    const bedMat = new bt({ vertexColors: true });
+    // v271: ปื้นหญ้าทะเล/หินและแสงระยิบ (caustics) วาดบนพื้นทรายจริงใต้น้ำ — อยู่บนพื้น ไม่ลอยเป็นคราบบนผิวน้ำ
+    bedMat.onBeforeCompile = (shader) => {
+      Object.assign(shader.uniforms, { uT: uniforms.uT, uCoast: { value: ccsCoast.tex }, uCoastBox: { value: ccsCoast.box }, uCaustK: ccsBedCaustK });
+      shader.vertexShader = "varying vec3 bedP;\n" + shader.vertexShader.replace("#include <begin_vertex>", "#include <begin_vertex>\nbedP=(modelMatrix*vec4(position,1.)).xyz;");
+      shader.fragmentShader = `varying vec3 bedP;
+        uniform float uT, uCaustK; uniform sampler2D uCoast; uniform vec4 uCoastBox;
+        float bh(vec2 p){ return fract(sin(dot(p, vec2(127.1,311.7)))*43758.5453); }
+        float bn(vec2 p){ vec2 i=floor(p), f=fract(p); vec2 u=f*f*(3.0-2.0*f);
+          return mix(mix(bh(i),bh(i+vec2(1,0)),u.x), mix(bh(i+vec2(0,1)),bh(i+vec2(1,1)),u.x), u.y); }
+        ` + shader.fragmentShader.replace("#include <color_fragment>", `#include <color_fragment>
+          vec2 bp = bedP.xz;
+          float bd = bp.y - ${Rt.toFixed(1)};
+          float under = smoothstep(.6, 3.5, bd);
+          vec4 cb = texture2D(uCoast, (bp-uCoastBox.xy)/uCoastBox.zw);
+          float rocky = 0.0;   // v271: ไม่มีปื้นเข้มบนพื้นแล้ว (มีแนวปะการังจริงแทน)
+          // ร่องทรายเป็นริ้วคลื่นใต้น้ำ
+          diffuseColor.rgb *= 1.0 - .07*under*(1.0-rocky)*smoothstep(.3,.7,bn(vec2(bp.x*.9+bp.y*.25, bp.y*2.4)));
+          // caustics: เส้นแสงบาง ๆ ขยับตามคลื่น ยิ่งลึกยิ่งจาง
+          vec2 cp = mod(bp*.21*6.2831853, 6.2831853) - 250.0;
+          vec2 ci = cp; float cc = 1.0;
+          for (int n = 0; n < 4; n++) {
+            float tt = uT*.42*(1.0 - 3.5/float(n+1));
+            ci = cp + vec2(cos(tt-ci.x)+sin(tt+ci.y), sin(tt-ci.y)+cos(tt+ci.x));
+            cc += 1.0/length(vec2(cp.x/(sin(ci.x+tt)/.005), cp.y/(cos(ci.y+tt)/.005)));
+          }
+          cc = 1.17 - pow(cc/4.0, 1.4);
+          float caustic = pow(abs(cc), 8.0)*(.55+.9*bn(bp*.27+uT*.05));
+          diffuseColor.rgb *= 1.0 + caustic*1.2*under*uCaustK*exp(bedP.y*.17)*mix(1.0,.5,rocky);`);
+    };
+    const seabed = new R(floor,bedMat);
     seabed.userData.noOcc = true;
     seabed.receiveShadow = true;
     scene.add(seabed);
