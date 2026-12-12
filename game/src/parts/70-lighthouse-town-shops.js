@@ -2468,7 +2468,7 @@
         a *
         aT();
       j.running && j.started && (z.energy = Math.max(0, (z.energy ?? 100) - e * 0.35 * F6() * (1 - ccsSt("stam") / 200) * (ccsHG("helmet") ? 0.5 : 1) * (ccsBuffOn("stam") ? 0.65 : 1)));
-      let u = j.started && a > 0.08 && !ho && !ccsCoaster?.riding && !ccsIsleBoat?.riding,
+      let u = j.started && a > 0.08 && !ho && !ccsCoaster?.riding,
         p = j.jy > 0.42;
       (u ? O3.copy(S6).multiplyScalar(s).addScaledVector(_6, -o).normalize().multiplyScalar(d) : O3.set(0, 0, 0),
         ho || !j.started ? c0.set(0, 0, 0) : c0.lerp(O3, 1 - Math.exp(-e * (u ? 9 : 11))));
@@ -2518,8 +2518,7 @@
             }
           }
       }
-      if (ccsIsleBoat?.riding) ccsIsleBoatStep(n);
-      else if (ccsCoaster?.riding) ccsCoasterStep(n);
+      if (ccsCoaster?.riding) ccsCoasterStep(n);
       else if (((n.spd = m > 0.06 ? m : 0), ccsRide)) ccsRideStep(n, e);
       else if (ho) ccsTRTick(n, e);
       else
@@ -2573,7 +2572,7 @@
         (j.prevJy = j.jy),
         j.sleeping && (n.spd = 0),
         Qp(n, e),
-        (n.rig.root.position.y = ccsIsleBoat?.riding ? ccsIsleBoat.rider.y : ccsCoaster?.riding ? ccsCoaster.rider.y : j.gy + j.jy - j.wade),
+        (n.rig.root.position.y = ccsCoaster?.riding ? ccsCoaster.rider.y : j.gy + j.jy - j.wade),
         j.sleeping &&
           ((n.rig.body.scale.y = 0.82 + Math.sin(i / 600) * 0.03), (n.rig.body.position.y = Se === Rn ? 0 : -0.12)),
         JH(e, n),
@@ -2717,7 +2716,7 @@
               : null,
         );
       }
-      (ccsSafe(ccsBathTick, e), ccsSafe(ccsClinicTick, e), ccsSafe(ccsPatTick, e), ccsSafe(ccsHatTick, e), ccsSafe(ccsTRFieldInit), ccsSafe(ccsTRSignTick), ccsSafe(ccsWhaleTick, Math.min(0.1, e)), ccsSafe(manateeTick,Math.min(.1,e)),ccsSafe(ccsIsleTick,Math.min(.1,e)), ccsSafe(ccsPorpoiseTick, Math.min(0.1, e)), ccsSafe(ccsBaitTick, Math.min(0.1, e)), ccsSafe(ccsFxTick, Math.min(0.05, e)), ccsSafe(ccsV126Tick, Math.min(0.1, e)));
+      (ccsSafe(ccsBathTick, e), ccsSafe(ccsClinicTick, e), ccsSafe(ccsPatTick, e), ccsSafe(ccsHatTick, e), ccsSafe(ccsTRFieldInit), ccsSafe(ccsTRSignTick), ccsSafe(ccsWhaleTick, Math.min(0.1, e)), ccsSafe(manateeTick,Math.min(.1,e)), ccsSafe(ccsPorpoiseTick, Math.min(0.1, e)), ccsSafe(ccsBaitTick, Math.min(0.1, e)), ccsSafe(ccsFxTick, Math.min(0.05, e)), ccsSafe(ccsV126Tick, Math.min(0.1, e)));
       if ((T4(e, n), Oo)) {
         let b = Oo.k.pos,
           CA = Math.max(-1.25, Math.min(1.25, j.yaw - (Oo.yaw0 ?? j.yaw)));
@@ -2756,18 +2755,10 @@
             (A = Math.max(C.z0 - 0.2, Math.min(C.z1 + 0.05, S))),
             (M = Math.min(M, 3.7)));
         }
-        // v264: บนเกาะพื้นสูงต่ำ กล้องยกตามความสูงพื้นใต้น้อง และไม่จมลงใต้เนินด้านหลัง
-        {
-          const isle = !Se && typeof ccsIsleOn !== "undefined" && ccsIsleOn;
-          const want = isle ? Math.max(j.gy, (typeof ccsIsleGround === "function" ? (ccsIsleGround(T, A) ?? -9) : -9) + .9 - M) : 0;
-          j.camLift = Math.abs(want - (j.camLift ?? 0)) > 6 ? want : (j.camLift ?? 0) + (want - (j.camLift ?? 0)) * Math.min(1, e * 6);
-          M += j.camLift;
-          if (isle && Lt.position.y < M - 6) Lt.position.y = M;
-        }
         if ((ccsBath || Lt.position.lerp(Xt.set(T, uo ? 1.05 : M, A), Math.min(1, e * 6)), uo)) {   // v213: อาบน้ำ = กล้องนิ่งสนิท
           let C = innerHeight < 500 && innerWidth > innerHeight ? 0.75 : 0;
           Lt.lookAt(n.pos.x + Math.cos(v) * C, 0.05 + j.jy, n.pos.z - Math.sin(v) * C);
-        } else Lt.lookAt(n.pos.x - Math.sin(j.yaw) * F * 4, 1.1 + F * 0.25 + (j.camLift ?? 0), n.pos.z - Math.cos(j.yaw) * F * 4);
+        } else Lt.lookAt(n.pos.x - Math.sin(j.yaw) * F * 4, 1.1 + F * 0.25, n.pos.z - Math.cos(j.yaw) * F * 4);
         (ccsBath || MH(n, e), r4(), a4(n));
       }
       ccsCamPost(n, e);

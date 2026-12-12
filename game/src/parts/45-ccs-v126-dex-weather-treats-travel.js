@@ -284,7 +284,7 @@
     ],
     ccsWarping = !1;
   function ccsBusy() {
-    return !j.started || Se || ho || ccsPK || ccsRide || ccsBath || Oo || j.sleeping || !!ccsIsleBoat?.riding;
+    return !j.started || Se || ho || ccsPK || ccsRide || ccsBath || Oo || j.sleeping;
   }
   function ccsFreeSpot(x, zz) {
     for (let i = 0; i < 40; i++) {
