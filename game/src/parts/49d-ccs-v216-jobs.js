@@ -212,13 +212,13 @@
     let rk = ccsJobRank();
     De(`🎉 ${msg} ได้ ${pay}💰${first ? " (รวมโบนัสงานแรกของวัน)" : ""}${rk > rk0 ? ` · ⭐ เลื่อนระดับเป็น "${CCS_JOB_RANKS[rk - 1]}"!` : ""}`, 3400);
     rk > rk0 && (ke("heart"), typeof ccsSparkle == "function" && ccsSparkle(Le[0].pos, 14));
-    (ccsJobClean(), (Ot = null), (fa.money.textContent = String(z.money)), _t(z), c1());
+    (ccsJobClean(), (Ot = null), (fa.money.textContent = ccsMoneyTxt()), _t(z), c1());
     typeof ccsDailyEv == "function" && ccsDailyEv("job");   // v217
   }
   // ---------- ปุ่มเหลือง (ทำงานตรงหน้า) ----------
   function ccsJobAct(p) {
     if (!Ot || Se) return !1;
-    let money = (n, at, txt) => ((z.money += n), (fa.money.textContent = String(z.money)), rt(txt ?? `+${n}💰`, at.clone().setY(1.6), "cool"));
+    let money = (n, at, txt) => ((z.money += n), (fa.money.textContent = ccsMoneyTxt()), rt(txt ?? `+${n}💰`, at.clone().setY(1.6), "cool"));
     if (Ot.kind === "deliver") {
       let s = Ot.stops[Ot.step];
       if (!s || s.at().distanceTo(p) > 2.6) return !1;

@@ -145,11 +145,25 @@
     const speed=Math.max(1.2,dog.def.speed??1.5)*(dog.roam231?.length>4?1.17:1);
     const prev=dog.spd,moving=!dog.wait&&ccsRoamStep(dog,dog.pos,speed,dt,.48);
     dog.spd=moving?speed:0;
-    if(prev>0&&!moving&&!dog.roam231?.length)dog.wait=2+Math.random()*7;
+    // v281: กันเดินติดเสา/ขอบ แล้วสั่นอยู่กับที่ — ถ้าเดินมา 1.5 วิ แต่ตัวแทบไม่ขยับ → เลิกทางนี้ หยุดพักแล้วเลือกที่ใหม่
+    if(moving){
+      dog.pgT=(dog.pgT??0)+dt;
+      if(!dog.pgP)dog.pgP={x:dog.pos.x,z:dog.pos.z};
+      if(dog.pgT>=1.5){
+        const net=Math.hypot(dog.pos.x-dog.pgP.x,dog.pos.z-dog.pgP.z);
+        if(net<speed*dog.pgT*.3){
+          dog.roam231&&(dog.roam231.length=0);dog.stSide=void 0;dog.roamStall=0;
+          dog.wait=1+Math.random()*2;dog.roamTimer=0;dog.spd=0;dog.unstuck=(dog.unstuck??0)+1;
+        }
+        dog.pgT=0;dog.pgP={x:dog.pos.x,z:dog.pos.z};
+      }
+    }else{dog.pgT=0;dog.pgP=null;}
+    const walking=dog.spd>0;
+    if(prev>0&&!moving&&!dog.roam231?.length)dog.wait=Math.max(dog.wait??0,2+Math.random()*7);
     dog.rig.root.position.copy(dog.pos).setY(b4(dog.pos.x,dog.pos.z));
     const close=player.pos.distanceToSquared(dog.pos)<8;
-    const yaw=moving?dog.stA:close?Math.atan2(player.pos.x-dog.pos.x,player.pos.z-dog.pos.z):dog.rig.yaw;
-    hT(dog.rig,dt,moving,false,false);Qi(dog.rig,dt,dog.spd,yaw);
+    const yaw=walking?dog.stA:close?Math.atan2(player.pos.x-dog.pos.x,player.pos.z-dog.pos.z):dog.rig.yaw;
+    hT(dog.rig,dt,walking,false,false);Qi(dog.rig,dt,dog.spd,yaw);
   }
   let ccsFoodTrip=null,ccsFoodTripTimer=4,ccsFoodStop=0;
   function ccsTownFoodLife(dt){

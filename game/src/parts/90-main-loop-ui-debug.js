@@ -602,7 +602,21 @@
       u &&
         ((u.title = `EXP ${Math.floor(a.xp)}/${rd(a.lvl)}`),
         (u.innerHTML = `Lv.${a.lvl}`), (document.getElementById("nRing") ?? {}).style && (document.getElementById("nRing").style.strokeDasharray = `${(166.5 * Math.min(1, a.xp / rd(a.lvl))).toFixed(1)} 167`), document.querySelector("#needsCard .nava")?.setAttribute("title", `Lv.${a.lvl} · EXP ${Math.floor(a.xp)}/${rd(a.lvl)}`)),
-      (Z3.innerHTML = `${h("🍖", t, 0, t < 20)}${h("💧", n, 0, n < 20)}${h("💪", s, 0, s < 15)}${h("💩", o, 0, o > 75)}${h("🫧", r, 0, r < 30)}`), ccsIcoDOM(Z3));
+      ccsNeedsSet(Z3, NIC, [["🍖", t, t < 20], ["💧", n, n < 20], ["💪", s, s < 15], ["💩", o, o > 75], ["🫧", r, r < 30]]));
+  }
+  function ccsNeedsSet(root, NIC, rows) {
+    if (!root) return;
+    if (root.dataset.v281 !== "1" || root.children.length !== rows.length) {
+      root.innerHTML = rows.map(([p]) => `<span class="nb nb-${NIC[p][0]}"><img class="nic" src="ui/st_${NIC[p][0]}.webp" alt="${p}" draggable="false"><b><i></i></b></span>`).join("");
+      root.dataset.v281 = "1";
+    }
+    rows.forEach(([p, m, bad], k) => {
+      const el = root.children[k], bar = el.firstElementChild.nextElementSibling.firstElementChild,
+        w = Math.max(4, Math.round(m)) + "%", tt = `${NIC[p][1]} ${Math.round(m)}`;
+      bar.style.width !== w && (bar.style.width = w);
+      el.title !== tt && (el.title = tt);
+      el.classList.contains("bad") !== !!bad && el.classList.toggle("bad", !!bad);
+    });
   }
   function mi(i, e) {
     (i > 0 && (z.potty = Math.min(100, (z.potty ?? 0) + i * 0.3)),
@@ -4683,7 +4697,23 @@
       r < s && ((s = r), (n = o));
     }
     n && Zg(n, Math.min(4, 0.9 + e.length * 0.06));
+    // v281: ลูกศรชี้ลงหัวคนพูดพอดี — วัดความสูงหัวจริงของตัวละคร (เก็บไว้ ไม่วัดซ้ำ) แล้วตามตัวไปถ้าเดิน
+    ccsTalkRig = n;
+    n && ccsHeadTop(n);
   }
+  function ccsHeadTop(rig) {
+    let r = rig?.root;
+    if (!r) return 1.8;
+    if (r.userData.talkTop === void 0) {
+      try {
+        r.updateWorldMatrix(!0, !0);
+        let bx = new mt().setFromObject(r), top = bx.max.y - r.getWorldPosition(new H()).y;
+        r.userData.talkTop = isFinite(top) && top > 0.4 && top < 4 ? top : 1.8;
+      } catch (err) { r.userData.talkTop = 1.8; }
+    }
+    return r.userData.talkTop;
+  }
+  var ccsTalkRig = null;
   var f0 = [];
   function tP(i, e, t = 4) {
     let n = f0.find((s) => s.who === i) ?? f0.find((s) => s.t <= 0);
@@ -4706,7 +4736,7 @@
         e.el.classList.remove("on");
         continue;
       }
-      let t = e.who.pos.clone().setY(2.35).project(Lt),
+      let wr = e.who.rig?.root, t = (wr ? wr.getWorldPosition(new H()).add(new H(0, ccsHeadTop(e.who.rig) + 0.12, 0)) : e.who.pos.clone().setY(2.1)).project(Lt),
         n = t.z < 1 && Math.abs(t.x) < 1.1 && Math.abs(t.y) < 1.1;
       ((e.el.style.left = `${(t.x * 0.5 + 0.5) * innerWidth}px`),
         (e.el.style.top = `${(-t.y * 0.5 + 0.5) * innerHeight}px`),
@@ -4719,7 +4749,9 @@
       (cd.classList.remove("on"), (e1 = null));
       return;
     }
-    let i = e1.clone().setY(2.6).project(Lt);
+    let i = ccsTalkRig?.root
+      ? ccsTalkRig.root.getWorldPosition(new H()).add(new H(0, ccsHeadTop(ccsTalkRig) + 0.12, 0)).project(Lt)
+      : e1.clone().setY(b4(e1.x, e1.z) + 1.95).project(Lt);
     ((cd.style.left = `${(i.x * 0.5 + 0.5) * innerWidth}px`), (cd.style.top = `${(-i.y * 0.5 + 0.5) * innerHeight}px`));
   }
   var tE = 0;
@@ -4729,7 +4761,7 @@
       (fa.score.textContent = String(j.score)),
       (fa.bones.textContent = String(j.bones)),
       (fa.friends.textContent = `${z.hearts.filter((n) => n >= 4).length}`),
-      (fa.money.textContent = String(z.money)),
+      (fa.money.textContent = ccsMoneyTxt()),
       (fa.date.innerHTML = `<span class="ds">· Day </span>${z.day}`));
     let e = B4.width,
       t = e / (E0 * 2.2);
@@ -4959,6 +4991,7 @@
         save: z,
         dogs: Le,
         pets: El,
+        talkDbg: { rigs: () => [...y0.map((o) => o.rig), ...zn.map((o) => o.keeper), ...wi.map((o) => o.rig), ...Nn.map((o) => o.rig)].filter(Boolean), say: (r, t) => Ln(r.root.position.clone(), t), top: (r) => ccsHeadTop(r) },
         roamDbg: { wx: () => co, prop: (n, s) => je(n, s), roam: (d, dt) => ccsRoamDog(d, Le[0], dt), adv: (dt) => (dT += dt), sig: () => db(), open: (sp) => ccsCrossingOpen(sp), free: (x, z, r) => ccsFree(x, z, r, !0), b0, vn, el },
         npcs: wi,
         claws: gl,

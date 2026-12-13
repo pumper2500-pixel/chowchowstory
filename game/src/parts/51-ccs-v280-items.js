@@ -258,7 +258,7 @@
     ccsV280Init();
     ccsV280Pack();
     // เงินบนแถบสถานะ แสดงแบบมีจุลภาค 13,309
-    { let mt = Number(z.money ?? 0).toLocaleString("en-US"); fa.money.textContent !== mt && (fa.money.textContent = mt); }
+    { let mt = ccsMoneyTxt(); fa.money.textContent !== mt && (fa.money.textContent = mt); }
     (z.yogS ?? 0) > 0 && (z.yogS = Math.max(0, z.yogS - dt));
     let d = Le[0],
       T = z.tools ?? {};
@@ -519,7 +519,11 @@
     for (let row of root.querySelectorAll(".row")) {
       let ic = row.querySelector(".ic"), b = row.querySelector("b");
       if (!ic || !b || ic.querySelector("img.shoppic")) continue;
-      let k = CCS_NAME_PIC[ccsNameKey(b.textContent)], src = k && ccsUiPic(k);
+      ccsNamePics.map || (ccsNamePics.map = Object.fromEntries(Object.entries(CCS_NAME_PIC).map(([kk, v]) => [ccsNameKey(kk), v])));
+      let k = ccsNamePics.map[ccsNameKey(b.textContent)], src = k && ccsUiPic(k);
       src && (ic.innerHTML = `<img class="shoppic" src="${src}" alt="">`);
     }
   }
+
+  // v281: เงินแสดงแบบเดียวทุกที่ (มีลูกน้ำ) ไม่สลับ 13020 ↔ 13,020
+  function ccsMoneyTxt() { return Math.floor(Number(z?.money ?? 0)).toLocaleString("en-US"); }

@@ -1679,7 +1679,7 @@ varying float vJz;
     }
     ((window.__trLast = [l, a ? a.ev.map((d) => d.res) : [], gain]), f && (h[sk] = l),
       (j.score += n),
-      (fa.money.textContent = String(z.money)),
+      (fa.money.textContent = ccsMoneyTxt()),
       rt(`${"⭐".repeat(l) || "💤"} ${e.icon} +${n} XP`, i.pos.clone().setY(1.6), l ? "big" : "bad"),
       ccsTREnd(l, e, `${a ? a.ev.map((d) => (d.res >= 1 ? "🟢" : d.res > 0 ? "🟡" : "🔴")).join("") : ""}${a?.fell ? " · ตกสะพาน" : ""}<br>+${n} XP${gain ? ` · ${ccsStatDef.find((d) => d[0] === G)[1]} ${ccsStatDef.find((d) => d[0] === G)[2]} +${gain}` : ""}${f && l ? "<br><b>🎉 สถิติใหม่!</b>" : ""}`, a ? a.ev.filter((d) => !d.res).length : 0),
       Rs(n, i),
