@@ -403,3 +403,12 @@ body.studio .hud,body.studio #stick,body.studio #jumpBtn,body.studio #runBtn,bod
 #needsCard .ngrid{gap:5px 10px;margin-top:5px}
 #needsCard .nb b{height:7px}
 @media (max-width:820px){#needsCard{width:316px;gap:8px}#needsCard .nava{width:56px;height:56px}#needsCard #nFace{left:7px;top:7px;width:42px;height:42px}#needsCard .nhead b{font-size:13.5px}}
+
+/* v275: หมีข้างชื่อ · อากาศ/อุณหภูมิเข้ามาอยู่ในแถบเวลา · ไอคอนสถานะใหญ่ขึ้น 20% */
+#needsCard .nbear{font-size:17px;line-height:1;flex:none}
+#needsCard #wxIn{pointer-events:auto;cursor:pointer;display:inline-flex;align-items:center;gap:2px}
+#needsCard #wxIn:empty{display:none}
+#needsCard .nb em{font-size:12px;width:16px}
+#needsCard .nmoney{font-size:13.5px}
+#needsCard{width:346px}
+@media (max-width:820px){#needsCard{width:326px}}

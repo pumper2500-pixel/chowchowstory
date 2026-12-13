@@ -67,16 +67,13 @@
     if (ccsWxEl && now - ccsWxT < 1000) return;
     ccsWxT = now;
     ccsAdminBtn();
-    if (!ccsWxEl) {
-      ccsWxEl = document.createElement("button");
-      ccsWxEl.id = "ccsWx"; ccsWxEl.type = "button"; ccsWxEl.title = "พยากรณ์อากาศ"; ccsWxEl.setAttribute("aria-label", "พยากรณ์อากาศ");
-      ccsWxEl.addEventListener("click", (e) => { e.stopPropagation(); ccsWxPanel(); });
-      document.body.appendChild(ccsWxEl);
-    }
+    ccsWxEl ??= document.getElementById("wxIn");
+    if (!ccsWxEl) return;
+    if (!ccsWxEl.dataset.on) { const bear = document.querySelector("#needsCard .nbear"); bear && (bear.innerHTML = emoHTML("🐻")); }
+    if (!ccsWxEl.dataset.on) { ccsWxEl.dataset.on = 1; ccsWxEl.title = "แตะเพื่อดูพยากรณ์อากาศ"; ccsWxEl.addEventListener("click", (e) => { e.stopPropagation(); ccsWxPanel(); }); }
     const w = ccsWxNow ?? ccsWxToday();
-    const html = `<span class="wi">${w.ic}</span><b>${Math.round(ccsTempNow())}°</b>`;
-    ccsWxEl.innerHTML !== html && (ccsWxEl.innerHTML = html);
-    ccsWxEl.classList.toggle("off", !!(typeof ccsBusy == "function" && ccsBusy()) || (typeof C0 == "function" && C0()));
+    const html = emoHTML(`· ${w.ic} ${Math.round(ccsTempNow())}°C`);
+    ccsWxEl.dataset.h !== html && ((ccsWxEl.dataset.h = html), (ccsWxEl.innerHTML = html));
   }
 
 
