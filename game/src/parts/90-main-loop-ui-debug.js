@@ -569,7 +569,7 @@
     Q6 = c;
     // v186: รูปหน้าน้องบนแถบสถานะ บอกอารมณ์/สิ่งที่น้องต้องการตอนนี้
     {
-      let nav = document.querySelector(".nhead .nav");
+      let nav = document.querySelector("#needsCard .nav");
       nav &&
         (nav.innerHTML = emoHTML(
           j.sleeping
@@ -599,7 +599,7 @@
     (d && (d.textContent = pl[0].name + (j.sleeping ? " 💤" : "")),
       u &&
         ((u.title = `EXP ${Math.floor(a.xp)}/${rd(a.lvl)}`),
-        (u.innerHTML = `Lv.${a.lvl} <small>${Math.floor(a.xp)}/${rd(a.lvl)}</small><i style="width:${Math.min(100, Math.round((a.xp / rd(a.lvl)) * 100))}%"></i>`)),
+        (u.innerHTML = `Lv.${a.lvl}`), (document.getElementById("nRing") ?? {}).style && (document.getElementById("nRing").style.strokeDasharray = `${(166.5 * Math.min(1, a.xp / rd(a.lvl))).toFixed(1)} 167`), document.querySelector("#needsCard .nava")?.setAttribute("title", `Lv.${a.lvl} · EXP ${Math.floor(a.xp)}/${rd(a.lvl)}`)),
       (Z3.innerHTML = `${h("🍖", t, f(t), t < 15)}${h("💧", n, n < 20 ? "#e2463f" : "#3fa9e8", n < 15)}${h("⚡", s, s < 15 ? "#e2463f" : "#b08cff", s < 15)}${h("💩", o, o > 75 ? "#e2463f" : "#a8744a", o > 75)}${h("🫧", r, r < 35 ? "#e2463f" : "#7fd3f0", r < 30)}`));
   }
   function mi(i, e) {

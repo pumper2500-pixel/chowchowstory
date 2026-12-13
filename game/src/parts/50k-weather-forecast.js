@@ -122,3 +122,42 @@
     b.addEventListener("click", () => ccsAdminPanel());
     more.insertBefore(b, more.firstChild);
   }
+  // ===== v274: รูปหน้าน้องจริงในวงแหวนแถบสถานะ — ถ่ายจากโมเดลในเกม (ชุด/หมวก/ขนตามจริง) ทุก ~1.5 วิ =====
+  var ccsFaceP = { t: -1e9, rt: null, cam: null, buf: null, img: null, cv: null };
+  function ccsFacePortrait() {
+    const now = performance.now(), P = ccsFaceP;
+    if (now - P.t < (GE ? 3000 : 1500)) return;
+    P.t = now;
+    const d = Le?.[0], r = d?.rig, f = r?.slots?.face;
+    if (!d || !f || !j.started) return;
+    P.cv ??= document.getElementById("nFace");
+    if (!P.cv || P.cv.offsetParent === null) return;
+    const S = 112;
+    if (!P.rt) {
+      P.rt = new qn(S, S); P.rt.texture.colorSpace = Ye; P.rt.samples = 4;
+      P.cam = new Tn(30, 1, 0.03, 6);
+      P.buf = new Uint8Array(S * S * 4);
+      P.img = P.cv.getContext("2d").createImageData(S, S);
+    }
+    try {
+      r.root.updateMatrixWorld(!0);
+      const fp = f.getWorldPosition(new H()), sc = (r.root.scale.x || 0.8) / 0.8, yaw = r.yaw ?? 0;
+      const fwd = new H(Math.sin(yaw), 0, Math.cos(yaw)), side = new H(Math.cos(yaw), 0, -Math.sin(yaw));
+      const tgt = fp.clone().addScaledVector(fwd, -0.1 * sc).add(new H(0, 0.09 * sc, 0));
+      P.cam.position.copy(tgt).addScaledVector(fwd, 0.98 * sc).addScaledVector(side, 0.26 * sc).add(new H(0, 0.12 * sc, 0));
+      P.cam.lookAt(tgt); P.cam.updateProjectionMatrix();
+      const cc = new ae(), ca = dn.getClearAlpha(), au = dn.shadowMap.autoUpdate;
+      dn.getClearColor(cc);
+      dn.setClearColor(0xfbe9c8, 1); dn.shadowMap.autoUpdate = !1;
+      dn.setRenderTarget(P.rt); dn.clear(); dn.render(K, P.cam);
+      dn.readRenderTargetPixels(P.rt, 0, 0, S, S, P.buf);
+      dn.setRenderTarget(null); dn.setClearColor(cc, ca); dn.shadowMap.autoUpdate = au;
+      for (let y = 0; y < S; y++) P.img.data.set(P.buf.subarray((S - 1 - y) * S * 4, (S - y) * S * 4), y * S * 4);
+      // ปรับแสงอัตโนมัติ: กลางคืน/ในร่มหน้าน้องยังสว่างพอให้เห็นชัด
+      const D = P.img.data; let sum = 0, n = 0;
+      for (let y = 28; y < 84; y += 2) for (let x = 28; x < 84; x += 2) { const i = (y * S + x) * 4; sum += D[i] * .3 + D[i + 1] * .59 + D[i + 2] * .11; n++; }
+      const g = Math.max(1, Math.min(3.2, 120 / Math.max(1, sum / n)));
+      if (g > 1.05) for (let i = 0; i < D.length; i += 4) { D[i] = Math.min(255, D[i] * g); D[i + 1] = Math.min(255, D[i + 1] * g); D[i + 2] = Math.min(255, D[i + 2] * g); }
+      P.cv.getContext("2d").putImageData(P.img, 0, 0);
+    } catch (e) { P.t = now + 10000; }
+  }
