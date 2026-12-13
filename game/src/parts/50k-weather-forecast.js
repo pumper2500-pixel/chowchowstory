@@ -50,6 +50,12 @@
     // พายุฝนฟ้าคะนองมักเกิดช่วงบ่าย ฝนธรรมดาเกิดได้ทั้งวัน
     if (w.type === "thunder") { co.plan.t0 = .55 + w.seed * .15; co.plan.t1 = co.plan.t0 + .1 + w.seed * .06; }
   }
+  // v278: ไอคอนอากาศ "ตอนนี้" — กลางคืนฟ้าใสแสดงดวงจันทร์ตามเฟสจริงแทนดวงอาทิตย์
+  function ccsWxIcNow(w = ccsWxNow ?? ccsWxToday()) {
+    const t = j.time ?? .5, night = t < .23 || t > .77;
+    if (night && (w.type === "sunny" || w.type === "partly")) return [..."🌑🌒🌓🌔🌕🌖🌗🌘"][Math.round(ccsMoonPhase() * 8) % 8];
+    return w.ic;
+  }
   function ccsWxRow(w, label) {
     const tag = w.coldSnap ? " · ❄️ ลมหนาว" : w.hi >= 35 ? " · 🥵 ร้อนจัด" : "";
     return `<div class="row"><span class="ic">${w.ic}</span><div><b>${label}</b><small>${w.n}${tag}</small></div><span class="hearts" style="color:#333;white-space:nowrap">🌡️ ${w.lo}–${w.hi}° · ☔ ${w.rainPct}%</span></div>`;
@@ -58,7 +64,7 @@
     const days = ["วันนี้", "พรุ่งนี้", "มะรืน", "อีก 3 วัน"];
     const rows = days.map((d, k) => ccsWxRow(ccsWxFor(k), d)).join("");
     const moon = typeof ccsMoonPhase == "function" ? ccsMoonPhaseName(ccsMoonPhase()) : "";
-    Gi("พยากรณ์อากาศ 🌦️", `<p class="note" style="margin-top:0">ตอนนี้ ${(ccsWxNow ?? ccsWxToday()).ic} ${ccsTempNow()}°C · ${Us[z.season].icon} ${Us[z.season].name}</p>${rows}<p class="note">🌙 คืนนี้: ${moon}<br>ฝน/พายุทำให้คลื่นสูงขึ้น · วันลมแรงคลื่นกระแทกหินแรงกว่าปกติ</p>`);
+    Gi("พยากรณ์อากาศ 🌦️", `<p class="note" style="margin-top:0">ตอนนี้ ${ccsWxIcNow()} ${ccsTempNow()}°C · ${Us[z.season].icon} ${Us[z.season].name}</p>${rows}<p class="note">🌙 คืนนี้: ${moon}<br>ฝน/พายุทำให้คลื่นสูงขึ้น · วันลมแรงคลื่นกระแทกหินแรงกว่าปกติ</p>`);
   }
   // v273: ไอคอนอากาศ+อุณหภูมิเล็ก ๆ กลางบนจอ (แทนเข็มทิศ) · แตะเพื่อดูพยากรณ์
   var ccsWxEl = null, ccsWxT = 0;
@@ -72,8 +78,8 @@
     if (!ccsWxEl.dataset.on) { const bear = document.querySelector("#needsCard .nbear"); bear && (bear.innerHTML = emoHTML("🐻")); }
     if (!ccsWxEl.dataset.on) { ccsWxEl.dataset.on = 1; ccsWxEl.title = "แตะเพื่อดูพยากรณ์อากาศ"; ccsWxEl.addEventListener("click", (e) => { e.stopPropagation(); ccsWxPanel(); }); }
     const w = ccsWxNow ?? ccsWxToday();
-    const html = emoHTML(`· ${w.ic} ${Math.round(ccsTempNow())}°C`);
-    ccsWxEl.dataset.h !== html && ((ccsWxEl.dataset.h = html), (ccsWxEl.innerHTML = html));
+    const html = emoHTML(`· ${ccsWxIcNow(w)} ${Math.round(ccsTempNow())}°C`);
+    ccsWxEl.dataset.h !== html && ((ccsWxEl.dataset.h = html), (ccsWxEl.innerHTML = html), ccsIcoDOM(ccsWxEl));
   }
 
 

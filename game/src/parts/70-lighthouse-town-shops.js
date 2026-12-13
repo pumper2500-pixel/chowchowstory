@@ -1881,7 +1881,7 @@
     Vt = B4.getContext("2d"),
     w6;
   function De(i, e = 2600) {
-    ((D3.textContent = i),
+    ((D3.textContent = i), ccsIcoDOM(D3),
       D3.classList.add("on"),
       clearTimeout(w6),
       (w6 = setTimeout(() => D3.classList.remove("on"), e)));
@@ -1897,10 +1897,33 @@
       return (e.forEach((t, n) => [...t].forEach((s) => (i[s] = n))), i);
     })(),
     ccsE3re = /(\p{Extended_Pictographic})️?/gu;
+  // v278: ไอคอนอากาศ/ดวงจันทร์/ธาตุแบบ 3D (Fluent Emoji 3D, MIT) — emoji3dw.webp 8×6 ช่อง ใช้แทนอีโมจิตัวอักษรของเครื่อง ให้หน้าตาเหมือนกันทุกเครื่อง
+  var ccsE3W = (() => { const m = {}; [..."🌑🌒🌓🌔🌕🌖🌗🌘🌙🌚🌛🌜🌡☀🌝🌞🪐⭐🌟🌠🌌☁⛅⛈🌤🌥🌦🌧🌨🌩🌪🌫🌬🌀🌈🌂☂☔⛱⚡❄☃⛄☄🔥💧🌊💪"].forEach((c, n) => (m[c] = n)); return m; })();
+  function ccsE3wTag(n, c) { return `<i class="e3w" role="img" aria-label="${c}" style="background-position:${((n % 8) / 7) * 100}% ${(Math.floor(n / 8) / 5) * 100}%"></i>`; }
+  var ccsIcoRe = /(\p{Extended_Pictographic})\uFE0F?/u;
+  // แทนอีโมจิในข้อความ (เฉพาะ text node ไม่แตะ attribute) ด้วยไอคอน 3D
+  function ccsIcoDOM(root) {
+    if (!root) return root;
+    const tw = document.createTreeWalker(root, NodeFilter.SHOW_TEXT), list = [];
+    for (let n; (n = tw.nextNode()); ) { const p = n.parentNode?.nodeName; p !== "OPTION" && p !== "TEXTAREA" && p !== "SCRIPT" && p !== "STYLE" && ccsIcoRe.test(n.data) && list.push(n); }
+    for (const n of list) {
+      const parts = n.data.split(/(\p{Extended_Pictographic}\uFE0F?)/u);
+      if (!parts.some((x) => ccsE3W[x.replace("\uFE0F", "")] !== void 0)) continue;
+      const fr = document.createDocumentFragment();
+      for (const x of parts) {
+        const k = ccsE3W[x.replace("\uFE0F", "")];
+        if (k === void 0) { x && fr.appendChild(document.createTextNode(x)); continue; }
+        const t = document.createElement("template"); t.innerHTML = ccsE3wTag(k, x); fr.appendChild(t.content.firstChild);
+      }
+      n.parentNode.replaceChild(fr, n);
+    }
+    return root;
+  }
   function emoHTML(i) {
     let e = String(i).replace(/[&<>"]/g, (t) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[t]);
     return e.replace(ccsE3re, (t, n) => {
       let s = ccsE3[n];
+      if (ccsE3W[n] !== void 0) return ccsE3wTag(ccsE3W[n], n);
       return s === void 0 ? t : `<i class="e3d" style="background-position:${((s % 8) / 7) * 100}% ${(Math.floor(s / 8) / 5) * 100}%"></i>`;
     });
   }
@@ -2302,7 +2325,10 @@
         w.o > 0.3 ? (nt0 ? "☁️" : "🌥️") :
         w.o > 0.12 && !nt0 ? "⛅" : wIc;
     }
-    fa.clock.textContent = `${wIc} ${String(m).padStart(2, "0")}:${String(E).padStart(2, "0")}`;
+    // v278: กลางคืนฟ้าใส ใช้รูปดวงจันทร์ตามเฟสจริง
+    wIc === "🌙" && typeof ccsMoonPhase == "function" && (wIc = [..."🌑🌒🌓🌔🌕🌖🌗🌘"][Math.round(ccsMoonPhase() * 8) % 8]);
+    const ckT = `${wIc} ${String(m).padStart(2, "0")}:${String(E).padStart(2, "0")}`;
+    fa.clock.dataset.t !== ckT && ((fa.clock.dataset.t = ckT), (fa.clock.textContent = ckT), ccsIcoDOM(fa.clock));
   }
   var c0 = new H(),
     O3 = new H(),

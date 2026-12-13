@@ -419,3 +419,7 @@ body.studio .hud,body.studio #stick,body.studio #jumpBtn,body.studio #runBtn,bod
 #needsCard .ngrid{gap:4px 10px}
 #needsCard{width:362px}
 @media (max-width:820px){#needsCard{width:340px}}
+
+/* v278: ไอคอนอากาศ 3D (Fluent Emoji 3D) */
+.e3w{display:inline-block;width:1.3em;height:1.3em;background:url(emoji3dw.webp) 0 0/800% 600% no-repeat;vertical-align:-.3em;font-style:normal;margin:0 .04em}
+.pop .e3w{width:1.6em;height:1.6em;vertical-align:-.42em}

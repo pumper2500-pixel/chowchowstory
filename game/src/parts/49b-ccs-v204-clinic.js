@@ -296,9 +296,9 @@
       `<div style="text-align:center"><div style="font-size:42px">🏥</div><b>${nm}</b> แข็งแรงดีมาก!<br><small>⚖️ ${kg.toFixed(1)} กก. · ♥ 92 ครั้ง/นาที · 🌡 38.5°C</small></div>` +
         bar("🍖 ความอิ่ม", z.hunger, "หิวแล้ว ไปหาอะไรกินนะ") +
         bar("💧 น้ำ", z.thirst, "ดื่มน้ำหน่อยนะ") +
-        bar("⚡ พลัง", z.energy, "พักผ่อน/นอนหลับเติมพลัง") +
+        bar("💪 พลัง", z.energy, "พักผ่อน/นอนหลับเติมพลัง") +
         bar("🫧 ความสะอาด", z.clean, "ไปอาบน้ำที่ร้านอาบน้ำตัดขนนะ") +
-        `<p class="note">📒 สมุดสุขภาพ: ตรวจแล้ว ${z.vetBook ?? 0} ครั้ง${first ? " · 🎁 ตรวจวันนี้ได้ +20⚡" : " · วันนี้ตรวจไปแล้ว (โบนัสวันละครั้ง)"}</p>${si >= 0 ? `<p class="note">📒 ได้ตราประทับในสมุดวัคซีน ดวงที่ ${si + 1}/${CCS_VACC_N}!</p>` : ""}<button class="btn" id="examOk">เยี่ยมเลย 🐾</button> <button class="btn" id="examBook">📒 สมุดวัคซีน</button>`,
+        `<p class="note">📒 สมุดสุขภาพ: ตรวจแล้ว ${z.vetBook ?? 0} ครั้ง${first ? " · 🎁 ตรวจวันนี้ได้ +20💪" : " · วันนี้ตรวจไปแล้ว (โบนัสวันละครั้ง)"}</p>${si >= 0 ? `<p class="note">📒 ได้ตราประทับในสมุดวัคซีน ดวงที่ ${si + 1}/${CCS_VACC_N}!</p>` : ""}<button class="btn" id="examOk">เยี่ยมเลย 🐾</button> <button class="btn" id="examBook">📒 สมุดวัคซีน</button>`,
     );
     it?.("examOk")?.addEventListener("click", qs);
     it?.("examBook")?.addEventListener("click", () => ccsVaccBook(si));

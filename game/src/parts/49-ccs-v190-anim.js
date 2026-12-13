@@ -821,7 +821,7 @@
     let d = Le[0];
     if (!ccsPlayStart({ w: t.w, k: t.k, l: t.l, ex: t, home: t })) return;
     ke("pop");
-    t.cd <= 0 && ((t.cd = 60), (z.energy = Math.min(100, (z.energy ?? 0) + 8)), rt("🐾 สนุกจัง! +8⚡", d.pos.clone().setY(1.4), "cool"), Ei(), _t(z));
+    t.cd <= 0 && ((t.cd = 60), (z.energy = Math.min(100, (z.energy ?? 0) + 8)), rt("🐾 สนุกจัง! +8💪", d.pos.clone().setY(1.4), "cool"), Ei(), _t(z));
   }
   // v205: ลูกบอลกลิ้งบนพื้น — หมุนรอบแกนตั้งฉากทิศกลิ้ง (มุม = ระยะ/รัศมี) · แรงเสียดทานค่อย ๆ ช้าลง · ชนผนัง/ของเด้งกลับ · คืน true = ยังกลิ้งอยู่
   var ccsRollAx = null,

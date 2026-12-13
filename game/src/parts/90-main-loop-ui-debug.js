@@ -600,7 +600,7 @@
       u &&
         ((u.title = `EXP ${Math.floor(a.xp)}/${rd(a.lvl)}`),
         (u.innerHTML = `Lv.${a.lvl}`), (document.getElementById("nRing") ?? {}).style && (document.getElementById("nRing").style.strokeDasharray = `${(166.5 * Math.min(1, a.xp / rd(a.lvl))).toFixed(1)} 167`), document.querySelector("#needsCard .nava")?.setAttribute("title", `Lv.${a.lvl} · EXP ${Math.floor(a.xp)}/${rd(a.lvl)}`)),
-      (Z3.innerHTML = `${h("🍖", t, f(t), t < 15)}${h("💧", n, n < 20 ? "#e2463f" : "#3fa9e8", n < 15)}${h("⚡", s, s < 15 ? "#e2463f" : "#b08cff", s < 15)}${h("💩", o, o > 75 ? "#e2463f" : "#a8744a", o > 75)}${h("🫧", r, r < 35 ? "#e2463f" : "#7fd3f0", r < 30)}`));
+      (Z3.innerHTML = `${h("🍖", t, f(t), t < 15)}${h("💧", n, n < 20 ? "#e2463f" : "#3fa9e8", n < 15)}${h("💪", s, s < 15 ? "#e2463f" : "#b08cff", s < 15)}${h("💩", o, o > 75 ? "#e2463f" : "#a8744a", o > 75)}${h("🫧", r, r < 35 ? "#e2463f" : "#7fd3f0", r < 30)}`), ccsIcoDOM(Z3));
   }
   function mi(i, e) {
     (i > 0 && (z.potty = Math.min(100, (z.potty ?? 0) + i * 0.3)),
@@ -632,7 +632,7 @@
             t.water && t.stamina < 4 ? t.stamina : t.stamina * 3,
             t.water ?? (t.name.includes("แตงโม") ? 15 : 0),
           ),
-          rt(`${t.icon} +${t.stamina}⚡ อร่อย!`, e),
+          rt(`${t.icon} +${t.stamina}💪 อร่อย!`, e),
           Math.random() < 0.6 && De(`🐾 ${t.name}: ${t.note}`, 3e3),
           ke("pop"),
           ccsActPose("eat", 1.5));
@@ -772,7 +772,7 @@
                 (z.energy = Math.min(100, (z.energy ?? 0) + 15)),
                 ke("pop"),
                 rt(
-                  "🥚 ไข่ต้มหอม ๆ +30🍖 +15⚡",
+                  "🥚 ไข่ต้มหอม ๆ +30🍖 +15💪",
                   e.clone().setY(1.2),
                   "big",
                 ),
@@ -1341,8 +1341,8 @@
   function Gi(i, e) {
     (sb(),
       e.includes("wtabs") || (js.classList.remove("dress"), (uo = !1)),
-      (yk.textContent = i),
-      (Ea.innerHTML = e),
+      (yk.textContent = i), ccsIcoDOM(yk),
+      (Ea.innerHTML = e), ccsIcoDOM(Ea),
       js.classList.add("on"));
   }
   var $h;
@@ -3916,7 +3916,7 @@
   }
   function Kk() {
     let i = ul.trade - k0("trade");
-    return `<div class="row"><span class="ic"><span class="emo">🥚</span></span><div><b>เอาไข่ 3 ฟองแลกขนมปังอบใหม่</b><small>🆓 ฟรี! +45🍖 +10⚡ \xB7 วันนี้แลกได้อีก ${Math.max(0, i)} ครั้ง \xB7 มี ${ya()} ฟอง</small></div><button data-egg="trade" ${i <= 0 || ya() < 3 ? "disabled" : ""}>แลก</button></div>`;
+    return `<div class="row"><span class="ic"><span class="emo">🥚</span></span><div><b>เอาไข่ 3 ฟองแลกขนมปังอบใหม่</b><small>🆓 ฟรี! +45🍖 +10💪 \xB7 วันนี้แลกได้อีก ${Math.max(0, i)} ครั้ง \xB7 มี ${ya()} ฟอง</small></div><button data-egg="trade" ${i <= 0 || ya() < 3 ? "disabled" : ""}>แลก</button></div>`;
   }
   function ST(i, e) {
     document.querySelectorAll("[data-egg]").forEach((t) =>

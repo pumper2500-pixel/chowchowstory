@@ -256,9 +256,9 @@
   function ccsGiftReward(i, e) {
     (z.hatGift ??= {})[i.k] = z.day;
     i.k === "chick"
-      ? (mi(55, 0), (z.energy = Math.min(100, (z.energy ?? 0) + 15)), rt("🍗 อร่อย! +55🍖 +15⚡", e, "big"))
+      ? (mi(55, 0), (z.energy = Math.min(100, (z.energy ?? 0) + 15)), rt("🍗 อร่อย! +55🍖 +15💪", e, "big"))
       : i.k === "pumpkin"
-        ? (mi(40, 0), (z.energy = Math.min(100, (z.energy ?? 0) + 20)), rt("🥧 หวานหอม! +40🍖 +20⚡", e, "big"))
+        ? (mi(40, 0), (z.energy = Math.min(100, (z.energy ?? 0) + 20)), rt("🥧 หวานหอม! +40🍖 +20💪", e, "big"))
         : ((i = (30 + Math.floor(Math.random() * 61)) * (ccsSetOn("santa") ? 2 : 1)), (z.money += i), Ei(), rt(`🎁 ได้ ${i}💰 จากซานต้า!`, e, "big"));
     (ke("heart"), ccsSparkle(e, 10), _t(z));
   }
