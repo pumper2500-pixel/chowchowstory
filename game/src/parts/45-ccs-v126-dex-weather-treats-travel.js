@@ -163,11 +163,11 @@
       e = j.time % 1,
       t = Le[0];
     // ฝนหยุด → รุ้ง 3 นาที + ของเกยตื้น · เช้าวันใหม่มีของเกยตื้นเล็กน้อย
-    (ccsWea.wasRain && !i && !Se && ((ccsWea.rbT = 180), ccsLootSpawn(6, "🌈 ฝนหยุดแล้ว! มีรุ้งกินน้ำเหนือทะเล และของเกยตื้นริมหาด 🐚")),
+    (ccsWea.wasRain && !i && !Se && ((ccsWea.rbT = 180), ccsLootSpawn(6, "🐚 ฝนหยุดแล้ว! มีของเกยตื้นริมหาด")),
       (ccsWea.wasRain = i),
       ccsWea.day !== z.day && ((ccsWea.day = z.day), ccsWea.drops.length < 4 && ccsLootSpawn(3)),
       (ccsWea.rbT = Math.max(0, ccsWea.rbT - dt)),
-      (ccsWea.rb.visible = ccsWea.rbT > 0 && !Se && e > 0.25 && e < 0.78),
+      (ccsWea.rb.visible = !1),   // v280: เลิกใช้รุ้งเล็กเหนือเกาะประภาคาร เหลือรุ้งใหญ่หลังฝนอันเดียว
       (ccsWea.rb.material.uniforms.uA.value = Math.min(1, ccsWea.rbT / 15, (180 - ccsWea.rbT) / 6)));
     let n = !i && (e > 0.83 || e < 0.19) && !Se,
       s = ccsWea.pl.material.uniforms;
@@ -190,7 +190,7 @@
     { id: "orca_spy", n: "ออร์กาโผล่หัวส่อง", h: "กดเล่นกับออร์กาแล้วถ่ายตอนโผล่หัวมองน้อง" },
     { id: "pilot_pod", n: "ฝูงวาฬนำร่อง", h: "ถ่ายวาฬนำร่องตอนโผล่หายใจ (ให้ปลาหมึกที่ท่าเรือจะมาใกล้)" },
     { id: "sperm_giant", n: "วาฬสเปิร์มยักษ์", h: "ถ่ายตอนวาฬสเปิร์มลอยหายใจ (ให้หมึกยักษ์ที่ท่าเรือจะมาใกล้)" },
-    { id: "rainbow_sea", n: "รุ้งกินน้ำหลังฝน", h: "รอฝนหยุด แล้วหันกล้องไปทางทะเล" },
+    { id: "rainbow_sea", n: "รุ้งกินน้ำหลังฝน", h: "รอฝนหยุดตอนกลางวัน แล้วหันกล้องไปฝั่งตรงข้ามดวงอาทิตย์" },
     { id: "glow_night", n: "แพลงก์ตอนเรืองแสง", h: "คืนฟ้าใส เดินลุยน้ำตื้นริมหาดแล้วถ่าย" },
   ];
   function ccsInShot(p, d = 120) {
@@ -211,7 +211,7 @@
         let a = o.y > Ph - o.size * 0.22;
         s.k === "orca" ? (o.act?.k === "breach" && t("orca_breach"), o.act?.k === "slap" && t("orca_slap"), o.act?.k === "spy" && t("orca_spy"), s.mode === "beg" && o.beg > 0.6 && t("orca_beg")) : a && t(s.k === "pilot" ? "pilot_pod" : "sperm_giant");
       }
-    ccsWea.rb?.visible && ccsInShot(ccsWea.rb.position.clone().setY(30), 400) && t("rainbow_sea");
+    co?.rbMesh?.visible && co.cur.rb > 0.3 && ccsInShot(co.rbMesh.position.clone().setY(50), 600) && t("rainbow_sea");
     let n = Le[0]?.pos;
     if ((ccsWea.pl?.visible && n && n.z > Rt - 1 && ccsWea.pl.material.uniforms.uA.value > 0.5 && t("glow_night"), e.length)) {
       let s = e.map((o) => ccsDexDef.find((r) => r.id === o).n).join(", ");

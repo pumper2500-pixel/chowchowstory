@@ -133,7 +133,15 @@
       let i = localStorage.getItem("ccs-q2");
       if (i && w3[i]) return i;
     } catch {}
-    return "auto";
+    // v280: มือถือ/แท็บเล็ต (จอสัมผัส) เริ่มที่ภาพต่ำอัตโนมัติ · คอมเริ่มที่ภาพอัตโนมัติ
+    return ccsIsPhone() ? "low" : "auto";
+  }
+  function ccsIsPhone() {
+    try {
+      return matchMedia("(pointer:coarse)").matches && Math.min(screen.width, screen.height) < 900;
+    } catch {
+      return !1;
+    }
   }
   function KM(i) {
     try {
@@ -1947,6 +1955,7 @@ void main(){ float y = vUv.y, x = (vUv.x-0.5)*2.0;
             price: 150,
             make: Zy,
           },
+          ...ccsV280Wares(),
           ...(ze("dk_bento")
             ? m4.map(([e, t, n, s, o]) => ({ key: e, label: LH(e, t), price: n, make: () => je(s, o) }))
             : []),

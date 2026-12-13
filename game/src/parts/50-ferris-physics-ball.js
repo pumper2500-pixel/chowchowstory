@@ -1225,9 +1225,20 @@
     }
   }
   var a6 = [],
-    gr = -1;
+    gr = -1,
+    ccsPadRep = { y: 0, t: 0 };
+  // v280: จอยเลื่อนเลือกได้ทั้งหน้าต่าง (panel) และเมนู ☰ · รวมแถบเลื่อน/ปุ่มแบบ role=button
+  function ccsMoreOpen() {
+    return !!document.getElementById("more")?.classList.contains("on");
+  }
+  function ccsMoreClose() {
+    document.getElementById("more")?.classList.remove("on");
+    let b = document.getElementById("moreBtn");
+    b && (b.classList.remove("on"), b.setAttribute("aria-expanded", "false"));
+  }
   function eA() {
-    return Array.from(js.querySelectorAll("button:not([disabled])")).filter((i) => i.offsetParent !== null);
+    let root = ccsMoreOpen() && !C0() ? document.getElementById("more") : js;
+    return Array.from(root.querySelectorAll('button:not([disabled]), input[type=range], [role=button], select')).filter((i) => i.offsetParent !== null);
   }
   function tA() {
     let i = navigator.getGamepads ? navigator.getGamepads() : [],
@@ -1258,23 +1269,36 @@
       (c || (ccsPK.padSel = null),
         s(0) && (ccsPK.ph === "power" ? ccsPKInput("K") : ccsPK.ph === "aim" ? ccsPKInput(document.querySelector("[data-pk].on")?.dataset.pk ?? "C") : 0),
         (s(1) || s(9)) && qs());
-    } else if (C0()) {
+    } else if (C0() || ccsMoreOpen()) {
       let r = eA(),
         a = (c) => {
           r.length &&
             ((gr = (gr + c + r.length) % r.length),
             r.forEach((l, h) => l.classList.toggle("padfocus", h === gr)),
             r[gr].scrollIntoView({ block: "nearest" }));
+        },
+        ly = t(e.axes[1] ?? 0),
+        lx = t(e.axes[0] ?? 0),
+        cur = gr >= 0 ? r[gr] : null,
+        rng = cur?.type === "range" ? cur : null,
+        nudge = (d) => {
+          let st = +rng.step || (+rng.max - +rng.min) / 50 || 1;
+          rng.value = String(Math.max(+rng.min, Math.min(+rng.max, +rng.value + d * st)));
+          rng.dispatchEvent(new Event("input", { bubbles: !0 }));
+          rng.dispatchEvent(new Event("change", { bubbles: !0 }));
         };
-      ((s(13) || (t(e.axes[1] ?? 0) > 0.6 && s(99))) && a(1),
+      // สติ๊กซ้ายขึ้น/ลง = เลื่อนทีละช่อง (ค้างไว้เลื่อนต่อทุก 0.22 วิ)
+      let now = performance.now(), sy = ly > 0.6 ? 1 : ly < -0.6 ? -1 : 0;
+      sy && (!ccsPadRep.y || now - ccsPadRep.t > (ccsPadRep.y === sy ? 220 : 0)) ? (a(sy), (ccsPadRep.y = sy), (ccsPadRep.t = now)) : sy || (ccsPadRep.y = 0);
+      (s(13) && a(1),
         s(12) && a(-1),
-        s(15) && a(1),
-        s(14) && a(-1),
-        s(0) && (gr >= 0 && r[gr] ? r[gr].click() : r.length && a(1)),
-        (s(1) || s(9)) && (qs(), (gr = -1)),
+        rng ? ((s(15) || lx > 0.6) && nudge(1), (s(14) || lx < -0.6) && nudge(-1)) : (s(15) && a(1), s(14) && a(-1)),
+        s(0) && (cur ? (cur.click(), cur.tagName === "SELECT" && cur.focus()) : r.length && a(1)),
+        (s(1) || s(9)) && (ccsMoreOpen() && !C0() ? ccsMoreClose() : qs(), (gr = -1), r.forEach((l) => l.classList.remove("padfocus"))),
         s(2),
         s(3),
         s(6),
+        s(8),
         s(11));
     } else
       ((gr = -1),
@@ -1282,9 +1306,12 @@
         s(2) && (Ed = !0),
         s(1) && (Oo && !Oo.dropped ? ccsClawCancel() : qs()),
         s(3) && _0(),
-        s(8) && it("poopBtn").click(),
-        (s(6) || s(11)) && xa(),
-        s(9) && j.started && Rr(),
+        // v280: ≡ Menu = เปิดเมนู ☰ · ⧉ View = ภารกิจ 📋 · D-pad ▲ = อึ · กดสติ๊กขวา = สลับมุมกล้อง
+        s(12) && it("poopBtn").click(),
+        s(6) && xa(),
+        s(11) && it("cam3p").click(),
+        s(8) && j.started && Rr(),
+        s(9) && j.started && (document.getElementById("moreBtn").click(), (gr = -1)),
         j.started && (s(14) && ccsBagCycle(-1), s(15) && ccsBagCycle(1), s(13) && ccsBagCycle(0))); // v86: D-pad ◀▶ เลือกของในกระเป๋า, ▼ ยกเลิก
     return (
       s(4) && it("zout").click(),

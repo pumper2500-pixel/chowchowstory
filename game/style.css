@@ -225,7 +225,7 @@ body.sniffing #app canvas{filter:grayscale(.85) brightness(.72) contrast(1.08)}
 .slot .kn{display:none;position:absolute;left:3px;top:1px;font:700 10px/1 Mitr,sans-serif;font-style:normal;color:#8a6d3b}
 @media (hover:hover) and (pointer:fine){body:not(.pad) .slot .kn{display:block}}
 #barhint{display:none;position:fixed;left:50%;bottom:calc(74px + var(--sab,0px));translate:-50% 0;padding:1px 10px;border-radius:10px;background:rgba(40,40,40,.85);color:#fff;font:700 11px/18px Mitr,sans-serif;white-space:nowrap;pointer-events:none;z-index:6}
-body.pad.playing #bar:has(.slot) + #barhint{display:block}
+/* v280: ไม่มีแถบของด้านล่างแล้ว */
 /* v97: ปุ่มยกเลิกตู้คีบ */
 #clawCancel{display:none;position:fixed;right:24px;bottom:calc(112px + var(--sab,0px));z-index:7;padding:8px 16px;border-radius:18px;border:3px solid var(--ink);background:#fff;color:#c0392b;font:700 16px/1 Mitr,sans-serif;box-shadow:0 3px 0 var(--ink);cursor:pointer}
 #clawCancel.on{display:block}
@@ -423,3 +423,28 @@ body.studio .hud,body.studio #stick,body.studio #jumpBtn,body.studio #runBtn,bod
 /* v278: ไอคอนอากาศ 3D (Fluent Emoji 3D) */
 .e3w{display:inline-block;width:1.3em;height:1.3em;background:url(emoji3dw.webp) 0 0/800% 800% no-repeat;vertical-align:-.3em;font-style:normal;margin:0 .04em}
 .pop .e3w{width:1.6em;height:1.6em;vertical-align:-.42em}
+
+/* v280: ป้ายของที่กำลังถือ (แทนแถบ 11 ช่อง) */
+#bar:empty{display:none}
+#bar .slot.held{display:flex;align-items:center;gap:6px;width:auto;padding:4px 10px 4px 6px}
+#bar .slot.held small{font:700 12px/1.2 Mitr,sans-serif;color:#3b2a1a;white-space:nowrap}
+#bar .slot.held .hx{font-style:normal;font-weight:700;color:#a33;margin-left:2px}
+.invgrid .row .ic{font-size:22px}
+.row .ic img.shoppic{width:54px;height:54px;object-fit:contain;display:block;filter:drop-shadow(0 1px 1px rgba(0,0,0,.18))}
+
+/* v280: แถบค่าสถานะแบบใหม่ — ไอคอนภาพวาด + แคปซูลขอบนุ่ม เงามัน · เงินอยู่ในแคปซูลทองพร้อมถุงเงิน */
+#needsCard .ngrid{grid-template-columns:repeat(3,1fr);gap:5px 8px;align-items:center}
+#needsCard .nb{display:flex;align-items:center;gap:3px;min-width:0}
+#needsCard .nb .nic{width:24px;height:24px;flex:none;object-fit:contain;filter:drop-shadow(0 1px 0 rgba(255,255,255,.6))}
+#needsCard .nb b{flex:1;min-width:0;height:12px;border-radius:99px;background:#f3ebdc;border:1.5px solid #e2d3b9;box-shadow:inset 0 1px 2px rgba(120,90,50,.12);overflow:hidden;display:block;position:relative;padding:1.5px;box-sizing:border-box}
+#needsCard .nb b i{display:block;height:100%;border-radius:99px;position:relative;transition:width .5s;box-shadow:inset 0 -1px 0 rgba(0,0,0,.12)}
+#needsCard .nb b i::after{content:"";position:absolute;left:3px;right:3px;top:1px;height:35%;border-radius:99px;background:rgba(255,255,255,.55)}
+#needsCard .nb-meat b i{background:linear-gradient(#f9b89a,#f18c66)}
+#needsCard .nb-water b i{background:linear-gradient(#a9dbf7,#5eb2e9)}
+#needsCard .nb-energy b i{background:linear-gradient(#ffe99a,#f6c63f)}
+#needsCard .nb-poop b i{background:linear-gradient(#f99a8d,#e6574a)}
+#needsCard .nb-clean b i{background:linear-gradient(#b4e3fb,#62c0ee)}
+#needsCard .nb.bad b i{background:linear-gradient(#ff8a80,#e53935)}
+#needsCard .nb.bad .nic{animation:blink .9s steps(2) infinite}
+#needsCard .nmoney{display:flex;align-items:center;justify-content:flex-end;gap:0;position:relative;height:20px;margin-left:24px;padding:0 9px 0 6px;border-radius:99px;background:linear-gradient(#fffaf0,#fdebc3);border:1.5px solid #e6c27a;box-shadow:inset 0 1px 0 #fff;font:800 13.5px/1 Mitr,sans-serif;color:#4a2e14}
+#needsCard .nmoney .mi{position:absolute;left:-26px;top:50%;transform:translateY(-55%);width:26px;height:26px;object-fit:contain;filter:drop-shadow(0 1px 1px rgba(120,80,20,.25))}

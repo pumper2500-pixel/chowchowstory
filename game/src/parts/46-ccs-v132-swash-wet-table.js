@@ -82,7 +82,7 @@
       // 2) ลุยน้ำ/ว่ายน้ำ
       !Se && j.wade > 0.03 && (lvl = Math.max(lvl, Math.min(1.25, j.wade / hgt + 0.18 + (j.wade > 0.32 ? 0.6 : 0))));
       // Rain builds on the coat outdoors. Shelter stops exposure and lets it dry.
-      const rainStrength = Se || ccsRainRoof(n.pos) || ccsSetOn("rain") || ccsHG("rain") ? 0 : co.cur.r;
+      const rainStrength = Se || ccsRainRoof(n.pos) || ccsSetOn("rain") || ccsHG("rain") || z.tools?.umbrella ? 0 : co.cur.r;
       const rain = rainStrength > .12;
       if(rain){
         w.y = 1.25;
@@ -220,7 +220,7 @@
     return (
       `<p class="note">🐚 รับซื้อของเกยตื้นริมหาด (เก็บได้ทุกเช้าและหลังฝนหยุด)</p>` +
       Object.keys(ccsBeachPrice)
-        .map((k, i) => `<div class="row"><span class="ic">${ccsLootDef[k].ic}</span><div><b>ขาย${ccsLootDef[k].n}</b><small>ชิ้นละ ${ccsBeachPrice[k]} 💰 · มี ${have[i]} ชิ้น</small></div><button class="buy" data-bsell="${k}" ${have[i] > 0 ? "" : "disabled"}>ขาย 1</button></div>`)
+        .map((k, i) => `<div class="row"><span class="ic">${(typeof ccsStallPic == "function" && ccsStallPic("@" + k) && `<img class="shoppic" src="${ccsStallPic("@" + k)}" alt="">`) || ccsLootDef[k].ic}</span><div><b>ขาย${ccsLootDef[k].n}</b><small>ชิ้นละ ${ccsBeachPrice[k]} 💰 · มี ${have[i]} ชิ้น</small></div><button class="buy" data-bsell="${k}" ${have[i] > 0 ? "" : "disabled"}>ขาย 1</button></div>`)
         .join("") +
       `<button class="buy wide" data-bsell="all" ${tot > 0 ? "" : "disabled"}>💰 ขายทั้งหมด (+${tot} 💰)</button>`
     );

@@ -417,6 +417,8 @@
     return w && (w.thumb || w.make) ? { t: "model", f: w.thumb || w.make, w } : { t: "emo", v: ccsItemIcon(w?.label ?? ex?.l ?? "") };
   }
   function ccsLookHTML(k, ex) {
+    if (typeof ccsStallPic == "function" && k.startsWith("st:") && ccsStallPic(k.slice(3))) return `<img src="${ccsStallPic(k.slice(3))}" alt="" style="width:40px;height:40px;object-fit:contain">`;
+    if (typeof ccsShopPic == "function" && ccsShopPic(k)) return `<img src="${ccsShopPic(k)}" alt="" style="width:40px;height:40px;object-fit:contain;border-radius:8px">`;   // v280
     let L = ccsMenuLook(k, ex, !0);
     if (L.t === "img") return `<img src="${RT(L.v)}" alt="" style="width:40px;height:40px;object-fit:contain">`;
     if (L.t === "model") return (typeof ccsThumb == "function" && ccsThumb("w:" + k, L.f)) || ccsItemIcon(L.w?.label);
@@ -481,7 +483,7 @@
     if (p.length < CCS_PACK_MAX)
       return (p.push({ k, l, ...(ex ?? {}) }), ccsPackUI(), ccsPackVis(r), _t(z), De(`🎒 เก็บ ${ccsItemIcon(l)} ${ccsItemName(l)} ใส่เป้แล้ว (${p.length}/${CCS_PACK_MAX}) · เปิดเป้: ☰ หรือปุ่ม B`, 2600), !0);
     if (!ccsHold && !jb) return (ccsHoldStart(k, l, !0, ex), !0);
-    return (De("🎒 เป้เต็ม (8/8) · ให้น้องกินเลยนะ", 1800), !1);
+    return (De(`🎒 เป้เต็ม (${CCS_PACK_MAX}/${CCS_PACK_MAX}) · ให้น้องกินเลยนะ`, 1800), !1);
   }
   // v195: ร้านริมทาง (ไก่ย่าง ขนมปัง ปลา) ก็คาบออกมากิน · คืน true = จัดการแล้ว (ยังไม่เพิ่มค่าอิ่ม)
   function ccsStallBuy(a) {
@@ -1542,7 +1544,7 @@
         .join("");
     Gi(
       "🎒 กระเป๋าเป้น้อง",
-      `<p class="note">${p.length}/${CCS_PACK_MAX} ช่อง · เก็บของกิน/ของเล่นที่ซื้อไว้ให้น้องทีหลังได้ · มีของในเป้ น้องจะสะพายเป้ให้เห็น</p><div class="packslots">${slots}</div>${rows || '<div class="empty">เป้ว่าง · ตั้ง "ซื้อแล้วเก็บใส่เป้" ด้านล่าง แล้วไปซื้อของกิน/ของเล่นที่ร้าน</div>'}<div class="row"><div class="ic">⚙️</div><div class="nm"><b>ซื้อของกิน/ของเล่นแล้ว</b><small>${mode === "use" ? "ตอนนี้: น้องคาบออกมากิน/เล่นทันที (ถ้าคาบอยู่ จะเก็บเข้าเป้)" : "ตอนนี้: เก็บใส่เป้ก่อน"}</small></div><button id="pkMode">${mode === "use" ? "เปลี่ยนเป็นเก็บใส่เป้" : "เปลี่ยนเป็นใช้ทันที"}</button></div>`,
+      `<p class="note">${p.length}/${CCS_PACK_MAX} ช่อง · เก็บของกิน/ของเล่นที่ซื้อไว้ให้น้องทีหลังได้ · มีของในเป้ น้องจะสะพายเป้ให้เห็น</p><div class="packslots">${slots}</div>${rows || '<div class="empty">เป้ว่าง · ตั้ง "ซื้อแล้วเก็บใส่เป้" ด้านล่าง แล้วไปซื้อของกิน/ของเล่นที่ร้าน</div>'}<div class="row"><div class="ic">⚙️</div><div class="nm"><b>ซื้อของกิน/ของเล่นแล้ว</b><small>${mode === "use" ? "ตอนนี้: น้องคาบออกมากิน/เล่นทันที (ถ้าคาบอยู่ จะเก็บเข้าเป้)" : "ตอนนี้: เก็บใส่เป้ก่อน"}</small></div><button id="pkMode">${mode === "use" ? "เปลี่ยนเป็นเก็บใส่เป้" : "เปลี่ยนเป็นใช้ทันที"}</button></div>${ccsInvSection()}`,
     );
     (document.querySelectorAll("[data-pk]").forEach((b) =>
       b.addEventListener("click", () => {
@@ -1556,9 +1558,25 @@
           (p.splice(+b.dataset.pkx, 1), ke("pop"), ccsPackUI(), ccsPackVis(), _t(z), ccsPackMenu());
         }),
       ),
+      document.querySelectorAll("[data-inv]").forEach((b) =>
+        b.addEventListener("click", () => {
+          let k = b.dataset.inv;
+          (Fn = Fn === k ? "" : k), Ei(), ke("pop");
+          Fn ? (qs(), De(`${zE(k)} ถือ${e4(k)} ×${z.inv[k]} · เดินไปที่ลังส่งของ/เพื่อน/แปลงผัก แล้วกดปุ่มใช้`, 2400)) : ccsPackMenu();
+        }),
+      ),
       document.getElementById("pkMode")?.addEventListener("click", () => {
         ((z.packMode = mode === "use" ? "pack" : "use"), ke("pop"), _t(z), ccsPackMenu());
       }));
+  }
+  // v280: ของสะสม/ของขาย (แมลง ไข่ เมล็ด ของกินที่ซื้อ) อยู่ในเป้ — เลือก "ถือ" แล้วไปใช้ที่ลังส่งของ/เพื่อน/แปลงผัก
+  function ccsInvSection() {
+    let L = Object.entries(z.inv ?? {}).filter(([, n]) => n > 0);
+    return `<h4 class="qh">🧺 ของสะสม · ของขาย · เมล็ด (${L.length})</h4><div class="invgrid">${
+      L.length
+        ? L.map(([k, n]) => `<div class="row"><div class="ic">${zE(k)}${k.startsWith("seed") ? so(k.split(":")[1]).icon : ""}</div><div class="nm"><b>${e4(k)} ×${n}</b><small>${Fn === k ? "✋ กำลังถืออยู่" : "ถือไปใช้ที่ลังส่งของ / ให้เพื่อน / ปลูก"}</small></div><button data-inv="${k}">${Fn === k ? "เลิกถือ" : "ถือ"}</button></div>`).join("")
+        : '<div class="empty">ยังไม่มี · จับแมลง เก็บไข่ไก่ แล้วเอาไปส่งขาย</div>'
+    }</div><p class="note">⌨️ เลข 1–9 / Z X · 🎮 D-pad ◀ ▶ เลือกของที่ถือได้เร็ว ▼ เลิกถือ</p>`;
   }
   // v195: ของเล่นเชือกขัดฟัน — เชือกถักโค้งตัว U สองสี ปมใหญ่สองข้าง
   function ccsRopeToy() {

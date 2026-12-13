@@ -87,8 +87,10 @@
     ccsTreeClock.value=time;
     ccsTreeGust.value=1+(co.cur.r??0)*1.45;
   }
-  function ccsPickRoam(agent,pos){
-    const zones=[[-41,26],[19,22],[46,46],[-24,55],[-64,-29],[55,-50],[-50,-81],[67,24],[-20,-30],[25,57],[-89,45],[93,-30]];
+  function ccsPickRoam(agent,pos,sameSide=false){
+    let zones=[[-41,26],[19,22],[46,46],[-24,55],[-64,-29],[55,-50],[-50,-81],[67,24],[-20,-30],[25,57],[-89,45],[93,-30]];
+    // v280: หมาในเมืองเดินเล่นฝั่งถนนเดียวกันเป็นหลัก ไม่ต้องข้ามทางม้าลายบ่อย ๆ
+    if(sameSide&&Math.abs(pos.z)>vn)zones=zones.filter(([,zz])=>Math.sign(zz)===Math.sign(pos.z));
     const [x,z]=zones[Math.random()*zones.length|0];
     const goal=new H(x+(Math.random()-.5)*14,0,z+(Math.random()-.5)*12);
     const current=pos.clone();current.y=0;
@@ -130,7 +132,15 @@
     dog.roamTimer=(dog.roamTimer??(1+Math.random()*8))-dt;
     dog.wait=Math.max(0,(dog.wait??0)-dt);
     if(!dog.wait&&dog.roamTimer<=0&&!dog.roam231?.length){
-      ccsPickRoam(dog,dog.pos);dog.roamTimer=3;
+      ccsPickRoam(dog,dog.pos,Math.random()<.8);dog.roamTimer=3;
+    }
+    // v280: รอไฟคนข้ามนานเกิน 10 วิ → เลิกข้าม เดินเล่นฝั่งเดิมแทน (ไม่ยืนค้างหน้าทางม้าลาย)
+    dog.crossT=dog.crossWait?(dog.crossT??0)+dt:0;
+    if(dog.crossT>10){
+      dog.crossT=0;dog.crossWait=false;
+      ccsPickRoam(dog,dog.pos,true);
+      const nx=dog.pos.x+(dog.pos.x>=b0?1:-1)*(1.5+Math.random()*2),nz=dog.pos.z+Math.sign(dog.pos.z)*(1+Math.random()*1.5);
+      if(ccsFree(nx,nz,.44,true))dog.roam231.unshift(new H(nx,0,nz));
     }
     const speed=Math.max(1.2,dog.def.speed??1.5)*(dog.roam231?.length>4?1.17:1);
     const prev=dog.spd,moving=!dog.wait&&ccsRoamStep(dog,dog.pos,speed,dt,.48);

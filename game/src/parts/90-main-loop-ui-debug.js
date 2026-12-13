@@ -591,8 +591,10 @@
     }
     let l = document.getElementById("poopBtn");
     l && l.classList.toggle("on", o >= 30 && !Se && !j.sleeping);
-    let h = (p, m, E, g) =>
-        `<span class="nb${g ? " bad" : ""}" title="${p}"><em>${p}</em><b><i style="width:${m}%;background:${E}"></i></b></span>`,
+    // v280: ไอคอนภาพวาด + แถบแคปซูล (สีตามค่าสถานะ · ใกล้หมด = แดงกะพริบ)
+    let NIC = { "🍖": ["meat", "อิ่ม"], "💧": ["water", "น้ำ"], "💪": ["energy", "พลัง"], "💩": ["poop", "ปวดอึ"], "🫧": ["clean", "สะอาด"] },
+      h = (p, m, E, g) =>
+        `<span class="nb nb-${NIC[p][0]}${g ? " bad" : ""}" title="${NIC[p][1]} ${m}"><img class="nic" src="ui/st_${NIC[p][0]}.webp" alt="${p}"><b><i style="width:${Math.max(4, m)}%"></i></b></span>`,
       f = (p) => (p < 20 ? "#e2463f" : p < 50 ? "#f2a33a" : "#5cc24a"),
       d = document.getElementById("nName"),
       u = document.getElementById("nLv");
@@ -600,7 +602,7 @@
       u &&
         ((u.title = `EXP ${Math.floor(a.xp)}/${rd(a.lvl)}`),
         (u.innerHTML = `Lv.${a.lvl}`), (document.getElementById("nRing") ?? {}).style && (document.getElementById("nRing").style.strokeDasharray = `${(166.5 * Math.min(1, a.xp / rd(a.lvl))).toFixed(1)} 167`), document.querySelector("#needsCard .nava")?.setAttribute("title", `Lv.${a.lvl} · EXP ${Math.floor(a.xp)}/${rd(a.lvl)}`)),
-      (Z3.innerHTML = `${h("🍖", t, f(t), t < 15)}${h("💧", n, n < 20 ? "#e2463f" : "#3fa9e8", n < 15)}${h("💪", s, s < 15 ? "#e2463f" : "#b08cff", s < 15)}${h("💩", o, o > 75 ? "#e2463f" : "#a8744a", o > 75)}${h("🫧", r, r < 35 ? "#e2463f" : "#7fd3f0", r < 30)}`), ccsIcoDOM(Z3));
+      (Z3.innerHTML = `${h("🍖", t, 0, t < 20)}${h("💧", n, 0, n < 20)}${h("💪", s, 0, s < 15)}${h("💩", o, 0, o > 75)}${h("🫧", r, 0, r < 30)}`), ccsIcoDOM(Z3));
   }
   function mi(i, e) {
     (i > 0 && (z.potty = Math.min(100, (z.potty ?? 0) + i * 0.3)),
@@ -697,22 +699,16 @@
   var e4 = (i) => ti(i).name,
     zE = (i) => ti(i).icon,
     J3 = (i) => !!i && !i.startsWith("seed") && ti(i).sell > 0;
+  // v280: เลิกใช้แถบของ 11 ช่องด้านล่าง → ของสะสม/ของขายย้ายไปอยู่ในเป้ 🎒 · ด้านล่างเหลือแค่ป้ายบอกของที่กำลังถือ
   function Ei() {
-    let i = Object.entries(z.inv).filter(([, e]) => e > 0);
     (Fn && !z.inv[Fn] && (Fn = ""), (K3.innerHTML = ""));
-    for (let [e, t] of i) {
-      let n = document.createElement("button");
-      ((n.className = `slot${e === Fn ? " on" : ""}${e.startsWith("seed") ? " seed" : ""}`),
-        (n.innerHTML = `<span>${zE(e)}</span>${e.startsWith("seed") ? `<em>${so(e.split(":")[1]).icon}</em>` : ""}<b>${t}</b>${K3.children.length < 9 ? `<i class="kn">${K3.children.length + 1}</i>` : ""}`),
-        (n.title = e4(e)),
-        n.addEventListener("click", () => {
-          ((Fn = Fn === e ? "" : e), Ei(), Fn && De(e4(Fn), 1200));
-        }),
-        K3.appendChild(n));
-    }
-    i.length ||
-      (K3.innerHTML =
-        '<div class="empty">กระเป๋าว่าง \xB7 จับแมลง เก็บไข่ไก่ แล้วเอาไปส่งขาย</div>');
+    if (!Fn) return;
+    let n = document.createElement("button");
+    ((n.className = "slot on held"),
+      (n.innerHTML = `<span>${zE(Fn)}</span>${Fn.startsWith("seed") ? `<em>${so(Fn.split(":")[1]).icon}</em>` : ""}<small>ถือ ${e4(Fn)} ×${z.inv[Fn]}</small><i class="hx">✕</i>`),
+      (n.title = "เลิกถือ"),
+      n.addEventListener("click", () => ((Fn = ""), Ei(), De("เลิกถือของแล้ว", 1200))),
+      K3.appendChild(n));
   }
   function Tr(i) {
     return z.energy < i
@@ -1162,6 +1158,10 @@
               (Uc(), t4(h, o));
             });
     }
+    {   // v280: ขุดทราย (พลั่ว) · ขึ้น/ลงเกาะประภาคาร (ห่วงยางวิเศษ)
+      let v = ccsV280Act(i);
+      if (v) return nt(v[0], v[1]);
+    }
     let a = Mk(e);
     if (a < 0) return nt("", null);
     let c = z.tiles[a];
@@ -1342,7 +1342,7 @@
     (sb(),
       e.includes("wtabs") || (js.classList.remove("dress"), (uo = !1)),
       (yk.textContent = i), ccsIcoDOM(yk),
-      (Ea.innerHTML = e), ccsIcoDOM(Ea),
+      (Ea.innerHTML = e), ccsIcoDOM(Ea), ccsNamePics(Ea),
       js.classList.add("on"));
   }
   var $h;
@@ -3912,7 +3912,7 @@
   }
   function _T(i) {
     let e = ul.sell - k0("sell:" + i);
-    return `<div class="row"><span class="ic">🥚</span><div><b>ขายไข่ไก่สดให้ร้าน</b><small>ฟองละ 40 💰 (กล่องส่งของ 35) \xB7 วันนี้รับอีก ${Math.max(0, e)} ฟอง \xB7 มี ${ya()} ฟอง</small></div><button data-egg="sell:${i}" ${e <= 0 || ya() <= 0 ? "disabled" : ""}>ขาย</button></div>`;
+    return `<div class="row"><span class="ic">${ccsShopPic("eggfresh") ? `<img class="shoppic" src="${ccsShopPic("eggfresh")}" alt="">` : "🥚"}</span><div><b>ขายไข่ไก่สดให้ร้าน</b><small>ฟองละ 40 💰 (กล่องส่งของ 35) \xB7 วันนี้รับอีก ${Math.max(0, e)} ฟอง \xB7 มี ${ya()} ฟอง</small></div><button data-egg="sell:${i}" ${e <= 0 || ya() <= 0 ? "disabled" : ""}>ขาย</button></div>`;
   }
   function Kk() {
     let i = ul.trade - k0("trade");
@@ -3964,7 +3964,7 @@
     let s = e
         .map(
           (r, a) =>
-            `<div class="row"><span class="ic">${((e === DE || (e === Yk && r.pic === "salmonfish")) && ccsFoodThumb("st:" + r.name)) || (r.pic ? `<img src="${RT(r.pic)}" alt="" style="width:46px;height:46px;display:block;object-fit:contain">` : `<span class="emo">${r.icon}</span>`)}</span><div><b>${r.name}</b><small>${ccsPriceF(e, r) < 1 ? `<s>${r.price}</s> ${Math.round(r.price * ccsPriceF(e, r))}` : r.price} 💰 \xB7 ${r.seagrass ? `1 กำ (มี ${z.seagrass??0})` : r.bait ? `เหยื่อ ×${r.n} (มี ${z.bait?.[r.bait] ?? 0})` : `+${r.food}🍖${r.energy ? " +" + r.energy + "⚡" : ""}`} \xB7 ${r.note}</small></div><button data-food="${a}" ${z.money < Math.round(r.price*ccsPriceF(e,r)) ? "disabled" : ""}>ซื้อ</button></div>`,
+            `<div class="row"><span class="ic">${(ccsStallPic(r.name) && `<img class="shoppic" src="${ccsStallPic(r.name)}" alt="">`) || ((e === DE || (e === Yk && r.pic === "salmonfish")) && ccsFoodThumb("st:" + r.name)) || (r.pic ? `<img src="${RT(r.pic)}" alt="" style="width:46px;height:46px;display:block;object-fit:contain">` : `<span class="emo">${r.icon}</span>`)}</span><div><b>${r.name}</b><small>${ccsPriceF(e, r) < 1 ? `<s>${r.price}</s> ${Math.round(r.price * ccsPriceF(e, r))}` : r.price} 💰 \xB7 ${r.seagrass ? `1 กำ (มี ${z.seagrass??0})` : r.bait ? `เหยื่อ ×${r.n} (มี ${z.bait?.[r.bait] ?? 0})` : `+${r.food}🍖${r.energy ? " +" + r.energy + "⚡" : ""}`} \xB7 ${r.note}</small></div><button data-food="${a}" ${z.money < Math.round(r.price*ccsPriceF(e,r)) ? "disabled" : ""}>ซื้อ</button></div>`,
         )
         .join(""),
       o = n === "sell" ? _T(i) : n === "trade" ? Kk() : n === "beach" ? ccsBeachSellHTML() : "";
@@ -4302,22 +4302,26 @@
             f = l ? l[2] : "🛒",
             d = l?.[3] ?? "",
             u = a.key.startsWith("hat:") ? a.key.slice(4) : "",
-            p = !!u && n.includes(u),
-            m = p ? (pb(u) ? "ถอด" : "ใส่") : "ซื้อ";
+            tl = a.key.startsWith("tool:") && !!z.tools?.[a.key.slice(5)],
+            p = (!!u && n.includes(u)) || tl,
+            m = tl ? "มีแล้ว" : p ? (pb(u) ? "ถอด" : "ใส่") : "ซื้อ";
           // v185: ถูกจังมาร์ท — ใช้ emoji อาหารแทนภาพเรนเดอร์ตัวเล็กสำหรับของที่มี emoji ตรงตัว (ไม่ซ้ำกันในเมนู)
           if (i.def.id === "grocery" && ccsHasMarketFood(a.key)) {
             f = ccsThumb("w:" + a.key, () => ccsMarketFood(a.key)) || f;
-            if (ccsMartEmo[a.key]) h = ccsMartEmo[a.key] + " " + h;
+            if (ccsMartEmo[a.key] && !ccsShopPic(a.key)) h = ccsMartEmo[a.key] + " " + h;
           } else ccsMartEmo[a.key] ? (f = `<span class="emo">${ccsMartEmo[a.key]}</span>`) : (a.thumb || a.make) && (f = ccsThumb("w:" + a.key, a.thumb || a.make) || f);
-          return `<div class="row"><span class="ic">${f}</span><div><b>${h}</b><small>${p ? "✅ มีแล้ว" : a.price + " 💰"}${d ? " \xB7 " + d : ""}</small></div><button data-ware="${c}" ${!p && z.money < a.price ? "disabled" : ""}>${m}</button></div>`;
+          ccsShopPic(a.key) && (f = `<img class="shoppic" src="${ccsShopPic(a.key)}" alt="">`);   // v280: ภาพวาดเมนูร้าน
+          return `<div class="row"><span class="ic">${f}</span><div><b>${h}</b><small>${p ? "✅ มีแล้ว" : a.price + " 💰"}${d ? " \xB7 " + d : ""}</small></div><button data-ware="${c}" ${(!p && z.money < a.price) || tl ? "disabled" : ""}>${m}</button></div>`;
         })
         .join(""),
       o =
         i.def.id === "groom" && mr()
           ? `<button class="catbtn" id="toCat">📖 แคตตาล็อกแต่งตัวน่ารัก (หมวก ${Qk.hat} แบบ \xB7 แว่น \xB7 หนวด)</button>`
           : "",
-      r = i.def.id === "grocery" ? _T("grocery") : "";
-    (Gi(`${i.def.name} 🛍`, `<p class="note">💰 ${z.money}</p>${o}${s}${r}`),
+      r = i.def.id === "grocery" ? _T("grocery") : "",
+      tb = i.def.id === "grocery" ? `<button class="catbtn" id="toTips">📖 เกร็ดความรู้: ผักผลไม้ที่น้องกินได้ / ไม่ได้</button>` : "";
+    (Gi(`${i.def.name} 🛍`, `<p class="note">💰 ${z.money}</p>${tb}${o}${s}${r}`),
+      document.getElementById("toTips")?.addEventListener("click", () => (ke("pop"), ccsTipsBook(() => v1(i, e)))),
       r && ST(i.inside.keeperSpot, () => v1(i)),
       document.getElementById("toCat")?.addEventListener("click", () => {
         (ke("pop"), OE());
@@ -4325,7 +4329,7 @@
       document.querySelectorAll("[data-ware]").forEach((a) =>
         a.addEventListener("click", () => {
           let c = t[+a.dataset.ware];
-          (P1({ key: c.key, label: c.label, price: c.price }), c.key === "bath" && ccsBath ? qs() : v1(i, e)); // v204: อาบน้ำ → ปิดเมนูแล้วตัดไปที่อ่างเลย · v105: ซื้อแล้วอยู่หน้าเดิม (ไม่เด้งกลับหน้ารับเลี้ยง)
+          (P1({ key: c.key, label: c.label, price: c.price }), c.key === "bath" && ccsBath ? qs() : c.key === "mag" && ccsMagOpen ? ((ccsMagOpen = !1), ccsMagPanel(() => v1(i, e))) : v1(i, e)); // v204: อาบน้ำ → ปิดเมนูแล้วตัดไปที่อ่างเลย · v105: ซื้อแล้วอยู่หน้าเดิม (ไม่เด้งกลับหน้ารับเลี้ยง)
         }),
       ));
   }
@@ -4425,7 +4429,8 @@
     }
     Ai("buy");
     let e = i.key;
-    ccsDogItemBuy(e, i.label) || ccsItemFx(e);   // v194: ของกิน/ของเล่นของน้อง → คาบออกมาวางกิน/กัดเล่น หรือเก็บใส่เป้
+    ccsDogItemBuy(e, i.label) || ccsItemFx(e);
+    ccsV280After(e);   // v280: คำอธิบายของใหม่ + เกร็ดความรู้ครั้งแรก · v194: ของกิน/ของเล่นของน้อง → คาบออกมาวางกิน/กัดเล่น หรือเก็บใส่เป้
     (ke("coin"), rt(`-${i.price}💰`, Le[0].pos, "cool"), Ei(), _t(z));
   }
   // v194: ผลของไอเทมที่ซื้อ (แยกออกมา เพื่อให้ใช้ทีหลังได้ตอนน้องกิน/เล่นจริง)
@@ -4460,7 +4465,7 @@
           it("careOk").addEventListener("click", qs));
     } else if (o6[e]) {
       let [t, n, s] = o6[e];
-      (mi(t, n), s && (z.energy = Math.min(100, z.energy + s)), s6[e] && De(`😋 ${s6[e]}`, 2200));
+      (mi(t, n), s && (z.energy = Math.min(100, z.energy + s)), s6[e] && De(`😋 ${s6[e]}`, 2200), ccsV280Eat(e));
     } else if (e.startsWith("cab:")) {
       ((z.cabinets = +e.slice(4)), H1(), ke("heart"), _t(z));
       De(`🗄️ ได้ตู้โชว์ใบที่ ${z.cabinets} แล้ว! วางไว้ผนังเดียวกับตู้เดิมในบ้าน`, 2800);
@@ -4472,7 +4477,9 @@
             `🧸 ได้ตุ๊กตา${Rp[e.slice(6)] ?? ""} · ${ccsPlushNote(e.slice(6))}`,
             2400,
           ))
-        : e === "toy:ball"
+        : e === "toy:squeak"
+          ? ((z.energy = Math.min(100, z.energy + 15)), (j.score += 5), ccsBondAdd(3, "play"), De("🦴 บีบดังปี๊บ ๆ น้องกัดเล่นตื่นเต้นใหญ่! +15💪 ผูกพัน +3", 1800))
+          : e === "toy:ball"
           ? ((z.energy = Math.min(100, z.energy + 15)),
             (j.score += 5),
             De("🎾 กัดเล่นสนุกมาก!", 1600))
@@ -4952,6 +4959,7 @@
         save: z,
         dogs: Le,
         pets: El,
+        roamDbg: { wx: () => co, prop: (n, s) => je(n, s), roam: (d, dt) => ccsRoamDog(d, Le[0], dt), adv: (dt) => (dT += dt), sig: () => db(), open: (sp) => ccsCrossingOpen(sp), free: (x, z, r) => ccsFree(x, z, r, !0), b0, vn, el },
         npcs: wi,
         claws: gl,
         pups: ml,

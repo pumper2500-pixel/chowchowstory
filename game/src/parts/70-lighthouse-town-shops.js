@@ -1829,7 +1829,7 @@
     }
     if (
       !((Math.abs(i.x) < 1.9 && i.z > Rt - 1.5 && i.z < Rt + 23.5) || Rd(i.x, i.z) !== null || ba(i.x, i.z) !== null) &&
-      (i.z > Rt + CCS_SEA_Z || Math.abs(i.x) > 150 || i.z < -150)
+      (i.z > Rt + (z.tools?.ring ? 112 : CCS_SEA_Z) || Math.abs(i.x) > 150 || i.z < -150)
     )
       return !0;
     {
@@ -2517,7 +2517,7 @@
         (j.tired > 0 ? 2 : 6.2 * (1 + Math.min(10, c - 1) * 0.03)) *
         (l ? 0.7 : 1) *
         (h ? 0.7 : 1) *
-        (j.wade > 0.15 ? (ccsHG("swim") ? 1.15 : 0.6) * (ccsBuffOn("swim") ? 1.25 : 1) : 1) *
+        (j.wade > 0.15 ? (ccsHG("swim") ? 1.15 : 0.6) * (ccsBuffOn("swim") ? 1.25 : 1) * (z.tools?.surf ? 2 : 1) : 1) *
         (co.cur.r > 0.3 && !Se && ccsSetOn("rain") ? 1.1 : 1) *
         (typeof ccsLifeSpd == "function" ? ccsLifeSpd() : 1) *   // v217: ชุดเซ็ตใหม่ + นิสัยซน
         (j.running ? 1.7 : 1) *
@@ -2647,12 +2647,12 @@
           w = j.sleeping ? 0.3 : 1;
         if (
           ((z.hunger = Math.max(0, (z.hunger ?? 100) - e * 0.09 * b * w * (ccsHG("koala") ? 0.7 : 1))),
-          (z.thirst = Math.max(0, (z.thirst ?? 100) - e * 0.13 * b * w * (ccsHG("drink") ? 0.5 : 1))),
-          j.sleeping || (z.energy = Math.max(0, (z.energy ?? 100) - e * 0.085 * b * F6() * (1 - ccsSt("stam") / 200))),
-          (z.potty = Math.min(100, (z.potty ?? 0) + e * 0.03 * (ccsHG("plunger") ? 0.5 : 1))),
+          (z.thirst = Math.max(0, (z.thirst ?? 100) - e * 0.13 * b * w * (ccsHG("drink") ? 0.5 : 1) * (z.tools?.cooler && ccsTempNow() >= 33 ? 0.5 : 1))),
+          j.sleeping || (z.energy = Math.max(0, (z.energy ?? 100) - e * 0.085 * b * F6() * (1 - ccsSt("stam") / 200) * (j.wade > 0.15 && z.tools?.ring ? 0.4 : 1))),
+          (z.potty = Math.min(100, (z.potty ?? 0) + e * 0.03 * (ccsHG("plunger") ? 0.5 : 1) * ((z.yogS ?? 0) > 0 ? 0.5 : 1))),
           (z.clean = Math.max(
             0,
-            (z.clean ?? 100) - e * 0.035 * b * (co.cur.r > 0.3 && !Se ? (ccsSetOn("rain") ? 0 : ccsHG("rain") ? 0.5 : 2.2) : ccsHG("rain") ? 0.5 : 1) * (j.sleeping ? 0.2 : 1) * (ccsFresh() ? 0.15 : 1),
+            (z.clean ?? 100) - e * 0.035 * b * (co.cur.r > 0.3 && !Se ? (ccsSetOn("rain") || z.tools?.umbrella ? 0 : ccsHG("rain") ? 0.5 : 2.2) : ccsHG("rain") ? 0.5 : 1) * (j.sleeping ? 0.2 : 1) * (ccsFresh() ? 0.15 : 1),
           )),
           (j.needT -= e),
           j.needT < 0 && !j.sleeping)
@@ -2773,7 +2773,7 @@
               : null,
         );
       }
-      (ccsSafe(ccsBathTick, e), ccsSafe(ccsClinicTick, e), ccsSafe(ccsPatTick, e), ccsSafe(ccsHatTick, e), ccsSafe(ccsTRFieldInit), ccsSafe(ccsTRSignTick), ccsSafe(ccsWhaleTick, Math.min(0.1, e)), ccsSafe(manateeTick,Math.min(.1,e)), ccsSafe(ccsPorpoiseTick, Math.min(0.1, e)), ccsSafe(ccsBaitTick, Math.min(0.1, e)), ccsSafe(ccsFxTick, Math.min(0.05, e)), ccsSafe(ccsV126Tick, Math.min(0.1, e)));
+      (ccsSafe(ccsBathTick, e), ccsSafe(ccsClinicTick, e), ccsSafe(ccsPatTick, e), ccsSafe(ccsHatTick, e), ccsSafe(ccsTRFieldInit), ccsSafe(ccsTRSignTick), ccsSafe(ccsWhaleTick, Math.min(0.1, e)), ccsSafe(manateeTick,Math.min(.1,e)), ccsSafe(ccsPorpoiseTick, Math.min(0.1, e)), ccsSafe(ccsBaitTick, Math.min(0.1, e)), ccsSafe(ccsFxTick, Math.min(0.05, e)), ccsSafe(ccsV126Tick, Math.min(0.1, e)), ccsSafe(ccsV280Tick, Math.min(0.1, e)));
       if ((T4(e, n), Oo)) {
         let b = Oo.k.pos,
           CA = Math.max(-1.25, Math.min(1.25, j.yaw - (Oo.yaw0 ?? j.yaw)));

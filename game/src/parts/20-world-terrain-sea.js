@@ -3535,7 +3535,7 @@ vec4 ripS(vec2 xz){
       let { t0: y, t1: x } = e,
         b = Bc(y - 0.07, y + 0.005, g) * (1 - Bc(x - 0.005, x + 0.035, g)),
         w = Bc(y - 0.004, y + 0.02, g) * (1 - Bc(x - 0.025, x, g)),
-        _ = (g > 0.27 && g < 0.74 ? 1 : 0) * Bc(x - 0.004, x + 0.012, g) * (1 - Bc(x + 0.06, x + 0.1, g));
+        _ = (g > 0.27 && g < 0.78 ? 1 : 0) * Bc(x, x + 0.004, g) * (1 - Bc(x + 0.02, x + 0.0417, g));   // v280: รุ้งหลังฝน 1 ชม.เกม (ขึ้น ~6 นาที ค้าง แล้วค่อยๆ จางหายช่วงครึ่งชม.หลัง)
       const pk = e.peak ?? 1;   // v272: ฝนธรรมดา (peak .5) ครึ้มไม่สุด ไม่มีฟ้าผ่า · พายุฝนฟ้าคะนอง peak 1
       return { o: Math.max(b * pk, e.light * (1 - b)), r: w * (pk > .6 ? 1 : .7), rb: _, flash: 0 };
     }
@@ -3591,6 +3591,7 @@ vec4 ripS(vec2 xz){
       d = 3,
       u = 0,
       p = [],
+      rbAt = null,
       m = { o: 0, r: 0, rb: 0, flash: 0 };
     function E(g, y, x, b, w, v) {
       let _ = n(y),
@@ -3618,17 +3619,20 @@ vec4 ripS(vec2 xz){
         (a.gain.setTargetAtTime(M, v.currentTime, 0.5),
           c.frequency.setTargetAtTime(w ? 1400 : 6e3, v.currentTime, 0.3));
       }
+      m.rb < 0.004 && (rbAt = null);
       if (((r.visible = m.rb > 0.01 && !w), r.visible)) {
         let M = -b.x,
           T = -b.z,
           A = Math.hypot(M, T) || 1;
-        (r.position.set(x.position.x + (M / A) * 260, -38, x.position.z + (T / A) * 260),
-          r.lookAt(x.position.x, -38, x.position.z),
-          (s.uniforms.uA.value = m.rb));
+        // v280: รุ้งอยู่กับที่ในโลก (ตั้งจุดครั้งเดียวตอนเริ่มเกิด ฝั่งตรงข้ามดวงอาทิตย์ของเมือง) ไม่วิ่งตามกล้อง · หันหน้าหากล้องเฉพาะแนวนอน
+        rbAt || (rbAt = { x: (M / A) * 260, z: (T / A) * 260 });
+        r.position.set(rbAt.x, -38, rbAt.z);
+        r.lookAt(x.position.x, -38, x.position.z);
+        s.uniforms.uA.value = m.rb;
       }
       return m;
     }
-    return { schedule: t, levels: n, update: E, cur: m, plan: e };
+    return { schedule: t, levels: n, update: E, cur: m, plan: e, rbMesh: r };
   }
   var Us = [
       { name: "ฤดูร้อน", icon: "☀️", rain: 0.05 },

@@ -16,7 +16,7 @@
 <div class="chip status" id="needsCard">
   <div class="nava"><svg viewBox="0 0 60 60" aria-hidden="true"><circle cx="30" cy="30" r="26.5" class="rbg"/><circle cx="30" cy="30" r="26.5" class="rfg" id="nRing"/></svg><div id="nFace"></div><span class="nlv" id="nLv"></span></div>
   <div class="nmain"><div class="nhead"><b id="nName"></b><span class="nbear">🐻</span><span class="tchip"><span id="clock"></span><span id="date"></span><span id="wxIn" role="button" aria-label="พยากรณ์อากาศ"></span></span></div>
-  <div class="ngrid"><span id="needs"></span><span class="nmoney"><em class="mi">💰</em> <span id="money">0</span></span></div></div>
+  <div class="ngrid"><span id="needs"></span><span class="nmoney"><img class="mi" src="ui/st_money.webp" alt="💰"><span id="money">0</span></span></div></div>
 </div>
 <div class="qline"><div class="chip qchip" id="quest"></div><div class="chip qchip" id="jobChip"></div><div class="chip qchip" id="caseChip"></div><div class="chip qchip" id="sideChip"></div></div>
 <div class="hud">
@@ -39,7 +39,7 @@
     <button class="chip btn" id="studioBtn">📷 สตูดิโอถ่ายรูป</button>
     <button class="chip btn" id="rareBtn">🐚 สมุดของหายาก</button>
     <button class="chip btn" id="festBtn">🏮 ปฏิทินเทศกาล</button>
-    <button class="chip btn" id="packBtn">🎒 กระเป๋าเป้น้อง <span id="packN">0</span>/8 (B)</button>
+    <button class="chip btn" id="packBtn">🎒 กระเป๋าเป้น้อง <span id="packN">0</span>/<span id="packM">8</span> (B)</button>
     <button class="chip btn" id="statBtn">📊 พลังน้อง</button>
     <button class="chip btn" id="noteBtn">📝 ฝากข้อความตรงนี้</button>
     <button class="chip btn" id="helpBtn">❔ วิธีเล่น</button>
@@ -58,7 +58,7 @@
 <div class="rain"></div><div id="flash"></div>
 <div class="zoom"><button id="zin" aria-label="ซูมเข้า">+</button><button id="zout" aria-label="ซูมออก">−</button><button id="cam3p" aria-label="มุมกล้องบุคคลที่สาม" style="font-size:18px">🎥</button></div>
 <div id="stick"><div id="knob"></div></div>
-<div class="hint">ลากซ้าย = เดิน · ลากขวา = หมุนกล้อง · ปุ่มเหลือง = ทำ · 👃 = ดมกลิ่น (N) · 📋 = ภารกิจ (C) · 🏃 = วิ่ง (Shift) · ปุ่มฟ้า = กระโดด<br><span class="padhint">🎮 จอย: Ⓐ ทำ · Ⓧ กระโดด · LT ดมกลิ่น · RT วิ่ง · Ⓨ แต่งตัว · ☰ ภารกิจ · LB/RB ซูม</span></div>
+<div class="hint">ลากซ้าย = เดิน · ลากขวา = หมุนกล้อง · ปุ่มเหลือง = ทำ · 👃 = ดมกลิ่น (N) · 📋 = ภารกิจ (C) · 🏃 = วิ่ง (Shift) · ปุ่มฟ้า = กระโดด<br><span class="padhint">🎮 จอย: Ⓐ ทำ · Ⓧ กระโดด · Ⓑ ยกเลิก · LT ดมกลิ่น · RT วิ่ง · Ⓨ แต่งตัว · ≡ เมนู ☰ · ⧉ ภารกิจ · ▲ อึ · ◀▶ เลือกของที่ถือ · LB/RB ซูม · กดสติ๊กขวา มุมกล้อง</span></div>
 <div id="bubble"></div><div id="toast"></div>
 <div id="menu"><div class="card">
   <img src="icon-192.png" alt="" style="width:84px;height:84px;border-radius:22px;border:3px solid var(--ink)" onerror="this.remove()"><h1>เมืองน้องเชา</h1>
