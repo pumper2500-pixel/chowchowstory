@@ -460,39 +460,52 @@
     let m = new R(new Te(1.1, 1.1), new be({ map: ccsSoft(), color: c, transparent: !0, opacity: 0.85, depthWrite: !1 }));
     return ((m.rotation.x = -Math.PI / 2), m);
   }
-  function ccsSocStart() {
+  // v282: ระดับแข่ง 2v2 (เลือกที่ซุ้มพี่บอล) · ฝั่งเรา = น้อง (ผู้ใหญ่) + ลูกเชา 1 ตัว
+  //   foes: [ชื่อ, สี, ขนาด(ลูก .42 / ผู้ใหญ่ .66), ความเร็ว]
+  //   react = หน่วงก่อนเปลี่ยนเป้าวิ่ง · noise = ยิงเบี้ยว · pw = แรงเตะ · kcd = พักเท้าระหว่างเตะ
+  //   tackle = เข้าแย่งบอลจากเท้าน้อง · keeper = ตัวที่ไม่ได้ไล่บอลไปยืนเฝ้าประตู · pass = ส่งบอลหากัน · corner = เล็งมุมประตู
+  var CCS_SOC_LV = [
+    { id: "easy", n: "เด็กน้อย", ic: "🍼", en: "Easy", pay: 60, foes: [["ลูกเชาดำ", "black", 0.42, 4.6], ["ลูกเชาส้ม", "orange", 0.42, 4.6]],
+      react: 0.5, noise: 2.6, pw: 0.7, kcd: [1.8, 2.6], tackle: 0, keeper: 0, pass: 0, corner: 0, range: 10,
+      d: "ลูกเชา 2 ตัว · วิ่งช้ากว่าน้อง · คิดช้า · เตะเบาและเบี้ยวบ่อย · ไม่แย่งบอลจากเท้า" },
+    { id: "normal", n: "เด็กโข่ง", ic: "🧢", en: "Normal", pay: 120, foes: [["ลูกเชาส้ม", "orange", 0.42, 5.6], ["ดำดุ", "black", 0.66, 6.2]],
+      react: 0.2, noise: 1.2, pw: 1, kcd: [1.1, 1.7], tackle: 1, keeper: 1, pass: 0, corner: 0, range: 14,
+      d: "ลูกเชา 1 + ผู้ใหญ่ 1 · เร็วเท่าน้อง · ยิงตรงขึ้น · มีตัวคอยกันหน้าประตู" },
+    { id: "hard", n: "เด็กเสี่ยว", ic: "😎", en: "Hard", pay: 250, foes: [["ดำดุ", "black", 0.66, 6.8], ["ส้มซ่า", "orange", 0.66, 6.8]],
+      react: 0, noise: 0.5, pw: 1.15, kcd: [0.8, 1.2], tackle: 1, keeper: 2, pass: 1, corner: 1, range: 19,
+      d: "ผู้ใหญ่ 2 ตัว · เร็วกว่าน้อง · ส่งบอลหากัน · ยิงไกลเล็งมุม · ไล่แย่งบอล · ผู้รักษาประตูรับเก่ง" },
+  ];
+  var CCS_SOC_MATE = { react: 0.15, noise: 1.3, pw: 0.95, kcd: [1.1, 1.6], tackle: 1, keeper: 0, pass: 0, corner: 0, range: 14 };
+  function ccsSocStart(lvl = 1) {
     if (ccsSoc || !fo || (typeof ccsPK != "undefined" && ccsPK)) return;
+    let LV = CCS_SOC_LV[lvl] ?? CCS_SOC_LV[1];
     let d = Le[0], L = ccsLife(), pl2 = [], sideline = [];
     let mk = (color, sc, name, team) => {
       let rig = ui(color, sc);
       (K.add(rig.root), rig.root.traverse((o) => o.isMesh && (o.castShadow = !0)), !(rig.uni && rig.M) && typeof ccsLifeOn == "function" && ccsLifeOn(rig));
       return { rig, pos: new H(), dir: 0, spd: 0, team, temp: 1, name };
     };
-    let mate = null;
-    Pr.forEach((t, n) => {
-      if (ccsCompMode(n) === "h") return;
-      if (!mate) return void (mate = { rig: t.rig, pos: t.pos, dir: 0, spd: 0, team: 0, comp: t, name: t.sale?.name ?? "เพื่อน" });
-      sideline.push(t);
-    });
-    mate ??= mk("cream", 0.62, "เพื่อนเชาครีม", 0);
-    let lv = Math.min(5, L.soc.w ?? 0);
-    pl2.push(mate, mk("black", 0.66, "ดำดุ", 1), mk("orange", 0.62, "ส้มซ่า", 1));
+    // เพื่อนที่เดินตามอยู่ไปนั่งเชียร์ข้างสนาม · ทีมเราได้ลูกเชาครีม 1 ตัว
+    Pr.forEach((t, n) => { ccsCompMode(n) !== "h" && sideline.push(t); });
+    let mate = mk("cream", 0.42, "ลูกเชาครีม", 0);
+    ((mate.max = 5.6), (mate.lv = CCS_SOC_MATE));
+    pl2.push(mate);
+    LV.foes.forEach(([nm, col, sc, sp]) => { let f = mk(col, sc, nm, 1); ((f.max = sp), (f.lv = LV), pl2.push(f)); });
     pl2.forEach((p) => {
       p.ring = ccsSocRing(p.team ? 0xff4040 : 0x3f8cff);
       K.add(p.ring);
-      p.max = p.team ? 5.4 + lv * 0.25 : 5.8;
       p.kcd = 0;
-      p.comp && (p.comp.fun = { k: "soc", t: 0 });
+      p.rt = 0;
     });
     sideline.forEach((t, k) => {
       (t.pos.set(xt.x - 6 + k * 1.4, 0, xt.z + ccsZH + 2.2), (t.fun = { k: "stay", t: 0, dur: 1e9, yw: Math.PI }), ccsCompPose(t.rig, "sit", 9));
     });
     let me = { rig: d.rig, pos: d.pos, team: 0, me: 1, ring: ccsSocRing(0x3f8cff) };
     K.add(me.ring);
-    ccsSoc = { pl: [me, ...pl2], side: sideline, t: 0, dur: 120, sc: [0, 0], ph: "ko", kt: 0 };
+    ccsSoc = { pl: [me, ...pl2], side: sideline, t: 0, dur: 120, sc: [0, 0], ph: "ko", kt: 0, lvl, LV };
     ((fo.score = [0, 0]), P4());
     ccsSocKick();
-    (ke("pop"), ccsWhistle?.("goal"), De(`⚽ แมตช์ 2v2 เริ่ม! ทีมเชาเชา 🔵 (น้อง + ${mate.name}) ยิงประตูฝั่ง ➡ · 2 นาที หรือใครได้ 3 ประตูก่อนชนะ · วิ่งชนบอลเลี้ยงได้ กด ⚽ เตะ`, 4200));
+    (ke("pop"), ccsWhistle?.("goal"), De(`⚽ แมตช์ 2v2 ระดับ${LV.n} ${LV.ic} เริ่ม! ทีมเชาเชา 🔵 (น้อง + ${mate.name}) ยิงประตูฝั่ง ➡ · 2 นาที หรือใครได้ 3 ประตูก่อนชนะ · วิ่งชนบอลเลี้ยงได้ กดปุ่มทำเพื่อเตะ`, 5200));
   }
   function ccsSocKick() {
     let S = ccsSoc, d = Le[0], b = fo.ball;
@@ -516,30 +529,62 @@
     S.sc[r] >= 3 && (S.kt = 1.6);
   }
   function ccsSocAI(p, dt) {
-    let S = ccsSoc, b = fo.ball.pos, s = p.team ? -1 : 1,
+    let S = ccsSoc, b = fo.ball.pos, s = p.team ? -1 : 1, P = p.lv ?? CCS_SOC_MATE, me = Le[0],
       gA = new H(xt.x + s * (Yc + 0.5), 0, xt.z), gO = new H(xt.x - s * (Yc + 0.5), 0, xt.z);
     let mates = S.pl.filter((q) => q.team === p.team), chase = mates.reduce((a, q) => (q.pos.distanceTo(b) < a.pos.distanceTo(b) ? q : a), mates[0]);
-    let tg, run = p.max;
+    let tg, run = p.max, roleKeep = P.keeper && p.team === 1 && chase !== p && b.distanceTo(gO) > 3.2;
+    // ไม่แย่งบอล: ถ้าน้องคุมบอลอยู่ (ใกล้บอลกว่า 1.3) ระดับง่ายจะยืนรอห่าง ๆ
+    let meHas = me.pos.distanceTo(b) < 1.3 && fo.ball.y < 0.4;
     if (S.ph !== "play") tg = p.pos.clone();
-    else if (chase === p || (p.team === 1 && p.pos.distanceTo(b) < 3)) {
-      let u = gA.clone().sub(b).setY(0).normalize(), behind = b.clone().addScaledVector(u, -0.75), rel = p.pos.clone().sub(b),
-        ahead = rel.dot(u) > -0.25;
-      if (ahead) {
-        let perp = new H(-u.z, 0, u.x), sg = Math.sign(rel.dot(perp)) || 1;
-        tg = b.clone().addScaledVector(u, -1).addScaledVector(perp, sg * 1.1);
-      } else tg = p.pos.distanceTo(behind) < 0.5 ? b.clone().addScaledVector(u, 1.5) : behind;
-      // เตะเมื่ออยู่หลังบอลและหันหน้าเข้าประตู
-      if ((p.kcd -= dt) < 0 && !ahead && p.pos.distanceTo(b) < 0.95 && fo.ball.y < 0.3) {
-        let dg = b.distanceTo(gA), pw = dg < 14 ? 8.5 + Math.random() * 2 : 5.5;
-        (fo.ball.vel.x = u.x * pw + (Math.random() - 0.5) * 1.6), (fo.ball.vel.z = u.z * pw + (Math.random() - 0.5) * 1.6 * (dg < 14 ? 1.4 : 1)), (fo.ball.vy = dg < 14 ? 1.2 + Math.random() * 1.6 : 0.6);
-        p.kcd = 1.1 + Math.random() * 0.6;
-        p.rig && (p.rig.ccsHit = { k: "kick", t: 0.45, d: 0.45, side: 1 });
-        ke("pop");
+    else if (roleKeep) {
+      // ผู้รักษาประตู: ยืนบนเส้นประตูของตัวเอง ขยับตามแนวบอล (ระดับยากขยับไว/ออกมาปิดมุม)
+      let k = P.keeper > 1 ? 0.9 : 0.6, gz = xt.z + Math.max(-1.7, Math.min(1.7, (b.z - xt.z) * 0.45)),
+        out = P.keeper > 1 ? Math.min(2.2, Math.max(0.8, 6 - b.distanceTo(gO) * 0.25)) : 0.9;
+      tg = new H(gO.x + s * out, 0, gz);
+      run *= k + 0.4;
+      // บอลเข้าใกล้ประตูมาก → พุ่งไปเคลียร์
+      b.distanceTo(gO) < (P.keeper > 1 ? 5.5 : 4) && (tg = b.clone());
+    } else if (chase === p || (p.team === 1 && p.pos.distanceTo(b) < 3)) {
+      if (!P.tackle && meHas && p.team === 1) {
+        tg = b.clone().add(p.pos.clone().sub(b).setY(0).normalize().multiplyScalar(1.8));
+        run *= 0.6;
+      } else {
+        let aimG = gA.clone();
+        // เล็งมุม: เลือกเสาฝั่งที่ไกลจากผู้รักษาประตูฝ่ายตรงข้าม
+        if (P.corner) {
+          let gk = S.pl.filter((q) => q.team !== p.team).reduce((a, q) => (q.pos.distanceTo(gA) < a.pos.distanceTo(gA) ? q : a));
+          aimG.z += (gk.pos.z > xt.z ? -1 : 1) * 1.35;
+        }
+        let u = aimG.clone().sub(b).setY(0).normalize(), behind = b.clone().addScaledVector(u, -0.75), rel = p.pos.clone().sub(b),
+          ahead = rel.dot(u) > -0.25;
+        if (ahead) {
+          let perp = new H(-u.z, 0, u.x), sg = Math.sign(rel.dot(perp)) || 1;
+          tg = b.clone().addScaledVector(u, -1).addScaledVector(perp, sg * 1.1);
+        } else tg = p.pos.distanceTo(behind) < 0.5 ? b.clone().addScaledVector(u, 1.5) : behind;
+        if ((p.kcd -= dt) < 0 && !ahead && p.pos.distanceTo(b) < 0.95 && fo.ball.y < 0.3) {
+          let dg = b.distanceTo(gA), shoot = dg < P.range, ku = u.clone();
+          // ส่งบอล: เพื่อนร่วมทีมอยู่ใกล้ประตูกว่าและไม่มีใครประกบ
+          if (P.pass && !shoot) {
+            let fr = mates.find((q) => q !== p && q.pos.distanceTo(gA) < dg - 3 && S.pl.every((o) => o.team === p.team || o.pos.distanceTo(q.pos) > 2.2));
+            fr && (ku = fr.pos.clone().addScaledVector(gA.clone().sub(fr.pos).setY(0).normalize(), 1.2).sub(b).setY(0).normalize());
+          }
+          let pw = (shoot ? 8.5 + Math.random() * 2 : 5.5) * P.pw, nz = (Math.random() - 0.5) * 1.6 * P.noise;
+          fo.ball.vel.x = ku.x * pw + nz * Math.abs(ku.z);
+          fo.ball.vel.z = ku.z * pw + nz * (shoot ? 1.4 : 1);
+          fo.ball.vy = shoot ? (1.2 + Math.random() * 1.6) * (P.corner ? 0.8 : 1) : 0.6;
+          p.kcd = P.kcd[0] + Math.random() * (P.kcd[1] - P.kcd[0]);
+          p.rig && (p.rig.ccsHit = { k: "kick", t: 0.45, d: 0.45, side: 1 });
+          ke("pop");
+        }
       }
     } else {
       tg = gO.clone().lerp(b, p.team ? 0.42 : 0.5);
       tg.z += (p.team ? -1 : 1) * 1.2;
       run *= 0.8;
+    }
+    // คิดช้า: ระดับง่ายเปลี่ยนเป้าหมายทุก ๆ react วินาที
+    if (P.react > 0) {
+      ((p.rt -= dt) <= 0 || !p.tg) ? ((p.rt = P.react), (p.tg = tg.clone())) : (tg = p.tg);
     }
     let dx = tg.x - p.pos.x, dz = tg.z - p.pos.z, L = Math.hypot(dx, dz), sp = Math.min(run, L * 3);
     // แยกกันไม่ให้ทับตัว
@@ -615,12 +660,16 @@
     }
     for (let t of S.side) t.fun?.k === "stay" && (t.fun = null);
     if (quit) return void De("⚽ ออกจากสนาม ยกเลิกแมตช์แล้ว", 2000);
-    let L = ccsLife(), [a, b] = S.sc, w = a > b, dr = a === b, m = w ? 150 : dr ? 80 : 40;
+    let L = ccsLife(), [a, b] = S.sc, w = a > b, dr = a === b, LV = S.LV ?? CCS_SOC_LV[1], m = w ? LV.pay : dr ? Math.round(LV.pay * 0.4) : 20;
+    (L.soc.lv ??= {})[LV.id] ??= { w: 0, d: 0, l: 0 };
+    (w ? L.soc.lv[LV.id].w++ : dr ? L.soc.lv[LV.id].d++ : L.soc.lv[LV.id].l++);
+    let king = w && LV.id === "hard" && !L.soc.king;
+    king && ((L.soc.king = 1), setTimeout(() => (ke("heart"), De("👑 ได้ฉายา “เจ้าแห่งสนาม”! ชนะทีมเด็กเสี่ยวครั้งแรก", 5200)), 4600));
     (w ? L.soc.w++ : dr ? L.soc.d++ : L.soc.l++), (z.money += m), Ei(), Rs(w ? 30 : 15, Le[0]);
     ccsDailyEv("soccer");
     (ccsWhistle?.("end"), ke(w ? "heart" : "coin"), ccsActPose(w ? "dance" : dr ? "happy" : "tilt", 3));
     w && (ccsSparkle(Le[0].pos, 24), typeof ccsSnapSoon == "function" && ccsSnapSoon(`⚽ ชนะฟุตบอล 2v2 ${a}:${b}`, 1));
-    De(`⚽ จบเกม ${a} : ${b} · ${w ? "🏆 ทีมเชาเชาชนะ!" : dr ? "🤝 เสมอ!" : "😅 แพ้ไปนิดเดียว"} ได้ ${m}💰 (สถิติ ชนะ ${L.soc.w} เสมอ ${L.soc.d} แพ้ ${L.soc.l})`, 4200);
+    De(`⚽ จบเกมระดับ${LV.n} ${a} : ${b} · ${w ? "🏆 ทีมเชาเชาชนะ!" : dr ? "🤝 เสมอ!" : "😅 แพ้ไปนิดเดียว"} ได้ ${m}💰`, 4200);
     _t(z);
   }
   // ---------- 🏮 ปฏิทินเทศกาล ----------
@@ -888,8 +937,7 @@
     }
     if (ccsAnimAct(d)) return !0;
     if (ccsFestAct(d)) return !0;
-    if (!ccsSoc && fo && !(typeof ccsPK != "undefined" && ccsPK) && ccsSocOnPitch(d.pos, -1.5) && d.pos.distanceTo(fo.ball.pos) > 1.2)
-      return (nt("⚽ แข่งฟุตบอล 2v2 กับเพื่อนเชา (2 นาที)", ccsSocStart), !0);
+    // v282: แข่ง 2v2 เลือกได้ที่ซุ้มพี่บอล (ข้างสนามกลาง) แทนกดบนสนาม
     return !1;
   }
   function ccsSocAct() {

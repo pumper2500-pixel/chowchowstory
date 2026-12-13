@@ -1123,10 +1123,12 @@ varying float vJz;
     return ccsStatDef
       .map(([i, e, t, n]) => {
         let s = ccsSt(i);
-        return `<div class="stb"><b>${e} ${t}</b><span><i style="width:${s}%"></i></span><em>${s.toFixed(1)}</em><small>${n}</small></div>`;
+        return `<div class="stb"><b><img class="trsk" src="ui/tr_${{ bal: "balance" }[i] ?? i}.webp" alt="${e}"> ${t}</b><span><i style="width:${s}%"></i></span><em>${s.toFixed(1)}</em><small>${n}</small></div>`;
       })
       .join("");
   }
+  // v282: รูปวาดใหม่ของคอร์สฝึก
+  var CCS_TR_PIC = { hurdle: "tr_fence", tire: "tr_hoop", hoops: "tr_hoop3", broad: "tr_longjump", weave: "tr_slalom", tunnel: "tr_tunnel", beam: "tr_walk", seesaw: "tr_seesaw", aframe: "tr_aframe", steps: "tr_stairs", table: "tr_table" };
   function ccsTRMenu() {
     if (!Cr) return;
     if (!ccsTROpen()) return void De("🔒 สนามฝึกปิดแล้ว เปิด 08:00-19:00 นะ", 2200);
@@ -1141,10 +1143,10 @@ varying float vJz;
                 l = ccsTRLeft(a.id),
                 h = z.trainStars?.[ccsStarKey(a.id, L)] ?? 0,
                 u = ccsTRUnlocked(a.id, L);
-              return `<div class="row${u ? "" : " off"}"><div class="ic">${a.icon}</div><div class="nm"><b>${a.name}</b><small>${u ? `${"⭐".repeat(h)}${"☆".repeat(3 - h)} · วันนี้เหลือ ${l}/3 · ใช้แรง ${Math.round(a.stamina * (1 - ccsSt("stam") / 200))}` : `🔒 ต้องได้ ⭐⭐ ระดับ${ccsTRLvDef[L - 1].n}ก่อน`}</small></div><button class="buy" data-crs="${a.id}" ${!u || l <= 0 || z.money < c ? "disabled" : ""}>ฝึก ${c}💰</button></div>`;
+              return `<div class="row${u ? "" : " off"}"><div class="ic">${CCS_TR_PIC[a.id] ? `<img class="shoppic" src="ui/${CCS_TR_PIC[a.id]}.webp" alt="${a.icon}">` : a.icon}</div><div class="nm"><b>${a.name}</b><small>${u ? `${"⭐".repeat(h)}${"☆".repeat(3 - h)} · วันนี้เหลือ ${l}/3 · ใช้แรง ${Math.round(a.stamina * (1 - ccsSt("stam") / 200))}` : `🔒 ต้องได้ ⭐⭐ ระดับ${ccsTRLvDef[L - 1].n}ก่อน`}</small></div><button class="buy" data-crs="${a.id}" ${!u || l <= 0 || z.money < c ? "disabled" : ""}>ฝึก ${c}💰</button></div>`;
             })
             .join("");
-          return `<h4 class="qh">${s} ${o} · ${ccsSt(n).toFixed(1)}/100</h4>${r}`;
+          return `<h4 class="qh trh"><img class="trsk" src="ui/tr_${{ bal: "balance" }[n] ?? n}.webp" alt="${s}"> ${o} · ${ccsSt(n).toFixed(1)}/100</h4>${r}`;
         })
         .join("");
     (Gi(

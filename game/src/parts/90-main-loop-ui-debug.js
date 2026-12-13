@@ -733,8 +733,15 @@
         !1)
       : ((z.energy -= i), !0);
   }
+  // v282: ไอคอนปุ่มโต้ตอบ — คุย/ลูบ/เก็บ ใช้รูปวาดใหม่แทนอีโมจินำหน้า · ไม่มีอีโมจินำหน้าใช้รูปมือแตะ
+  function ccsActIcon(t) {
+    if (!t) return t;
+    let s = String(t), lead = s.match(/^(\p{Extended_Pictographic}(?:\uFE0F|\u200D\p{Extended_Pictographic})*)\s*/u), body = lead ? s.slice(lead[0].length) : s,
+      k = /^(คุย|ทัก|ถาม)/.test(body) ? "talk" : /^(ลูบ|กอด|เกา)/.test(body) ? "pet" : /^(เก็บ|หยิบ|คาบ|เลือก)/.test(body) ? "pick" : lead ? null : "act";
+    return k ? `<img class="aic" src="ui/ux_${k}.webp" alt="">${k === "act" ? s : body}` : s;
+  }
   function nt(i, e, t = !1) {
-    ($c.dataset.label !== i && (($c.dataset.label = i), ($c.innerHTML = i)),
+    ($c.dataset.label !== i && (($c.dataset.label = i), ($c.innerHTML = ccsActIcon(i))),
       $c.classList.toggle("off", t || !e),
       $c.classList.toggle("hide", !i),
       (Ad = t ? null : e));
@@ -1071,10 +1078,8 @@
     if ((ccsTRMakeNpc(), ccsTRNpc && !Se && !ho && e.distanceTo(ccsTRNpc.pos) < 2))
       return nt(ccsTROpen() ? "🏅 คุยกับครูฝึกพี่ต้น · เลือกคอร์สฝึก" : "🔒 สนามฝึกปิดแล้ว (เปิด 08:00-19:00)", ccsTROpen() ? ccsTRMenu : null, !ccsTROpen());
     if (ccsPK) return nt(`⚽ ดวลจุดโทษ ${ccsPK.me.filter(Boolean).length}:${ccsPK.cpu.filter(Boolean).length}`, null, !0);
-    if (ccsPKNpc && !Se && e.distanceTo(ccsPKNpc.pos) < 1.9) {
-      let h = ccsPKFoe();
-      return nt(`⚽ ท้าดวลจุดโทษกับ${h.n} (${h.lv})${z.pkWin?.[h.n] === z.day ? "" : ` · ชนะได้ ${h.pay}💰`}`, ccsPKStart);
-    }
+    if (!Se && ccsKitchenNear(e)) return nt(ccsKitchen.cook ? "🍳 กำลังทำอาหาร..." : "🍳 ครัวน้องหมา · ทำเมนูพิเศษ", ccsKitchen.cook ? null : ccsKitchenMenu, !!ccsKitchen.cook);
+    if (ccsPKNpc && !Se && !ccsSoc && ccsFBNear(e)) return nt("⚽ คุยกับพี่บอล · ดวลจุดโทษ / แข่ง 2 vs 2", ccsFBMenu); // v282: ซุ้มพี่บอล
     if (ccsBooth && !Se && e.distanceTo(ccsBooth.front) < 1.6)
       return nt("🎟 ซื้อตั๋วชิงช้าสวรรค์ 50💰 แล้วขึ้นเลย", ccsRideStart);
     for (let h of gl)
@@ -4333,9 +4338,10 @@
           ? `<button class="catbtn" id="toCat">📖 แคตตาล็อกแต่งตัวน่ารัก (หมวก ${Qk.hat} แบบ \xB7 แว่น \xB7 หนวด)</button>`
           : "",
       r = i.def.id === "grocery" ? _T("grocery") : "",
-      tb = i.def.id === "grocery" ? `<button class="catbtn" id="toTips">📖 เกร็ดความรู้: ผักผลไม้ที่น้องกินได้ / ไม่ได้</button>` : "";
+      tb = i.def.id === "grocery" ? ccsMiniRowsHTML() + ccsPantryToggleHTML() : ""; // v282: เกร็ดความรู้ → สวิตช์ซื้อเข้าตู้กับข้าว (ครัวน้องหมา)
     (Gi(`${i.def.name} 🛍`, `<p class="note">💰 ${z.money}</p>${tb}${o}${s}${r}`),
-      document.getElementById("toTips")?.addEventListener("click", () => (ke("pop"), ccsTipsBook(() => v1(i, e)))),
+      document.querySelectorAll("[data-mini]").forEach((b) => b.addEventListener("click", () => ccsMiniStart(b.dataset.mini))),
+      document.getElementById("pantryTog")?.addEventListener("click", () => ((z.pantryMode = !z.pantryMode), ke("pop"), _t(z), v1(i, e))),
       r && ST(i.inside.keeperSpot, () => v1(i)),
       document.getElementById("toCat")?.addEventListener("click", () => {
         (ke("pop"), OE());
@@ -4443,6 +4449,7 @@
     }
     Ai("buy");
     let e = i.key;
+    if (ccsPantryBuy(e)) return void (ke("coin"), rt(`-${i.price}💰`, Le[0].pos, "cool"), Ei(), _t(z)); // v282: เก็บเข้าตู้กับข้าว
     ccsDogItemBuy(e, i.label) || ccsItemFx(e);
     ccsV280After(e);   // v280: คำอธิบายของใหม่ + เกร็ดความรู้ครั้งแรก · v194: ของกิน/ของเล่นของน้อง → คาบออกมาวางกิน/กัดเล่น หรือเก็บใส่เป้
     (ke("coin"), rt(`-${i.price}💰`, Le[0].pos, "cool"), Ei(), _t(z));
@@ -5009,6 +5016,7 @@
         album: () => ccsAlbum(),
         pk: () => ccsPK,
         pkStart: () => ccsPKStart(),
+        fbMenu: () => ccsFBMenu(), mini: (id) => ccsMiniStart(id), miniS: () => ccsMini, miniEnd: () => ccsMiniEnd(1), kitchen: () => ccsKitchen, kitchenMenu: () => ccsKitchenMenu(), cook: (id) => ccsKitchenCook(id), socSim: (dt) => (ccsSocTick(dt), JH(dt, Le[0]), xA(dt, Le[0])), fb: () => ccsFB, soc: () => ccsSoc, socStart: (l) => ccsSocStart(l),
         pkInput: (k) => ccsPKInput(k),
         pkNpc: () => ccsPKNpc,
         pkTick: (d) => ccsPKTick(d, Le[0]),

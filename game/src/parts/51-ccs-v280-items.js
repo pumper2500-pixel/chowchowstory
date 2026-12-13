@@ -131,7 +131,7 @@
     }
     if (k === "sardine") return ((z.catFood = (z.catFood ?? 0) + 1), _t(z), De(`🐠 ได้ปลาซาร์ดีน (อาหารแมว ×${z.catFood}) · เดินไปหาแมวในเมืองแล้วกดให้อาหาร`, 3000), ccsV280Tip(k));
     if (k === "mag") return void (ccsMagOpen = !0);
-    CCS_V280_TIPS[k] && ccsV280Tip(k);
+    // v282: ไม่แสดงเกร็ดความรู้แล้ว
   }
   function ccsV280Tip(k) {
     let seen = (z.tipSeen ??= {});

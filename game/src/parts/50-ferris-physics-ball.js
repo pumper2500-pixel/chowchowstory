@@ -1244,6 +1244,7 @@
     let i = navigator.getGamepads ? navigator.getGamepads() : [],
       e = Array.from(i ?? []).find((r) => r && r.connected);
     if ((document.body.classList.toggle("pad", !!e), !e)) return ((xE = !1), null);
+    if (typeof ccsMini != "undefined" && ccsMini) return ((xE = !1), null); // v282: มินิเกมอ่านจอยเอง
     let t = (r) => (Math.abs(r) < 0.18 ? 0 : r),
       n = (r) => !!e.buttons[r]?.pressed,
       s = (r) => {

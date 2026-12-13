@@ -13,13 +13,14 @@
       [0.6, 0.79],
     ];
   function ccsPKFoe() {
-    return ccsPKFoes[(z.day ?? 1) % 3];
+    return ccsPKFoes[1]; // v282: ดวลจุดโทษกับพี่บอลระดับเดียว
   }
   function ccsPKGeo() {
     let i = xt.x + Yc;
-    return { gx: i, spot: new H(i - 6.5, 0, xt.z), keep: new H(i - 0.55, 0, xt.z), idle: new H(i - 1.6, 0, xt.z + 3.4) };
+    return { gx: i, spot: new H(i - 6.5, 0, xt.z), keep: new H(i - 0.55, 0, xt.z), idle: ccsFBKeepSpot() };
   }
   function ccsPKMakeNpc() {
+    ccsFBMake();
     if (ccsPKNpc || !fo) return;
     try {
       let i = mr()
@@ -127,7 +128,7 @@
       if (n) {
         n.rig.root.position.copy(n.pos);
         let o = e.pos.distanceTo(n.pos),
-          r = o < 6 ? Math.atan2(e.pos.x - n.pos.x, e.pos.z - n.pos.z) : -Math.PI / 2;
+          r = o < 6 ? Math.atan2(e.pos.x - n.pos.x, e.pos.z - n.pos.z) : 0; // v282: ยืนในซุ้ม หันเข้าสนาม
         Qi(n.rig, i, 0, r);
         // v120: ชวนมาแข่งเมื่อน้องเดินมาใกล้
         if (((n.say = (n.say ?? 2) - i), o < 7 && n.say <= 0 && !Se)) {

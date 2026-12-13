@@ -20,8 +20,8 @@
 </div>
 <div class="qline"><div class="chip qchip" id="quest"></div><div class="chip qchip" id="jobChip"></div><div class="chip qchip" id="caseChip"></div><div class="chip qchip" id="sideChip"></div></div>
 <div class="hud">
-  <button class="chip btn" id="questBtn" aria-label="ภารกิจและความสามารถ">📋</button>
-  <button class="chip btn" id="moreBtn" aria-label="เมนูเพิ่มเติม" aria-expanded="false">☰</button>
+  <button class="chip btn" id="questBtn" aria-label="ภารกิจและความสามารถ"><img class="hic" src="ui/ux_quest.webp" alt="📋"></button>
+  <button class="chip btn" id="moreBtn" aria-label="เมนูเพิ่มเติม" aria-expanded="false"><img class="hic" src="ui/ux_menu.webp" alt="☰"></button>
   <div class="more" id="more">
     <button class="chip btn" id="friendsBtn">👥 เพื่อนในเมือง <span id="friends">0</span>♥</button>
     <button class="chip btn" id="wardBtn" aria-label="แต่งตัว">👗</button>
@@ -48,15 +48,15 @@
 </div>
 <canvas id="mini" width="208" height="208"></canvas>
 <button id="act" class="hide"></button>
-<button id="jumpBtn" aria-label="กระโดด">⤴<small>กระโดด</small></button><button id="runBtn" aria-label="วิ่ง">🏃<small>วิ่ง</small></button>
-<button id="sniffBtn" aria-label="ดมกลิ่น">👃<small>ดม</small></button>
+<button id="jumpBtn" aria-label="กระโดด"><img class="bic" src="ui/ux_jump.webp" alt="⤴"><small>กระโดด</small></button><button id="runBtn" aria-label="วิ่ง"><img class="bic" src="ui/ux_run.webp" alt="🏃"><small>วิ่ง</small></button>
+<button id="sniffBtn" aria-label="ดมกลิ่น"><img class="bic" src="ui/ux_sniff.webp" alt="👃"><small>ดม</small></button>
 <canvas id="scentCv"></canvas>
-<button id="poopBtn" aria-label="อึ">💩<small>อึ</small></button>
+<button id="poopBtn" aria-label="อึ"><img class="bic" src="ui/ux_poop.webp" alt="💩"><small>อึ</small></button>
 <div id="sleepfx"></div>
 <div id="bar"></div><div id="barhint">D-pad ◀ ▶ เลือกของในกระเป๋า · ▼ ยกเลิก · Ⓐ ใช้</div>
 <div id="panel"><div class="card pcard"><div class="phead"><h2 id="ptitle"></h2><button id="pclose" aria-label="ปิด">✕</button></div><div id="pbody"></div></div></div>
 <div class="rain"></div><div id="flash"></div>
-<div class="zoom"><button id="zin" aria-label="ซูมเข้า">+</button><button id="zout" aria-label="ซูมออก">−</button><button id="cam3p" aria-label="มุมกล้องบุคคลที่สาม" style="font-size:18px">🎥</button></div>
+<div class="zoom"><button id="zin" aria-label="ซูมเข้า"><img class="zic" src="ui/ux_zin.webp" alt="+"></button><button id="zout" aria-label="ซูมออก"><img class="zic" src="ui/ux_zout.webp" alt="−"></button><button id="cam3p" aria-label="มุมกล้องบุคคลที่สาม"><img class="zic" src="ui/ux_cam.webp" alt="🎥"></button></div>
 <div id="stick"><div id="knob"></div></div>
 <div class="hint">ลากซ้าย = เดิน · ลากขวา = หมุนกล้อง · ปุ่มเหลือง = ทำ · 👃 = ดมกลิ่น (N) · 📋 = ภารกิจ (C) · 🏃 = วิ่ง (Shift) · ปุ่มฟ้า = กระโดด<br><span class="padhint">🎮 จอย: Ⓐ ทำ · Ⓧ กระโดด · Ⓑ ยกเลิก · LT ดมกลิ่น · RT วิ่ง · Ⓨ แต่งตัว · ≡ เมนู ☰ · ⧉ ภารกิจ · ▲ อึ · ◀▶ เลือกของที่ถือ · LB/RB ซูม · กดสติ๊กขวา มุมกล้อง</span></div>
 <div id="bubble"></div><div id="toast"></div>
