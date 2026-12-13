@@ -425,12 +425,19 @@ body.studio .hud,body.studio #stick,body.studio #jumpBtn,body.studio #runBtn,bod
 #needsCard .nmoney{font-size:13.5px}
 #needsCard{width:346px}
 @media (max-width:820px){#needsCard{width:326px}}
+
+/* v276: ไอคอนสถานะใหญ่ขึ้นอีก 40% (12px → 16.8px) */
+#needsCard .nb em{font-size:16.8px;width:22px}
+#needsCard .nmoney .mi{font-style:normal;font-size:16.8px;line-height:1}
+#needsCard .ngrid{gap:4px 10px}
+#needsCard{width:362px}
+@media (max-width:820px){#needsCard{width:340px}}
 </style></head><body>
 <div id="app"></div>
 <div class="chip status" id="needsCard">
   <div class="nava"><svg viewBox="0 0 60 60" aria-hidden="true"><circle cx="30" cy="30" r="26.5" class="rbg"/><circle cx="30" cy="30" r="26.5" class="rfg" id="nRing"/></svg><canvas id="nFace" width="112" height="112"></canvas><span class="nlv" id="nLv"></span></div>
   <div class="nmain"><div class="nhead"><b id="nName"></b><span class="nbear">🐻</span><span class="tchip"><span id="clock"></span><span id="date"></span><span id="wxIn" role="button" aria-label="พยากรณ์อากาศ"></span></span></div>
-  <div class="ngrid"><span id="needs"></span><span class="nmoney">💰 <span id="money">0</span></span></div></div>
+  <div class="ngrid"><span id="needs"></span><span class="nmoney"><em class="mi">💰</em> <span id="money">0</span></span></div></div>
 </div>
 <div class="qline"><div class="chip qchip" id="quest"></div><div class="chip qchip" id="jobChip"></div><div class="chip qchip" id="caseChip"></div><div class="chip qchip" id="sideChip"></div></div>
 <div class="hud">
@@ -488,7 +495,7 @@ body.studio .hud,body.studio #stick,body.studio #jumpBtn,body.studio #runBtn,bod
   <div class="coats" id="coats"></div>
   <div class="load" aria-live="polite"><label for="sceneLoading">Loading <output id="scenePercent">1%</output></label><progress id="sceneLoading" value="1" max="100">1%</progress></div>
   <button id="start" disabled>ออกเดิน 🐾</button>
-  <div class="gameBuild"><span>v.275</span> · <a href="credits/" target="_blank" rel="noopener">เครดิต</a></div>
+  <div class="gameBuild"><span>v.276</span> · <a href="credits/" target="_blank" rel="noopener">เครดิต</a></div>
 </div></div>
 <div id="rotate"><div><span class="ph">📱</span><b>หมุนมือถือเป็นแนวนอน</b>เกมนี้เล่นแนวนอน กดปุ่มถนัดกว่า เห็นเมืองกว้างกว่า<small>ถ้าจอไม่หมุน: ปิด "ล็อกการหมุนจอ" ในศูนย์ควบคุมก่อน</small><button id="rotFull">⛶ เต็มจอแนวนอน</button></div></div>
 <script>(function(){var mb=document.getElementById('moreBtn'),mo=document.getElementById('more');mb.onclick=function(e){e.stopPropagation();var on=mo.classList.toggle('on');mb.classList.toggle('on',on);mb.setAttribute('aria-expanded',on)};mo.addEventListener('click',function(e){if(e.target.id!=='qBtn'&&e.target.id!=='musicBtn'){mo.classList.remove('on');mb.classList.remove('on')}});

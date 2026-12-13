@@ -412,3 +412,10 @@ body.studio .hud,body.studio #stick,body.studio #jumpBtn,body.studio #runBtn,bod
 #needsCard .nmoney{font-size:13.5px}
 #needsCard{width:346px}
 @media (max-width:820px){#needsCard{width:326px}}
+
+/* v276: ไอคอนสถานะใหญ่ขึ้นอีก 40% (12px → 16.8px) */
+#needsCard .nb em{font-size:16.8px;width:22px}
+#needsCard .nmoney .mi{font-style:normal;font-size:16.8px;line-height:1}
+#needsCard .ngrid{gap:4px 10px}
+#needsCard{width:362px}
+@media (max-width:820px){#needsCard{width:340px}}

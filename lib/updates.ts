@@ -3,6 +3,12 @@ export type Update = { v: string; date: string; title: string; items: string[] }
 
 export const UPDATES: Update[] = [
   {
+    v: "v276", date: "2026-12-13", title: "ไอคอนสถานะใหญ่ขึ้น",
+    items: [
+      "🍖 ไอคอนค่าสถานะทั้ง 5 และ 💰 ใหญ่ขึ้นอีก 40% เห็นชัดแม้บนมือถือ",
+    ],
+  },
+  {
     v: "v275", date: "2026-12-13", title: "แถบสถานะเรียบขึ้น",
     items: [
       "🐻 เอาอีโมจิอารมณ์ออกจากรูปหน้าน้อง ใส่หมีน้อยข้างชื่อแทน ไม่ทับวงแหวน EXP",
