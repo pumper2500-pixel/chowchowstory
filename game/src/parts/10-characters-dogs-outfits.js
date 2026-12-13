@@ -1069,20 +1069,22 @@ vec3 ccsBumpN(vec3 sp, vec3 sn, vec2 dH, float fd) {   // v188: ผิวผ้�
           diffuseColor.rgb *= 1.0 - 0.7 * clamp(cr * fr, 0.0, 1.0);   // v191: ย่นชัดขึ้นเล็กน้อย
         }
         if (uChow > 0.5 && uEyeL.y > -5.0 && uBlink > 0.003) {   // v188: เปลือกตา — กะพริบ/หรี่ตา/หลับตาตอนนอน (เปลือกตาสีขนเลื่อนลงมาปิด + ขอบขนตาเข้ม)
-          vec3 lb = uRecolor > 0.5 ? mix(uDark, uLight, 0.55) : uLidC;
+          vec3 lb = uRecolor > 0.5 ? mix(uDark, uLight, 0.4) * 0.62 : uLidC;   // v279: ขนสีอ่อน (ครีม) เปลือกตาโทนเงาเดียวกับขนรอบตา
           for (int e = 0; e < 2; e++) {
             vec3 ey = e == 0 ? uEyeL : uEyeR;
             vec2 q = (vPosM.xy - ey.xy) / vec2(0.034 * uH, 0.026 * uH);
             q.x *= e == 0 ? 1.0 : -1.0;
-            float inE = (1.0 - smoothstep(0.62, 1.1, length(q))) * smoothstep(ey.z - 0.06 * uH, ey.z - 0.025 * uH, vPosM.z);
+            float inE = (1.0 - smoothstep(0.55, 0.95, length(q))) * smoothstep(ey.z - 0.06 * uH, ey.z - 0.025 * uH, vPosM.z);
             if (inE <= 0.0) continue;
-            float edge = 1.05 - 2.05 * uBlink + 0.2 * (1.0 - q.x * q.x) * (1.0 - 0.5 * uBlink) - 0.08 * q.x;
-            float lid = inE * smoothstep(edge - 0.07, edge + 0.07, q.y);
-            vec3 lc = lb * (0.46 + 0.18 * smoothstep(edge, edge + 0.9, q.y)) * (0.82 + 0.32 * vnoise(vec3(vPosM.x * 320.0, vPosM.y * 70.0, vPosM.z * 320.0)));
+            // v279: เปลือกตาปิดเฉพาะตาดำ (พิกเซลที่เข้มของลูกตา) ไม่ลามเป็นปื้นใหญ่บนขนรอบตา · ทุกสีขน/ทุกขนาดตัว
+            float eyeLum = dot(diffuseColor.rgb, vec3(0.3, 0.59, 0.11));
+            float eyeM = 1.0 - smoothstep(0.07, 0.2, eyeLum);
+            float edge = 1.0 - 2.0 * uBlink + 0.12 * (1.0 - q.x * q.x) * (1.0 - 0.5 * uBlink) - 0.06 * q.x;
+            float lid = inE * eyeM * smoothstep(edge - 0.08, edge + 0.08, q.y);
+            vec3 lc = lb * (0.34 + 0.1 * smoothstep(edge, edge + 0.9, q.y)) * (0.86 + 0.24 * vnoise(vec3(vPosM.x * 320.0, vPosM.y * 70.0, vPosM.z * 320.0)));
             diffuseColor.rgb = mix(diffuseColor.rgb, lc, lid);
-            ccsLidE += lc * lid * 0.05;   // เปลือกตาอยู่ใต้เงาคิ้ว → เติมแสงอุ่นเล็กน้อยให้กลืนกับขนรอบ ๆ (ไม่หม่นเป็นปื้น)
-            float lash = inE * exp(-pow((q.y - edge) / 0.09, 2.0)) * smoothstep(0.02, 0.15, uBlink) * (1.0 - smoothstep(0.85, 1.0, abs(q.x)));
-            diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.045, 0.032, 0.028), lash * 0.9);
+            float lash = inE * eyeM * exp(-pow((q.y - edge) / 0.06, 2.0)) * smoothstep(0.05, 0.25, uBlink) * (1.0 - smoothstep(0.8, 1.0, abs(q.x)));
+            diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.045, 0.032, 0.028), lash * 0.55);
           }
         }
         float shade = 0.78 + 0.3 * smoothstep(0.03, 0.55, l);

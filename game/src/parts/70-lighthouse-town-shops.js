@@ -1898,8 +1898,9 @@
     })(),
     ccsE3re = /(\p{Extended_Pictographic})️?/gu;
   // v278: ไอคอนอากาศ/ดวงจันทร์/ธาตุแบบ 3D (Fluent Emoji 3D, MIT) — emoji3dw.webp 8×6 ช่อง ใช้แทนอีโมจิตัวอักษรของเครื่อง ให้หน้าตาเหมือนกันทุกเครื่อง
-  var ccsE3W = (() => { const m = {}; [..."🌑🌒🌓🌔🌕🌖🌗🌘🌙🌚🌛🌜🌡☀🌝🌞🪐⭐🌟🌠🌌☁⛅⛈🌤🌥🌦🌧🌨🌩🌪🌫🌬🌀🌈🌂☂☔⛱⚡❄☃⛄☄🔥💧🌊💪"].forEach((c, n) => (m[c] = n)); return m; })();
-  function ccsE3wTag(n, c) { return `<i class="e3w" role="img" aria-label="${c}" style="background-position:${((n % 8) / 7) * 100}% ${(Math.floor(n / 8) / 5) * 100}%"></i>`; }
+  var ccsLiveWx = null;
+  var ccsE3W = (() => { const m = {}; [..."🌑🌒🌓🌔🌕🌖🌗🌘🌙🌚🌛🌜🌡☀🌝🌞🪐⭐🌟🌠🌌☁⛅⛈🌤🌥🌦🌧🌨🌩🌪🌫🌬🌀🌈🌂☂☔⛱⚡❄☃⛄☄🔥💧🌊💪🕐🕑🕒🕓🕔🕕🕖🕗🕘🕙🕚🕛"].forEach((c, n) => (m[c] = n)); return m; })();
+  function ccsE3wTag(n, c) { return `<i class="e3w" role="img" aria-label="${c}" style="background-position:${((n % 8) / 7) * 100}% ${(Math.floor(n / 8) / 7) * 100}%"></i>`; }
   var ccsIcoRe = /(\p{Extended_Pictographic})\uFE0F?/u;
   // แทนอีโมจิในข้อความ (เฉพาะ text node ไม่แตะ attribute) ด้วยไอคอน 3D
   function ccsIcoDOM(root) {
@@ -2311,11 +2312,10 @@
     let m = Math.floor(i * 24),
       E = Math.floor((i * 24 - m) * 60);
     // v186: ไอคอนนาฬิกาบอกสภาพอากาศจริงด้วย (ฝน/พายุ/เมฆ/รุ้ง) ไม่ใช่แค่ช่วงเวลา
-    let wIc = p.split(" ")[0];
+    // v279: ไอคอนนาฬิกาตามชั่วโมงจริง (🕐–🕛) · สภาพอากาศสด (ฝน/พายุ/เมฆ/รุ้ง) ย้ายไปอยู่ที่ช่องอากาศแทน ไม่ซ้ำกัน
     {
-      let w = co.cur,
-        nt0 = wIc === "🌙";
-      wIc =
+      let w = co.cur, nt0 = p.split(" ")[0] === "🌙";
+      ccsLiveWx =
         w.flash > 0.2 ? "🌩️" :
         w.r > 0.5 && w.o > 0.55 ? "⛈️" :
         w.r > 0.3 ? "🌧️" :
@@ -2323,11 +2323,10 @@
         w.rb > 0.3 && !nt0 ? "🌈" :
         w.o > 0.55 ? "☁️" :
         w.o > 0.3 ? (nt0 ? "☁️" : "🌥️") :
-        w.o > 0.12 && !nt0 ? "⛅" : wIc;
+        w.o > 0.12 && !nt0 ? "⛅" : null;
     }
-    // v278: กลางคืนฟ้าใส ใช้รูปดวงจันทร์ตามเฟสจริง
-    wIc === "🌙" && typeof ccsMoonPhase == "function" && (wIc = [..."🌑🌒🌓🌔🌕🌖🌗🌘"][Math.round(ccsMoonPhase() * 8) % 8]);
-    const ckT = `${wIc} ${String(m).padStart(2, "0")}:${String(E).padStart(2, "0")}`;
+    const ckIc = String.fromCodePoint(0x1f550 + ((m + 11) % 12));
+    const ckT = `${ckIc} ${String(m).padStart(2, "0")}:${String(E).padStart(2, "0")}`;
     fa.clock.dataset.t !== ckT && ((fa.clock.dataset.t = ckT), (fa.clock.textContent = ckT), ccsIcoDOM(fa.clock));
   }
   var c0 = new H(),

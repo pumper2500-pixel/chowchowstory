@@ -52,6 +52,7 @@
   }
   // v278: ไอคอนอากาศ "ตอนนี้" — กลางคืนฟ้าใสแสดงดวงจันทร์ตามเฟสจริงแทนดวงอาทิตย์
   function ccsWxIcNow(w = ccsWxNow ?? ccsWxToday()) {
+    if (ccsLiveWx) return ccsLiveWx;   // v279: อากาศสดตอนนี้ (ฝนกำลังตก/เมฆครึ้ม/รุ้ง)
     const t = j.time ?? .5, night = t < .23 || t > .77;
     if (night && (w.type === "sunny" || w.type === "partly")) return [..."🌑🌒🌓🌔🌕🌖🌗🌘"][Math.round(ccsMoonPhase() * 8) % 8];
     return w.ic;
