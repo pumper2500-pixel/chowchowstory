@@ -565,7 +565,7 @@
       b.bank=Math.sign(b.w)*.75;
       ccsGullPose(b,dt,time,0);
     }
-    clock.value=time;light.value=.24+.76*h0.daylight.value;
+    clock.value=time;light.value=.1+.9*h0.daylight.value;   // v273: กลางคืนน้ำตก/ละอองมืดลง ไม่เรืองขาว
     for(const b of breakers){
       const y=ccsSeaH(g.position.x+b.x,g.position.z+b.z)-Ph;
       const speed=(y-b.prev)/Math.max(.001,dt);b.prev=y;
@@ -575,7 +575,7 @@
       b.foam.material.opacity=.18+.70*b.burst;b.foam.material.color.setScalar(light.value);
       b.mist.position.set(b.x+.65*Math.sin(time+b.x),y+.5+b.burst*b.r*.45,b.z);
       b.mist.scale.set(b.r*(1.1+b.burst),b.r*(.35+1.6*b.burst),1);
-      b.mist.material.opacity=b.burst*.72;b.mist.material.color.setScalar(light.value);
+      b.mist.material.opacity=b.burst*.72*(.3+.7*h0.daylight.value);b.mist.material.color.setScalar(light.value);
     }
   }
   // ===== v93: ฟิสิกส์ไดนามิก — ของในฉากชนแล้วล้ม/กลิ้ง, ของลอยน้ำตามคลื่น, น้ำกระเซ็น =====

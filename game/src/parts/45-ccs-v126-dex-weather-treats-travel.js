@@ -326,6 +326,7 @@
   // ---------- เข็มทิศขอบจอ (อัปเดต ~12 ครั้ง/วิ) ----------
   var ccsComp = { el: null, pins: null, t: 0, fwd: new H() };
   function ccsCompTick() {
+    if (ccsWxHud(), !0) return;   // v273: เอาเข็มทิศออก ใช้ช่องนี้แสดงอากาศ/อุณหภูมิแทน
     if (!ccsComp.el) {
       let a = document.createElement("div");
       ((a.id = "ccsComp"), (a.innerHTML = '<div class="ccs-comp-bar"><div class="ccs-comp-pins"></div><div class="ccs-comp-mid">▼</div></div>'), document.body.appendChild(a), (ccsComp.el = a), (ccsComp.pins = a.querySelector(".ccs-comp-pins")));

@@ -35,9 +35,10 @@
   function ccsRockMat() {
     const m = new bt({ vertexColors: !0 });
     m.onBeforeCompile = (shader) => {
-      shader.vertexShader = "varying vec3 rkP;\nvarying vec3 rkN;\n" + shader.vertexShader.replace("#include <begin_vertex>", "#include <begin_vertex>\nrkP=position;rkN=normal;");
+      shader.vertexShader = "varying vec3 rkP;\nvarying vec3 rkN;\nvarying float rkW;\n" + shader.vertexShader.replace("#include <begin_vertex>", "#include <begin_vertex>\nrkP=position;rkN=normal;rkW=(modelMatrix*vec4(position,1.)).y;");
       shader.fragmentShader = `varying vec3 rkP;
         varying vec3 rkN;
+        varying float rkW;
         float rkH(vec3 p){p=fract(p*.1031);p+=dot(p,p.yzx+33.33);return fract((p.x+p.y)*p.z);}
         float rkV(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
           return mix(mix(mix(rkH(i),rkH(i+vec3(1,0,0)),f.x),mix(rkH(i+vec3(0,1,0)),rkH(i+vec3(1,1,0)),f.x),f.y),
@@ -54,7 +55,8 @@
           float wet=1.-smoothstep(.15,1.5,rkP.y+w*.5);
           diffuseColor.rgb*=mix(vec3(1.),vec3(.3,.31,.26),wet);
           diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.07,.11,.05),wet*smoothstep(.5,.75,f)*.65);
-          diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.86,.85,.78),smoothstep(.2,.5,n.y)*smoothstep(.7,.95,rkV(rkP*5.))*.3*(1.-wet));`);
+          diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.86,.85,.78),smoothstep(.2,.5,n.y)*smoothstep(.7,.95,rkV(rkP*5.))*.3*(1.-wet));
+          diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.78,.66,.42)*.85,smoothstep(.15,2.6,-.12-rkW));   // v273: ส่วนใต้น้ำกลืนเป็นพื้นทราย`);
     };
     return m;
   }

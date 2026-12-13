@@ -4562,6 +4562,7 @@
     ccsWxApplyPlan(wx);
   }
   function ccsAdvanceClock(seconds) {
+    if (ccsTimeHold) return;   // v273: แอดมินหยุดเวลา
     j.time+=seconds/900;
     while(j.time>=1){
       j.time-=1;
@@ -4722,7 +4723,7 @@
       (fa.bones.textContent = String(j.bones)),
       (fa.friends.textContent = `${z.hearts.filter((n) => n >= 4).length}`),
       (fa.money.textContent = String(z.money)),
-      (fa.date.innerHTML = `${Us[z.season].icon}<span class="sn"> ${Us[z.season].name}</span> <span class="dw">วันที่ </span><span class="ds">ว.</span>${z.day}`), ccsWxHud());
+      (fa.date.innerHTML = `${Us[z.season].icon}<span class="sn"> ${Us[z.season].name}</span> <span class="dw">วันที่ </span><span class="ds">· Day </span>${z.day}`));
     let e = B4.width,
       t = e / (E0 * 2.2);
     (Vt.clearRect(0, 0, e, e),

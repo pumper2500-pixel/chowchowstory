@@ -499,6 +499,9 @@ vec4 ripS(vec2 xz){
           float tz = d + (vn(vBase*.035)-.5)*20.0 + (vn(vBase*.11+3.7)-.5)*6.0;
           float deepMix = max(smoothstep(24.0,64.0,tz), smoothstep(40.0,120.0,distanceToEye)*smoothstep(10.0,30.0,d));
           deepMix = max(deepMix, (1.0-smoothstep(6.0,22.0,cst.g))*smoothstep(28.0,40.0,d));
+          // v273: มุมกล้องต่ำ (มองเฉียงผิวน้ำ) → ค่อย ๆ เปลี่ยนเป็นน้ำทึบตามมุมมอง ไม่ใช่ตามระยะ จึงไม่เกิดเส้นขอบใกล้ขอบฟ้า
+          float graze = 1.0 - smoothstep(.05,.34,abs(V.y));
+          deepMix = max(deepMix, graze*smoothstep(1.5,6.0,d));
           sea = mix(sea, wBody*1.45, deepMix);
           vec3 reflected = reflect(-V,N);
           float elevation=pow(clamp(reflected.y,0.,1.),.58);

@@ -47,7 +47,7 @@
   function ccsLighthouse() {
     if (ccsLH.g) return;
     let i = new J();
-    (i.position.set(41, 0, Rt + 94), K.add(i)); // v82: ไกลออกไปอีก ~20%
+    (i.position.set(41, 0, Rt + 94), (i.userData.noCull = !0), K.add(i)); // v82: ไกลออกไปอีก ~20% · v273: ไม่ซ่อนตามระยะ (เห็นไฟวาบจากในเมือง)
     let e = (d, u) => {
         let p = d.attributes.position,
           m = new H();
@@ -100,7 +100,17 @@
     i.add(g);
     let y = new zi(new vi({ map: CC, color: 16771776, transparent: !0, opacity: 0.9, depthWrite: !1, blending: $i, fog: !1 }));
     (y.scale.setScalar(7), y.position.set(0, a, 0), (y.userData.noOcc = !0), i.add(y));
-    ((ccsLH.g = i), (ccsLH.beam = g), (ccsLH.beamM = f), (ccsLH.glow = y));
+    y.material.toneMapped = !1;
+    // v273: แฉกแสงแนวนอนตอนลำแสงกวาดผ่าน (เหมือนไฟประภาคารจริงที่วาบเข้าตา)
+    {
+      const fc = document.createElement("canvas"); fc.width = 256; fc.height = 64;
+      const fx = fc.getContext("2d"), fg = fx.createRadialGradient(128, 32, 0, 128, 32, 128);
+      fg.addColorStop(0, "rgba(255,255,240,1)"); fg.addColorStop(.12, "rgba(255,246,200,.75)"); fg.addColorStop(.45, "rgba(255,230,160,.18)"); fg.addColorStop(1, "rgba(255,220,150,0)");
+      fx.setTransform(1, 0, 0, .25, 0, 24); fx.fillStyle = fg; fx.fillRect(0, -96, 256, 256);
+      const fl = new zi(new vi({ map: new ut(fc), color: 16775880, transparent: !0, opacity: 0, depthWrite: !1, blending: $i, fog: !1, toneMapped: !1 }));
+      (fl.position.set(0, a, 0), (fl.userData.noOcc = !0), (fl.userData.noCull = !0), (fl.visible = !1), i.add(fl), (ccsLH.flare = fl));
+    }
+    ((ccsLH.g = i), (ccsLH.beam = g), (ccsLH.beamM = f), (ccsLH.glow = y), (window.__ccsLH = ccsLH));
   }
   function ccsLighthouseTick(i) {
     if (!ccsLH.g) return;
@@ -111,14 +121,20 @@
     ccsLH.t += i;
     ccsLH.beam.rotation.y = ccsLH.t*.51;
     ccsLH.beam.visible = active>.02 && !Se;
-    ccsLH.beamM.opacity = active*(.10+.29*mist);
     const eye = Math.atan2(Lt.position.x-ccsLH.g.position.x,Lt.position.z-ccsLH.g.position.z);
-    const alignment = Math.abs(Math.sin(eye-ccsLH.beam.rotation.y));
-    const flash = alignment**42;
+    const br = ccsLH.beam.rotation.y, alignment = Math.max(0, Math.cos(eye-(Math.PI/2+br+.1)), Math.cos(eye-(-Math.PI/2+br-.1)));
+    // v273: ไฟวาบจริง — ลำแสงกวาดผ่านตาเราแล้วสว่างจ้าวูบเดียว (มีแสงฟุ้งกว้าง) แล้วหรี่ลง
+    const flash = alignment**70, wide = alignment**8;
+    ccsLH.beamM.opacity = active*(.16+.30*mist)*(1+1.4*wide);
     ccsLH.glow.visible = active>.03 && !Se;
-    ccsLH.glow.material.opacity = active*(.16+.60*flash);
-    ccsLH.glow.scale.setScalar(2.85+3.7*flash);
-    ccsLH.lampM.emissiveIntensity = active*(.95+1.35*flash);
+    ccsLH.glow.material.opacity = Math.min(1, active*(.30+.70*flash+.15*wide));
+    ccsLH.glow.scale.setScalar(4.5+6*wide+26*flash);
+    if (ccsLH.flare) {
+      ccsLH.flare.visible = ccsLH.glow.visible && flash > .02;
+      ccsLH.flare.material.opacity = Math.min(1, active*flash*1.1);
+      ccsLH.flare.scale.set(60*flash+4, (60*flash+4)*.22, 1);
+    }
+    ccsLH.lampM.emissiveIntensity = active*(1.3+4*flash);
     ccsLH.windowM.emissiveIntensity = night*.9;
   }
   // v112: ทางเท้าใหม่จากโมเดล Sidewalk (บล็อกปูถนน + แถบอิฐแดง + ขอบคันหิน + รางหินคิวบ์)
@@ -2152,7 +2168,7 @@
       // v272: ความใสของอากาศตามพยากรณ์รายวัน
       const wx = ccsWxToday();
       ccsClarT = wx.cl;
-      j.started && !Se && De(`${wx.ic} พยากรณ์วันนี้: ${wx.n} · ${wx.lo}–${wx.hi}°C${wx.coldSnap ? " · ลมหนาวพัดมา" : ""} (แตะวันที่บนจอเพื่อดูพยากรณ์)`, 3400);
+      j.started && !Se && De(`${wx.ic} พยากรณ์วันนี้: ${wx.n} · ${wx.lo}–${wx.hi}°C${wx.coldSnap ? " · ลมหนาวพัดมา" : ""} (แตะไอคอนอากาศด้านบนเพื่อดูพยากรณ์)`, 3400);
     }
     let t = ccsClarT * (1 - 0.6 * co.cur.o) * (1 - 0.8 * co.cur.r) - (i > 0.2 && i < 0.3 ? 0.25 : 0);
     return ((ccsClar += (Math.max(0, Math.min(1, t)) - ccsClar) * 0.004), ccsClar);

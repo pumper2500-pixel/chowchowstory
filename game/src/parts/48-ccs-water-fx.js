@@ -89,7 +89,8 @@ void main(){
   } else if (vK < 1.5) {
     float n = n2(q * 2.2 + vSeed * 17.0) * 0.6 + n2(q * 4.7 - vSeed * 9.0) * 0.4;
     a = exp(-dot(q, q) * 2.6) * (0.55 + 0.75 * n);
-    col = mix(hi, body, 0.25);
+    col = mix(hi, body, 0.25) * mix(1.0, 0.22, uNight);   // v273: ละอองน้ำตอนกลางคืนไม่เรืองขาว
+    a *= mix(1.0, 0.6, uNight);
   } else if (vK < 2.5) {
     // วงระลอก: สันคลื่นด้านรับแดดสว่าง ด้านหลังเงาน้ำเข้ม + วงในจาง ๆ
     float r = length(q) + (n2(q * 3.0 + vSeed * 7.0) - 0.5) * 0.06;

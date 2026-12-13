@@ -32,7 +32,7 @@
       return m*.58+m*r*sharp*.42+c*.13+d*.04;
     }
     float rangeHeight(vec2 xz, float R, float H, float width, float seed, float sharp, float shape){
-      float taper=smoothstep(shorelineZ-R*.03,shorelineZ-R*.30,xz.y);   // v272: ทิวเขาจบแค่แนวชายหาด ไม่ล้นไปเหนือทะเล
+      float taper=smoothstep(shorelineZ-R*.22,shorelineZ-R*.58,xz.y);   // v273: ทิวเขาอยู่หลังเมืองเท่านั้น มองไปทางทะเล/ซ้าย-ขวาเห็นแต่เส้นขอบฟ้าทะเล
       float pr=clamp((rangeProfile(xz/width,seed,sharp)-.22)/.66,0.,1.);
       return H*taper*(.05+pow(pr,shape));
     }
