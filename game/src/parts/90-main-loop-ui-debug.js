@@ -4555,7 +4555,11 @@
       }));
   }
   function AT(i) {
-    co.schedule(i, (z.day * 0.618 + z.season * 0.37 + z.year * 0.11) % 1);
+    // v272: อากาศรายวันจากพยากรณ์ (กำหนดแน่นอนตามวัน)
+    const wx = ccsWxToday();
+    z.rainToday = wx.rain;
+    co.schedule(wx.rain, (z.day * 0.618 + z.season * 0.37 + z.year * 0.11) % 1);
+    ccsWxApplyPlan(wx);
   }
   function ccsAdvanceClock(seconds) {
     j.time+=seconds/900;
@@ -4575,7 +4579,7 @@
       ((z.day = 1), (z.season = (z.season + 1) % 3), z.season === 0 && (z.year += 1));
       for (let o of z.tiles) o.crop && so(o.crop).season !== z.season && (o.dead = !0);
     }
-    if (((z.rainToday = Math.random() < Us[z.season].rain), z.rainToday))
+    if (((z.rainToday = ccsWxToday().rain), z.rainToday))
       for (let o of z.tiles) o.crop && (o.watered = !0);
     (AT(z.rainToday), (z.talked = z.talked.map(() => 0)), (z.gifted = z.gifted.map(() => 0)));
     let n = Math.min(z.fed, z.chickens);
@@ -4718,7 +4722,7 @@
       (fa.bones.textContent = String(j.bones)),
       (fa.friends.textContent = `${z.hearts.filter((n) => n >= 4).length}`),
       (fa.money.textContent = String(z.money)),
-      (fa.date.innerHTML = `${Us[z.season].icon}<span class="sn"> ${Us[z.season].name}</span> <span class="dw">วันที่ </span><span class="ds">ว.</span>${z.day}`));
+      (fa.date.innerHTML = `${Us[z.season].icon}<span class="sn"> ${Us[z.season].name}</span> <span class="dw">วันที่ </span><span class="ds">ว.</span>${z.day}`), ccsWxHud());
     let e = B4.width,
       t = e / (E0 * 2.2);
     (Vt.clearRect(0, 0, e, e),

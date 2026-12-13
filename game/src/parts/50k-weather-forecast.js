@@ -1,0 +1,75 @@
+  // ===== v272: สภาพอากาศรายวัน + พยากรณ์อากาศ =====
+  // แต่ละวันมีประเภทอากาศ อุณหภูมิสูง/ต่ำ ตามฤดู (ร้อน/ฝน/หนาว) คำนวณแบบกำหนดแน่นอนจากเลขวัน → พยากรณ์ล่วงหน้าตรงกับที่เกิดจริง
+  const CCS_WX = {
+    sunny: { ic: "☀️", n: "แดดจ้า ฟ้าใส", o: 0, cl: .97, wind: .85, rain: !1, dT: 1.2 },
+    partly: { ic: "🌤️", n: "มีเมฆบางส่วน", o: .07, cl: .86, wind: 1, rain: !1, dT: .4 },
+    cloudy: { ic: "☁️", n: "เมฆมาก ฟ้าครึ้ม", o: .4, cl: .5, wind: 1.05, rain: !1, dT: -1.2 },
+    rain: { ic: "🌧️", n: "ฝนตก", o: .5, cl: .34, wind: 1.2, rain: !0, peak: .5, dT: -2.6 },
+    thunder: { ic: "⛈️", n: "พายุฝนฟ้าคะนอง", o: 1, cl: .25, wind: 1.6, rain: !0, peak: 1, dT: -3.4 },
+    windy: { ic: "🌬️", n: "ลมแรง คลื่นสูง", o: .2, cl: .78, wind: 1.75, rain: !1, dT: -.8 },
+  };
+  // โอกาสของแต่ละแบบตามฤดู + ช่วงอุณหภูมิ (°C)
+  const CCS_WX_SEASON = [
+    { p: { sunny: .44, partly: .3, cloudy: .1, rain: .04, thunder: .07, windy: .05 }, hi: [33, 37], lo: [26, 28] },   // ร้อน
+    { p: { sunny: .1, partly: .2, cloudy: .16, rain: .28, thunder: .2, windy: .06 }, hi: [29, 32], lo: [24, 26] },     // ฝน
+    { p: { sunny: .42, partly: .3, cloudy: .1, rain: .04, thunder: .02, windy: .12 }, hi: [26, 30], lo: [16, 21] },    // หนาว
+  ];
+  function ccsWxHash(n, k) { const s = Math.sin(n * 127.1 + k * 311.7) * 43758.5453; return s - Math.floor(s); }
+  // dayOffset: 0 = วันนี้, 1 = พรุ่งนี้ ...
+  function ccsWxFor(dayOffset = 0) {
+    let year = z.year ?? 1, season = z.season ?? 0, day = (z.day ?? 1) + dayOffset;
+    while (day > PM) { day -= PM; season = (season + 1) % 3; season === 0 && year++; }
+    const idx = (year * 3 + season) * PM + day, S = CCS_WX_SEASON[season];
+    let r = ccsWxHash(idx, 1), type = "partly";
+    for (const [k, v] of Object.entries(S.p)) { if ((r -= v) <= 0) { type = k; break; } }
+    const w = CCS_WX[type];
+    // บางวันในฤดูหนาวมีลมหนาวพัดลงมา (อุณหภูมิต่ำกว่าปกติ)
+    const coldSnap = season === 2 && ccsWxHash(idx, 7) < .25 ? -3.5 : 0;
+    const hi = Math.round(S.hi[0] + (S.hi[1] - S.hi[0]) * ccsWxHash(idx, 2) + w.dT + coldSnap * .6);
+    const lo = Math.round(S.lo[0] + (S.lo[1] - S.lo[0]) * ccsWxHash(idx, 3) + Math.min(0, w.dT * .4) + coldSnap);
+    const rainPct = w.rain ? Math.round(70 + 25 * ccsWxHash(idx, 4)) : type === "cloudy" ? Math.round(20 + 20 * ccsWxHash(idx, 4)) : Math.round(3 + 12 * ccsWxHash(idx, 4));
+    return { type, ...w, hi, lo: Math.min(lo, hi - 4), rainPct, coldSnap: coldSnap < 0, season, day, seed: ccsWxHash(idx, 5) };
+  }
+  var ccsWxNow = null;
+  function ccsWxToday() { return (ccsWxNow = ccsWxFor(0)); }
+  // อุณหภูมิตอนนี้: ต่ำสุดราวตี 5 สูงสุดราวบ่าย 2 · ฝนที่ตกอยู่ทำให้เย็นลง
+  function ccsTempNow() {
+    const w = ccsWxNow ?? ccsWxToday(), t = j.time ?? .5;
+    let k;
+    if (t >= .21 && t <= .58) k = .5 - .5 * Math.cos(Math.PI * (t - .21) / .37);
+    else { const u = (t > .58 ? t - .58 : t + .42) / .63; k = .5 + .5 * Math.cos(Math.PI * u); }
+    return Math.round((w.lo + (w.hi - w.lo) * k - 3 * (co?.cur?.r ?? 0)) * 10) / 10;
+  }
+  // ใช้กับระบบเมฆ/ฝนเดิม (co) หลังจัดตารางวันใหม่
+  function ccsWxApplyPlan(w) {
+    if (!co?.plan) return;
+    co.plan.light = w.rain ? 0 : w.o;
+    co.plan.peak = w.rain ? w.peak : 1;
+    // พายุฝนฟ้าคะนองมักเกิดช่วงบ่าย ฝนธรรมดาเกิดได้ทั้งวัน
+    if (w.type === "thunder") { co.plan.t0 = .55 + w.seed * .15; co.plan.t1 = co.plan.t0 + .1 + w.seed * .06; }
+  }
+  function ccsWxRow(w, label) {
+    const tag = w.coldSnap ? " · ❄️ ลมหนาว" : w.hi >= 35 ? " · 🥵 ร้อนจัด" : "";
+    return `<div class="row"><span class="ic">${w.ic}</span><div><b>${label}</b><small>${w.n}${tag}</small></div><span class="hearts" style="color:#333;white-space:nowrap">🌡️ ${w.lo}–${w.hi}° · ☔ ${w.rainPct}%</span></div>`;
+  }
+  function ccsWxPanel() {
+    const days = ["วันนี้", "พรุ่งนี้", "มะรืน", "อีก 3 วัน"];
+    const rows = days.map((d, k) => ccsWxRow(ccsWxFor(k), d)).join("");
+    const moon = typeof ccsMoonPhase == "function" ? ccsMoonPhaseName(ccsMoonPhase()) : "";
+    Gi("พยากรณ์อากาศ 🌦️", `<p class="note" style="margin-top:0">ตอนนี้ ${(ccsWxNow ?? ccsWxToday()).ic} ${ccsTempNow()}°C · ${Us[z.season].icon} ${Us[z.season].name}</p>${rows}<p class="note">🌙 คืนนี้: ${moon}<br>ฝน/พายุทำให้คลื่นสูงขึ้น · วันลมแรงคลื่นกระแทกหินแรงกว่าปกติ</p>`);
+  }
+  var ccsWxHudBound = !1;
+  function ccsWxHud() {
+    if (!fa?.date) return;
+    const w = ccsWxNow ?? ccsWxToday();
+    let el = fa.date.querySelector(".wx");
+    if (!el) { el = document.createElement("span"); el.className = "wx"; fa.date.appendChild(el); }
+    const txt = ` · ${w.ic} ${Math.round(ccsTempNow())}°`;
+    el.textContent !== txt && (el.textContent = txt);
+    if (!ccsWxHudBound) {
+      ccsWxHudBound = !0;
+      fa.date.style.cursor = "pointer"; fa.date.style.pointerEvents = "auto";
+      fa.date.title = "แตะเพื่อดูพยากรณ์อากาศ";
+      fa.date.addEventListener("click", (e) => { e.stopPropagation(); ccsWxPanel(); });
+    }
+  }

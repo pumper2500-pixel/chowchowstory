@@ -34,6 +34,15 @@
     });
   }
   // v81: ประภาคารบนเกาะเล็กกลางทะเล (โมเดล Lighthouse) · ลำแสงหมุนตอนกลางคืน
+  // v272: ฐานเกาะประภาคารส่วนที่จมน้ำ ค่อยๆ กลืนเป็นสีพื้นทรายใต้ทะเล (ไม่เห็นเป็นแท่งฐานชัดๆ)
+  function ccsUwFade(m) {
+    m.onBeforeCompile = (sh) => {
+      sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nvarying float vUwY;").replace("#include <worldpos_vertex>", "#include <worldpos_vertex>\nvUwY = (modelMatrix * vec4(transformed, 1.0)).y;");
+      sh.fragmentShader = sh.fragmentShader.replace("#include <common>", "#include <common>\nvarying float vUwY;").replace("#include <color_fragment>", "#include <color_fragment>\n{ float uw = smoothstep(0.15, 2.6, -0.12 - vUwY); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.78,.66,.42)*.85, uw); }");
+    };
+    m.customProgramCacheKey = () => "ccsUwFade";
+    return m;
+  }
   var ccsLH = { g: null, beam: null, glow: null, lampM: null, t: 0 };
   function ccsLighthouse() {
     if (ccsLH.g) return;
@@ -45,13 +54,13 @@
         for (let E = 0; E < p.count; E++) (m.fromBufferAttribute(p, E), m.y > -7 && (m.x += (Math.sin(E * 12.9898) * 43758.5453 % 1) * u, m.z += (Math.cos(E * 78.233) * 12543.123 % 1) * u), p.setXYZ(E, m.x, m.y, m.z));
         return (d.computeVertexNormals(), d);
       },
-      t = new R(e(new re(6.2, 9.5, 9, 16, 3), 0.6), new X({ color: 8483924, roughness: 0.95, flatShading: !0 }));
+      t = new R(e(new re(6.2, 9.5, 9, 16, 3), 0.6), ccsUwFade(new X({ color: 8483924, roughness: 0.95, flatShading: !0 })));
     ((t.position.y = -3.6), i.add(t));
     let n = new R(new re(8.6, 9.2, 0.6, 28), new X({ color: 15125412, roughness: 1 }));
     ((n.position.y = 0.05), i.add(n));
     let s = new R(e(new re(5.4, 6.3, 1.2, 16, 1), 0.25), new X({ color: 7380820, roughness: 0.95, flatShading: !0 }));
     ((s.position.y = 1.0), i.add(s));
-    let o = new X({ color: 9078660, roughness: 0.9, flatShading: !0 });
+    let o = ccsUwFade(new X({ color: 9078660, roughness: 0.9, flatShading: !0 }));
     for (let d = 0; d < 11; d++) {
       let u = (d / 11) * Math.PI * 2 + Math.sin(d * 3.1) * 0.3,
         p = 6.4 + Math.sin(d * 7.7) * 1.2,
@@ -2140,10 +2149,10 @@
     let e = typeof I0 == "function" ? I0() : 0;
     if (e !== ccsClarDay) {
       ccsClarDay = e;
-      let n = Math.abs(Math.sin(e * 12.9898 + 7.7) * 43758.5453) % 1;
-      ((ccsClarT = n < 0.42 ? 0.92 + n * 0.15 : n < 0.78 ? 0.5 + (n - 0.42) * 0.5 : 0.1 + (n - 0.78) * 0.6),
-        j.started && !Se && n < 0.42 && De("☀️ วันนี้ฟ้าใส แดดจ้า มองเห็นวิวได้ไกลสุดตา", 2600),
-        j.started && !Se && n >= 0.78 && De("🌫 วันนี้อากาศหม่น มีหมอกบาง ๆ ปกคลุม", 2600));
+      // v272: ความใสของอากาศตามพยากรณ์รายวัน
+      const wx = ccsWxToday();
+      ccsClarT = wx.cl;
+      j.started && !Se && De(`${wx.ic} พยากรณ์วันนี้: ${wx.n} · ${wx.lo}–${wx.hi}°C${wx.coldSnap ? " · ลมหนาวพัดมา" : ""} (แตะวันที่บนจอเพื่อดูพยากรณ์)`, 3400);
     }
     let t = ccsClarT * (1 - 0.6 * co.cur.o) * (1 - 0.8 * co.cur.r) - (i > 0.2 && i < 0.3 ? 0.25 : 0);
     return ((ccsClar += (Math.max(0, Math.min(1, t)) - ccsClar) * 0.004), ccsClar);
@@ -2184,7 +2193,7 @@
     // v83: แสงต่ำมากตอนกลางคืน/เช้ามืดทำเงายาวคลุมทั้งหาด ตัดเป็นเส้นตรงที่ขอบเงา → ให้แสงสูงพอ และเงาจางลงตอนมืด
     ((ii.shadow.intensity = 0.25 + 0.75 * Math.max(0, Math.min(1, (l - 0.15) / 0.5))),
     sd.set(.12, Math.max(.24, Math.abs(Math.sin(h))), -Math.cos(h)).normalize(),
-      h0.sunDir.value.set(.12,Math.sin(h),-Math.cos(h)).normalize());
+      h0.sunDir.value.set(.12,Math.sin(h)*.86,-Math.cos(h)+.5*Math.max(0,Math.sin(h))).normalize());   // v272: เที่ยงวันดวงอาทิตย์เอียงมาทางทะเล (~60°) มองเห็นได้
     h0.sunCol.value.copy(ii.color);
     h0.storm.value = r;
     h0.rain.value = a;
@@ -2193,7 +2202,10 @@
     h0.daylight.value = Math.max(.05,Math.min(1,(l-.12)*1.25));
     let f = l < 0.6;
     {
-      Dp.set(-.12, -Math.sin(h)*.82, Math.cos(h)).normalize();
+      // v272: ดวงจันทร์โคจรตามเฟสจริง (ขึ้นช้ากว่าดวงอาทิตย์ตามจันทรคติ) ทางโคจรเอียงลงมาทางทะเล
+      const mph = ccsMoonPhase(), hm = h - mph * Math.PI * 2;
+      Dp.set(.25, Math.sin(hm) * .72, -Math.cos(hm) + .55 * Math.max(0, Math.sin(hm))).normalize();
+      if (Math.abs(mph - ccsMoonTexCache.p) > .004) { u0.material.map = ccsMoonTexture(xH.image, mph); u0.material.needsUpdate = !0; }
       let g = Dp.y,
         y = Math.sin(h),
         x =
@@ -2204,10 +2216,11 @@
       (u0.position.copy(Lt.position).addScaledVector(Dp, 360),
         sl.position.copy(u0.position),
         ME.position.copy(Dp).multiplyScalar(80),
-        (ME.intensity = 0.55 * Math.max(x, Math.max(0, Math.min(1, (0.5 - l) / 0.3)) * 0.6)),
+        (ME.intensity = 0.55 * (.3 + .7 * ccsMoonLit(mph)) * Math.max(x, Math.max(0, Math.min(1, (0.5 - l) / 0.3)) * 0.6)),
+        ccsMoonU.dir.value.copy(Dp), (ccsMoonU.k.value = x * ccsMoonLit(mph) * .9),
         (u0.visible = sl.visible = x > 0.01),
         (u0.material.opacity = x),
-        (sl.material.opacity = x * 0.9),
+        (sl.material.opacity = x * 0.55 * (.25 + .75 * ccsMoonLit(mph))),
         Gh.position.copy(Lt.position),
         (Gh.material.opacity = Math.max(0, Math.min(1, (0.55 - l) / 0.3)) * (1 - 0.9 * r)),
         (Gh.visible = Gh.material.opacity > 0.01),

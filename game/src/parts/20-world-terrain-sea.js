@@ -103,7 +103,7 @@ vec4 ripS(vec2 xz){
     const weather = typeof co !== "undefined" ? co?.cur : null;
     const breeze = 0.5 + 0.28*Math.sin(time/48) + 0.16*Math.sin(time/17 + 1.1);
     const gust = 0.5 + 0.5*Math.sin(time/5.3 + Math.sin(time/13));
-    const wind = 0.20 + breeze*0.62 + gust*0.16 + (weather?.o ?? 0)*0.33 + (weather?.r ?? 0)*0.99;
+    const wind = 0.20 + breeze*0.62 + gust*0.16 + (weather?.o ?? 0)*0.33 + (weather?.r ?? 0)*0.99 + ((typeof ccsWxNow !== "undefined" && ccsWxNow?.wind) ? (ccsWxNow.wind - 1) * .75 : 0);
     const target = window.__seaOv || wind;
     // Wind chop builds first. Long swell retains energy after the squall passes.
     ccsWindSea += (target - ccsWindSea) * -Math.expm1(-dt / 3);
@@ -396,7 +396,8 @@ vec4 ripS(vec2 xz){
         varying vec3 world;
         varying vec2 vBase;
         varying float vH;
-        uniform float uLowQ;
+        uniform float uLowQ, uMoonK;
+        uniform vec3 uMoon;
         uniform float uNight, uSwPh, storm, rain, daylight, cloudCover;
         uniform sampler2D cloudDensity;
         uniform vec3 cloudOffset,sunCol;
@@ -494,11 +495,15 @@ vec4 ripS(vec2 xz){
           float crestLift = smoothstep(-.1,1.0,vH);
           float lean = clamp(1.0-N.y,0.0,.6)*2.4;
           wBody += vec3(.006,.12,.095)*sunCol*crestLift*(.15+toward*1.5)*(.25+lean)*nearF*.55*sunVis;
-          sea = mix(sea, wBody*1.45, smoothstep(44.0,66.0,d));
+          // v272: น้ำใส→น้ำลึกไล่ระดับยาว ขอบเป็นคลื่นธรรมชาติ ไม่เป็นเส้นตรง + ไกลกล้องค่อย ๆ ทึบ · รอบเกาะ/ประภาคารทึบ (ไม่เห็นฐานใต้น้ำ)
+          float tz = d + (vn(vBase*.035)-.5)*20.0 + (vn(vBase*.11+3.7)-.5)*6.0;
+          float deepMix = max(smoothstep(24.0,64.0,tz), smoothstep(40.0,120.0,distanceToEye)*smoothstep(10.0,30.0,d));
+          deepMix = max(deepMix, (1.0-smoothstep(6.0,22.0,cst.g))*smoothstep(28.0,40.0,d));
+          sea = mix(sea, wBody*1.45, deepMix);
           vec3 reflected = reflect(-V,N);
           float elevation=pow(clamp(reflected.y,0.,1.),.58);
           float clearDay=smoothstep(.09,.50,uSun.y)*daylight*(1.-storm)*(1.-rain);
-          vec3 sky=mix(mix(uFog,uSky,elevation),mix(vec3(.64,.78,.88),vec3(.034,.17,.46),elevation),.95*clearDay);
+          vec3 sky=mix(mix(uFog,uSky,elevation),mix(vec3(.70,.81,.92),vec3(.07,.26,.66),elevation),.95*clearDay);
           sky=mix(sky,mix(vec3(.085,.11,.16),vec3(.87,.9,.95),daylight),seaCloud(reflected)*.72);
           vec3 color=mix(sea,sky,fresnel);
           // GGX sun glitter. Unresolved wave normals broaden the highlight at the horizon.
@@ -512,6 +517,16 @@ vec4 ripS(vec2 xz){
           float visibility=.5/max(.025,nl*sqrt(nv*nv*(1.-a2)+a2)+nv*sqrt(nl*nl*(1.-a2)+a2));
           float sunlight=smoothstep(-.005,.07,uSun.y)*daylight*(1.-.83*storm)*(1.-.52*rain)*(1.-.82*seaCloud(uSun));
           vec3 glitter=sunCol*min(7.,distribution*visibility*fh*nl*3.2)*sunlight;
+          // v272: ทางแสงจันทร์บนผิวน้ำ (แรงตามเฟสดวงจันทร์)
+          if (uMoonK > .002) {
+            vec3 hm=normalize(uMoon+V+vec3(0.,.00001,0.));
+            float nhm=clamp(dot(N,hm),0.,1.), nlm=max(dot(N,uMoon),0.);
+            float am=a2*.85, dm=(1.-nhm*nhm)+nhm*nhm*am;
+            float distM=am/(3.14159*dm*dm);
+            float visM=.5/max(.025,nlm*sqrt(nv*nv*(1.-am)+am)+nv*sqrt(nlm*nlm*(1.-am)+am));
+            float fhm=.022+.978*pow(1.-clamp(dot(V,hm),0.,1.),5.);
+            glitter+=vec3(.78,.85,1.)*min(5.,distM*visM*fhm*nlm*3.2)*uMoonK*(1.-.83*storm)*(1.-.82*seaCloud(uMoon));
+          }
 
           // Foam follows broken crests and disperses as irregular patches with the backwash.
           float foamNoise = fbm(p*vec2(.68,1.05)+vec2(.15*uT,.53*uT));
@@ -555,7 +570,7 @@ vec4 ripS(vec2 xz){
           float path = depth / max(.48,abs(V.y));
           float body = 1.0 - exp(-path * mix(.34,.85,uNight));
           float opacity = mix(.09,.65,body);
-          opacity = mix(opacity,1.0,smoothstep(44.0,66.0,d));
+          opacity = mix(opacity,1.0,deepMix);
           opacity = max(opacity,fresnel*.60);
           opacity = max(opacity, sheet.x*swashWeight*.29);
           opacity = max(opacity,foam*.86);
@@ -575,7 +590,7 @@ vec4 ripS(vec2 xz){
     ccsFFT = ccsFFTInit(dn, highQuality ? 128 : 64);
     ccsCoastBuild(null);
     Object.assign(uniforms, {
-      uLowQ: { value: highQuality ? 0 : 1 }, uFFTon: { value: ccsFFT ? 1 : 0 }, uFL: { value: ccsFFT ? ccsFFT.L : new H(1, 1, 1) },
+      uLowQ: { value: highQuality ? 0 : 1 }, uMoon: ccsMoonU.dir, uMoonK: ccsMoonU.k, uFFTon: { value: ccsFFT ? 1 : 0 }, uFL: { value: ccsFFT ? ccsFFT.L : new H(1, 1, 1) },
       uFd0: { value: ccsFFT?.disp[0] ?? null }, uFd1: { value: ccsFFT?.disp[1] ?? null }, uFd2: { value: ccsFFT?.disp[2] ?? null },
       uFs0: { value: ccsFFT?.slope[0] ?? null }, uFs1: { value: ccsFFT?.slope[1] ?? null }, uFs2: { value: ccsFFT?.slope[2] ?? null },
       uFfoam: ccsFFT ? ccsFFT.foam : { value: null }, uCoast: { value: ccsCoast.tex }, uCoastBox: { value: ccsCoast.box },
@@ -3518,7 +3533,8 @@ vec4 ripS(vec2 xz){
         b = Bc(y - 0.07, y + 0.005, g) * (1 - Bc(x - 0.005, x + 0.035, g)),
         w = Bc(y - 0.004, y + 0.02, g) * (1 - Bc(x - 0.025, x, g)),
         _ = (g > 0.27 && g < 0.74 ? 1 : 0) * Bc(x - 0.004, x + 0.012, g) * (1 - Bc(x + 0.06, x + 0.1, g));
-      return { o: b, r: w, rb: _, flash: 0 };
+      const pk = e.peak ?? 1;   // v272: ฝนธรรมดา (peak .5) ครึ้มไม่สุด ไม่มีฟ้าผ่า · พายุฝนฟ้าคะนอง peak 1
+      return { o: Math.max(b * pk, e.light * (1 - b)), r: w * (pk > .6 ? 1 : .7), rb: _, flash: 0 };
     }
     let s = new Qt({
         transparent: !0,

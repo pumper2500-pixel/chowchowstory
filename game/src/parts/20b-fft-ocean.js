@@ -258,3 +258,38 @@
       float e=max(max(-uv.x,uv.x-1.),max(-uv.y,uv.y-1.));
       return mix(c,vec4(-24.,64.,0.,1.),smoothstep(-.03,0.,e));
     }`;
+
+  // ===== v272: ดวงจันทร์ข้างขึ้นข้างแรมตามจันทรคติจริง + แสงจันทร์บนผิวน้ำ =====
+  var ccsMoonU = { dir: { value: new H(0, .5, .86) }, k: { value: 0 } };
+  // เฟส 0 = เดือนดับ · 0.5 = เต็มดวง (อ้างอิงเดือนดับ 6 ม.ค. 2000 18:14 UTC, รอบ 29.53 วัน)
+  function ccsMoonPhase(t = Date.now()) {
+    if (typeof window.__moonP === "number") return window.__moonP;
+    const x = (t / 864e5 - 10962.76) / 29.530588853;
+    return x - Math.floor(x);
+  }
+  function ccsMoonLit(p) { return (1 - Math.cos(p * Math.PI * 2)) / 2; }
+  function ccsMoonPhaseName(p) {
+    const n = ["🌑 เดือนดับ", "🌒 ข้างขึ้น (เสี้ยว)", "🌓 ข้างขึ้น 8 ค่ำ (ครึ่งดวง)", "🌔 ข้างขึ้น (เกือบเต็ม)", "🌕 จันทร์เต็มดวง (ขึ้น 15 ค่ำ)", "🌖 ข้างแรม (เกือบเต็ม)", "🌗 ข้างแรม 8 ค่ำ (ครึ่งดวง)", "🌘 ข้างแรม (เสี้ยว)"];
+    return n[Math.round(p * 8) % 8];
+  }
+  // วาดดวงจันทร์ตามเฟส: ด้านสว่าง/ด้านมืดแบ่งด้วยเส้นแบ่งแสง (terminator) · ด้านมืดเห็นจาง ๆ (earthshine)
+  var ccsMoonTexCache = { p: -1, tex: null };
+  function ccsMoonTexture(base, p) {
+    if (ccsMoonTexCache.tex && Math.abs(p - ccsMoonTexCache.p) < .004) return ccsMoonTexCache.tex;
+    const S = 256, c = document.createElement("canvas"); c.width = c.height = S;
+    const ctx = c.getContext("2d"); ctx.drawImage(base, 0, 0, S, S);
+    const img = ctx.getImageData(0, 0, S, S), d = img.data, th = p * Math.PI * 2, ct = Math.cos(th), wax = p < .5;
+    for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) {
+      const nx = (x - 128) / 120, ny = (y - 128) / 120, r2 = nx * nx + ny * ny, i = (y * S + x) * 4;
+      if (r2 >= 1) continue;
+      const sw = Math.sqrt(1 - ny * ny), edge = ct * sw;
+      const lit = wax ? (nx - edge) : (-ct * sw - nx);
+      const k = Math.min(1, Math.max(0, lit / .05 + .5));
+      const a = .07 + .93 * k;
+      d[i] *= .55 + .45 * k; d[i + 1] *= .58 + .42 * k; d[i + 2] *= .7 + .3 * k; d[i + 3] = 255 * a * Math.min(1, (1 - Math.sqrt(r2)) * 120);   // v272: ภาพฐานเดิมโปร่ง 35% → ทำให้ทึบ (จันทร์สว่างจริง)
+    }
+    ctx.putImageData(img, 0, 0);
+    ccsMoonTexCache.tex?.dispose();
+    const tex = new ut(c); tex.colorSpace = "srgb";
+    return (ccsMoonTexCache = { p, tex }).tex;
+  }

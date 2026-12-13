@@ -32,7 +32,7 @@
       return m*.58+m*r*sharp*.42+c*.13+d*.04;
     }
     float rangeHeight(vec2 xz, float R, float H, float width, float seed, float sharp, float shape){
-      float taper=smoothstep(shorelineZ+R*.10,shorelineZ-R*.32,xz.y);
+      float taper=smoothstep(shorelineZ-R*.03,shorelineZ-R*.30,xz.y);   // v272: ทิวเขาจบแค่แนวชายหาด ไม่ล้นไปเหนือทะเล
       float pr=clamp((rangeProfile(xz/width,seed,sharp)-.22)/.66,0.,1.);
       return H*taper*(.05+pow(pr,shape));
     }
@@ -105,8 +105,10 @@
       vec3 dir=normalize(vP), sun=normalize(sunDir);
       float elevation=max(0.,dir.y);
       float h=pow(clamp(elevation,0.,1.),.58);
-      float clearDay=smoothstep(.09,.50,sun.y)*daylight*(1.-storm)*(1.-rain);
-      vec3 blue=mix(vec3(.64,.78,.88),vec3(.034,.17,.46),h);
+      float clearDay=smoothstep(.04,.34,sun.y)*daylight*(1.-storm)*(1.-rain);
+      float lin=max(clearDay*.92,(1.-smoothstep(.02,.30,sun.y))*smoothstep(-.12,.0,sun.y)*(1.-storm)*.85);
+      // v272: วันฟ้าใส: ขอบฟ้าขาวอมฟ้า → กลางฟ้าน้ำเงินเข้มอิ่มสี (แบบ bottle sea)
+      vec3 blue=mix(vec3(.58,.75,.91),mix(vec3(.115,.35,.79),vec3(.019,.141,.61),smoothstep(.25,1.,h)),smoothstep(0.,.5,h));
       vec3 color=mix(mix(bottom,top,h),blue,.95*clearDay);
       float alignment=max(0.,dot(dir,sun));
       float sunVis=smoothstep(-.075,.11,sun.y)*daylight*(1.-.86*storm);
@@ -115,15 +117,28 @@
       float veil=clamp(storm*1.1,0.,1.);
       // พายุ: ฟ้าครึ้มสีเทาเรียบทั้งผืน (ไม่มีลายปื้น)
       color=mix(color,mix(vec3(.045,.05,.065),vec3(.5,.53,.58),daylight)*(1.-.22*rain)*mix(.82,1.,h),veil*.88);
+      // v272: ยามเย็น/เช้า: ขอบฟ้าส้มทอง → ม่วงชมพู → น้ำเงินเข้มด้านบน (ฝั่งดวงอาทิตย์เข้มกว่า)
+      float duskK=(1.-smoothstep(.02,.30,sun.y))*smoothstep(-.12,.0,sun.y)*(1.-storm)*(1.-.6*rain);
+      vec3 duskC=mix(vec3(1.,.42,.12),vec3(.62,.34,.52),smoothstep(.0,.22,elevation));
+      duskC=mix(duskC,vec3(.10,.16,.42),smoothstep(.18,.75,elevation));
+      float toSun=.35+.65*pow(max(dot(normalize(dir.xz+1e-4),normalize(sun.xz+1e-4)),0.),2.);
+      color=mix(color,duskC*mix(.55,1.,toSun),duskK*.85*mix(.45,1.,toSun*(1.-smoothstep(.0,.5,elevation))));
       // v262: ชั้นเมฆแบบปื้นถูกถอดออก ท้องฟ้าใช้เมฆก้อนจากโมเดล (20c-sky-cloud-models) อย่างเดียว
-      float disk=smoothstep(.99958,.99976,alignment)*smoothstep(-.033,.045,sun.y);
-      vec3 diskWhite=mix(vec3(1.,.46,.13),vec3(1.,.92,.68),smoothstep(.015,.32,sun.y));
-      color=mix(color,diskWhite*2.8,disk*(1.-storm*.58)*(1.-.88*veil));
+      // v272: ดวงอาทิตย์ใหญ่ขึ้น มีแสงเรือง · ใกล้ขอบฟ้าแสงอ่อนลงเป็นสีส้ม-แดง
+      float low=1.-smoothstep(.02,.3,sun.y);
+      float disk=smoothstep(.99935,.99962,alignment)*smoothstep(-.04,.03,sun.y);
+      vec3 diskWhite=mix(vec3(1.,.36,.08),vec3(1.,.95,.78),smoothstep(.06,.5,sun.y));
+      float diskI=mix(2.8,1.0,sqrt(low));
+      color=mix(color,diskWhite*diskI,disk*(1.-storm*.58)*(1.-.88*veil));
+      color+=mix(vec3(1.,.85,.6),vec3(1.,.42,.12),low)*pow(alignment,900.)*.9*sunVis*(1.-veil);
       float twilight=1.-smoothstep(.025,.25,abs(sun.y));
       color+=vec3(.32,.106,.04)*twilight*pow(alignment,8.)*(1.-smoothstep(.02,.54,elevation))*(1.-storm);
       color=mountainHorizon(color,normalize(horizonRay),cameraPosition.z+horizonRay.z);
       gl_FragColor=vec4(color,1.);
-      #include <tonemapping_fragment>
+      #ifdef TONE_MAPPING
+      // v272: วันฟ้าใสไม่ผ่าน ACES (ACES ทำฟ้าซีดอมเทา) → ใช้ linear ให้สีน้ำเงินอิ่มคมแบบ bottle sea
+      gl_FragColor.rgb=mix(toneMapping(color),clamp(color*toneMappingExposure,0.,1.),lin);
+      #endif
       #include <colorspace_fragment>
     }`;
   function ccsMakeCoastalRain(scene) {

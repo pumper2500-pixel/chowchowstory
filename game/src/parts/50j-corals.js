@@ -46,7 +46,7 @@
         const a = rnd() * Math.PI * 2, r = Math.sqrt(rnd()) * sr * .75;
         return [Math.cos(a) * r, Math.sin(a) * r];
       });
-      const count = Math.round(n * .72 * (GE ? .6 : 1));
+      const count = Math.round(n * .86 * (GE ? .6 : 1));   // v272: +20%
       for (let i = 0; i < count; i++) {
         const [cx, cz] = clumps[i % clumps.length], ca = rnd() * Math.PI * 2, cr = Math.sqrt(rnd()) * Math.max(2.2, sr * .32);
         const ox = cx + Math.cos(ca) * cr, oz = cz + Math.sin(ca) * cr;

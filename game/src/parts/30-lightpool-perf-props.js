@@ -630,11 +630,13 @@
       );
     })(),
     u0 = new zi(new vi({ map: xH, fog: !1, depthWrite: !1, transparent: !0, toneMapped: !1 }));
-  u0.scale.setScalar(43);
+  u0.scale.setScalar(30);
+  u0.material.color.setRGB(1.25, 1.23, 1.15);   // v272: จันทร์สว่างนวล
   u0.renderOrder = -8;
   var sl = new zi(new vi({ map: yH, fog: !1, depthWrite: !1, transparent: !0, blending: $i }));
-  sl.scale.setScalar(120);
+  sl.scale.setScalar(75);
   sl.renderOrder = -9;
+  sl.userData.noCull = u0.userData.noCull = !0;   // v272: ดวงจันทร์อยู่ไกล 360 ม. ห้ามถูก distance-cull (เดิมโดนซ่อนจนมองไม่เห็นดวงจันทร์)
   K.add(sl, u0);
   var Gh = (() => {
       let e = new Float32Array(2700),
