@@ -123,18 +123,19 @@
     ccsLH.beam.visible = active>.02 && !Se;
     const eye = Math.atan2(Lt.position.x-ccsLH.g.position.x,Lt.position.z-ccsLH.g.position.z);
     const br = ccsLH.beam.rotation.y, alignment = Math.max(0, Math.cos(eye-(Math.PI/2+br+.1)), Math.cos(eye-(-Math.PI/2+br-.1)));
-    // v273: ไฟวาบจริง — ลำแสงกวาดผ่านตาเราแล้วสว่างจ้าวูบเดียว (มีแสงฟุ้งกว้าง) แล้วหรี่ลง
-    const flash = alignment**70, wide = alignment**8;
-    ccsLH.beamM.opacity = active*(.16+.30*mist)*(1+1.4*wide);
+    // v277: ไฟวาบแบบพอดี — จุดไฟสว่างขึ้นเป็นดวงเล็ก ๆ ตอนลำแสงผ่านตา มีแฉกบาง ๆ เฉพาะกลางคืน · กลางวันหมอกแค่วาบจาง ๆ ไม่ฟุ้งทั้งหอ
+    const flash = alignment**90, wide = alignment**12, dark = Math.max(0, Math.min(1, (night-.15)/.6));
+    const fk = flash*(.25+.75*dark);
+    ccsLH.beamM.opacity = active*(.14+.22*mist)*(1+.6*wide);
     ccsLH.glow.visible = active>.03 && !Se;
-    ccsLH.glow.material.opacity = Math.min(1, active*(.30+.70*flash+.15*wide));
-    ccsLH.glow.scale.setScalar(4.5+6*wide+26*flash);
+    ccsLH.glow.material.opacity = Math.min(.95, active*(.35+.55*fk));
+    ccsLH.glow.scale.setScalar(3.2+1.2*wide+(4+5*dark)*fk);
     if (ccsLH.flare) {
-      ccsLH.flare.visible = ccsLH.glow.visible && flash > .02;
-      ccsLH.flare.material.opacity = Math.min(1, active*flash*1.1);
-      ccsLH.flare.scale.set(60*flash+4, (60*flash+4)*.22, 1);
+      ccsLH.flare.visible = ccsLH.glow.visible && fk > .05 && dark > .2;
+      ccsLH.flare.material.opacity = Math.min(.7, active*fk*.8);
+      ccsLH.flare.scale.set(4+14*fk, (4+14*fk)*.14, 1);
     }
-    ccsLH.lampM.emissiveIntensity = active*(1.3+4*flash);
+    ccsLH.lampM.emissiveIntensity = active*(1.2+2.2*fk);
     ccsLH.windowM.emissiveIntensity = night*.9;
   }
   // v112: ทางเท้าใหม่จากโมเดล Sidewalk (บล็อกปูถนน + แถบอิฐแดง + ขอบคันหิน + รางหินคิวบ์)
@@ -2798,7 +2799,7 @@
       let s = Math.min(0.1, e);
       (lC(s, Le[0]), pC(s, Le[0]), Q4(s, Le[0]), sT(s, Le[0]), FC(s, Le[0]), BC(s, Le[0]), oC(s), j.started && p0());
     }
-    (nk(Math.min(0.1, e)), rE ? S0.render() : dn.render(K, Lt), ccsSnapTick(Math.min(0.1, e)), ccsSnapAfterRender(), ccsFirstFrameRendered(), requestAnimationFrame(U4));
+    (nk(Math.min(0.1, e)), rE ? S0.render() : dn.render(K, Lt), ccsSnapTick(Math.min(0.1, e)), ccsSnapAfterRender(), ccsFaceRT(), ccsFirstFrameRendered(), requestAnimationFrame(U4));
   }
   var rn = { list: [], t: 0, rebuild: 0, fade: new Map(), ray: new Ls(), lift: !1, ro: 0 },
     $A = 0.14;

@@ -119,42 +119,59 @@
     b.addEventListener("click", () => ccsAdminPanel());
     more.insertBefore(b, more.firstChild);
   }
-  // ===== v274: รูปหน้าน้องจริงในวงแหวนแถบสถานะ — ถ่ายจากโมเดลในเกม (ชุด/หมวก/ขนตามจริง) ทุก ~1.5 วิ =====
-  var ccsFaceP = { t: -1e9, rt: null, cam: null, buf: null, img: null, cv: null };
+  // ===== v277: หน้าน้องในวงแหวนแบบเรียลไทม์ — วาดตัวน้องจริง (เฉพาะหัว ไม่มีฉากหลัง) ลงจอทุกเฟรม ตรงช่องวงกลมของการ์ด =====
+  // การ์ดเจาะรูวงกลม (mask) แล้ววาดน้องด้วยกล้องแยกที่เห็นเฉพาะเลเยอร์ 5 (ตัวน้อง + ไฟสตูดิโอ) จึงขยับตรงกับตัวจริงทุกเฟรม
+  var ccsFaceP = { t: -1e9, cam: null, rect: null, card: null, el: null, lights: null, root: null, ok: !1 };
+  const CCS_FACE_LAYER = 5;
   function ccsFacePortrait() {
     const now = performance.now(), P = ccsFaceP;
-    if (now - P.t < (GE ? 3000 : 1500)) return;
+    if (now - P.t < 500) return;
     P.t = now;
-    const d = Le?.[0], r = d?.rig, f = r?.slots?.face;
-    if (!d || !f || !j.started) return;
-    P.cv ??= document.getElementById("nFace");
-    if (!P.cv || P.cv.offsetParent === null) return;
-    const S = 112;
-    if (!P.rt) {
-      P.rt = new qn(S, S); P.rt.texture.colorSpace = Ye; P.rt.samples = 4;
-      P.cam = new Tn(30, 1, 0.03, 6);
-      P.buf = new Uint8Array(S * S * 4);
-      P.img = P.cv.getContext("2d").createImageData(S, S);
+    const d = Le?.[0], r = d?.rig;
+    P.card ??= document.getElementById("needsCard");
+    P.el ??= document.getElementById("nFace");
+    if (!r?.root || !P.card || !P.el) return void (P.ok = !1);
+    if (!P.cam) {
+      P.cam = new Tn(28, 1, 0.05, 8);
+      P.cam.layers.set(CCS_FACE_LAYER);
+      const hemi = new Tc(16777215, 9070160, 1.5), key = new hr(16775388, 2.1), fill = new hr(13427967, .7);
+      for (const l of [hemi, key, fill]) { l.layers.set(CCS_FACE_LAYER); K.add(l); }
+      P.lights = { hemi, key, fill };
     }
-    try {
-      r.root.updateMatrixWorld(!0);
-      const fp = f.getWorldPosition(new H()), sc = (r.root.scale.x || 0.8) / 0.8, yaw = r.yaw ?? 0;
-      const fwd = new H(Math.sin(yaw), 0, Math.cos(yaw)), side = new H(Math.cos(yaw), 0, -Math.sin(yaw));
-      const tgt = fp.clone().addScaledVector(fwd, -0.1 * sc).add(new H(0, 0.09 * sc, 0));
-      P.cam.position.copy(tgt).addScaledVector(fwd, 0.98 * sc).addScaledVector(side, 0.26 * sc).add(new H(0, 0.12 * sc, 0));
-      P.cam.lookAt(tgt); P.cam.updateProjectionMatrix();
-      const cc = new ae(), ca = dn.getClearAlpha(), au = dn.shadowMap.autoUpdate;
-      dn.getClearColor(cc);
-      dn.setClearColor(0xfbe9c8, 1); dn.shadowMap.autoUpdate = !1;
-      dn.setRenderTarget(P.rt); dn.clear(); dn.render(K, P.cam);
-      dn.readRenderTargetPixels(P.rt, 0, 0, S, S, P.buf);
-      dn.setRenderTarget(null); dn.setClearColor(cc, ca); dn.shadowMap.autoUpdate = au;
-      for (let y = 0; y < S; y++) P.img.data.set(P.buf.subarray((S - 1 - y) * S * 4, (S - y) * S * 4), y * S * 4);
-      // ปรับแสงอัตโนมัติ: กลางคืน/ในร่มหน้าน้องยังสว่างพอให้เห็นชัด
-      const D = P.img.data; let sum = 0, n = 0;
-      for (let y = 28; y < 84; y += 2) for (let x = 28; x < 84; x += 2) { const i = (y * S + x) * 4; sum += D[i] * .3 + D[i + 1] * .59 + D[i + 2] * .11; n++; }
-      const g = Math.max(1, Math.min(3.2, 120 / Math.max(1, sum / n)));
-      if (g > 1.05) for (let i = 0; i < D.length; i += 4) { D[i] = Math.min(255, D[i] * g); D[i + 1] = Math.min(255, D[i + 1] * g); D[i + 2] = Math.min(255, D[i + 2] * g); }
-      P.cv.getContext("2d").putImageData(P.img, 0, 0);
-    } catch (e) { P.t = now + 10000; }
+    // ทุกชิ้นของตัวน้อง (รวมหมวก/ชุดที่เพิ่งใส่) ให้กล้องหน้าน้องเห็นด้วย
+    r.root.traverse((o) => o.layers.enable(CCS_FACE_LAYER));
+    const cr = P.card.getBoundingClientRect(), fr = P.el.getBoundingClientRect(), cv = dn.domElement.getBoundingClientRect();
+    const vis = j.started && P.card.style.display !== "none" && fr.width > 4 && !document.body.classList.contains("calm") && document.body.classList.contains("playing") && getComputedStyle(P.card).opacity > .5;
+    P.ok = vis;
+    if (!vis) return;
+    P.rect = { x: fr.left - cv.left, y: cv.bottom - fr.bottom, w: fr.width, h: fr.height };
+    const cx = fr.left + fr.width / 2 - cr.left, cy = fr.top + fr.height / 2 - cr.top, rad = fr.width / 2;
+    const m = `radial-gradient(circle at ${cx.toFixed(1)}px ${cy.toFixed(1)}px, transparent ${(rad - .5).toFixed(1)}px, #000 ${(rad + .5).toFixed(1)}px)`;
+    if (P.card.dataset.m !== m) { P.card.dataset.m = m; P.card.style.webkitMaskImage = P.card.style.maskImage = m; }
   }
+  function ccsFaceRT() {
+    const P = ccsFaceP, d = Le?.[0], r = d?.rig, f = r?.slots?.face;
+    if (!P.ok || !P.rect || !f) return;
+    const sc = (r.root.scale.x || 0.8) / 0.8, yaw = r.yaw ?? 0;
+    const fp = f.getWorldPosition(ccsFaceV1);
+    const fwd = ccsFaceV2.set(Math.sin(yaw), 0, Math.cos(yaw)), side = ccsFaceV3.set(Math.cos(yaw), 0, -Math.sin(yaw));
+    const tgt = fp.addScaledVector(fwd, -0.12 * sc); tgt.y += 0.1 * sc;
+    P.cam.position.copy(tgt).addScaledVector(fwd, 1.05 * sc).addScaledVector(side, 0.24 * sc); P.cam.position.y += 0.1 * sc;
+    P.cam.lookAt(tgt); P.cam.updateMatrixWorld();
+    const L = P.lights;
+    L.hemi.position.copy(P.cam.position).y += 2;
+    L.key.position.copy(P.cam.position).addScaledVector(side, 1.2); L.key.position.y += 1.4; L.key.target.position.copy(tgt); L.key.target.updateMatrixWorld();
+    L.fill.position.copy(P.cam.position).addScaledVector(side, -1.4); L.fill.target.position.copy(tgt); L.fill.target.updateMatrixWorld();
+    const { x, y, w, h } = P.rect, cc = ccsFaceC, ca = dn.getClearAlpha(), au = dn.shadowMap.autoUpdate;
+    dn.getClearColor(cc);
+    dn.shadowMap.autoUpdate = !1;
+    dn.setScissorTest(!0); dn.setScissor(x, y, w, h); dn.setViewport(x, y, w, h);
+    dn.setClearColor(16443848, 1); dn.clear(!0, !0, !1);
+    const bg = K.background, fog = K.fog; K.background = null; K.fog = null;
+    dn.render(K, P.cam);
+    K.background = bg; K.fog = fog;
+    dn.setScissorTest(!1);
+    const sz = dn.getSize(ccsFaceS); dn.setViewport(0, 0, sz.x, sz.y);
+    dn.setClearColor(cc, ca); dn.shadowMap.autoUpdate = au;
+  }
+  var ccsFaceV1 = new H(), ccsFaceV2 = new H(), ccsFaceV3 = new H(), ccsFaceC = new ae(), ccsFaceS = new me();
