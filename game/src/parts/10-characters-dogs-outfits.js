@@ -4342,6 +4342,7 @@ ${ccsLifeGL}
       x = o ? y.counter.x : -4.6,
       b = o ? y.counter.z : -3.3,
       w = Ve(16773577, 0.5);
+    const counterStart = r.children.length; // v287: เก็บชิ้นเคาน์เตอร์ไว้เป็นกลุ่มเดียว ย้าย/หมุนได้
     if (o) {
       let k = Ve(1908002, 0.55),
         D = Ve(16769280, 0.45),
@@ -4400,6 +4401,13 @@ ${ccsLifeGL}
       }
       let k = new R(new we(0.1, 12, 8, 0, Math.PI * 2, 0, Math.PI / 2), Ve(16765503, 0.2, { metalness: 0.8 }));
       (k.position.set(x - 0.6, 0.72, b + 0.2), r.add(k));
+    }
+    const counterG = new J();
+    counterG.name = "shop-counter";
+    if (!o) {
+      for (const ch of r.children.slice(counterStart)) (ch.position.x -= x), (ch.position.z -= b), counterG.add(ch);
+      counterG.position.set(x, 0, b);
+      r.add(counterG);
     }
     for (let k of [-4, 0, 4]) {
       // v82: โคมกระดาษสาแบบเดียวกับบ้านข้าวต้ม ทุกร้าน
@@ -4501,6 +4509,7 @@ ${ccsLifeGL}
         exit: new H(t3, 0, c / 2 - 0.8).add(t),
         keeperSpot: new H(o ? y.keeper.x : x, 0, o ? y.keeper.z : b - 0.9).add(t),
         keeperYaw: o ? Math.PI : 0,
+        counter: o ? null : counterG,
         wares: I,
         solids: P,
         decor: A,

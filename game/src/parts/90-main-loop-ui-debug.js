@@ -2971,10 +2971,44 @@
   }
   var wT = [],
     vT = [];
+  // v287: ร้านสัตว์เลี้ยง — เคาน์เตอร์คนขายย้ายไปมุมหน้าต่าง (ที่เดิมของโซฟา) หันหน้าออกไปทางประตู
+  //   โซฟา + โต๊ะกลม + ต้นไม้ ย้ายไปแทนที่มุมเคาน์เตอร์เดิม (ข้างคอก ฝั่งผนังใน)
+  function ccsPetShopRelayout(shop) {
+    const O = shop.origin, cg = shop.counter;
+    if (!cg || shop.relaid) return;
+    shop.relaid = 1;
+    const old = { x: cg.position.x, z: cg.position.z }, nx = -5.55, nz = 4.15;
+    cg.position.set(nx, 0, nz);
+    cg.rotation.y = Math.PI / 2;
+    cg.scale.x = 0.72;
+    // ของแต่งมุมโซฟาเดิม (โซฟา/โต๊ะ/ต้นไม้) → ไปอยู่มุมเคาน์เตอร์เดิมนอกคอก
+    const moved = [];
+    for (const c of shop.group.children) {
+      if (c === cg || c.name) continue;
+      const dx = c.position.x, dz = c.position.z;
+      if (dz > 3.4 && dz < 4.6 && dx < -2.8 && dx > -6.2) moved.push(c);
+    }
+    const spots = [[-6.25, -3.1, Math.PI / 2], [-6.25, -4.35, 0], [-6.25, -4.35, 0]];
+    moved.sort((a, b) => a.position.x - b.position.x).forEach((c, i) => {
+      const [x, z, ry] = spots[Math.min(i, spots.length - 1)];
+      ((c.position.x = x), (c.position.z = z), (c.rotation.y = ry));
+    });
+    // ทางชน: เอาของเคาน์เตอร์เดิม + โซฟาเดิมออก แล้วใส่ตำแหน่งใหม่
+    for (let i = shop.solids.length - 1; i >= 0; i--) {
+      const q = shop.solids[i], lx = q.x - O.x, lz = q.z - O.z;
+      ((Math.abs(lx - old.x) < 0.3 && Math.abs(lz - old.z) < 0.3) || (lz > 3.2 && lz < 4.8 && lx < -2.8 && lx > -6.3)) && shop.solids.splice(i, 1);
+    }
+    shop.solids.push({ x: O.x + nx, z: O.z + nz, hw: 0.55, hd: 1.4 });
+    shop.solids.push({ x: O.x - 6.25, z: O.z - 3.7, hw: 0.6, hd: 1.2 });
+    shop.keeperSpot.set(O.x + nx - 0.9, 0, O.z + nz);
+    shop.keeperYaw = Math.PI / 2;
+  }
   function $k(shop) {
     const railMaterial=new X({color:0xffffff,roughness:.5});
     const postMaterial=new X({color:0xf28b28,roughness:.5});
-    const width=10.8, depth=4, centerZ=.7, halfW=width/2, halfD=depth/2;
+    // v287: ขยายคอกไปทางชั้นของเล่น (เดิมลึก 4 → 6.4) · ย้ายเคาน์เตอร์คนขายไปมุมหน้าต่าง หันออกตามทางเดิน
+    const width=10.8, depth=6.4, centerZ=-.5, halfW=width/2, halfD=depth/2;
+    ccsPetShopRelayout(shop);
     const enclosure=new J();
     enclosure.name="petshop-dog-enclosure";
     enclosure.position.z=centerZ;
@@ -2995,29 +3029,32 @@
       endRail.position.set(side*halfW,.45,0);endRail.rotation.y=Math.PI/2;
       enclosure.add(endRail);
       for(let i=0;i<=5;i++)post(-halfW+i*width/5,side*halfD);
-      post(side*halfW,0);
+      for(let j=1;j<4;j++)post(side*halfW,-halfD+j*depth/4);
     }
     const fixtures=[];
+    const fz=-halfD+1.52; // ที่นอน/ชามชิดรั้วด้านหลังเหมือนเดิม
     for(const [index,x] of [-3.6,0,3.6].entries()){
-      ccsPenFurniture(enclosure,x,-.48,index);
-      fixtures.push({x:shop.origin.x+x-.65,z:shop.origin.z+centerZ-1.415,r:.57},{x:shop.origin.x+x+1.11,z:shop.origin.z+centerZ-1.47,r:.16});
+      ccsPenFurniture(enclosure,x,fz,index);
+      fixtures.push({x:shop.origin.x+x-.65,z:shop.origin.z+centerZ+fz-.935,r:.57},{x:shop.origin.x+x+1.11,z:shop.origin.z+centerZ+fz-.99,r:.16});
       vT.push(new H(shop.origin.x+x,0,shop.origin.z+centerZ+halfD+.45));
     }
     const pen={x:shop.origin.x,z:shop.origin.z+centerZ,hw:halfW-.4,hd:halfD-.4,fixtures};
     shop.solids.push({x:pen.x,z:pen.z,hw:halfW+.1,hd:halfD+.1});
-    const breeds=["chow_cream","labrador","chihuahua","bulldog","chow_black","poodle",
-      "sharpei","pharaoh","chow_red","bulldogpup","chihuahua"];
+    // v287: เอาชิวาวา 2 ตัว + ฟาโรห์ฮาวด์ออก → ลูกเชาเด็กเล็ก 3 สี · เพิ่มเชาผู้ใหญ่สีดำ + ครีม (ตัวเท่าน้อง)
+    const breeds=["chow_cream","labrador","pup:orange","bulldog","chow_black","poodle",
+      "sharpei","pup:cream","chow_red","bulldogpup","pup:black","adult:black","adult:cream"];
     for(const [index,breed] of breeds.entries()){
       try{
-        const entry=T1.find(dog=>dog.key===breed);
-        if(!entry||entry.need&&!entry.need())continue;
-        const rig=entry.make();
+        const chow=breed.includes(":");
+        const entry=chow?null:T1.find(dog=>dog.key===breed);
+        if(!chow&&(!entry||entry.need&&!entry.need()))continue;
+        const rig=chow?ui(breed.split(":")[1],breed.startsWith("adult")?.8:.42):entry.make();
         if(!rig)continue;
         rig.root.updateMatrixWorld(true);
         const height=new mt().setFromObject(rig.root,true).getSize(new H()).y||.6;
-        const size=breed==="chihuahua"?.5:breed==="bulldog"||breed==="bulldogpup"?.52:.6;
-        rig.root.scale.multiplyScalar(size/height);
-        const pos=new H(pen.x+(index%4-1.5)*2.24,0,pen.z+Math.floor(index/4)*.9-.78);
+        const size=chow?height:breed==="bulldog"||breed==="bulldogpup"?.52:.6;
+        chow||rig.root.scale.multiplyScalar(size/height);
+        const pos=new H(pen.x+(index%5-2)*2.0,0,pen.z+Math.floor(index/5)*1.5-1.2);
         rig.root.position.copy(pos);rig.yaw=Math.random()*Math.PI*2;
         ccsLifeOn(rig);K.add(rig.root);
         wT.push({rig,pos,pen,st:0,tt:Math.random()*2,tgt:pos.clone(),sp:0,hop:0,r:.32*size/.6+.12,base:pos});
