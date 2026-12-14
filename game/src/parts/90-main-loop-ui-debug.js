@@ -771,6 +771,7 @@
       if (e.distanceTo(Rn.bed) < 1.6) {
         return nt("💤 นอนบนเตียง", qH);
       }
+      if (ccsBoxNear(e)) return nt(`📦 กล่องเก็บของ (${ccsBoxStacks().length}/${CCS_BOX_MAX})`, () => ccsBoxMenu("bag", 0));   // v293
       if (Rn.cabinets) {
         let h = Rn.cabinets.slice(0, ccsCabN()).find((f) => {
           let d = f.group.getWorldPosition(new H());
@@ -909,6 +910,7 @@
     if (e.distanceTo(Ti) < 4.3) {
       if (z.eggs > 0)
         return nt(`🥚 เก็บไข่ \xD7${z.eggs}`, () => {
+          if (!ccsBagRoom("inv", "egg")) return void ccsBagFullMsg(!0);   // v293: เป้เต็ม
           ((z.inv.egg = (z.inv.egg ?? 0) + z.eggs),
             rt(`+${z.eggs} 🥚`, Ti),
             (z.eggs = 0),
@@ -1232,8 +1234,9 @@
         )
       : c.growth >= l.days
         ? nt(`🧺 เก็บ${l.name}`, () => {
-            if (!Tr(1)) return;
             let h = `crop:${l.id}`;
+            if (!ccsBagRoom("inv", h)) return void ccsBagFullMsg(!0);
+            if (!Tr(1)) return;
             ((z.inv[h] = (z.inv[h] ?? 0) + 1),
               (c.crop = null),
               (c.growth = 0),
@@ -1418,7 +1421,8 @@
             break;
           }
         let l = `fish:${c.id}`;
-        ((z.inv[l] = (z.inv[l] ?? 0) + 1),
+        ccsBagRoom("inv", l) || (ccsBagFullMsg(!0), (l = ""));   // v293: เป้เต็ม → ปล่อยปลาคืนน้ำ
+        (l && (z.inv[l] = (z.inv[l] ?? 0) + 1),
           (j.score += 20),
           Ai("fish"),
           (e.innerHTML = `ได้<b>${c.name}</b> ${c.icon}! ${c.id === "gold" ? "หายากมาก ✨" : ""}`),
@@ -1462,6 +1466,7 @@
     }
   }
   function _k(i) {
+    if (i.sp.visible && !ccsBagRoom("inv", `bug:${Gc[i.kind].id}`)) return void ccsBagFullMsg(!0);   // v293: เป้เต็ม
     if (i.sp.visible && Tr(1))
       if (Math.random() < (i.kind === 2 ? 0.55 : 0.75)) {
         ((i.alive = !1), (i.respawn = 25 + Math.random() * 30), (i.sp.visible = !1));
@@ -1648,6 +1653,7 @@
       }
   }
   function yT(i) {
+    if (!ccsBagRoom("inv", "egg")) return void ccsBagFullMsg();   // v293: เป้เต็ม ไข่ยังวางอยู่ที่พื้น
     let e = ma.splice(i, 1)[0];
     (K.remove(e.m),
       (z.inv.egg = (z.inv.egg ?? 0) + 1),
@@ -4459,6 +4465,7 @@
       De("มีตู้ใบนี้แล้ว 🗄️", 1800);
       return;
     }
+    if (!ccsBuyRoomOK(i.key)) return;   // v293: ของที่เข้าเป้ต้องมีช่องว่างก่อนจ่ายเงิน
     if (i.key === "chick" && z.chickens >= 4) {
       De("เล้าเต็มแล้ว (4 ตัว)", 1800);
       return;
@@ -5051,7 +5058,7 @@
         album: () => ccsAlbum(),
         pk: () => ccsPK,
         pkStart: () => ccsPKStart(),
-        fbMenu: () => ccsFBMenu(), enterShopId: (id) => MT(zn.find((q) => q.def.id === id)), inShop: () => !!Se, ballSim: (dt) => (JH(dt, Le[0]), xA(dt, Le[0])), fbo: () => fo, goals: () => tb, fbCrowd: () => ccsCrowd, fbCheer: (r) => ccsCrowdCheer(2.4, r), mini: (id) => ccsMiniStart(id), miniS: () => ccsMini, miniEnd: () => ccsMiniEnd(1), kitchen: () => ccsKitchen, kitchenMenu: () => ccsKitchenMenu(), pantryMigrate: () => ccsPantryMigrate(), pack: () => ccsPack(), packMenu: () => ccsPackMenu(), cook: (id) => ccsKitchenCook(id), socSim: (dt) => (ccsSocTick(dt), JH(dt, Le[0]), xA(dt, Le[0])), fb: () => ccsFB, soc: () => ccsSoc, socStart: (l) => ccsSocStart(l),
+        fbMenu: () => ccsFBMenu(), enterShopId: (id) => MT(zn.find((q) => q.def.id === id)), inShop: () => !!Se, ballSim: (dt) => (JH(dt, Le[0]), xA(dt, Le[0])), fbo: () => fo, goals: () => tb, fbCrowd: () => ccsCrowd, fbCheer: (r) => ccsCrowdCheer(2.4, r), mini: (id) => ccsMiniStart(id), miniS: () => ccsMini, miniEnd: () => ccsMiniEnd(1), kitchen: () => ccsKitchen, kitchenMenu: () => ccsKitchenMenu(), pantryMigrate: () => ccsPantryMigrate(), pack: () => ccsPack(), packMenu: () => ccsPackMenu(), boxMenu: () => ccsBoxMenu("bag", 0), bagStacks: () => ccsPackStacks().map((q) => q.src + ":" + q.k + "×" + q.n), boxStacks: () => ccsBoxStacks().map((q) => q.src + ":" + q.k), tool: (k) => ccsTool(k), gearUse: (k) => ccsGearUse(k), boxNear: () => !!ccsBoxNear(Le[0].pos), boxPos: () => Rn?.ccsBox?.pos, cook: (id) => ccsKitchenCook(id), socSim: (dt) => (ccsSocTick(dt), JH(dt, Le[0]), xA(dt, Le[0])), fb: () => ccsFB, soc: () => ccsSoc, socStart: (l) => ccsSocStart(l),
         pkInput: (k) => ccsPKInput(k),
         pkNpc: () => ccsPKNpc,
         pkTick: (d) => ccsPKTick(d, Le[0]),

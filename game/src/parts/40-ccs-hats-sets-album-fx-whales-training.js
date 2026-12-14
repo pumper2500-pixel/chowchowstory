@@ -672,15 +672,17 @@ varying float vJz;
   }
   function ccsWhRand(w) {
     // สุ่มจุดหมาย: บางครั้งเข้าน้ำตื้นใกล้ฝั่ง บางครั้งออกทะเลลึกไกล ๆ
-    let i = w.k === "sperm" ? Rt + 26 : Rt + 13;
+    let i = Rt + 13;
     for (let e = 0; e < 12; e++) {
       let t = Math.random(),
-        n = t < (w.k === "sperm" ? 0.15 : 0.35) ? i + Math.random() * 22 : Rt + 40 + Math.random() * 230,
+        // v293: วาฬสเปิร์มอยู่แค่กลางทะเลลึก (เลยเกาะประภาคารออกไป) ไม่เข้าน้ำตื้นเอง
+        n = w.k === "sperm" ? CCS_SPERM_Z + Math.random() * 115 : t < 0.35 ? i + Math.random() * 22 : Rt + 40 + Math.random() * 230,
         s = -200 + Math.random() * 400;
       if (!ccsObsPush(s, n, 14)) return void w.tgt.set(s, 0, n);
     }
-    w.tgt.set(0, 0, Rt + 60);
+    w.tgt.set(0, 0, w.k === "sperm" ? CCS_SPERM_Z + 40 : Rt + 60);
   }
+  var CCS_SPERM_Z = Rt + 155;
   // v125: โหลดโมเดลปลาวาฬเฉพาะตอนน้องเดินเข้าใกล้ทะเล (เปิดเกมเร็วขึ้น ไม่โหลดของที่ยังไม่เห็น)
   var ccsWhLoading = !1,
     ccsWhDone = !1;
@@ -734,7 +736,7 @@ varying float vJz;
     let r = (a, c, l) => {
       (a.tgt.set(c, 0, l), a.m.forEach((h, f) => (h.pos.set(c + h.off.x, h.y, l + h.off.z - f * 0.5), ccsWhRand(h))));
     };
-    (r(t, 40, Rt + 50), r(n, -60, Rt + 62), r(s, 5, Rt + 74), (ccsWh = { all: i, pods: [t, n, s] }));
+    (r(t, 40, Rt + 50), r(n, -60, Rt + 62), r(s, 5, CCS_SPERM_Z + 35), (ccsWh = { all: i, pods: [t, n, s] }));
   }
   function ccsSpout(i, e = 1, yaw = null) {
     let t = ccsSoft();
@@ -776,6 +778,7 @@ varying float vJz;
     return null;
   }
   function ccsWhStep(w, dt, tx, tz, spd) {
+    let pz = w.pos.z;
     let rw = ccsWhRoute(w, tx, tz);
     rw && ((tx = rw[0]), (tz = rw[1]));
     let e = tx - w.pos.x,
@@ -797,6 +800,8 @@ varying float vJz;
       ((w.yaw += Math.max(-r, Math.min(r, o))), (w.roll += (-Math.max(-1, Math.min(1, o)) * ccsWhNatural[w.k].bank - w.roll) * Math.min(1, dt * 2)));
     }
     ((w.spd += (spd - w.spd) * Math.min(1, dt * 0.8)), (w.pos.x += Math.sin(w.yaw) * w.spd * dt), (w.pos.z += Math.cos(w.yaw) * w.spd * dt), (w.pos.z = Math.max(ccsZMin(w), Math.min(Rt + 280, w.pos.z))), (w.pos.x = Math.max(-230, Math.min(230, w.pos.x))), ccsWhCollide(w));
+    // v293: วาฬสเปิร์มที่ไม่ได้มากินอาหาร ห้ามว่ายเข้าหาฝั่งเมื่อยังไม่ถึงเขตทะเลลึก (ว่ายกลับออกไปเอง)
+    w.k === "sperm" && w.pod?.mode !== "come" && w.pod?.mode !== "linger" && w.pos.z < CCS_SPERM_Z && w.pos.z < pz && (w.pos.z = pz);
     return n;
   }
   function ccsWhFeedPt() {

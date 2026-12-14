@@ -518,3 +518,13 @@ img.ckic{width:18px;height:18px;object-fit:contain;vertical-align:-4px}
 .pkinfo .acts button.ghost{background:#f1ebe0}
 .more [hidden]{display:none!important} /* v284: ซ่อนเมนูที่ไม่ใช้แล้ว */
 .note.fbboost{background:#fff4c2;border:1.5px solid #f2c14e;border-radius:12px;padding:6px 10px;font-weight:700}
+/* v293: เป้นับช่องจริง + กล่องเก็บของ */
+.packgrid.c4{grid-template-columns:repeat(4,minmax(0,70px))}
+.packgrid.c5{grid-template-columns:repeat(5,minmax(0,58px))}
+.packgrid .slot2.over{border-color:#e0533a;background:#fff0ec}
+.packgrid .slot2 i.on{position:absolute;left:50%;bottom:-6px;transform:translateX(-50%);font:700 10px/1 Mitr,sans-serif;font-style:normal;color:#fff;background:#3aa655;border:1.5px solid #fff;border-radius:99px;padding:2px 6px;white-space:nowrap}
+.baghead{display:flex;gap:10px;align-items:center;background:#fff7e8;border:2px solid #e4d3b2;border-radius:16px;padding:6px 12px;margin:2px 0 4px}
+.baghead img{width:54px;height:54px;object-fit:contain}
+.baghead .emo{font-size:36px;width:54px;text-align:center}
+.baghead b{display:block;font-size:16px}.baghead small{display:block;font-size:13px;opacity:.85}
+.baghead.box{margin-top:10px}

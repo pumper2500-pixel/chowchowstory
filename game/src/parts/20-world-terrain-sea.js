@@ -4567,14 +4567,15 @@ vec4 ripS(vec2 xz){
         vertexShader:
           `varying vec3 vP, horizonRay;
           void main(){
+            // v293: ท้องฟ้าอยู่กับกล้องเสมอ → ดวงอาทิตย์บนฟ้าตรงกับแสงสะท้อนบนน้ำทุกตำแหน่ง (เดิมโดมอยู่กลางแผนที่ ว่ายออกไกลแล้วดวงอาทิตย์เลื่อน)
             vP=normalize(position);
-            horizonRay=(modelMatrix*vec4(position,1.)).xyz-cameraPosition;
-            gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);
+            horizonRay=position;
+            gl_Position=projectionMatrix*viewMatrix*vec4(position+cameraPosition,1.);
           }`,
         fragmentShader: ccsCloudFragment,
       }),
       n = new R(new we(400, 32, 16), t);
-    return ((n.renderOrder = 10000), i.add(n), { dome: n, u: e });
+    return ((n.renderOrder = 10000), (n.frustumCulled = !1), i.add(n), { dome: n, u: e });
   }
   var ccsPierLen = 24.5; // ความยาวท่าเรือ (จาก Rt-1 ถึง Rt+23.5)
   function qM(i, e) {

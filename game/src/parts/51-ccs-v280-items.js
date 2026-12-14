@@ -129,7 +129,7 @@
     if (k.startsWith("tool:") && CCS_V280_TOOLS[k.slice(5)]) {
       let d = CCS_V280_TOOLS[k.slice(5)];
       k === "tool:bigpack" && ccsV280Pack();
-      return void De(`${d[1]} ได้${d[0]}แล้ว! ${d[2]}`, 3600);
+      return void De(k === "tool:bigpack" ? `${d[1]} ได้${d[0]}แล้ว! เป้มี 12 ช่อง` : `${d[1]} ได้${d[0]}แล้ว! อยู่ในเป้ · เปิดเป้ (B) แล้วกด “${k === "tool:towel" ? "เช็ดตัว" : "ใช้"}” เมื่ออยากใช้`, 3800);
     }
     if (k === "sardine") return ((z.catFood = (z.catFood ?? 0) + 1), _t(z), De(`🐠 ได้ปลาซาร์ดีน (อาหารแมว ×${z.catFood}) · เดินไปหาแมวในเมืองแล้วกดให้อาหาร`, 3000), ccsV280Tip(k));
     if (k === "mag") return void (ccsMagOpen = !0);
@@ -265,9 +265,10 @@
     })());
     let tx = new ut(c);
     tx.needsUpdate = !0;
-    let gm = new be({ map: tx, transparent: !0, depthWrite: !1, blending: $i, fog: !1 });
+    let gm = new be({ map: tx, transparent: !0, opacity: 0.32, depthWrite: !1, blending: $i, fog: !1 });   // v293: วงแสงพื้นอ่อนลง ไม่จ้า
+
     gm.toneMapped = !1;
-    ccsV280.glow = new R(new rr(0.001, 4.2, 40), gm);
+    ccsV280.glow = new R(new rr(0.001, 3.4, 40), gm);
     ((ccsV280.glow.rotation.x = -Math.PI / 2), (ccsV280.glow.renderOrder = 3), (ccsV280.glow.visible = !1), (ccsV280.glow.userData.noOcc = !0), K.add(ccsV280.glow));
     let fm = new vi({ map: tx, color: 16767648, transparent: !0, depthWrite: !1, blending: $i, fog: !1 });
     fm.toneMapped = !1;
@@ -300,11 +301,12 @@
     }
     ccsV280Init();
     ccsV280Pack();
+    ccsBagTick();   // v293: เป้นับช่องจริง + กล่องเก็บของในบ้าน
     // เงินบนแถบสถานะ แสดงแบบมีจุลภาค 13,309
     { let mt = ccsMoneyTxt(); fa.money.textContent !== mt && (fa.money.textContent = mt); }
     (z.yogS ?? 0) > 0 && (z.yogS = Math.max(0, z.yogS - dt));
     let d = Le[0],
-      T = z.tools ?? {};
+      T = ccsToolsOn();   // v293: ของใช้ติดตัวทำงานเฉพาะตอนกด "ใช้" ในเป้
     if (!d) return;
     let p = d.pos,
       out = !Se,
@@ -314,8 +316,8 @@
     // 🔥 คบไฟ
     let lit = out && night && !!T.torch;
     // ไฟจริง 1 ดวง (สร้างครั้งเดียวเมื่อมีคบไฟ) ให้ตัวน้องสว่างด้วย ไม่ใช่แค่พื้น · กลางวันปิดความสว่างเป็น 0
-    T.torch && !ccsV280.pl && ((ccsV280.pl = new En(16757350, 0, 7, 1.6)), (ccsV280.pl.castShadow = !1), K.add(ccsV280.pl));
-    ccsV280.pl && ((ccsV280.pl.intensity = lit ? 6 + Math.sin(performance.now() / 110) * 0.6 : 0), lit && ccsV280.pl.position.set(p.x + Math.sin(yaw) * 0.7, (d.rig?.root.position.y ?? 0) + 1.3, p.z + Math.cos(yaw) * 0.7));
+    T.torch && !ccsV280.pl && ((ccsV280.pl = new En(16757350, 0, 5.5, 1.8)), (ccsV280.pl.castShadow = !1), K.add(ccsV280.pl));
+    ccsV280.pl && ((ccsV280.pl.intensity = lit ? 2.2 + Math.sin(performance.now() / 110) * 0.2 : 0), lit && ccsV280.pl.position.set(p.x + Math.sin(yaw) * 0.7, (d.rig?.root.position.y ?? 0) + 1.3, p.z + Math.cos(yaw) * 0.7));
     ((ccsV280.glow.visible = ccsV280.flame.visible = lit), lit && (ccsV280.glow.position.set(p.x, b4(p.x, p.z) + 0.05, p.z), ccsV280.flame.position.set(p.x + Math.sin(yaw) * 0.35, (d.rig?.root.position.y ?? 0) + 1.05, p.z + Math.cos(yaw) * 0.35), ccsV280.flame.material.opacity = 0.75 + 0.25 * Math.sin(performance.now() / 90)));
     // ☂️ ร่มลอยเหนือหัวตอนฝนตกข้างนอก
     let rain = out && T.umbrella && co.cur.r > 0.12 && !ccsRainRoof(p);
@@ -337,11 +339,7 @@
     }else board.visible=false;
     if(deep && T.ring && !T.surf && go(p.x,p.z)>.3) ccsFloatTube(ccsV280.ring,p,dt);
     else ccsV280.ring.visible=false;
-    // 🧺 ผ้าขนหนู: ขึ้นจากน้ำแล้วเช็ดตัวแห้งทันที (ฝนไม่ตก)
-    if (T.towel && out && j.wade < 0.02 && ccsWet.v > 0.12 && ccsWet.outT > 1.2 && (co.cur.r < 0.12 || T.umbrella)) {
-      ((ccsWet.v = 0), (ccsWet.y = 0), (ccsWet.flat = 0));
-      (ccsV280.dryT -= 1) < 0 && ((ccsV280.dryT = 1), rt("🧺 เช็ดตัวแห้งแล้ว ขนฟู!", p.clone().setY(1.4), "cool"));
-    }
+    // v293: 🧺 ผ้าขนหนูกด "เช็ดตัว" เองในเป้ (ccsGearUse)
     ccsV280.dryT > 0 && j.wade > 0.1 && (ccsV280.dryT = 0);
     // 🏝️ ถึงเกาะประภาคาร
     let isle = out && ccsIsleY(p.x, p.z) !== null;
@@ -350,7 +348,7 @@
   }
   // ปุ่มทำ: ขุดทรายบนหาด / บนเกาะ
   function ccsV280Act(dog) {
-    if (Se || !z.tools?.shovel || j.wade > 0.05 || j.sleeping) return null;
+    if (Se || !ccsTool("shovel") || j.wade > 0.05 || j.sleeping) return null;
     let p = dog.pos,
       sand = (p.z > Rt - 10 && p.z < Rt - 0.8 && Math.abs(p.x) > 2.4 && Math.abs(p.x) < 140) || (ccsIsleY(p.x, p.z) ?? 9) < 1;
     if (!sand) return null;

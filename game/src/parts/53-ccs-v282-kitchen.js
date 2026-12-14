@@ -34,7 +34,7 @@
     let p = ccsPack(), moved = 0, refund = 0;
     for (let [k, n] of Object.entries(old))
       for (let i = 0; i < (n | 0); i++)
-        p.length < CCS_PACK_MAX && CCS_KITCHEN_ING[k] ? (p.push({ k, l: CCS_KITCHEN_ING[k] }), moved++) : (refund += 25);
+        CCS_KITCHEN_ING[k] && ccsBagRoom("pk", k) ? (p.push({ k, l: CCS_KITCHEN_ING[k] }), moved++) : (refund += 25);
     refund && (z.money += refund);
     (moved || refund) && (ccsPackUI(), ccsPackVis(), _t(z), setTimeout(() => De(`🎒 ย้ายวัตถุดิบในตู้กับข้าวเข้าเป้แล้ว ${moved} ชิ้น${refund ? ` · เป้เต็ม คืนเงิน ${refund}💰` : ""}`, 4200), 2500));
   }

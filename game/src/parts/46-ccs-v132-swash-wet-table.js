@@ -82,7 +82,7 @@
       // 2) ลุยน้ำ/ว่ายน้ำ
       !Se && j.wade > 0.03 && (lvl = Math.max(lvl, Math.min(1.25, j.wade / hgt + 0.18 + (j.wade > 0.32 ? 0.6 : 0))));
       // Rain builds on the coat outdoors. Shelter stops exposure and lets it dry.
-      const rainStrength = Se || ccsRainRoof(n.pos) || ccsSetOn("rain") || ccsHG("rain") || z.tools?.umbrella ? 0 : co.cur.r;
+      const rainStrength = Se || ccsRainRoof(n.pos) || ccsSetOn("rain") || ccsHG("rain") || ccsTool("umbrella") ? 0 : co.cur.r;
       const rain = rainStrength > .12;
       if(rain){
         w.y = 1.25;
