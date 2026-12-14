@@ -2521,6 +2521,7 @@
         (co.cur.r > 0.3 && !Se && ccsSetOn("rain") ? 1.1 : 1) *
         (typeof ccsLifeSpd == "function" ? ccsLifeSpd() : 1) *   // v217: ชุดเซ็ตใหม่ + นิสัยซน
         (ccsBuffOn("speed") ? 1.15 : 1) *   // v282: อาหารจากครัวน้องหมา
+        (ccsSoc?.boost?.spd && ccsSoc.ph !== "cer" ? 1.15 : 1) *   // v285: เกลือแร่สปอร์ตจากซุ้มพี่บอล
         (j.running ? 1.7 : 1) *
         (1 + ccsSt("speed") * 0.0025) *
         a *

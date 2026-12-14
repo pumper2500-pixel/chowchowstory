@@ -5021,7 +5021,7 @@
         album: () => ccsAlbum(),
         pk: () => ccsPK,
         pkStart: () => ccsPKStart(),
-        fbMenu: () => ccsFBMenu(), mini: (id) => ccsMiniStart(id), miniS: () => ccsMini, miniEnd: () => ccsMiniEnd(1), kitchen: () => ccsKitchen, kitchenMenu: () => ccsKitchenMenu(), pantryMigrate: () => ccsPantryMigrate(), pack: () => ccsPack(), packMenu: () => ccsPackMenu(), cook: (id) => ccsKitchenCook(id), socSim: (dt) => (ccsSocTick(dt), JH(dt, Le[0]), xA(dt, Le[0])), fb: () => ccsFB, soc: () => ccsSoc, socStart: (l) => ccsSocStart(l),
+        fbMenu: () => ccsFBMenu(), fbCrowd: () => ccsCrowd, fbCheer: (r) => ccsCrowdCheer(2.4, r), mini: (id) => ccsMiniStart(id), miniS: () => ccsMini, miniEnd: () => ccsMiniEnd(1), kitchen: () => ccsKitchen, kitchenMenu: () => ccsKitchenMenu(), pantryMigrate: () => ccsPantryMigrate(), pack: () => ccsPack(), packMenu: () => ccsPackMenu(), cook: (id) => ccsKitchenCook(id), socSim: (dt) => (ccsSocTick(dt), JH(dt, Le[0]), xA(dt, Le[0])), fb: () => ccsFB, soc: () => ccsSoc, socStart: (l) => ccsSocStart(l),
         pkInput: (k) => ccsPKInput(k),
         pkNpc: () => ccsPKNpc,
         pkTick: (d) => ccsPKTick(d, Le[0]),

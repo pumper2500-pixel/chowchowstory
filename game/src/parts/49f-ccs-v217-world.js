@@ -502,10 +502,11 @@
     });
     let me = { rig: d.rig, pos: d.pos, team: 0, me: 1, ring: ccsSocRing(0x3f8cff) };
     K.add(me.ring);
-    ccsSoc = { pl: [me, ...pl2], side: sideline, t: 0, dur: 120, sc: [0, 0], ph: "ko", kt: 0, lvl, LV };
+    ccsSoc = { pl: [me, ...pl2], side: sideline, t: 0, dur: 120, sc: [0, 0], ph: "ko", kt: 0, lvl, LV, boost: z.socBoost ?? null, e0: z.energy ?? 0 };
+    z.socBoost = null; // v285: ของบำรุงจากซุ้มพี่บอล ใช้ได้แมตช์เดียว
     ((fo.score = [0, 0]), P4());
     ccsSocKick();
-    (ke("pop"), ccsWhistle?.("goal"), De(`⚽ แมตช์ 2v2 ระดับ${LV.n} ${LV.ic} เริ่ม! ทีมเชาเชา 🔵 (น้อง + ${mate.name}) ยิงประตูฝั่ง ➡ · 2 นาที หรือใครได้ 3 ประตูก่อนชนะ · วิ่งชนบอลเลี้ยงได้ กดปุ่มทำเพื่อเตะ`, 5200));
+    (ke("pop"), ccsWhistle?.("goal"), De(`⚽ แมตช์ 2v2 ระดับ${LV.n} ${LV.ic} เริ่ม! ทีมเชาเชา 🔵 (น้อง + ${mate.name}) ยิงประตูฝั่ง ➡ · 2 นาที หรือใครได้ 3 ประตูก่อนชนะ · วิ่งชนบอลเลี้ยงได้ กดปุ่มทำเพื่อเตะ${ccsSoc?.boost ? ` · ⚡ ${ccsFBBoostTxt(ccsSoc.boost)}` : ""}`, 5200));
   }
   function ccsSocKick() {
     let S = ccsSoc, d = Le[0], b = fo.ball;
@@ -527,6 +528,7 @@
     S.pl.forEach((p) => p.rig && !p.me && (p.comp ? ccsCompPose(p.rig, p.team === r ? "lie" : "happy", 1.8) : Io(p.rig, p.team === r ? "lie" : "happy")));
     ((S.ph = "goal"), (S.kt = 2.4));
     S.sc[r] >= 3 && (S.kt = 1.6);
+    ccsCrowdCheer(2.4, r); // v285: กองเชียร์
   }
   function ccsSocAI(p, dt) {
     let S = ccsSoc, b = fo.ball.pos, s = p.team ? -1 : 1, P = p.lv ?? CCS_SOC_MATE, me = Le[0],
@@ -613,6 +615,9 @@
     let S = ccsSoc;
     if (!S) return;
     let d = Le[0];
+    ccsCrowdTick(dt); // v285: กองเชียร์
+    if (S.ph === "cer") return ccsSocCeremony(S, dt);
+    S.boost?.stam && (z.energy = Math.max(z.energy ?? 0, S.e0 ?? 0)); // v285: กล้วยพลังงาน → พลังไม่ลดทั้งแมตช์
     S.ph === "play" && (S.t += dt);
     if (S.ph !== "play" && (S.kt -= dt) < 0) {
       if (S.ph === "goal") {
@@ -642,24 +647,31 @@
     // ช่วยเล็งนิดหน่อยถ้าหันไปทางประตูอยู่แล้ว
     let dot = (fx * gx + fz * gz) / gl, k = dot > 0.3 ? 0.4 : 0;
     let ux = fx * (1 - k) + (gx / gl) * k, uz = fz * (1 - k) + (gz / gl) * k, ul = Math.hypot(ux, uz) || 1,
-      pw = 10.5 * (ccsSetOn("striker") ? 1.3 : 1);
+      pw = 10.5 * (ccsSetOn("striker") ? 1.3 : 1) * (S.boost?.kick ? 1.3 : 1); // v285: สตั๊ดอุ้งเท้า เตะแรงขึ้น
     ((b.vel.x = (ux / ul) * pw), (b.vel.z = (uz / ul) * pw), (b.vy = 1.4 + Math.random()), (b.spin = 0));
     (d.rig.ccsHit = { k: "kick", t: 0.45, d: 0.45, side: 1 }), ke("pop");
   }
-  function ccsSocEnd(quit) {
-    let S = ccsSoc;
-    if (!S) return;
-    ccsSoc = null;
+  // v285: จบเกม → เป่านกหวีด นักเตะทั้ง 2 ทีมมาเข้าแถวกลางสนาม หันหน้าเข้าหากันแล้วโค้งคำนับ (ไม่ว่าแพ้ชนะ) แล้วคู่แข่งค่อย ๆ จางหายไป
+  function ccsSocCleanup(S) {
     document.getElementById("socHud")?.remove();
     for (let p of S.pl) {
       K.remove(p.ring);
-      if (p.temp) {
-        K.remove(p.rig.root);
-      }
+      p.temp && K.remove(p.rig.root);
       p.comp && (p.comp.fun = null);
     }
     for (let t of S.side) t.fun?.k === "stay" && (t.fun = null);
-    if (quit) return void De("⚽ ออกจากสนาม ยกเลิกแมตช์แล้ว", 2000);
+  }
+  function ccsSocEnd(quit) {
+    let S = ccsSoc;
+    if (!S || S.ph === "cer") return;
+    if (quit) return void ((ccsSoc = null), ccsSocCleanup(S), ccsCrowdTick(0), De("⚽ ออกจากสนาม ยกเลิกแมตช์แล้ว", 2000));
+    ((S.ph = "cer"), (S.ct = 0), (S.boost = null));
+    setTimeout(() => ccsCrowdCheer(4, -1), 1400); // จบเกม ปรบมือให้ผู้ชนะ (ทั้งสนาม)
+    // ตำแหน่งเข้าแถว: ทีมเราฝั่งซ้ายเส้นกลาง ทีมเมืองฝั่งขวา หันหน้าเข้าหากัน
+    let ours = S.pl.filter((p) => p.team === 0), theirs = S.pl.filter((p) => p.team === 1);
+    ours.forEach((p, i) => (p.cer = { x: xt.x - 1.25, z: xt.z + (i - (ours.length - 1) / 2) * 1.6, dir: Math.PI / 2 }));
+    theirs.forEach((p, i) => (p.cer = { x: xt.x + 1.25, z: xt.z + (i - (theirs.length - 1) / 2) * 1.6, dir: -Math.PI / 2 }));
+    fo?.ball && (fo.ball.vel.set(0, 0, 0), (fo.ball.vy = 0), fo.ball.pos.set(xt.x, fo.ball.pos.y, xt.z + 3.6)); // เก็บบอลออกจากแถว
     let L = ccsLife(), [a, b] = S.sc, w = a > b, dr = a === b, LV = S.LV ?? CCS_SOC_LV[1], m = w ? LV.pay : dr ? Math.round(LV.pay * 0.4) : 20;
     (L.soc.lv ??= {})[LV.id] ??= { w: 0, d: 0, l: 0 };
     (w ? L.soc.lv[LV.id].w++ : dr ? L.soc.lv[LV.id].d++ : L.soc.lv[LV.id].l++);
@@ -669,8 +681,51 @@
     ccsDailyEv("soccer");
     (ccsWhistle?.("end"), ke(w ? "heart" : "coin"), ccsActPose(w ? "dance" : dr ? "happy" : "tilt", 3));
     w && (ccsSparkle(Le[0].pos, 24), typeof ccsSnapSoon == "function" && ccsSnapSoon(`⚽ ชนะฟุตบอล 2v2 ${a}:${b}`, 1));
-    De(`⚽ จบเกมระดับ${LV.n} ${a} : ${b} · ${w ? "🏆 ทีมเชาเชาชนะ!" : dr ? "🤝 เสมอ!" : "😅 แพ้ไปนิดเดียว"} ได้ ${m}💰`, 4200);
+    De(`⚽ จบเกมระดับ${LV.n} ${a} : ${b} · ${w ? "🏆 ทีมเชาเชาชนะ!" : dr ? "🤝 เสมอ!" : "😅 แพ้ไปนิดเดียว"} ได้ ${m}💰 · เข้าแถวทำความเคารพกันกลางสนาม 🤝`, 4200);
     _t(z);
+  }
+  // พิธีหลังเกม: เดินเข้าแถว (0–3 วิ) → โค้งคำนับ 2 ครั้ง (3–6 วิ) → คู่แข่งจางหาย (6–8 วิ)
+  function ccsSocCeremony(S, dt) {
+    let d = Le[0], t = (S.ct += dt), protect = ccsSocCeremony.prot ?? (ccsSocCeremony.prot = new Set());
+    if (!S.cerInit) {
+      S.cerInit = 1;
+      protect.clear();
+      [d?.rig, ...El.map((e) => e.rig), ...Pr.map((e) => e.rig)].forEach((r) => r?.root?.traverse((o) => o.material && [o.material].flat().forEach((m) => protect.add(m))));
+    }
+    for (let p of S.pl) {
+      let c = p.cer;
+      if (!c) continue;
+      let dx = c.x - p.pos.x, dz = c.z - p.pos.z, L = Math.hypot(dx, dz), sp = t < 3.2 && L > 0.05 ? Math.min(11, Math.max(2.5, L / Math.max(0.2, 3.2 - t))) : 0;
+      t >= 3.2 && L > 0.05 && ((p.pos.x = c.x), (p.pos.z = c.z));
+      sp > 0 && ((p.pos.x += (dx / L) * sp * dt), (p.pos.z += (dz / L) * sp * dt));
+      p.dir = sp > 0 ? Math.atan2(dx, dz) : c.dir;
+      p.spd = sp;
+      if (p.me) {
+        d.pos.set(p.pos.x, d.pos.y, p.pos.z);
+        ((d.dir = p.dir), (d.spd = sp));
+      } else p.rig.root.position.set(p.pos.x, 0, p.pos.z), Qi(p.rig, dt, sp, p.dir);
+      p.ring.position.set(p.pos.x, 0.05, p.pos.z);
+      // โค้งคำนับ (ท่า play bow ของน้องหมา) สองรอบ
+      if (t >= 3.3 && !p.bow1) ((p.bow1 = 1), Io(p.rig, "stretch"));
+      if (t >= 4.4 && !p.up1) ((p.up1 = 1), Io(p.rig, "none"));
+      if (t >= 4.8 && !p.bow2) ((p.bow2 = 1), Io(p.rig, "stretch"));
+      if (t >= 5.9 && !p.up2) ((p.up2 = 1), Io(p.rig, p.team === 0 ? "happy" : "sit"));
+      // จางหาย: ทีมเมือง + ลูกเชาร่วมทีม (ตัวชั่วคราว)
+      if (p.temp && t >= 6.2) {
+        let f = Math.min(1, (t - 6.2) / 1.6);
+        if (!p.fadeM) {
+          p.fadeM = [];
+          p.rig.root.traverse((o) => o.material && [o.material].flat().forEach((m) => !protect.has(m) && !p.fadeM.includes(m) && (p.fadeM.push(m), (m.userData.op0 = m.opacity ?? 1), (m.transparent = !0), (m.needsUpdate = !0))));
+          ccsSparkle(p.pos, 8);
+        }
+        p.fadeM.forEach((m) => (m.opacity = m.userData.op0 * (1 - f)));
+        p.rig.root.scale.setScalar((p.sc0 ??= p.rig.root.scale.x) * (1 - f * 0.25));
+        p.ring.material.opacity = 0.6 * (1 - f);
+      }
+    }
+    t > 3.3 && !S.cerSaid && ((S.cerSaid = 1), ke("pop"), rt("🤝 ขอบคุณสำหรับเกมดี ๆ", d.pos.clone().setY(1.9), "big"));
+    t > 5.9 && !S.cerClap && ((S.cerClap = 1), ke("heart"), ccsSparkle(new H(xt.x, 0, xt.z), 18), ccsCrowdCheer(2.6, -1));
+    if (t >= 8) ((ccsSoc = null), ccsSocCleanup(S), Io(d.rig, "none"), ccsCrowdTick(0));
   }
   // ---------- 🏮 ปฏิทินเทศกาล ----------
   var CCS_FEST = [

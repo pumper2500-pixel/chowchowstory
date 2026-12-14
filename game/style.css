@@ -517,3 +517,4 @@ img.ckic{width:18px;height:18px;object-fit:contain;vertical-align:-4px}
 .pkinfo .acts button{font:700 14px Mitr,sans-serif;background:#ffd23f;border:2.5px solid var(--ink);border-radius:99px;padding:5px 14px;box-shadow:0 3px 0 var(--ink);cursor:pointer}
 .pkinfo .acts button.ghost{background:#f1ebe0}
 .more [hidden]{display:none!important} /* v284: ซ่อนเมนูที่ไม่ใช้แล้ว */
+.note.fbboost{background:#fff4c2;border:1.5px solid #f2c14e;border-radius:12px;padding:6px 10px;font-weight:700}
