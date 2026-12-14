@@ -122,7 +122,7 @@
       `<p class="note">${buff}<br>🎒 วัตถุดิบในเป้: ${stock.length ? `<span class="ckpack">${stock.map((it) => `<img src="${ccsShopPic(it.k) ?? ""}" alt="" title="${CCS_KITCHEN_ING[it.k]}">`).join("")}</span>` : "ยังไม่มี · ที่ร้านถูกจัง! กด 🎒 เข้าเป้ ตรงของที่มีป้าย <img class='ckic' src='ui/ck_tomatoegg.webp' alt=''>"}<br>📖 สมุดสูตร ${Object.keys(book).length}/${CCS_RECIPES.length} · ทำครั้งแรกได้ความผูกพัน +3</p>` +
         CCS_RECIPES.map((r) => {
           let ok = ccsRecipeHave(r), seen = book[r.id];
-          return `<div class="row"><span class="ic"><img class="shoppic" src="${ccsUiPic("ck_" + r.id)}" alt="${r.ic}"></span><div><b>${r.n}${seen ? ` <em class="jtag">ทำแล้ว ${seen}</em>` : ""}</b><small>+${r.st[0]}🍖 +${r.st[1]}💧 +${r.st[2]}💪 · ✨ ${r.bd} (15 นาที)</small><div class="kchs">${Object.entries(r.c).map(([k, n]) => ccsIngChip(k, n)).join("")}</div></div><button data-cook="${r.id}" ${ok && !ccsKitchen?.cook ? "" : "disabled"}>ทำ</button></div>`;
+          return `<div class="row" data-dk="ck:${r.id}"><span class="ic"><img class="shoppic" src="${ccsUiPic("ck_" + r.id)}" alt="${r.ic}"></span><div><b>${r.n}${seen ? ` <em class="jtag">ทำแล้ว ${seen}</em>` : ""}</b><small>+${r.st[0]}🍖 +${r.st[1]}💧 +${r.st[2]}💪 · ✨ ${r.bd} (15 นาที)</small><div class="kchs">${Object.entries(r.c).map(([k, n]) => ccsIngChip(k, n)).join("")}</div></div><button data-cook="${r.id}" ${ok && !ccsKitchen?.cook ? "" : "disabled"}>ทำ</button></div>`;
         }).join(""),
     );
     document.querySelectorAll("[data-cook]").forEach((b) => b.addEventListener("click", () => ccsKitchenCook(b.dataset.cook)));

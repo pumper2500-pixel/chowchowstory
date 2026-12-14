@@ -1361,7 +1361,8 @@
       e.includes("wtabs") || (js.classList.remove("dress"), (uo = !1)),
       (yk.textContent = i), ccsIcoDOM(yk),
       (Ea.innerHTML = e), ccsIcoDOM(Ea), ccsNamePics(Ea),
-      js.classList.add("on"));
+      js.classList.add("on"),
+      ccsDescWire(Ea));   // v294: กล่องบรรยายสินค้าล่างเมนู
   }
   var $h;
   function xT() {
@@ -4017,7 +4018,7 @@
     let s = e
         .map(
           (r, a) =>
-            `<div class="row"><span class="ic">${(ccsStallPic(r.name) && `<img class="shoppic" src="${ccsStallPic(r.name)}" alt="">`) || ((e === DE || (e === Yk && r.pic === "salmonfish")) && ccsFoodThumb("st:" + r.name)) || (r.pic ? `<img src="${RT(r.pic)}" alt="" style="width:46px;height:46px;display:block;object-fit:contain">` : `<span class="emo">${r.icon}</span>`)}</span><div><b>${r.name}</b><small>${ccsPriceF(e, r) < 1 ? `<s>${r.price}</s> ${Math.round(r.price * ccsPriceF(e, r))}` : r.price} 💰 \xB7 ${r.seagrass ? `1 กำ (มี ${z.seagrass??0})` : r.bait ? `เหยื่อ ×${r.n} (มี ${z.bait?.[r.bait] ?? 0})` : `+${r.food}🍖${r.energy ? " +" + r.energy + "⚡" : ""}`} \xB7 ${r.note}</small></div><button data-food="${a}" ${z.money < Math.round(r.price*ccsPriceF(e,r)) ? "disabled" : ""}>ซื้อ</button></div>`,
+            `<div class="row" data-dk="st:${r.name}"><span class="ic">${(ccsStallPic(r.name) && `<img class="shoppic" src="${ccsStallPic(r.name)}" alt="">`) || ((e === DE || (e === Yk && r.pic === "salmonfish")) && ccsFoodThumb("st:" + r.name)) || (r.pic ? `<img src="${RT(r.pic)}" alt="" style="width:46px;height:46px;display:block;object-fit:contain">` : `<span class="emo">${r.icon}</span>`)}</span><div><b>${r.name}</b><small>${ccsPriceF(e, r) < 1 ? `<s>${r.price}</s> ${Math.round(r.price * ccsPriceF(e, r))}` : r.price} 💰 \xB7 ${r.seagrass ? `1 กำ (มี ${z.seagrass??0})` : r.bait ? `เหยื่อ ×${r.n} (มี ${z.bait?.[r.bait] ?? 0})` : `+${r.food}🍖${r.energy ? " +" + r.energy + "⚡" : ""}`} \xB7 ${r.note}</small></div><button data-food="${a}" ${z.money < Math.round(r.price*ccsPriceF(e,r)) ? "disabled" : ""}>ซื้อ</button></div>`,
         )
         .join(""),
       o = n === "sell" ? _T(i) : n === "trade" ? Kk() : n === "beach" ? ccsBeachSellHTML() : "";
@@ -4324,7 +4325,7 @@
       t = T1.map(
         (n, s) =>
           n.need && !n.need() ? "" :
-          `<div class="row"><span class="ic">${(n.make && ccsThumb("dog:" + n.key, n.make)) || n.icon}</span><div><b>${n.name}</b><small>${n.price} 💰 \xB7 ${n.note}</small></div><button data-dog="${s}" ${z.money < n.price || e.length >= w1 ? "disabled" : ""}>รับเลี้ยง</button></div>`,
+          `<div class="row" data-dk="dog:${n.key}"><span class="ic">${(n.make && ccsThumb("dog:" + n.key, n.make)) || n.icon}</span><div><b>${n.name}</b><small>${n.price} 💰 \xB7 ${n.note}</small></div><button data-dog="${s}" ${z.money < n.price || e.length >= w1 ? "disabled" : ""}>รับเลี้ยง</button></div>`,
       ).join("");
     (Gi(
       "ร้านสัตว์เลี้ยง 🐶",
@@ -4367,9 +4368,9 @@
           // v284: ร้านถูกจัง! ของกิน → 2 ปุ่มชัด ๆ “กินเลย” / “เข้าเป้” · ของที่ใช้ทำอาหารได้มีป้าย 🍳
           if (i.def.id === "grocery" && !p && ccsItemKind(a.key) === "food") {
             let dis = z.money < a.price ? "disabled" : "", ck = ccsRecipesUsing(a.key);
-            return `<div class="row"><span class="ic">${f}</span><div><b>${h}</b><small>${a.price} 💰${d ? " \xB7 " + d : ""}</small>${ck ? `<small class="ckuse"><img class='ckic' src='ui/ck_tomatoegg.webp' alt=''> ใช้ทำ: ${ck}</small>` : ""}</div><div class="buy2"><button data-ware="${c}" data-how="eat" ${dis}>🍽️ กินเลย</button><button class="pk" data-ware="${c}" data-how="pack" ${dis}>🎒 เข้าเป้</button></div></div>`;
+            return `<div class="row" data-dk="${a.key}"><span class="ic">${f}</span><div><b>${h}</b><small>${a.price} 💰${d ? " \xB7 " + d : ""}</small>${ck ? `<small class="ckuse"><img class='ckic' src='ui/ck_tomatoegg.webp' alt=''> ใช้ทำ: ${ck}</small>` : ""}</div><div class="buy2"><button data-ware="${c}" data-how="eat" ${dis}>🍽️ กินเลย</button><button class="pk" data-ware="${c}" data-how="pack" ${dis}>🎒 เข้าเป้</button></div></div>`;
           }
-          return `<div class="row"><span class="ic">${f}</span><div><b>${h}</b><small>${p ? "✅ มีแล้ว" : a.price + " 💰"}${d ? " \xB7 " + d : ""}</small></div><button data-ware="${c}" ${(!p && z.money < a.price) || tl ? "disabled" : ""}>${m}</button></div>`;
+          return `<div class="row" data-dk="${a.key}"><span class="ic">${f}</span><div><b>${h}</b><small>${p ? "✅ มีแล้ว" : a.price + " 💰"}${d ? " \xB7 " + d : ""}</small></div><button data-ware="${c}" ${(!p && z.money < a.price) || tl ? "disabled" : ""}>${m}</button></div>`;
         })
         .join(""),
       o =
@@ -4426,7 +4427,7 @@
             : s.k.startsWith("dw:") && R0.find((a) => a.key === s.n)?.slot === "neck"
               ? ccsThumb(s.k, () => Bk(R0.find((a) => a.key === s.n)))
               : "";
-          return `<div class="row"><span class="ic">${ic || s.ic}</span><div><b>${s.l}</b><small>${r ? "มีแล้ว \xB7 ใส่ได้ที่ตู้เสื้อผ้า" : s.pr + " 💰"}${A0(s.k) ? " \xB7 " + A0(s.k) : ""}</small></div><button data-cat="${o}">${r ? (pb(s.k) ? "ถอด" : "ใส่") : "ซื้อ"}</button></div>`;
+          return `<div class="row" data-dk="${s.k}"><span class="ic">${ic || s.ic}</span><div><b>${s.l}</b><small>${r ? "มีแล้ว \xB7 ใส่ได้ที่ตู้เสื้อผ้า" : s.pr + " 💰"}${A0(s.k) ? " \xB7 " + A0(s.k) : ""}</small></div><button data-cat="${o}">${r ? (pb(s.k) ? "ถอด" : "ใส่") : "ซื้อ"}</button></div>`;
         })
         .join("");
     (Gi(
@@ -4733,6 +4734,7 @@
     NE = 0;
   function Ln(i, e) {
     ((e1 = i), (NE = 3), (cd.innerHTML = emoHTML(emoMood(e))), cd.classList.add("on"));
+    ccsCloudBubble(cd);   // v294: กรอบก้อนเมฆการ์ตูนตามขนาดข้อความ
     let t = [
         ...y0.map((o) => o.rig).filter((o) => !!o),
         ...zn.map((o) => o.keeper),
@@ -5058,7 +5060,7 @@
         album: () => ccsAlbum(),
         pk: () => ccsPK,
         pkStart: () => ccsPKStart(),
-        fbMenu: () => ccsFBMenu(), enterShopId: (id) => MT(zn.find((q) => q.def.id === id)), inShop: () => !!Se, ballSim: (dt) => (JH(dt, Le[0]), xA(dt, Le[0])), fbo: () => fo, goals: () => tb, fbCrowd: () => ccsCrowd, fbCheer: (r) => ccsCrowdCheer(2.4, r), mini: (id) => ccsMiniStart(id), miniS: () => ccsMini, miniEnd: () => ccsMiniEnd(1), kitchen: () => ccsKitchen, kitchenMenu: () => ccsKitchenMenu(), pantryMigrate: () => ccsPantryMigrate(), pack: () => ccsPack(), packMenu: () => ccsPackMenu(), boxMenu: () => ccsBoxMenu("bag", 0), bagStacks: () => ccsPackStacks().map((q) => q.src + ":" + q.k + "×" + q.n), boxStacks: () => ccsBoxStacks().map((q) => q.src + ":" + q.k), tool: (k) => ccsTool(k), gearUse: (k) => ccsGearUse(k), boxNear: () => !!ccsBoxNear(Le[0].pos), boxPos: () => Rn?.ccsBox?.pos, cook: (id) => ccsKitchenCook(id), socSim: (dt) => (ccsSocTick(dt), JH(dt, Le[0]), xA(dt, Le[0])), fb: () => ccsFB, soc: () => ccsSoc, socStart: (l) => ccsSocStart(l),
+        fbMenu: () => ccsFBMenu(), enterShopId: (id) => MT(zn.find((q) => q.def.id === id)), inShop: () => !!Se, ballSim: (dt) => (JH(dt, Le[0]), xA(dt, Le[0])), fbo: () => fo, goals: () => tb, fbCrowd: () => ccsCrowd, fbCheer: (r) => ccsCrowdCheer(2.4, r), mini: (id) => ccsMiniStart(id), miniS: () => ccsMini, miniEnd: () => ccsMiniEnd(1), kitchen: () => ccsKitchen, kitchenMenu: () => ccsKitchenMenu(), pantryMigrate: () => ccsPantryMigrate(), pack: () => ccsPack(), packMenu: () => ccsPackMenu(), boxMenu: () => ccsBoxMenu("bag", 0), dumpWares: () => ({ shops: Object.fromEntries(["clinic", "groom", "petshop", "grocery", "catfood"].map((id) => { try { return [id, g4(id).map((a) => [a.key, a.label, a.price])]; } catch (e) { return [id, String(e)]; } })), stalls: [Xk, Yk, DE].map((L) => L.map((r) => [r.name, r.price, r.note])), dogs: T1.map((n) => [n.key, n.name, n.price, n.note]), cat: KE.map((r) => [r[0], r[1], r[3]]), dw: R0.filter((q) => !q.q).map((q) => [q.key, q.name, q.slot, q.price]), fb: CCS_FB_SHOP.map((q) => JSON.stringify(q).slice(0, 160)), rec: CCS_RECIPES.map((q) => [q.id, q.n ?? q.name]), fish: T3.map((q) => [q.id, q.name]), bugs: Gc.map((q) => [q.id, q.name]) }), bagStacks: () => ccsPackStacks().map((q) => q.src + ":" + q.k + "×" + q.n), boxStacks: () => ccsBoxStacks().map((q) => q.src + ":" + q.k), tool: (k) => ccsTool(k), gearUse: (k) => ccsGearUse(k), boxNear: () => !!ccsBoxNear(Le[0].pos), boxPos: () => Rn?.ccsBox?.pos, cook: (id) => ccsKitchenCook(id), socSim: (dt) => (ccsSocTick(dt), JH(dt, Le[0]), xA(dt, Le[0])), fb: () => ccsFB, soc: () => ccsSoc, socStart: (l) => ccsSocStart(l),
         pkInput: (k) => ccsPKInput(k),
         pkNpc: () => ccsPKNpc,
         pkTick: (d) => ccsPKTick(d, Le[0]),

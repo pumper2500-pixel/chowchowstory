@@ -102,7 +102,7 @@
         `<h4 class="qh">🛒 ของบำรุงนักเตะ <small>(ใช้กับแมตช์ 2 vs 2 ถัดไป 1 แมตช์)</small></h4>${ccsFBBoostTxt(z.socBoost) ? `<p class="note fbboost">⚡ พร้อมใช้แมตช์หน้า: ${ccsFBBoostTxt(z.socBoost)}</p>` : ""}` +
         CCS_FB_SHOP.map((it) => {
           let have = Object.keys(it.give).every((g) => z.socBoost?.[g]);
-          return `<div class="row"><span class="ic"><img class="shoppic" src="${ccsUiPic("fb_" + it.k)}" alt="${it.ic}"></span><div><b>${it.n}</b><small>${it.p} 💰 · ${it.d}</small></div><button data-fbbuy="${it.k}" ${have || z.money < it.p ? "disabled" : ""}>${have ? "มีแล้ว" : "ซื้อ"}</button></div>`;
+          return `<div class="row" data-dk="fb:${it.k}"><span class="ic"><img class="shoppic" src="${ccsUiPic("fb_" + it.k)}" alt="${it.ic}"></span><div><b>${it.n}</b><small>${it.p} 💰 · ${it.d}</small></div><button data-fbbuy="${it.k}" ${have || z.money < it.p ? "disabled" : ""}>${have ? "มีแล้ว" : "ซื้อ"}</button></div>`;
         }).join(""),
     );
     document.querySelectorAll("[data-fbbuy]").forEach((b) => b.addEventListener("click", () => ccsFBBuy(b.dataset.fbbuy)));

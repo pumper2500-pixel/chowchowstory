@@ -135,6 +135,11 @@
   }
   // คำอธิบายแบบกล่องข้อความใต้ตาราง
   function ccsStackDesc(c) {
+    // v294: คำบรรยายตลก ๆ ขึ้นก่อน แล้วตามด้วยวิธีใช้ตัวเล็ก
+    let dk = c.src === "tool" ? "tool:" + c.k : c.src === "ing" ? "ing:" + c.k : c.k, fun = typeof ccsDescOf == "function" ? ccsDescOf(dk) : "";
+    return fun ? `<span class="fun">${fun}</span><span class="how">${ccsStackHow(c)}</span>` : ccsStackHow(c);
+  }
+  function ccsStackHow(c) {
     if (c.src === "pk") {
       let food = ccsItemKind(c.k) === "food", ck = ccsRecipesUsing(c.k);
       return (food ? "ของกิน · น้องคาบออกมาวาง แล้วก้มกินทีละคำ" : "ของเล่น · น้องคาบออกมาโยน สะบัด กัดเล่น") + (ck ? `<br><img class='ckic' src='ui/ck_tomatoegg.webp' alt=''> ใช้ทำ ${ck} ที่ครัวข้างบ้าน` : "");
@@ -291,4 +296,5 @@
   function ccsBagTick() {
     ccsBagMigrate();
     ccsBoxEnsure();
+    ccsPoseShadowTick();   // v294
   }
