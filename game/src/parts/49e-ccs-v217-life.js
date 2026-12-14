@@ -49,6 +49,7 @@
       { id: "fest", ev: "fest", n: 3, t: "เก็บของเทศกาล", ic: "🎁", m: 70, fest: 1 },
     ],
     CCS_STREAK = [30, 50, 80, 100, 150, 200, 500],
+    CCS_DLY_PIC = { tag: "dly_tag", sniff: "dly_tag", fest: "dly_fest", trick: "trick_wave", lesson: "trick_highfive" },   // v298: รูปวาดภารกิจรายวัน
     ccsLes = null,
     ccsCome = null,
     ccsIdleT = 0,
@@ -179,16 +180,16 @@
           let def = CCS_DAILY.find((q) => q.id === m.id);
           if (!def) return "";
           let p = Math.min(1, m.got / def.n);
-          return `<div class="row lrow${m.c ? " done" : ""}"><span class="ic">${def.ic}</span><div class="nm"><b>${def.t}</b><div class="lbar"><i style="width:${(p * 100).toFixed(0)}%"></i></div><small>${Math.floor(m.got)}/${def.n} · รางวัล ${def.m}💰 +💕</small></div>${m.c ? '<button disabled>✅</button>' : `<button data-dly="${k}" ${m.got >= def.n ? "" : "disabled"}>รับ</button>`}</div>`;
+          return `<div class="row lrow${m.c ? " done" : ""}"><span class="ic">${CCS_DLY_PIC[def.id] ? `<img class="shoppic" src="ui/${CCS_DLY_PIC[def.id]}.webp" alt="${def.ic}">` : def.ic}</span><div class="nm"><b>${def.t}</b><div class="lbar"><i style="width:${(p * 100).toFixed(0)}%"></i></div><small>${Math.floor(m.got)}/${def.n} · รางวัล ${def.m}💰 +💕</small></div>${m.c ? '<button disabled>✅</button>' : `<button data-dly="${k}" ${m.got >= def.n ? "" : "disabled"}>รับ</button>`}</div>`;
         })
         .join(""),
       allOk = D.list.every((m) => m.c),
-      cal = CCS_STREAK.map((m, k) => `<div class="sday${k < si || (k === si && S.c === today) ? " got" : ""}${k === si ? " now" : ""}"><small>วัน ${k + 1}</small><b>${k === 6 ? "🎁" : "💰"}</b><small>${m}</small></div>`).join("");
+      cal = CCS_STREAK.map((m, k) => `<div class="sday${k < si || (k === si && S.c === today) ? " got" : ""}${k === si ? " now" : ""}"><small>วัน ${k + 1}</small><b><img class="dlyic" src="ui/${k === 6 ? "dly_streak" : "dly_checkin"}.webp" alt="${k === 6 ? "🎁" : "💰"}"></b><small>${m}</small></div>`).join("");
     Gi(
       "📅 ภารกิจรายวัน",
       `<p class="note">เปลี่ยนใหม่ทุกวัน (ตามวันจริง) · ทำครบ 3 อย่างรับโบนัส 100💰</p>${rows}
-      <button class="bigbtn" data-dly="all" ${allOk && !D.all ? "" : "disabled"}>${D.all ? "✅ รับโบนัสวันนี้แล้ว" : "🌟 รับโบนัสทำครบ 3 อย่าง +100💰"}</button>
-      <h4 class="qh">🗓️ เข้าเล่นต่อเนื่อง ${S.n} วัน</h4><div class="scal">${cal}</div>
+      <button class="bigbtn" data-dly="all" ${allOk && !D.all ? "" : "disabled"}><img class="dlybtn" src="ui/dly_bonus.webp" alt=""> ${D.all ? "✅ รับโบนัสวันนี้แล้ว" : "รับโบนัสทำครบ 3 อย่าง +100💰"}</button>
+      <h4 class="qh"><img class="dlyh" src="ui/dly_streak.webp" alt="🗓️"> เข้าเล่นต่อเนื่อง ${S.n} วัน</h4><div class="scal">${cal}</div>
       <button class="bigbtn" data-stk ${S.c === today ? "disabled" : ""}>${S.c === today ? "✅ รับรางวัลเข้าเล่นวันนี้แล้ว" : `🎁 รับรางวัลวันที่ ${si + 1} (${CCS_STREAK[si]}💰)`}</button>
       <p class="note">ขาดไปวันเดียวนับใหม่ที่วันที่ 1 · วันที่ 7 ได้ 500💰 + ความผูกพัน</p>`,
     );
@@ -262,7 +263,7 @@
       "🎓 สอนท่าใหม่",
       `<p class="note">ดูน้องดี ๆ พอน้องทำท่าถูก กดปุ่ม 🍪 "ให้ขนม" ตอนแถบเป็นสีเขียว · 5 รอบ ถูก 3 รอบ = เลื่อนขั้น · ขั้นสูงจังหวะจะสั้นลง</p>${CCS_TRICKS.map((t) => {
         let m = L.tricks[t.id] ?? 0, lock = lv < t.lv;
-        return `<div class="row lrow${m >= 3 ? " done" : ""}"><span class="ic">${t.ic}</span><div class="nm"><b>${t.n} ${"⭐".repeat(m)}${"☆".repeat(3 - m)}</b><small>${lock ? `🔒 ต้องความผูกพันระดับ ${t.lv} (${CCS_BOND[t.lv][1]})` : `${CCS_TRICK_LV[m]}${m ? " · สั่งได้ที่ 🐾 สั่งน้อง" : ""}`}</small></div><button data-les="${t.id}" ${lock || m >= 3 ? "disabled" : ""}>${m >= 3 ? "✅" : m ? "ฝึกต่อ" : "เริ่มสอน"}</button></div>`;
+        return `<div class="row lrow${m >= 3 ? " done" : ""}"><span class="ic"><img class="shoppic" src="ui/trick_${t.id}.webp" alt="${t.ic}"></span><div class="nm"><b>${t.n} ${"⭐".repeat(m)}${"☆".repeat(3 - m)}</b><small>${lock ? `🔒 ต้องความผูกพันระดับ ${t.lv} (${CCS_BOND[t.lv][1]})` : `${CCS_TRICK_LV[m]}${m ? " · สั่งได้ที่ 🐾 สั่งน้อง" : ""}`}</small></div><button data-les="${t.id}" ${lock || m >= 3 ? "disabled" : ""}>${m >= 3 ? "✅" : m ? "ฝึกต่อ" : "เริ่มสอน"}</button></div>`;
       }).join("")}<p class="note">ท่าที่สอนแล้วโชว์ให้ชาวเมืองดูได้ทิป · ยิ่งเชี่ยวชาญทิปยิ่งเยอะ</p>`,
     );
     document.querySelectorAll("[data-les]").forEach((e) => e.addEventListener("click", () => ccsLesStart(e.dataset.les)));
@@ -345,7 +346,7 @@
   function ccsTrickHtml() {
     let L = ccsLife(), got = CCS_TRICKS.filter((t) => (L.tricks[t.id] ?? 0) > 0);
     return got.length
-      ? `<h4 class="qh">🎓 ท่าพิเศษที่สอนแล้ว</h4>${got.map((t) => `<div class="row"><div class="ic">${t.ic}</div><div class="nm"><b>${t.n} ${"⭐".repeat(L.tricks[t.id])}</b><small>${CCS_TRICK_LV[L.tricks[t.id]]}</small></div><button data-trick="${t.id}">สั่ง</button></div>`).join("")}`
+      ? `<h4 class="qh">🎓 ท่าพิเศษที่สอนแล้ว</h4>${got.map((t) => `<div class="row"><div class="ic"><img class="shoppic" src="ui/trick_${t.id}.webp" alt="${t.ic}"></div><div class="nm"><b>${t.n} ${"⭐".repeat(L.tricks[t.id])}</b><small>${CCS_TRICK_LV[L.tricks[t.id]]}</small></div><button data-trick="${t.id}">สั่ง</button></div>`).join("")}`
       : `<p class="note">🎓 สอนท่าพิเศษ (โบกมือ ไฮไฟว์ เต้น หมุนตัว) ได้ที่ปุ่ม 🎓 ในเมนู ☰</p>`;
   }
   function ccsTrickWire() {

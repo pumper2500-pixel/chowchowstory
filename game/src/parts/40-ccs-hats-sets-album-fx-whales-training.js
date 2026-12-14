@@ -632,6 +632,7 @@
     giant: { icon: "🐙", n: "หมึกยักษ์", who: "sperm", col: 13649478 },
     smallfish: { icon: "🐟", n: "ปลาซาร์ดีนสด", who: "dolphin", col: 12634329 },   // v295
   };
+  var CCS_BAIT_PIC = { salmon: "sea_salmonbait", squid: "sea_squid", giant: "sea_giant", smallfish: "sea_sardine" };   // v298: รูปเดียวกับแผงลุงทะเล
   function ccsWhMake(k, size) {
     let m = ccsWhM[k];
     if (!m) return null;
@@ -1067,7 +1068,7 @@ varying float vJz;
     (Gi(
       "🐳 ให้อาหารปลาวาฬ · ท่าเรือ",
       `<p class="note">โยนเหยื่อจากปลายท่าเรือ วาฬแต่ละชนิดชอบไม่เหมือนกัน · ให้บ่อย ๆ จะผูกพันและมีของขวัญ</p>${Object.entries(ccsBaitDef)
-        .map(([n, s]) => `<div class="row" data-dk="bait:${n}"><div class="ic">${s.icon}</div><div class="nm"><b>${s.n} → ${ccsWhInfo[s.who].n}</b><small>มี ${i[n] ?? 0} · ผูกพัน ${(z.whale ?? {})[s.who] ?? 0}</small></div><button class="buy" data-bait="${n}" ${(i[n] ?? 0) > 0 ? "" : "disabled"}>โยน</button></div>`)
+        .map(([n, s]) => `<div class="row" data-dk="bait:${n}"><div class="ic">${CCS_BAIT_PIC[n] ? `<img class="shoppic" src="ui/${CCS_BAIT_PIC[n]}.webp" alt="${s.icon}">` : s.icon}</div><div class="nm"><b>${s.n} → ${ccsWhInfo[s.who].n}</b><small>มี ${i[n] ?? 0} · ผูกพัน ${(z.whale ?? {})[s.who] ?? 0}</small></div><button class="buy" data-bait="${n}" ${(i[n] ?? 0) > 0 ? "" : "disabled"}>โยน</button></div>`)
         .join("")}${t ? `<button class="buy wide" data-orcaplay>🐳 เล่นกับออร์กา</button>` : ""}${ccsDolCanPlay() ? `<button class="buy wide" data-dolplay>🐬 เล่นกับโลมา</button>` : ""}<p class="note">ซื้อเหยื่อได้ที่แผงปลาลุงทะเลริมหาด</p>`,
     ),
       document.querySelectorAll("[data-bait]").forEach((n) => n.addEventListener("click", () => ccsWhaleThrow(n.dataset.bait))),
@@ -1163,7 +1164,7 @@ varying float vJz;
                 l = ccsTRLeft(a.id),
                 h = z.trainStars?.[ccsStarKey(a.id, L)] ?? 0,
                 u = ccsTRUnlocked(a.id, L);
-              return `<div class="row${u ? "" : " off"}"><div class="ic">${CCS_TR_PIC[a.id] ? `<img class="shoppic" src="ui/${CCS_TR_PIC[a.id]}.webp" alt="${a.icon}">` : a.icon}</div><div class="nm"><b>${a.name}</b><small>${u ? `${"⭐".repeat(h)}${"☆".repeat(3 - h)} · วันนี้เหลือ ${l}/3 · ใช้แรง ${Math.round(a.stamina * (1 - ccsSt("stam") / 200))}` : `🔒 ต้องได้ ⭐⭐ ระดับ${ccsTRLvDef[L - 1].n}ก่อน`}</small></div><button class="buy" data-crs="${a.id}" ${!u || l <= 0 || z.money < c ? "disabled" : ""}>ฝึก ${c}💰</button></div>`;
+              return `<div class="row${u ? "" : " off"}" data-dk="crs:${a.id}"><div class="ic">${CCS_TR_PIC[a.id] ? `<img class="shoppic" src="ui/${CCS_TR_PIC[a.id]}.webp" alt="${a.icon}">` : a.icon}</div><div class="nm"><b>${a.name}</b><small>${u ? `${"⭐".repeat(h)}${"☆".repeat(3 - h)} · วันนี้เหลือ ${l}/3 · ใช้แรง ${Math.round(a.stamina * (1 - ccsSt("stam") / 200))}` : `🔒 ต้องได้ ⭐⭐ ระดับ${ccsTRLvDef[L - 1].n}ก่อน`}</small></div><button class="buy" data-crs="${a.id}" ${!u || l <= 0 || z.money < c ? "disabled" : ""}>ฝึก ${c}💰</button></div>`;
             })
             .join("");
           return `<h4 class="qh trh"><img class="trsk" src="ui/tr_${{ bal: "balance" }[n] ?? n}.webp" alt="${s}"> ${o} · ${ccsSt(n).toFixed(1)}/100</h4>${r}`;
@@ -1200,7 +1201,7 @@ varying float vJz;
     (Gi(
       "🐾 สั่งน้อง",
       `<p class="note">พลังเชื่อฟัง ${i.toFixed(1)}/100 · โชว์ใกล้ชาวเมือง (ไม่เกิน 4 ม.) ได้ทิปคนละครั้งต่อวัน · ฝึกเพิ่มที่ "โต๊ะหยุด" กับครูฝึก</p>${ccsCmds
-        .map(([e, t, n]) => `<div class="row"><div class="ic">${t.split(" ")[0]}</div><div class="nm"><b>${t.split(" ")[1]}</b><small>${i >= n ? "ใช้ได้แล้ว" : `🔒 ต้องเชื่อฟัง ${n}`}</small></div><button class="buy" data-cmd="${e}" ${i >= n ? "" : "disabled"}>สั่ง!</button></div>`)
+        .map(([e, t, n]) => `<div class="row" data-dk="cmd:${e}"><div class="ic"><img class="shoppic" src="ui/cmd_${e}.webp" alt="${t.split(" ")[0]}"></div><div class="nm"><b>${t.split(" ")[1]}</b><small>${i >= n ? "ใช้ได้แล้ว" : `🔒 ต้องเชื่อฟัง ${n}`}</small></div><button class="buy" data-cmd="${e}" ${i >= n ? "" : "disabled"}>สั่ง!</button></div>`)
         .join("")}${typeof ccsTrickHtml == "function" ? ccsTrickHtml() : ""}`,
     ),
       typeof ccsTrickWire == "function" && ccsTrickWire(),   // v217: ท่าพิเศษที่สอนแล้ว

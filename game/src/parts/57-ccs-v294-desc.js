@@ -279,6 +279,32 @@
       "หนวดเจ้าสำราญ ปลายงอนิด ๆ เหมาะกับยิ้มมุมปาก",
       "หนวดนักสำรวจผู้เจนจัด เคยเดินทางไกลถึงอีกฝั่งของสวนหลังบ้าน",
     ][(i - 1) % 5];
+  // ---- v299: สนามฝึกพี่ต้น (คอร์สฝึก + คำสั่ง) ----
+  Object.assign(CCS_DESC, {
+    "crs:hurdle": "วิ่งแล้วกระโดดข้ามรั้วลายเหลืองดำ ฝึกขาหลังให้สปริงดี ตกรั้วไม่เป็นไร ลุกมาลองใหม่ได้เสมอ",
+    "crs:tire": "ลอดห่วงยางกลางอากาศแบบนักกายกรรม เล็งดี ๆ ตัวฟูอย่างเชาเชาต้องหุบขนนิดนึง",
+    "crs:hoops": "ลอดห่วงสามวงติดกันรวดเดียว ต้องเร็วและแม่น พลาดวงไหนพี่ต้นจะทำหน้าเศร้าใส่",
+    "crs:broad": "กระโดดไกลข้ามบ่อทรายให้สุดตัว ทรายเปื้อนขนนิดหน่อย แต่ได้สถิติใหม่ก็คุ้ม",
+    "crs:weave": "วิ่งซิกแซกผ่านเสาธง ฝึกเลี้ยวคล่องแบบนักฟุตบอล ห้ามข้ามเสา ห้ามเดินอ้อมนะ",
+    "crs:tunnel": "มุดอุโมงค์ผ้าลายฟ้า ข้างในมืดนิด ๆ แต่ปลายทางมีพี่ต้นรออยู่พร้อมเสียงชม",
+    "crs:beam": "เดินบนสะพานไม้แคบ ๆ ทรงตัวให้ดี หางช่วยถ่วงน้ำหนักได้ ใช้ให้เป็นประโยชน์",
+    "crs:seesaw": "เดินขึ้นกระดานหกให้มันกระดกลงอย่างนุ่มนวล ฝึกใจเย็นและทรงตัว ห้ามกระโดดหนีกลางทาง",
+    "crs:aframe": "ปีนเนินไม้ทรงสามเหลี่ยมขึ้นแล้วไต่ลง ขาแข็งแรง ใจกล้า ลงมาแล้วภูมิใจในตัวเอง",
+    "crs:steps": "กระโดดขึ้นบันไดทีละขั้น เหนื่อยแต่ดีต่อความอึด ขึ้นถึงบนสุดแล้วโบกอุ้งเท้าทักทายได้",
+    "crs:table": "นั่งนิ่ง ๆ บนโต๊ะจนครบเวลา ฝึกการรอคอย ซึ่งยากกว่ากระโดดรั้วอีกเยอะ",
+    "cmd:sit": "นั่งลงสวย ๆ ท่าพื้นฐานของหมาเรียบร้อย ทำทีไรก็ได้คำชมทุกที",
+    "cmd:bark": "เห่าทักทายหนึ่งที เสียงใสดังกังวาน ชาวเมืองหันมามองกันหมด",
+    "cmd:tilt": "เอียงคอสงสัย ท่าที่ทำให้ใจคนดูละลายเร็วที่สุดในโลก",
+    "cmd:yawn": "หาวยาว ๆ อ้าปากกว้างจนเห็นลิ้นม่วง ๆ ของเชาเชา น่ารักแต่ดูง่วงมาก",
+    "cmd:paw": "ยื่นอุ้งเท้าให้จับ ขอมือแบบสุภาพบุรุษ จับแล้วอย่าลืมให้ขนมนะ",
+    "cmd:lie": "หมอบราบลงกับพื้น ท่าพักผ่อนแบบมืออาชีพ บางทีหมอบแล้วหลับต่อเลย",
+    "cmd:stretch": "บิดขี้เกียจยืดตัวยาว ๆ ขาหน้าเหยียด ก้นโด่ง สดชื่นพร้อมลุยต่อ",
+    "cmd:beg": "นั่งยกขาหน้าทำท่าขอ ท่าไม้ตายที่ใช้แลกขนมได้ผลร้อยเปอร์เซ็นต์",
+    "cmd:howl": "หอนยาว ๆ แบบหมาป่า เสียงดังไปถึงประภาคาร ระวังข้างบ้านตกใจ",
+    "cmd:bow": "โค้งตัวต่ำแบบนักแสดงจบโชว์ หน้าต่ำก้นสูง ขอเสียงปรบมือหน่อย",
+    "cmd:bellyup": "นอนหงายโชว์พุงขาวฟู ๆ คำเชิญชวนให้มาเกาพุงที่ไม่มีใครปฏิเสธได้",
+    "cmd:roll": "กลิ้งตัวหนึ่งรอบแบบนักกายกรรม ขนฟูกลิ้งเป็นก้อนกลม ๆ เหมือนลูกบอลขน",
+  });
   // ---- 👕 ชุด ปลอกคอ รองเท้า ----
   Object.assign(CCS_DESC, {
     "dw:col_red": "ปลอกคอแดงป้ายทอง ป้ายไว้ใส่ชื่อ เผื่อหลงทางจะมีคนพากลับบ้าน (แลกกับขนม)",
@@ -474,3 +500,44 @@
     r[gr].scrollIntoView?.({ block: "nearest" });
     Ea.__descShow?.(r[gr]);
   }
+  // ---- v298: ไอคอนวาดใหม่ในเมนู ☰ (แทนอีโมจิหน้าปุ่ม) ----
+  var CCS_MENU_PIC = { adminBtn: "admin", wardBtn: "dress", musicBtn: "music", qBtn: "quality", albumBtn: "plushbook", photoBtn: "album", dexBtn: "seadex", cmdBtn: "cmd", bondBtn: "bond", teachBtn: "teach", dailyBtn: "daily", rareBtn: "rare", festBtn: "fest", packBtn: "pack", statBtn: "stat" };
+  var ccsEmoLead = /^\s*(?:\p{Extended_Pictographic}|️|‍)+\s*/u;
+  function ccsMenuIconsApply() {
+    let more = document.getElementById("more");
+    if (!more) return;
+    let put = (el, pic, muted) => {
+      let img = el.querySelector(":scope > img.mic");
+      if (!img) {
+        let t = [...el.childNodes].find((n) => n.nodeType === 3 && n.textContent.trim());
+        if (t && ccsEmoLead.test(t.textContent)) t.textContent = t.textContent.replace(ccsEmoLead, "");
+        else if (el.firstElementChild?.matches?.("img.ico3d,img.emoji")) el.firstElementChild.remove();
+        img = document.createElement("img");
+        ((img.className = "mic"), (img.alt = ""), el.prepend(img));
+      }
+      let src = `ui/menu_${pic}.webp`;
+      img.getAttribute("src") !== src && img.setAttribute("src", src);
+      img.classList.toggle("muted", !!muted);
+    };
+    for (let [id, pic] of Object.entries(CCS_MENU_PIC)) {
+      let b = document.getElementById(id);
+      b && put(b, pic, id === "musicBtn" && typeof z != "undefined" && !z.music);
+    }
+    let sc = document.getElementById("score")?.parentElement;
+    sc && put(sc, "starbone");
+  }
+  (() => {
+    let busy = !1,
+      go = () => {
+        if (busy) return;
+        busy = !0;
+        try { ccsMenuIconsApply(); } finally { busy = !1; }
+      },
+      init = () => {
+        let more = document.getElementById("more");
+        if (!more) return void setTimeout(init, 500);
+        go();
+        new MutationObserver(() => setTimeout(go, 0)).observe(more, { childList: !0, subtree: !0, characterData: !0 });
+      };
+    init();
+  })();

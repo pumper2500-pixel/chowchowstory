@@ -192,7 +192,7 @@
         try {
           now = !!r.ok?.(t);
         } catch (e) {}
-        return `<div class="row"><span class="ic">${r.ic}</span><div class="nm"><b>${r.n}${now ? " · ✨ ตอนนี้มีโอกาสเจอ!" : ""}</b><small>${r.h}</small></div></div>`;
+        return `<div class="row"><span class="ic">${ccsRarePic(r)}</span><div class="nm"><b>${r.n}${now ? " · ✨ ตอนนี้มีโอกาสเจอ!" : ""}</b><small>${r.h}</small></div></div>`;
       }),
       F = typeof ccsFestNow == "function" ? ccsFestNow() : null,
       days = ["วันนี้", "พรุ่งนี้", "มะรืน", "อีก 3 วัน", "อีก 4 วัน", "อีก 5 วัน", "อีก 6 วัน"];

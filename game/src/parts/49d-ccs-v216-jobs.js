@@ -108,10 +108,10 @@
         nLit = rk >= 4 ? 8 : rk >= 2 ? 7 : 6;
       Gi(
         "บอร์ดงานพิเศษ 💼",
-        `<p class="note">${"⭐".repeat(rk)} ระดับ <b>${CCS_JOB_RANKS[rk - 1]}</b> · ทำงานสำเร็จ ${n} ครั้ง${rk < 5 ? ` · อีก ${3 - (n % 3)} งานเลื่อนระดับ` : ""}${z.jobDay !== new Date().toDateString() ? " · 🎁 งานแรกของวันได้โบนัส +30💰" : ""}</p>
-    <div class="row" data-dk="job:deliver"><span class="ic">📦</span><div><b>ส่งพัสดุ${tag(O.deliver)}</b><small>${dv} · ${Math.round(60 * m * (O.deliver === "n" ? 1 : 1.45))}-${Math.round(100 * m * (O.deliver === "n" ? 1 : 1.45))}💰</small></div><button data-job="deliver">รับงาน</button></div>
-    <div class="row" data-dk="job:litter"><span class="ic">🗑️</span><div><b>เก็บขยะแยกถัง${tag(O.litter)}</b><small>${lt} · ${nLit} ชิ้น · ${Math.round(3 * m)}💰/ชิ้น +คอมโบ +โบนัส ${Math.round((O.litter === "rush" ? 70 : 45) * m)}💰</small></div><button data-job="litter">รับงาน</button></div>
-    <div class="row" data-dk="job:letter"><span class="ic">✉️</span><div><b>ส่งจดหมาย${tag(O.letter)}</b><small>${le} · ${Math.round(25 * m * (O.letter === "n" ? 1 : 1.4))}💰/คน +โบนัส ${Math.round(25 * m)}💰</small></div><button data-job="letter">รับงาน</button></div>
+        `<div class="jobhead"><img class="jbig" src="ui/job_board.webp" alt="💼"><div><b><img class="jrk" src="ui/job_rank.webp" alt="⭐">${"<img class='jrk s' src='ui/job_rank.webp' alt=''>".repeat(Math.max(0, rk - 1))} ระดับ ${CCS_JOB_RANKS[rk - 1]}</b><small><img class="jsm" src="ui/job_form.webp" alt=""> ทำงานสำเร็จ ${n} ครั้ง${rk < 5 ? ` · อีก ${3 - (n % 3)} งานเลื่อนระดับ` : ""}</small>${z.jobDay !== new Date().toDateString() ? `<small><img class="jsm" src="ui/job_bonus.webp" alt=""> งานแรกของวันได้โบนัส +30<img class="jsm" src="ui/job_pay.webp" alt="💰"></small>` : ""}</div></div>
+    <div class="row" data-dk="job:deliver"><span class="ic"><img class="shoppic" src="ui/job_deliver.webp" alt=""></span><div><b>ส่งพัสดุ${tag(O.deliver)}</b><small>${dv} · ${Math.round(60 * m * (O.deliver === "n" ? 1 : 1.45))}-${Math.round(100 * m * (O.deliver === "n" ? 1 : 1.45))}💰</small></div><button data-job="deliver">รับงาน</button></div>
+    <div class="row" data-dk="job:litter"><span class="ic"><img class="shoppic" src="ui/job_litter.webp" alt=""></span><div><b>เก็บขยะแยกถัง${tag(O.litter)}</b><small>${lt} · ${nLit} ชิ้น · ${Math.round(3 * m)}💰/ชิ้น +คอมโบ +โบนัส ${Math.round((O.litter === "rush" ? 70 : 45) * m)}💰</small></div><button data-job="litter">รับงาน</button></div>
+    <div class="row" data-dk="job:letter"><span class="ic"><img class="shoppic" src="ui/job_letter.webp" alt=""></span><div><b>ส่งจดหมาย${tag(O.letter)}</b><small>${le} · ${Math.round(25 * m * (O.letter === "n" ? 1 : 1.4))}💰/คน +โบนัส ${Math.round(25 * m)}💰</small></div><button data-job="letter">รับงาน</button></div>
     <p class="note">ฝึกที่สนามก็ได้ 10💰 ต่อรอบ · ยิ่งระดับสูง งานยิ่งท้าทาย ค่าจ้างยิ่งสูง</p>`,
       );
     }

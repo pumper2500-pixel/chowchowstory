@@ -13,6 +13,8 @@
       { id: "feather", ic: "🪶", n: "ขนนกนางนวล", h: "ไล่นางนวลขี้ขโมยเอาขนมคืน", ev: 1 },
     ],
     ccsRareObj = [],
+    // v298: รูปวาดใหม่ของสมุดของหายาก (ui/rare_<id>.webp)
+    ccsRarePic = (q) => `<img class="rarepic" src="ui/rare_${q.id}.webp" alt="${q.ic}">`,
     ccsRareT = 12,
     ccsRainAgo = 999,
     ccsWorldLastT = null,
@@ -164,7 +166,7 @@
     Gi(
       "🐚 สมุดของหายาก",
       `<p class="note">ของหายากโผล่ตามเวลาและอากาศ มีประกายวิบวับให้เห็น · เปิด 👃 ดมกลิ่นจะเห็นชัดขึ้น · เก็บครั้งแรก 50💰 ครบทุกชิ้น 500💰</p>
-      <h4 class="qh">ของหายาก ${n}/${CCS_RARE.length}</h4><div class="rgrid">${CCS_RARE.map((q) => `<div class="rcell${L.rare[q.id] ? " got" : ""}"><b>${L.rare[q.id] ? q.ic : "❔"}</b><small>${L.rare[q.id] ? q.n : "???"}</small><small>${L.rare[q.id] ? `×${L.rare[q.id]}` : q.h}</small></div>`).join("")}</div>
+      <h4 class="qh">ของหายาก ${n}/${CCS_RARE.length}</h4><div class="rgrid">${CCS_RARE.map((q) => `<div class="rcell${L.rare[q.id] ? " got" : ""}"><b>${L.rare[q.id] ? ccsRarePic(q) : "❔"}</b><small>${L.rare[q.id] ? q.n : "???"}</small><small>${L.rare[q.id] ? `×${L.rare[q.id]}` : q.h}</small></div>`).join("")}</div>
       <h4 class="qh">🏮 ของเทศกาล (เก็บครบ 3 วันในช่วงเทศกาล)</h4><div class="rgrid">${fs}</div>`,
     );
   }
