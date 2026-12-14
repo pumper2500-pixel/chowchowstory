@@ -72,6 +72,8 @@
     "tool:shovel": "shop_shovel", "tool:bigpack": "shop_bigpack", "tool:cooler": "shop_cooler", "dk:congee": "shop_congee", "dk:melon": "shop_melon",
     "dk:pumpkin": "shop_pumpkin", "dk:egg": "shop_egg", "dk:cake": "shop_cake", "dk:coffee": "shop_coffee",
     "dk:juice": "shop_juice", sardine: "shop_sardine", "dk:plant": "shop_plant", "toy:squeak": "shop_squeak", mag: "shop_mag",
+    // v288: ของเล่นใหม่ 4 ชิ้นในร้านเพ็ทช็อป (ภาพวาดชุดใหม่)
+    "toy:spike": "shop_spike", "toy:croc": "shop_croc", "toy:kong": "shop_kong", "toy:pizza": "shop_pizza",
     // ของเดิมในร้าน (ภาพวาดชุดที่ 2) · น้ำอัดลม/โคล่ายังใช้รูปเดิม (ภาพที่ส่งมามีโลโก้แบรนด์จริง)
     kibble: "mart_kibble", can: "mart_can", salmon: "mart_salmon", snack: "mart_snack", water: "mart_water", fruit: "mart_fruit",
     chew: "mart_chew", chick: "mart_chick", "dk:bento": "mart_bento", "dk:ramen": "mart_ramen", "dk:nuggets": "mart_nuggets",

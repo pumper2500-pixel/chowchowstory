@@ -947,6 +947,7 @@
       a = L[Math.floor(Math.random() * L.length)];
     }
     ((o.first = !1), (o.last = a), (o.ph = a));
+    typeof ccsToySfx == "function" && ccsToySfx(o.k, a);   // v288: ของเล่นมีเสียง/ยางกัดแทะ
     if (a === "shake") ((PL.shake = 1.3), ccsActPose("none", 1.3), ccsDogSay?.("happy"), ke("pop"));
     else if (a === "toss" || a === "tossup") ((PL.flick = PL.fd = a === "toss" ? 0.42 : 0.36), ccsActPose("none", 0.5));
     else if (a === "chew") ((PL.chomp = 3.2), ccsActPose("lie", 3.4));

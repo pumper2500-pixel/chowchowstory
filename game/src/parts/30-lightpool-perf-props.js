@@ -2035,6 +2035,7 @@ void main(){ float y = vUv.y, x = (vUv.x-0.5)*2.0;
               price: 35,
               make: () => ccsRopeToy(),   // v195: เชือกถักปมจริง (เดิมเป็นโหล)
             },
+            ...ccsToys2Wares(),   // v288: ของเล่นใหม่ 4 ชิ้น (โมเดล GLB)
             {
               key: "treat",
               label: "ขนมขัดฟัน 🦴 (+20🍖 +10💪)",

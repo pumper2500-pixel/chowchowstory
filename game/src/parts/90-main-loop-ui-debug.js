@@ -836,19 +836,12 @@
             () => P1(d),
           );
         }
-      {
-        let d = zn.find((u) => u.inside === h);
-        if (d && d.def.id === "petshop" && vT.some((u) => e.distanceTo(u) < 1.6))
-          return nt(
-            "🐶 ดูน้องในคอก \xB7 รับเลี้ยง",
-            () => gb(d),
-          );
-      }
+      // v288: รับเลี้ยงน้องในคอกย้ายไปรวมที่เจ้าของร้านอย่างเดียว (กันปุ่มกดซ้อนกันหน้าคอก)
       {
         let d = zn.find((u) => u.inside === h);
         if (d && e.distanceTo(h.keeperSpot) < 3.4)
           return nt(
-            "🛍 คุยกับเจ้าของร้าน \xB7 ดูเมนู",
+            d.def.id === "petshop" ? "🛍 คุยกับเจ้าของร้าน \xB7 รับเลี้ยงน้อง / ของเล่น" : "🛍 คุยกับเจ้าของร้าน \xB7 ดูเมนู",
             () => {
               (Ln(
                 h.keeperSpot,
@@ -2981,25 +2974,20 @@
     cg.position.set(nx, 0, nz);
     cg.rotation.y = Math.PI / 2;
     cg.scale.x = 0.72;
-    // ของแต่งมุมโซฟาเดิม (โซฟา/โต๊ะ/ต้นไม้) → ไปอยู่มุมเคาน์เตอร์เดิมนอกคอก
-    const moved = [];
+    // v288: โซฟา/โต๊ะ/ต้นไม้มุมเดิม เอาออก (เกะกะ ไม่จำเป็นแล้ว)
+    const gone = [];
     for (const c of shop.group.children) {
       if (c === cg || c.name) continue;
       const dx = c.position.x, dz = c.position.z;
-      if (dz > 3.4 && dz < 4.6 && dx < -2.8 && dx > -6.2) moved.push(c);
+      if (dz > 3.4 && dz < 4.6 && dx < -2.8 && dx > -6.2) gone.push(c);
     }
-    const spots = [[-6.25, -3.1, Math.PI / 2], [-6.25, -4.35, 0], [-6.25, -4.35, 0]];
-    moved.sort((a, b) => a.position.x - b.position.x).forEach((c, i) => {
-      const [x, z, ry] = spots[Math.min(i, spots.length - 1)];
-      ((c.position.x = x), (c.position.z = z), (c.rotation.y = ry));
-    });
+    gone.forEach((c) => shop.group.remove(c));
     // ทางชน: เอาของเคาน์เตอร์เดิม + โซฟาเดิมออก แล้วใส่ตำแหน่งใหม่
     for (let i = shop.solids.length - 1; i >= 0; i--) {
       const q = shop.solids[i], lx = q.x - O.x, lz = q.z - O.z;
       ((Math.abs(lx - old.x) < 0.3 && Math.abs(lz - old.z) < 0.3) || (lz > 3.2 && lz < 4.8 && lx < -2.8 && lx > -6.3)) && shop.solids.splice(i, 1);
     }
     shop.solids.push({ x: O.x + nx, z: O.z + nz, hw: 0.55, hd: 1.4 });
-    shop.solids.push({ x: O.x - 6.25, z: O.z - 3.7, hw: 0.6, hd: 1.2 });
     shop.keeperSpot.set(O.x + nx - 0.9, 0, O.z + nz);
     shop.keeperYaw = Math.PI / 2;
   }
@@ -4540,7 +4528,9 @@
             `🧸 ได้ตุ๊กตา${Rp[e.slice(6)] ?? ""} · ${ccsPlushNote(e.slice(6))}`,
             2400,
           ))
-        : e === "toy:squeak"
+        : ccsToys2Fx(e)
+          ? 0
+          : e === "toy:squeak"
           ? ((z.energy = Math.min(100, z.energy + 15)), (j.score += 5), ccsBondAdd(3, "play"), De("🦴 บีบดังปี๊บ ๆ น้องกัดเล่นตื่นเต้นใหญ่! +15💪 ผูกพัน +3", 1800))
           : e === "toy:ball"
           ? ((z.energy = Math.min(100, z.energy + 15)),
