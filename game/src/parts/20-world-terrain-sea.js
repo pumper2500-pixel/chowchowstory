@@ -432,11 +432,14 @@ vec4 ripS(vec2 xz){
     }
     while(front-back>1){
       const mid=(front+back)>>1;
-      if(positions.getZ(mid*(cols+1))>z)back=mid;
+      // After rotateX(-PI/2), row zero is shoreward and Z increases.
+      if(positions.getZ(mid*(cols+1))<z)back=mid;
       else front=mid;
     }
     const x0=positions.getX(left), x1=positions.getX(right);
     const z0=positions.getZ(back*(cols+1)), z1=positions.getZ(front*(cols+1));
+    // Never extrapolate a distant triangle at a boundary or on a degenerate grid.
+    if(!(x0<=x && x<=x1 && z0<=z && z<=z1 && x1>x0 && z1>z0))return ccsSeaH(x,z);
     const u=(x-x0)/(x1-x0), v=(z-z0)/(z1-z0);
     const cross=ccsSeaH(x1,z0), side=ccsSeaH(x0,z1);
     const y=u+v<=1 ? (1-u-v)*ccsSeaH(x0,z0)+u*cross+v*side
