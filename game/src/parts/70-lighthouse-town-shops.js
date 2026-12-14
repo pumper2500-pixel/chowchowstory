@@ -55,8 +55,8 @@
         const y=row<=rows ? ccsIslandHeight(r,angle) : row===rows+1 ? -1.35 : -8;
         positions.push(x,y,z);
         const patch=.42*Math.sin(3*x+z)*Math.cos(z*2)+.27*Math.cos(x-3*z);
-        const trail=ccsOceanSmooth(.45,.93,Math.abs(x-.32*Math.sin(z)))*ccsOceanSmooth(0,1,z);
-        const green=ccsOceanSmooth(.57,1.17,y+.32*patch)*(z>0 ? trail : 1);
+        const trail=ccsOceanSmooth(.45,.93,Math.abs(x-.32*Math.sin(z)))*ccsOceanSmooth(0,1,-z);
+        const green=ccsOceanSmooth(.57,1.17,y+.32*patch)*(z<0 ? trail : 1);
         tint.copy(wet).lerp(dry,ccsOceanSmooth(.02,.48,y)).lerp(grass,green).multiplyScalar(.93+.17*patch);
         colors.push(tint.r,tint.g,tint.b);
         const v=row*segments+k, next=row*segments+(k+1)%segments;
@@ -123,6 +123,25 @@
     shrubs.computeBoundingSphere();
     group.add(shrubs);
   }
+  let ccsLookout=null;
+  function ccsLookoutExit(){
+    if(!ccsLookout)return;
+    ccsLookout.root.visible=ccsLookout.visible;
+    j.yaw=Math.PI-.18;
+    j.pitch=.3;
+    Lt.position.set(42,4.4,157);
+    ccsLookout=null;
+    c0.set(0,0,0);
+  }
+  function ccsLookoutEnter(){
+    if(ccsLookout || Se)return;
+    const root=Le[0].rig.root;
+    ccsLookout={root,visible:root.visible};
+    j.yaw=.24;
+    j.pitch=.18;
+    c0.set(0,0,0);
+    De("ห้องชมวิว · เลื่อนซ้ายขวาเพื่อมองรอบเกาะ",3200);
+  }
   function ccsLighthouse() {
     if (ccsLH.g) return;
     let i = new J();
@@ -138,7 +157,47 @@
         (m.position.set(d, 1.6, u), (m.rotation.y = p), i.add(m));
       }
     const {tower,lamp,windowMat,focalHeight} = ccsLighthouseTower();
+    tower.rotation.y = Math.PI;
     tower.position.y = 1.52;
+    const wood=new X({color:0x875c37,roughness:.91});
+    const rope=new X({color:0xdac49b,roughness:1});
+    const bronze=new X({color:0x443529,roughness:.55,metalness:.45});
+    const lantern=new X({color:0xffdd9a,emissive:0xffa238});
+    const post=new re(.058,.079,.84,9);
+    const slab=new ee(1.55,.085,.41);
+    const last=[null,null];
+    for(let k=0;k<10;k++){
+      const distance=3.27+k*.42;
+      const height=ccsIslandHeight(distance,-Math.PI/2);
+      const plank=new R(slab,wood);
+      plank.position.set(0,height+.016,-distance);
+      plank.rotation.x=Math.atan2(ccsIslandHeight(distance+.2,-Math.PI/2)-ccsIslandHeight(distance-.2,-Math.PI/2),.4);
+      i.add(plank);
+      if(k%3)continue;
+      for(let side=0;side<2;side++){
+        const x=side? .87:-.87;
+        const piling=new R(post,wood);
+        piling.position.set(x,height+.34,-distance);
+        i.add(piling);
+        const top=new H(x,height+.64,-distance);
+        if(last[side]){
+          const delta=top.clone().sub(last[side]);
+          const line=new R(new re(.023,.023,delta.length(),6),rope);
+          line.position.copy(last[side]).lerp(top,.5);
+          line.quaternion.setFromUnitVectors(new H(0,1,0),delta.normalize());
+          i.add(line);
+        }
+        last[side]=top;
+        if(k===0 || k===9){
+          const glass=new R(new re(.087,.087,.18,8),lantern);
+          glass.position.set(x,height+.83,-distance);
+          const hood=new R(new re(.04,.14,.09,8),bronze);
+          hood.position.set(x,height+.965,-distance);
+          i.add(glass,hood);
+        }
+      }
+    }
+    ccsLH.lantern=lantern;
     i.add(tower);
     ccsLH.lampM = lamp;
     ccsLH.windowM = windowMat;
@@ -174,6 +233,7 @@
     ((ccsLH.g = i), (ccsLH.beam = g), (ccsLH.beamM = f), (ccsLH.glow = y), (window.__ccsLH = ccsLH));
   }
   function ccsLighthouseTick(i) {
+    if(ccsLH.lantern)ccsLH.lantern.emissiveIntensity=1.6*(1-h0.daylight.value);
     if (!ccsLH.g) return;
     const sun = Math.sin((j.time-.25)*Math.PI*2);
     const night = 1-ccsWhEase((sun+.19)/.37);
@@ -2588,7 +2648,15 @@
         a *
         aT();
       j.running && j.started && (z.energy = Math.max(0, (z.energy ?? 100) - e * 0.35 * F6() * (1 - ccsSt("stam") / 200) * (ccsHG("helmet") ? 0.5 : 1) * (ccsBuffOn("stam") ? 0.65 : 1)));
-      let u = j.started && a > 0.08 && !ho && !ccsCoaster?.riding,
+      if(ccsLookout){
+        if(Se || Math.hypot(n.pos.x-41,n.pos.z-162.5)>2.3) ccsLookoutExit();
+        else {
+          j.yaw-=s*e*1.6;
+          j.pitch=Math.max(.02,Math.min(.85,j.pitch+o*e));
+          c0.set(0,0,0);
+        }
+      }
+      let u = !ccsLookout && j.started && a > 0.08 && !ho && !ccsCoaster?.riding,
         p = j.jy > 0.42;
       (u ? O3.copy(S6).multiplyScalar(s).addScaledVector(_6, -o).normalize().multiplyScalar(d) : O3.set(0, 0, 0),
         ho || !j.started ? c0.set(0, 0, 0) : c0.lerp(O3, 1 - Math.exp(-e * (u ? 9 : 11))));
@@ -2599,11 +2667,8 @@
           w = vr(n.pos, 0.45),
           v = !Se && Math.abs(Math.hypot(n.pos.x - kn.x, n.pos.z - kn.z) - 7.31) < 0.75 && j.gy > 0.45, // v106: ข้ามขอบบ่อได้เฉพาะตอนกระโดด/ยืนอยู่บนขอบ (เดิมเดินทะลุออกจากในบ่อได้)
           _ = hl(n.pos),
-          S = (F) => ba(F.x, F.z) !== null,
-          M = (F) => Rd(F.x, F.z) !== null,
-          T = (F) => (Se ? !0 : S(F) ? S(n.pos) || M(n.pos) || j.jy > 1.2 : !(S(n.pos) && !M(F))),
+          // The island has a continuous beach. Standard obstacle checks apply across its waterline.
           A = (F) =>
-            T(F) &&
             (_ > 0.01
               ? hl(F) < _ - 1e-4 &&
                 !(Se && (F.x < Se.bounds.x0 || F.x > Se.bounds.x1 || F.z < Se.bounds.z0 || F.z > Se.bounds.z1))
@@ -2865,7 +2930,8 @@
           v = uo ? n.rig.yaw + 0.5 : j.yaw,
           _ = n.pos.x + Math.sin(v) * Math.cos(w) * b,
           S = n.pos.z + Math.cos(v) * Math.cos(w) * b,
-          M = Math.max(0.75, 1 + Math.sin(w) * b),
+          islandHeight = Se ? 0 : Math.max(0,ba(n.pos.x,n.pos.z) ?? 0),
+          M = islandHeight + Math.max(0.75, 1 + Math.sin(w) * b),
           T = _,
           A = S,
           F = Math.max(0, Math.min(1, (0.32 - w) / 0.3));
@@ -2878,10 +2944,19 @@
         if ((ccsBath || Lt.position.lerp(Xt.set(T, uo ? 1.05 : M, A), Math.min(1, e * 6)), uo)) {   // v213: อาบน้ำ = กล้องนิ่งสนิท
           let C = innerHeight < 500 && innerWidth > innerHeight ? 0.75 : 0;
           Lt.lookAt(n.pos.x + Math.cos(v) * C, 0.05 + j.jy, n.pos.z - Math.sin(v) * C);
-        } else Lt.lookAt(n.pos.x - Math.sin(j.yaw) * F * 4, 1.1 + F * 0.25, n.pos.z - Math.cos(j.yaw) * F * 4);
+        } else Lt.lookAt(n.pos.x - Math.sin(j.yaw) * F * 4, islandHeight + 1.1 + F * 0.25, n.pos.z - Math.cos(j.yaw) * F * 4);
         (ccsBath || MH(n, e), r4(), a4(n));
       }
       ccsCamPost(n, e);
+      if(ccsLookout){
+        // First-person view between the lens and the glazing in the lantern room.
+        const dx=-Math.sin(j.yaw), dz=-Math.cos(j.yaw);
+        Lt.position.set(41+.72*dx,14.64,Rt+94+.72*dz);
+        Lt.lookAt(41+8*dx,14.64-7.28*Math.tan(j.pitch-.08),Rt+94+8*dz);
+        n.rig.root.visible=false;
+
+        r4();
+      }
     }
     if ((Se && (qE -= e) < 0 && UC(), PA(e), ccsWarmShop(), ccsLighthouseTick(e), ccsDogMood(e), ccsHeldTick(), HH(e, Le[0]?.pos), eC(Math.min(0.1, e)), nP(Math.min(0.1, e)), Le[0])) {
       let s = Math.min(0.1, e);

@@ -753,6 +753,9 @@
     return e < 0 || t < 0 || e >= Gt.cols || t >= Gt.rows ? -1 : t * Gt.cols + e;
   }
   function Tk(i) {
+    if(ccsLookout)return nt("🚪 กลับลงเกาะ",ccsLookoutExit);
+    if(!Se && !j.sleeping && Math.abs(i.pos.x-41)<1.22 && Math.abs(i.pos.z-(Rt+90.5))<1.12)
+      return nt("🔭 เข้าประภาคารชมวิว",ccsLookoutEnter);
     ccsClawDaily();
     let e = i.pos;
     if (typeof ccsLifeActTop == "function" && ccsLifeActTop(i)) return;   // v217: บทเรียน/สตูดิโอ/ฟุตบอล มาก่อนทุกอย่าง

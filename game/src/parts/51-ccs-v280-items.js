@@ -217,7 +217,11 @@
     const dx=x-CCS_ISLE.x, dz=zz-CCS_ISLE.z;
     if(Math.abs(dx)>10 || Math.abs(dz)>10)return null;
     const r=Math.hypot(dx,dz), angle=Math.atan2(dz,dx);
-    return r>ccsIslandRadius(angle) ? null : ccsIslandHeight(r,angle);
+    if(r>ccsIslandRadius(angle))return null;
+    const ground=ccsIslandHeight(r,angle);
+    if(Math.abs(dx)<.78 && dz< -3 && dz> -7.28)
+      return ccsIslandHeight(-dz,-Math.PI/2)+.06;
+    return ground;
   }
   function ccsSwimTube() {
     const tube=new vt(.52,.125,16,80);
