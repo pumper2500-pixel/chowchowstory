@@ -1366,7 +1366,7 @@
       (yk.textContent = i), ccsIcoDOM(yk),
       (Ea.innerHTML = e), ccsIcoDOM(Ea), ccsNamePics(Ea),
       js.classList.add("on"),
-      ccsDescWire(Ea));   // v294: กล่องบรรยายสินค้าล่างเมนู
+      ccsDescWire(Ea), ccsPadRefocus());   // v294: กล่องบรรยายสินค้าล่างเมนู · v297: กรอบจอยตามหน้าต่างใหม่
   }
   var $h;
   function xT() {
@@ -3971,11 +3971,11 @@
   }
   function _T(i) {
     let e = ul.sell - k0("sell:" + i);
-    return `<div class="row"><span class="ic">${ccsShopPic("eggfresh") ? `<img class="shoppic" src="${ccsShopPic("eggfresh")}" alt="">` : "🥚"}</span><div><b>ขายไข่ไก่สดให้ร้าน</b><small>ฟองละ 40 💰 (กล่องส่งของ 35) \xB7 วันนี้รับอีก ${Math.max(0, e)} ฟอง \xB7 มี ${ya()} ฟอง</small></div><button data-egg="sell:${i}" ${e <= 0 || ya() <= 0 ? "disabled" : ""}>ขาย</button></div>`;
+    return `<div class="row" data-dk="sell:egg"><span class="ic">${ccsShopPic("eggfresh") ? `<img class="shoppic" src="${ccsShopPic("eggfresh")}" alt="">` : "🥚"}</span><div><b>ขายไข่ไก่สดให้ร้าน</b><small>ฟองละ 40 💰 (กล่องส่งของ 35) \xB7 วันนี้รับอีก ${Math.max(0, e)} ฟอง \xB7 มี ${ya()} ฟอง</small></div><button data-egg="sell:${i}" ${e <= 0 || ya() <= 0 ? "disabled" : ""}>ขาย</button></div>`;
   }
   function Kk() {
     let i = ul.trade - k0("trade");
-    return `<div class="row"><span class="ic"><span class="emo">🥚</span></span><div><b>เอาไข่ 3 ฟองแลกขนมปังอบใหม่</b><small>🆓 ฟรี! +45🍖 +10💪 \xB7 วันนี้แลกได้อีก ${Math.max(0, i)} ครั้ง \xB7 มี ${ya()} ฟอง</small></div><button data-egg="trade" ${i <= 0 || ya() < 3 ? "disabled" : ""}>แลก</button></div>`;
+    return `<div class="row" data-dk="trade:egg"><span class="ic"><span class="emo">🥚</span></span><div><b>เอาไข่ 3 ฟองแลกขนมปังอบใหม่</b><small>🆓 ฟรี! +45🍖 +10💪 \xB7 วันนี้แลกได้อีก ${Math.max(0, i)} ครั้ง \xB7 มี ${ya()} ฟอง</small></div><button data-egg="trade" ${i <= 0 || ya() < 3 ? "disabled" : ""}>แลก</button></div>`;
   }
   function ST(i, e) {
     document.querySelectorAll("[data-egg]").forEach((t) =>
@@ -4334,7 +4334,7 @@
       ).join("");
     (Gi(
       "ร้านสัตว์เลี้ยง 🐶",
-      `<p class="note">💰 ${z.money} \xB7 เพื่อนของน้องตอนนี้ ${e.length}/${w1} ตัว</p>${Pr.map((q, s) => `<div class="row"><span class="ic">${q.sale?.icon ?? "🐶"}</span><div><b>${q.sale?.name ?? "เพื่อน"}</b><small>ตอนนี้: ${ccsCompMode(s) === "h" ? "🏠 เฝ้าบ้าน" : "🐾 เดินตาม"}</small></div><button data-cmode="${s}">${ccsCompMode(s) === "h" ? "🐾 ให้เดินตาม" : "🏠 ให้เฝ้าบ้าน"}</button></div>`).join("")}${t}<button class="catbtn" id="toCatFood">🐱 ซื้ออาหารแมว</button><button class="catbtn" id="toToys">🧸 ดูของเล่น ตุ๊กตา ขนม</button>`,
+      `<p class="note">💰 ${z.money} \xB7 เพื่อนของน้องตอนนี้ ${e.length}/${w1} ตัว</p>${Pr.map((q, s) => `<div class="row" data-dk="pal:${q.sale?.key ?? ""}"><span class="ic">${q.sale?.icon ?? "🐶"}</span><div><b>${q.sale?.name ?? "เพื่อน"}</b><small>ตอนนี้: ${ccsCompMode(s) === "h" ? "🏠 เฝ้าบ้าน" : "🐾 เดินตาม"}</small></div><button data-cmode="${s}">${ccsCompMode(s) === "h" ? "🐾 ให้เดินตาม" : "🏠 ให้เฝ้าบ้าน"}</button></div>`).join("")}${t}<button class="catbtn" id="toCatFood">🐱 ซื้ออาหารแมว</button><button class="catbtn" id="toToys">🧸 ดูของเล่น ตุ๊กตา ขนม</button>`,
     ),
       document.querySelectorAll("[data-dog]").forEach((n) =>
         n.addEventListener("click", () => {
@@ -4373,7 +4373,7 @@
           // v284: ร้านถูกจัง! ของกิน → 2 ปุ่มชัด ๆ “กินเลย” / “เข้าเป้” · ของที่ใช้ทำอาหารได้มีป้าย 🍳
           if (i.def.id === "grocery" && !p && ccsItemKind(a.key) === "food") {
             let dis = z.money < a.price ? "disabled" : "", ck = ccsRecipesUsing(a.key);
-            return `<div class="row" data-dk="${a.key}"><span class="ic">${f}</span><div><b>${h}</b><small>${a.price} 💰${d ? " \xB7 " + d : ""}</small>${ck ? `<small class="ckuse"><img class='ckic' src='ui/ck_tomatoegg.webp' alt=''> ใช้ทำ: ${ck}</small>` : ""}</div><div class="buy2"><button data-ware="${c}" data-how="eat" ${dis}>🍽️ กินเลย</button><button class="pk" data-ware="${c}" data-how="pack" ${dis}>🎒 เข้าเป้</button></div></div>`;
+            return `<div class="row" data-dk="${a.key}"><span class="ic">${f}</span><div><b>${h}</b><small>${a.price} 💰${d ? " \xB7 " + d : ""}</small>${ck ? `<small class="ckuse"><img class='ckic' src='ui/ck_tomatoegg.webp' alt=''> ใช้ทำ: ${ck}</small>` : ""}</div><button data-ware="${c}" data-ask="1" ${dis}>ซื้อ</button></div>`;   // v297: ปุ่มเดียว กดแล้วค่อยเลือก กินเลย / เก็บเข้าเป้
           }
           return `<div class="row" data-dk="${a.key}"><span class="ic">${f}</span><div><b>${h}</b><small>${p ? "✅ มีแล้ว" : a.price + " 💰"}${d ? " \xB7 " + d : ""}</small></div><button data-ware="${c}" ${(!p && z.money < a.price) || tl ? "disabled" : ""}>${m}</button></div>`;
         })
@@ -4383,7 +4383,7 @@
           ? `<button class="catbtn" id="toCat">📖 แคตตาล็อกแต่งตัวน่ารัก (หมวก ${Qk.hat} แบบ \xB7 แว่น \xB7 หนวด)</button>`
           : "",
       r = i.def.id === "grocery" ? _T("grocery") : "",
-      tb = i.def.id === "grocery" ? ccsMiniRowsHTML() + `<p class="note ckhint">🍽️ กินเลย = น้องคาบมากินทันที · 🎒 เข้าเป้ = เก็บไว้ในเป้ (ของที่มีป้าย <img class='ckic' src='ui/ck_tomatoegg.webp' alt=''> เอาไปทำอาหารที่ครัวข้างบ้านได้)</p>` : "";
+      tb = i.def.id === "grocery" ? ccsMiniRowsHTML() + `<p class="note ckhint">กด “ซื้อ” แล้วเลือก 🍽️ กินเลย หรือ 🎒 เก็บเข้าเป้ (ของที่มีป้าย <img class='ckic' src='ui/ck_tomatoegg.webp' alt=''> เอาไปทำอาหารที่ครัวข้างบ้านได้)</p>` : "";
     (Gi(`${i.def.name} 🛍`, `<p class="note">💰 ${z.money}</p>${tb}${o}${s}${r}`),
       document.querySelectorAll("[data-mini]").forEach((b) => b.addEventListener("click", () => ccsMiniStart(b.dataset.mini))),
       r && ST(i.inside.keeperSpot, () => v1(i)),
@@ -4393,6 +4393,11 @@
       document.querySelectorAll("[data-ware]").forEach((a) =>
         a.addEventListener("click", () => {
           let c = t[+a.dataset.ware];
+          if (a.dataset.ask) return void ccsBuyAsk(c, (how) => {
+            ccsBuyHow = how;
+            try { P1({ key: c.key, label: c.label, price: c.price }); } finally { ccsBuyHow = null; }
+            v1(i, e);
+          }, () => v1(i, e));
           ccsBuyHow = a.dataset.how ?? null;
           try { P1({ key: c.key, label: c.label, price: c.price }); } finally { ccsBuyHow = null; }
           ( c.key === "bath" && ccsBath ? qs() : c.key === "mag" && ccsMagOpen ? ((ccsMagOpen = !1), ccsMagPanel(() => v1(i, e))) : v1(i, e)); // v204: อาบน้ำ → ปิดเมนูแล้วตัดไปที่อ่างเลย · v105: ซื้อแล้วอยู่หน้าเดิม (ไม่เด้งกลับหน้ารับเลี้ยง)

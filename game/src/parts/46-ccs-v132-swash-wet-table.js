@@ -220,7 +220,7 @@
     return (
       `<p class="note">🐚 รับซื้อของเกยตื้นริมหาด (เก็บได้ทุกเช้าและหลังฝนหยุด)</p>` +
       Object.keys(ccsBeachPrice)
-        .map((k, i) => `<div class="row"><span class="ic">${(typeof ccsStallPic == "function" && ccsStallPic("@" + k) && `<img class="shoppic" src="${ccsStallPic("@" + k)}" alt="">`) || ccsLootDef[k].ic}</span><div><b>ขาย${ccsLootDef[k].n}</b><small>ชิ้นละ ${ccsBeachPrice[k]} 💰 · มี ${have[i]} ชิ้น</small></div><button class="buy" data-bsell="${k}" ${have[i] > 0 ? "" : "disabled"}>ขาย 1</button></div>`)
+        .map((k, i) => `<div class="row" data-dk="sell:ing:${k}"><span class="ic">${(typeof ccsStallPic == "function" && ccsStallPic("@" + k) && `<img class="shoppic" src="${ccsStallPic("@" + k)}" alt="">`) || ccsLootDef[k].ic}</span><div><b>ขาย${ccsLootDef[k].n}</b><small>ชิ้นละ ${ccsBeachPrice[k]} 💰 · มี ${have[i]} ชิ้น</small></div><button class="buy" data-bsell="${k}" ${have[i] > 0 ? "" : "disabled"}>ขาย 1</button></div>`)
         .join("") +
       `<button class="buy wide" data-bsell="all" ${tot > 0 ? "" : "disabled"}>💰 ขายทั้งหมด (+${tot} 💰)</button>`
     );

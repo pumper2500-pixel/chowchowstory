@@ -559,3 +559,12 @@ img.ckic{width:18px;height:18px;object-fit:contain;vertical-align:-4px}
 /* v296: กล่องคำพูดค่อย ๆ โผล่/จางหาย */
 #bubble{transition:opacity .45s ease,scale .45s cubic-bezier(.2,.9,.3,1.25);scale:.88;transform-origin:50% 100%}
 #bubble.on{scale:1}
+/* v297: หน้าต่างเลือก กินเลย / เก็บเข้าเป้ */
+.askbuy{display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px;background:#fff;border:2.5px solid #e4d3b2;border-radius:18px;padding:14px 16px;margin:4px 0 12px}
+.askbuy .abpic{width:96px;height:96px;display:grid;place-items:center;background:#fff3dc;border-radius:16px}
+.askbuy .abpic img{max-width:88px;max-height:88px;object-fit:contain}.askbuy .abpic .emo{font-size:54px}
+.askbuy b{font:700 19px/1.3 Mitr,sans-serif}.askbuy p{margin:4px 0 0;font:400 14.5px/1.55 Mitr,sans-serif;color:#4b2c10}
+.askbuy .abcnt{background:#fff3dc;border-radius:99px;padding:3px 10px;font-weight:600}
+.askbtns{display:flex;flex-direction:column;gap:10px}
+.askbtns button{font:700 17px Mitr,sans-serif;padding:12px 14px;border-radius:16px;border:3px solid var(--ink);background:#ffd23f;box-shadow:0 4px 0 var(--ink);cursor:pointer}
+.askbtns button.pk{background:#8fd3ff}.askbtns button.ghost{background:#f1ebe0}

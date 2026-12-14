@@ -169,7 +169,29 @@
     "ing:kelp": "สาหร่ายสดเขียวลื่น ๆ ลุงทะเลรับซื้อ กลิ่นทะเลแท้ ๆ ติดมือไปทั้งวัน",
     "ing:pearl": "ไข่มุกขาวนวล หายากและราคาดีที่สุดบนหาด เจอแล้วอย่าเผลอให้น้องกลืนนะ",
   };
-  // ---- 🎩 แคตตาล็อกแต่งตัว (หมวก แว่น หน้า) ----
+  // ---- v297: ตู้กดน้ำ · อาหารแมว · เหยื่อวาฬ · ชามผสมขนม · ขายของ · งานพิเศษ · เพื่อนที่รับเลี้ยงแล้ว ----
+  Object.assign(CCS_DESC, {
+    "vm:water": "น้ำแร่จากญี่ปุ่นขวดใส กดปุ๊บหล่นตึ้ง! น้องสะดุ้งทุกครั้งทั้งที่ได้ยินมาร้อยรอบแล้ว",
+    "vm:dk:milk": "นมกล่องเย็นเจี๊ยบจากตู้ หมาหลายตัวย่อยนมไม่ได้ ท้องเสียได้ ซื้อไปฝากคนในเมืองจะดีกว่านะ",
+    "vm:dk:soda": "น้ำอัดลมส้มซ่าซ่า เปิดกระป๋องดังฟู่ แต่น้ำตาลกับฟองซ่าไม่ใช่ของน้อง ให้เป็นของฝากดีกว่า",
+    catfood: "อาหารแมวสูตรปลาถุงเล็ก คาบไปให้แมวในเมือง แมวจะยอมให้น้องเดินตามแบบไม่เมินอีกต่อไป (มั้ง)",
+    "bait:salmon": "แซลมอนทั้งตัวสำหรับฝูงออร์กา โยนปุ๊บน้ำแตกกระจาย ออร์กายกหัวอ้าปากรอเหมือนลูกหมาขอขนม",
+    "bait:squid": "ปลาหมึกสดสำหรับวาฬนำร่อง มากันทั้งครอบครัว เหมือนนัดกินข้าวเย็นวันอาทิตย์",
+    "bait:giant": "หมึกยักษ์สำหรับวาฬสเปิร์มที่อยู่กลางทะเลลึก โยนแล้วรอหน่อย ตัวใหญ่ว่ายช้าแต่มาแน่นอน",
+    "bait:smallfish": "ซาร์ดีนตัวจิ๋วมัดเชือกเป็นพวง ครอบครัวโลมาปากขวดได้กลิ่นปุ๊บรีบมา แล้วโชว์กระโดดหมุนตัวขอบคุณ",
+    "tr:kelp_cookie": "คุกกี้สาหร่ายกรอบ ๆ กลิ่นทะเลแท้ กินแล้วว่ายน้ำปรู๊ดเหมือนติดใบพัด",
+    "tr:salmon_biscuit": "บิสกิตแซลมอนกลิ่นหอม กินแล้วตาคมเล็งประตูแม่นขึ้น พี่บอลยังต้องระวัง",
+    "tr:pearl_jelly": "เจลลี่ไข่มุกเด้งดึ๋ง กินแล้ววิ่งไม่ค่อยเหนื่อย (ไข่มุกไม่ได้อยู่ข้างในจริงนะ แค่ชื่อเก๋)",
+    "tr:whale_cake": "เค้กวาฬฉลองมิตรภาพแห่งท้องทะเล กินแล้ววาฬทุกตัวรักน้องเป็นสองเท่า",
+    "sell:ing:shell": "เอาเปลือกหอยที่เก็บได้ริมหาดมาขาย ลุงทะเลเอาไปทำโมบายแขวนหน้าร้าน",
+    "sell:ing:kelp": "ขายสาหร่ายสดให้ลุงทะเล ลุงบอกว่าเอาไปทำซุป (แต่แอบเห็นเอาไปพอกหน้า)",
+    "sell:ing:pearl": "ไข่มุกราคาดีที่สุดบนหาด ขายแล้วกระเป๋าตุงทันที จะเก็บไว้เป็นของสะสมก็ได้นะ",
+    "sell:egg": "ขายไข่ไก่สดจากเล้าข้างบ้าน ร้านรับซื้อวันละไม่กี่ฟอง ไข่ใครฟองโตกว่ากันเถียงกันได้ทั้งวัน",
+    "trade:egg": "เอาไข่ 3 ฟองแลกขนมปังอบใหม่ฟรี ๆ แลกกันแบบชาวบ้าน ไม่ต้องใช้เงินสักบาท",
+    "job:deliver": "คาบกล่องพัสดุไปส่งหน้าร้าน ห้ามแอบเปิดดูนะ (ถึงจะมีกลิ่นขนมลอยออกมาก็ตาม)",
+    "job:litter": "เก็บขยะทิ้งให้ถูกถัง ขวดไปถังขวด เศษอาหารไปถังเศษอาหาร เมืองสะอาด น้องได้เงิน",
+    "job:letter": "คาบจดหมายไปส่งตามบ้าน บุรุษไปรษณีย์ขนฟูที่น่ารักที่สุดในเมือง",
+  });
   Object.assign(CCS_DESC, {
     "cc:Hat_01": "บักเก็ตสีฟ้าสไตล์เที่ยวทะเล กันแดดได้ กันคนจำหน้าไม่ได้",
     "cc:Hat_02": "หมวกลายธง ใส่แล้วพร้อมเชียร์ทุกการแข่งขัน แม้จะไม่รู้ว่าใครแข่งกับใคร",
@@ -299,7 +321,7 @@
   // คำบรรยายของคีย์ (ของในร้าน hat:cc:… ใช้คำบรรยายแคตตาล็อกเดียวกัน)
   function ccsDescOf(k) {
     if (!k) return "";
-    return CCS_DESC[k] ?? (k.startsWith("hat:cc:") ? CCS_DESC[k.slice(4)] : null) ?? (k.startsWith("food:") ? CCS_DESC[k.slice(5)] : null) ?? "";
+    return CCS_DESC[k] ?? (k.startsWith("hat:cc:") ? CCS_DESC[k.slice(4)] : null) ?? (k.startsWith("food:") ? CCS_DESC[k.slice(5)] : null) ?? (k.startsWith("pal:") ? CCS_DESC["dog:" + k.slice(4)] : null) ?? "";
   }
   // ---- กล่องบรรยายล่างเมนู: แตะ/ชี้/เลื่อนจอยไปที่แถวไหน กล่องด้านล่างแสดงคำบรรยายของแถวนั้น ----
   var ccsDescSel = {};
@@ -335,7 +357,7 @@
     root.appendChild(box);
     let title = document.getElementById("ptitle")?.textContent ?? "",
       show = (r, keep) => {
-        rows.forEach((q) => q.classList.toggle("dsel", q === r));
+        rows.forEach((q) => q.classList.toggle("dsel", !keep && q === r));
         let k = r.dataset.dk,
           nm = r.querySelector("b")?.childNodes[0]?.textContent?.trim() ?? "",
           cnt = ccsDescCount(k);
@@ -346,11 +368,11 @@
     show(start, !0);
     root.__descShow = (el) => {
       let r = el?.closest?.(".row[data-dk]");
-      r && rows.includes(r) && show(r);
+      r && rows.includes(r) ? (show(r), r.scrollIntoView({ block: "nearest" })) : rows.forEach((q) => q.classList.remove("dsel"));   // จอยไปปุ่มอื่น (✕ ขาย ให้เดินตาม) → กรอบแถวหายไป เหลือกรอบเดียว
     };
     for (let r of rows) {
       r.addEventListener("click", (e) => e.target.closest("button") || show(r));
-      r.addEventListener("pointerenter", (e) => e.pointerType === "mouse" && (document.querySelectorAll("#pbody .padfocus").forEach((b) => b.classList.remove("padfocus")), show(r)));
+      r.addEventListener("pointerenter", (e) => e.pointerType === "mouse" && (document.querySelectorAll("#panel .padfocus").forEach((b) => b.classList.remove("padfocus")), show(r)));
       r.addEventListener("focusin", () => show(r));
     }
   }
@@ -416,4 +438,39 @@
   function ccsPoseShadowTick() {
     for (let d of Le) d?.rig?.poseMesh && ccsPoseDepth(d.rig.poseMesh);
     if (typeof Pr != "undefined") for (let c of Pr) c?.rig?.poseMesh && ccsPoseDepth(c.rig.poseMesh);
+  }
+  // ---- v297: ซื้อของกิน → หน้าต่างเลือก "กินเลย / เก็บเข้าเป้" (ปุ่มเดียวต่อแถว ใช้จอยง่าย) ----
+  function ccsBuyAsk(w, done, back) {
+    let m = w.label.match(/^(.*?)\s*((?:\p{Extended_Pictographic}|‍|️)+)\s*(?:\((.*)\))?\s*$/u),
+      nm = m ? m[1] : w.label,
+      tag = m?.[3] ?? "",
+      pic = ccsShopPic(w.key),
+      ic = pic ? `<img src="${pic}" alt="">` : `<span class="emo">${m?.[2] ?? "🛒"}</span>`,
+      cnt = ccsDescCount(w.key),
+      ck = typeof ccsRecipesUsing == "function" ? ccsRecipesUsing(w.key) : "";
+    Gi(
+      "🛒 ซื้อ" + nm,
+      `<div class="askbuy"><div class="abpic">${ic}</div><b>${nm}</b><small>${w.price} 💰${tag ? " · " + tag : ""}</small><p>${ccsDescOf(w.key)}</p>${ck ? `<small class="ckuse"><img class='ckic' src='ui/ck_tomatoegg.webp' alt=''> ใช้ทำ: ${ck}</small>` : ""}${cnt ? `<small class="abcnt">${cnt}</small>` : ""}</div>` +
+        `<div class="askbtns"><button data-abhow="eat">🍽️ กินเลย</button><button class="pk" data-abhow="pack">🎒 เก็บเข้าเป้</button><button class="ghost" data-abback="1">↩️ กลับ</button></div>`,
+    );
+    document.querySelectorAll("[data-abhow]").forEach((b) => b.addEventListener("click", () => done(b.dataset.abhow)));
+    document.querySelector("[data-abback]")?.addEventListener("click", () => (ke("pop"), back()));
+  }
+  // ---- v297: จอย: หน้าต่างเปลี่ยน/วาดใหม่ → กรอบเขียวยังอยู่ปุ่มที่ถูกต้องเสมอ (ไม่มีปุ่มที่ถูกเลือกแบบมองไม่เห็น) ----
+  var ccsPadTitle = "", ccsPadMem = {};
+  function ccsPadRefocus() {
+    let t = yk.textContent, same = t === ccsPadTitle;
+    !same && gr >= 0 && (ccsPadMem[ccsPadTitle] = gr);   // จำปุ่มที่เลือกไว้ของหน้าต่างเดิม (กลับมาแล้วอยู่ที่เดิม)
+    ccsPadTitle = t;
+    if (gr < 0 || !js.classList.contains("on")) return;
+    let r = eA();
+    if (!r.length) return void (gr = -1);
+    if (!same) {
+      let k = r.findIndex((b) => Ea.contains(b));
+      gr = ccsPadMem[t] ?? (k < 0 ? 0 : k);
+    }
+    gr = Math.min(gr, r.length - 1);
+    r.forEach((l, h) => l.classList.toggle("padfocus", h === gr));
+    r[gr].scrollIntoView?.({ block: "nearest" });
+    Ea.__descShow?.(r[gr]);
   }

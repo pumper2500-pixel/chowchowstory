@@ -267,7 +267,7 @@
       `<p class="note">${i}<br>วัตถุดิบ: ${Object.keys(ccsIngN).map((e) => `${ccsIngN[e]} ${ccsIngHave(e)}`).join(" · ")}<br>ของเกยตื้นมีริมหาดทุกเช้าและหลังฝนหยุด · ทำขนมใหม่จะแทนบัฟเดิม</p>${ccsTreatDef
         .map((e) => {
           let t = Object.entries(e.c).every(([n, s]) => ccsIngHave(n) >= s);
-          return `<div class="row"><div class="ic">${e.ic}</div><div class="nm"><b>${e.n}</b><small>${e.d} · ${Object.entries(e.c).map(([n, s]) => `${ccsIngN[n]} ${ccsIngHave(n)}/${s}`).join(" ")}</small></div><button class="buy" data-treat="${e.id}" ${t ? "" : "disabled"}>ทำ</button></div>`;
+          return `<div class="row" data-dk="tr:${e.id}"><div class="ic">${e.ic}</div><div class="nm"><b>${e.n}</b><small>${e.d} · ${Object.entries(e.c).map(([n, s]) => `${ccsIngN[n]} ${ccsIngHave(n)}/${s}`).join(" ")}</small></div><button class="buy" data-treat="${e.id}" ${t ? "" : "disabled"}>ทำ</button></div>`;
         })
         .join("")}`,
     ),

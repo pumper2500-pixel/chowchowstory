@@ -91,7 +91,7 @@
     "ตับไก่ย่าง": "chk_liver", "ข้าวอบไก่ย่าง": "chk_rice", "อกไก่ย่าง": "chk_breast",
     "ขนมปังแถว": "bak_loaf", "เพรทเซลเนยสด": "bak_pretzel", "ชีสเค้กสูตรน้องหมา": "bak_cheesecake", "วาฟเฟิล": "bak_waffle", "พายไก่": "bak_pie",
     "หญ้าทะเลสด": "sea_seagrass", "แซลมอนทั้งตัว (เหยื่อออร์กา)": "sea_salmonbait", "ปลาหมึกสด (เหยื่อวาฬนำร่อง)": "sea_squid",
-    "หมึกยักษ์ (เหยื่อวาฬสเปิร์ม)": "sea_giant", "เรือซาชิมิ (ลวกสุกให้น้อง)": "sea_sashimi", "ปลาทูนึ่ง (แกะก้าง)": "sea_mackerel",
+    "หมึกยักษ์ (เหยื่อวาฬสเปิร์ม)": "sea_giant", "ปลาซาร์ดีนสด (เหยื่อโลมา)": "sea_sardine", "เรือซาชิมิ (ลวกสุกให้น้อง)": "sea_sashimi", "ปลาทูนึ่ง (แกะก้าง)": "sea_mackerel",
     "แซลมอนย่าง": "sea_grillsalmon", "ปลานิลนึ่ง": "sea_tilapia", "กุ้งลวก": "sea_shrimp", "ซุปปลา": "sea_soup",
     // ของเกยตื้นที่ขายให้ลุงทะเล
     "@shell": "sea_shell", "@kelp": "sea_kelp", "@pearl": "sea_pearl",
