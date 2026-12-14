@@ -291,15 +291,41 @@
       ((t.ph = d > u ? "dive" : "aim"), (t.t = 0), (t.shooter = d > u ? "cpu" : "me"), ccsPKUI());
     }
   }
+  // v286: ตาข่ายประตูชนได้จริง — ข้าง 2 ฝั่ง + ด้านหลัง · ลูกเข้าทางปากประตูเท่านั้นถึงจะเป็นโกล
+  function ccsGoalNets(t, n) {
+    let pp = t.pp ?? (t.pp = n.pos.clone()), br = 0.3;
+    for (let g of tb) {
+      let w2 = g.w / 2, dx = (n.pos.x - g.x0) * g.side, dz = n.pos.z - xt.z, px = (pp.x - g.x0) * g.side, pz = pp.z - xt.z;
+      // ข้ามเส้นประตูเข้าทางปาก → จำไว้ว่าเข้าโกลถูกต้อง
+      px < 0 && dx >= 0 && Math.abs(dz) < w2 && n.y < g.h && (t.entered = g.side);
+      dx < -0.6 && t.entered === g.side && (t.entered = 0);
+      if (n.y > g.h + 0.2 || dx < 0 || dx > g.depth + br + 0.4) continue;
+      let inW = Math.abs(pz) < w2;
+      // ตาข่ายข้าง
+      if (dx > 0.05) {
+        if (inW && Math.abs(dz) > w2 - br) ((n.pos.z = xt.z + Math.sign(dz) * (w2 - br)), (n.vel.z = -n.vel.z * 0.25), (n.vel.x *= 0.7));
+        else if (!inW && Math.abs(dz) < w2 + br) ((n.pos.z = xt.z + Math.sign(pz || dz) * (w2 + br)), (n.vel.z = -n.vel.z * 0.3), (n.vel.x *= 0.8));
+      }
+      // ตาข่ายหลัง
+      if (Math.abs(n.pos.z - xt.z) < w2 + br) {
+        if (px <= g.depth && dx > g.depth - br) ((n.pos.x = g.x0 + g.side * (g.depth - br)), (n.vel.x = -n.vel.x * 0.2));
+        else if (px > g.depth && dx < g.depth + br) ((n.pos.x = g.x0 + g.side * (g.depth + br)), (n.vel.x = -n.vel.x * 0.3));
+      }
+    }
+    t.pp.copy(n.pos);
+  }
   function xA(i, e) {
     if ((gA(i), !fo)) return;
     ccsPKTick(i, e);
     let t = fo,
       n = t.ball;
     t.cool -= i;
+    ccsGoalNets(t, n);
     let s = n.pos.x - xt.x,
       o = n.pos.z - xt.z;
-    if (t.cool <= 0 && Math.abs(o) < 2 && Math.abs(s) > Yc + 0.3 && Math.abs(s) < Yc + 3 && n.y < 2.2) {
+    // v286: นับประตูเฉพาะลูกที่ข้ามเส้นประตูเข้าทางปากประตูจริง (ทะลุตาข่ายข้าง/หลังไม่นับ)
+    if (t.cool <= 0 && t.entered === (s > 0 ? 1 : -1) && Math.abs(o) < 2 && Math.abs(s) > Yc + 0.3 && Math.abs(s) < Yc + 3 && n.y < 2.2) {
+      t.entered = 0;
       let r = s > 0 ? 0 : 1;
       (t.score[r]++,
         P4(),

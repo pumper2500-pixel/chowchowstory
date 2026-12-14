@@ -825,7 +825,7 @@
       if (e.distanceTo(h.exit) < 1.4)
         return nt("🚪 ออกจากร้าน", () => TT(f));
       for (let d of h.wares)
-        if (e.distanceTo(d.pos) < 1.15) {
+        if (!1 && e.distanceTo(d.pos) < 1.15) { // v286: ปิดการซื้อจากชั้นวาง → ซื้อจากเมนูเจ้าของร้านอย่างเดียว
           let u = d.key.startsWith("hat:") && (z.hats ?? []).includes(d.key.slice(4));
           return nt(
             u
@@ -5021,7 +5021,7 @@
         album: () => ccsAlbum(),
         pk: () => ccsPK,
         pkStart: () => ccsPKStart(),
-        fbMenu: () => ccsFBMenu(), fbCrowd: () => ccsCrowd, fbCheer: (r) => ccsCrowdCheer(2.4, r), mini: (id) => ccsMiniStart(id), miniS: () => ccsMini, miniEnd: () => ccsMiniEnd(1), kitchen: () => ccsKitchen, kitchenMenu: () => ccsKitchenMenu(), pantryMigrate: () => ccsPantryMigrate(), pack: () => ccsPack(), packMenu: () => ccsPackMenu(), cook: (id) => ccsKitchenCook(id), socSim: (dt) => (ccsSocTick(dt), JH(dt, Le[0]), xA(dt, Le[0])), fb: () => ccsFB, soc: () => ccsSoc, socStart: (l) => ccsSocStart(l),
+        fbMenu: () => ccsFBMenu(), enterShopId: (id) => MT(zn.find((q) => q.def.id === id)), inShop: () => !!Se, ballSim: (dt) => (JH(dt, Le[0]), xA(dt, Le[0])), fbo: () => fo, goals: () => tb, fbCrowd: () => ccsCrowd, fbCheer: (r) => ccsCrowdCheer(2.4, r), mini: (id) => ccsMiniStart(id), miniS: () => ccsMini, miniEnd: () => ccsMiniEnd(1), kitchen: () => ccsKitchen, kitchenMenu: () => ccsKitchenMenu(), pantryMigrate: () => ccsPantryMigrate(), pack: () => ccsPack(), packMenu: () => ccsPackMenu(), cook: (id) => ccsKitchenCook(id), socSim: (dt) => (ccsSocTick(dt), JH(dt, Le[0]), xA(dt, Le[0])), fb: () => ccsFB, soc: () => ccsSoc, socStart: (l) => ccsSocStart(l),
         pkInput: (k) => ccsPKInput(k),
         pkNpc: () => ccsPKNpc,
         pkTick: (d) => ccsPKTick(d, Le[0]),

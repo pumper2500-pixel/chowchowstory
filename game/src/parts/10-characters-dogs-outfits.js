@@ -4490,11 +4490,8 @@ ${ccsLifeGL}
             O.castShadow = !0;
           }),
           r.add(te));
-        let Y = new R(new Te(petshop?Math.min(.62,pitch-.09):.62, petshop?.15:.22), new be({ map: ei(`${k.price}฿`, 16777215, 2366485, 192, 72) }));
-        (Y.position.set(L - Math.sin($) * 0.62, petshop?itemY-.095:itemY-.19, q - Math.cos($) * 0.62),
-          (Y.rotation.y = $),
-          r.add(Y),
-          I.push({ key: k.key, label: k.label, price: k.price, pos: new H(L, 0, q).add(t), mesh: te }));
+        // v286: เอาป้ายราคาสีขาวบนชั้นออก (ซื้อได้จากเมนูเจ้าของร้านอย่างเดียว) · โมเดลสินค้ายังวางบนชั้นเหมือนเดิม
+        I.push({ key: k.key, label: k.label, price: k.price, pos: new H(L, 0, q).add(t), mesh: te });
       }),
       e.add(r),
       {

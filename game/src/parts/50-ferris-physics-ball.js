@@ -1272,11 +1272,27 @@
         (s(1) || s(9)) && qs());
     } else if (C0() || ccsMoreOpen()) {
       let r = eA(),
+        // v286: กล่องที่เลื่อนได้ของเมนู (แผงร้าน/กิจกรรม/เมนู ☰) — ให้จอยเลื่อนลงได้สุดทุกเมนู
+        box = (() => {
+          let el = (gr >= 0 && r[gr]) || (C0() ? document.getElementById("pbody") : document.getElementById("more"));
+          for (; el && el !== document.body; el = el.parentElement) {
+            let cs = getComputedStyle(el);
+            if (/(auto|scroll)/.test(cs.overflowY) && el.scrollHeight > el.clientHeight + 2) return el;
+          }
+          return null;
+        })(),
+        canDown = box && box.scrollTop + box.clientHeight < box.scrollHeight - 4,
+        canUp = box && box.scrollTop > 4,
         a = (c) => {
-          r.length &&
-            ((gr = (gr + c + r.length) % r.length),
-            r.forEach((l, h) => l.classList.toggle("padfocus", h === gr)),
-            r[gr].scrollIntoView({ block: "nearest" }));
+          if (!r.length) return;
+          let nx = gr + c;
+          // สุดปุ่มแล้วแต่ยังมีเนื้อหาข้างล่าง/บน (เช่นแถวที่ปุ่มกดไม่ได้) → เลื่อนหน้าแทนการวนกลับ
+          if (gr >= 0 && (nx >= r.length || nx < 0) && (c > 0 ? canDown : canUp)) return void box.scrollBy({ top: c * box.clientHeight * 0.6, behavior: "smooth" });
+          gr = (nx + r.length) % r.length;
+          r.forEach((l, h) => l.classList.toggle("padfocus", h === gr));
+          r[gr].scrollIntoView({ block: "nearest", behavior: "smooth" });
+          // มีแถวที่กดไม่ได้คั่นอยู่ → เลื่อนให้เห็นแถวถัดไปด้วย
+          box && c > 0 && gr === r.length - 1 && canDown && box.scrollBy({ top: box.clientHeight * 0.35, behavior: "smooth" });
         },
         ly = t(e.axes[1] ?? 0),
         lx = t(e.axes[0] ?? 0),
@@ -1291,6 +1307,10 @@
       // สติ๊กซ้ายขึ้น/ลง = เลื่อนทีละช่อง (ค้างไว้เลื่อนต่อทุก 0.22 วิ)
       let now = performance.now(), sy = ly > 0.6 ? 1 : ly < -0.6 ? -1 : 0;
       sy && (!ccsPadRep.y || now - ccsPadRep.t > (ccsPadRep.y === sy ? 220 : 0)) ? (a(sy), (ccsPadRep.y = sy), (ccsPadRep.t = now)) : sy || (ccsPadRep.y = 0);
+      // สติ๊กขวาขึ้น/ลง = เลื่อนหน้าเมนูอิสระ · LB/RB = เลื่อนทีละหน้า
+      let ry = t(e.axes[3] ?? 0);
+      box && Math.abs(ry) > 0.25 && (box.scrollTop += ry * 14);
+      box && (s(5) && box.scrollBy({ top: box.clientHeight * 0.8, behavior: "smooth" }), s(4) && box.scrollBy({ top: -box.clientHeight * 0.8, behavior: "smooth" }));
       (s(13) && a(1),
         s(12) && a(-1),
         rng ? ((s(15) || lx > 0.6) && nudge(1), (s(14) || lx < -0.6) && nudge(-1)) : (s(15) && a(1), s(14) && a(-1)),
@@ -1315,8 +1335,8 @@
         s(9) && j.started && (document.getElementById("moreBtn").click(), (gr = -1)),
         j.started && (s(14) && ccsBagCycle(-1), s(15) && ccsBagCycle(1), s(13) && ccsBagCycle(0))); // v86: D-pad ◀▶ เลือกของในกระเป๋า, ▼ ยกเลิก
     return (
-      s(4) && it("zout").click(),
-      s(5) && it("zin").click(),
+      !(C0() || ccsMoreOpen()) && s(4) && it("zout").click(), // v286: ในเมนู LB/RB ใช้เลื่อนหน้าแทนซูม
+      !(C0() || ccsMoreOpen()) && s(5) && it("zin").click(),
       (xE = (e.buttons[7]?.value ?? 0) > 0.35),
       s(10) && O4(!A1),
       { lx: t(e.axes[0] ?? 0), ly: t(e.axes[1] ?? 0), rx: t(e.axes[2] ?? 0), ry: t(e.axes[3] ?? 0) }
