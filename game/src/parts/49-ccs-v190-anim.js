@@ -1048,6 +1048,7 @@
       rec && Object.assign(rec, { x: t.x, y: t.y, z: t.z, r: t.r });
       _t(z);
     }
+    if(o.k==="fairKoi")w.removeFromParent();
     if (o.hold && ccsHold === o.hold) {
       let h = o.hold;
       ((h.w = w), (h.wy = w.position.y), (h.wr = w.rotation.y), (h.home = ccsAtHome()), ccsHoldEnd());
@@ -2089,6 +2090,10 @@
   }
   // คืนฟังก์ชันสร้างโมเดลอาหารจริงของเมนูนี้ (ไม่มี → null)
   function ccsFoodFn(k) {
+    if(k==="dk:ribeye"||k==="dk:tbone"){
+      const model=k==="dk:ribeye"?"Meat_Steak_1":"Meat_Steak_2";
+      return ()=>vp[model]?je(model,.44):ccsMarketFood(k,true);
+    }
     if (ccsHasMarketFood(k)) return () => ccsMarketFood(k);
     const pastry = ccsPastryKind(k);
     if (pastry) return () => ccsPastryModel(pastry);

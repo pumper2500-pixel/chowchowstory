@@ -12,19 +12,19 @@
   };
   const ccsHasMarketFood = key => Object.prototype.hasOwnProperty.call(ccsMarketRecipes,key);
   const ccsMarketFoodCache = new Map();
-  function ccsMarketFood(key) {
-    const kind = ccsMarketRecipes[key];
+  function ccsMarketFood(key,cooked=false) {
+    const kind = ccsMarketRecipes[key],cacheKey=cooked?"cooked:"+kind:kind;
     if(key==="dk:sashimi"&&ccsBoardwalkModels.has("sashimi-plate"))
       return ccsFitBoardwalkArt(ccsBoardwalkModels.get("sashimi-plate"),.64);
     // Where the original menu shows a rendered asset, use that same asset in the scene.
     const original=g4("grocery").find(item=>item.key===key);
-    if(original && (!ccsMartEmo[key] || key==="dk:milk" || key==="dk:roastchk")){
+    if(!cooked && original && (!ccsMartEmo[key] || key==="dk:milk" || key==="dk:roastchk")){
       const source=original.make();
       if(source && !new mt().setFromObject(source).isEmpty())return source;
     }
     if (kind === "loaf") return ccsPastryModel(kind);
     if (kind === "fish") return ccsFishModel("mackerel");
-    if (ccsMarketFoodCache.has(kind)) return ccsMarketFoodCache.get(kind).clone(true);
+    if (ccsMarketFoodCache.has(cacheKey)) return ccsMarketFoodCache.get(cacheKey).clone(true);
     const g = new J(), dice = bM(120 + kind.length * 53);
     const put = (geo, mat, x=0, y=0, z=0) => {
       const mesh = new R(geo, mat);mesh.position.set(x,y,z);mesh.castShadow=true;g.add(mesh);return mesh;
@@ -227,9 +227,9 @@
         m.rotation.x=-Math.PI/2;
       });
     }else{
-      if(!["drum","sausage"].includes(kind))tray();
+      if(!cooked&&!["drum","sausage"].includes(kind))tray();
       meat(kind);
     }
-    ccsMarketFoodCache.set(kind,g);
+    ccsMarketFoodCache.set(cacheKey,g);
     return g.clone(true);
   }

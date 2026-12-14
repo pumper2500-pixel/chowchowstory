@@ -1,4 +1,4 @@
-  const harbor={stalls:[],active:false,notes:[],beat:-1,song:0};
+  const harbor={stalls:[],active:false,notes:[],leds:[],steam:[],beat:-1,song:0};
   function harborOpen(){const hour=(j.time%1)*24;return hour>=18&&hour<23}
   function harborPanel(title,body,actions=[]){
     Gi(title,'<div class="harbor">'+body+actions.map(([name,fn],i)=>'<button data-port="'+i+'" '+(fn?'':'disabled')+'>'+name+'</button>').join('')+'</div>');
@@ -32,7 +32,7 @@
     if(!base){harbor.retry=performance.now()+30000;return}
     harbor.base=base;
     const market=harbor.market=new J();K.add(market);market.position.copy(base);
-    const wood=Ae(0x814632,.8),ivory=Ae(0xffecd1,.85),gold=new X({color:0xffd282,emissive:0xffa32f,emissiveIntensity:1.5});
+    const wood=new X({map:Cn(0xb47848,"#613621"),roughness:.76}),ivory=Ae(0xffecd1,.85),gold=new X({color:0xffd282,emissive:0xffa32f,emissiveIntensity:1.5});
     const box=(g,w,h,d,m,x,y,z)=>ccsRoundedMesh(g,w,h,d,.028,m,x,y,z);
     const sphere=new we(1,10,8);
     function lamp(g,x,y,z,r,m){
@@ -40,56 +40,108 @@
     }
     const glow=new En(0xffba67,5,8,1.7);
     glow.position.set(0,2.5,1.45);market.add(glow);
-    const labels=["ครัวริมเล","หอยแลกมุก","เกมงานวัด","เวทีริมคลื่น"];
-    for(let i=0;i<4;i++){
-      const g=new J(),x=(i-1.5)*3.05;
+    const labels=["ครัวเตาถ่าน","ตักปลา • ปาโป่ง","วงคลื่นคราม"];
+    for(const i of [0,2,3]){
+      const g=new J(),x=[-4,0,0,4][i];
       g.position.x=x;market.add(g);
       const color=Ae([0xbd4943,0x19867c,0x3f649f,0x754a87][i],.68);
-      harbor.stalls.push({x:base.x+x,z:base.z,hw:1.25,hd:.78,label:labels[i]});
-      box(g,2.48,.15,1.52,wood,0,.12,0);
+      harbor.stalls.push({x:base.x+x,z:base.z,hw:1.25,hd:.78,label:labels[harbor.stalls.length]});
+      const brass=Ae(0xc99352,.38),black=Ae(0x211b25,.58);
+      const trim=(w,h,d,m,x,y,z)=>box(g,w,h,d,m,x,y,z);
+      const disk=(r,h,m,x,y,z)=>{
+        const o=new R(new re(r,r,h,24),m);o.position.set(x,y,z);g.add(o);return o;
+      };
+      const vendor=(x,z,n)=>{
+        const rig=Ic(Sh[n]);g.add(rig.root);rig.root.position.set(x,i<3?.44:.19,z);
+        harbor.notes.push(rig);
+      };
+      vendor(0,-.16,i+2);
+      trim(2.86,.2,1.84,wood,0,.09,0);
       for(const side of [-1,1]){
-        box(g,.09,2.4,.09,wood,side*1.16,1.25,.48);
-        lamp(g,side*1.07,1.89,.84,.13,gold);
-        if(i<3)lamp(g,side*.88,.27,.58,.23,wood);
+        trim(.11,2.64,.11,wood,side*1.29,1.32,-.69);
+        trim(.082,2.36,.082,wood,side*1.29,1.18,.79);
+        for(const y of [.31,1.28,2.18])trim(.115,.065,.115,brass,side*1.29,y,.79);
+        lamp(g,side*1.13,1.91,.89,.146,gold);
+        for(const y of [1.71,2.11])disk(.09,.05,black,side*1.13,y,.89);
       }
-      for(let k=-4;k<=4;k++){
-        const m=k%2?ivory:color;
-        box(g,.307,.09,1.96,m,k*.305,2.48,0).rotation.x=.15;
-        box(g,.307,.22,.08,m,k*.305,2.26,.94);
+      for(let k=-5;k<=5;k++){
+        const m=k%2||i===3?color:ivory;
+        trim(.267,.08,2.1,m,k*.262,2.55,0).rotation.x=.19;
+        lamp(g,k*.262,2.32,1.02,.132,m).scale.set(.132,.135,.046);
       }
-      ccsDesignSign(g,labels[i],1.78,.43,0,1.91,.87,"#34212a","#ffedbf",0,.85);
-      const npc=Ic(Sh[(i+2)%Sh.length]);g.add(npc.root);npc.root.position.set(0,.2,-.28);
-      harbor.notes.push(npc);
-      if(i===2){
-        box(g,1.43,.2,.69,ivory,0,1,.55);
-        box(g,1.33,.04,.59,Ae(0x32c7df,.2),0,1.1,.55);
-        for(let q=-2;q<=2;q++)lamp(g,q*.23,1.13,.55+.14*Math.sin(q*4),.045,Ae(0xff702b,.4)).scale.x=.09;
-      }
+      trim(2.02,.42,.09,wood,0,2.08,.95);
+      ccsDesignSign(g,labels[harbor.stalls.length-1],1.95,.36,0,2.08,1.005,[0x8a2d20,0x165450,0x194278,0x462658][i],0xffedbd,0,.94);
+      trim(2.45,.04,.055,gold,0,2.22,.53);
       if(i<3){
-        box(g,2.3,.61,.6,color,0,.53,.52);
-        box(g,2.48,.1,.78,wood,0,.88,.52);
-        for(let k=-1;k<=1;k++){
-          if(i===0){
-            const meal=ccsMarketFood(["chicken","salmon","fruit"][k+1]).clone();
-            const bounds=new mt().setFromObject(meal),sz=bounds.getSize(new H());
-            meal.scale.multiplyScalar(.46/(Math.max(sz.x,sz.y,sz.z)||1));meal.position.set(k*.65,.96,.55);g.add(meal);
-          }else if(i===1){
-            const shell=ccsLootMesh(k?"shell":"pearl");shell.position.set(k*.61,.99,.55);g.add(shell);
-          }else{
-            const balloon=Ae([0xff5062,0xffbe36,0x43d9ca][k+1],.33);
-            for(const side of [-1,1])lamp(g,side*.9,1.1+.23*k,.36,.105,balloon);
+        trim(2.54,.71,.78,color,0,.51,.55);
+        for(let q=-10;q<=10;q++)trim(.101,.61,.036,wood,q*.12,.5,.949);
+        for(const y of [.2,.79])trim(2.58,.045,.055,brass,0,y,.98);
+        trim(2.68,.086,.92,wood,0,.86,.56);
+        ccsDesignSign(g,["ย่างสด • ไม่ปรุงรส","","เล่นรอบละ 5 เหรียญ"][i],1.63,.29,0,.5,.99,0x362427,0xffdf9e);
+        if(i===2){
+          for(let n=0;n<3;n++)for(let k=0;k<3;k++)lamp(g,.52+k*.27,1.07+n*.265,.38,.118,[gold,color,ivory,Ae(0xef3449,.4)][(n+k)%4]);
+          disk(.43,.23,brass,-.49,1.01,.64).scale.x=1.55;
+          disk(.4,.02,Ae(0x14cbe7,.22),-.49,1.13,.64).scale.x=1.55;
+          for(let q=-2;q<=2;q++)lamp(g,-.5+q*.19,1.15,.68+.17*Math.sin(q*4),.047,Ae(0xff6010,.4)).scale.x=.09;
+        }else{
+          trim(2.39,.13,.79,black,0,.965,.56);
+          const ember=Ae(0xff581e,.5,{emissive:0xff3910});
+          trim(2.28,.026,.65,ember,0,1.04,.56);
+          for(let q=-14;q<=14;q++)trim(.03,.03,.74,black,q*.08,1.065,.56);
+          for(let k=0;k<2;k++){
+            const item=harborMeal(k),x=k?.55:-.55;
+            if(k){disk(.4,.035,black,x,1.096,.56);trim(.33,.045,.075,black,1.02,1.11,.56)}
+            const bounds=new mt().setFromObject(item),sz=bounds.getSize(new H()),scale=(k?.68:.83)/Math.max(sz.x,sz.y,sz.z);
+            item.scale.multiplyScalar(scale);
+            item.position.add(new H(x,1.12-bounds.min.y*scale,.56));g.add(item);
+            ccsDesignSign(g,["วากิว 120","กระทะร้อน 75"][k],.93,.19,x,.91,1.045,0x451913,0xffeda3);
+            for(let q=0;q<9;q++){
+              const puff=new zi(new vi({map:ccsSoft(),transparent:true,depthWrite:false,color:0xfff4e2}));
+              g.add(puff);harbor.steam.push({puff,x});
+            }
           }
         }
       }else{
-        box(g,1.86,.33,.44,color,0,.93,.35);
-        for(let k=0;k<12;k++)box(g,.13,.04,.36,ivory,k*.15-.825,1.12,.36);
-        for(let k of [-1,1])box(g,.35,.7,.4,wood,k*1.03,.55,.34);
+        vendor(-.88,-.15,1);vendor(.88,-.15,0);
+        vendor(-1.97,.08,3);
+        trim(1.15,.2,1.84,wood,-2,.09,0);
+        const stage=harbor.stalls[2];stage.hw+=.6;stage.x-=.6;
+        const guitar=harbor.guitar=new J();g.add(guitar);guitar.position.set(-2,.84,.54);
+        const lacquer=Ae(0xc54325,.32);
+        for(const [x,r] of [[-.13,.22],[.105,.157]]){
+          const body=lamp(guitar,x,0,0,r,lacquer);body.scale.set(r,r,.085);
+        }
+        lamp(guitar,0,0,.084,.063,black).scale.z=.012;
+        box(guitar,.61,.069,.04,wood,.4,0,.05);
+        box(guitar,.145,.105,.05,brass,.703,0,.05);
+        for(let q=-1;q<=1;q++)box(guitar,.86,.005,.006,ivory,.255,q*.016,.098);
+        for(let q=0;q<3;q++)for(const sign of [-1,1])lamp(guitar,.66+.047*q,.066*sign,.05,.018,brass);
+        for(let k=0;k<7;k++){const m=gold.clone();lamp(g,-2.48+k*.17,2.18+.016*k,.41,.05,m);harbor.leds.push(m)}
+        trim(1.18,.058,.052,wood,-1.94,2.2,.41);
+        trim(.065,2.2,.065,wood,-2.49,1.1,.41);
+        for(let k=0;k<35;k++){
+          const m=gold.clone(),x=k<19?(k-9)*.146:k<27?-1.3:1.3;
+          lamp(g,x,k<19?2.37: .36+((k-19)%8)*.25,1.09,.052,m);
+          harbor.leds.push(m);
+        }
+        const fill=new En(0xffdfa3,2,3,1.6);fill.position.set(0,1.76,1.11);g.add(fill);
+        ccsDesignSign(g,"♫",.32,.29,.85,.54,.58,0x24172c,0xffdb80);
+        trim(2.53,2,.06,color,0,1.18,-.78);
+        for(let k=-6;k<=6;k++)lamp(g,k*.18,1.76+.15*Math.cos(k*.8),-.69,.041,gold);
+        trim(.86,.16,.39,black,-.86,.97,.38);
+        for(let k=0;k<12;k++)trim(.058,.03,.3,ivory,k*.066-1.22,1.07,.42);
+        for(let x of [-1.15,-.59])trim(.05,.78,.05,black,x,.55,.38);
+        disk(.03,1.05,black,0,.72,.5);lamp(g,0,1.3,.5,.075,black);
+        disk(.17,.06,black,0,.22,.5);
+        for(let r of [.35,.3])disk(r,.35,r>.31?black:ivory,.85,.54,r>.31?.37:.39).rotation.x=Math.PI/2;
+        for(let x of [.56,1.15]){disk(.16,.25,wood,x,.93,.38);disk(.17,.035,brass,x,1.06,.38)}
       }
     }
     for(let k=0;k<=16;k++)lamp(market,-6+k*.75,2.91+.18*Math.cos(k*Math.PI/4),.72,.075,gold);
     for(let k=-6;k<6;k+=3)ccsDesignTube(market,[[k,3.1,.72],[k+1.5,2.73,.72],[k+3,3.1,.72]],.014,wood);
   }
   function harborTick(dt,time){
+    if(j.started)fairTick(time);
     if(!j.started||(!harbor.base&&(!harborOpen()||performance.now()<harbor.retry)))return;
     harborInit();if(!harbor.base)return;
     const open=harborOpen(),p=Le[0].pos;
@@ -106,82 +158,214 @@
     }
     harbor.market.visible=open&&!Se&&p.distanceTo(harbor.base)<85;
     if(harbor.market.visible){
-      harbor.notes.forEach((rig,i)=>{Qi(rig,dt,0,0);if(i===3)rig.root.position.y=.22+.035*Math.sin(time*7)});
-      const beat=Math.floor(time*3),dist=Math.hypot(p.x-harbor.stalls[3].x,p.z-harbor.base.z);
+      harbor.guitar.rotation.z=.41+.067*Math.sin(time*7);
+      harbor.steam.forEach(({puff,x},i)=>{
+        const u=(time*.72+i*.381)%1;
+        puff.position.set(x+.19*Math.sin(i*3+u*2)+u*.12,1.22+u*.81,.69+.13*Math.cos(i));
+        puff.scale.set(.15+.39*u,.26+.55*u,1);
+        puff.material.opacity=.39*Math.sin(u*Math.PI);
+      });
+      harbor.leds.forEach((m,k)=>{
+        m.color.setHSL((time*.19+k*.064+harbor.song*.5)%1,.91,.57);
+        m.emissive.copy(m.color);m.emissiveIntensity=.68+1.62*Math.pow(.5+.5*Math.sin(time*9-k),4);
+      });
+      harbor.notes.forEach((rig,i)=>{Qi(rig,dt,0,0);if(i>=2){rig.root.position.y=.21+.032*Math.sin(time*7+i);rig.root.rotation.z=.056*Math.sin(time*3.5+i)}});
+      const beat=Math.floor(time*3),dist=Math.hypot(p.x-harbor.stalls[2].x,p.z-harbor.base.z);
       if(dist<14&&beat!==harbor.beat&&zh?.state==="running"&&!document.hidden){
         harbor.beat=beat;
         const note=harbor.song?[7,9,12,14,12,9,7,4,5,7,9,5,4,2,0,2][beat%16]:[0,4,7,11,9,7,4,2,0,4,7,12,11,7,2,4][beat%16];
-        const osc=zh.createOscillator(),gain=zh.createGain(),t=zh.currentTime;
-        osc.frequency.value=261.63*2**(note/12);gain.gain.setValueAtTime(.0001,t);
-        gain.gain.linearRampToValueAtTime(.04*(1-dist/14),t+.018);gain.gain.exponentialRampToValueAtTime(.0001,t+.45);
-        osc.connect(gain).connect(zh.destination);osc.start();osc.stop(t+.48);
+        const t=zh.currentTime;
+        function voice(freq,volume,duration,type,drum=false){
+          const osc=zh.createOscillator(),gain=zh.createGain();
+          osc.type=type;osc.frequency.setValueAtTime(freq,t);
+          if(drum)osc.frequency.exponentialRampToValueAtTime(46,t+.095);
+          gain.gain.setValueAtTime(.0001,t);
+          gain.gain.linearRampToValueAtTime(volume*(1-dist/14),t+.012);
+          gain.gain.exponentialRampToValueAtTime(.0001,t+duration);
+          osc.connect(gain).connect(zh.destination);osc.start();osc.stop(t+duration+.01);
+        }
+        if(beat%2)voice(392*2**(note/12),.013,.28,"triangle");
+        voice(261.63*2**(note/12),.034,.56,"triangle");
+        if(beat%2===0){
+          voice(130.81*2**([0,-3,-7,-5][Math.floor(beat/4)%4]/12),.044,.64,"sine");
+          voice(165,.052,.22,"sine",true);
+        }
+
       }
     }
   }
   function harborNearby(p){
     if(!harbor.active||!harborOpen()||Se||j.sleeping)return -1;
-    return harbor.stalls.findIndex(s=>Math.abs(p.x-s.x)<1.52&&p.z>s.z&&p.z-s.z<2.55);
+    return harbor.stalls.findIndex(s=>Math.abs(p.x-s.x)<s.hw+.27&&p.z>s.z&&p.z-s.z<2.55);
   }
+  function harborMeal(n){
+    return ccsFoodFn(harborFoods[n][0])().clone(true);
+  }
+  const harborFoods=[["dk:ribeye","สเต็กเนื้อริบอายวากิว",120],["dk:tbone","เนื้อย่างกระทะร้อน",75]];
   function harborMenu(i){
     if(i<0||harborNearby(Le[0].pos)!==i)return qs();
     ccsV126Save();
     const title=harbor.stalls[i].label;
     if(i===0){
-      const foods=[["chicken","ไก่ย่าง",35],["salmon","แซลมอนย่าง",55],["fruit","ผลไม้รวม",20]];
-      harborPanel(title,"ซื้อใส่เป้ · มี "+z.money+" เหรียญ",foods.map(([key,name,price])=>[name+" · "+price+" เหรียญ",()=>{
+      const foods=harborFoods;
+      harborPanel(title,"ซื้อใส่เป้ · มี "+z.money+" เหรียญ",foods.map(([key,name,price],n)=>[ccsThumb("harbor"+key,()=>harborMeal(n)).replace('class="th"','class="plate301"')+name+" · "+price+" เหรียญ",()=>{
         if(!ccsBagRoom("pk",key))return ccsBagFullMsg(true);
         if(!harborPay(price))return;
-        ccsPack().push({k:key,l:ccsPackFind(key)?.label??name});
+        ccsPack().push({k:key,l:name});
         ccsPackVis();ccsPackUI();harborCommit();qs();De("🎒 ได้รับ"+name,1800);
       }]));
     }else if(i===1){
-      harborPanel(title,"มีเปลือกหอย "+z.ing.shell+" ชิ้น · ไข่มุก "+z.ing.pearl+" เม็ด",[
-        ["แลก 5 เปลือกหอยเป็นไข่มุก 1 เม็ด",z.ing.shell>=5?()=>{
-          if(z.ing.shell<5)return;
-          z.ing.shell-=5;
-          if(!ccsBagRoom("ing","pearl")){z.ing.shell+=5;return ccsBagFullMsg(true)}
-          z.ing.pearl++;ccsPackUI();harborCommit();harborMenu(i);
-        }:null]
-      ]);
-    }else if(i===2){
-      harborPanel(title,"รอบละ 5 เหรียญ · ชนะรับ 12 เหรียญ",[
-        ["🐟 ตักปลา",()=>harborPlay(false)],["🎯 ปาลูกโป่ง",()=>harborPlay(true)]
+      const tickets=z.marketTickets??0;
+      harborPanel(title,"🎟 ตั๋วสะสม "+tickets+" ใบ · รอบละ 5 เหรียญ",[
+        ["🐟 ตักปลา",()=>harborPlay(false)],["🎯 ปาลูกโป่ง",()=>harborPlay(true)],
+        ["🎟 แลกของรางวัลพิเศษ",()=>fairMenu(true)]
       ]);
     }else{
       harborPanel(title,"เลือกเพลงให้เวทีคืนนี้",["คลื่นยามเย็น","ดาวเหนืออ่าว"].map((n,k)=>[(harbor.song===k?"♫ ":"")+n,()=>{harbor.song=k;qs();De("♫ "+n,1500)}]));
     }
   }
   function harborPlay(dart){
-    if(harborNearby(Le[0].pos)!==2||!harborPay(5))return;
+    if(harborNearby(Le[0].pos)!==1||!harborPay(5))return;
     _t(z);Ei();
     const name=dart?"ปาลูกโป่ง":"ตักปลา";
+    let tries=5,points=0,combo=0;
+    const bonus=fairOn("hat")&&!dart;
+    const wind=Math.random()<.5?-1:1;
+    harborPanel(name,(dart?"เล็งเผื่อลม "+(wind>0?"→":"←")+" · แตะจุดที่จะปา":"แตะดักหน้าปลา · สวิงจุ่มช้ากว่านิ้ว")+
+      '<div class="scoopBay '+(dart?'dart302':'')+'"></div><strong class="bayScore"></strong>สีทอง 3 ใบ · สีอื่น 1 ใบ · โดนติดกันโบนัส 1 ใบ');
+    const bay=Ea.querySelector(".scoopBay");
+    bay.parentElement.classList.add("fairRound");
+    if(!dart)for(let i=0;i<15;i++){
+      const dot=document.createElement("b");dot.style.cssText="left:"+Math.random()*95+"%;animation-delay:-"+Math.random()*6+"s";bay.append(dot);
+    }
+    function score(){Ea.querySelector(".bayScore").textContent="🎟 "+points+" ใบ  •  เหลือ "+tries+" ครั้ง"}
+    score();
     if(dart){
-      const order=ccsShuf([1,2,3,4,5,6],Math.floor(Math.random()*10000));
-      let next=1;
-      const end=performance.now()+8000;
-      harborPanel(name,'<strong style="grid-column:1/-1">ปาตามลำดับ 1 ถึง 6 ภายใน 8 วินาที</strong><div class="portTimer"></div>',order.map(n=>["🎈 "+n,()=>{
-        if(performance.now()>end||n!==next)return finish(false);
-        Ea.querySelector('[data-port="'+order.indexOf(n)+'"]').disabled=true;
-        if(++next===7)finish(true);
-      }]));
-      const timer=Ea.querySelector(".portTimer");
-      timer.onanimationend=()=>{if(js.classList.contains("on")&&Ea.contains(timer))finish(false)};
-      return;
-    }
-    const target=25+Math.random()*50;
-    harborPanel(name,'กดให้ตรงแถบสีเหลือง · มี 3 ครั้ง<div class="portTrack" style="--target:'+target+'%"><span>'+'🐟'+'</span></div><small></small>',[["ตักเลย",attempt]]);
-    const track=Ea.querySelector(".portTrack"),icon=track.firstElementChild;
-    let tries=3;
-    function attempt(){
-      const a=track.getBoundingClientRect(),b=icon.getBoundingClientRect();
-      const hit=Math.abs((b.left+b.width/2-a.left)/a.width*100-target)<=10;
-      if(!hit&&--tries>0){
-        track.nextElementSibling.textContent="พลาดนิดเดียว · เหลือ "+tries+" ครั้ง";return;
+      const offset=Math.floor(Math.random()*5);
+      for(let n=0;n<12;n++){
+        const balloon=document.createElement("button");
+        balloon.className="pop302";balloon.ariaLabel="ลูกโป่ง "+(n+1);
+        balloon.dataset.value=(n+offset)%5===1?3:1;
+        balloon.style.cssText="left:"+(9+n%4*22)+"%;top:"+(7+Math.floor(n/4)*31)+"%;--h:"+((n+offset)%5===1?45:[345,200,270,165][n%4])+";animation-delay:-"+n*.31+"s";
+        bay.append(balloon);
       }
-      finish(hit);
+    }else
+    for(let n=0;n<6;n++){
+      const fish=document.createElement("button");
+      fish.dataset.value=n%2?3:1;fish.className="koi301";fish.ariaLabel="ตักปลาตัวที่ "+(n+1);
+      fish.style.cssText="top:"+(4+n*14)+"%;animation-duration:"+((n%2?2.6:4.7)+Math.random()*.6)+"s;animation-delay:-"+(.35+(n*1.79)%4)+"s";
+      fish.innerHTML='<svg viewBox="0 0 90 46"><path fill="#ff9832" d="M32 23L3 4Q11 22 3 42Z M57 17L36 2L43 23L36 44L57 29Z"/><ellipse cx="53" cy="23" rx="29" ry="13" fill="'+(n%2?"#ffac28":"#fff9df")+'"/><path fill="#f54824" d="M36 13Q47 21 43 35L57 36Q47 22 54 10Z M62 11Q72 11 79 18L64 23Z"/><circle cx="71" cy="25" r="3"/></svg>';
+      if(n%2)fish.querySelectorAll("path").forEach(o=>o.setAttribute("fill","#ef9200"));
+      bay.append(fish);
     }
-    function finish(hit){
-      if(hit){z.money+=12;harborCommit()}
-      harborPanel(name,hit?"สำเร็จ! รับ 12 เหรียญ":"หมดโอกาสแล้ว",[["เลือกเกมอีกครั้ง",()=>harborMenu(2)],["ออก",qs]]);
+    let busy=false;
+    bay.onclick=e=>{
+      if(busy||!tries)return;
+      busy=true;
+      const r=bay.getBoundingClientRect(),b=e.target.closest("button")?.getBoundingClientRect();
+      const x=(e.detail||!b?e.clientX:b.left+b.width/2)+(dart?wind*r.width*.055:0);
+      const y=e.detail||!b?e.clientY:b.top+b.height/2;
+      const net=document.createElement("i");
+      net.style.left=x-r.left-bay.clientLeft+"px";net.style.top=y-r.top-bay.clientTop+"px";bay.append(net);
+      setTimeout(()=>{
+        if(!Ea.contains(bay)||!js.classList.contains("on"))return;
+        let hit=false;
+        for(const obj of bay.querySelectorAll("button")){
+          const rect=obj.getBoundingClientRect();
+          if(Math.hypot((x-rect.left)/rect.width-.5,(y-rect.top)/rect.height-.5)>.52)continue;
+          points+=Number(obj.dataset.value)+(combo?1:0);combo++;obj.remove();hit=true;ke("pop");break;
+        }
+        if(!hit)combo=0;
+        net.remove();busy=false;tries--;score();
+        if(!tries){
+          if(bonus&&points)points++;
+          z.marketTickets=(z.marketTickets??0)+points;harborCommit();
+          harborPanel(name,"ได้ "+points+" ใบ · รวม "+z.marketTickets+" ใบ",[["เล่นต่อ / แลกรางวัล",()=>harborMenu(1)],["ออก",qs]]);
+        }
+      },dart?160:220);
+    };
+  }
+
+  const fairCatalog=[
+    ["hat","หมวกปลาทอง",30,"ครีบส้มรับโชค · ตักปลาได้อย่างน้อยหนึ่งตัว รับเพิ่ม 1 ตั๋วต่อรอบ"],
+    ["koi","ตุ๊กตาปลาคาร์ป",45,"เพื่อนคาบเล่นลายโคฮากุ · เล่นบนบก ฟื้นพลัง 15 วันละครั้ง"],
+    ["collar","ปลอกคอ RGB",60,"แสงสีหมุนรอบคอ · ลดพลังที่ใช้วิ่ง 10%"],
+    ["ring","ห่วงยางเรืองแสง",80,"แสงออโรรากลางทะเล · ลดการใช้พลังขณะลุยน้ำอีก 25% จากห่วงปกติ"]
+  ];
+  function fairOn(k){return !!z?.fair?.[k]?.on}
+  function fairModel(k){
+    const g=new J();
+    function oval(c,x,y,z,w,h,d){
+      const m=new R(new we(1,20,14),Ae(c,.61));g.add(m);m.position.set(x,y,z);m.scale.set(w,h,d);return m;
+    }
+    if(k==="hat"||k==="koi"){
+      const hat=k==="hat",orange=0xf6531b;
+      oval(hat?0xffa41d:0xfff1d4,0,0,0,.174,.121,.23);
+      for(let side of [-1,1]){
+        oval(orange,.066*side,.03,-.24,.071,.029,.125).rotation.y=-side*.59;
+        oval(orange,.156*side,-.02,-.03,.067,.028,.094);
+        oval(0xffffff,.109*side,.038,.166,.041,.047,.039);
+        oval(0x2b1923,.119*side,.042,.192,.023,.028,.018);
+      }
+      oval(orange,0,.113,-.046,.024,.052,.093);
+      oval(0xff8855,0,-.022,.228,.046,.018,.012);
+      if(!hat){
+        oval(orange,0,.091,.096,.088,.032,.071);
+        oval(orange,.063,.041,-.08,.102,.069,.092);
+        g.rotation.y=Math.PI/2;
+      }else oval(orange,0,-.075,.128,.185,.024,.179);
+    }else for(let i=0;i<12;i++){
+      const m=Ae(0xffffff,.32);m.color.setHSL(i/12,.9,.55);m.emissive.copy(m.color);m.emissiveIntensity=.43;
+      const part=new R(new vt(.41,k==="ring"?.108:.042,10,10,Math.PI/6),m);part.rotation.z=i*Math.PI/6;g.add(part);g.rotation.x=-1.14;
+    }
+    return g;
+  }
+  function fairMenu(exchange=false){
+    const actions=fairCatalog.map(([k,name,cost,desc])=>{
+      const owned=z.fair?.[k],label=owned?(k==="koi"?"เล่น":owned.on?"ถอด":"สวม"):cost+" ตั๋ว";
+      const pic=ccsThumb("fair:"+k,()=>fairModel(k));
+      return ['<span class="fairPrize">'+pic+'<span><b>'+name+'</b><small>'+desc+'</small><em>'+label+'</em></span></span>',
+        owned||exchange&&(z.marketTickets??0)>=cost?()=>{
+          if(!owned){
+            if(harborNearby(Le[0].pos)!==1||z.marketTickets<cost)return qs();
+            z.marketTickets-=cost;(z.fair??={})[k]={on:false};harborCommit();return fairMenu(exchange);
+          }
+          if(k==="koi"){
+            if(j.wade>.15||ccsPlay||ccsHold||j.sleeping)return De("ขึ้นบกและวางของก่อนนะ",1800);
+            const d=Le[0],toy=harbor.koi??=fairModel("koi");
+            toy.position.copy(d.pos);toy.position.x+=Math.sin(d.dir)*.74;toy.position.z+=Math.cos(d.dir)*.74;
+            if(ri(toy.position,.16))return De("ขยับไปที่โล่งก่อนนะ",1800);
+            toy.position.y=ccsFloorAt(toy.position.x,toy.position.z)+.13;
+            K.add(toy);toy.visible=true;
+            if(!ccsPlayStart({w:toy,k:"fairKoi",l:name})){K.remove(toy);return De("ลองอีกครั้งเมื่อน้องพร้อม",1500)}
+            if(owned.day!==z.day){owned.day=z.day;z.energy=Math.min(100,(z.energy??100)+15);_t(z);De("พลัง +15",1700)}
+            return qs();
+          }
+          if(k==="ring"&&j.wade>.15)return De("ขึ้นบกก่อนเปลี่ยนห่วงยาง",1600);
+          owned.on=!owned.on;
+          if(k==="ring"&&owned.on)(z.toolOn??={}).surf=false;
+          x1();_t(z);fairMenu(exchange);
+        }:null];
+    });
+    harborPanel("🎟 ของรางวัลงานวัด","สะสม "+(z.marketTickets??0)+" ใบ · "+(exchange?"แลกแล้วกดใช้อีกครั้ง":"แลกที่ซุ้มเกมเวลา 18–23 น."),actions);
+  }
+  function fairWear(i,t,n){
+    if(!z.fair||Le[0]?.rig!==i)return;
+    if(fairOn("hat")&&t.head){
+      const hat=harbor.hat??=fairModel("hat");hat.position.y=.091;t.head.clear();t.head.add(hat);
+    }
+    if(fairOn("collar")&&t.neck&&n){
+      const m=harbor.rgb??=new X({color:0xffffff,emissive:0x35ffff,emissiveIntensity:.82});
+      t.neck.clear();t.neck.add(mb(n,.022,.044,m));ccsColBand(i,.034);
+    }
+  }
+  function fairTick(time){
+    if(harbor.rgb&&fairOn("collar")){
+      harbor.rgb.color.setHSL(time*.25%1,.92,.55);harbor.rgb.emissive.copy(harbor.rgb.color);
+    }
+    const tube=ccsV280?.ring;
+    if(tube?.material?.emissive){
+      if(fairOn("ring"))tube.material.emissive.setHSL((.48+.11*Math.sin(time*2)),.93,.42);
+      else tube.material.emissive.setHex(0);
     }
   }

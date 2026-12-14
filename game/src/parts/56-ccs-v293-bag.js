@@ -16,6 +16,7 @@
   }
   // ของใช้ติดตัวทำงานเฉพาะตอนอยู่ในเป้และกด "ใช้" ไว้
   function ccsTool(k) {
+    if(k==="ring"&&fairOn("ring"))return true;
     return !!(z.tools?.[k] && z.toolOn?.[k] && !ccsBox().tools.includes(k));
   }
   function ccsToolsOn() {

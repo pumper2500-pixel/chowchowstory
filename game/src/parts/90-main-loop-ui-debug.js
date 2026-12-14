@@ -2925,6 +2925,7 @@
     i.ud?.uGlass && (i.ud.uGlass.value = t.eyes?.children.length ? 1 : 0);   // v205: ใส่แว่น → ขนรอบตาสั้นลง เลนส์ไม่จมขน เห็นแว่นเต็มทั้งสองข้างทุกท่า
     typeof ccsPackVis == "function" && ccsPackVis(i);   // v194: เป้บนหลัง
     ccsSkinAcc(i, t.neck);   // v190
+    fairWear(i,t,n);
   }
   function x1() {
     Le[0] && qk(Le[0].rig, Ar());
@@ -5390,6 +5391,7 @@
     ccsFirstFramePending=true;
     requestAnimationFrame(U4);
   })();
+  it("fairBtn").onclick=()=>fairMenu(false);
   it("wardBtn").addEventListener("click", () => _0());
   it("poopBtn").addEventListener("click", () => {
     let i = Le[0];

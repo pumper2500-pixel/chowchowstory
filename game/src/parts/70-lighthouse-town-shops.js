@@ -2648,7 +2648,7 @@
         (1 + ccsSt("speed") * 0.0025) *
         a *
         aT();
-      j.running && j.started && (z.energy = Math.max(0, (z.energy ?? 100) - e * 0.35 * F6() * (1 - ccsSt("stam") / 200) * (ccsHG("helmet") ? 0.5 : 1) * (ccsBuffOn("stam") ? 0.65 : 1)));
+      j.running && j.started && (z.energy = Math.max(0, (z.energy ?? 100) - e * 0.35 * (fairOn("collar")?.9:1) * F6() * (1 - ccsSt("stam") / 200) * (ccsHG("helmet") ? 0.5 : 1) * (ccsBuffOn("stam") ? 0.65 : 1)));
       if(ccsLookout){
         if(Se || Math.hypot(n.pos.x-41,n.pos.z-162.5)>2.3) ccsLookoutExit();
         else {
@@ -2777,7 +2777,7 @@
         if (
           ((z.hunger = Math.max(0, (z.hunger ?? 100) - e * 0.09 * b * w * (ccsHG("koala") ? 0.7 : 1))),
           (z.thirst = Math.max(0, (z.thirst ?? 100) - e * 0.13 * b * w * (ccsHG("drink") ? 0.5 : 1) * (ccsTool("cooler") && ccsTempNow() >= 33 ? 0.5 : 1) * (ccsBuffOn("cool") ? 0.5 : 1))),
-          j.sleeping || (z.energy = Math.max(0, (z.energy ?? 100) - e * 0.085 * b * F6() * (1 - ccsSt("stam") / 200) * (j.wade > 0.15 && ccsTool("ring") ? 0.4 : 1))),
+          j.sleeping || (z.energy = Math.max(0, (z.energy ?? 100) - e * 0.085 * b * F6() * (1 - ccsSt("stam") / 200) * (j.wade > 0.15 && ccsTool("ring") ? (fairOn("ring") ? .3 : .4) : 1))),
           (z.potty = Math.min(100, (z.potty ?? 0) + e * 0.03 * (ccsHG("plunger") ? 0.5 : 1) * ((z.yogS ?? 0) > 0 ? 0.5 : 1))),
           (z.clean = Math.max(
             0,
