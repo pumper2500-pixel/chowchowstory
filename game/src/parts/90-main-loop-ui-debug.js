@@ -754,6 +754,10 @@
   }
   function Tk(i) {
     if(ccsLookout)return nt("🚪 กลับลงเกาะ",ccsLookoutExit);
+    {   // v295: ว่ายน้ำอยู่ใกล้ฝูงโลมาที่มาเล่นด้วย → กดเล่นกับโลมาได้เลย
+      let dp = typeof ccsDolPod == "function" && ccsDolCanPlay() && j.wade > 0.3 ? ccsDolPod() : null;
+      if (dp && dp.m.some((o) => o.pos.distanceTo(i.pos) < 9)) return nt("🐬 เล่นกับโลมา", ccsDolphinPlay);
+    }
     if(!Se && !j.sleeping && Math.abs(i.pos.x-41)<1.22 && Math.abs(i.pos.z-(Rt+90.5))<1.12)
       return nt("🔭 เข้าประภาคารชมวิว",ccsLookoutEnter);
     ccsClawDaily();
@@ -3814,6 +3818,7 @@
       { icon:"🌿", seagrass:true, name:"หญ้าทะเลสด", price:10, note:"ให้น้อง Manatee ข้างสะพาน", lines:["น้องชอบใบหญ้าสด ๆ"] },
       { icon: "🎣", bait: "salmon", n: 3, name: "แซลมอนทั้งตัว (เหยื่อออร์กา)", price: 60, food: 0, note: "โยนที่ปลายท่าเรือ ฝูงออร์กาจะว่ายมากิน", lines: ["ออร์กาชอบแซลมอนที่สุด ยืนปลายท่าโยนไกล ๆ นะ", "ฝูงวาฬเพชรฆาตฉลาดมาก ให้บ่อย ๆ เดี๋ยวมาเล่นด้วย"] },
       { icon: "🦑", bait: "squid", n: 4, name: "ปลาหมึกสด (เหยื่อวาฬนำร่อง)", price: 40, food: 0, note: "วาฬนำร่องชอบหมึก มากันทั้งฝูง", lines: ["วาฬนำร่องว่ายกันเป็นครอบครัวเลยนะ", "หมึกสดจากเรือเช้านี้ วาฬชอบ"] },
+      { icon: "🐟", bait: "smallfish", n: 4, name: "ปลาซาร์ดีนสด (เหยื่อโลมา)", price: 35, food: 0, note: "โลมาปากขวดชอบปลาตัวเล็ก ๆ ให้แล้วมาเล่นกับน้อง", lines: ["โลมาฉลาดมาก ให้ปลาแล้วชอบโชว์กระโดดหมุนตัว", "ซาร์ดีนสด ๆ เช้านี้ โลมาได้กลิ่นจากไกลเลย"] },
       { icon: "🐙", bait: "giant", n: 2, name: "หมึกยักษ์ (เหยื่อวาฬสเปิร์ม)", price: 90, food: 0, note: "วาฬสเปิร์มดำลึกล่าหมึกยักษ์ ให้แล้วอาจได้ของหายาก", lines: ["วาฬสเปิร์มตัวใหญ่สุดในทะเลนี้ ชอบหมึกยักษ์", "ถ้ามันโผล่มาหายใจ จะเห็นน้ำพุ่งสูงเลย"] },
       {
         icon: "🍣",
@@ -4935,7 +4940,7 @@
           bn(Zt("r111")),
           bn(Zt("r112")),
           $g(Zt("horse2")),
-          QM(Zt("fish"), Zt("dolphin")),
+          QM(Zt("fish"), null),   // v295: โลมาตัวเก่าที่กระโดดวนเอาออก (ใช้ฝูงโลมาปากขวดตัวใหม่ในระบบวาฬแทน)
           ccsCoastalDecorLoad(),
         ];
         let finished = 0;
@@ -5060,7 +5065,7 @@
         album: () => ccsAlbum(),
         pk: () => ccsPK,
         pkStart: () => ccsPKStart(),
-        fbMenu: () => ccsFBMenu(), enterShopId: (id) => MT(zn.find((q) => q.def.id === id)), inShop: () => !!Se, ballSim: (dt) => (JH(dt, Le[0]), xA(dt, Le[0])), fbo: () => fo, goals: () => tb, fbCrowd: () => ccsCrowd, fbCheer: (r) => ccsCrowdCheer(2.4, r), mini: (id) => ccsMiniStart(id), miniS: () => ccsMini, miniEnd: () => ccsMiniEnd(1), kitchen: () => ccsKitchen, kitchenMenu: () => ccsKitchenMenu(), pantryMigrate: () => ccsPantryMigrate(), pack: () => ccsPack(), packMenu: () => ccsPackMenu(), boxMenu: () => ccsBoxMenu("bag", 0), dumpWares: () => ({ shops: Object.fromEntries(["clinic", "groom", "petshop", "grocery", "catfood"].map((id) => { try { return [id, g4(id).map((a) => [a.key, a.label, a.price])]; } catch (e) { return [id, String(e)]; } })), stalls: [Xk, Yk, DE].map((L) => L.map((r) => [r.name, r.price, r.note])), dogs: T1.map((n) => [n.key, n.name, n.price, n.note]), cat: KE.map((r) => [r[0], r[1], r[3]]), dw: R0.filter((q) => !q.q).map((q) => [q.key, q.name, q.slot, q.price]), fb: CCS_FB_SHOP.map((q) => JSON.stringify(q).slice(0, 160)), rec: CCS_RECIPES.map((q) => [q.id, q.n ?? q.name]), fish: T3.map((q) => [q.id, q.name]), bugs: Gc.map((q) => [q.id, q.name]) }), bagStacks: () => ccsPackStacks().map((q) => q.src + ":" + q.k + "×" + q.n), boxStacks: () => ccsBoxStacks().map((q) => q.src + ":" + q.k), tool: (k) => ccsTool(k), gearUse: (k) => ccsGearUse(k), boxNear: () => !!ccsBoxNear(Le[0].pos), boxPos: () => Rn?.ccsBox?.pos, cook: (id) => ccsKitchenCook(id), socSim: (dt) => (ccsSocTick(dt), JH(dt, Le[0]), xA(dt, Le[0])), fb: () => ccsFB, soc: () => ccsSoc, socStart: (l) => ccsSocStart(l),
+        fbMenu: () => ccsFBMenu(), enterShopId: (id) => MT(zn.find((q) => q.def.id === id)), inShop: () => !!Se, ballSim: (dt) => (JH(dt, Le[0]), xA(dt, Le[0])), fbo: () => fo, goals: () => tb, fbCrowd: () => ccsCrowd, fbCheer: (r) => ccsCrowdCheer(2.4, r), mini: (id) => ccsMiniStart(id), miniS: () => ccsMini, miniEnd: () => ccsMiniEnd(1), kitchen: () => ccsKitchen, kitchenMenu: () => ccsKitchenMenu(), pantryMigrate: () => ccsPantryMigrate(), pack: () => ccsPack(), packMenu: () => ccsPackMenu(), boxMenu: () => ccsBoxMenu("bag", 0), wh: () => ccsWh, dolPlay: () => ccsDolphinPlay(), dolPod: () => ccsDolPod(), dumpWares: () => ({ shops: Object.fromEntries(["clinic", "groom", "petshop", "grocery", "catfood"].map((id) => { try { return [id, g4(id).map((a) => [a.key, a.label, a.price])]; } catch (e) { return [id, String(e)]; } })), stalls: [Xk, Yk, DE].map((L) => L.map((r) => [r.name, r.price, r.note])), dogs: T1.map((n) => [n.key, n.name, n.price, n.note]), cat: KE.map((r) => [r[0], r[1], r[3]]), dw: R0.filter((q) => !q.q).map((q) => [q.key, q.name, q.slot, q.price]), fb: CCS_FB_SHOP.map((q) => JSON.stringify(q).slice(0, 160)), rec: CCS_RECIPES.map((q) => [q.id, q.n ?? q.name]), fish: T3.map((q) => [q.id, q.name]), bugs: Gc.map((q) => [q.id, q.name]) }), bagStacks: () => ccsPackStacks().map((q) => q.src + ":" + q.k + "×" + q.n), boxStacks: () => ccsBoxStacks().map((q) => q.src + ":" + q.k), tool: (k) => ccsTool(k), gearUse: (k) => ccsGearUse(k), boxNear: () => !!ccsBoxNear(Le[0].pos), boxPos: () => Rn?.ccsBox?.pos, cook: (id) => ccsKitchenCook(id), socSim: (dt) => (ccsSocTick(dt), JH(dt, Le[0]), xA(dt, Le[0])), fb: () => ccsFB, soc: () => ccsSoc, socStart: (l) => ccsSocStart(l),
         pkInput: (k) => ccsPKInput(k),
         pkNpc: () => ccsPKNpc,
         pkTick: (d) => ccsPKTick(d, Le[0]),

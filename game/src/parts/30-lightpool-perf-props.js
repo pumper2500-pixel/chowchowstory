@@ -187,7 +187,7 @@
     } catch (t) {
       console.warn("fish", t);
     }
-    try {
+    if (e) try {
       let t = await Po(e);
       S3 = { scene: t.scene, clip: t.animations[0] ?? null };
     } catch (t) {

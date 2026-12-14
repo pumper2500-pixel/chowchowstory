@@ -13,6 +13,7 @@
   }
   function ccsBaitModel(kind) {
     if (ccsCoastalBait.has(kind)) return ccsCoastalBait.get(kind).clone(true);
+    if (kind === "smallfish") { const m = ccsSardineBait(); ccsCoastalBait.set(kind, m); return m.clone(true); }   // v295
     const model = new J();
     const glossy = (color, metalness = 0.08) => new X({ color, roughness: 0.32, metalness });
     const eyeRim = glossy(0xdec77a), pupil = glossy(0x11151c);
@@ -91,6 +92,7 @@
     orca: { cycle: 18, surface: 4.5, approach: 1.25, stroke: 1.30, bank: .43, breath: [0, .24], gust: 1.05 },
     pilot: { cycle: 22, surface: 6.6, approach: 1.7, stroke: .86, bank: .52, breath: [0, .17], gust: .75 },
     sperm: { cycle: 74, surface: 21, approach: 4.4, stroke: .52, bank: .20, breath: [-.16, .35], gust: 1.55 },
+    dolphin: { cycle: 7.5, surface: 2.6, approach: .8, stroke: 1.9, bank: .62, breath: [0, .2], gust: .38 },   // v295 โลมา: โผล่หายใจถี่ ตัวเอียงเลี้ยวคล่อง
   };
   function ccsWhEase(t) {
     t = Math.min(1,Math.max(0,t));
@@ -106,7 +108,7 @@
     const deep = isSperm && pod.mode === "roam" ? -13 : info.y[1];
     o.ty = deep + (info.y[0]-deep)*atSurface;
     o.vis = 1;
-    const breathSpace = isSperm ? 5.8 : o.k === "pilot" ? 2.4 : 3.1;
+    const breathSpace = isSperm ? 5.8 : o.k === "dolphin" ? 1.7 : o.k === "pilot" ? 2.4 : 3.1;
     if (pod.mode !== "hunt" && o.y > info.y[0]-.27 && (o.breathIn ?? 0) <= 0) {
       o.breathIn = breathSpace + .24*Math.sin(o.size*7);
       const [side, forward] = style.breath, p = ccsWhPos(o,forward*2);

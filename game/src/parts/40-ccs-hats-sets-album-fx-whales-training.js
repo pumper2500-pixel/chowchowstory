@@ -611,8 +611,8 @@
     ccsWh = null,
     ccsWhT = 0,
     ccsSpouts = [];
-  async function ccsWhaleLoad(o, p, s) {
-    for (let [k, u] of [["orca", o], ["pilot", p], ["sperm", s]])
+  async function ccsWhaleLoad(o, p, s, dl) {
+    for (let [k, u] of [["orca", o], ["pilot", p], ["sperm", s], ["dolphin", dl]])
       try {
         let t = await Po(u);
         ccsWhM[k] = { scene: t.scene, clip: t.animations[0] ?? null };
@@ -624,11 +624,13 @@
     orca: { n: "ออร์กา", bait: "salmon", y: [-0.32, -1.5], spd: 2.6 },
     pilot: { n: "วาฬนำร่อง", bait: "squid", y: [-0.38, -1.4], spd: 1.7 },
     sperm: { n: "วาฬสเปิร์ม", bait: "giant", y: [-0.75, -2.6], spd: 1.1 },
+    dolphin: { n: "โลมาปากขวด", bait: "smallfish", y: [-0.24, -1.25], spd: 3.1 },   // v295
   };
   var ccsBaitDef = {
     salmon: { icon: "🎣", n: "แซลมอนทั้งตัว", who: "orca", col: 16742991 },
     squid: { icon: "🦑", n: "ปลาหมึกสด", who: "pilot", col: 16103368 },
     giant: { icon: "🐙", n: "หมึกยักษ์", who: "sperm", col: 13649478 },
+    smallfish: { icon: "🐟", n: "ปลาซาร์ดีนสด", who: "dolphin", col: 12634329 },   // v295
   };
   function ccsWhMake(k, size) {
     let m = ccsWhM[k];
@@ -676,7 +678,7 @@ varying float vJz;
     for (let e = 0; e < 12; e++) {
       let t = Math.random(),
         // v293: วาฬสเปิร์มอยู่แค่กลางทะเลลึก (เลยเกาะประภาคารออกไป) ไม่เข้าน้ำตื้นเอง
-        n = w.k === "sperm" ? CCS_SPERM_Z + Math.random() * 115 : t < 0.35 ? i + Math.random() * 22 : Rt + 40 + Math.random() * 230,
+        n = w.k === "sperm" ? CCS_SPERM_Z + Math.random() * 115 : w.k === "dolphin" ? Rt + 30 + Math.random() * 115 : t < 0.35 ? i + Math.random() * 22 : Rt + 40 + Math.random() * 230,
         s = -200 + Math.random() * 400;
       if (!ccsObsPush(s, n, 14)) return void w.tgt.set(s, 0, n);
     }
@@ -691,7 +693,7 @@ varying float vJz;
       let i = Le[0]?.pos;
       if (!i || Se || i.z < Rt - 45) return;
       ((ccsWhLoading = !0),
-        ccsWhaleLoad(Zt("orca"), Zt("pilotwhale"), Zt("spermwhale")).then(() => {
+        ccsWhaleLoad(Zt("orca"), Zt("pilotwhale"), Zt("spermwhale"), "/farm/dolphin_bn.glb").then(() => {
           ccsWhDone = !0;
           (ccsWhaleInit(), ccsFxInit());
           // คอมไพล์ shader ของวาฬ/ละอองน้ำล่วงหน้าแบบขนาน (ไม่ให้กระตุกตอนเห็นครั้งแรก)
@@ -712,7 +714,8 @@ varying float vJz;
       },
       t = { k: "orca", mode: "roam", tgt: new H(), hunt: 30 + Math.random() * 30, m: [] },
       n = { k: "pilot", mode: "roam", tgt: new H(), m: [] },
-      s = { k: "sperm", mode: "roam", tgt: new H(), m: [], dive: 0 };
+      s = { k: "sperm", mode: "roam", tgt: new H(), m: [], dive: 0 },
+      dp = { k: "dolphin", mode: "roam", tgt: new H(), m: [], esc: 20 };   // v295: ฝูงโลมาปากขวด (พ่อ แม่ ลูก)
     // ออร์กา: ตัวผู้ครีบสูงตัวใหญ่ · ตัวเมีย · ลูก 2 ตัว (ว่ายแนบแม่)
     for (let [o, r] of [
       [5.6, [0, 0]],
@@ -733,10 +736,14 @@ varying float vJz;
     }
     let o = e("sperm", 12, s, new H());
     o && s.m.push(o);
+    for (let [sz, of] of [[2.55, [0, 0]], [2.3, [2.3, -2.8]], [1.45, [1.15, -2.2]]]) {
+      let a = e("dolphin", sz, dp, new H(of[0], 0, of[1]));
+      a && dp.m.push(a);
+    }
     let r = (a, c, l) => {
       (a.tgt.set(c, 0, l), a.m.forEach((h, f) => (h.pos.set(c + h.off.x, h.y, l + h.off.z - f * 0.5), ccsWhRand(h))));
     };
-    (r(t, 40, Rt + 50), r(n, -60, Rt + 62), r(s, 5, CCS_SPERM_Z + 35), (ccsWh = { all: i, pods: [t, n, s] }));
+    (r(t, 40, Rt + 50), r(n, -60, Rt + 62), r(s, 5, CCS_SPERM_Z + 35), dp.m.length && r(dp, -35, Rt + 58), (ccsWh = { all: i, pods: [t, n, s, ...(dp.m.length ? [dp] : [])] }));
   }
   function ccsSpout(i, e = 1, yaw = null) {
     let t = ccsSoft();
@@ -855,9 +862,12 @@ varying float vJz;
             t.ht > 4 && t.ht < 4.1 && ccsWhAct(n, "slap", 1.6),
             t.ht > 11 && ((t.mode = "roam"), (t.hunt = 50 + Math.random() * 50), ccsWhRand(t)));
         }
+      } else if (t.mode === "escort") {
+        ccsDolEscort(t, n, s, dt);   // v295: โลมาว่ายเล่นข้างน้อง
       } else {
         (ccsWhStep(n, dt, t.tgt.x, t.tgt.z, s.spd) < 6 && ccsWhRand(t), t.k === "orca" && (t.hunt -= dt) < 0 && ((t.mode = "hunt"), (t.ht = -30), (t.fj = 0), (t.br = 0), (t.c = n.pos.clone().add(new H(Math.sin(n.yaw) * 16, 0, Math.cos(n.yaw) * 16))), (t.c.z = Math.max(Rt + 26, Math.min(Rt + 260, t.c.z)))));
       }
+      t.k === "dolphin" && ccsDolBrain(t, n, s, dt);   // v295: ท่าทางธรรมชาติของโลมา (โผล่หายใจถี่ กระโดดโค้ง หมุนตัว ตบหาง เข้ามาหาน้อง)
       // ลูกฝูงตามจ่าฝูงเป็นรูปขบวน (ตอนล่าว่ายวนรอบเป้าคนละมุม)
       for (let o = 1; o < t.m.length; o++) {
         let r = t.m[o],
@@ -910,7 +920,10 @@ varying float vJz;
           } else if (d.k === "slap") {
             // ตบหางเสียงดังตูม
             let p = Math.sin(u * Math.PI);
-            ((l = -0.75 * p), (o.y = s.y[0] + 0.1), u > 0.55 && d.sp === 0 && ((d.sp = 1), ccsSplashW(ccsWhPos(o, -0.48), Ph, 1.3), ke("splash"), d.wet && e && e.z > Rt + 18 && (ccsSplashW(new H(e.x, 0, e.z + 1), Ph, 1.6), rt("💦 เปียกปอน! ออร์กาแกล้ง 😆", e.clone().setY(1.5), "big"))));
+            ((l = -0.75 * p), (o.y = s.y[0] + 0.1), u > 0.55 && d.sp === 0 && ((d.sp = 1), ccsSplashW(ccsWhPos(o, -0.48), Ph, 1.3), ke("splash"), d.wet && e && e.z > Rt + 18 && (ccsSplashW(new H(e.x, 0, e.z + 1), Ph, 1.6), rt(`💦 เปียกปอน! ${s.n}แกล้ง 😆`, e.clone().setY(1.5), "big"))));
+          } else if (d.k === "spin" || d.k === "tailwalk" || d.k === "flip") {
+            let q = ccsDolAct(o, d, u, s);
+            ((l = q[0]), (h = q[1]), (f = q[2]));
           } else if (d.k === "eat") {
             // โผล่งับปลา
             let p = Math.sin(u * Math.PI), rise = o.k === "orca" ? .52 : o.k === "pilot" ? .24 : .14;
@@ -946,7 +959,7 @@ varying float vJz;
         u.rotation.set(0,o.yaw,0);
         u.rotateX(-o.pitch);
         u.rotateZ(o.roll+h);
-        const glide = o.k==="pilot" ? .73+.24*Math.cos(o.br*1.7) : o.k==="orca" ? .94+.18*Math.sin(o.br*2) : .56;
+        const glide = o.k==="dolphin" ? .8+.18*Math.sin(o.br*2.4) : o.k==="pilot" ? .73+.24*Math.cos(o.br*1.7) : o.k==="orca" ? .94+.18*Math.sin(o.br*2) : .56;
         o.a.mixer?.update(dt*glide*(.55+thrust*.7)*(1-f*.74));
         if(o.a.stroke) o.a.stroke.value=o.stroke;
         o.a.jaw && ((o.jaw = (o.jaw ?? 0) + ((o.jawT ?? 0) - (o.jaw ?? 0)) * Math.min(1, dt * (o.jawT > (o.jaw ?? 0) ? 6 : 14))), (o.a.jaw.value = o.jaw));
@@ -1044,7 +1057,7 @@ varying float vJz;
   function ccsWhGift(t) {
     let i = Le[0];
     if (!i) return;
-    let e = t === "orca" ? [60, "ออร์กาคาบขวดข้อความลอยมาให้ 💌"] : t === "pilot" ? [35, "วาฬนำร่องดันเปลือกหอยสวยมาให้ 🐚"] : [150, "วาฬสเปิร์มทิ้งอำพันทะเลหายากไว้ให้ ✨"];
+    let e = t === "dolphin" ? [50, "โลมาปากขวดดันเปลือกหอยมุกมาให้ถึงท่าเรือ 🐚"] : t === "orca" ? [60, "ออร์กาคาบขวดข้อความลอยมาให้ 💌"] : t === "pilot" ? [35, "วาฬนำร่องดันเปลือกหอยสวยมาให้ 🐚"] : [150, "วาฬสเปิร์มทิ้งอำพันทะเลหายากไว้ให้ ✨"];
     ((z.money += e[0]), Ei(), ke("quest"), ccsDogSay("happy"), ccsSparkle(i.pos, 14), De(`${e[1]} +${e[0]}💰 (ความผูกพัน ${(z.whale ?? {})[t] ?? 0})`, 3200), _t(z));
   }
   function ccsWhaleMenu() {
@@ -1055,10 +1068,11 @@ varying float vJz;
       "🐳 ให้อาหารปลาวาฬ · ท่าเรือ",
       `<p class="note">โยนเหยื่อจากปลายท่าเรือ วาฬแต่ละชนิดชอบไม่เหมือนกัน · ให้บ่อย ๆ จะผูกพันและมีของขวัญ</p>${Object.entries(ccsBaitDef)
         .map(([n, s]) => `<div class="row"><div class="ic">${s.icon}</div><div class="nm"><b>${s.n} → ${ccsWhInfo[s.who].n}</b><small>มี ${i[n] ?? 0} · ผูกพัน ${(z.whale ?? {})[s.who] ?? 0}</small></div><button class="buy" data-bait="${n}" ${(i[n] ?? 0) > 0 ? "" : "disabled"}>โยน</button></div>`)
-        .join("")}${t ? `<button class="buy wide" data-orcaplay>🐳 เล่นกับออร์กา</button>` : ""}<p class="note">ซื้อเหยื่อได้ที่แผงปลาลุงทะเลริมหาด</p>`,
+        .join("")}${t ? `<button class="buy wide" data-orcaplay>🐳 เล่นกับออร์กา</button>` : ""}${ccsDolCanPlay() ? `<button class="buy wide" data-dolplay>🐬 เล่นกับโลมา</button>` : ""}<p class="note">ซื้อเหยื่อได้ที่แผงปลาลุงทะเลริมหาด</p>`,
     ),
       document.querySelectorAll("[data-bait]").forEach((n) => n.addEventListener("click", () => ccsWhaleThrow(n.dataset.bait))),
-      document.querySelector("[data-orcaplay]")?.addEventListener("click", () => (qs(), ccsOrcaPlay())));
+      document.querySelector("[data-orcaplay]")?.addEventListener("click", () => (qs(), ccsOrcaPlay())),
+      document.querySelector("[data-dolplay]")?.addEventListener("click", () => (qs(), ccsDolphinPlay())));
   }
   var ccsOrcaCd = 0;
   function ccsOrcaPlay() {
