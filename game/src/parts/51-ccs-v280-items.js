@@ -239,13 +239,25 @@
     K.add(ring);
     return ring;
   }
+  // One waterline per frame for both the wearer and the tube. Average the
+  // footprint so a sharp ridge under one side cannot lift the entire ring.
+  const ccsTubeSample={time:-1};
+  function ccsTubePose(p){
+    const q=ccsTubeSample, x=p.x, z=p.z;
+    if(q.time===ccsSeaT && q.x===x && q.z===z)return q;
+    const fore=ccsFloatHeight(x,z-.5), aft=ccsFloatHeight(x,z+.5);
+    const right=ccsFloatHeight(x+.5,z), left=ccsFloatHeight(x-.5,z);
+    q.time=ccsSeaT;q.x=x;q.z=z;
+    q.y=.6*ccsFloatHeight(x,z)+.1*(fore+aft+right+left);
+    q.pitch=Math.atan(fore-aft);
+    q.roll=Math.atan(right-left);
+    return q;
+  }
   function ccsFloatTube(ring,p,dt) {
     const sea=dE(p)<0;
-    const level=sea ? ccsFloatHeight(p.x,p.z) : dE(p);
-    const follow=ring.visible ? 1-Math.exp(-9*dt) : 1;
-    const pitch=sea ? Math.atan2(ccsFloatHeight(p.x,p.z-.5)-ccsFloatHeight(p.x,p.z+.5),1) : 0;
-    const roll=sea ? Math.atan2(ccsFloatHeight(p.x+.5,p.z)-ccsFloatHeight(p.x-.5,p.z),1) : 0;
-    ring.position.set(p.x,level+.085,p.z);
+    const {y,pitch,roll}=sea?ccsTubePose(p):{y:dE(p),pitch:0,roll:0};
+    const follow=ring.visible ? -Math.expm1(-9*dt) : 1;
+    ring.position.set(p.x,y+.085,p.z);
     ring.rotation.x+=(Math.max(-.24,Math.min(.24,pitch))-ring.rotation.x)*follow;
     ring.rotation.z+=(Math.max(-.24,Math.min(.24,roll))-ring.rotation.z)*follow;
     ring.visible=true;

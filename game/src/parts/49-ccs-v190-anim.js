@@ -328,7 +328,8 @@
         }
         if (wearingRing) sf -= .24;
         if(P && ccsTool("surf")) sf = -.15;
-        b.position.y += (surfaceHeight(i.root.position.x, i.root.position.z) - Ph) * k / rs;
+        const waterline=wearingRing?ccsTubePose(Le[0].pos).y:surfaceHeight(i.root.position.x,i.root.position.z);
+        b.position.y += (waterline-Ph)*k/rs;
       }
       let qz = Math.max(0.4, rs / 0.8);
       ((b.position.y += (Math.min(1.5, Math.max(0, d - 0.42 * qz) / rs) - (sf * qz * Math.min(1, Math.max(0, (d - 0.42 * qz) / (0.14 * qz)))) / rs) * k + Math.sin(i.t * 2.2) * 0.012 * k), (b.rotation.x -= 0.16 * k), (S.swP += e * (t ? 7.5 : 4)));

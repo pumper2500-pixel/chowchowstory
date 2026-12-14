@@ -102,6 +102,17 @@ vec4 ripS(vec2 xz){
     ccsNightS += (o - ccsNightS) * Math.min(1, dt * 0.6);   // v183: กลางวัน↔กลางคืนของผิวน้ำเปลี่ยนนุ่ม ๆ ไม่กระพริบ
     for (let r of rM) ((r.uWindSea.value = ccsWindSea), (r.uSea.value = ss), (r.uSwPh.value = ccsSwPh));
     ccsWindWaves(dt);
+    // Crossfade directional bands without changing their phase. Keep swash timing.
+    const dir=ccsSeaHeading.value, ratio=ccsWindSea/Math.max(.45,ss);
+    for(let n=0;n<ccsOceanWaves.length;n++){
+      const [kx,kz,,,,k,short]=ccsOceanWaves[n];
+      const alignment=(kx*dir.x+kz*dir.z)/k;
+      const exposure=n===0?0:Math.min(.6,k*.48);
+      ccsBandGain[n]=(1+(ratio-1)*short)*(1+exposure*alignment);
+    }
+    const swimmer=Le[0]?.pos;
+    if(swimmer && !Se && j.wade>.15)ccsWaterContact.copy(swimmer);
+    else ccsWaterContact.set(0,0,-1000);
     ccsWashAudio();
     ccsFFT && ccsFFT.update(i, ccsWindSea, ss);
     ccsBedCaustK.value = Math.max(0, Math.min(1, (t.y + .02) / .12)) * (h0.daylight?.value ?? 1) * (1 - .8 * (h0.storm?.value ?? 0));
@@ -127,6 +138,7 @@ vec4 ripS(vec2 xz){
       uCam: { value: new H() },
       uSea: { value: 1 },
       uWindSea: { value: 1 },
+      uBandGain:{value:ccsBandGain}, uContact:{value:ccsWaterContact},
       uSeaDir: ccsSeaHeading, uTravel:ccsWindTravel,
       uSwellSizes: { value: ccsSwellBank.values },
       uShoreK: { value: ccsOceanWaves[0][0]/(2*Math.PI) },
@@ -328,11 +340,15 @@ vec4 ripS(vec2 xz){
     [0.86, -0.55, 4.2, 0.043, 3.5],
   ].map(([x, z, length, amplitude, phase]) => {
     const magnitude = Math.hypot(x, z), k = 2 * Math.PI / length;
-    return [x / magnitude * k, z / magnitude * k, Math.sqrt(9.81 * k), amplitude, phase];
+    return [x / magnitude * k, z / magnitude * k, Math.sqrt(9.81 * k), amplitude, phase, k, ccsOceanSmooth(.25,1.3,k)];
   });
+  const ccsBandGain=new Float32Array(ccsOceanWaves.length).fill(1);
+  const ccsWaterContact=new H(0,0,-1000);
   var ccsOceanSurfaceGL = `
   uniform float uT, uSea, uWindSea;
   uniform vec3 uSeaDir, uTravel;
+  uniform float uBandGain[${ccsOceanWaves.length}];
+  uniform vec3 uContact;
   uniform float uSwellSizes[64];
   float oceanScale(vec2 p) {
     float d = p.y - ${Rt.toFixed(1)};
@@ -346,6 +362,8 @@ vec4 ripS(vec2 xz){
   vec3 oceanWave(vec2 p) {
     vec3 wave = vec3(0.0);
     float size = 1.0;
+      float sharp=mix(.29,.49,smoothstep(.4,1.75,uWindSea))*smoothstep(0.,9.,p.y-${Rt.toFixed(1)});
+      sharp=mix(.36,sharp,smoothstep(3.,12.,p.y-${Rt.toFixed(1)}));
     vec2 sizeGradient = vec2(0.0);
     ${ccsOceanWaves.map(([x, z, omega, amplitude, offset], index) => `{
       vec2 k = vec2(${x.toFixed(9)}, ${z.toFixed(9)});
@@ -356,9 +374,7 @@ vec4 ripS(vec2 xz){
       size = mix(left,right,f*f*(3.0-2.0*f));
       sizeGradient = -(right-left)*6.0*f*(1.0-f)*k/6.283185307;` : ""}
       float s = sin(phase), c = cos(phase), a = ${amplitude.toFixed(3)};
-      float response = mix(1.0, uWindSea/max(.45,uSea), smoothstep(.25,1.3,length(k)));
-      float sharp=mix(.29,.49,smoothstep(.4,1.75,uWindSea))*smoothstep(0.,9.,p.y-${Rt.toFixed(1)});
-      sharp=mix(.36,sharp,smoothstep(3.,12.,p.y-${Rt.toFixed(1)}));
+      float response=uBandGain[${index}];
       wave += a * response * vec3(s + sharp*(s*s - 0.5), k * c*(1.0 + 2.*sharp*s));
     }`).join("\n")}
     return vec3(size*wave.x, size*wave.yz+wave.x*sizeGradient)*oceanScale(p);
@@ -384,9 +400,10 @@ vec4 ripS(vec2 xz){
     const scale = depthLimit * (shoal + 0.23 * breakZone) * groups * pier * Math.max(0.45, Math.min(1.85, uniforms.uSea.value));
     const sharp=.36+((.29+.2*smooth(.4,1.75,uniforms.uWindSea.value))*smooth(0,9,d)-.36)*smooth(3,12,d);
     let height = 0;
-    for (const [kx, kz, omega, amplitude, offset] of ccsOceanWaves) {
+    for(let n=0;n<ccsOceanWaves.length;n++){
+      const [kx,kz,omega,amplitude,offset]=ccsOceanWaves[n];
       const crest = Math.sin(kx * x + kz * z - omega * time + offset);
-      const response = 1 + (uniforms.uWindSea.value / Math.max(.45, uniforms.uSea.value) - 1) * smooth(.25, 1.3, Math.hypot(kx,kz));
+      const response=ccsBandGain[n];
       height += amplitude * response * (crest + sharp * (crest * crest - 0.5));
     }
     const [kx,kz,omega,,offset]=ccsOceanWaves[0];
@@ -405,7 +422,7 @@ vec4 ripS(vec2 xz){
   // Match the player to the triangles drawn offshore, including their diagonal.
   var ccsSurfaceGrid;
   function ccsFloatHeight(x,z) {
-    if(!ccsSurfaceGrid || z<Rt+48)return ccsSeaH(x,z);
+    if(!ccsSurfaceGrid || z<Rt+1)return ccsSeaH(x,z);
     const {positions,cols,rows}=ccsSurfaceGrid;
     let left=0,right=cols,back=0,front=rows;
     while(right-left>1){
@@ -424,8 +441,8 @@ vec4 ripS(vec2 xz){
     const cross=ccsSeaH(x1,z0), side=ccsSeaH(x0,z1);
     const y=u+v<=1 ? (1-u-v)*ccsSeaH(x0,z0)+u*cross+v*side
                     : (u+v-1)*ccsSeaH(x1,z1)+(1-v)*cross+(1-u)*side;
-    if(z>=Rt+54)return y;
-    return y*ccsOceanSmooth(48,54,z-Rt)+ccsSeaH(x,z)*(1-ccsOceanSmooth(48,54,z-Rt));
+    if(z>=Rt+4)return y;
+    return y*ccsOceanSmooth(1,4,z-Rt)+ccsSeaH(x,z)*(1-ccsOceanSmooth(1,4,z-Rt));
   }
   var ccsBedCaustK = { value: 1 };
   function hM(scene, highQuality) {
@@ -457,6 +474,10 @@ vec4 ripS(vec2 xz){
             float lod = clamp(log2(max(dist,1.0)/18.0),0.0,5.0);
             vec3 f = textureLod(uFd0,world.xz/uFL.x,lod*.5).xyz
               + textureLod(uFd1,world.xz/uFL.y,lod).xyz*(1.0-smoothstep(40.0,160.0,dist));
+            // At contact the triangle heights must match the CPU sampler.
+            // Retain the finer FFT shading while fading out sub-grid displacement.
+            float cell=mix(2.4,10.5,smoothstep(51.,62.,world.z-${Rt.toFixed(1)}));
+            damp*=smoothstep(cell,cell+5.,length(world.xz-uContact.xz));
             world.xz += f.xz*damp;
             w.x += f.y*damp;
           }
@@ -582,7 +603,8 @@ vec4 ripS(vec2 xz){
           deepMix = max(deepMix, graze*smoothstep(1.5,6.0,d));
           sea = mix(sea, wBody*1.45, deepMix);
           float translucent=smoothstep(.14,.76,vH/max(.55,uSea))*smoothstep(6.,27.,d);
-          sea+=vec3(.004,.19,.115)*sunCol*sunVis*toward*translucent*nearF*(.35+.65*lean);
+          float rim=smoothstep(.04,.52,dot(N.xz,-uSun.xz)+.22*lean);
+          sea+=vec3(.004,.29,.18)*sunCol*sunVis*toward*translucent*nearF*(.25+.92*rim);
           vec3 reflected = reflect(-V,N);
           float elevation=pow(clamp(reflected.y,0.,1.),.58);
           float clearDay=smoothstep(.09,.50,uSun.y)*daylight*(1.-storm)*(1.-rain);
@@ -621,14 +643,15 @@ vec4 ripS(vec2 xz){
           float filament = abs(foamNoise + .14*detail - .55);
           float filterWidth = max(.023,fwidth(filament));
           float lace = 1.0-smoothstep(.018,.018+filterWidth,filament);
-          float caps = crestChop*crestChop*smoothstep(5.0,21.0,d)
+          float spilling=smoothstep(.04,.36,-dot(swell.yz,uSeaDir.xz)+.16*length(swell.yz));
+          float caps = crestChop*crestChop*(.42+.88*spilling)*smoothstep(5.0,21.0,d)
             *mix(.12*broken,.76*lace+.15*broken,windFade)*clamp(uWindSea,.25,1.25);
           float foam = clamp(sheet.y*swashWeight + shoalingFoam + caps,0.0,.94);
           // v267: ฟองหัวคลื่นจาก FFT + ฟองซัดรอบเกาะ/หิน/เสาสะพาน (ระยะถึงแผ่นดินจากแผนที่ชายฝั่ง)
           float shore = cst.g;
           vec2 fdrift = vec2(uT*.011,-uT*.008);
           float lace3 = vn(vBase*.05+fdrift*.5);
-          float whitecap = 0.0;
+          float whitecap = 0.0, residue=0.;
           if (uFFTon > .5) {
             vec2 longCap=texture2D(uFfoam,vBase/uFL.x).rb;
             vec2 shortCap=texture2D(uFfoam,vBase/uFL.y).ga;
@@ -640,7 +663,8 @@ vec4 ripS(vec2 xz){
             float closeUp=1.-smoothstep(.07,.26,fwidth(flow.x)+fwidth(flow.y));
             float strands=mix(vn(flow*vec2(6.,1.3)+lace3),vn(flow*vec2(1.3,6.)+lace3),abs(uSeaDir.x));
             float tears=smoothstep(.82,1.65,uWindSea)*smoothstep(.58,.84,lace3)*closeUp;
-            float trail=mix(.64,.18+.94*smoothstep(.32,.74,strands),closeUp);
+            float trail=mix(.54,.12+.86*smoothstep(.32,.74,strands),closeUp);
+            residue=caps.y*trail*(1.-min(1.,caps.x))*smoothstep(6.,18.,d)*nearF;
             whitecap=min(1.,caps.x*.95+caps.y*trail)*broken*(1.-.78*tears)
               *smoothstep(4.,16.,d)*(1.-.85*smoothstep(45.,190.,distanceToEye))*mix(1.,.45,uNight);
           }
@@ -649,16 +673,17 @@ vec4 ripS(vec2 xz){
           float surf = (clamp(.9-shore/(surfW*.9),0.0,.9) + smoothstep(.7,.98,pulse)*clamp(1.0-shore/(surfW*2.8),0.0,1.0)*.6)
             *(1.0-step(63.0,shore))*clamp(.55+.45*uSea,.6,1.4);
           float fnew = clamp(whitecap + surf*(.55+.5*lace3)*smoothstep(1.0,6.0,d), 0.0, 1.1);
-          vec2 qa = vec2(dot(vBase,vec2(.989,.149))*.55, dot(vBase,vec2(-.149,.989))*1.5);   // ฟองยืดไปตามแนวสันคลื่น
-          float lumpsF = .42*fbm(qa*.6+fdrift*6.0) + .38*vn(qa*1.9-fdrift*9.0+slope*.4) + .25*vn(vBase*.23);
-          float levelF = 1.04 - fnew*1.02;
-          float coverF = smoothstep(levelF-.05,levelF+.17,lumpsF)*smoothstep(.02,.12,fnew);
-          // ไกลตาเกินจะเห็นลายฟอง → ใช้ค่าเฉลี่ยนุ่ม ๆ แทน (ไม่เป็นเส้นขยุกขยุย)
-          coverF = mix(coverF, fnew*.42, smoothstep(28.0,95.0,distanceToEye));
-          float thickF = smoothstep(levelF+.05,levelF+.5,lumpsF);
-          sea = mix(sea, vec3(.12,.45,.43)*(skyAmb+sunCol*sunVis*.4)*.75, clamp(fnew*.6-coverF*.35,0.0,.45)*.4);
-          foam = max(foam, coverF*mix(.45,.95,thickF));
-
+          if(fnew>.001 || residue>.001){
+            vec2 qa = vec2(dot(vBase,vec2(.989,.149))*.55, dot(vBase,vec2(-.149,.989))*1.5);   // ฟองยืดไปตามแนวสันคลื่น
+            float lumpsF = .42*fbm(qa*.6+fdrift*6.0) + .38*vn(qa*1.9-fdrift*9.0+slope*.4) + .25*vn(vBase*.23);
+            float levelF = 1.04 - fnew*1.02;
+            float coverF = smoothstep(levelF-.05,levelF+.17,lumpsF)*smoothstep(.02,.12,fnew);
+            // ไกลตาเกินจะเห็นลายฟอง → ใช้ค่าเฉลี่ยนุ่ม ๆ แทน (ไม่เป็นเส้นขยุกขยุย)
+            coverF = mix(coverF, fnew*.42, smoothstep(28.0,95.0,distanceToEye));
+            float thickF = smoothstep(levelF+.05,levelF+.5,lumpsF);
+            sea = mix(sea, vec3(.12,.45,.43)*(skyAmb+sunCol*sunVis*.4)*.75, clamp(fnew*.6-coverF*.35,0.0,.45)*.4);
+            foam = max(foam, coverF*mix(.45,.95,thickF)+.23*residue*(1.-coverF));
+          }
           float path = depth / max(.48,abs(V.y));
           float body = 1.0 - exp(-path * mix(.34,.85,uNight));
           float opacity = mix(.09,.65,body);

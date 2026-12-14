@@ -140,7 +140,7 @@
         old.y=textureLod(prev,uv-drift*.84/L.y,0.).a;
       }
       vec2 spawn=fresh*vec2(3.,5.);
-      vec2 rate=spawn+vec2(.72,1.85);
+      vec2 rate=spawn+vec2(.67,1.62)/(1.+.19*wind);
       gl_FragColor=vec4(fresh,mix(old,spawn/rate,1.-exp(-rate*dt)));
     }`;
   function ccsFFTInit(renderer, N) {
@@ -198,7 +198,8 @@
       chops[0].value=1.35+.28*energy;
       chops[1].value=1.02+.21*w;
       const gap = out.last === null ? Infinity : t - out.last;
-      if (gap < -.001 || gap > .5) for (let i = 16; i >= 0; i--) out.step(t - i * .1, .1, i === 16);
+      // Seed foam at the current crest after a pause instead of replaying 17 FFT frames.
+      if (gap < -.001 || gap > .5) out.step(t,.22,true);
       else out.step(t, Math.max(0, gap), !1);
       out.last = t;
     };
