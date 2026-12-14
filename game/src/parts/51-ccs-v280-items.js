@@ -321,9 +321,20 @@
     let rain = out && T.umbrella && co.cur.r > 0.12 && !ccsRainRoof(p);
     ((ccsV280.umb.visible = !!rain), rain && ccsV280.umb.position.set(p.x, (d.rig?.root.position.y ?? 0) + 0.55, p.z));
     // 🛟 / 🏄 ในน้ำลึก
-    let deep = out && j.wade > 0.3,
-      sy = Ph + 0.14;
-    ((ccsV280.surf.visible = deep && !!T.surf), ccsV280.surf.visible && (ccsV280.surf.position.set(p.x, sy, p.z), (ccsV280.surf.rotation.y = yaw)));
+    const deep=out && j.wade>.3, board=ccsV280.surf;
+    if(deep && T.surf){
+      const sea=dE(p)<0, sin=Math.sin(yaw), cos=Math.cos(yaw);
+      const sample=(along,across)=>sea?ccsFloatHeight(p.x+sin*along+cos*across,p.z+cos*along-sin*across):dE(p);
+      const pitch=Math.atan2(sample(-.9,0)-sample(.9,0),1.8);
+      const roll=Math.atan2(sample(0,.34)-sample(0,-.34),.68);
+      const blend=board.visible?-Math.expm1(-7*dt):1;
+      board.rotation.order="YXZ";
+      board.rotation.y=yaw;
+      board.rotation.x+=blend*(Math.max(-.35,Math.min(.35,pitch))-board.rotation.x);
+      board.rotation.z+=blend*(Math.max(-.3,Math.min(.3,roll))-board.rotation.z);
+      board.position.set(p.x,sample(0,0)+.14,p.z);
+      board.visible=true;
+    }else board.visible=false;
     if(deep && T.ring && !T.surf && go(p.x,p.z)>.3) ccsFloatTube(ccsV280.ring,p,dt);
     else ccsV280.ring.visible=false;
     // 🧺 ผ้าขนหนู: ขึ้นจากน้ำแล้วเช็ดตัวแห้งทันที (ฝนไม่ตก)

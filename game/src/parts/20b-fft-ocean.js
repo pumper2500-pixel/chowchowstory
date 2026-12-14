@@ -33,6 +33,8 @@
       const ratio = w / wp, s = Math.max(.7, Math.min(16, ratio < 1 ? 10 * ratio ** 4 : 10 * ratio ** -2.2));
       let d = th - windDir; d = Math.atan2(Math.sin(d), Math.cos(d));
       let E = S * norm(s) * Math.pow(Math.abs(Math.cos(d / 2)), 2 * s) * Math.exp(-((k * .018) ** 2));
+      // Short bands start isotropic. Directional energy is applied during evolution.
+      if(k>=.55) E=S/(2*Math.PI)*Math.exp(-((k*.018)**2));
       let ds = th - swell.dir; ds = Math.atan2(Math.sin(ds), Math.cos(ds));
       E += swellNorm * Math.exp(-((w - ws) ** 2) / (2 * sigS ** 2)) * swellD * Math.pow(Math.abs(Math.cos(ds / 2)), 2 * swell.spread);
       return (E * dwdk) / k;
@@ -62,7 +64,7 @@
   }
   const CCS_FFT_VS = "void main(){gl_Position=vec4(position.xy,0.,1.);}";
   const CCS_FFT_EVOLVE = `
-    uniform sampler2D h0; uniform float t, N; uniform vec3 L;
+    uniform vec3 heading; uniform sampler2D h0; uniform float t, N; uniform vec3 L;
     void main(){
       int n=int(N); ivec2 px=ivec2(gl_FragCoord.xy);
       int c=px.x/n, pack=px.y/n, x=px.x-c*n, y=px.y-pack*n;
@@ -72,6 +74,13 @@
       if(km<1e-6){gl_FragColor=vec4(0.);return;}
       float w=sqrt(9.81*km);
       vec4 s=texelFetch(h0,ivec2(c*n+x,y),0);
+      if(c>0){
+        float aligned=clamp(dot(k/km,heading.xz),-1.,1.);
+        // RMS-normalized opposing weights preserve conjugate symmetry.
+        vec2 lobes=1.+vec2(aligned,-aligned);
+        vec2 gain=lobes*lobes*.47809144;
+        s*=gain.xxyy;
+      }
       float ph=mod(w*t,6.28318530718), cw=cos(ph), sw=sin(ph);
       vec2 h=vec2(s.x*cw+s.y*sw,s.y*cw-s.x*sw)+vec2(s.z*cw-s.w*sw,s.w*cw+s.z*sw);
       vec2 ih=vec2(-h.y,h.x), kn=k/km;
@@ -102,7 +111,7 @@
       gl_FragColor=vec4(u.xy+sgn*t0,u.zw+sgn*t1);
     }`;
   const CCS_FFT_UNPACK = `
-    uniform sampler2D src; uniform float N, c, chop, amp, slopeMode;
+    uniform vec3 heading; uniform sampler2D src; uniform float N, c, chop, amp, slopeMode;
     void main(){
       int n=int(N); ivec2 px=ivec2(gl_FragCoord.xy);
       float sgn=((px.x+px.y)&1)==1?-1.:1.;
@@ -112,11 +121,11 @@
       float jxx=1.+b.z*chop*amp, jzz=1.+b.w*chop*amp, jxz=a.w*chop*amp;
       // Maximum principal compression, biased towards the downwind face.
       float pinch=1.-.5*(jxx+jzz-length(vec2(jxx-jzz,2.*jxz)));
-      float front=pinch-.4*amp*dot(b.xy,vec2(.34,-.94));
+      float front=pinch-.4*amp*dot(b.xy,c<.5?vec2(.34,-.94):heading.xz);
       gl_FragColor=vec4(a.x*chop*amp,a.z*amp,a.y*chop*amp,front);
     }`;
   const CCS_FFT_FOAM = `
-    uniform sampler2D d0,d1,prev;
+    uniform vec3 heading; uniform sampler2D d0,d1,prev;
     uniform float dt,reset,wind;
     uniform vec3 L;
     void main(){
@@ -124,7 +133,7 @@
       vec2 uv=gl_FragCoord.xy/vec2(textureSize(d0,0));
       vec2 front=vec2(texelFetch(d0,px,0).a,texelFetch(d1,px,0).a);
       vec2 fresh=smoothstep(vec2(.067,.084),vec2(.123,.160),front);
-      vec2 drift=vec2(.34,-.94)*dt*wind;
+      vec2 drift=heading.xz*dt*wind;
       vec2 old=vec2(0.);
       if(reset<.5){
         old.x=textureLod(prev,uv-drift*1.7/L.x,0.).b;
@@ -151,7 +160,7 @@
     const windScale={value:1}, chops=[1.65,1.24,.86].map(value=>({value}));
     const amps = [{ value: .3 }, { value: .62 }, { value: .7 }];
     const time = { value: 0 }, dt = { value: 1 / 60 }, reset = { value: 1 };
-    const passes = [[mat(CCS_FFT_EVOLVE, { h0: { value: ccsFFTSpectrumTex(N) }, t: time, N: { value: N }, L: { value: L } }), W[0]]];
+    const passes = [[mat(CCS_FFT_EVOLVE, { heading:ccsSeaHeading, h0: { value: ccsFFTSpectrumTex(N) }, t: time, N: { value: N }, L: { value: L } }), W[0]]];
     let read = 0;
     for (const vertical of [0, 1]) for (let Ns = 1; Ns < N; Ns *= 2) {
       passes.push([mat(CCS_FFT_BUTTERFLY, { src: { value: W[read].texture }, N: { value: N }, Ns: { value: Ns }, vertical: { value: vertical } }), W[1 - read]]);
@@ -160,12 +169,12 @@
     const result = W[read].texture, disp = [], slope = [];
     for (let c = 0; c < 3; c++) {
       const d = surf(), s = surf();
-      passes.push([mat(CCS_FFT_UNPACK, { src: { value: result }, N: { value: N }, c: { value: c }, chop: chops[c], amp: amps[c], slopeMode: { value: 0 } }), d]);
-      passes.push([mat(CCS_FFT_UNPACK, { src: { value: result }, N: { value: N }, c: { value: c }, chop: chops[c], amp: amps[c], slopeMode: { value: 1 } }), s]);
+      passes.push([mat(CCS_FFT_UNPACK, { heading:ccsSeaHeading, src: { value: result }, N: { value: N }, c: { value: c }, chop: chops[c], amp: amps[c], slopeMode: { value: 0 } }), d]);
+      passes.push([mat(CCS_FFT_UNPACK, { heading:ccsSeaHeading, src: { value: result }, N: { value: N }, c: { value: c }, chop: chops[c], amp: amps[c], slopeMode: { value: 1 } }), s]);
       disp.push(d.texture); slope.push(s.texture);
     }
     const foamRT = [surf(), surf()];
-    const foamMats = [0, 1].map((i) => mat(CCS_FFT_FOAM, { d0: { value: disp[0] }, d1: { value: disp[1] }, wind: windScale, L: {value:L}, prev: { value: foamRT[1 - i].texture }, dt, reset }));
+    const foamMats = [0, 1].map((i) => mat(CCS_FFT_FOAM, { heading:ccsSeaHeading, d0: { value: disp[0] }, d1: { value: disp[1] }, wind: windScale, L: {value:L}, prev: { value: foamRT[1 - i].texture }, dt, reset }));
     const out = { N, L, amps, disp, slope, foam: { value: foamRT[0].texture }, last: null, idx: 0 };
     const run = (m, rt) => { quad.material = m; renderer.setRenderTarget(rt); renderer.render(scene, cam); };
     out.step = (t, d, rs) => {

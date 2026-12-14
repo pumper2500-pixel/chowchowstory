@@ -317,8 +317,17 @@
         sf = sea ? CCS_SEA_SINK : 0;
       if (sea) {
         const wearingRing = P && z.tools?.ring && !z.tools?.surf;
-        const surfaceHeight = wearingRing ? ccsFloatHeight : ccsSeaH;
+        const surfaceHeight = P ? ccsFloatHeight : ccsSeaH;
+        if(P && (wearingRing || z.tools?.surf)){
+          const gear=z.tools.surf?ccsV280?.surf:ccsV280?.ring;
+          if(gear?.visible){
+            const turn=z.tools.surf?0:i.root.rotation.y;
+            b.rotation.x+=k*.6*(gear.rotation.x*Math.cos(turn)-gear.rotation.z*Math.sin(turn));
+            b.rotation.z+=k*.6*(gear.rotation.z*Math.cos(turn)+gear.rotation.x*Math.sin(turn));
+          }
+        }
         if (wearingRing) sf -= .24;
+        if(P && z.tools?.surf) sf = -.15;
         b.position.y += (surfaceHeight(i.root.position.x, i.root.position.z) - Ph) * k / rs;
       }
       let qz = Math.max(0.4, rs / 0.8);
