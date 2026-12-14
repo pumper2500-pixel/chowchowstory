@@ -478,10 +478,15 @@
     let pl = k.startsWith("plush:"),
       p = ccsPack();
     let jb = typeof ccsJobHas == "function" && ccsJobHas();   // v216: คาบงานอยู่ → ของใหม่เก็บเข้าเป้แทน
-    if ((z.packMode ?? "use") === "use" && !ccsHold && !jb) return (pl && ccsItemFx(k), ccsHoldStart(k, l, !pl, ex), !0);
+    // v284: เลือกจากปุ่มในร้าน (กินเลย / เข้าเป้) ชนะโหมดเป้
+    let how = typeof ccsBuyHow != "undefined" ? ccsBuyHow : null, useNow = how ? how === "eat" : (z.packMode ?? "use") === "use";
+    if (how === "eat" && (ccsHold || jb)) {
+      if (p.length < CCS_PACK_MAX) return (p.push({ k, l, ...(ex ?? {}) }), ccsPackUI(), ccsPackVis(r), _t(z), De(`น้องคาบของอยู่ · เก็บ ${ccsItemName(l)} เข้าเป้ให้ก่อน (${p.length}/${CCS_PACK_MAX})`, 2400), !0);
+    }
+    if (useNow && !ccsHold && !jb) return (pl && ccsItemFx(k), ccsHoldStart(k, l, !pl, ex), !0);
     if (pl) return !1;
     if (p.length < CCS_PACK_MAX)
-      return (p.push({ k, l, ...(ex ?? {}) }), ccsPackUI(), ccsPackVis(r), _t(z), De(`🎒 เก็บ ${ccsItemIcon(l)} ${ccsItemName(l)} ใส่เป้แล้ว (${p.length}/${CCS_PACK_MAX}) · เปิดเป้: ☰ หรือปุ่ม B`, 2600), !0);
+      return (p.push({ k, l, ...(ex ?? {}) }), ccsPackUI(), ccsPackVis(r), ccsPackFly(k), _t(z), De(`🎒 เก็บ ${ccsItemIcon(l)} ${ccsItemName(l)} ใส่เป้แล้ว (${p.length}/${CCS_PACK_MAX})${ccsRecipesUsing(k) ? " · 🍲 เอาไปทำอาหารที่ครัวได้" : ""} · เปิดเป้: ☰ หรือปุ่ม B`, 2600), !0);
     if (!ccsHold && !jb) return (ccsHoldStart(k, l, !0, ex), !0);
     return (De(`🎒 เป้เต็ม (${CCS_PACK_MAX}/${CCS_PACK_MAX}) · ให้น้องกินเลยนะ`, 1800), !1);
   }
@@ -1532,42 +1537,71 @@
     g.position.set(0, r.backY(f) + CCS_PACKY, f);
   }
   var CCS_PACKY = 0.15;
-  function ccsPackMenu() {
-    let p = ccsPack(),
-      mode = z.packMode ?? "use",
-      slots = Array.from({ length: CCS_PACK_MAX }, (_, i) => (p[i] ? `<div class="on" title="${ccsItemName(p[i].l)}">${ccsLookHTML(p[i].k, p[i])}</div>` : "<div></div>")).join(""),
-      rows = p
-        .map(
-          (it, i) =>
-            `<div class="row"><div class="ic">${ccsLookHTML(it.k, it)}</div><div class="nm"><b>${ccsItemName(it.l)}</b><small>${ccsItemKind(it.k) === "food" ? "ของกิน · คาบออกมาวาง แล้วก้มกินทีละคำ" : "ของเล่น · วางที่ไหนก็ได้ หรือคาบกลับบ้านไว้กัดเล่น"}</small></div><button data-pk="${i}">${ccsItemKind(it.k) === "food" ? "ให้กิน" : "ให้เล่น"}</button><button data-pkx="${i}">ทิ้ง</button></div>`,
-        )
-        .join("");
+  // v284: เป้ใบเดียวแบบ Harvest Moon — ของกิน/ของเล่น + ของสะสม/ของขาย/เมล็ด อยู่ในตารางช่องเดียวกัน
+  //   ของชนิดเดียวกันซ้อนในช่องเดียว (×จำนวน) · แตะช่อง → ดูรายละเอียด + ปุ่มใช้ด้านล่าง · จอยใช้ D-pad เลื่อนช่อง Ⓐ เลือก
+  var ccsPackSel = 0;
+  function ccsInvPic(k, it) {
+    let base = k.replace(/^food:/, ""), pic = ccsShopPic(base) || (k.startsWith("st:") && ccsStallPic(k.slice(3)));
+    if (!pic && typeof ccsNamePics == "function") {
+      ccsNamePics.map || (ccsNamePics.map = Object.fromEntries(Object.entries(CCS_NAME_PIC).map(([kk, v]) => [ccsNameKey(kk), v])));
+      let nm = it ? ccsItemName(it.l) : e4(k), q = ccsNamePics.map[ccsNameKey(nm)];
+      q && (pic = ccsUiPic(q));
+    }
+    return pic;
+  }
+  function ccsPackStacks() {
+    let p = ccsPack(), st = [];
+    p.forEach((it, i) => {
+      let s = st.find((q) => q.src === "pk" && q.k === it.k);
+      s ? (s.ix.push(i), s.n++) : st.push({ src: "pk", k: it.k, it, ix: [i], n: 1 });
+    });
+    for (let [k, n] of Object.entries(z.inv ?? {})) n > 0 && st.push({ src: "inv", k, n });
+    return st;
+  }
+  function ccsPackCell(c) {
+    let pic = ccsInvPic(c.k, c.it),
+      ic = pic ? `<img src="${pic}" alt="">` : c.src === "pk" ? ccsLookHTML(c.k, c.it) : `<span class="emo">${zE(c.k)}${c.k.startsWith("seed") ? (so(c.k.split(":")[1])?.icon ?? "") : ""}</span>`;
+    return ic + (c.n > 1 ? `<b class="cnt">${c.n}</b>` : "") + (c.src === "pk" && ccsRecipesUsing(c.k) ? '<i class="ckb"><img src="ui/ck_tomatoegg.webp" alt=""></i>' : "") + (c.src === "inv" && Fn === c.k ? '<i class="hold">✋</i>' : "");
+  }
+  function ccsPackMenu(sel) {
+    let p = ccsPack(), mode = z.packMode ?? "use", st = ccsPackStacks();
+    sel !== void 0 && (ccsPackSel = sel);
+    ccsPackSel = Math.max(0, Math.min(st.length - 1, ccsPackSel));
+    let cols = 5, total = Math.max(15, Math.ceil((st.length + 1) / cols) * cols),
+      cells = Array.from({ length: total }, (_, i) => (st[i] ? `<button class="slot2${i === ccsPackSel ? " sel" : ""}${st[i].src === "inv" ? " inv" : ""}" data-sl="${i}" aria-label="${st[i].src === "pk" ? ccsItemName(st[i].it.l) : e4(st[i].k)}">${ccsPackCell(st[i])}</button>` : '<div class="slot2 blank"></div>')).join(""),
+      c = st[ccsPackSel], info = "";
+    if (c) {
+      let pic = ccsInvPic(c.k, c.it), big = pic ? `<img src="${pic}" alt="">` : c.src === "pk" ? ccsLookHTML(c.k, c.it) : `<span class="emo">${zE(c.k)}</span>`;
+      if (c.src === "pk") {
+        let food = ccsItemKind(c.k) === "food", ck = ccsRecipesUsing(c.k);
+        info = `<div class="pkinfo"><div class="big">${big}</div><div><b>${ccsItemName(c.it.l)}${c.n > 1 ? ` ×${c.n}` : ""}</b><small>${food ? "ของกิน · คาบออกมาวาง แล้วก้มกินทีละคำ" : "ของเล่น · วางที่ไหนก็ได้ หรือคาบกลับบ้านไว้กัดเล่น"}${ck ? `<br><img class='ckic' src='ui/ck_tomatoegg.webp' alt=''> ใช้ทำ ${ck} ที่ครัวข้างบ้าน` : ""}</small><div class="acts"><button data-pku="1">${food ? "🍽️ ให้กิน" : "🎾 ให้เล่น"}</button><button class="ghost" data-pkx="1">🗑️ ทิ้ง 1</button></div></div></div>`;
+      } else
+        info = `<div class="pkinfo"><div class="big">${big}</div><div><b>${e4(c.k)} ×${c.n}</b><small>${Fn === c.k ? "✋ กำลังถืออยู่ · เดินไปที่ลังส่งของ/เพื่อน/แปลงผัก แล้วกดปุ่มใช้" : "ของสะสม/ของขาย · ถือไปใช้ที่ลังส่งของ / ให้เพื่อน / ปลูก"}</small><div class="acts"><button data-inv="${c.k}">${Fn === c.k ? "✋ เลิกถือ" : "✋ ถือ"}</button></div></div></div>`;
+    }
     Gi(
       "🎒 กระเป๋าเป้น้อง",
-      `<p class="note">${p.length}/${CCS_PACK_MAX} ช่อง · เก็บของกิน/ของเล่นที่ซื้อไว้ให้น้องทีหลังได้ · มีของในเป้ น้องจะสะพายเป้ให้เห็น</p><div class="packslots">${slots}</div>${rows || '<div class="empty">เป้ว่าง · ตั้ง "ซื้อแล้วเก็บใส่เป้" ด้านล่าง แล้วไปซื้อของกิน/ของเล่นที่ร้าน</div>'}<div class="row"><div class="ic">⚙️</div><div class="nm"><b>ซื้อของกิน/ของเล่นแล้ว</b><small>${mode === "use" ? "ตอนนี้: น้องคาบออกมากิน/เล่นทันที (ถ้าคาบอยู่ จะเก็บเข้าเป้)" : "ตอนนี้: เก็บใส่เป้ก่อน"}</small></div><button id="pkMode">${mode === "use" ? "เปลี่ยนเป็นเก็บใส่เป้" : "เปลี่ยนเป็นใช้ทันที"}</button></div>${ccsInvSection()}`,
+      `<p class="note">ของกิน/ของเล่น ${p.length}/${CCS_PACK_MAX} ชิ้น · ของสะสม/ของขาย/เมล็ด เก็บได้ไม่จำกัด · แตะช่องเพื่อดูและใช้</p><div class="packgrid">${cells}</div>${info || '<div class="empty">เป้ว่าง · ซื้อของที่ร้านแล้วกด 🎒 เข้าเป้ หรือจับแมลง เก็บไข่ไก่</div>'}` +
+        `<p class="note">⌨️ เลข 1–9 / Z X · 🎮 D-pad ◀ ▶ เลือกของที่ถือได้เร็ว ▼ เลิกถือ</p><div class="row"><div class="ic">⚙️</div><div class="nm"><b>ซื้อของที่ร้านริมทาง</b><small>${mode === "use" ? "ตอนนี้: น้องคาบออกมากินทันที" : "ตอนนี้: เก็บเข้าเป้ก่อน"} (ร้านถูกจัง! เลือกเองทุกครั้ง)</small></div><button id="pkMode">${mode === "use" ? "เปลี่ยนเป็นเก็บเข้าเป้" : "เปลี่ยนเป็นกินทันที"}</button></div>`,
     );
-    (document.querySelectorAll("[data-pk]").forEach((b) =>
+    document.querySelectorAll("[data-sl]").forEach((b) => b.addEventListener("click", () => (ke("pop"), ccsPackMenu(+b.dataset.sl), document.querySelector(`[data-sl="${ccsPackSel}"]`)?.focus())));
+    document.querySelector("[data-pku]")?.addEventListener("click", () => {
+      if (ccsHold) return void De("น้องคาบของอยู่ รอให้กิน/เล่นเสร็จก่อนนะ", 1800);
+      let it = c && p.splice(c.ix[0], 1)[0];
+      it && (qs(), ccsPackUI(), ccsPackVis(), _t(z), ccsHoldStart(it.k, it.l, !0, it));
+    });
+    document.querySelector("[data-pkx]")?.addEventListener("click", () => {
+      c && (p.splice(c.ix[0], 1), ke("pop"), ccsPackUI(), ccsPackVis(), _t(z), ccsPackMenu());
+    });
+    document.querySelectorAll("[data-inv]").forEach((b) =>
       b.addEventListener("click", () => {
-        if (ccsHold) return void De("น้องคาบของอยู่ รอให้กิน/เล่นเสร็จก่อนนะ", 1800);
-        let it = p.splice(+b.dataset.pk, 1)[0];
-        it && (qs(), ccsPackUI(), ccsPackVis(), _t(z), ccsHoldStart(it.k, it.l, !0, it));
+        let k = b.dataset.inv;
+        (Fn = Fn === k ? "" : k), Ei(), ke("pop");
+        Fn ? (qs(), De(`${zE(k)} ถือ${e4(k)} ×${z.inv[k]} · เดินไปที่ลังส่งของ/เพื่อน/แปลงผัก แล้วกดปุ่มใช้`, 2400)) : ccsPackMenu();
       }),
-    ),
-      document.querySelectorAll("[data-pkx]").forEach((b) =>
-        b.addEventListener("click", () => {
-          (p.splice(+b.dataset.pkx, 1), ke("pop"), ccsPackUI(), ccsPackVis(), _t(z), ccsPackMenu());
-        }),
-      ),
-      document.querySelectorAll("[data-inv]").forEach((b) =>
-        b.addEventListener("click", () => {
-          let k = b.dataset.inv;
-          (Fn = Fn === k ? "" : k), Ei(), ke("pop");
-          Fn ? (qs(), De(`${zE(k)} ถือ${e4(k)} ×${z.inv[k]} · เดินไปที่ลังส่งของ/เพื่อน/แปลงผัก แล้วกดปุ่มใช้`, 2400)) : ccsPackMenu();
-        }),
-      ),
-      document.getElementById("pkMode")?.addEventListener("click", () => {
-        ((z.packMode = mode === "use" ? "pack" : "use"), ke("pop"), _t(z), ccsPackMenu());
-      }));
+    );
+    document.getElementById("pkMode")?.addEventListener("click", () => {
+      ((z.packMode = mode === "use" ? "pack" : "use"), ke("pop"), _t(z), ccsPackMenu());
+    });
   }
   // v280: ของสะสม/ของขาย (แมลง ไข่ เมล็ด ของกินที่ซื้อ) อยู่ในเป้ — เลือก "ถือ" แล้วไปใช้ที่ลังส่งของ/เพื่อน/แปลงผัก
   function ccsInvSection() {

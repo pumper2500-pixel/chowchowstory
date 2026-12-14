@@ -11,25 +11,46 @@
       { id: "salmoncongee", ic: "🍲", n: "ข้าวต้มปลาแซลมอน", c: { "dk:congee": 1, "dk:salmonpk": 1 }, st: [100, 25, 10], b: "swim", bd: "ว่ายน้ำเร็วขึ้น 25%" },
       { id: "fruitsalad", ic: "🥗", n: "สลัดผลไม้รวมเย็น ๆ", c: { "dk:melon": 1, "dk:apple": 1, "dk:banana": 1 }, st: [30, 70, 15], b: "cool", bd: "หิวน้ำช้าลงครึ่งหนึ่ง" },
       { id: "steak", ic: "🥩", n: "สเต๊กเห็ดฉ่ำ ๆ", c: { "dk:beefpk": 1, "dk:mushroom": 1 }, st: [100, 10, 30], b: "speed", bd: "เดิน/วิ่งเร็วขึ้น 15%" },
-      { id: "tomatoegg", ic: "🍳", n: "ไข่คนมะเขือเทศ", c: { "dk:egg": 1, "dk:tomato": 1 }, st: [45, 10, 20], b: "pk", bd: "ช่องเขียวตอนยิงจุดโทษกว้างขึ้น" },
+      { id: "tomatoegg", ic: "🥚", n: "ไข่คนมะเขือเทศ", c: { "dk:egg": 1, "dk:tomato": 1 }, st: [45, 10, 20], b: "pk", bd: "ช่องเขียวตอนยิงจุดโทษกว้างขึ้น" },
       { id: "partycake", ic: "🎂", n: "เค้กปาร์ตี้ผลไม้", c: { "dk:cake": 1, "dk:yogurt": 1, "dk:apple": 1 }, st: [70, 20, 50], b: "speed", bd: "เดิน/วิ่งเร็วขึ้น 15% · ผูกพัน +5" },
     ],
     CCS_KITCHEN_POS = { x: -102.8, z: 59.4 }, // v283: ข้างบ้าน หันหน้าออกทะเลแบบบ้าน
     ccsKitchen = null;
-  function ccsPantry() {
-    return z.pantry && typeof z.pantry == "object" ? z.pantry : (z.pantry = {});
+  // v284: วัตถุดิบอยู่ในเป้ใบเดียว (ไม่มีตู้กับข้าวแยกแล้ว) — นับ/หยิบจากเป้ตรง ๆ
+  var ccsBuyHow = null;
+  function ccsRecipesUsing(k) {
+    let r = CCS_RECIPES.filter((q) => q.c[k]).map((q) => q.n);
+    return r.length ? r.slice(0, 2).join(", ") + (r.length > 2 ? " ฯลฯ" : "") : "";
   }
-  // ซื้อจากร้านถูกจัง! ตอนเปิด "ซื้อเข้าตู้กับข้าว" → เก็บไว้ทำอาหาร ไม่กินทันที
-  function ccsPantryBuy(k) {
-    if (!z.pantryMode || !CCS_KITCHEN_ING[k]) return !1;
-    let p = ccsPantry();
-    p[k] = (p[k] ?? 0) + 1;
-    _t(z);
-    De(`🧺 เก็บ ${CCS_KITCHEN_ING[k]} เข้าตู้กับข้าวแล้ว (มี ${p[k]}) · ไปทำอาหารที่ครัวน้องหมาข้างบ้าน`, 2600);
-    return !0;
+  function ccsPackCount(k) {
+    return ccsPack().filter((it) => it.k === k).length;
   }
-  function ccsPantryToggleHTML() {
-    return `<button class="catbtn" id="pantryTog">${z.pantryMode ? "🧺 ซื้อเข้าตู้กับข้าว: เปิด ✅ (ของกินบางอย่างจะเก็บไว้ทำอาหาร)" : "🍳 ซื้อวัตถุดิบเข้าตู้กับข้าว: ปิด (กดเปิดเพื่อเก็บไว้ทำอาหารที่บ้าน)"}</button>`;
+  // ย้ายของในตู้กับข้าวเดิม (v282) เข้าเป้ · เป้เต็ม → คืนเงินชิ้นละ 25💰
+  function ccsPantryMigrate() {
+    let old = z.pantry;
+    if (!old || typeof old != "object") return;
+    delete z.pantry;
+    delete z.pantryMode;
+    let p = ccsPack(), moved = 0, refund = 0;
+    for (let [k, n] of Object.entries(old))
+      for (let i = 0; i < (n | 0); i++)
+        p.length < CCS_PACK_MAX && CCS_KITCHEN_ING[k] ? (p.push({ k, l: CCS_KITCHEN_ING[k] }), moved++) : (refund += 25);
+    refund && (z.money += refund);
+    (moved || refund) && (ccsPackUI(), ccsPackVis(), _t(z), setTimeout(() => De(`🎒 ย้ายวัตถุดิบในตู้กับข้าวเข้าเป้แล้ว ${moved} ชิ้น${refund ? ` · เป้เต็ม คืนเงิน ${refund}💰` : ""}`, 4200), 2500));
+  }
+  // รูปของลอยเข้าปุ่มเมนู (เป้อยู่ในเมนู ☰) ให้เห็นว่าของไปไหน
+  function ccsPackFly(k) {
+    try {
+      let to = document.getElementById("moreBtn")?.getBoundingClientRect(), src = ccsShopPic(k);
+      if (!to || !src) return;
+      let im = document.createElement("img");
+      ((im.src = src), (im.className = "packfly"), document.body.appendChild(im));
+      let x0 = innerWidth / 2, y0 = innerHeight / 2, x1 = to.left + to.width / 2, y1 = to.top + to.height / 2;
+      im.animate([{ transform: `translate(${x0 - 32}px,${y0 - 32}px) scale(1.1)`, opacity: 1 }, { transform: `translate(${(x0 + x1) / 2 - 32}px,${Math.min(y0, y1) - 90}px) scale(.9)`, opacity: 1 }, { transform: `translate(${x1 - 32}px,${y1 - 32}px) scale(.3)`, opacity: 0.2 }], { duration: 750, easing: "ease-in" }).onfinish = () => {
+        im.remove();
+        document.getElementById("moreBtn")?.animate([{ transform: "scale(1)" }, { transform: "scale(1.25)" }, { transform: "scale(1)" }], { duration: 320 });
+      };
+    } catch (e) {}
   }
   function ccsKitchenMake() {
     if (ccsKitchen) return;
@@ -58,7 +79,7 @@
     // ป้าย
     let sign = ss(512, 128, (c) => {
       ((c.fillStyle = "#fff6dc"), c.fillRect(0, 0, 512, 128), (c.strokeStyle = "#8a5a2b"), (c.lineWidth = 10), c.strokeRect(5, 5, 502, 118), (c.fillStyle = "#5a3412"),
-        (c.font = "800 56px Mitr, sans-serif"), (c.textAlign = "center"), (c.textBaseline = "middle"), c.fillText("🍳 ครัวน้องหมา", 256, 66));
+        (c.font = "800 56px Mitr, sans-serif"), (c.textAlign = "center"), (c.textBaseline = "middle"), c.fillText("🍲 ครัวน้องหมา", 256, 66));
     });
     let post = new R(new re(0.04, 0.04, 1.2, 8), wood);
     post.position.set(1.0, 1.5, 0.3), g.add(post);
@@ -86,20 +107,19 @@
     return !!ccsKitchen && Math.abs(p.x - CCS_KITCHEN_POS.x) < 1.8 && Math.abs(p.z - CCS_KITCHEN_POS.z) < 1.7;
   }
   function ccsRecipeHave(r) {
-    let p = ccsPantry();
-    return Object.entries(r.c).every(([k, n]) => (p[k] ?? 0) >= n);
+    return Object.entries(r.c).every(([k, n]) => ccsPackCount(k) >= n);
   }
   function ccsIngChip(k, need) {
-    let have = ccsPantry()[k] ?? 0, pic = ccsShopPic(k) ?? ({ "dk:tomato": ccsUiPic("nx_00"), "dk:yogurt": ccsUiPic("nx_01"), "dk:mushroom": ccsUiPic("nx_02") })[k], nm = CCS_KITCHEN_ING[k] ?? k;
+    let have = ccsPackCount(k), pic = ccsShopPic(k) ?? ({ "dk:tomato": ccsUiPic("nx_00"), "dk:yogurt": ccsUiPic("nx_01"), "dk:mushroom": ccsUiPic("nx_02") })[k], nm = CCS_KITCHEN_ING[k] ?? k;
     return `<span class="kch${have >= need ? " ok" : ""}">${pic ? `<img src="${pic}" alt="">` : ""}${nm.replace(/^\S+\s/, "")} ${have}/${need}</span>`;
   }
   function ccsKitchenMenu() {
-    let p = ccsPantry(), book = (z.recipeBook ??= {}),
+    let book = (z.recipeBook ??= {}),
       buff = ccsBuffOn(z.buff?.k) ? `✨ บัฟตอนนี้: <b>${z.buff.n}</b> เหลือ ${Math.ceil((z.buff.until - Date.now()) / 6e4)} นาที` : "ยังไม่มีบัฟ",
-      stock = Object.keys(CCS_KITCHEN_ING).filter((k) => p[k] > 0);
+      stock = ccsPack().filter((it) => CCS_KITCHEN_ING[it.k]);
     Gi(
-      "🍳 ครัวน้องหมา",
-      `<p class="note">${buff}<br>🧺 ตู้กับข้าว: ${stock.length ? stock.map((k) => `${CCS_KITCHEN_ING[k]} ×${p[k]}`).join(" · ") : "ว่าง · ไปร้านถูกจัง! แล้วเปิด “ซื้อเข้าตู้กับข้าว” ก่อนซื้อวัตถุดิบ"}<br>📖 สมุดสูตร ${Object.keys(book).length}/${CCS_RECIPES.length} · ทำครั้งแรกได้ความผูกพัน +3</p>` +
+      "🍲 ครัวน้องหมา",
+      `<p class="note">${buff}<br>🎒 วัตถุดิบในเป้: ${stock.length ? `<span class="ckpack">${stock.map((it) => `<img src="${ccsShopPic(it.k) ?? ""}" alt="" title="${CCS_KITCHEN_ING[it.k]}">`).join("")}</span>` : "ยังไม่มี · ที่ร้านถูกจัง! กด 🎒 เข้าเป้ ตรงของที่มีป้าย <img class='ckic' src='ui/ck_tomatoegg.webp' alt=''>"}<br>📖 สมุดสูตร ${Object.keys(book).length}/${CCS_RECIPES.length} · ทำครั้งแรกได้ความผูกพัน +3</p>` +
         CCS_RECIPES.map((r) => {
           let ok = ccsRecipeHave(r), seen = book[r.id];
           return `<div class="row"><span class="ic"><img class="shoppic" src="${ccsUiPic("ck_" + r.id)}" alt="${r.ic}"></span><div><b>${r.n}${seen ? ` <em class="jtag">ทำแล้ว ${seen}</em>` : ""}</b><small>+${r.st[0]}🍖 +${r.st[1]}💧 +${r.st[2]}💪 · ✨ ${r.bd} (15 นาที)</small><div class="kchs">${Object.entries(r.c).map(([k, n]) => ccsIngChip(k, n)).join("")}</div></div><button data-cook="${r.id}" ${ok && !ccsKitchen?.cook ? "" : "disabled"}>ทำ</button></div>`;
@@ -111,12 +131,13 @@
     let r = CCS_RECIPES.find((q) => q.id === id), K0 = ccsKitchen;
     if (!r || !K0 || K0.cook) return;
     if (!ccsRecipeHave(r)) return void (ke("nope"), De("วัตถุดิบไม่พอ", 1600));
-    let p = ccsPantry();
-    for (let [k, n] of Object.entries(r.c)) p[k] -= n;
-    (qs(), ke("pop"), (K0.cook = { r, t: 0 }), _t(z), De(`🍳 กำลังทำ${r.n}... รอแป๊บนะ`, 2600), ccsActPose("sniff", 2.6));
+    let p = ccsPack();
+    for (let [k, n] of Object.entries(r.c)) for (let j = 0; j < n; j++) { let ix = p.findIndex((it) => it.k === k); ix >= 0 && p.splice(ix, 1); }
+    (ccsPackUI(), ccsPackVis());
+    (qs(), ke("pop"), (K0.cook = { r, t: 0 }), _t(z), De(`🍲 กำลังทำ${r.n}... รอแป๊บนะ`, 2600), ccsActPose("sniff", 2.6));
   }
   function ccsKitchenTick(dt) {
-    ccsKitchen || ccsKitchenMake();
+    ccsKitchen || (ccsKitchenMake(), ccsPantryMigrate());
     if (!ccsKitchen) return;
     let K0 = ccsKitchen, c = K0.cook;
     K0.steam.forEach((s, i) => {

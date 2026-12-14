@@ -383,10 +383,11 @@
     }
     (Gi(
       "🖼️ อัลบั้มรูป",
-      `<p class="note">เกมจะถ่ายเก็บให้เองตอนสำคัญ (ได้ 3 ดาว, ชนะจุดโทษ, ออร์กากระโดดใกล้ ๆ, ป้อนปลาเข้าปาก, แต่งชุดเซ็ตครบ, อาบน้ำหอม) · เก็บได้ ${36} รูปล่าสุด</p><button class="bigbtn" data-phsnap>📸 ถ่ายรูปตอนนี้</button><div class="phgrid">${
+      `<p class="note">เกมจะถ่ายเก็บให้เองตอนสำคัญ (ได้ 3 ดาว, ชนะจุดโทษ, ออร์กากระโดดใกล้ ๆ, ป้อนปลาเข้าปาก, แต่งชุดเซ็ตครบ, อาบน้ำหอม) · เก็บได้ ${36} รูปล่าสุด</p><button class="catbtn" data-studio="1">📷 สตูดิโอถ่ายรูป · จัดฉาก ท่าโพส แต่งกรอบ</button><button class="bigbtn" data-phsnap>📸 ถ่ายรูปตอนนี้</button><div class="phgrid">${
         i.length ? i.map((e, t) => `<button data-ph="${t}"><img src="${e.img}" alt=""><small>${e.cap}</small></button>`).join("") : '<p class="note">ยังไม่มีรูป ลองกด 📸 ถ่ายรูปตอนนี้ดูสิ</p>'
       }</div>`,
     ),
+      document.querySelector("[data-studio]")?.addEventListener("click", () => (ke("pop"), qs(), ccsStudioPanel())), // v284: สตูดิโอรวมกับอัลบั้ม
       document.querySelector("[data-phsnap]")?.addEventListener("click", () => {
         (qs(), ccsSnapSoon(`${pl[0]?.name ?? "น้อง"} เที่ยวเล่น`, 0.25));
       }),

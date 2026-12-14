@@ -1078,7 +1078,7 @@
     if ((ccsTRMakeNpc(), ccsTRNpc && !Se && !ho && e.distanceTo(ccsTRNpc.pos) < 2))
       return nt(ccsTROpen() ? "🏅 คุยกับครูฝึกพี่ต้น · เลือกคอร์สฝึก" : "🔒 สนามฝึกปิดแล้ว (เปิด 08:00-19:00)", ccsTROpen() ? ccsTRMenu : null, !ccsTROpen());
     if (ccsPK) return nt(`⚽ ดวลจุดโทษ ${ccsPK.me.filter(Boolean).length}:${ccsPK.cpu.filter(Boolean).length}`, null, !0);
-    if (!Se && ccsKitchenNear(e)) return nt(ccsKitchen.cook ? "🍳 กำลังทำอาหาร..." : "🍳 ครัวน้องหมา · ทำเมนูพิเศษ", ccsKitchen.cook ? null : ccsKitchenMenu, !!ccsKitchen.cook);
+    if (!Se && ccsKitchenNear(e)) return nt(ccsKitchen.cook ? "🍲 กำลังทำอาหาร..." : "🍲 ครัวน้องหมา · ทำเมนูพิเศษ", ccsKitchen.cook ? null : ccsKitchenMenu, !!ccsKitchen.cook);
     if (ccsPKNpc && !Se && !ccsSoc && ccsFBNear(e)) return nt("⚽ คุยกับพี่บอล · ดวลจุดโทษ / แข่ง 2 vs 2", ccsFBMenu); // v282: ซุ้มพี่บอล
     if (ccsBooth && !Se && e.distanceTo(ccsBooth.front) < 1.6)
       return nt("🎟 ซื้อตั๋วชิงช้าสวรรค์ 50💰 แล้วขึ้นเลย", ccsRideStart);
@@ -4330,6 +4330,11 @@
             if (ccsMartEmo[a.key] && !ccsShopPic(a.key)) h = ccsMartEmo[a.key] + " " + h;
           } else ccsMartEmo[a.key] ? (f = `<span class="emo">${ccsMartEmo[a.key]}</span>`) : (a.thumb || a.make) && (f = ccsThumb("w:" + a.key, a.thumb || a.make) || f);
           ccsShopPic(a.key) && (f = `<img class="shoppic" src="${ccsShopPic(a.key)}" alt="">`);   // v280: ภาพวาดเมนูร้าน
+          // v284: ร้านถูกจัง! ของกิน → 2 ปุ่มชัด ๆ “กินเลย” / “เข้าเป้” · ของที่ใช้ทำอาหารได้มีป้าย 🍳
+          if (i.def.id === "grocery" && !p && ccsItemKind(a.key) === "food") {
+            let dis = z.money < a.price ? "disabled" : "", ck = ccsRecipesUsing(a.key);
+            return `<div class="row"><span class="ic">${f}</span><div><b>${h}</b><small>${a.price} 💰${d ? " \xB7 " + d : ""}</small>${ck ? `<small class="ckuse"><img class='ckic' src='ui/ck_tomatoegg.webp' alt=''> ใช้ทำ: ${ck}</small>` : ""}</div><div class="buy2"><button data-ware="${c}" data-how="eat" ${dis}>🍽️ กินเลย</button><button class="pk" data-ware="${c}" data-how="pack" ${dis}>🎒 เข้าเป้</button></div></div>`;
+          }
           return `<div class="row"><span class="ic">${f}</span><div><b>${h}</b><small>${p ? "✅ มีแล้ว" : a.price + " 💰"}${d ? " \xB7 " + d : ""}</small></div><button data-ware="${c}" ${(!p && z.money < a.price) || tl ? "disabled" : ""}>${m}</button></div>`;
         })
         .join(""),
@@ -4338,10 +4343,9 @@
           ? `<button class="catbtn" id="toCat">📖 แคตตาล็อกแต่งตัวน่ารัก (หมวก ${Qk.hat} แบบ \xB7 แว่น \xB7 หนวด)</button>`
           : "",
       r = i.def.id === "grocery" ? _T("grocery") : "",
-      tb = i.def.id === "grocery" ? ccsMiniRowsHTML() + ccsPantryToggleHTML() : ""; // v282: เกร็ดความรู้ → สวิตช์ซื้อเข้าตู้กับข้าว (ครัวน้องหมา)
+      tb = i.def.id === "grocery" ? ccsMiniRowsHTML() + `<p class="note ckhint">🍽️ กินเลย = น้องคาบมากินทันที · 🎒 เข้าเป้ = เก็บไว้ในเป้ (ของที่มีป้าย <img class='ckic' src='ui/ck_tomatoegg.webp' alt=''> เอาไปทำอาหารที่ครัวข้างบ้านได้)</p>` : "";
     (Gi(`${i.def.name} 🛍`, `<p class="note">💰 ${z.money}</p>${tb}${o}${s}${r}`),
       document.querySelectorAll("[data-mini]").forEach((b) => b.addEventListener("click", () => ccsMiniStart(b.dataset.mini))),
-      document.getElementById("pantryTog")?.addEventListener("click", () => ((z.pantryMode = !z.pantryMode), ke("pop"), _t(z), v1(i, e))),
       r && ST(i.inside.keeperSpot, () => v1(i)),
       document.getElementById("toCat")?.addEventListener("click", () => {
         (ke("pop"), OE());
@@ -4349,7 +4353,9 @@
       document.querySelectorAll("[data-ware]").forEach((a) =>
         a.addEventListener("click", () => {
           let c = t[+a.dataset.ware];
-          (P1({ key: c.key, label: c.label, price: c.price }), c.key === "bath" && ccsBath ? qs() : c.key === "mag" && ccsMagOpen ? ((ccsMagOpen = !1), ccsMagPanel(() => v1(i, e))) : v1(i, e)); // v204: อาบน้ำ → ปิดเมนูแล้วตัดไปที่อ่างเลย · v105: ซื้อแล้วอยู่หน้าเดิม (ไม่เด้งกลับหน้ารับเลี้ยง)
+          ccsBuyHow = a.dataset.how ?? null;
+          try { P1({ key: c.key, label: c.label, price: c.price }); } finally { ccsBuyHow = null; }
+          ( c.key === "bath" && ccsBath ? qs() : c.key === "mag" && ccsMagOpen ? ((ccsMagOpen = !1), ccsMagPanel(() => v1(i, e))) : v1(i, e)); // v204: อาบน้ำ → ปิดเมนูแล้วตัดไปที่อ่างเลย · v105: ซื้อแล้วอยู่หน้าเดิม (ไม่เด้งกลับหน้ารับเลี้ยง)
         }),
       ));
   }
@@ -4449,7 +4455,6 @@
     }
     Ai("buy");
     let e = i.key;
-    if (ccsPantryBuy(e)) return void (ke("coin"), rt(`-${i.price}💰`, Le[0].pos, "cool"), Ei(), _t(z)); // v282: เก็บเข้าตู้กับข้าว
     ccsDogItemBuy(e, i.label) || ccsItemFx(e);
     ccsV280After(e);   // v280: คำอธิบายของใหม่ + เกร็ดความรู้ครั้งแรก · v194: ของกิน/ของเล่นของน้อง → คาบออกมาวางกิน/กัดเล่น หรือเก็บใส่เป้
     (ke("coin"), rt(`-${i.price}💰`, Le[0].pos, "cool"), Ei(), _t(z));
@@ -5016,7 +5021,7 @@
         album: () => ccsAlbum(),
         pk: () => ccsPK,
         pkStart: () => ccsPKStart(),
-        fbMenu: () => ccsFBMenu(), mini: (id) => ccsMiniStart(id), miniS: () => ccsMini, miniEnd: () => ccsMiniEnd(1), kitchen: () => ccsKitchen, kitchenMenu: () => ccsKitchenMenu(), cook: (id) => ccsKitchenCook(id), socSim: (dt) => (ccsSocTick(dt), JH(dt, Le[0]), xA(dt, Le[0])), fb: () => ccsFB, soc: () => ccsSoc, socStart: (l) => ccsSocStart(l),
+        fbMenu: () => ccsFBMenu(), mini: (id) => ccsMiniStart(id), miniS: () => ccsMini, miniEnd: () => ccsMiniEnd(1), kitchen: () => ccsKitchen, kitchenMenu: () => ccsKitchenMenu(), pantryMigrate: () => ccsPantryMigrate(), pack: () => ccsPack(), packMenu: () => ccsPackMenu(), cook: (id) => ccsKitchenCook(id), socSim: (dt) => (ccsSocTick(dt), JH(dt, Le[0]), xA(dt, Le[0])), fb: () => ccsFB, soc: () => ccsSoc, socStart: (l) => ccsSocStart(l),
         pkInput: (k) => ccsPKInput(k),
         pkNpc: () => ccsPKNpc,
         pkTick: (d) => ccsPKTick(d, Le[0]),
