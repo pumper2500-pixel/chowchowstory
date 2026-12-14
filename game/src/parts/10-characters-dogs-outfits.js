@@ -752,7 +752,7 @@ vObj = position;`,
     o0 = {
       orange: { name: "ส้มแดง (ต้นฉบับ)" },
       cream: { name: "ครีม", dark: 12094040, light: 16773334 },
-      black: { name: "ดำ", dark: 920589, light: 6379604 },   // v214: ดำเข้มขึ้น 30%
+      black: { name: "ดำ", dark: 460294, light: 3157034 },   // v283: ดำเข้มขึ้นอีก 50% (เดิม dark 920589 light 6379604)
       // v213: ลบสีแดงเข้ม/บลูออกจากเกม (ใช้แค่สีหลัก)
     };
   function ui(i = "orange", e = 1, t = "chow", n) {

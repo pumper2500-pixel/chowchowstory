@@ -14,7 +14,7 @@
       { id: "tomatoegg", ic: "🍳", n: "ไข่คนมะเขือเทศ", c: { "dk:egg": 1, "dk:tomato": 1 }, st: [45, 10, 20], b: "pk", bd: "ช่องเขียวตอนยิงจุดโทษกว้างขึ้น" },
       { id: "partycake", ic: "🎂", n: "เค้กปาร์ตี้ผลไม้", c: { "dk:cake": 1, "dk:yogurt": 1, "dk:apple": 1 }, st: [70, 20, 50], b: "speed", bd: "เดิน/วิ่งเร็วขึ้น 15% · ผูกพัน +5" },
     ],
-    CCS_KITCHEN_POS = { x: -103.2, z: 51.2 },
+    CCS_KITCHEN_POS = { x: -102.8, z: 59.4 }, // v283: ข้างบ้าน หันหน้าออกทะเลแบบบ้าน
     ccsKitchen = null;
   function ccsPantry() {
     return z.pantry && typeof z.pantry == "object" ? z.pantry : (z.pantry = {});
@@ -76,11 +76,11 @@
       let s = new zi(new vi({ map: steamT, transparent: !0, depthWrite: !1, opacity: 0 }));
       (s.scale.setScalar(0.4), s.position.set(-0.5, 1.4, 0), g.add(s), steam.push(s));
     }
-    g.rotation.y = 0;
+    g.rotation.y = Math.PI; // ด้านทำอาหารหันออกทะเล
     g.traverse((o) => o.isMesh && ((o.castShadow = !0), (o.receiveShadow = !0)));
     K.add(g);
     pt.push({ x: P.x, z: P.z, hw: 1.15, hd: 0.45 });
-    ccsKitchen = { g, steam, lid, cook: null, front: new H(P.x, 0, P.z - 1.1) };
+    ccsKitchen = { g, steam, lid, cook: null, front: new H(P.x, 0, P.z + 1.1) };
   }
   function ccsKitchenNear(p) {
     return !!ccsKitchen && Math.abs(p.x - CCS_KITCHEN_POS.x) < 1.8 && Math.abs(p.z - CCS_KITCHEN_POS.z) < 1.7;
@@ -102,7 +102,7 @@
       `<p class="note">${buff}<br>🧺 ตู้กับข้าว: ${stock.length ? stock.map((k) => `${CCS_KITCHEN_ING[k]} ×${p[k]}`).join(" · ") : "ว่าง · ไปร้านถูกจัง! แล้วเปิด “ซื้อเข้าตู้กับข้าว” ก่อนซื้อวัตถุดิบ"}<br>📖 สมุดสูตร ${Object.keys(book).length}/${CCS_RECIPES.length} · ทำครั้งแรกได้ความผูกพัน +3</p>` +
         CCS_RECIPES.map((r) => {
           let ok = ccsRecipeHave(r), seen = book[r.id];
-          return `<div class="row"><span class="ic"><span class="emo">${r.ic}</span></span><div><b>${r.n}${seen ? ` <em class="jtag">ทำแล้ว ${seen}</em>` : ""}</b><small>+${r.st[0]}🍖 +${r.st[1]}💧 +${r.st[2]}💪 · ✨ ${r.bd} (15 นาที)</small><div class="kchs">${Object.entries(r.c).map(([k, n]) => ccsIngChip(k, n)).join("")}</div></div><button data-cook="${r.id}" ${ok && !ccsKitchen?.cook ? "" : "disabled"}>ทำ</button></div>`;
+          return `<div class="row"><span class="ic"><img class="shoppic" src="${ccsUiPic("ck_" + r.id)}" alt="${r.ic}"></span><div><b>${r.n}${seen ? ` <em class="jtag">ทำแล้ว ${seen}</em>` : ""}</b><small>+${r.st[0]}🍖 +${r.st[1]}💧 +${r.st[2]}💪 · ✨ ${r.bd} (15 นาที)</small><div class="kchs">${Object.entries(r.c).map(([k, n]) => ccsIngChip(k, n)).join("")}</div></div><button data-cook="${r.id}" ${ok && !ccsKitchen?.cook ? "" : "disabled"}>ทำ</button></div>`;
         }).join(""),
     );
     document.querySelectorAll("[data-cook]").forEach((b) => b.addEventListener("click", () => ccsKitchenCook(b.dataset.cook)));

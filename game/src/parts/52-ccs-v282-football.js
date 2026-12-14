@@ -71,12 +71,12 @@
     let L = ccsLife(), pk = ccsPKFoe(), pkDone = z.pkWin?.[pk.n] === z.day, st = (L.soc.lv ??= {});
     let rows = CCS_SOC_LV.map((v, k) => {
       let s = st[v.id] ?? { w: 0, d: 0, l: 0 };
-      return `<div class="row"><span class="ic"><span class="emo">${v.ic}</span></span><div><b>2 vs 2 · ระดับ${v.n} (${v.en})</b><small>${v.d}</small><small>🏆 ชนะได้ ${v.pay}💰${v.id === "hard" ? " + ฉายา “เจ้าแห่งสนาม”" : ""} · สถิติ ชนะ ${s.w} เสมอ ${s.d} แพ้ ${s.l}</small></div><button data-fbsoc="${k}">แข่ง</button></div>`;
+      return `<div class="row"><span class="ic"><img class="shoppic" src="${ccsUiPic("fb_" + v.id)}" alt="${v.ic}"></span><div><b>2 vs 2 · ระดับ${v.n} (${v.en})</b><small>${v.d}</small><small><img class="fbmi" src="${ccsUiPic("fb_bag")}" alt="">ชนะได้ ${v.pay}💰${v.id === "hard" ? ` + <img class="fbmi" src="${ccsUiPic("fb_cup")}" alt="">ฉายา “เจ้าแห่งสนาม”` : ""} · สถิติ ชนะ ${s.w} เสมอ ${s.d} แพ้ ${s.l}</small></div><button data-fbsoc="${k}">แข่ง</button></div>`;
     }).join("");
     Gi(
       "⚽ ซุ้มพี่บอล",
-      `<p class="note">ทีมเรา 🔵 น้อง + ลูกเชาครีม · ใครยิงได้ 3 ลูกก่อน หรือนำตอนหมดเวลา 2 นาทีชนะ${L.soc.king ? "<br>👑 ฉายา: เจ้าแห่งสนาม" : ""}</p>` +
-        `<div class="row"><span class="ic"><span class="emo">🥅</span></span><div><b>ดวลจุดโทษกับพี่บอล</b><small>ยิงคนละ 5 ลูก สลับกันยิง/รับ · ${pkDone ? "วันนี้ชนะไปแล้ว (เล่นได้แต่ไม่ได้เงิน)" : `ชนะได้ ${pk.pay}💰 (วันละครั้ง)`}</small></div><button data-fbpk="1">ดวล</button></div>` +
+      `<div class="fbhead"><img src="${ccsUiPic("fb_sign")}" alt=""><img src="${ccsUiPic("fb_ball")}" alt=""></div><p class="note">ทีมเรา 🔵 น้อง (ผู้ใหญ่) + ลูกเชาครีม (เด็กเล็ก) · ใครยิงได้ 3 ลูกก่อน หรือนำตอนหมดเวลา 2 นาทีชนะ${L.soc.king ? `<br><img class="fbmi" src="${ccsUiPic("fb_cup")}" alt="👑">ฉายา: เจ้าแห่งสนาม` : ""}</p>` +
+        `<div class="row"><span class="ic"><img class="shoppic" src="${ccsUiPic("fb_pk")}" alt="🥅"></span><div><b>ดวลจุดโทษกับพี่บอล</b><small>ยิงคนละ 5 ลูก สลับกันยิง/รับ · ${pkDone ? "วันนี้ชนะไปแล้ว (เล่นได้แต่ไม่ได้เงิน)" : `ชนะได้ ${pk.pay}💰 (วันละครั้ง)`}</small></div><button data-fbpk="1">ดวล</button></div>` +
         rows,
     );
     document.querySelector("[data-fbpk]")?.addEventListener("click", () => (qs(), ke("pop"), setTimeout(ccsPKStart, 60)));
