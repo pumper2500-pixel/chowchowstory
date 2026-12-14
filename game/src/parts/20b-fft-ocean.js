@@ -110,15 +110,29 @@
       vec4 b=texelFetch(src,ivec2(int(c)*n+px.x,n+px.y),0)*sgn;
       if(slopeMode>.5){gl_FragColor=vec4(b.x*amp,b.y*amp,b.z*chop*amp,b.w*chop*amp);return;}
       float jxx=1.+b.z*chop*amp, jzz=1.+b.w*chop*amp, jxz=a.w*chop*amp;
-      gl_FragColor=vec4(a.x*chop*amp,a.z*amp,a.y*chop*amp,jxx*jzz-jxz*jxz);
+      // Maximum principal compression, biased towards the downwind face.
+      float pinch=1.-.5*(jxx+jzz-length(vec2(jxx-jzz,2.*jxz)));
+      float front=pinch-.4*amp*dot(b.xy,vec2(.34,-.94));
+      gl_FragColor=vec4(a.x*chop*amp,a.z*amp,a.y*chop*amp,front);
     }`;
   const CCS_FFT_FOAM = `
-    uniform sampler2D d0, d1, d2, prev; uniform float dt, reset;
+    uniform sampler2D d0,d1,prev;
+    uniform float dt,reset,wind;
+    uniform vec3 L;
     void main(){
       ivec2 px=ivec2(gl_FragCoord.xy);
-      vec3 J=vec3(texelFetch(d0,px,0).a,texelFetch(d1,px,0).a,texelFetch(d2,px,0).a);
-      vec3 old=reset>.5?J:texelFetch(prev,px,0).rgb;
-      gl_FragColor=vec4(min(J,old+vec3(dt*.42)/max(J,vec3(.5))),1.);
+      vec2 uv=gl_FragCoord.xy/vec2(textureSize(d0,0));
+      vec2 front=vec2(texelFetch(d0,px,0).a,texelFetch(d1,px,0).a);
+      vec2 fresh=smoothstep(vec2(.067,.084),vec2(.123,.160),front);
+      vec2 drift=vec2(.34,-.94)*dt*wind;
+      vec2 old=vec2(0.);
+      if(reset<.5){
+        old.x=textureLod(prev,uv-drift*1.7/L.x,0.).b;
+        old.y=textureLod(prev,uv-drift*.84/L.y,0.).a;
+      }
+      vec2 spawn=fresh*vec2(3.,5.);
+      vec2 rate=spawn+vec2(.72,1.85);
+      gl_FragColor=vec4(fresh,mix(old,spawn/rate,1.-exp(-rate*dt)));
     }`;
   function ccsFFTInit(renderer, N) {
     const ext = renderer.extensions;
@@ -134,6 +148,7 @@
     const mat = (fs, uniforms) => new Qt({ vertexShader: CCS_FFT_VS, fragmentShader: fs, uniforms, depthTest: !1, depthWrite: !1 });
     const L = new H(...CCS_FFT_CASCADES.map((c) => c.size));
     const W = [work(), work()];
+    const windScale={value:1}, chops=[1.65,1.24,.86].map(value=>({value}));
     const amps = [{ value: .3 }, { value: .62 }, { value: .7 }];
     const time = { value: 0 }, dt = { value: 1 / 60 }, reset = { value: 1 };
     const passes = [[mat(CCS_FFT_EVOLVE, { h0: { value: ccsFFTSpectrumTex(N) }, t: time, N: { value: N }, L: { value: L } }), W[0]]];
@@ -145,12 +160,12 @@
     const result = W[read].texture, disp = [], slope = [];
     for (let c = 0; c < 3; c++) {
       const d = surf(), s = surf();
-      passes.push([mat(CCS_FFT_UNPACK, { src: { value: result }, N: { value: N }, c: { value: c }, chop: { value: .9 }, amp: amps[c], slopeMode: { value: 0 } }), d]);
-      passes.push([mat(CCS_FFT_UNPACK, { src: { value: result }, N: { value: N }, c: { value: c }, chop: { value: .9 }, amp: amps[c], slopeMode: { value: 1 } }), s]);
+      passes.push([mat(CCS_FFT_UNPACK, { src: { value: result }, N: { value: N }, c: { value: c }, chop: chops[c], amp: amps[c], slopeMode: { value: 0 } }), d]);
+      passes.push([mat(CCS_FFT_UNPACK, { src: { value: result }, N: { value: N }, c: { value: c }, chop: chops[c], amp: amps[c], slopeMode: { value: 1 } }), s]);
       disp.push(d.texture); slope.push(s.texture);
     }
     const foamRT = [surf(), surf()];
-    const foamMats = [0, 1].map((i) => mat(CCS_FFT_FOAM, { d0: { value: disp[0] }, d1: { value: disp[1] }, d2: { value: disp[2] }, prev: { value: foamRT[1 - i].texture }, dt, reset }));
+    const foamMats = [0, 1].map((i) => mat(CCS_FFT_FOAM, { d0: { value: disp[0] }, d1: { value: disp[1] }, wind: windScale, L: {value:L}, prev: { value: foamRT[1 - i].texture }, dt, reset }));
     const out = { N, L, amps, disp, slope, foam: { value: foamRT[0].texture }, last: null, idx: 0 };
     const run = (m, rt) => { quad.material = m; renderer.setRenderTarget(rt); renderer.render(scene, cam); };
     out.step = (t, d, rs) => {
@@ -163,10 +178,16 @@
       out.foam.value = foamRT[out.idx].texture;
       renderer.setRenderTarget(prevRT); renderer.autoClear = autoClear; renderer.shadowMap.autoUpdate = shadows;
     };
-    out.update = (t, wind) => {
+    out.update = (t, wind, swell=wind) => {
       // ลมแรง → คลื่นเล็กสูงขึ้น ฟองหัวคลื่นมากขึ้น
       const w = Math.max(.35, Math.min(1.7, wind));
-      amps[0].value = .26 * Math.min(1.25, w); amps[1].value = .55 * w; amps[2].value = .62 * Math.min(1.3, .7 + .3 * w);
+      const energy=Math.max(.35,Math.min(1.7,swell));
+      windScale.value=w;
+      amps[0].value=.17+.22*energy;
+      amps[1].value=.15+.46*w;
+      amps[2].value=.38+.22*w;
+      chops[0].value=1.35+.28*energy;
+      chops[1].value=1.02+.21*w;
       const gap = out.last === null ? Infinity : t - out.last;
       if (gap < -.001 || gap > .5) for (let i = 16; i >= 0; i--) out.step(t - i * .1, .1, i === 16);
       else out.step(t, Math.max(0, gap), !1);

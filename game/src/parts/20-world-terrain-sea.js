@@ -61,7 +61,7 @@ vec4 ripS(vec2 xz){
     ccsFillWaveBank(ccsSwellBank,newest,waveWeather);
     ccsNightS += (o - ccsNightS) * Math.min(1, dt * 0.6);   // v183: กลางวัน↔กลางคืนของผิวน้ำเปลี่ยนนุ่ม ๆ ไม่กระพริบ
     for (let r of rM) ((r.uWindSea.value = ccsWindSea), (r.uSea.value = ss), (r.uSwPh.value = ccsSwPh));
-    ccsFFT && ccsFFT.update(i, waveWeather);
+    ccsFFT && ccsFFT.update(i, ccsWindSea, ss);
     ccsBedCaustK.value = Math.max(0, Math.min(1, (t.y + .02) / .12)) * (h0.daylight?.value ?? 1) * (1 - .8 * (h0.storm?.value ?? 0));
     for (let r of rM)
       ((r.uT.value = i),
@@ -575,10 +575,12 @@ vec4 ripS(vec2 xz){
           float lace3 = vn(vBase*.05+fdrift*.5);
           float whitecap = 0.0;
           if (uFFTon > .5) {
-            float fm0 = texture2D(uFfoam,vBase/uFL.x).r, fm1 = texture2D(uFfoam,vBase/uFL.y).g;
-            float capPatch = smoothstep(.42,.72,vn(vBase*.022+fdrift*1.5));
-            whitecap = (clamp((.44-fm0)*1.4,0.0,1.0)*smoothstep(20.0,60.0,shore) + clamp((.33-fm1)*1.1,0.0,.6)*smoothstep(.5,.75,lace3))*capPatch
-              *smoothstep(4.0,16.0,d)*clamp(uWindSea,.3,1.5)*(1.0-.85*smoothstep(45.0,190.0,distanceToEye))*mix(1.0,.45,uNight);
+            vec2 longCap=texture2D(uFfoam,vBase/uFL.x).rb;
+            vec2 shortCap=texture2D(uFfoam,vBase/uFL.y).ga;
+            vec2 caps=longCap*smoothstep(12.,48.,shore)+shortCap*.74;
+            float broken=mix(.62,1.,smoothstep(.25,.72,lace3));
+            whitecap=min(1.,caps.x*.95+caps.y*.64)*broken
+              *smoothstep(4.,16.,d)*(1.-.85*smoothstep(45.,190.,distanceToEye))*mix(1.,.45,uNight);
           }
           float pulse = sin(shore*.62 + uT*1.65 + lace3*13.0);
           float surfW = 1.1 + 3.2*smoothstep(.35,.75,lace3);
