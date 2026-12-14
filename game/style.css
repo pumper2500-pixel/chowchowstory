@@ -585,3 +585,14 @@ img.ckic{width:18px;height:18px;object-fit:contain;vertical-align:-4px}
 .jobhead img.jrk{width:26px;height:26px;object-fit:contain}.jobhead img.jrk.s{width:20px;height:20px;margin-left:-4px}
 .jobhead small{display:block;font-size:13px;line-height:1.5;margin-top:2px}
 .jobhead img.jsm{width:20px;height:20px;object-fit:contain;vertical-align:middle;margin:-3px 2px 0 0}
+
+.harbor{display:grid;gap:12px;text-align:center;padding:14px;color:#522e23}
+.harbor button{padding:12px;border:2px solid #753f2d;border-radius:16px;background:#ffdf93;color:#502717;font:inherit;cursor:pointer}
+.harbor button:disabled{opacity:.5}
+.portTrack{position:relative;height:72px;border-radius:18px;background:linear-gradient(90deg,#1e8199,#61cdd1 calc(var(--target) - 10%),#ffe168 calc(var(--target) - 10%) calc(var(--target) + 10%),#61cdd1 calc(var(--target) + 10%),#1e8199)}
+.portTrack span{position:absolute;top:50%;font-size:28px;transform:translate(-50%,-50%);animation:portSwim 1.25s linear infinite alternate}
+@keyframes portSwim{from{left:8%}to{left:92%}}
+.harbor:has(.portTimer){grid-template-columns:repeat(3,1fr)}
+.portTimer{grid-column:1/-1;height:8px;background:#e76540;transform-origin:left;animation:portCountdown 8s linear forwards}
+.harbor:has(.portTimer) button:disabled{opacity:.18}
+@keyframes portCountdown{to{transform:scaleX(0)}}

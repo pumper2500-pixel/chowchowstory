@@ -753,6 +753,8 @@
     return e < 0 || t < 0 || e >= Gt.cols || t >= Gt.rows ? -1 : t * Gt.cols + e;
   }
   function Tk(i) {
+    const booth=harborNearby(i.pos);
+    if(booth>=0)return nt("🏮 "+harbor.stalls[booth].label,()=>harborMenu(booth));
     if(ccsLookout)return nt("🚪 กลับลงเกาะ",ccsLookoutExit);
     {   // v295: ว่ายน้ำอยู่ใกล้ฝูงโลมาที่มาเล่นด้วย → กดเล่นกับโลมาได้เลย
       let dp = typeof ccsDolPod == "function" && ccsDolCanPlay() && j.wade > 0.3 ? ccsDolPod() : null;
