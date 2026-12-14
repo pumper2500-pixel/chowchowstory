@@ -320,8 +320,16 @@
     return `🎒 มีในเป้ ${bagN} · 📦 กล่อง ${boxN}`;
   }
   function ccsDescWire(root) {
-    let rows = [...root.querySelectorAll(".row[data-dk]")].filter((r) => ccsDescOf(r.dataset.dk));
+    let rows = [...root.querySelectorAll(".row[data-dk]")].filter((r) => ccsDescOf(r.dataset.dk)),
+      panel = document.getElementById("panel");
+    panel?.classList.toggle("hasdesc", rows.length > 0);
+    root.__descShow = null;
     if (!rows.length) return;
+    // v296: รายการเลื่อนในกรอบของตัวเอง · กล่องบรรยายอยู่ใต้รายการ (ไม่ทับปุ่ม/เมนูด้านล่าง)
+    let list = document.createElement("div");
+    list.className = "descscroll";
+    while (root.firstChild) list.appendChild(root.firstChild);
+    root.appendChild(list);
     let box = document.createElement("div");
     box.className = "descbox";
     root.appendChild(box);
@@ -336,9 +344,13 @@
       };
     let start = rows.find((r) => r.dataset.dk === ccsDescSel[title]) ?? rows[0];
     show(start, !0);
+    root.__descShow = (el) => {
+      let r = el?.closest?.(".row[data-dk]");
+      r && rows.includes(r) && show(r);
+    };
     for (let r of rows) {
       r.addEventListener("click", (e) => e.target.closest("button") || show(r));
-      r.addEventListener("pointerenter", (e) => e.pointerType === "mouse" && show(r));
+      r.addEventListener("pointerenter", (e) => e.pointerType === "mouse" && (document.querySelectorAll("#pbody .padfocus").forEach((b) => b.classList.remove("padfocus")), show(r)));
       r.addEventListener("focusin", () => show(r));
     }
   }

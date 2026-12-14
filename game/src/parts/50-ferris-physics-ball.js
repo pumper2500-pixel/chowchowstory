@@ -1290,6 +1290,7 @@
           if (gr >= 0 && (nx >= r.length || nx < 0) && (c > 0 ? canDown : canUp)) return void box.scrollBy({ top: c * box.clientHeight * 0.6, behavior: "smooth" });
           gr = (nx + r.length) % r.length;
           r.forEach((l, h) => l.classList.toggle("padfocus", h === gr));
+          document.getElementById("pbody")?.__descShow?.(r[gr]);   // v296: กล่องบรรยายตามปุ่มที่จอยเลือก (กรอบเดียว)
           r[gr].scrollIntoView({ block: "nearest", behavior: "smooth" });
           // มีแถวที่กดไม่ได้คั่นอยู่ → เลื่อนให้เห็นแถวถัดไปด้วย
           box && c > 0 && gr === r.length - 1 && canDown && box.scrollBy({ top: box.clientHeight * 0.35, behavior: "smooth" });
