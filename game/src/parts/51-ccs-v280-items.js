@@ -204,10 +204,47 @@
   }
   // ---------- เกาะประภาคาร: เดินบนเกาะได้ (ทรายรอบเกาะ + เนินหญ้า) ----------
   var CCS_ISLE = { x: 41, z: Rt + 94 };
+  function ccsIslandRadius(angle) {
+    return 8.8 + .55*Math.sin(3*angle+.7) + .38*Math.cos(5*angle) + .16*Math.sin(9*angle);
+  }
+  function ccsIslandHeight(r, angle) {
+    const edge = ccsIslandRadius(angle);
+    const slope = ccsOceanSmooth(4.15, edge-.85, r);
+    const ripple = Math.sin(4*angle+r)*.11 + Math.sin(9*angle-r)*.06;
+    return 1.6 - 1.27*slope + ripple*slope*(1-slope)*4 - .28*ccsOceanSmooth(edge-1,edge,r);
+  }
   function ccsIsleY(x, zz) {
-    let r = Math.hypot(x - CCS_ISLE.x, zz - CCS_ISLE.z);
-    if (r > 8.8) return null;
-    return r < 5.4 ? 1.6 : r < 6.4 ? 0.35 + (1.25 * (6.4 - r)) / 1 : 0.35;
+    const dx=x-CCS_ISLE.x, dz=zz-CCS_ISLE.z;
+    if(Math.abs(dx)>10 || Math.abs(dz)>10)return null;
+    const r=Math.hypot(dx,dz), angle=Math.atan2(dz,dx);
+    return r>ccsIslandRadius(angle) ? null : ccsIslandHeight(r,angle);
+  }
+  function ccsSwimTube() {
+    const tube=new vt(.52,.125,16,80);
+    tube.rotateX(-Math.PI/2);
+    const colors=[], tint=new ae(), uv=tube.attributes.uv;
+    for(let i=0;i<uv.count;i++){
+      const panel=Math.cos(uv.getX(i)*Math.PI*12);
+      tint.setHex(panel>.50 ? 0xfff7db : 0xab63e6);
+      colors.push(tint.r,tint.g,tint.b);
+    }
+    tube.setAttribute("color",new Fe(colors,3));
+    const ring=new R(tube,new X({vertexColors:true,roughness:.29}));
+    ring.visible=false;
+    ring.userData.noOcc=ring.userData.noCull=true;
+    K.add(ring);
+    return ring;
+  }
+  function ccsFloatTube(ring,p,dt) {
+    const sea=dE(p)<0;
+    const level=sea ? ccsFloatHeight(p.x,p.z) : dE(p);
+    const follow=ring.visible ? 1-Math.exp(-9*dt) : 1;
+    const pitch=sea ? Math.atan2(ccsFloatHeight(p.x,p.z-.5)-ccsFloatHeight(p.x,p.z+.5),1) : 0;
+    const roll=sea ? Math.atan2(ccsFloatHeight(p.x+.5,p.z)-ccsFloatHeight(p.x-.5,p.z),1) : 0;
+    ring.position.set(p.x,level+.085,p.z);
+    ring.rotation.x+=(Math.max(-.24,Math.min(.24,pitch))-ring.rotation.x)*follow;
+    ring.rotation.z+=(Math.max(-.24,Math.min(.24,roll))-ring.rotation.z)*follow;
+    ring.visible=true;
   }
   ba = (x, zz) => ccsIsleY(x, zz);
   function ccsV280Init() {
@@ -236,7 +273,7 @@
       let o = je(n, s);
       return ((o.visible = !1), o.traverse((q) => q.isMesh && ((q.castShadow = !1), (q.userData.noOcc = !0))), (o.userData.noCull = !0), K.add(o), o);
     };
-    ((ccsV280.umb = mk("k_umbrella", 1.5)), (ccsV280.ring = mk("k_ring", 1.15)), (ccsV280.surf = new J()));
+    ((ccsV280.umb = mk("k_umbrella", 1.5)), (ccsV280.ring = ccsSwimTube()), (ccsV280.surf = new J()));
     // กระดานในโมเดลตั้งตรง → นอนราบ ปลายชี้ไปทางหน้าน้อง
     let sb = je("k_surf", 1.9);
     ((sb.rotation.x = Math.PI / 2), (sb.position.z = -0.95), sb.traverse((q) => q.isMesh && (q.castShadow = !1)), ccsV280.surf.add(sb), (ccsV280.surf.visible = !1), K.add(ccsV280.surf));
@@ -283,7 +320,8 @@
     let deep = out && j.wade > 0.3,
       sy = Ph + 0.14;
     ((ccsV280.surf.visible = deep && !!T.surf), ccsV280.surf.visible && (ccsV280.surf.position.set(p.x, sy, p.z), (ccsV280.surf.rotation.y = yaw)));
-    ((ccsV280.ring.visible = deep && !!T.ring && !T.surf), ccsV280.ring.visible && ccsV280.ring.position.set(p.x, sy - 0.08, p.z));
+    if(deep && T.ring && !T.surf && go(p.x,p.z)>.3) ccsFloatTube(ccsV280.ring,p,dt);
+    else ccsV280.ring.visible=false;
     // 🧺 ผ้าขนหนู: ขึ้นจากน้ำแล้วเช็ดตัวแห้งทันที (ฝนไม่ตก)
     if (T.towel && out && j.wade < 0.02 && ccsWet.v > 0.12 && ccsWet.outT > 1.2 && (co.cur.r < 0.12 || T.umbrella)) {
       ((ccsWet.v = 0), (ccsWet.y = 0), (ccsWet.flat = 0));

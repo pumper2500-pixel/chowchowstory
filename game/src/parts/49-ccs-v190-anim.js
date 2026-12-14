@@ -315,7 +315,12 @@
         d = i.ccsSwimD ?? 0;
       let sea = typeof dE == "function" && dE(i.root.position) < 0,
         sf = sea ? CCS_SEA_SINK : 0;
-      sea && (b.position.y += ((ccsSeaH(i.root.position.x, i.root.position.z) - Ph) / rs) * k);   // v202: ลอยขึ้นลงตามคลื่นทะเลจริง   // v202: ทะเล → ลอยต่ำลง เหลือแค่หัวพ้นน้ำ (หลัง/หางอยู่ใต้น้ำ)
+      if (sea) {
+        const wearingRing = P && z.tools?.ring && !z.tools?.surf;
+        const surfaceHeight = wearingRing ? ccsFloatHeight : ccsSeaH;
+        if (wearingRing) sf -= .24;
+        b.position.y += (surfaceHeight(i.root.position.x, i.root.position.z) - Ph) * k / rs;
+      }
       let qz = Math.max(0.4, rs / 0.8);
       ((b.position.y += (Math.min(1.5, Math.max(0, d - 0.42 * qz) / rs) - (sf * qz * Math.min(1, Math.max(0, (d - 0.42 * qz) / (0.14 * qz)))) / rs) * k + Math.sin(i.t * 2.2) * 0.012 * k), (b.rotation.x -= 0.16 * k), (S.swP += e * (t ? 7.5 : 4)));
       (s.uGal && (s.uGal.value *= 1 - k), k > 0.5 && (s.uPhase.value = S.swP), (s.uAmp.value = s.uAmp.value * (1 - k) + (t ? 0.55 : 0.32) * k));

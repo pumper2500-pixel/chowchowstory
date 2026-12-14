@@ -44,29 +44,90 @@
     return m;
   }
   var ccsLH = { g: null, beam: null, glow: null, lampM: null, t: 0 };
+  function ccsBuildLightShore(group) {
+    const positions=[],colors=[],indices=[],segments=112, rows=40;
+    const tint=new ae(), dry=new ae(0xeac78f), wet=new ae(0x967855), grass=new ae(0x718d3e);
+    for(let row=0;row<=rows+2;row++){
+      for(let k=0;k<segments;k++){
+        const angle=k*2*Math.PI/segments, edge=ccsIslandRadius(angle);
+        const r=row<=rows ? edge*row/rows : edge+(row-rows)*1.35;
+        const x=r*Math.cos(angle), z=r*Math.sin(angle);
+        const y=row<=rows ? ccsIslandHeight(r,angle) : row===rows+1 ? -1.35 : -8;
+        positions.push(x,y,z);
+        const patch=.42*Math.sin(3*x+z)*Math.cos(z*2)+.27*Math.cos(x-3*z);
+        const trail=ccsOceanSmooth(.45,.93,Math.abs(x-.32*Math.sin(z)))*ccsOceanSmooth(0,1,z);
+        const green=ccsOceanSmooth(.57,1.17,y+.32*patch)*(z>0 ? trail : 1);
+        tint.copy(wet).lerp(dry,ccsOceanSmooth(.02,.48,y)).lerp(grass,green).multiplyScalar(.93+.17*patch);
+        colors.push(tint.r,tint.g,tint.b);
+        const v=row*segments+k, next=row*segments+(k+1)%segments;
+        if(row>0)indices.push(v-segments,next-segments,v,v,next-segments,next);
+      }
+    }
+    const terrain=new qe();
+    terrain.setAttribute("position",new Fe(positions,3));
+    terrain.setAttribute("color",new Fe(colors,3));
+    terrain.setIndex(indices);
+    terrain.computeVertexNormals();
+    const shore=new R(terrain,new X({vertexColors:true,roughness:1}));
+    shore.material.onBeforeCompile=shader=>{
+      shader.vertexShader="varying vec3 islandP;\n"+shader.vertexShader.replace("#include <begin_vertex>","#include <begin_vertex>\nislandP=position;");
+      shader.fragmentShader="varying vec3 islandP;\n"+shader.fragmentShader.replace("#include <color_fragment>",`#include <color_fragment>
+        vec2 p=islandP.xz;
+        float detail=1.-smoothstep(.035,.19,length(fwidth(p)));
+        float grit=fract(sin(dot(floor(p*93.+sin(p.yx*51.)*1.3),vec2(17.1,91.7)))*14231.);
+        float fleck=sin(p.x*16.+sin(p.y*7.))*cos(11.*p.y+p.x*5.);
+        diffuseColor.rgb*=1.+detail*(.15*(grit-.5)+.085*fleck);
+      `);
+    };
+    shore.receiveShadow=true;
+    group.add(shore);
+
+    // Small groups of weathered outcrops leave open approaches between them.
+    const stone=new Ps(1,2), points=stone.attributes.position;
+    for(let k=0;k<points.count;k++){
+      const x=points.getX(k), y=points.getY(k), z=points.getZ(k);
+      const scale=1+.14*Math.sin(5*x+3*z)*Math.cos(4*y-z)+.07*Math.sin(10*z+y);
+      points.setXYZ(k,x*scale,Math.min(.76,y)*scale,z*scale);
+    }
+    stone.computeVertexNormals();
+    const rocks=new di(stone,new X({roughness:.9}),48);
+    const pose=new J();
+    for(let k=0;k<48;k++){
+      const angle=[-2.85,-2.1,-.58,.28,1.03,2.52][Math.floor(k/8)]+.17*Math.sin(k*7.5);
+      const size=k%8===0 ? 1.04 : .16+.46*Math.sin(13*k)**2;
+      const r=ccsIslandRadius(angle)-.46+Math.cos(k*2.3)*.92;
+      const x=r*Math.cos(angle), z=r*Math.sin(angle);
+      pose.position.set(x,ccsIslandHeight(r,angle)-.18,z);
+      pose.scale.set(size*1.22,size*.86,size);
+      pose.rotation.set(.24*Math.sin(k),k*2.4,.36*Math.cos(k));
+      pose.updateMatrix();
+      rocks.setMatrixAt(k,pose.matrix);
+      rocks.setColorAt(k,tint.setHex([0x928475,0x655e53,0xb1a087,0x837465][k%4]).multiplyScalar(r>ccsIslandRadius(angle)?.58:1));
+      if(size>.54)pt.push({x:41+x,z:Rt+94+z,hw:size*.73,hd:size*.67});
+    }
+    rocks.computeBoundingSphere();
+    rocks.receiveShadow=true;
+    group.add(rocks);
+    const shrubs=new di(new we(1,7,5),new X({roughness:1}),150);
+    for(let k=0;k<150;k++){
+      const angle=[-2.8,-2.12,-.58,.37,2.4][k%5]+.25*Math.sin(34*k);
+      const r=4.9+.82*Math.cos(k*2.7);
+      const size=.13+.23*Math.sin(k*7.3)**2;
+      pose.position.set(r*Math.cos(angle),ccsIslandHeight(r,angle)+size*.26,r*Math.sin(angle));
+      pose.scale.set(size*1.25,size*.78,size);
+      pose.rotation.set(.22,k,.31);
+      pose.updateMatrix();
+      shrubs.setMatrixAt(k,pose.matrix);
+      shrubs.setColorAt(k,tint.setHex([0x51642a,0x73913e,0x9ca645,0x456132][k%4]));
+    }
+    shrubs.computeBoundingSphere();
+    group.add(shrubs);
+  }
   function ccsLighthouse() {
     if (ccsLH.g) return;
     let i = new J();
     (i.position.set(41, 0, Rt + 94), (i.userData.noCull = !0), K.add(i)); // v82: ไกลออกไปอีก ~20% · v273: ไม่ซ่อนตามระยะ (เห็นไฟวาบจากในเมือง)
-    let e = (d, u) => {
-        let p = d.attributes.position,
-          m = new H();
-        for (let E = 0; E < p.count; E++) (m.fromBufferAttribute(p, E), m.y > -7 && (m.x += (Math.sin(E * 12.9898) * 43758.5453 % 1) * u, m.z += (Math.cos(E * 78.233) * 12543.123 % 1) * u), p.setXYZ(E, m.x, m.y, m.z));
-        return (d.computeVertexNormals(), d);
-      },
-      t = new R(e(new re(6.2, 9.5, 9, 16, 3), 0.6), ccsUwFade(new X({ color: 8483924, roughness: 0.95, flatShading: !0 })));
-    ((t.position.y = -3.6), i.add(t));
-    let n = new R(new re(8.6, 9.2, 0.6, 28), new X({ color: 15125412, roughness: 1 }));
-    ((n.position.y = 0.05), i.add(n));
-    let s = new R(e(new re(5.4, 6.3, 1.2, 16, 1), 0.25), new X({ color: 7380820, roughness: 0.95, flatShading: !0 }));
-    ((s.position.y = 1.0), i.add(s));
-    let o = ccsUwFade(new X({ color: 9078660, roughness: 0.9, flatShading: !0 }));
-    for (let d = 0; d < 11; d++) {
-      let u = (d / 11) * Math.PI * 2 + Math.sin(d * 3.1) * 0.3,
-        p = 6.4 + Math.sin(d * 7.7) * 1.2,
-        m = new R(new Ps(0.7 + Math.abs(Math.sin(d * 2.3)) * 1.1, 0), o);
-      (m.position.set(Math.cos(u) * p, 0.3, Math.sin(u) * p), m.rotation.set(d, d * 2, d * 3), m.scale.y = 0.7, i.add(m));
-    }
+    ccsBuildLightShore(i);
     // ต้นมะพร้าว 2 ต้น (ใช้โมเดลในเกมถ้ามี)
     for (let [d, u, p] of [
       [-3.2, 2.4, 0.4],

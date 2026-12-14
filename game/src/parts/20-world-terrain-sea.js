@@ -353,6 +353,31 @@ vec4 ripS(vec2 xz){
     return t * t * (3 - 2 * t);
   }
 
+  // Match the player to the triangles drawn offshore, including their diagonal.
+  var ccsSurfaceGrid;
+  function ccsFloatHeight(x,z) {
+    if(!ccsSurfaceGrid || z<Rt+48)return ccsSeaH(x,z);
+    const {positions,cols,rows}=ccsSurfaceGrid;
+    let left=0,right=cols,back=0,front=rows;
+    while(right-left>1){
+      const mid=(left+right)>>1;
+      if(positions.getX(mid)<x)left=mid;
+      else right=mid;
+    }
+    while(front-back>1){
+      const mid=(front+back)>>1;
+      if(positions.getZ(mid*(cols+1))>z)back=mid;
+      else front=mid;
+    }
+    const x0=positions.getX(left), x1=positions.getX(right);
+    const z0=positions.getZ(back*(cols+1)), z1=positions.getZ(front*(cols+1));
+    const u=(x-x0)/(x1-x0), v=(z-z0)/(z1-z0);
+    const cross=ccsSeaH(x1,z0), side=ccsSeaH(x0,z1);
+    const y=u+v<=1 ? (1-u-v)*ccsSeaH(x0,z0)+u*cross+v*side
+                    : (u+v-1)*ccsSeaH(x1,z1)+(1-v)*cross+(1-u)*side;
+    if(z>=Rt+54)return y;
+    return y*ccsOceanSmooth(48,54,z-Rt)+ccsSeaH(x,z)*(1-ccsOceanSmooth(48,54,z-Rt));
+  }
   var ccsBedCaustK = { value: 1 };
   function hM(scene, highQuality) {
     const uniforms = cM();
@@ -608,6 +633,7 @@ vec4 ripS(vec2 xz){
       vertices.setX(index, Math.sign(x) * Math.pow(Math.abs(x), 1.65) * 450);
       vertices.setZ(index, Rt - 12 + (z < 0.71 ? z / 0.71 * 69 : 69 + (z - 0.71) / 0.29 * 351));
     }
+    ccsSurfaceGrid={positions:vertices,cols:surface.parameters.widthSegments,rows:surface.parameters.heightSegments};
     surface.computeBoundingSphere();
     const ocean = new R(surface, material);
     ocean.name = "Coastal ocean surface";
