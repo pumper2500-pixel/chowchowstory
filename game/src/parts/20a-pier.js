@@ -184,3 +184,48 @@
       for(const l of lights)l.intensity=on?5:0;
     }};
   }
+
+  // Project water occupants outside the main span and the two landing platforms.
+  function pierClear(p,r){
+    const z=p.z-Rt;
+    if(z<=-1.45-r||z>=23.4+r||p.x>=1.9+r||p.x<=-4.18-r)return false;
+    const wing=(z>8-r&&z<10.8+r)||(z>18-r&&z<21.6+r);
+    const left=(wing?-4.18:-1.9)-r;
+    if(p.x<=left)return false;
+    let dist=1.9+r-p.x,axis="x",value=1.9+r;
+    if(p.x-left<dist){dist=p.x-left;value=left}
+    if(wing&&r<3.6&&p.x<=-1.9-r){
+      const start=z<14?8:18,end=z<14?10.8:21.6;
+      if(z-start+r<dist){dist=z-start+r;axis="z";value=Rt+start-r}
+      if(end+r-z<dist){dist=end+r-z;axis="z";value=Rt+end+r}
+    }
+    if(z+1.45+r<dist){dist=z+1.45+r;axis="z";value=Rt-1.45-r}
+    if(23.4+r-z<dist){axis="z";value=Rt+23.4+r}
+    const delta=value-p[axis];p[axis]=value;
+    const v="v"+axis;
+    if(p[v]*delta<0)p[v]*=-.32;
+    return axis;
+  }
+  function rollingHeight(ball,dt,r,depth){
+    const p=ball.pos;
+    const ground=pierFloor(p.x,p.z);
+    if(ground!==null)return ground+r+ball.y;
+    if(p.z<Rt-1.4)return r+ball.y+Math.max(0,marketGround(p.x,p.z))-Math.min(depth,.2);
+    const water=ccsFloatHeight(p.x,p.z),sand=Lc(p.z);
+    const target=Math.max(sand+r,water+.60*r);
+    const k=Math.min(.05,dt);
+    if(!Number.isFinite(ball.level)){ball.level=target;ball.heave=0}
+    ball.heave+=((target-ball.level)*85-15*ball.heave)*k;
+    ball.level=Math.max(sand+r,ball.level+ball.heave*k);
+    if(water>sand+.3*r){
+      ball.vel.x+=(water-ccsFloatHeight(p.x+.31,p.z))*6*k;
+      ball.vel.z+=((water-ccsFloatHeight(p.x,p.z+.31))*6-.09)*k;
+    }
+    return ball.level+ball.y;
+  }
+  function marketGround(x,z){
+    if(z<10||z>71||x<-40||x>4)return 0;
+    if((z<=62.15&&Math.abs(x-marketX(z))<1.52)||(x>=-22.8&&x<=1.56&&Math.abs(z-61.78)<.95)||(Math.abs(x)<1.12&&z>=62.7))return .019;
+    if(z>=59.5&&z<60.5&&x>=-20.85&&x<-.16)return .044;
+    return 0;
+  }

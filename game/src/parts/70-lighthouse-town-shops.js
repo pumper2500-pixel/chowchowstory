@@ -1300,7 +1300,7 @@
   var cW = { shop: null, list: null, k: 0, rt: null, cam: null, done: new Set() };
   function ccsWarmShop() {
     let i = Le[0];
-    if (Se || !j.started || !i) return;
+    if (Se || !j.started || !i || (si==="auto" && TE%3!==0)) return;
     if (!cW.list) {
       let a = null,
         l = 14;
@@ -1342,7 +1342,9 @@
   }
   function PA(i) {
     if (!Zc.length) return;
-    let e = Zc.find((s) => !s.done);
+    if(Se||!Le[0])return;
+    const eye=Le[0].pos;
+    let e = Zc.find(s=>!s.done&&s.at.distanceToSquared(eye)<35*35);
     if (e) {
       x6(e);
       return;
@@ -1969,7 +1971,11 @@
     if(i.z>Rt-2)for(const o of nl.solids)if(Math.abs(i.x-o.x)<o.hw+e&&Math.abs(i.z-o.z)<o.hd+e)return true;
     for (let o of pt) if (!(t && o.low) && Math.abs(i.x - o.x) < o.hw + e && Math.abs(i.z - o.z) < o.hd + e) return !0;
     if (!n && vr(i, e) > 0) return !0;
-    for (let o of lo) if (Math.hypot(i.x - o.x, i.z - o.z) < 0.9 + e * 0.3) return !0;
+    const reach=.9+e*.3;
+    for(const o of lo){
+      const x=i.x-o.x;
+      if(Math.abs(x)<reach&&x*x+(i.z-o.z)**2<reach*reach)return true;
+    }
     return !1;
   }
   function hl(i, e = 0.5) {
@@ -2730,7 +2736,9 @@
         Number.isFinite(sl) || (sl = 0);
         n.rig.ccsSlope = (n.rig.ccsSlope ?? 0) + (Math.max(-0.7, Math.min(0.7, sl)) - (n.rig.ccsSlope ?? 0)) * Math.min(1, e * 5);
       }
-      let g = Se ? 0 : go(n.pos.x, n.pos.z);
+      const onPier = !Se && pierFloor(n.pos.x,n.pos.z)!==null;
+      if(onPier)j.wade=0;
+      let g = Se || onPier ? 0 : go(n.pos.x, n.pos.z);
       if (((j.wade += (g - j.wade) * Math.min(1, e * 6)), (n.rig.ccsSwimD = Se || ho ? 0 : j.wade), g > 0.12 && j.started)) {   // v190: น้ำลึก → ว่ายน้ำ
         let b = z.clean ?? 100;
         ((z.clean = Math.min(100, b + e * 14)),

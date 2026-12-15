@@ -951,6 +951,7 @@ varying float vJz, vJx;
         o.chomp > 0 && (o.chomp -= dt);
         // ไม่จมลงต่ำกว่าพื้นทะเล (น้ำตื้นจะว่ายเลียดผิวน้ำเห็นครีบหลัง)
         o.y = Math.max(o.y, Lc(o.pos.z) + o.size * 0.15);
+        pierClear(o.pos,Math.max(.4,o.size*.51));
         ccsWake(o, dt);
         let d = (o.y - r) / Math.max(1e-4, dt);
         const style = ccsWhNatural[o.k], thrust = Math.min(1.5,o.spd/s.spd);
@@ -1756,6 +1757,7 @@ varying float vJz, vJx;
   function b4(i, e) {
     return Math.max(
       Cr ? Cr.heightAt(i, e) : 0,
+      marketGround(i,e),
       ccsSurfY(i, e),
       KH(i, e),
       ba(i, e) ?? 0,
@@ -1909,7 +1911,11 @@ varying float vJz, vJx;
         n.y < 0 && ((n.y = 0), (n.vy = Math.abs(n.vy) > 1.2 ? -n.vy * 0.5 : 0)));
       let a = go(n.pos.x, n.pos.z),
         c = n.r ?? 0.45;
-      n.m.position.set(n.pos.x, c + 0.03 + n.y - Math.min(a, 0.2), n.pos.z);
+      if(n.pos.z>Rt-3){
+        const axis=pierClear(n.pos,c+.06);
+        if(axis)n.vel[axis]*=-.42;
+      }else n.level=undefined;
+      n.m.position.set(n.pos.x,rollingHeight(n,i,c,a),n.pos.z);
       let l = Math.hypot(n.vel.x, n.vel.z);
       if (l > 0.01) {
         let h = new H(n.vel.z, 0, -n.vel.x).normalize();

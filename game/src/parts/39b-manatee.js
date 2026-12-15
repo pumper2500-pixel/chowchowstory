@@ -426,6 +426,7 @@
         const k = Math.min(1, m.t / .8);
         Object.assign(want, { speed: 0, amp: .1, freq: 1, depth: .2, hp: .55 * Math.sin(Math.PI * Math.min(1, m.t / .5)), pitch: -.3 });
         if (player) { m.ball.position.lerpVectors(m.ballFrom, mnTmp.set(player.x - .4, player.y + .3, player.z), k); m.ball.position.y += 1.3 * Math.sin(Math.PI * k); }
+        const deckY=pierFloor(m.ball.position.x,m.ball.position.z);if(deckY!==null)m.ball.position.y=Math.max(deckY+.15,m.ball.position.y);
         if (m.t < dt * 1.5) mnFx("splash", m.ballFrom, wy, .5);
         if (k >= 1) {
           m.ball.visible = false; m.streak++;
@@ -510,6 +511,7 @@
     a.pitch = mnLerp(a.pitch, Math.max(-.5, Math.min(.5, climb + want.pitch)), 1 - Math.exp(-dt * 2.5));
     const bank = -a.turn * .55;
     a.roll = mnLerp(a.roll, want.roll + bank, 1 - Math.exp(-dt * (Math.abs(want.roll) > 2 ? 4 : 2.6)));
+    pierClear(p,a===manatee.mom?1.65:.94);
     a.root.rotation.set(a.pitch, a.yaw, a.roll, "YXZ");
     // ค่าท่าทางค่อย ๆ เปลี่ยน ไม่กระตุก
     for (const key of ["amp", "straight", "walk", "hug", "wave", "tuck", "hp", "hy", "munch", "arch"]) s[key] = mnLerp(s[key], want[key], key === "amp" ? 1 - Math.exp(-dt * 1.6) : k);

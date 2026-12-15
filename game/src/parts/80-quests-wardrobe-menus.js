@@ -389,7 +389,7 @@
     I6 = "sb_publishable_-AF9Ogu0P4SXMNfmvYo6AA_0nwozbTe",
     eT = [
       "ตรงนี้มีของ! 👃",
-      "ระวังรถนะ 🚗",
+      null, // preserve saved note indices
       "วิวสวยมาก 🌅",
       "ไก่ย่างอร่อย 🍗",
       "มาเล่นด้วยกัน 🐾",
@@ -491,6 +491,7 @@
     for (let s of en.notes) iT(s);
   }
   function iT(i) {
+    if(!eT[i.msg])return;
     let e = tT(`🐾 ${eT[i.msg] ?? ""}`, "rgba(255,246,229,.92)", "#7a4a24", 0.36);
     (e.position.set(i.x, 0.7, i.z), (e.userData.noOcc = !0), (e.visible = !1), (i.s = e), K.add(e));
   }
@@ -505,7 +506,7 @@
     }
     (Gi(
       "🐾 ฝากข้อความตรงนี้",
-      `<p class="note">เพื่อนที่เล่นเกมนี้จะเห็นข้อความตรงจุดที่น้องยืนอยู่${f1() ? "" : "<br>⚠️ ยังไม่ได้ล็อกอินในแอป: ตอนนี้เห็นแค่ในเครื่องนี้"}</p><div class="notes">${eT.map((e, t) => `<button data-m="${t}">${e}</button>`).join("")}</div>`,
+      `<p class="note">เพื่อนที่เล่นเกมนี้จะเห็นข้อความตรงจุดที่น้องยืนอยู่${f1() ? "" : "<br>⚠️ ยังไม่ได้ล็อกอินในแอป: ตอนนี้เห็นแค่ในเครื่องนี้"}</p><div class="notes">${eT.map((e, t) => !e?"":`<button data-m="${t}">${e}</button>`).join("")}</div>`,
     ),
       Ea.querySelectorAll("[data-m]").forEach((e) =>
         e.addEventListener("click", () => {

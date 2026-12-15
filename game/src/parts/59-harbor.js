@@ -94,7 +94,12 @@
     harbor.base=base;
     const market=harbor.market=new J();K.add(market);market.position.copy(base);
     const wood=new X({map:Cn(0xb47848,"#613621"),roughness:.76}),ivory=Ae(0xffecd1,.85),gold=new X({color:0xffd282,emissive:0xffa32f,emissiveIntensity:1.5});
-    const box=(g,w,h,d,m,x,y,z)=>ccsRoundedMesh(g,w,h,d,.028,m,x,y,z);
+    const shapes=new Map();
+    function box(g,w,h,d,m,x,y,z){
+      const key=w+","+h+","+d;
+      if(!shapes.has(key))shapes.set(key,new Dc(w,h,d,1,.028));
+      const obj=new R(shapes.get(key),m);obj.position.set(x,y,z);g.add(obj);return obj;
+    }
     const sphere=new we(1,10,8);
     function lamp(g,x,y,z,r,m){
       const o=new R(sphere,m);o.scale.set(r,r*1.34,r);o.position.set(x,y,z);g.add(o);return o;
@@ -106,17 +111,17 @@
       const g=new J(),x=[-8,0,-4.75,.6][i];
       g.position.x=x;market.add(g);
       const color=Ae([0xbd4943,0x19867c,0x3f649f,0x754a87][i],.68);
-      harbor.stalls.push({x:base.x+x,z:base.z,hw:1.25,hd:.78,label:labels[harbor.stalls.length]});
+      harbor.stalls.push({x:base.x+x,z:base.z,hw:1.25,hd:.91,label:labels[harbor.stalls.length]});
       const brass=Ae(0xc99352,.38),black=Ae(0x211b25,.58);
       const trim=(w,h,d,m,x,y,z)=>box(g,w,h,d,m,x,y,z);
       const disk=(r,h,m,x,y,z)=>{
         const o=new R(new re(r,r,h,24),m);o.position.set(x,y,z);g.add(o);return o;
       };
       const vendor=(x,z,n)=>{
-        const rig=Ic(Sh[n]);g.add(rig.root);rig.root.position.set(x,i<3?.44:.19,z);
+        const rig=Ic(Sh[n]);g.add(rig.root);rig.root.position.set(x,.19,z);
         harbor.notes.push(rig);
       };
-      vendor(i===2?-.56:0,-.16,i+2);
+      vendor(i===2?-.77:0,-.17,i+2);
       trim(2.86,.2,1.84,wood,0,.09,0);
       if(i!==3)for(const side of [-1,1]){
         trim(.11,2.64,.11,wood,side*1.29,1.32,-.69);
@@ -139,43 +144,105 @@
         trim(.267,.08,2.1,m,k*.262,2.55,0).rotation.x=.19;
         lamp(g,k*.262,2.32,1.02,.132,m).scale.set(.132,.135,.046);
       }
+      if(i===3){
       trim(2.02,.42,.09,wood,i===3?-.575:0,2.08,.95);
       ccsDesignSign(g,labels[harbor.stalls.length-1],1.95,.36,i===3?-.575:0,2.08,1.005,[0x8a2d20,0x165450,0x194278,0x462658][i],0xffedbd,0,.94);
+      }
       trim(2.45,.04,.055,gold,0,2.22,.53);
       if(i<3){
         trim(2.54,.71,.78,color,0,.51,.55);
         for(let q=-10;q<=10;q++)trim(.101,.61,.036,wood,q*.12,.5,.949);
         for(const y of [.2,.79])trim(2.58,.045,.055,brass,0,y,.98);
         trim(2.68,.086,.92,wood,0,.86,.56);
-        ccsDesignSign(g,["ย่างสด • ไม่ปรุงรส","","เล่นรอบละ 5 เหรียญ"][i],1.63,.29,0,.5,.99,0x362427,0xffdf9e);
+        const glass=new X({color:0xb2edff,transparent:true,opacity:.17,roughness:.12,depthWrite:false,side:Ke});
+        const signColor=0x583221;
+        trim(1.98,.42,.07,wood,0,2.61,.78);
+        ccsDesignSign(g,i===2?"ปาโป่ง • ตักปลา":"ครัวเตาถ่าน",1.91,.39,0,2.61,.82,signColor,0xffe6b0);
+        for(const side of [-1,1]){
+          trim(.06,.45,.055,wood,side*.82,2.45,.72);
+          if(i===2)for(let a=-6;a<=6;a++)lamp(g,a*.145,2.61+side*.185,.84,.019,gold);
+        }
+        function medal(z,y){
+          trim(.84,.32,.055,wood,0,y,z);
+          ccsDesignSign(g,i===2?"🎈 🎯":"🍖 🥩",.8,.306,0,y,z+.033,signColor,0xffd667);
+        }
         if(i===2){
           const palette=[0xff664b,0x56c7ee,0xf8c63b,0x71cc62,0xf384c9,0xa78eef].map(c=>Ae(c,.29));
-          trim(1.02,1.06,.09,wood,.745,1.45,.27);
-          for(let n=0;n<4;n++)for(let k=0;k<4;k++)lamp(g,.39+k*.236,1.05+n*.26,.4,.103,palette[(n*3+k*5)%6]);
-          trim(1.28,.38,.64,new X({color:0x49ddff,transparent:true,opacity:.43,depthWrite:false}),-.53,1.09,.66);
-          for(const y of [.93,1.29])trim(1.33,.035,.68,brass,-.53,y,.66);
-          for(let q=-2;q<=2;q++){
-            const x=-.53+q*.228,y=1.11+.065*Math.cos(q*4),m=palette[q+2];
-            lamp(g,x,y,.82,.051,m).scale.x=.093;
-            lamp(g,x-.093,y,.82,.034,m);lamp(g,x+.051,y+.016,.868,.011,black);
+          trim(2.52,1.27,.08,wood,0,1.49,-.62);
+          for(let k=-4;k<=4;k++)trim(.028,1.22,.13,brass,k*.3,1.49,-.53);
+          for(let k=0;k<=3;k++)trim(2.44,.03,.13,brass,0,.89+k*.4,-.53);
+          for(let n=0;n<3;n++)for(let k=0;k<8;k++){
+            const x=(k-3.5)*.30,y=1.09+n*.4,m=palette[(n*3+k*5)%6];
+            lamp(g,x,y,-.48,.123,m);lamp(g,x-.043,y+.067,-.37,.022,ivory);
           }
+          for(const side of [-1,1]){
+            const m=palette[side+3],x=side*1.08;
+            trim(.014,.4,.014,brass,x,2.1,.47);
+            lamp(g,x,1.74,.47,.115,m);
+            lamp(g,x,1.91,.47,.126,m).scale.y=.11;
+            for(const d of [-1,1]){
+              lamp(g,x+d*.09,2,.47,.041,m);
+              lamp(g,x+d*.044,1.92,.583,.014,black);
+              lamp(g,x+d*.075,1.62,.51,.047,m);
+            }
+            lamp(g,x,1.87,.587,.032,ivory);
+          }
+          trim(2.34,.16,.71,wood,0,.113,1.421);
+          trim(2.25,.45,.61,new X({color:0x34d4fc,transparent:true,opacity:.41,depthWrite:false}),0,.414,1.42);
+          for(const side of [-1,1]){
+            trim(.032,.55,.68,glass,side*1.14,.453,1.42);
+            trim(2.3,.54,.022,glass,0,.45,1.42+side*.33);
+            trim(2.34,.03,.033,brass,0,.72,1.42+side*.33);
+            const net=new R(new vt(.145,.014,6,22),Ae(side>0?0xec6553:0x32ae9f,.47));
+            net.position.set(side*.86,.75,1.34);net.rotation.x=1.14;g.add(net);
+            trim(.028,.026,.49,wood,side*.86,.892,1.007).rotation.x=.4;
+          }
+          for(let q=-4;q<=4;q++){
+            const x=q*.231,y=.425+.10*Math.cos(q*4),m=palette[(q+6)%6];
+            lamp(g,x,y,1.53,.054,m).scale.x=.098;
+            lamp(g,x-.095,y,1.53,.037,m);lamp(g,x+.056,y+.018,1.577,.014,black);
+          }
+          medal(1.014,.824);
         }else{
-          trim(2.39,.13,.79,black,0,.965,.56);
-          const ember=Ae(0xff581e,.5,{emissive:0xff3910});
-          trim(2.28,.026,.65,ember,0,1.04,.56);
-          for(let q=-14;q<=14;q++)trim(.03,.03,.74,black,q*.08,1.065,.56);
+          // Stock the chilled shelves from the mart and keep the hot grill separate.
+          const metal=Ae(0x52606b,.37,{metalness:.57});
+          const meat=(key,size,x,y,z,angle)=>{
+            const item=ccsFitBoardwalkArt(ze(key)?je(key,.48):harborMeal(0),size);
+            item.position.set(x,y,z);item.rotation.y=angle;g.add(item);
+          };
+          trim(1.49,.2,.79,metal,.61,.128,1.455);
           for(let k=0;k<2;k++){
-            const item=harborMeal(k),x=k?.55:-.55;
-            if(k){disk(.4,.035,black,x,1.096,.56);trim(.33,.045,.075,black,1.02,1.11,.56)}
-            const bounds=new mt().setFromObject(item),sz=bounds.getSize(new H()),scale=(k?.68:.83)/Math.max(sz.x,sz.y,sz.z);
-            item.scale.multiplyScalar(scale);
-            item.position.add(new H(x,1.12-bounds.min.y*scale,.56));g.add(item);
-            ccsDesignSign(g,["วากิว 120","กระทะร้อน 75"][k],.93,.19,x,.91,1.045,0x451913,0xffeda3);
-            for(let q=0;q<9;q++){
+            const y=.242+.35*k;
+            trim(1.46,.039,.71,ivory,.61,y,1.45);
+            for(let n=0;n<3;n++)meat((k+n)%2?"Meat_Steak_1":"Meat_Steak_2",.416,.15+n*.46,y+.021,1.49,n*.42-.3);
+          }
+          for(const side of [-1,1]){
+            const x=.61+side*.73;
+            trim(.025,.69,.76,glass,x,.57,1.45);
+            trim(.038,.7,.037,metal,x,.57,1.812);
+          }
+          trim(1.46,.69,.022,glass,.61,.57,1.821);
+          trim(1.52,.046,.81,metal,.61,.947,1.45);
+          trim(1.42,.02,.04,gold,.61,.91,1.75);
+          for(const x of [-1.24,-.37])for(const z of [1.16,1.76]){
+            trim(.049,.78,.048,black,x,.4,z);
+            disk(.078,.049,black,x,.085,z).rotation.x=Math.PI/2;
+          }
+          trim(1.02,.057,.68,metal,-.8,.255,1.46);
+          trim(1.068,.175,.76,black,-.8,.752,1.46);
+          const ember=new X({color:0xff5318,emissive:0xff4206,emissiveIntensity:1.3});
+          trim(.978,.025,.68,ember,-.8,.85,1.46);
+          for(let q=-7;q<=7;q++)trim(.029,.032,.71,black,-.8+q*.068,.874,1.46);
+          for(const x of [-1.04,-.56]){
+            meat("Meat_Steak_1",.433,x,.894,1.46,x);
+            for(let q=0;q<5;q++){
               const puff=new zi(new vi({map:ccsSoft(),transparent:true,depthWrite:false,color:0xfff4e2}));
               g.add(puff);harbor.steam.push({puff,x});
             }
           }
+          trim(.68,.044,.39,wood,.69,.928,.48);
+          for(const x of [-1.08,-.89])disk(.068,.23,x< -1?color:brass,x,1.022,.55);
+          medal(1.02,1.065);
         }
       }else{
         vendor(-.88,-.15,1);vendor(.88,-.15,0);
@@ -259,13 +326,30 @@
       const l=new En(0xffcf8b,6,6,1.7);l.position.set(x,2.33,1.67);market.add(l);
     }
     pt.push(...harbor.stalls);
+    for(const stall of harbor.stalls.slice(0,2))pt.push({x:stall.x,z:stall.z+1.40,hw:1.34,hd:.45});
     if(qt.ready)fk();
+    // Batch repeated static pieces only. Leave articulated rigs and controls independent.
+    for(const group of [market,...market.children.filter(o=>o.isGroup)]){
+      const batches=new Map();
+      for(const o of group.children){
+        if(!o.isMesh||o.material.transparent||o.geometry!==sphere&&!(o.geometry instanceof Dc))continue;
+        const key=o.geometry.id+":"+o.material.id;
+        if(!batches.has(key))batches.set(key,[]);
+        batches.get(key).push(o);
+      }
+      for(const batch of batches.values()){
+        if(batch.length<4)continue;
+        const mesh=new di(batch[0].geometry,batch[0].material,batch.length);
+        batch.forEach((o,i)=>{o.updateMatrix();mesh.setMatrixAt(i,o.matrix);group.remove(o)});
+        group.add(mesh);
+      }
+    }
     harbor.closed=[...harbor.stalls,od].map((s,i)=>{
-      const board=new J();market.add(board);board.position.set(s.x-base.x,1.21,i===3?1.62:1.14);
+      const board=new J();market.add(board);board.position.set(s.x-base.x,i<2?1.55:1.21,i<2?1.04:i===3?1.62:1.14);
       box(board,1.44,.55,.055,wood,0,0,0);
       ccsDesignSign(board,"CLOSED",1.37,.304,0,.087,.032,0x992e25,0xfff3d2);
       ccsDesignSign(board,i===4?"09:00 – 18:00":"18:00 – 24:00",1.37,.17,0,-.15,.032,0x57291a,0xffefb9);
-      for(const x of [-.56,.56])box(board,.039,.94,.045,wood,x,-.71,0);
+      for(const x of [-.56,.56])box(board,.039,i<2?.71:.97,.045,wood,x,i<2?-.51:-.73,0);
       return board;
     });
   }
@@ -304,7 +388,7 @@
       harbor.guitar.rotation.z=.36+.018*Math.sin(time*7);
       harbor.steam.forEach(({puff,x},i)=>{
         const u=(time*.72+i*.381)%1;
-        puff.position.set(x+.19*Math.sin(i*3+u*2)+u*.12,1.22+u*.81,.69+.13*Math.cos(i));
+        puff.position.set(x+.19*Math.sin(i*3+u*2)+u*.12,1.04+u*.81,1.46+.13*Math.cos(i));
         puff.scale.set(.15+.39*u,.26+.55*u,1);
         puff.visible=open;puff.material.opacity=.39*Math.sin(u*Math.PI);
       });
@@ -334,6 +418,16 @@
     return ccsFoodFn(harborFoods[n][0])().clone(true);
   }
   const harborFoods=[["dk:ribeye","สเต็กเนื้อริบอายวากิว",120],["dk:tbone","เนื้อย่างกระทะร้อน",75]];
+  function fairIcon(balloons){
+    const art=balloons?[[16,17,"#45c6ef"],[45,16,"#ffb422"],[30,12,"#fa5067"]].map(([x,y,color])=>
+      `<g transform="translate(${x} ${y})"><path d="M0 10Q3 16 ${30-x} ${39-y}" stroke="#835035" fill="none"/><ellipse rx="10" ry="11" fill="${color}"/><ellipse cx="-4" cy="-4" rx="2" ry="3" fill="white"/></g>`).join(""):
+      '<ellipse cx="31" cy="25" rx="28" ry="15" fill="#76daf1"/><path fill="#ff792e" d="M19 22Q3 6 8 23Q3 40 19 28Q34 42 49 24Q38 5 19 22Z"/><path d="M26 18Q34 24 27 31" stroke="#fff4d3" stroke-width="5" fill="none"/><circle cx="41" cy="23" r="2"/><g fill="white"><circle cx="50" cy="13" r="3"/><circle cx="44" cy="6" r="2"/></g>';
+    return `<svg width="62" height="43" viewBox="0 0 62 43" aria-hidden="true">${art}</svg>`;
+  }
+  function marketIcon(sheet,col,row){
+    const url=window.__IMG[sheet+"-menu"];
+    return `<span style="display:block;width:62px;height:43px;border-radius:10px;background:url('${url}') ${[9,50,91][col]}% ${row?92:38}% / 336% auto no-repeat"></span>`;
+  }
   function harborMenu(i){
     if(i<0||harborNearby(Le[0].pos)!==i)return qs();
     ccsV126Save();
@@ -342,21 +436,27 @@
       rows.push({pic,name,detail,action,fn,price});
     }
     if(i===0)harborFoods.forEach(([key,name,price],n)=>{
-      add(ccsThumb("harbor"+key,()=>harborMeal(n)),name,price+" 💰 · ย่างสด เก็บในเป้","ซื้อ",()=>{
+      add(marketIcon("steak",n+1,0),name,price+" 💰 · "+(n?"เนื้อหั่นชิ้นย่างบนกระทะร้อน หอมเกรียมพอดี":"ริบอายลายหินอ่อน ย่างถ่านแบบไม่ปรุงรส")+" · เก็บในเป้","ซื้อ",()=>{
         if(!ccsBagRoom("pk",key))return ccsBagFullMsg(true);
         if(!harborPay(price))return;
         ccsPack().push({k:key,l:name});ccsPackVis();ccsPackUI();harborCommit();qs();De("🎒 ได้รับ"+name,1800);
       },price);
     });
-    if(i===3)for(const [icon,name,price,value] of [["🥥","น้ำมะพร้าว",15,30],["🥭","มะม่วงปั่น",25,50]]){
-      add(icon,name,price+" 💰 · ดื่มทันที +"+value+"💧","ซื้อ",()=>{
+    if(i===3)for(const [id,name,price,value,note] of [
+      [0,"น้ำมะพร้าวสด",15,30,"หอมหวานเย็นจากลูก"],
+      [1,"มะม่วงปั่น",25,50,"เนื้อมะม่วงสุกปั่นละเอียด"],
+      [2,"น้ำแตงโมปั่น",20,40,"เนื้อแตงโมฉ่ำกับน้ำแข็งเกล็ด"],
+      [3,"มะพร้าวปั่นนมสด",30,60,"มะพร้าวอ่อนเนื้อนุ่มและนมสด"],
+      [4,"น้ำสับปะรดปั่น",25,50,"เปรี้ยวหวานหอมสับปะรด"],
+      [5,"น้ำผลไม้รวมปั่น",35,70,"กีวี ส้ม และสตรอว์เบอร์รี"]]){
+      add(marketIcon("fruit",id%3,id>=3),name,price+" 💰 · "+note+" · ดื่มทันที +"+value+"💧","ซื้อ",()=>{
         if(!harborPay(price))return;
         mi(0,value);ke("water");ccsActPose("drink",2.4);harborCommit();qs();De(name+" 💧 +"+value,1600);
       },price);
     }
     if(i===1){
-      add("🐟","ตักปลา","5 💰 · จุ่มสวิงดักหน้าปลา","เล่น",()=>harborPlay(false),5);
-      add("🎯","ปาลูกโป่ง","5 💰 · เล็งเผื่อแรงลม","เล่น",()=>harborPlay(true),5);
+      add(fairIcon(false),"ตักปลา","5 💰 · จุ่มสวิงดักหน้าปลา เลี่ยงปลาที่แรงเยอะเพื่อรักษาสวิง เก็บตั๋วแลกรางวัล","เล่น",()=>harborPlay(false),5);
+      add(fairIcon(true),"ปาลูกโป่ง","5 💰 · กะจังหวะและเล็งเผื่อแรงลม ปาให้แตกเพื่อสะสมตั๋วแลกรางวัล","เล่น",()=>harborPlay(true),5);
       add("🎟","ของรางวัลงานวัด","มี "+(z.marketTickets??0)+" ใบ","แลก",()=>fairMenu(true));
     }
     if(i===2){

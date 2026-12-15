@@ -2523,7 +2523,7 @@ vec4 ripS(vec2 xz){
         tx = new ut(im);
       ((tx.colorSpace = Ye), (im.onload = () => (tx.needsUpdate = !0)), (im.src = window.__IMG.chick_logo));
       let mt2 = new be({ map: tx, transparent: !0, alphaTest: 0.4, side: Ke });
-      for (let [x, y, z2, sz] of [[-1.42, 3.08, 0.86, 0.78], [0, 0.42, 0.67, 0.72]]) {
+      for (let [x, y, z2, sz] of [[-1.42, 3.08, 0.86, 0.78], [0, 0.39, 0.553, 0.66]]) {
         let L = new R(new Te(sz, sz), mt2);
         (L.position.set(x, y, z2), (L.renderOrder = 2), t.add(L));
       }

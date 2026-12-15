@@ -168,7 +168,34 @@
       voice.start(start);voice.stop(end+.02);
     }
   }
-  var ccsDrinkMachines=[];
+  var ccsDrinkMachines=[],vendingGlow=[];
+  function streetVending(){
+    const lit=new Map();
+    for(const [i,anchor] of [-47,-18,20,48].entries()){
+      const side=i%2?1:-1;
+      for(const offset of [0,2,-2,4,-4,6,-6,8,-8,10,-10]){
+        const x=anchor+offset,z=side*(Mt-.68), yaw=side>0?Math.PI:0;
+        if(!ccsFree(x,z,.81,true)||!ccsFree(x,z-side*1.1,.44,true))continue;
+        const key=i%2?"vend_star":"vend_red";
+        if(!ze(key))break;
+        const model=je(key,1.95);
+        model.rotation.y=yaw;model.position.set(x,b4(x,z),z);K.add(model);
+        pt.push({x,z,hw:.62,hd:.44});
+        ccsDrinkMachines.push({pos:model.position,front:new H(x,0,z-side*1.1),model});break;
+      }
+    }
+    function light(m){
+      if(!m?.map||!m.emissive)return m;
+      if(!lit.has(m)){
+        const n=m.clone();n.emissiveMap=n.map;n.emissive.set(0xfff4dd);n.emissiveIntensity=.06;
+        lit.set(m,n);vendingGlow.push(n);
+      }
+      return lit.get(m);
+    }
+    for(const machine of ccsDrinkMachines)machine.model?.traverse(o=>{
+      if(o.isMesh)o.material=Array.isArray(o.material)?o.material.map(light):light(o.material);
+    });
+  }
   const CCS_MACHINE_DRINKS=[
     {key:"water",name:"น้ำดื่มญี่ปุ่น",icon:"💧",price:15,help:"เพิ่มความชุ่มชื้น"},
     {key:"dk:milk",name:"นมสดกล่อง",icon:"🥛",price:25,help:"นมกล่องแช่เย็น"},
@@ -180,7 +207,7 @@
       const pos=new H(ni.x-.38,0,Math.min(ni.z-4.62,rackEdge-1.15)-i*1.48), model=je(key,1.95);
       model.position.copy(pos);model.rotation.y=In;K.add(model);
       pt.push({x:pos.x,z:pos.z,hw:.43,hd:.53});
-      ccsDrinkMachines.push({pos,front:pos.clone().add(new H(-.95,0,0))});
+      ccsDrinkMachines.push({model,pos,front:pos.clone().add(new H(-.95,0,0))});
     }
   }
   function ccsDrinkMachineMenu(){

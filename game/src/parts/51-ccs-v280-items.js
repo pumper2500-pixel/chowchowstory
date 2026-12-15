@@ -335,7 +335,7 @@
     let rain = out && T.umbrella && co.cur.r > 0.12 && !ccsRainRoof(p);
     ((ccsV280.umb.visible = !!rain), rain && ccsV280.umb.position.set(p.x, (d.rig?.root.position.y ?? 0) + 0.55, p.z));
     // 🛟 / 🏄 ในน้ำลึก
-    const deep=out && j.wade>.3, board=ccsV280.surf;
+    const deep=out && pierFloor(p.x,p.z)===null && j.wade>.3, board=ccsV280.surf;
     if(deep && T.surf){
       const sea=dE(p)<0, sin=Math.sin(yaw), cos=Math.cos(yaw);
       const sample=(along,across)=>sea?ccsFloatHeight(p.x+sin*along+cos*across,p.z+cos*along-sin*across):dE(p);

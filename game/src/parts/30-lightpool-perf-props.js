@@ -151,7 +151,7 @@
   function R3(i, e, t) {
     let n = 0,
       s = 0,
-      o = Math.min(i, 1.25),
+      o = Math.min(i, .94),
       r = 0;
     return (
       t(o),
@@ -165,10 +165,10 @@
           if ((n++, (s += a), (r -= a), s < 2)) return;
           let c = n / s;
           if (((n = 0), (s = 0), r > 0)) return;
-          c < 45 && o > e
+          c < (pa?28:54) && o > e
             ? (this.low = (this.low ?? 0) + 1) >= 2 &&
-              ((o = Math.max(e, o - (c < 30 ? 0.2 : 0.1))), t(o), (r = 30), (this.low = 0), (this.high = 0))
-            : c > 58 && o < i
+              ((o = Math.max(e, o - (c < 30 ? 0.2 : 0.1))), t(o), (r = 4), (this.low = 0), (this.high = 0))
+            : c > 59 && o < i
               ? (this.high = (this.high ?? 0) + 1) >= 5 && ((o = Math.min(i, o + 0.1)), t(o), (r = 10), (this.high = 0), (this.low = 0))
               : ((this.low = 0), (this.high = 0));
         },
@@ -314,6 +314,7 @@
             m.yaw += b * Math.min(1, f * 1.2);
           }
           ((E.x += Math.sin(m.yaw) * m.spd * f), (E.z += Math.cos(m.yaw) * m.spd * f), (E.z = Math.max(n + 3.2, E.z)));
+          if(pierClear(E,.32))m.yaw+=Math.PI;
           let x = Math.max(Lc(E.z) + 0.2, t - 0.42) + Math.sin(p * 0.002 + m.home.x) * 0.03;
           ((E.y = x - (1 - y) * 1.2),
             m.a.root.scale.setScalar(Math.max(0.05, g * (0.4 + 0.6 * y))),
@@ -329,6 +330,7 @@
             let y = Math.min(n + 16, Math.max(n + 2.5, d.z + 4 + Math.random() * 10)),
               x = d.x + (Math.random() - 0.5) * 18 + E * 1.2,
               b = ((Math.random() < 0.5 ? 1 : -1) * Math.PI) / 2 + (Math.random() - 0.5) * 0.9;
+            if(Math.abs(x)<8.3)continue;
             (g.from.set(x, t - 0.25, y + E * 0.6),
               g.dir.set(Math.sin(b), 0, Math.cos(b)),
               (g.dist = 1.8 + Math.random() * 1.6),
@@ -389,7 +391,7 @@
                     Math.random() < 0.6 && (m.hide = 6 + Math.random() * 14))));
           }
           let w = (m.y - m.prevY) / Math.max(1e-4, f);
-          (m.a.root.position.set(E, m.y, g),
+          (m.a.root.position.set(E, m.y, g),pierClear(m.a.root.position,1.7),
             m.a.root.rotation.set(0, Math.atan2(y, x), 0),
             m.a.root.rotateX(-Math.atan2(w, b) * 0.9),
             (m.a.root.visible = m.y > t - 2.2),
@@ -814,7 +816,7 @@
             ? (Vh(Math.min(0.8, Uh)), Wh(!1, 512, !1))
             : pa
               ? (Wh(!1, 512, !1), ($p = R3(Math.min(1.25, Uh), 0.6, (i) => Vh(i))))
-              : (Wh(!0, 1024, !1), ($p = R3(Math.min(1.5, Uh), 0.6, (i) => Vh(i)))),
+              : (Wh(!0, 1024, !1), ($p = R3(Math.min(1.1, Uh), 0.6, (i) => Vh(i)))),
       Lt.updateProjectionMatrix(),
       d4());
   }

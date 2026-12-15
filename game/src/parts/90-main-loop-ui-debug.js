@@ -5028,9 +5028,11 @@
       x1(),
       ze("beach_house") || pt.push({ x: Ut.x, z: Ut.z + 2.9, hw: 2.8, hd: 2.1 }),
       pt.push({ x: Oc.x, z: Oc.z, hw: 0.9, hd: 0.7 }),
-      marketWalk(),
+      marketWalk(),streetVending(),harborInit(),
       fk());
     ccsMeadowPlant(t(12));
+    ccsChunkInst();
+    firstMarketGuests();
     z.comps && (z.comps = z.comps.map((k) => (k === "chow_white" ? "chow_cream" : k === "chow_blue" ? "chow_black" : k)));
     for (let n of z.comps ?? []) BE(n, mo.clone().add(new H(0, 0, 2.6)));
     (Le[0].pos.copy(mo).add(new H(0, 0, 0.9)), (j.yaw = 0), (Le[0].dir = 0));

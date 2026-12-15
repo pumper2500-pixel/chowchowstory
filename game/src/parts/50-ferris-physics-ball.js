@@ -820,6 +820,7 @@
         ccsQa.premultiply(m);
       }
       a.g.quaternion.copy(ccsQa).multiply(ccsQb);
+      pierClear(a,a.r+a.h);
       let gy = (a.gy = a.gy ?? b4(a.x, a.z));
       (Math.abs(a.x - (a.gx ?? 1e9)) + Math.abs(a.z - (a.gz ?? 1e9)) > 0.3 && ((a.gy = gy = b4(a.x, a.z)), (a.gx = a.x), (a.gz = a.z)));
       if (a.lying) {
@@ -832,12 +833,6 @@
         a.g.position.set(a.x + a.nx * a.r + ccsVa.x, gy + Math.max(0, ccsVa.y), a.z + a.nz * a.r + ccsVa.z);
       }
     }
-    // ลูกบอลชายหาดลอยน้ำ
-    for (let a of _d)
-      if (a.beach && a.pos.z > Rt - 1.3) {
-        let c = ccsSeaH(a.pos.x, a.pos.z);
-        (a.m.position.y = Math.max(a.m.position.y, c + a.r * 0.55), (a.vel.z -= 0.25 * i), (a.vel.x += Math.sin(t * 0.3) * 0.05 * i));
-      }
     // ---- ของลอยน้ำ (v111: แรงลอยตัว + คลื่นพัด + ลม + เอียงตามผิวน้ำ + ชนกันเอง) ----
     ccsFloatsBuild();
     for (let a of ccsFloats) {
@@ -854,6 +849,7 @@
         ((a.vx += ((a.hx - a.x) * 0.02 + Math.sin(t * 0.21 + a.hx) * 0.05) * i), (a.vz += ((a.hz - a.z) * 0.02 + Math.cos(t * 0.17 + a.hz) * 0.04) * i));
         let c = Math.pow(0.97, i * 60);
         ((a.vx *= c), (a.vz *= c), (a.yv *= c), (a.x += a.vx * i), (a.z = Math.max(Rt + 1.2, a.z + a.vz * i)), (a.yaw += (a.yv + 0.08) * i));
+        pierClear(a,Math.max(a.r||0,a.kayak?1.8:.65));
         let l = ccsSeaH(a.x, a.z),
           h = 0.35;
         ((a.g.position.x = a.x), (a.g.position.z = a.z), (a.g.position.y += (l - a.g.position.y) * Math.min(1, i * 8)));
@@ -919,7 +915,7 @@
       let E = wet ? Math.atan(u) * 1.1 : 0,
         g = wet ? -Math.atan(d) * 1.1 : 0;
       ((a.pvx += ((E - a.px) * 22 - a.pvx * 3.5) * c), (a.pvz += ((g - a.pz) * 22 - a.pvz * 3.5) * c), (a.px += a.pvx * c), (a.pz += a.pvz * c));
-      (a.g.position.set(a.x, a.y, a.z), a.g.rotation.set(a.px, a.yaw, a.pz, "YXZ"));
+      (pierClear(a,a.r*1.18),a.g.position.set(a.x, a.y, a.z), a.g.rotation.set(a.px, a.yaw, a.pz, "YXZ"));
     }
     // ---- น้ำกระเซ็นเมื่อน้องเดินลุยน้ำ ----
     let r = ccsSplash,
@@ -981,7 +977,7 @@
             (n.target.copy(h), f && (n.wait = 0.6));
           } else if (n.seat !== void 0 && n.pos.distanceTo(ua[n.seat].front) < 1.2) {
             let f = ua[n.seat];
-            (Qg(n.rig, !0, f.yaw, 0.32), (n.sitT = 12 + Math.random() * 30), s.set(0, 0, 0), n.pos.copy(f.p));
+            (Qg(n.rig, !0, f.yaw, f.market?.395:.32), (n.sitT = 12 + Math.random() * 30), s.set(0, 0, 0), n.pos.copy(f.p));
           } else {
             n.seat !== void 0 && ((ua[n.seat].who = null), (n.seat = void 0));
             let f =

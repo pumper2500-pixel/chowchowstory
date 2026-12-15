@@ -206,26 +206,48 @@
     const yaw=walking?dog.stA:close?Math.atan2(player.pos.x-dog.pos.x,player.pos.z-dog.pos.z):dog.rig.yaw;
     hT(dog.rig,dt,walking,false,false);Qi(dog.rig,dt,dog.spd,yaw);
   }
-  let ccsFoodTrip=null,ccsFoodTripTimer=4,ccsFoodStop=0;
+  const dining=Array.from({length:3},(_,i)=>({trip:null,wait:1+i*4}));
+  // Give early visitors a short walk from the boardwalk before town traffic arrives.
+  function firstMarketGuests(){
+    const seats=ua.filter(s=>s.market&&!s.who);
+    if(!seats.length||wi.length<4)return;
+    const seat=seats[Math.floor(Math.random()*seats.length)],guest=wi[1];
+    if(ccsEligibleVisitor(guest)){
+      guest.seat=ua.indexOf(seat);seat.who=guest;guest.sitT=22+Math.random()*24;
+      guest.pos.copy(seat.p);guest.rig.root.position.copy(guest.pos);
+      Qg(guest.rig,true,seat.yaw,.395);
+    }
+    const shopper=wi[3];
+    if(ccsEligibleVisitor(shopper)){
+      shopper.pos.set(-14,0,61.8);shopper.target.copy(shopper.pos);
+      shopper.rig.root.position.copy(shopper.pos);
+    }
+  }
   function ccsTownFoodLife(dt){
     if(!j.started||Se)return;
-    if(!ccsFoodTrip){
-      ccsFoodTripTimer-=dt;
-      if(ccsFoodTripTimer>0)return;
-      ccsFoodTripTimer=7;
+    for(const slot of dining)ccsDiningTick(slot,dt);
+
+  }
+  function ccsDiningTick(slot,dt){
+    if(!slot.trip){
+      slot.wait-=dt;
+      if(slot.wait>0)return;
+      slot.wait=7;
       const spots=[
         {at:grillFront(),open:grillHours,key:"dk:drum",name:"ซื้อไก่ย่าง"},
-        {at:ni.clone().addScaledVector(new H(Math.sin(In),0,Math.cos(In)),1.5),open:breadHours,key,name:"ซื้อขนมปัง"},
-        ...ccsDrinkMachines.map(m=>({at:m.front,key:"water",name:"กดน้ำดื่ม"}))
+        {at:ni.clone().addScaledVector(new H(Math.sin(In),0,Math.cos(In)),1.5),open:breadHours,key:"dk:bread",name:"ซื้อขนมปัง"},
+        ...harbor.stalls.filter((s,i)=>i!==2&&i!==1).map((s,i)=>({at:new H(s.x,0,s.z+2.12),open:harborOpen,key:i?"water":"dk:ribeye",name:i?"สั่งน้ำปั่น":"ซื้อสเต็ก"})),
+        ...ccsDrinkMachines.slice(0,2).map(m=>({at:m.front,key:"water",name:"กดน้ำดื่ม"}))
       ];
       const choices=spots.filter(s=>!s.open||s.open());
       if(!choices.length)return;
       const stand=choices[Math.floor(Math.random()*choices.length)];
-      const benches=ua.filter(b=>!b.who&&b.front.distanceTo(stand.at)<29)
-        .sort((a,b)=>a.front.distanceToSquared(stand.at)-b.front.distanceToSquared(stand.at));
+      const benches=ua.filter(b=>b.market&&!b.who&&b.front.distanceTo(stand.at)<29)
+        ;
+      if(benches.length)benches.push(...benches.splice(0,Math.floor(Math.random()*benches.length)));
       const bench=benches.find(b=>ccsFree(b.front.x,b.front.z,.29,true)&&IE(b.front.x,b.front.z))??benches[0];
       if(!bench)return;
-      const viaRoad=Math.random()<.5;
+      const viaRoad=slot===dining[2]&&Math.random()<.35;
       const visitor=ccsFindTownVisitor(viaRoad?new H(-36.5,0,10.8):stand.at);
       if(!visitor)return;
       const {npc,route}=visitor;
@@ -236,19 +258,19 @@
         route.push(...rest);
       }
       npc.foodTrip=true;bench.who=npc;
-      ccsFoodTrip={npc,stand,bench,phase:"buy",time:185,pos:npc.pos,roam231:route};
+      slot.trip={npc,stand,bench,phase:"buy",time:185,pos:npc.pos,roam231:route};
     }
-    const trip=ccsFoodTrip,{npc,stand,bench}=trip;
+    const trip=slot.trip,{npc,stand,bench}=trip;
     trip.time-=dt;
     const finish=()=>{
       if(trip.food)trip.food.removeFromParent();
       Qg(npc.rig,false);bench.who=null;npc.foodTrip=false;
       npc.path=g0(npc.pos);npc.target.copy(npc.path.shift()??npc.pos);
-      ccsFoodTrip=null;ccsFoodTripTimer=3+Math.random()*4;
+      slot.trip=null;slot.wait=3+Math.random()*4;
     };
     if((trip.phase==="buy"||trip.phase==="order")&&stand.open&&!stand.open()){finish();return}
     if(trip.phase==="eat"){
-      ccsGuestSeat(npc.rig,dt,bench.yaw,.32,true);
+      ccsGuestSeat(npc.rig,dt,bench.yaw,.395,true);
       if(trip.food&&!trip.hand){
         const sip=Math.max(0,Math.sin((11-trip.time)*1.7));
         trip.food.position.set(.21,.69+sip*.24,.24);
@@ -266,7 +288,7 @@
       npc.rig.root.add(trip.food);
       trip.food.position.set(.20,.64,.22);
       ccsHoldAdd(npc.rig,trip.food,"RightHand");
-      trip.hand=npc.rig.hands.RightHand;
+      trip.hand=npc.rig.hands?.RightHand;
       trip.phase="chair";
       trip.roam231=ccsTownRoute(npc.pos,bench.front)??[bench.front];
       trip.time=85;
@@ -274,6 +296,15 @@
     }
     const goal=trip.phase==="buy"?stand.at:bench.front;
     if(!trip.roam231.length)trip.roam231=[goal];
+    if(!trip.crossWait){
+      const remaining=npc.pos.distanceToSquared(trip.roam231[0]);
+      if(trip.waypoint!==trip.roam231[0]||remaining<trip.best-.04){
+        trip.waypoint=trip.roam231[0];trip.best=remaining;trip.stuck=0;
+      }else if((trip.stuck+=dt)>3){
+        if((trip.retries=(trip.retries??0)+1)>2){finish();return}
+        trip.roam231=ccsTownRoute(npc.pos,goal)??[goal];trip.stuck=0;
+      }
+    }
     const arrived=npc.pos.distanceToSquared(goal)<.85;
     if(!arrived&&trip.time>0){
       const moving=ccsRoamStep(trip,npc.pos,1.85,dt,.28,.28);
@@ -286,6 +317,6 @@
       trip.phase="order";trip.time=1.15;
     }else{
       npc.pos.copy(bench.p);npc.rig.root.position.copy(npc.pos);
-      trip.phase="eat";trip.time=11;
+      trip.phase="eat";trip.time=19+Math.random()*25;
     }
   }

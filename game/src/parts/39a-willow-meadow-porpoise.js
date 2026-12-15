@@ -119,6 +119,7 @@
       const breathe = Math.max(0, 1 - Math.abs(animal.phase - animal.period / 2) / 1.65);
       const arch = breathe * breathe * (3 - 2 * breathe);
       const depth = 0.86 + 0.2 * Math.sin(animal.phase / animal.period * Math.PI * 2);
+      pierClear(pos,1.25);
       const y = Math.max(Lc(pos.z) + 0.42, Ph - depth * (1 - arch) - 0.035 * arch);
       const pitch = Math.atan2(pos.y - y, Math.max(0.001, speed * dt));
       const turn = Math.max(-0.22, Math.min(0.22, -delta * 0.24));

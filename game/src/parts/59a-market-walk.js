@@ -43,14 +43,14 @@
       const p=path.getPointAt(k/rows),v=path.getTangentAt(k/rows),a=Math.atan2(v.x,v.z);
       for(let m=-2;m<=2;m++){
         const x=p.x+m*.6*v.z,z=p.z-m*.6*v.x;
-        box(k%7===0?oak:stones[(k*3+m+6)%4],x,.031+.001*(k%3),z,.587,.048,.712,a);
+        box(k%7===0?oak:stones[(k*3+m+6)%4],x,-.011+.001*(k%3),z,.587,.05,.712,a);
       }
     }
     function deck(x,z,X,Z,width){
       const d=Math.hypot(X-x,Z-z),n=Math.ceil(d/.34),a=Math.atan2(X-x,Z-z);
       for(let k=0;k<n;k++){
         const t=(k+.5)/n;
-        box([0xb9794d,0xc78b59,0xb77445][k%3],x+(X-x)*t,.061,z+(Z-z)*t,width,.045,d/n-.009,a);
+        box([0xb9794d,0xc78b59,0xb77445][k%3],x+(X-x)*t,-.012,z+(Z-z)*t,width,.062,d/n-.009,a);
       }
     }
     deck(-22.8,61.78,1.56,61.78,1.88);
@@ -112,7 +112,8 @@
       solid(x,z,.32,1.12);
     }
     for(const [at,yaw,hours,open,rig] of [[ni,In,"07:00 – 18:00",breadHours,md],[fn,Math.PI/2,"10:00 – 22:00",grillHours,nA]]){
-      const board=new J();K.add(board);board.position.copy(at).setY(1.18);board.position.x+=Math.sin(yaw)*1.02;board.rotation.y=yaw;
+      const board=new J();K.add(board);board.position.copy(at).setY(at===ni?1.385:1.16);board.position.x+=Math.sin(yaw)*(at===ni?.65:.54);board.rotation.y=yaw;
+      for(const x of [-.68,.68])board.add(tt(.055,.56,.12,Ae(dark,.8),x,-.24,-.055));
       board.add(tt(1.62,.62,.078,Ae(dark,.77),0,0,0));
       ccsDesignSign(board,"CLOSED",1.53,.32,0,.109,.045,0x962e24,ivory);
       ccsDesignSign(board,hours,1.53,.19,0,-.16,.045,dark,ivory);
@@ -132,10 +133,11 @@
     for(const {board,open,rig} of promenade.boards){
       board.visible=!open();if(rig)harborFade(rig,!board.visible,dt);
     }
+    for(const mat of vendingGlow)mat.emissiveIntensity=.06+.8*(1-h0.daylight.value);
     if(promenade.lights)promenade.lights.emissiveIntensity=.12+1.96*(1-h0.daylight.value);
     if(js.classList.contains("on")&&((!breadHours()&&Ea.querySelector("[data-bread]"))||(!grillHours()&&Ea.querySelector("[data-grill]"))))qs();
     const crowd=promenade.listeners;
-    if(!Se&&harborOpen()&&crowd.length<4&&time>=promenade.next){
+    if(!Se&&harborOpen()&&crowd.length<2&&time>=promenade.next){
       promenade.next=time+5+Math.random()*6;
       const x=[-12.6,-9.5,-11.6,-10.4].find(x=>!crowd.some(c=>c.goal.x===x));
       const goal=new H(x,0,63.5+Math.random()*1.25);

@@ -340,7 +340,24 @@
       return v;
     } catch (e) { return 0; }
   }
-  var ccsGndSeen = new WeakSet();
+  var ccsGndSeen = new WeakSet(), groundCells=null;
+  // Static floor meshes can span several 8 m cells. Index their world bounds once.
+  function nearbyFloors(p){
+    if(!groundCells){
+      groundCells=new Map();
+      const box=new mt();
+      for(const mesh of ccsGndList){
+        box.copy(mesh.geometry.boundingBox).applyMatrix4(mesh.matrixWorld);
+        for(let x=Math.floor(box.min.x/8);x<=Math.floor(box.max.x/8);x++)
+          for(let z=Math.floor(box.min.z/8);z<=Math.floor(box.max.z/8);z++){
+            const id=x*65536+z;
+            if(!groundCells.has(id))groundCells.set(id,[]);
+            groundCells.get(id).push(mesh);
+          }
+      }
+    }
+    return groundCells.get(Math.floor(p.x/8)*65536+Math.floor(p.z/8))??[];
+  }
   function ccsGndOk(o, bb, b2) {
     if (!o.isMesh || o.isInstancedMesh || o.isSkinnedMesh || !o.geometry?.attributes?.position) return !1;
     let m = Array.isArray(o.material) ? o.material[0] : o.material;
@@ -362,12 +379,12 @@
     }
     let n0 = ccsGndList.length;
     ccsGndList = ccsGndList.filter((o) => { let q = o; for (; q.parent; ) q = q.parent; return q === K; });
-    (changed || ccsGndList.length !== n0) && ccsSurfC.clear();
+    if(changed||ccsGndList.length!==n0){groundCells=null;ccsSurfC.clear()}
   }
   function ccsGroundUnder(p) {
     try {
       if (!ccsGndList) {
-        ccsGndList = [];
+        ccsGndList = [];groundCells=null;
         let bb = new p.constructor(), b2 = new p.constructor();
         K.updateMatrixWorld(!0);
         for (let c of K.children) ccsGndSeen.add(c);
@@ -376,7 +393,7 @@
       }
       ccsGndRC.ray.origin.set(p.x, p.y + 0.5, p.z);
       let best = -9, h = [];
-      for (let o of ccsGndList) { if (!o.visible) continue; h.length = 0; o.raycast(ccsGndRC, h); for (let q of h) q.point.y < p.y + 0.3 && q.point.y > best && (best = q.point.y); }
+      for (let o of nearbyFloors(p)) { if (!o.visible) continue; h.length = 0; o.raycast(ccsGndRC, h); for (let q of h) q.point.y < p.y + 0.3 && q.point.y > best && (best = q.point.y); }
       return best > -9 ? best : p.y;
     } catch (e) { return p.y; }
   }
