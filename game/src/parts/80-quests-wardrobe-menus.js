@@ -146,6 +146,7 @@
     if (!e || e.done) return !1;
     let t = md?.root.position ?? ni,
       n = i.distanceTo(t) < 2.6 || i.distanceTo(ol()) < 1.9;
+    if(n&&!breadHours()&&(e.s===0||e.s===4))return false;
     if (e.s === 0 && n)
       return (
         nt("❗ คุยกับลุงปั้ม", () => {
@@ -2405,7 +2406,7 @@
     let t = j.started ? _i() : null;
     if (!t) return;
     let n = e && !Se ? Math.hypot(e.pos.x - fn.x, e.pos.z - fn.z) : 999,
-      s = n < 11;
+      s = n < 11 && grillHours();
     if (s && !br) {
       let o = Math.floor(t.sampleRate * 3),
         r = t.createBuffer(1, o, t.sampleRate),

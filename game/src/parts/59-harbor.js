@@ -1,5 +1,81 @@
   const harbor={stalls:[],active:false,notes:[],leds:[],steam:[],beat:-1,song:0};
-  function harborOpen(){const hour=(j.time%1)*24;return hour>=18&&hour<23}
+  function harborOpen(){const hour=(j.time%1)*24;return hour>=18}
+  function seaShopOpen(){const h=(j.time%1)*24;return h>=9&&h<18}
+  function harborFade(rig,on,dt){
+    if(!rig)return;
+    const root=rig.root,target=Number(on);
+    if(rig.marketAlpha===target)return;
+    if(!rig.marketParts){
+      const clones=new Map();
+      root.traverse(o=>{
+        if(!o.isMesh)return;
+        function local(m){
+          if(!clones.has(m))clones.set(m,m.clone());
+          return clones.get(m);
+        }
+        o.material=Array.isArray(o.material)?o.material.map(local):local(o.material);
+      });
+      rig.marketParts=[...clones.values()].map(m=>({m,opacity:m.opacity,transparent:m.transparent,depth:m.depthWrite}));
+      rig.marketAlpha=target;
+    }
+    const a=rig.marketAlpha=Math.min(1,Math.max(0,rig.marketAlpha+(on?1:-1)*dt/.9));
+    root.visible=a>0;
+    for(const {m,opacity,transparent,depth} of rig.marketParts){
+      const blending=transparent||a<1;
+      if(m.transparent!==blending){m.transparent=blending;m.needsUpdate=true}
+      m.depthWrite=depth&&a===1;m.opacity=opacity*a;
+    }
+  }
+  // Schedule on the audio clock so a slow render frame doesn't change the tempo.
+  function harborStop(){
+    const band=harbor.band;if(!band)return;
+    clearInterval(band.timer);harbor.band=null;
+    band.bus.gain.setTargetAtTime(0,band.ctx.currentTime,.025);
+    setTimeout(()=>band.bus.disconnect(),180);
+  }
+  async function harborSong(k){
+    harborStop();
+    const ctx=_i();
+    if(!ctx)return De("เครื่องนี้เปิดเสียงไม่ได้",2200);
+    const band=harbor.band={ctx,bus:ctx.createGain(),step:0};
+    try{
+      if(ctx.state!=="running")await ctx.resume();
+      if(harbor.band!==band)return;
+      if(!harborOpen()||ctx.state!=="running")throw Error();
+      const tunes=[[0,4,7,11,9,7,4,2,0,4,7,12,11,7,4,2,5,9,12,16,14,12,9,7,4,2,0,-3,0,2,4,7],
+        [7,9,12,14,12,9,7,4,5,7,9,5,4,2,0,2,7,11,14,16,14,11,9,7,5,4,2,0,2,4,7,9]];
+      harbor.song=k;band.next=ctx.currentTime+.025;
+      band.bus.connect(ctx.destination);
+      function note(freq,t,v,len,type,drum=false){
+        const osc=ctx.createOscillator(),g=ctx.createGain();
+        osc.type=type;osc.frequency.setValueAtTime(freq,t);
+        if(drum)osc.frequency.exponentialRampToValueAtTime(45,t+.1);
+        g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.012);
+        g.gain.exponentialRampToValueAtTime(.0001,t+len);
+        osc.connect(g).connect(band.bus);osc.start(t);osc.stop(t+len+.01);
+      }
+      function schedule(){
+        const p=Le[0]?.pos,s=harbor.stalls[2],dist=p?Math.hypot(p.x-s.x,p.z-s.z):99;
+        if(!harborOpen()||Se||dist>18||document.hidden||!j.started)return harborStop();
+        const now=ctx.currentTime;
+        band.bus.gain.setTargetAtTime(Math.min(1,(18-dist)/13),now,.06);
+        band.next=Math.max(now,band.next);
+        while(band.next<now+.22){
+          const b=band.step++,t=band.next,step=k?.246:.33;
+          const root=(k?[0,5,-3,7]:[0,-3,5,7])[Math.floor(b/8)%4];
+          const f=(k?293.66:261.63)*2**(tunes[k][b%32]/12);
+          note(f,t,.15,step*1.9,k?"sine":"triangle");
+          note(f*2,t+.014,.037,step,"triangle");
+          if(b%2===0)note(130.81*2**(root/12),t,.14,step*2,"sine");
+          if(b%4===0)note(170,t,.16,.26,"sine",true);
+          if(b%4===2)note(620,t,.038,.12,"triangle",true);
+          band.next+=step;
+        }
+      }
+      band.timer=setInterval(schedule,70);schedule();
+      if(harbor.band===band)De("♫ "+["คลื่นยามเย็น","ดาวเหนืออ่าว"][k],1800);
+    }catch{if(harbor.band===band){harborStop();De("เปิดเสียงไม่สำเร็จ ลองเลือกเพลงอีกครั้ง",2400)}}
+  }
   function harborPanel(title,body,actions=[]){
     Gi(title,'<div class="harbor">'+body+actions.map(([name,fn],i)=>'<button data-port="'+i+'" '+(fn?'':'disabled')+'>'+name+'</button>').join('')+'</div>');
     Ea.querySelectorAll('[data-port]').forEach(el=>el.onclick=ev=>{
@@ -42,7 +118,7 @@
       };
       vendor(i===2?-.56:0,-.16,i+2);
       trim(2.86,.2,1.84,wood,0,.09,0);
-      for(const side of [-1,1]){
+      if(i!==3)for(const side of [-1,1]){
         trim(.11,2.64,.11,wood,side*1.29,1.32,-.69);
         trim(.082,2.36,.082,wood,side*1.29,1.18,.79);
         for(const y of [.31,1.28,2.18])trim(.115,.065,.115,brass,side*1.29,y,.79);
@@ -63,8 +139,8 @@
         trim(.267,.08,2.1,m,k*.262,2.55,0).rotation.x=.19;
         lamp(g,k*.262,2.32,1.02,.132,m).scale.set(.132,.135,.046);
       }
-      trim(2.02,.42,.09,wood,0,2.08,.95);
-      ccsDesignSign(g,labels[harbor.stalls.length-1],1.95,.36,0,2.08,1.005,[0x8a2d20,0x165450,0x194278,0x462658][i],0xffedbd,0,.94);
+      trim(2.02,.42,.09,wood,i===3?-.575:0,2.08,.95);
+      ccsDesignSign(g,labels[harbor.stalls.length-1],1.95,.36,i===3?-.575:0,2.08,1.005,[0x8a2d20,0x165450,0x194278,0x462658][i],0xffedbd,0,.94);
       trim(2.45,.04,.055,gold,0,2.22,.53);
       if(i<3){
         trim(2.54,.71,.78,color,0,.51,.55);
@@ -104,9 +180,11 @@
       }else{
         vendor(-.88,-.15,1);vendor(.88,-.15,0);
         vendor(-1.97,.08,3);
+        const player=harbor.notes[5];
         trim(1.15,.2,1.84,wood,-2,.09,0);
         const stage=harbor.stalls[2];stage.hw+=.6;stage.x-=.6;
-        const guitar=harbor.guitar=new J();g.add(guitar);guitar.position.set(-2,.84,.54);
+        const guitar=harbor.guitar=new J();player.body.add(guitar);guitar.position.set(-.056,.667,.22);
+        ccsDesignTube(player.body,[[-.24,.62,.25],[-.29,.99,.066],[-.16,1.13,-.09],[.19,1.08,-.07],[.26,.795,.235]],.023,wood);
         const lacquer=Ae(0xc54325,.32);
         for(const [x,r] of [[-.13,.22],[.105,.157]]){
           const body=lamp(guitar,x,0,0,r,lacquer);body.scale.set(r,r,.085);
@@ -116,17 +194,16 @@
         box(guitar,.145,.105,.05,brass,.703,0,.05);
         for(let q=-1;q<=1;q++)box(guitar,.86,.005,.006,ivory,.255,q*.016,.098);
         for(let q=0;q<3;q++)for(const sign of [-1,1])lamp(guitar,.66+.047*q,.066*sign,.05,.018,brass);
-        for(let k=0;k<7;k++){const m=gold.clone();lamp(g,-2.48+k*.17,2.18+.016*k,.41,.05,m);harbor.leds.push(m)}
-        trim(1.18,.058,.052,wood,-1.94,2.2,.41);
-        trim(.065,2.2,.065,wood,-2.49,1.1,.41);
-        for(let k=0;k<35;k++){
-          const m=gold.clone(),x=k<19?(k-9)*.146:k<27?-1.3:1.3;
-          lamp(g,x,k<19?2.37: .36+((k-19)%8)*.25,1.09,.052,m);
+        for(const d of [-2.64,1.49])trim(.087,2.52,.087,wood,d,1.34,.76);
+        trim(4.2,.086,.096,wood,-.575,2.43,.76);
+        for(let k=0;k<45;k++){
+          const m=gold.clone(),x=k<27?-2.64+k*4.13/26:k<36?-2.64:1.49;
+          lamp(g,x,k<27?2.43:.4+((k-27)%9)*.224,.839,.055,m);
           harbor.leds.push(m);
         }
         const fill=new En(0xffdfa3,2,3,1.6);fill.position.set(0,1.76,1.11);g.add(fill);
         ccsDesignSign(g,"♫",.32,.29,.85,.54,.58,0x24172c,0xffdb80);
-        trim(2.53,2,.06,color,0,1.18,-.78);
+        trim(4.21,2.38,.066,color,-.57,1.38,-.78);
         for(let k=-6;k<=6;k++)lamp(g,k*.18,1.76+.15*Math.cos(k*.8),-.69,.041,gold);
         trim(.86,.16,.39,black,-.86,.97,.38);
         for(let k=0;k<12;k++)trim(.058,.03,.3,ivory,k*.066-1.22,1.07,.42);
@@ -181,63 +258,76 @@
     for(const x of [-6.48,3.9]){
       const l=new En(0xffcf8b,6,6,1.7);l.position.set(x,2.33,1.67);market.add(l);
     }
+    pt.push(...harbor.stalls);
+    if(qt.ready)fk();
+    harbor.closed=[...harbor.stalls,od].map((s,i)=>{
+      const board=new J();market.add(board);board.position.set(s.x-base.x,1.21,i===3?1.62:1.14);
+      box(board,1.44,.55,.055,wood,0,0,0);
+      ccsDesignSign(board,"CLOSED",1.37,.304,0,.087,.032,0x992e25,0xfff3d2);
+      ccsDesignSign(board,i===4?"09:00 – 18:00":"18:00 – 24:00",1.37,.17,0,-.15,.032,0x57291a,0xffefb9);
+      for(const x of [-.56,.56])box(board,.039,.94,.045,wood,x,-.71,0);
+      return board;
+    });
   }
-  function harborTick(dt,time){
-    if(j.started)fairTick(time);
-    if(!j.started||(!harbor.base&&(!harborOpen())))return;
-    harborInit();if(!harbor.base)return;
-    const open=harborOpen(),p=Le[0].pos;
-    if(open!==harbor.active){
-      harbor.active=open;
-      for(const stall of harbor.stalls){
-        if(open)pt.push(stall);
-        else {const i=pt.indexOf(stall);if(i>=0)pt.splice(i,1)}
-      }
-      if(open&&!Se){
-        if(harbor.stalls.some(a=>Math.abs(a.x-p.x)<1.8&&Math.abs(a.z-p.z)<1.32))p.z=harbor.base.z+1.6;
-        De("🏮 ตลาดเปิดแล้ว · ริมหาดใกล้สะพาน 18–23 น.",3500);
+  // Aim each arm at a point on the instrument, using the animated shoulder as origin.
+  function harborStrum(rig,time){
+    const guitar=harbor.guitar;
+    for(const side of ["Left","Right"]){
+      const upper=rig.bones[side+"Arm"]?.b,fore=rig.bones[side+"ForeArm"]?.b;
+      const hand=fore?.children.find(o=>o.name===side+"Hand");
+      if(!upper||!hand)continue;
+      const left=side==="Left";
+      const target=guitar.localToWorld(left?new H(.39+.035*Math.sin(time*3),-.033,.068):new H(-.11,.046*Math.sin(time*11),.105));
+      // Estimate palm centre just beyond the wrist.
+      const palm=()=>hand.localToWorld(new H(0,.039,0));
+      for(let pass=0;pass<4;pass++)for(const joint of [fore,upper]){
+        const origin=joint.getWorldPosition(new H());
+        const turn=new At().setFromUnitVectors(palm().sub(origin).normalize(),target.clone().sub(origin).normalize());
+        const parent=joint.parent.getWorldQuaternion(new At());
+        joint.quaternion.premultiply(parent.clone().invert().multiply(turn).multiply(parent));
       }
     }
-    harbor.market.visible=open&&!Se&&p.distanceTo(harbor.base)<85;
+  }
+  function harborTick(dt,time){
+    if(!j.started)return;
+    marketClock(dt,time);fairTick(time);harborInit();if(!harbor.base)return;
+    const open=harborOpen(),p=Le[0].pos,day=seaShopOpen();
+    if(open&&!harbor.active)De("🏮 ตลาดริมทะเลเปิดแล้ว · 18:00–24:00",3000);
+    harbor.active=open;
+    if(js.classList.contains("on")&&((!day&&Ea.querySelector("[data-sea-shop]"))||(!open&&Ea.querySelector("[data-night-shop]"))))qs();
+    if(!open&&harbor.band)harborStop();
+    harbor.market.visible=!Se&&p.distanceTo(harbor.base)<85;
+    harbor.closed.forEach((board,i)=>board.visible=i===4?!day:!open);
+    harborFade(harbor.uncle,day,dt);
+    harbor.notes.forEach(rig=>harborFade(rig,open,dt));
     if(harbor.market.visible){
-      harbor.guitar.rotation.z=.41+.067*Math.sin(time*7);
+      harbor.guitar.rotation.z=.36+.018*Math.sin(time*7);
       harbor.steam.forEach(({puff,x},i)=>{
         const u=(time*.72+i*.381)%1;
         puff.position.set(x+.19*Math.sin(i*3+u*2)+u*.12,1.22+u*.81,.69+.13*Math.cos(i));
         puff.scale.set(.15+.39*u,.26+.55*u,1);
-        puff.material.opacity=.39*Math.sin(u*Math.PI);
+        puff.visible=open;puff.material.opacity=.39*Math.sin(u*Math.PI);
       });
       harbor.leds.forEach((m,k)=>{
         m.color.setHSL((time*.19+k*.064+harbor.song*.5)%1,.91,.57);
-        m.emissive.copy(m.color);m.emissiveIntensity=.68+1.62*Math.pow(.5+.5*Math.sin(time*9-k),4);
+        m.emissive.copy(m.color);m.emissiveIntensity=open?.68+1.62*Math.pow(.5+.5*Math.sin(time*9-k),4):0;
       });
-      harbor.notes.forEach((rig,i)=>{Qi(rig,dt,0,0);if(i>=2&&i<6){rig.root.position.y=.21+.032*Math.sin(time*7+i);rig.root.rotation.z=.056*Math.sin(time*3.5+i)}});
-      const beat=Math.floor(time*3),dist=Math.hypot(p.x-harbor.stalls[2].x,p.z-harbor.base.z);
-      if(dist<14&&beat!==harbor.beat&&zh?.state==="running"&&!document.hidden){
-        harbor.beat=beat;
-        const note=harbor.song?[7,9,12,14,12,9,7,4,5,7,9,5,4,2,0,2][beat%16]:[0,4,7,11,9,7,4,2,0,4,7,12,11,7,2,4][beat%16];
-        const t=zh.currentTime;
-        function voice(freq,volume,duration,type,drum=false){
-          const osc=zh.createOscillator(),gain=zh.createGain();
-          osc.type=type;osc.frequency.setValueAtTime(freq,t);
-          if(drum)osc.frequency.exponentialRampToValueAtTime(46,t+.095);
-          gain.gain.setValueAtTime(.0001,t);
-          gain.gain.linearRampToValueAtTime(volume*(1-dist/14),t+.012);
-          gain.gain.exponentialRampToValueAtTime(.0001,t+duration);
-          osc.connect(gain).connect(zh.destination);osc.start();osc.stop(t+duration+.01);
+      harbor.notes.forEach((rig,i)=>{
+        if(!rig.root.visible)return;
+        Qi(rig,dt,0,0);
+        if(i>=2&&i<6){
+          rig.root.position.y=.19;
+          if(i!==5)rig.root.rotation.z=.035*Math.sin(time*3.5+i);
+          else if(rig.bones)harborStrum(rig,time);
         }
-        if(beat%2)voice(392*2**(note/12),.013,.28,"triangle");
-        voice(261.63*2**(note/12),.034,.56,"triangle");
-        if(beat%2===0){
-          voice(130.81*2**([0,-3,-7,-5][Math.floor(beat/4)%4]/12),.044,.64,"sine");
-          voice(165,.052,.22,"sine",true);
-        }
-
-      }
+      });
     }
   }
   function harborNearby(p){
-    if(!harbor.active||!harborOpen()||Se||j.sleeping)return -1;
+    return harborOpen()?harborAt(p):-1;
+  }
+  function harborAt(p){
+    if(Se||j.sleeping)return -1;
     return harbor.stalls.findIndex(s=>Math.abs(p.x-s.x)<s.hw+.27&&p.z>s.z&&p.z-s.z<2.55);
   }
   function harborMeal(n){
@@ -247,31 +337,43 @@
   function harborMenu(i){
     if(i<0||harborNearby(Le[0].pos)!==i)return qs();
     ccsV126Save();
-    const title=harbor.stalls[i].label;
-    if(i===3){
-      harborPanel(title,"ปั่นสด ดื่มทันที", [["🥥 น้ำมะพร้าว",15,30],["🥭 มะม่วงปั่น",25,50]].map(([name,price,value])=>[
-        name+" · "+price+" เหรียญ · 💧 +"+value,()=>{
-          if(!harborPay(price))return;
-          mi(0,value);ke("water");ccsActPose("drink",2.4);harborCommit();qs();De(name+" 💧 +"+value,1600);
-        }
-      ]));
-    }else if(i===0){
-      const foods=harborFoods;
-      harborPanel(title,"ซื้อใส่เป้ · มี "+z.money+" เหรียญ",foods.map(([key,name,price],n)=>[ccsThumb("harbor"+key,()=>harborMeal(n)).replace('class="th"','class="plate301"')+name+" · "+price+" เหรียญ",()=>{
+    const stall=harbor.stalls[i],rows=[];
+    function add(pic,name,detail,action,fn,price=0){
+      rows.push({pic,name,detail,action,fn,price});
+    }
+    if(i===0)harborFoods.forEach(([key,name,price],n)=>{
+      add(ccsThumb("harbor"+key,()=>harborMeal(n)),name,price+" 💰 · ย่างสด เก็บในเป้","ซื้อ",()=>{
         if(!ccsBagRoom("pk",key))return ccsBagFullMsg(true);
         if(!harborPay(price))return;
-        ccsPack().push({k:key,l:name});
-        ccsPackVis();ccsPackUI();harborCommit();qs();De("🎒 ได้รับ"+name,1800);
-      }]));
-    }else if(i===1){
-      const tickets=z.marketTickets??0;
-      harborPanel(title,"🎟 ตั๋วสะสม "+tickets+" ใบ · รอบละ 5 เหรียญ",[
-        ["🐟 ตักปลา",()=>harborPlay(false)],["🎯 ปาลูกโป่ง",()=>harborPlay(true)],
-        ["🎟 แลกของรางวัลพิเศษ",()=>fairMenu(true)]
-      ]);
-    }else{
-      harborPanel(title,"เลือกเพลงให้เวทีคืนนี้",["คลื่นยามเย็น","ดาวเหนืออ่าว"].map((n,k)=>[(harbor.song===k?"♫ ":"")+n,()=>{harbor.song=k;qs();De("♫ "+n,1500)}]));
+        ccsPack().push({k:key,l:name});ccsPackVis();ccsPackUI();harborCommit();qs();De("🎒 ได้รับ"+name,1800);
+      },price);
+    });
+    if(i===3)for(const [icon,name,price,value] of [["🥥","น้ำมะพร้าว",15,30],["🥭","มะม่วงปั่น",25,50]]){
+      add(icon,name,price+" 💰 · ดื่มทันที +"+value+"💧","ซื้อ",()=>{
+        if(!harborPay(price))return;
+        mi(0,value);ke("water");ccsActPose("drink",2.4);harborCommit();qs();De(name+" 💧 +"+value,1600);
+      },price);
     }
+    if(i===1){
+      add("🐟","ตักปลา","5 💰 · จุ่มสวิงดักหน้าปลา","เล่น",()=>harborPlay(false),5);
+      add("🎯","ปาลูกโป่ง","5 💰 · เล็งเผื่อแรงลม","เล่น",()=>harborPlay(true),5);
+      add("🎟","ของรางวัลงานวัด","มี "+(z.marketTickets??0)+" ใบ","แลก",()=>fairMenu(true));
+    }
+    if(i===2){
+      ["คลื่นยามเย็น","ดาวเหนืออ่าว"].forEach((name,k)=>{
+        const playing=harbor.band&&harbor.song===k;
+        add(k?"🌟":"🌊",name,playing?"♫ กำลังเล่น":k?"จังหวะสดใส · 122 BPM":"ฟังสบาย · 91 BPM",playing?"หยุด":"เล่น",()=>{
+          if(playing)harborStop();else harborSong(k);
+          qs();
+        });
+      });
+    }
+    Gi(stall.label,'<p class="note" data-night-shop>18:00 – 24:00 · '+(i===2?"ฟังเพลงหน้าเวที":"💰 "+z.money)+'</p>'+rows.map((r,k)=>
+      '<div class="row"><span class="ic">'+r.pic+'</span><div><b>'+r.name+'</b><small>'+r.detail+'</small></div><button data-port="'+k+'" '+(r.price>z.money?"disabled":"")+'>'+r.action+'</button></div>').join(""));
+    Ea.querySelectorAll("[data-port]").forEach(b=>b.onclick=()=>{
+      if(harborNearby(Le[0].pos)!==i)return qs();
+      rows[+b.dataset.port].fn();
+    });
   }
   function harborPlay(dart){
     if(harborNearby(Le[0].pos)!==1||!harborPay(5))return;
@@ -396,7 +498,7 @@
           x1();_t(z);fairMenu(exchange);
         }:null];
     });
-    harborPanel("🎟 ของรางวัลงานวัด","สะสม "+(z.marketTickets??0)+" ใบ · "+(exchange?"แลกแล้วกดใช้อีกครั้ง":"แลกที่ซุ้มเกมเวลา 18–23 น."),actions);
+    harborPanel("🎟 ของรางวัลงานวัด","สะสม "+(z.marketTickets??0)+" ใบ · "+(exchange?"แลกแล้วกดใช้อีกครั้ง":"แลกที่ซุ้มเกมเวลา 18–24 น."),actions);
   }
   function fairWear(i,t,n){
     if(!z.fair||Le[0]?.rig!==i)return;

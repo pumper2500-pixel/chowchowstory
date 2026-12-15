@@ -3751,7 +3751,7 @@ ${ccsLifeGL}
       Ch(t, 256, 64, 10);
     });
   }
-  function ei(i, e, t, n = 512, s = 128) {
+  function ei(i, e, t, n = 512, s = 128, maxWidth = n * 100) {
     let o = Qr(n, s, (r) => {
       ((r.fillStyle = Fo(e)),
         r.fillRect(0, 0, n, s),
@@ -3766,7 +3766,7 @@ ${ccsLifeGL}
         (r.font = `700 ${Math.round(s * 0.48)}px Mitr, sans-serif`),
         (r.textAlign = "center"),
         (r.textBaseline = "middle"),
-        r.fillText(i, n / 2, s / 2 + 4));
+        r.fillText(i, n / 2, s / 2 + 4, maxWidth));
     });
     return ((o.wrapS = o.wrapT = Fi), o.repeat.set(1, 1), o);
   }
@@ -4344,8 +4344,8 @@ ${ccsLifeGL}
       w = Ve(16773577, 0.5);
     const counterStart = r.children.length; // v287: เก็บชิ้นเคาน์เตอร์ไว้เป็นกลุ่มเดียว ย้าย/หมุนได้
     if (o) {
-      let k = Ve(1908002, 0.55),
-        D = Ve(16769280, 0.45),
+      let k = Ve(0xf6ad29, 0.55),
+        D = Ve(0xb6251e, 0.45),
         L = y.counter;
       (r.add(tt(L.len, 0.78, L.d, k, L.x, 0.39, L.z)),
         r.add(tt(L.len + 0.08, 0.06, L.d + 0.14, w, L.x, 0.81, L.z)),
@@ -4587,14 +4587,14 @@ ${ccsLifeGL}
   }
   function G7() {
     return Qr(256, 512, (i) => {
-      ((i.fillStyle = "#1d1d22"),
-        i.fillRect(0, 0, 256, 512 * 0.36),
+      ((i.fillStyle = "#332e2b"),
+        i.fillRect(0, 0, 256, 512 * 0.19),
         (i.fillStyle = "#ffe100"),
-        i.fillRect(0, 512 * 0.36, 256, 512 * 0.05),
+        i.fillRect(0, 512 * 0.19, 256, 512 * 0.05),
         (i.fillStyle = "#e60012"),
-        i.fillRect(0, 512 * 0.41, 256, 6),
+        i.fillRect(0, 512 * 0.24, 256, 6),
         (i.fillStyle = "#f3efe6"),
-        i.fillRect(0, 512 * 0.41 + 6, 256, 512));
+        i.fillRect(0, 512 * 0.24 + 6, 256, 512));
     });
   }
   var U7 = {

@@ -27,7 +27,7 @@
     let placed = 0;
     for (let attempt = 0; attempt < target * 4 && placed < target; attempt++) {
       const point = sample();
-      if (!point || pt.some(({ x, z, hw, hd }) =>
+      if (!point || (point.x>od.x-18 && point.x<od.x+3 && Math.abs(point.z-od.z-.6)<1.95) || pt.some(({ x, z, hw, hd }) =>
         Math.abs(point.x - x) < hw + 0.35 && Math.abs(point.z - z) < hd + 0.35
       )) continue;
       groups[variantOrder[placed % variants.length]].push(point);

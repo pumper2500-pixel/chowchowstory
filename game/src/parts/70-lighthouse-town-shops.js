@@ -397,9 +397,9 @@
         ze("roast") ? () => je("roast", 0.42) : void 0,
       )),
       ed.group.position.copy(fn),
-      (ed.group.rotation.y = Math.PI),
+      (ed.group.rotation.y = Math.PI/2),
       K.add(ed.group),
-      pt.push({ x: fn.x, z: fn.z, hw: 1.45, hd: 0.7 }),
+      pt.push({ x: fn.x, z: fn.z, hw: 0.7, hd: 1.45 }),
       ze("food_rice"))
     ) {
       let d = new X({ map: Cn(13208139, "#8a5a2b"), roughness: 0.7 }),
@@ -472,13 +472,13 @@
       );
       (g.position.set(0, 0.5, 0.525),
         u.add(g),
-        u.position.set(fn.x + 2.3, 0, fn.z),
-        (u.rotation.y = Math.PI),
+        u.position.set(fn.x, 0, fn.z - 2.3),
+        (u.rotation.y = Math.PI/2),
         u.traverse((y) => {
           ((y.castShadow = !0), (y.receiveShadow = !0));
         }),
         K.add(u),
-        pt.push({ x: fn.x + 2.3, z: fn.z, hw: 0.8, hd: 0.55 }));
+        pt.push({ x: fn.x, z: fn.z - 2.3, hw: 0.55, hd: 0.8 }));
     }
     {
       const u = ccsBakeryStall();
@@ -547,6 +547,7 @@
         (d.yaw = 0),
         K.add(d.root),
         pt.push({ x: u.x, z: u.z, hw: 0.3, hd: 0.3 }),
+        (harbor.uncle=d),
         y0.push({
           rig: d,
           at: u.clone(),
@@ -565,15 +566,15 @@
         }));
     }
     let t = mr() ? Zr(Iy) : Ic(Sh[7]);
-    (t.root.position.set(fn.x - 1.95, 0, fn.z - 0.25),
-      (t.yaw = Math.PI),
+    (t.root.position.set(fn.x + .25, 0, fn.z + 1.95),
+      (t.yaw = Math.PI/2),
       K.add(t.root),
       (nA = t),
-      pt.push({ x: fn.x - 1.95, z: fn.z - 0.25, hw: 0.32, hd: 0.32 }),
+      pt.push({ x: fn.x + .25, z: fn.z + 1.95, hw: 0.32, hd: 0.32 }),
       y0.push({
         rig: t,
         at: t.root.position.clone(),
-        yaw: Math.PI,
+        yaw: Math.PI/2,
         t: 4,
         moodT: 2,
         happy: !1,
@@ -727,7 +728,7 @@
     ) {
       let d = 0;
       // Frame the stalls from behind and leave the approach clear.
-      for(const [offset,height] of [[-18.2,5.7],[-5.8,6.2],[1.5,5.1]]){
+      for(const [offset,height] of [[-15.4,5.7],[-5.8,6.2],[1.5,5.1]]){
         const palm=Zp("coconut_palm",height);
         palm.position.set(od.x+offset,.015,od.z-2.1);
         palm.rotation.y=offset;
@@ -812,7 +813,7 @@
       K.traverse((g) => {
         if (!g.userData.tree) return;
         let y = g.getWorldPosition(new H());
-        (eb(y, 2) || inGarden(y, 2.5) || p.some(([x, b]) => Math.hypot(y.x - x.x, y.z - x.z) < b)) && m.push(g);
+        (marketReserve(y) || eb(y, 2) || inGarden(y, 2.5) || p.some(([x, b]) => Math.hypot(y.x - x.x, y.z - x.z) < b)) && m.push(g);
       });
       for (let g of m) {
         let y = g.getWorldPosition(new H());
@@ -1372,8 +1373,8 @@
       t.id === "clinic" && typeof ccsClinicDecor == "function" && ccsSafe(ccsClinicDecor, a);   // v204: ของในคลินิก
       ccsTownInterior(a);
       if(t.id==="grocery"){
-        for(const side of [-1])for(let i=0;i<3;i++)
-          pt.push({x:t.x+side*(1.43+i*.88),z:t.z+.72+(i%2)*.18,hw:.43,hd:.36});
+        for(const side of [-1,1])for(let i=0;i<3;i++)
+          pt.push({x:t.x+side*(1.56+i*.86),z:t.z+.689,hw:.43,hd:.36});
       }
       let l = Ic({ ...zy[n], plain: !0 });
       (l.root.position.copy(a.keeperSpot), K.add(l.root), kA(t, a));
@@ -1400,7 +1401,7 @@
       [4, Mt + 0.5, Math.PI],
       [40, Mt + 0.5, Math.PI],
       [-49.2, 28.1, Math.PI / 2],
-      [-37.6, 40, -Math.PI / 2],
+      [-40.1, 34.3, -Math.PI / 2],
       [-46, 49.6, Math.PI],
     ]) {
       let o = new J(),
@@ -2554,7 +2555,7 @@
     }
     (FA?.update(t, e), ed?.update(t, e), Cr && Le[0] && Cr.update(Le[0].pos));
     for (let s of y0) {
-      if (!s.rig) continue;
+      if (!s.rig || (s.rig===md&&!breadHours()) || (s.rig===nA&&!grillHours()) || (s.rig===harbor.uncle&&!seaShopOpen()) || !s.rig.root.visible) continue;
       let o = Le[0],
         r = !Se && !!o && o.pos.distanceTo(s.at) < 9;
       if (
@@ -3439,7 +3440,7 @@
           victim: "ป้าอู๊ด",
           where:
             "ร้านไก่ย่างป้าอู๊ด",
-          scene: fn.clone().setZ(fn.z - 1.5),
+          scene: grillFront(),
         },
         {
           item: "ครัวซองต์",

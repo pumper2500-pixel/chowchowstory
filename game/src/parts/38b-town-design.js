@@ -15,7 +15,7 @@
     const mesh=new R(new Yi(curve,24,r,8,false),mat);group.add(mesh);return mesh;
   }
   function ccsDesignSign(group,text,w,h,x,y,z,bg,fg,rotate=0,glow=.48){
-    const map=ei(text,bg,fg,512,Math.max(96,Math.round(512*h/w)));
+    const map=ei(text,bg,fg,512,Math.max(96,Math.round(512*h/w)),462);
     const mat=new X({map,emissiveMap:map,emissive:0xffffff,emissiveIntensity:glow,roughness:.55});
     const mesh=new R(new Te(w,h),mat);mesh.position.set(x,y,z);mesh.rotation.y=rotate;group.add(mesh);return mat;
   }
@@ -79,31 +79,66 @@
         add(.21,3.11,.22,.071,timber,side*(w/2-.3),1.63,.17);
       }
     }else{
-      const ink=Ae(0x22263b,.52), coral=Ae(0xb12f4a,.54), gold=Ae(0xf9c05e,.45);
-      const lit=(color)=>Ae(color,.30,{emissive:color,emissiveIntensity:.84});
-      const pink=lit(0xf76e9f), cyan=lit(0x66ddfe), amber=lit(0xffb94c);
-      add(w+.05,1.11,.76,.29,ink,0,3.84,.28);
-      add(w+.14,.30,1.18,.14,coral,0,3.18,.51);
-      add(w+.02,.08,.16,.038,pink,0,3.22,1.084);
-      add(w-.12,.043,.12,.019,cyan,0,3.09,1.059);
-      add(w-.51,.075,.13,.035,amber,0,4.355,.686);
-      sign("ถูกจัง! มาร์ท",w*.71,.66,0,3.91,.674,0x22263b,0xffbe51,.40);
-      sign("ของสด • ของกิน • ของใช้",w*.61,.20,0,3.504,.674,0x22263b,0xffefce,.37);
-      add(w*.57,1.93,.54,.24,ink,-.27,4.60,-.51);
-      ccsArchShell(g,w*.64,.78,.13,.42,coral,4.97,-.79).position.x=-.27;
-      const disk=new R(new re(.448,.448,.095,32),gold);disk.rotation.x=Math.PI/2;disk.position.set(-.26,5.13,-.175);g.add(disk);
-      const brand=new R(new gt(.39,30),new be({map:r3(def)}));brand.position.set(-.26,5.13,-.119);g.add(brand);
+      const ink=Ae(0x302a32,.52),red=Ae(0xbc3022,.54),gold=Ae(0xffba32,.48),
+        lit=Ae(0xffcd66,.44,{emissive:0xff9a19,emissiveIntensity:1.1});
+      const ball=(x,y,z,r,m)=>{
+        const o=new R(new we(r,16,12),m);o.position.set(x,y,z);g.add(o);return o;
+      };
+      add(w+.43,1.17,d+.54,.09,ink,0,4.06,-d/2);
+      for(const [y,h,m] of [[3.77,.099,gold],[4.04,.443,red],[4.32,.11,gold],[4.56,.04,lit]])
+        add(w+.48,h,d+.59,.018,m,0,y,-d/2);
+      add(4.51,1.19,.25,.084,ink,0,4.142,.396);
+      sign("ถูกจัง! มาร์ท",4.18,.744,0,4.216,.528,0x302a32,0xffbd43,.68);
+      sign("BARGAIN  WONDERLAND",3,.221,0,3.749,.528,0x302a32,0xffedb5,.52);
+      for(let i=0;i<20;i++){
+        const x=(i-9.5)*w/20,m=i%2?gold:red;
+        add(w/20+.005,.073,1.24,.022,m,x,3.205,.65).rotation.x=.34;
+        ball(x,3.007,1.228,w/40,m).scale.z=.18;
+      }
+      // A sculpted shop mascot peeks over the fascia.
+      const fur=Ae(0xdc8737,.7);
+      ball(0,5.132,0,.646,fur).scale.z=.73;
+      ball(0,4.956,.368,.395,cream).scale.set(1.21,.77,.57);
+      ball(0,5.043,.595,.089,ink);
       for(const side of [-1,1]){
-        const x=side*(w/2-.25);
-        add(.29,3.12,.28,.11,coral,x,1.62,.22);
-        add(.062,2.72,.096,.031,side<0?cyan:pink,x,1.67,.389);
-        for(let i=0;i<3;i++){
-          if(side>0)continue;
-          const x0=side*(1.43+i*.88);
-          const rack=new J();rack.position.set(x0,0,.72+(i%2)*.18);rack.rotation.y=side*(.12+i*.031);
-          g.add(rack);
-          ccsMarketDisplay(rack,side>0?["ไอเทมแนะนำ","ของแห้ง","เครื่องดื่ม"][i]:["ผลไม้สด","เบเกอรี่","ขนมกรุบ"][i],i+(side>0?3:0),true);
+        const ear=new R(new yt(.238,.49,8),fur);ear.position.set(side*.416,5.577,0);ear.rotation.z=-side*.32;g.add(ear);
+        ball(side*.238,5.242,.437,.059,ink);
+        ball(side*.556,4.795,.346,.165,cream);
+        for(const y of [3.79,4.06,4.33])add(1.59,.094,.05,.019,lit,side*3.134,y,.33);
+        add(.234,3.55,.269,.025,red,side*(w/2-.1),1.774,.115);
+        for(const n of [1.42,3.47]){
+          const x=side*n;
+          add(.027,.42,.027,.01,ink,x,2.86,.857);
+          ball(x,2.46,.857,.181,lit).scale.y=1.52;
+          for(const y of [2.21,2.71])add(.206,.062,.2,.02,ink,x,y,.857);
         }
+        for(let i=0;i<3;i++){
+          const rack=new J();rack.position.set(side*(1.56+i*.86),0,.689);
+          g.add(rack);
+          const k=i+(side>0?3:0);
+          ccsMarketDisplay(rack,["ผลไม้สด","ขนมปัง","ขนมกรุบ","อาหารพร้อมทาน","นมสด","เครื่องดื่ม"][k],k,true);
+        }
+        // Side bays use local +Z as their outward normal.
+        const bay=new J();bay.position.set(side*(w/2+.008),0,-d/2);bay.rotation.y=side*Math.PI/2;g.add(bay);
+        const panel=(x,y,z,a,b,c,m)=>ccsRoundedMesh(bay,a,b,c,.018,m,x,y,z);
+        panel(0,.35,0,d-.12,.69,.057,timber);
+        panel(0,2.94,.17,3.99,.09,.62,red).rotation.x=.24;
+        ccsDesignSign(bay,side>0?"รับสินค้า • STAFF":"ถูกจัง! • SALE",2.41,.51,0,2.403,.042,0xbc3022,0xffeb93);
+        if(side>0){
+          panel(0,1,.05,1.29,2,.09,metal);panel(.45,.96,.117,.203,.057,.06,gold);
+          for(const x of [-1.45,1.45])for(let n=0;n<3;n++)panel(x,.18+n*.35,.18,.79,.33,.42,n%2?red:timber);
+        }else for(let i=-1;i<=1;i++){
+          const rack=new J();rack.position.set(i*.91,0,.243);bay.add(rack);
+          ccsMarketDisplay(rack,["ขนม","เครื่องดื่ม","เบเกอรี่"][i+1],[2,5,1][i+1],true);
+        }
+      }
+      add(1.38,2.28,.112,.05,metal,-1.204,1.14,-d);
+      add(1.78,.09,.56,.04,ink,-1.2,2.41,-d-.23);
+      ccsDesignSign(g,"พนักงานเท่านั้น",1.13,.27,-1.2,1.58,-d-.064,0x302a32,0xffcb65,Math.PI);
+      for(const x of [.7,2.42]){
+        add(1.22,.81,.35,.054,metal,x,2.35,-d-.142);
+        for(let n=-3;n<=3;n++)add(.97,.039,.049,.011,ink,x,2.35+n*.083,-d-.33);
+        for(let n=0;n<4;n++)add(1.16,.172,.68,.025,timber,x,.106+n*.196,-d-.274);
       }
     }
   }
@@ -130,7 +165,8 @@
       for(let i=0;i<(outside?3:5);i++){
         const x=(i/(outside?2:4)-.5)*(width-.24);
         const model=palette[index][(i+row*2)%4];
-        const prop=ze(model)?je(model,outside?.175:.215):null;
+        const id=ze(model)?model:palette[index].find(id=>ze(id));
+        const prop=id?je(id,outside?.218:.255):null;
         if(prop){
           prop.position.set(x,y+.048,depth*.13);prop.rotation.y=(i%3-1)*.22;group.add(prop);
         }else{
@@ -153,27 +189,11 @@
       ccsMarketDisplay(rack,label,index);
       a.solids.push({x:a.origin.x+x,z:a.origin.z+z,hw:ry===0||ry===Math.PI?.74:.45,hd:ry===0||ry===Math.PI?.45:.74});
     }
-    const ink=Ae(0x22263b,.55), gold=Ae(0xffbd62,.39);
-    const signs=[
-      [-6.9,4.98,"แคชเชียร์",0xe35273],[-5.1,-6.3,"ขนมและของใช้",0x5bbecd],
-      [2.35,-6.3,"ของสดและอาหารพร้อมกิน",0xee8655],[7.375,6.62,"ผลไม้และเบเกอรี่",0xe05278],
-    ];
-    for(const [x,z,label,color] of signs){
-      ccsRoundedMesh(g,2.7,.48,.22,.12,ink,x,3.15,z);
-      const face = z > 6 ? -1 : 1;
-      ccsDesignSign(g,label,2.42,.33,x,3.155,z+face*.114,0x22263b,color,face<0?Math.PI:0,.75);
-      for(const side of [-1,1]){
-        const rail=new R(new re(.016,.016,1.26,7),gold);
-        rail.position.set(x+side,3.97,z);g.add(rail);
-      }
-    }
-    for(const [x,z,color] of [[-3.1,2.75,0xf55c85],[4.1,2.75,0x64cbed],[4.1,-2.8,0xffaa58]]){
-      const cord=Ae(0x373343,.64);
-      ccsDesignTube(g,[[x-1.45,4.29,z],[x-.68,4.02,z],[x,3.95,z],[x+.68,4.02,z],[x+1.45,4.29,z]],.012,cord);
-      const glow=Ae(color,.42,{emissive:color,emissiveIntensity:.8});
-      for(let i=-3;i<=3;i++){
-        const m=new R(new we(.049,8,6),glow);m.position.set(x+i*.41,3.92+i*i*.030,z);g.add(m);
-      }
+    // Display the grocery models on the aisle ends.
+    for(const [x,z,ry,k,label] of [[6.6,.146,Math.PI,5,"นมและเครื่องดื่ม"],[7.25,-5.99,Math.PI,3,"อาหารพร้อมทาน"]]){
+      const rack=new J();rack.position.set(x,0,z);rack.rotation.y=ry;g.add(rack);
+      ccsMarketDisplay(rack,label,k);
+      a.solids.push({x:a.origin.x+x,z:a.origin.z+z,hw:.73,hd:.44});
     }
   }
   function ccsTownInterior(a){

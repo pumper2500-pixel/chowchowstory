@@ -61,32 +61,47 @@ vec4 ripS(vec2 xz){
     ccsSeaHeading.value.set(Math.cos(ccsSeaAngle),0,Math.sin(ccsSeaAngle));
     ccsWindTravel.value.addScaledVector(ccsSeaHeading.value,dt*(.16+.24*Math.min(1.8,ccsWindSea)));
   }
+  // Two independent loops with different periods. Keep decoded data across beach visits.
+  const surfBuffers=new Map();
+  function surfTrack(ctx,key){
+    const gain=ctx.createGain(), src=ctx.createBufferSource();
+    gain.gain.value=0;src.loop=true;
+    src.connect(gain).connect(ctx.destination);
+    const track={gain,src,closed:false};
+    if(!surfBuffers.has(key))surfBuffers.set(key,fetch("surf/"+key+".mp3").then(r=>{
+      if(!r.ok)throw Error(r.status);
+      return r.arrayBuffer();
+    }).then(bytes=>ctx.decodeAudioData(bytes)));
+    surfBuffers.get(key).then(buf=>{
+      if(track.closed)return;
+      src.buffer=buf;src.start(0,Math.random()*buf.duration);
+    }).catch(err=>{
+      surfBuffers.delete(key);
+      if(!track.closed){src.buffer=kM(ctx);src.start();track.fallback=true;}
+      console.warn("Surf sample unavailable",key,err);
+    });
+    return track;
+  }
   function ccsWashAudio(){
-    const pos=Le[0]?.pos, ctx=zh;
-    if(!ctx || ctx.state!=="running")return;
-    const distance=pos?Math.abs(pos.z-Rt):Infinity;
-    const near=!!pos && j.started && !Se && !document.hidden && distance<48;
-    if(!near && !ccsWashSound)return;
-    if(!ccsWashSound){
-      const src=ctx.createBufferSource(), filter=ctx.createBiquadFilter(), gain=ctx.createGain();
-      src.buffer=kM(ctx);src.loop=true;
-      filter.type="lowpass";filter.Q.value=.45;gain.gain.value=0;
-      src.connect(filter).connect(gain).connect(ctx.destination);
-      src.start();ccsWashSound={src,filter,gain,next:0};
+    const pos=Le[0]?.pos,ctx=zh;
+    if(!ctx)return;
+    const distance=pos?Math.abs(pos.z-Rt):Infinity,t=ctx.currentTime;
+    if(!j.started||Se||document.hidden||distance>=48){
+      if(ccsWashSound)for(const track of ccsWashSound.layers){
+        track.closed=true;
+        track.gain.gain.setTargetAtTime(0,t,.07);
+        if(track.src.buffer)track.src.stop(t+.42);
+      }
+      ccsWashSound=null;return;
     }
-    const audio=ccsWashSound,t=ctx.currentTime;
-    if(!near){
-      audio.gain.gain.setTargetAtTime(0,t,.08);
-      audio.src.stop(t+.45);ccsWashSound=null;return;
-    }
+    if(ctx.state!=="running")return;
+    const audio=ccsWashSound??={layers:["shore","swell"].map(key=>surfTrack(ctx,key)),next:0};
     if(t<audio.next)return;
-    audio.next=t+.07;
-    const wave=ccsReach(pos.x,ccsSwPh);
-    const surge=Math.min(1.5,wave.R/3), wind=Math.min(ccsWindSea,1.8);
-    const fade=1-ccsOceanSmooth(3,48,distance);
-    audio.gain.gain.setTargetAtTime(fade*(.018+.034*wind+.085*surge),t,.13);
-    audio.filter.frequency.setTargetAtTime(380+490*wind+1500*surge,t,.15);
-    audio.src.playbackRate.setTargetAtTime(.66+.19*wind+.14*surge,t,.25);
+    audio.next=t+.1;
+    const wind=ccsOceanSmooth(.35,1.75,ccsWindSea);
+    const level=(1-ccsOceanSmooth(3,48,distance))*(.32+.1*Math.min(1.5,ccsReach(pos.x,ccsSwPh).R/3));
+    audio.layers.forEach((track,i)=>track.gain.gain.setTargetAtTime(
+      level*(i?.12+.88*wind:1-.74*wind)*(track.fallback?.045:1),t,.38));
   }
   function aM(i, e, t, n, s, o) {
     // v183: เฟสคลื่นซัดหาดสะสมทีละเฟรม (คาบ 10 วิ ตอนทะเลสงบ → 7.5 วิ ตอนคลื่นลมแรง แบบหาดจริง)
@@ -1349,7 +1364,8 @@ vec4 ripS(vec2 xz){
         }),
       );
     ((a.rotation.x = -Math.PI / 2), a.position.set((west + east) / 2, 0.035, (north + south) / 2), (a.receiveShadow = !0), o.add(a));
-    let c = Ae(0xb7c6b4, 0.7),
+    fieldGarden(o,west,east,north,south,(e+n)/2);
+    let c = Ae(0xffe7bc, 0.7),
       l = Ae(0x354b45, 0.66),
       h = (M, T, A, F) => {
         let C = Math.hypot(A - M, F - T),
@@ -1372,7 +1388,7 @@ vec4 ripS(vec2 xz){
       },
       f = (e + n) / 2;
     (h(west, north, f - 1.6, north), h(f + 1.6, north, east, north), h(west, south, east, south), h(west, north, west, south), h(east, north, east, south));
-    let d = Ae(0x536953, 0.65);
+    let d = Ae(0x854424, 0.65);
     for (let M of [-1, 1]) {
       let T = new R(new re(0.12, 0.12, 2.6, 8), d);
       (T.position.set(f + M * 1.6, 1.3, north), o.add(T));
@@ -1384,18 +1400,18 @@ vec4 ripS(vec2 xz){
       new be({
         map: ei(
           "🏅 สนามฝึกน้องหมา",
-          16774885,
-          3046706,
+          0x854424,
+          0xffebae,
           512,
           88,
         ),
         side: Ke,
       }),
     );
-    (p.position.set(f, 3.35, north - 0.04), (p.rotation.y = Math.PI), (p.material.side = ji), o.add(p));
+    (p.position.set(f, 3.35, north - 0.19), (p.rotation.y = Math.PI), (p.material.side = ji), o.add(p));
     {
       let M = p.clone();
-      ((M.rotation.y = 0), (M.position.z = north + 0.04), o.add(M));
+      ((M.rotation.y = 0), (M.position.z = north + 0.19), o.add(M));
     }
     let m = [],
       E = [],
@@ -2549,6 +2565,9 @@ vec4 ripS(vec2 xz){
     return {
       group: t,
       update: (C, P) => {
+        const grilling=grillHours();
+        for(const puff of A)puff.m.visible=grilling;
+        if(!grilling){b.material.emissiveIntensity=0;return}
         (w.forEach((I, k) => {
           I.rotation.x = C * (1.1 + k * 0.15) + k;
         }),
@@ -3929,7 +3948,7 @@ vec4 ripS(vec2 xz){
     ],
     Gt = { x: -24, z: 20, cols: 6, rows: 4, size: 1.7 },
     Ut = new H(-96, 0, 57),
-    Oc = new H(-12.5, 0, 15.5),
+    Oc = new H(Ut.x + 3.6, 0, Ut.z - 1.3),
     QP = new H(11.5, 0, -3.6),
     Bh = "ccs-farm-v1";
   function FM() {
@@ -4256,7 +4275,7 @@ vec4 ripS(vec2 xz){
   }
   var Ip = {},
     kn = new H(-46, 0, 40),
-    Ti = new H(15.6, 0, 14.2),
+    Ti = new H(-30, 0, 61),
     eI = new H(23, 0, -3.6);
   function BM() {
     let i = new J(),

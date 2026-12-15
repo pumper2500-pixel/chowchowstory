@@ -1534,9 +1534,9 @@
     Rn = null,
     ed = null,
     nA = null,
-    fn = new H(22.5, 0, 12.2),
+    fn = new H(-24.5, 0, 62),
     hn = new H(-2.2, 0, -19.6), // v83: ย้ายสวนมาหน้าถนน ระหว่างร้านตัดขนกับถูกจังมาร์ท
-    ni = new H(-41.3, 0, 24.5),
+    ni = new H(2.85, 0, 62),
     In = -Math.PI / 2,
     md = null,
     y0 = [],
@@ -1618,6 +1618,7 @@
     const crown=je(i,e*(S4[i]??1)), t=new J();
     t.add(crown);
     const palm=i==="coconut_palm";
+    ccsCrowns.push({root:t,height:e,palm,autumn:/^tree_r/.test(i)});
     crown.traverse(mesh=>{
       if(!mesh.isMesh)return;
       ccsLeafMask(mesh);
@@ -2370,8 +2371,8 @@
       s = i.D,
       o = 11,
       r = () => (o = (o * 16807) % 2147483647) / 2147483647,
-      a = new X({ color: 15921906, roughness: 0.5, metalness: 0.3 }),
-      c = new X({ color: 15073298, roughness: 0.5 }),
+      a = new X({ color: 0x433a34, roughness: 0.5, metalness: 0.3 }),
+      c = new X({ color: 0xf5ac24, roughness: 0.5 }),
       l = [],
       h = (T, A, F, C, P, I, k = !1) => {
         let D = F,
@@ -2677,57 +2678,33 @@
         i.solids.push({ x: t.x + -2.6, z: t.z + 5.75, hw: 1.05, hd: 0.42 });
       }
     }
-    for (let [T, A, F, C, P] of [
-      [
-        "ขนม ของกินเล่น",
-        "SNACKS",
-        -5.2,
-        -0.6,
-        Math.PI / 2,
-      ],
-      ["เครื่องดื่ม", "DRINKS", 8.3, 1.6, Math.PI / 2],
-      ["เนื้อสด", "FRESH MEAT", -1.9, -0.9, 0],
-      ["เบเกอรี่", "BAKERY", -1.0, -4.3, 0],
-      ["ซีฟู้ด สดทุกวัน", "SEAFOOD", 8.3, -6, 0],
-      ["ของแช่แข็ง", "FROZEN", 7.25, -2.9, Math.PI / 2],
-      ["ผักผลไม้", "FRESH", 8.2, 5.6, 0],
-      ["ชำระเงิน", "CASHIER", -7.75, 4.3, 0],
-    ]) {
-      let I = ro(T, 0, 2, 0.62, A);
-      (I.position.set(F, 3.35, C), (I.rotation.y = P), (I.userData.noOcc = !0), e.add(I));
-      for (let k of [-0.85, 0.85]) {
-        let D = new R(new re(0.005, 0.005, 0.9399999999999995, 4), new be({ color: 3355443 }));
-        (D.position.set(F + Math.cos(P) * k, (4.6 + 3.66) / 2, C - Math.sin(P) * k), e.add(D));
-      }
-    }
     for (let T of l) for (let [A, F] of F3(T.names, T.pts)) ad(e, A, F);
-    for (const [index,[x,z,yaw]] of [
-      [-7,-5,0],[-3.7,-5,.14],[.4,-5,-.12],[4.3,-5,0],
-      [-8.4,-2,Math.PI/2],[-8.4,1.1,Math.PI/2],[8.5,-3,-Math.PI/2],[8.5,.6,-Math.PI/2],
-      [-6.3,3.3,.13],[-2.55,2.4,-.13],[5.65,3.3,.14],[8.9,3.9,-.12],
-    ].entries()) {
-      const sign=ro(sa[index%sa.length],index%8,1.12,.34);
-      const y=4.01+(index%3)*.08;
-      sign.position.set(x,y,z);
-      sign.rotation.y=yaw;
-      sign.userData.noOcc=true;
-      const cord=new R(new re(.005,.005,4.53-y,6),a);
-      cord.position.set(x,(4.53+y)/2,z);
-      e.add(sign,cord);
-    }
-    let _ = [15073298, 16769280, 42576, 1929176, 16742912, 16732067],
-      S = new qe();
-    (S.setAttribute("position", new Fe([-0.13, 0, 0, 0.13, 0, 0, 0, -0.24, 0], 3)), S.computeVertexNormals());
-    let M = _.map((T) => new be({ color: T, side: Ke, toneMapped: !1 }));
-    for (let T = 0; T < 4; T++) {
-      let A = -s / 2 + 1.2 + T * ((s - 2.4) / 3),
-        F = Math.floor(n / 0.38);
-      for (let C = 0; C < F; C++) {
-        let P = -n / 2 + 0.2 + C * 0.38,
-          I = 4.46 - Math.sin((C / (F - 1)) * Math.PI) * 0.19,
-          k = new R(S, M[(C + T) % 6]);
-        (k.position.set(P, I, A), (k.userData.noOcc = !0), e.add(k));
+    const rail=Ae(0x352b26,.63),tube=new be({color:0xfff3cd}),scarlet=Ae(0xc43520,.58);
+    for(const x of [-8,-4,0,4,8]){
+      for(const z of [-5,0,5]){
+        e.add(tt(.39,.073,3.21,rail,x,4.53,z),tt(.329,.062,3.16,tube,x,4.47,z));
       }
+    }
+    for(const [x,z,text,yaw] of [
+      [-7.7,4.32,"จุดชำระเงิน",Math.PI],[-5.2,-.6,"ขนม • ของกินเล่น",Math.PI/2],
+      [-1.9,-.9,"ของสด",0],[7.25,-2.9,"แช่เย็น • แช่แข็ง",-Math.PI/2],
+      [8.1,4.5,"ผักผลไม้",Math.PI],[6.65,2,"เครื่องดื่ม",-Math.PI/2],
+      [2.9,-4.76,"ถูกจัง! ทุกวัน",0],[3.1,1.72,"สินค้าแนะนำ",0]
+    ]){
+      const banner=new J();banner.position.set(x,3.36,z);banner.rotation.y=yaw;e.add(banner);
+      banner.add(tt(2.68,.671,.085,rail,0,0,0));
+      for(const side of [-1,1]){
+        ccsDesignSign(banner,text,2.59,.59,0,0,side*.046,0xffce54,0x532515,side<0?Math.PI:0,.3);
+        banner.add(tt(.019,.92,.019,rail,side*1.09,.795,0));
+        const lantern=new R(new we(.193,12,8),new X({color:0xffca65,emissive:0xff9324,emissiveIntensity:.65}));
+        lantern.scale.y=1.58;lantern.position.x=1.62*side;banner.add(lantern);
+        banner.add(tt(.035,1.05,.035,rail,side*1.62,.766,0));
+        for(const y of [-.28,.28])banner.add(tt(.204,.06,.204,rail,side*1.62,y,0));
+      }
+    }
+    for(let n=0;n<4;n++){
+      const x=6.55+n*.95;
+      e.add(tt(.91,.22,.688,scarlet,x,.13,4.6),tt(.93,.064,.7,c,x,.353,4.6));
     }
     for (let T of [-1, 1])
       for (let A = 0; A < 9; A++) {

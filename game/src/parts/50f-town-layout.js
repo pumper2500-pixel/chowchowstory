@@ -24,7 +24,11 @@
       for(let i=start;i<start+count;i++){
         const v=geometry.index?.getX(i)??i;
         if(leafy){weights[v]=1;continue;}
-        if(!pixels||!uv)continue;
+        if(!pixels||!uv){
+          const tint=material?.color;
+          if(tint&&tint.g>tint.r&&tint.g>tint.b)weights[v]=1;
+          continue;
+        }
         const x=Math.min(127,Math.max(0,Math.floor(uv.getX(v)*128)));
         const y=Math.min(127,Math.max(0,Math.floor((texture.flipY?1-uv.getY(v):uv.getY(v))*128)));
         const offset=(y*128+x)*4, red=pixels[offset], green=pixels[offset+1], blue=pixels[offset+2];
@@ -77,7 +81,7 @@
   const ccsBeachShelters=[];
   function ccsRainRoof(pos){
     const under=(x,z,halfX,halfZ)=>Math.abs(pos.x-x)<halfX&&Math.abs(pos.z-z)<halfZ;
-    if(under(ni.x,ni.z,.8,1.45)||under(fn.x,fn.z,1.35,.6)||under(-9,Mt+.6,2,.67))return true;
+    if(under(ni.x,ni.z,.8,1.45)||under(fn.x,fn.z,.7,1.45)||under(-9,Mt+.6,2,.67))return true;
     if(ccsCoaster && under(ccsCoaster.gate.x,ccsCoaster.gate.z+1.55,1.21,.72))return true;
     if(ccsBooth && under(ccsBooth.at.x,ccsBooth.at.z,.98,.77))return true;
     if(pos.z>Rt-11&&ccsBeachShelters.some(roof=>Math.hypot(pos.x-roof.x,pos.z-roof.z)<1.85))return true;

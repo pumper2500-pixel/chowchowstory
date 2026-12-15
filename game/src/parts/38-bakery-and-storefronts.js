@@ -234,9 +234,17 @@
       ctx.fillStyle=i%2?"#19271c2e":"#d6d4ab34";
       ctx.fillRect(rand()*512,rand()*512,.6+rand()*1.8,1+rand()*2.6);
     }
-    ctx.strokeStyle="#dedac9";ctx.lineWidth=7;ctx.strokeRect(9,9,494,494);
-    ctx.strokeStyle="#c4ceae54";ctx.setLineDash([9,8]);ctx.lineWidth=1.4;
-    for(let i=1;i<3;i++){ctx.beginPath();ctx.moveTo(15,i*512/3);ctx.lineTo(497,i*512/3);ctx.stroke();}
+    // Match canvas top to the north entrance in world coordinates.
+    for(const line of ["M261 0 C262 91 128 63 146 242 S322 354 275 512","M260 66 Q439 102 367 277 T271 442"]){
+      const path=new Path2D(line);
+      for(let k=0;k<6;k++){
+        ctx.lineWidth=44-k*4;ctx.strokeStyle="#dfb87941";ctx.stroke(path);
+      }
+    }
+    for(let i=0;i<13;i++){
+      ctx.beginPath();ctx.ellipse(260-i*i*.61+Math.sin(i*3)*5,i*8,7,4,.32*rand(),0,Math.PI*2);
+      ctx.fillStyle=i%2?"#a08b69":"#bba585";ctx.fill();
+    }
     const tex=new ut(cv);tex.colorSpace=Ye;tex.anisotropy=6;return tex;
   }
   function ccsAgilityTunnelFabric(){

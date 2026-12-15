@@ -71,9 +71,9 @@
           float front=dot(treeWorld,wind);
           float gust=.53+.33*sin(treeClock*.92-front*.20)+.12*sin(treeClock*1.57-front*.34);
           float flutter=.12*sin(treeClock*3.45+dot(position,vec3(5.9,3.4,6.1)));
-          float flex=leafMask*treeGust*(gust+flutter)*${palm?".068":".031"};
-          transformed+=localWind*flex;
-          transformed.y-=abs(flex)*.16;`);
+          float flex=leafMask*treeGust*(gust+flutter)*${palm?".146":".089"};
+          transformed+=localWind*flex/max(.001,length(trunkFrame[0].xyz));
+          transformed.y-=abs(flex)*.24/max(.001,length(trunkFrame[1].xyz));`);
       shader.fragmentShader="varying vec3 treeLocal;\n"+shader.fragmentShader.replace(
         "#include <color_fragment>",`#include <color_fragment>
           float leafLight=sin(dot(treeLocal,vec3(3.4,8.2,4.7)));
@@ -83,9 +83,50 @@
     material.customProgramCacheKey=()=>"tree-detail-"+kind;
     return cache[kind]=material;
   }
+  const ccsCrowns=[];
+  let leafFall;
   function ccsTreeWind(time){
     ccsTreeClock.value=time;
-    ccsTreeGust.value=1+(co.cur.r??0)*1.45;
+    const force=Math.max(.2,Math.min(2.6,ccsWindSea+.36*h0.storm.value));
+    ccsTreeGust.value=.32+force;
+    if(!leafFall){
+      const mesh=new di(new we(1,6,4),Ae(0xffffff,.9),64);
+      mesh.count=0;mesh.frustumCulled=false;K.add(mesh);
+      leafFall={mesh,near:[],active:[],cursor:new J(),scan:0,next:0,last:time};
+    }
+    const state=leafFall,{mesh,active,near,cursor}=state;
+    const dt=Math.min(.08,Math.max(0,time-state.last));state.last=time;
+    mesh.visible=!Se;
+    if(Se||!Le[0])return;
+    if(time>=state.scan){
+      state.scan=time+.6;near.length=0;
+      for(const tree of ccsCrowns){
+        if(!tree.root.parent)continue;
+        const at=tree.root.getWorldPosition(new H());
+        if(at.distanceToSquared(Le[0].pos)<32*32)near.push({...tree,at});
+      }
+    }
+    if(near.length&&time>state.next&&active.length<64){
+      state.next=time+(.55+Math.random())/(.45+force*force*2);
+      const {height,palm,at,autumn}=near[Math.floor(Math.random()*near.length)];
+      const angle=Math.random()*6.28,r=height*.14;
+      const pos=at.clone().add(new H(Math.cos(angle)*r,height*(.57+.23*Math.random()+(palm?.12:0)),Math.sin(angle)*r));
+      active.push({pos,angle,base:at.y,color:new ae(autumn?0xd28a36:palm?0x9eab47:0x809738)});
+    }
+    let count=0;
+    for(let k=active.length-1;k>=0;k--){
+      const leaf=active[k],p=leaf.pos;
+      leaf.angle+=dt*(3+force);
+      p.addScaledVector(h0.windHeading.value,dt*force*1.2);
+      p.x+=dt*.43*Math.cos(leaf.angle);p.z+=dt*.51*Math.sin(leaf.angle);
+      p.y-=dt*(.82+.16*force+.25*Math.cos(leaf.angle));
+      if(p.y<=leaf.base){active.splice(k,1);continue}
+      cursor.position.copy(p);cursor.rotation.set(leaf.angle,leaf.angle*.7,.63);
+      cursor.scale.set(.087,.009,.043).multiplyScalar(Math.min(1,(p.y-leaf.base)*2));
+      cursor.updateMatrix();mesh.setMatrixAt(count,cursor.matrix);mesh.setColorAt(count++,leaf.color);
+    }
+    mesh.count=count;
+    if(count){mesh.instanceMatrix.needsUpdate=true;mesh.instanceColor.needsUpdate=true}
   }
   function ccsPickRoam(agent,pos,sameSide=false){
     let zones=[[-41,26],[19,22],[46,46],[-24,55],[-64,-29],[55,-50],[-50,-81],[67,24],[-20,-30],[25,57],[-89,45],[93,-30]];
@@ -173,20 +214,29 @@
       if(ccsFoodTripTimer>0)return;
       ccsFoodTripTimer=7;
       const spots=[
-        {at:fn.clone().setZ(fn.z-1.5),key:"dk:drum",name:"ซื้อไก่ย่าง"},
-        {at:ni.clone().addScaledVector(new H(Math.sin(In),0,Math.cos(In)),1.5),key:"dk:bread",name:"ซื้อขนมปัง"},
+        {at:grillFront(),open:grillHours,key:"dk:drum",name:"ซื้อไก่ย่าง"},
+        {at:ni.clone().addScaledVector(new H(Math.sin(In),0,Math.cos(In)),1.5),open:breadHours,key,name:"ซื้อขนมปัง"},
         ...ccsDrinkMachines.map(m=>({at:m.front,key:"water",name:"กดน้ำดื่ม"}))
       ];
-      const stand=spots[ccsFoodStop++%spots.length];
+      const choices=spots.filter(s=>!s.open||s.open());
+      if(!choices.length)return;
+      const stand=choices[Math.floor(Math.random()*choices.length)];
       const benches=ua.filter(b=>!b.who&&b.front.distanceTo(stand.at)<29)
         .sort((a,b)=>a.front.distanceToSquared(stand.at)-b.front.distanceToSquared(stand.at));
       const bench=benches.find(b=>ccsFree(b.front.x,b.front.z,.29,true)&&IE(b.front.x,b.front.z))??benches[0];
       if(!bench)return;
-      const visitor=ccsFindTownVisitor(stand.at);
+      const viaRoad=Math.random()<.5;
+      const visitor=ccsFindTownVisitor(viaRoad?new H(-36.5,0,10.8):stand.at);
       if(!visitor)return;
       const {npc,route}=visitor;
+      if(viaRoad){
+        for(const z of [15,30,35,39,43,47,51,55,61.75])route.push(new H(marketX(z),0,z));
+        const rest=ccsTownRoute(route.at(-1),stand.at);
+        if(!rest)return;
+        route.push(...rest);
+      }
       npc.foodTrip=true;bench.who=npc;
-      ccsFoodTrip={npc,stand,bench,phase:"buy",time:130,pos:npc.pos,roam231:route};
+      ccsFoodTrip={npc,stand,bench,phase:"buy",time:185,pos:npc.pos,roam231:route};
     }
     const trip=ccsFoodTrip,{npc,stand,bench}=trip;
     trip.time-=dt;
@@ -196,6 +246,7 @@
       npc.path=g0(npc.pos);npc.target.copy(npc.path.shift()??npc.pos);
       ccsFoodTrip=null;ccsFoodTripTimer=3+Math.random()*4;
     };
+    if((trip.phase==="buy"||trip.phase==="order")&&stand.open&&!stand.open()){finish();return}
     if(trip.phase==="eat"){
       ccsGuestSeat(npc.rig,dt,bench.yaw,.32,true);
       if(trip.food&&!trip.hand){

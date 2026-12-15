@@ -35,10 +35,8 @@
     ((i.width = 256), (i.height = 112));
     let e = new ut(i);
     e.colorSpace = "srgb";
-    let t = new R(new Te(1.5, 0.66), new be({ map: e, side: Ke, toneMapped: !1 }));
-    (t.position.set(-14.1, 1.55, 16.25), (t.rotation.y = Math.PI), K.add(t));
-    let n = new R(new re(0.04, 0.04, 1.3, 6), Ae(5592405, 0.5));
-    (n.position.set(-14.1, 0.65, 16.27), K.add(n));
+    let t = new R(new Te( .85, .374), new be({ map: e, side: Ke, toneMapped: !1 }));
+    (t.position.set(-13.41, 1.62, 15.34), (t.rotation.y = Math.PI), K.add(t));
     ccsTRSign = { cv: i, tex: e, open: null };
     // ไฟส่องสว่างสนามฝึก 6 ต้น
     let s = Ae(4473924, 0.5, { metalness: 0.4 }),
@@ -1251,7 +1249,7 @@ varying float vJz, vJx;
       let i = mr()
           ? Zr(["Body_07", "Ears_07", "Male_Emotion_Happy_02", "Hairstyle_Male_03", "Outwear_25", "Pants_05", "Shoe_Sneakers_02", "Hat_04"])
           : Ic(Sh[3]),
-        e = new H(-15.4, 0, 16.3);
+        e = new H(-14.2, .129, 16.3);
       ((i.yaw = Math.PI), i.root.position.copy(e), K.add(i.root));
       y0.push({
         rig: i,
@@ -1262,27 +1260,11 @@ varying float vJz, vJx;
         happy: !1,
         lines: ["มาฝึกกันไหม! คุยกับพี่เพื่อเลือกคอร์สได้เลย 🏅", "ฝึกกระโดดเยอะ ๆ จะกระโดดได้สูงมากนะ", "ฝึกเชื่อฟังแล้วสั่งนั่ง สั่งหมอบได้ ชาวเมืองชอบมาก", "ได้ 3 ดาวพลังขึ้นเยอะที่สุด!"],
       });
-      // v122: โต๊ะลงทะเบียนหันออกทางเข้า · ป้ายติดหน้าโต๊ะ (เดิมลอยกลางอากาศ)
-      let D = new J(),
-        W = Ae(10181420, 0.7),
-        Wd = Ae(7032119, 0.75);
-      {
-        let q = new R(new ee(1.7, 0.08, 0.66), W);
-        (q.position.y = 0.92), D.add(q);
-        let f = new R(new ee(1.62, 0.84, 0.06), Wd);
-        (f.position.set(0, 0.46, -0.27), D.add(f));
-        for (let x of [-0.79, 0.79]) {
-          let g = new R(new ee(0.06, 0.88, 0.58), Wd);
-          (g.position.set(x, 0.44, 0), D.add(g));
-        }
-        let pp = new R(new ee(0.5, 0.04, 0.34), Ae(16777215, 0.6));
-        (pp.position.set(0.35, 0.97, 0.05), (pp.rotation.y = 0.2), D.add(pp));
-        let cup = new R(new re(0.06, 0.05, 0.14, 12), Ae(15158332, 0.5));
-        (cup.position.set(-0.5, 1.03, 0.08), D.add(cup));
-      }
-      let t = ro("🏅 ครูฝึก · ลงทะเบียน", 3, 1.5, 0.34);
-      (t.rotation.y = Math.PI), t.position.set(0, 0.55, -0.31), D.add(t);
-      (D.position.set(-15.4, 0, 15.72), D.traverse((q) => q.isMesh && ((q.castShadow = !0), (q.receiveShadow = !0))), K.add(D), pt.push({ x: -15.4, z: 15.72, hw: 0.87, hd: 0.35 }));
+      const booth=new J();
+      booth.position.set(e.x,.04,15.72);booth.rotation.y=Math.PI;K.add(booth);
+      fieldKiosk(booth,false);
+      pt.push({x:e.x,z:15.72,hw:1.83,hd:.34});
+      i.root.visible=ccsTROpen();
       ccsTRNpc = { rig: i, pos: e };
     } catch (i) {
       console.warn("trainer", i);

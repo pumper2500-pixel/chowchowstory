@@ -228,6 +228,7 @@
   function ccsBeachSellBind(redo, pos) {
     document.querySelectorAll("[data-bsell]").forEach((b) =>
       b.addEventListener("click", () => {
+        if(!seaShopOpen())return qs();
         z.ing ??= { shell: 0, kelp: 0, pearl: 0 };
         let ks = b.dataset.bsell === "all" ? Object.keys(ccsBeachPrice) : [b.dataset.bsell],
           got = 0,

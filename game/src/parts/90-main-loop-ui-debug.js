@@ -291,7 +291,7 @@
       Math.abs(i.z) > Mt + 0.2 &&
       ((Math.abs(i.x + 46) < 3.6 && i.z > -12 && i.z < 33) || (Math.abs(i.x - 30) < 3.6 && i.z < -2 && i.z > -42)),
     Mr = (i) => Math.abs(i.z) < vn + 0.1 || dk(i),
-    qt = { x0: -80, z0: -46, s: 0.5, w: 320, h: 220, walk: new Uint8Array(0), reach: [], side: [], ready: !1 },
+    qt = { x0: -80, z0: -46, s: 0.5, w: 320, h: 234, walk: new Uint8Array(0), reach: [], side: [], ready: !1 },
     b1 = (i, e) => {
       let t = Math.floor((i - qt.x0) / qt.s),
         n = Math.floor((e - qt.z0) / qt.s);
@@ -753,7 +753,8 @@
     return e < 0 || t < 0 || e >= Gt.cols || t >= Gt.rows ? -1 : t * Gt.cols + e;
   }
   function Tk(i) {
-    const booth=harborNearby(i.pos);
+    const booth=harborAt(i.pos);
+    if(booth>=0&&!harborOpen())return nt("🔒 เปิด 18:00–24:00",null,true);
     if(booth>=0)return nt("🏮 "+harbor.stalls[booth].label,()=>harborMenu(booth));
     if(ccsLookout)return nt("🚪 กลับลงเกาะ",ccsLookoutExit);
     {   // v295: ว่ายน้ำอยู่ใกล้ฝูงโลมาที่มาเล่นด้วย → กดเล่นกับโลมาได้เลย
@@ -1006,6 +1007,7 @@
                 2600,
               ),
             );
+    if(e.distanceTo(vH)<1.6&&!seaShopOpen())return nt("🔒 ลุงทะเลเปิด 09:00–18:00",null,true);
     if (e.distanceTo(vH) < 1.6)
       return nt(
         "🐟 ซื้อปลา / ขายของเกยตื้น \xB7 ลุงทะเล",
@@ -1019,9 +1021,9 @@
       );
     if(!Se&&ccsDrinkMachines.some(machine=>e.distanceTo(machine.front)<1.05))
       return nt("🥤 หยอดเหรียญตู้กดน้ำญี่ปุ่น",ccsDrinkMachineMenu);
-    if (e.distanceTo(fn.clone().setZ(fn.z - 1.4)) < 1.8 || e.distanceTo(fn) < 2)
+    if (e.distanceTo(grillFront()) < 1.8 || e.distanceTo(fn) < 2)
       return nt(
-        "🍗 สั่งไก่ย่างป้าอู้ด \xB7 ดูเมนู",
+        !grillHours()?"ป้าอู้ด เปิด 10:00–22:00":"🍗 สั่งไก่ย่างป้าอู้ด \xB7 ดูเมนู",
         () =>
           dd(
             "ไก่ย่างป้าอู้ด 🍗",
@@ -1034,7 +1036,7 @@
       let h = ni.clone().add(new H(Math.sin(In) * 1.4, 0, Math.cos(In) * 1.4));
       if (e.distanceTo(h) < 1.9)
         return nt(
-          "🥐 ลุงปั้ม Bakery \xB7 ดูเมนู",
+          !breadHours()?"Bakery เปิด 07:00–18:00":"🥐 ลุงปั้ม Bakery \xB7 ดูเมนู",
           () => dd("ลุงปั้ม Bakery 🥨", DE, ni.clone().setY(2.4), "trade"),
         );
     }
@@ -4016,6 +4018,7 @@
     );
   }
   function dd(i, e, t, n) {
+    if((n==="beach"&&!seaShopOpen())||(e===Xk&&!grillHours())||(e===DE&&!breadHours()))return qs();
     let s = e
         .map(
           (r, a) =>
@@ -4023,11 +4026,12 @@
         )
         .join(""),
       o = n === "sell" ? _T(i) : n === "trade" ? Kk() : n === "beach" ? ccsBeachSellHTML() : "";
-    (Gi(i, `<p class="note">💰 ${z.money}</p>${n === "beach" ? o + s : s + o}`), // v136: ส่วนขายของเกยตื้นอยู่บนสุด ไม่ต้องเลื่อนหา
+    (Gi(i, `<p class="note" ${n==="beach"?"data-sea-shop":e===Xk?"data-grill":e===DE?"data-bread":""}>💰 ${z.money}</p>${n === "beach" ? o + s : s + o}`), // v136: ส่วนขายของเกยตื้นอยู่บนสุด ไม่ต้องเลื่อนหา
       n && ST(t, () => dd(i, e, t, n)),
       n === "beach" && ccsBeachSellBind(() => dd(i, e, t, n), t),
       document.querySelectorAll("[data-food]").forEach((r) =>
         r.addEventListener("click", () => {
+          if((n==="beach"&&!seaShopOpen())||(e===Xk&&!grillHours())||(e===DE&&!breadHours()))return qs();
           let a = e[+r.dataset.food],
             c = Math.round(a.price * ccsPriceF(e, a));
           if (z.money < c) {
@@ -4964,7 +4968,7 @@
     }
     gT = new Pp(K, ET);
     let i = (n) =>
-        inGarden(n, 1.2) ||
+        marketReserve(n) || inGarden(n, 1.2) ||
         (Math.abs(n.x - xt.x) < 2.4 && n.z < -Mt + 1 && n.z > xt.z + td / 2) ||
         eb(n, 1) ||
         Math.abs(n.z) < Mt + 0.6 ||
@@ -5024,6 +5028,7 @@
       x1(),
       ze("beach_house") || pt.push({ x: Ut.x, z: Ut.z + 2.9, hw: 2.8, hd: 2.1 }),
       pt.push({ x: Oc.x, z: Oc.z, hw: 0.9, hd: 0.7 }),
+      marketWalk(),
       fk());
     ccsMeadowPlant(t(12));
     z.comps && (z.comps = z.comps.map((k) => (k === "chow_white" ? "chow_cream" : k === "chow_blue" ? "chow_black" : k)));
