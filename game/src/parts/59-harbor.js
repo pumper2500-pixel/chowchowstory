@@ -12,24 +12,9 @@
     z.money-=price;return true;
   }
   function harborCommit(){_t(z);Ei();ke("coin")}
-  function harborSite(x0,z0,width,depth){
-    const p=new H();
-    for(let r=0;r<100;r++){
-      const x=x0+(r%2?1:-1)*Math.ceil(r/2)*.75;
-      if(Math.abs(x)<5||Math.abs(x)>136)continue;
-      let ok=true;
-      for(let a=-width;a<=width+.01&&ok;a+=.5)for(let b=0;b<=depth;b+=.5){
-        p.set(x+a,0,z0+b);
-        if(ri(p,.56)||b4(p.x,p.z)>.18){ok=false;break}
-      }
-      if(ok)return new H(x,0,z0);
-    }
-    return null;
-  }
   function harborInit(){
     if(harbor.base||Se||!Rn||!Le[0])return;
-    const base=harborSite(9,Rt-14,6,4)||harborSite(-16,Rt-9,6,4)||harborSite(45,Rt-14,6,4)||harborSite(-75,Rt-8,6,4);
-    if(!base){harbor.retry=performance.now()+30000;return}
+    const base=new H(od.x-8,od.y,od.z);
     harbor.base=base;
     const market=harbor.market=new J();K.add(market);market.position.copy(base);
     const wood=new X({map:Cn(0xb47848,"#613621"),roughness:.76}),ivory=Ae(0xffecd1,.85),gold=new X({color:0xffd282,emissive:0xffa32f,emissiveIntensity:1.5});
@@ -42,7 +27,7 @@
     glow.position.set(0,2.5,1.45);market.add(glow);
     const labels=["ครัวเตาถ่าน","ตักปลา • ปาโป่ง","วงคลื่นคราม"];
     for(const i of [0,2,3]){
-      const g=new J(),x=[-4,0,0,4][i];
+      const g=new J(),x=[-8,0,-4.75,.6][i];
       g.position.x=x;market.add(g);
       const color=Ae([0xbd4943,0x19867c,0x3f649f,0x754a87][i],.68);
       harbor.stalls.push({x:base.x+x,z:base.z,hw:1.25,hd:.78,label:labels[harbor.stalls.length]});
@@ -55,7 +40,7 @@
         const rig=Ic(Sh[n]);g.add(rig.root);rig.root.position.set(x,i<3?.44:.19,z);
         harbor.notes.push(rig);
       };
-      vendor(0,-.16,i+2);
+      vendor(i===2?-.56:0,-.16,i+2);
       trim(2.86,.2,1.84,wood,0,.09,0);
       for(const side of [-1,1]){
         trim(.11,2.64,.11,wood,side*1.29,1.32,-.69);
@@ -64,8 +49,17 @@
         lamp(g,side*1.13,1.91,.89,.146,gold);
         for(const y of [1.71,2.11])disk(.09,.05,black,side*1.13,y,.89);
       }
-      for(let k=-5;k<=5;k++){
-        const m=k%2||i===3?color:ivory;
+      if(i===3){
+        for(let k=-4;k<=4;k++)trim(4.64,.085,.19,wood,-.58,2.66,k*.221);
+        for(const d of [-2.67,1.53]){
+          trim(.144,2.6,.144,wood,d,1.31,-.7);
+          trim(.43,.79,.46,black,d,.48,.62);
+          for(const y of [.3,.65])disk(.149,.05,Ae(0x544850,.46),d,y,.863).rotation.x=Math.PI/2;
+        }
+        for(let k=-8;k<=8;k++)lamp(g,k*.26-.58,2.48+.105*Math.cos(k*.77),.98,.055,gold);
+        for(let k=0;k<2;k++)trim(1.87,.095,.34,wood,-.58,.14-.08*k,1.03+k*.31);
+      }else for(let k=-5;k<=5;k++){
+        const m=k%2?color:ivory;
         trim(.267,.08,2.1,m,k*.262,2.55,0).rotation.x=.19;
         lamp(g,k*.262,2.32,1.02,.132,m).scale.set(.132,.135,.046);
       }
@@ -79,10 +73,16 @@
         trim(2.68,.086,.92,wood,0,.86,.56);
         ccsDesignSign(g,["ย่างสด • ไม่ปรุงรส","","เล่นรอบละ 5 เหรียญ"][i],1.63,.29,0,.5,.99,0x362427,0xffdf9e);
         if(i===2){
-          for(let n=0;n<3;n++)for(let k=0;k<3;k++)lamp(g,.52+k*.27,1.07+n*.265,.38,.118,[gold,color,ivory,Ae(0xef3449,.4)][(n+k)%4]);
-          disk(.43,.23,brass,-.49,1.01,.64).scale.x=1.55;
-          disk(.4,.02,Ae(0x14cbe7,.22),-.49,1.13,.64).scale.x=1.55;
-          for(let q=-2;q<=2;q++)lamp(g,-.5+q*.19,1.15,.68+.17*Math.sin(q*4),.047,Ae(0xff6010,.4)).scale.x=.09;
+          const palette=[0xff664b,0x56c7ee,0xf8c63b,0x71cc62,0xf384c9,0xa78eef].map(c=>Ae(c,.29));
+          trim(1.02,1.06,.09,wood,.745,1.45,.27);
+          for(let n=0;n<4;n++)for(let k=0;k<4;k++)lamp(g,.39+k*.236,1.05+n*.26,.4,.103,palette[(n*3+k*5)%6]);
+          trim(1.28,.38,.64,new X({color:0x49ddff,transparent:true,opacity:.43,depthWrite:false}),-.53,1.09,.66);
+          for(const y of [.93,1.29])trim(1.33,.035,.68,brass,-.53,y,.66);
+          for(let q=-2;q<=2;q++){
+            const x=-.53+q*.228,y=1.11+.065*Math.cos(q*4),m=palette[q+2];
+            lamp(g,x,y,.82,.051,m).scale.x=.093;
+            lamp(g,x-.093,y,.82,.034,m);lamp(g,x+.051,y+.016,.868,.011,black);
+          }
         }else{
           trim(2.39,.13,.79,black,0,.965,.56);
           const ember=Ae(0xff581e,.5,{emissive:0xff3910});
@@ -137,12 +137,54 @@
         for(let x of [.56,1.15]){disk(.16,.25,wood,x,.93,.38);disk(.17,.035,brass,x,1.06,.38)}
       }
     }
-    for(let k=0;k<=16;k++)lamp(market,-6+k*.75,2.91+.18*Math.cos(k*Math.PI/4),.72,.075,gold);
-    for(let k=-6;k<6;k+=3)ccsDesignTube(market,[[k,3.1,.72],[k+1.5,2.73,.72],[k+3,3.1,.72]],.014,wood);
+    const bar=new J();bar.position.x=4.18;market.add(bar);
+    harbor.stalls.push({x:base.x+bar.position.x,z:base.z,hw:1.42,hd:1.04,label:"มะพร้าว & ผลไม้ปั่น"});
+    const seller=Ic(Sh[1]);bar.add(seller.root);seller.root.position.z=-.28;harbor.notes.push(seller);
+    const straw=[0xe1ac55,0xb47731,0xc9964a].map(c=>Ae(c,.86)),ink=Ae(0x29222a,.6);
+    for(const x of [-1.29,1.29])box(bar,.1,2.49,.1,wood,x,1.24,.3);
+    for(let k=-15;k<=15;k++){
+      box(bar,.113,.13,2.16,straw[(k+15)%3],k*.1,2.42,.04+.055*Math.sin(k*7)).rotation.x=.32;
+      box(bar,.095,.66,.06,wood,k*.084,.42,.96);
+    }
+    box(bar,2.76,.11,.83,wood,0,.8,.59);
+    ccsDesignSign(bar,"มะพร้าว & ผลไม้ปั่น",2.31,.36,0,2.25,1.14,0x69391e,0xffefbd);
+    for(let k=-2;k<=2;k++){
+      lamp(bar,k*.47,1.84+.09*Math.abs(k),.9,.066,gold);
+      const fruit=Ae([0x85ab39,0xeab330,0xf97487,0xfdbb32,0x79ba53][k+2],.52);
+      const x=k*.49;
+      if(k<0){
+        for(let n=0;n<3;n++)lamp(bar,x+n*.14-.14,1+(n===1?.18:0),.75,.132,fruit);
+        for(let n=-2;n<=2;n++)lamp(bar,x+.05*n,1.36,.76,.045,Ae(0x407331,.7)).scale.y=.16;
+      }else{
+        box(bar,.29,.21,.27,fruit,x,.96,.68);
+        for(const [r,h,y,m] of [[.165,.35,1.24,fruit],[.17,.043,1.44,ivory],[.061,.047,1.48,ink]]){
+          const o=new R(new re(r,r*.78,h,12),m);bar.add(o);o.position.set(x,y,.68);
+        }
+      }
+    }
+    for(const x of [-.94,0,.94]){
+      for(const d of [-.12,.12])box(bar,.05,.5,.065,wood,x+d,.26,1.31).rotation.z=d;
+      const seat=new R(new re(.211,.19,.065,18),wood);bar.add(seat);seat.position.set(x,.52,1.31);
+    }
+    for(let i=0;i<66;i++)box(market,.302,.044,.86,wood,-9.7+i*.313,.021,1.99+.05*Math.sin(i*.58));
+    for(let x=-10;x<=10;x+=5){
+      box(market,.075,3.39,.075,wood,x,1.69,-.94);
+      if(x===10)break;
+      const cord=[];
+      for(let k=0;k<=12;k++){
+        const y=3.36-.55*Math.sin(k*Math.PI/12);
+        cord.push([x+5*k/12,y,-.94]);
+        if(k)lamp(market,x+5*k/12,y-.07,-.94,.069,gold);
+      }
+      ccsDesignTube(market,cord,.015,ink);
+    }
+    for(const x of [-6.48,3.9]){
+      const l=new En(0xffcf8b,6,6,1.7);l.position.set(x,2.33,1.67);market.add(l);
+    }
   }
   function harborTick(dt,time){
     if(j.started)fairTick(time);
-    if(!j.started||(!harbor.base&&(!harborOpen()||performance.now()<harbor.retry)))return;
+    if(!j.started||(!harbor.base&&(!harborOpen())))return;
     harborInit();if(!harbor.base)return;
     const open=harborOpen(),p=Le[0].pos;
     if(open!==harbor.active){
@@ -169,7 +211,7 @@
         m.color.setHSL((time*.19+k*.064+harbor.song*.5)%1,.91,.57);
         m.emissive.copy(m.color);m.emissiveIntensity=.68+1.62*Math.pow(.5+.5*Math.sin(time*9-k),4);
       });
-      harbor.notes.forEach((rig,i)=>{Qi(rig,dt,0,0);if(i>=2){rig.root.position.y=.21+.032*Math.sin(time*7+i);rig.root.rotation.z=.056*Math.sin(time*3.5+i)}});
+      harbor.notes.forEach((rig,i)=>{Qi(rig,dt,0,0);if(i>=2&&i<6){rig.root.position.y=.21+.032*Math.sin(time*7+i);rig.root.rotation.z=.056*Math.sin(time*3.5+i)}});
       const beat=Math.floor(time*3),dist=Math.hypot(p.x-harbor.stalls[2].x,p.z-harbor.base.z);
       if(dist<14&&beat!==harbor.beat&&zh?.state==="running"&&!document.hidden){
         harbor.beat=beat;
@@ -206,7 +248,14 @@
     if(i<0||harborNearby(Le[0].pos)!==i)return qs();
     ccsV126Save();
     const title=harbor.stalls[i].label;
-    if(i===0){
+    if(i===3){
+      harborPanel(title,"ปั่นสด ดื่มทันที", [["🥥 น้ำมะพร้าว",15,30],["🥭 มะม่วงปั่น",25,50]].map(([name,price,value])=>[
+        name+" · "+price+" เหรียญ · 💧 +"+value,()=>{
+          if(!harborPay(price))return;
+          mi(0,value);ke("water");ccsActPose("drink",2.4);harborCommit();qs();De(name+" 💧 +"+value,1600);
+        }
+      ]));
+    }else if(i===0){
       const foods=harborFoods;
       harborPanel(title,"ซื้อใส่เป้ · มี "+z.money+" เหรียญ",foods.map(([key,name,price],n)=>[ccsThumb("harbor"+key,()=>harborMeal(n)).replace('class="th"','class="plate301"')+name+" · "+price+" เหรียญ",()=>{
         if(!ccsBagRoom("pk",key))return ccsBagFullMsg(true);

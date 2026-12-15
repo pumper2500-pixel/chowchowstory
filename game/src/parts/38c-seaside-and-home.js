@@ -1,7 +1,7 @@
   function ccsSeafoodCounter(){
     const g=new J();
     const wood=new X({map:Cn(0xa97652,"#6a4735"),roughness:.78});
-    const dark=Ae(0x234850,.57), cream=Ae(0xf5e8d1,.67), brass=Ae(0xc49356,.41,{metalness:.55});
+    const dark=Ae(0x27694b,.57), cream=Ae(0xf5e8d1,.67), brass=Ae(0xc49356,.41,{metalness:.55});
     const steel=Ae(0xadbdc1,.31,{metalness:.55}), glass=new X({color:0xbde3e8,transparent:true,opacity:.17,roughness:.18,depthWrite:false,side:Ke});
     const lamp=Ae(0xffe5bd,.41,{emissive:0xffd08b,emissiveIntensity:.63});
     const add=(w,h,d,r,m,x,y,z)=>ccsRoundedMesh(g,w,h,d,r,m,x,y,z);
@@ -10,7 +10,7 @@
     add(2.66,.095,1.15,.042,wood,0,.071,0);
     for(let n=0;n<22;n++)add(.07,.61,.035,.013,wood,-1.19+n*.113,.412,.538);
     add(1.01,.27,.064,.03,dark,0,.44,.573);
-    ccsDesignSign(g,"ปลาสดริมทะเล",.92,.21,0,.45,.611,0x234850,0xf5e8d1);
+    ccsDesignSign(g,"ปลาสดริมทะเล",.92,.21,0,.45,.611,0x27694b,0xf5e8d1);
     add(2.41,.11,.94,.044,steel,0,.891,0);
     for(const x of [-1.24,1.24]){
       add(.087,2.43,.087,.031,wood,x,1.218,-.48);
@@ -29,7 +29,7 @@
       scallop.scale.set(.123,.116,.043);scallop.position.set((n-5)*.245,-.049,.704);canopy.add(scallop);
     }
     add(2.24,.39,.095,.04,dark,0,1.789,.526);
-    ccsDesignSign(g,"ร้านปลาลุงทะเล",1.95,.32,0,1.81,.58,0x234850,0xffedcf);
+    ccsDesignSign(g,"ร้านปลาลุงทะเล",1.95,.32,0,1.81,.58,0x27694b,0xffedcf);
     for(const x of [-1.03,1.03]){
       const shade=new R(new re(.099,.166,.119,18),brass);shade.position.set(x,1.94,.27);g.add(shade);
       const bulb=new R(new we(.08,12,9),lamp);bulb.position.set(x,1.879,.27);g.add(bulb);

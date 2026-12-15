@@ -541,16 +541,16 @@
               "Hat_01",
             ])
           : Ic(Sh[3]),
-        u = new H(od.x - 0.85, 0, od.z + 0.2);
+        u = new H(od.x, 0, od.z - .87);
       ((u.y = ccsStall?.position.y ?? 0),
         d.root.position.copy(u),
-        (d.yaw = -Math.PI / 2),
+        (d.yaw = 0),
         K.add(d.root),
         pt.push({ x: u.x, z: u.z, hw: 0.3, hd: 0.3 }),
         y0.push({
           rig: d,
           at: u.clone(),
-          yaw: -Math.PI / 2,
+          yaw: 0,
           t: 3,
           moodT: 2,
           happy: !1,
@@ -726,6 +726,13 @@
       ze("coconut_palm"))
     ) {
       let d = 0;
+      // Frame the stalls from behind and leave the approach clear.
+      for(const [offset,height] of [[-18.2,5.7],[-5.8,6.2],[1.5,5.1]]){
+        const palm=Zp("coconut_palm",height);
+        palm.position.set(od.x+offset,.015,od.z-2.1);
+        palm.rotation.y=offset;
+        K.add(palm);lo.push(palm.position.clone());
+      }
       for (let u = -146; u <= 146; u += 4.7) {
         let p = Math.sin(u * 12.9898) * 43758.5453,
           m = p - Math.floor(p);
@@ -735,6 +742,7 @@
               y = Rt - 2.6 - ((m * 7.3) % 1) * 5.5 - E * 1.6;
             if ((Math.abs(g - 8) < 2.5 && Math.abs(y - 60) < 2.5) || (Math.abs(g + 6) < 2.5 && Math.abs(y - 58) < 2.5))
               continue;
+            if(g>-22&&g<0)y=Rt-16.3;
             let b = Zp("coconut_palm", 6.2 + ((m * 13.1) % 1) * 2.8);
             (b.position.set(g, 0.015, y),
               (b.rotation.y = m * 6.28),
@@ -2590,7 +2598,6 @@
     }
     ((nl.ship.position.y = -0.3 + Math.sin(t * 0.8) * 0.12),
       (nl.ship.rotation.z = Math.sin(t * 0.6) * 0.02),
-      (nl.boat.position.y = ccsFloatHeight(nl.boat.position.x,nl.boat.position.z)-.06), (nl.boat.rotation.z=.045*Math.sin(t*1.6)),
       Le[0] && ccsSunFollow(Le[0].pos),
       G4(j.time % 1),
       Se && ((x0.intensity = Math.max(x0.intensity, 1.45)), x0.color.setHex(14478591), x0.groundColor.setHex(8034908), (ii.intensity = Math.max(ii.intensity, 0.9))));

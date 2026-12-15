@@ -958,6 +958,7 @@
   var lo = [],
     n1 = [];
   function f4(i, e, t = 1) {
+    if(i>-22&&i<0&&e>Rt-15)e=Rt-15.9;
     let n = new J(),
       s = aE(new R(new re(0.25, 0.35, 2.2, 8), Xp(9067051)));
     ((s.position.y = 1.1), n.add(s));
@@ -1014,16 +1015,16 @@
     S1 = (i, e) => new H(fd - e * is, 0, _1 + i * is);
   // (เรือถูกเอาออก: ไม่มีจุดชนของเรือแล้ว)
   var Sr = { x: 2.6, z: -1.05 },
-    od = new H(-4.6, 0, Rt - 4.4),
-    vH = new H(od.x + 1.25, 0, od.z),
+    od = new H(-3, 0, Rt - 14),
+    vH = new H(od.x, 0, od.z+1.45),
     ccsStall = null;
   {
     let i = ccsSeafoodCounter();
     (i.position.copy(od),
-      (i.rotation.y = Math.PI / 2),
+      (i.rotation.y = 0),
       K.add(i),
       (ccsStall = i),
-      pt.push({ x: od.x, z: od.z, hw: .62, hd: 1.36 }));
+      pt.push({ x: od.x, z: od.z, hw: 1.36, hd: .62 }));
   }
   var YE = [],
     i1 = [],
@@ -1041,13 +1042,15 @@ void main(){ float y = vUv.y, x = (vUv.x-0.5)*2.0;
   float n = fbm(vec2(x*2.2 + uSeed, y*3.0 - uTime*2.6 + uSeed*3.0));
   float w = pow(max(0.0, 1.0 - y), 0.75) * smoothstep(0.0, 0.18, y) * 0.95 + 0.05;   // ทรงหยดน้ำกลับหัว ฐานกว้าง ปลายแหลม
   float d = abs(x + (n-0.5)*0.55*y) / w;
-  float body = smoothstep(1.0, 0.55, d) * smoothstep(1.02, 0.55 + n*0.35, y + (n-0.5)*0.25);
-  float core = smoothstep(0.55, 0.0, d) * smoothstep(0.75, 0.05, y);
+  float curl=noise(vec2(x*5.+uSeed,y*4.-uTime*4.));
+  d+=.66*(curl-.5)*y+.42*(n-.5);
+  float body=(1.-smoothstep(.44,.96,d))*(1.-smoothstep(.53,.99,y+.48*(n-.5)+.27*(curl-.5)));
+  float core = (1.-smoothstep(.05,.57,d))*(1.-smoothstep(.16,.72,y));
   float flick = 0.85 + 0.15*sin(uTime*17.0 + uSeed*11.0);
   vec3 col = mix(vec3(0.85,0.12,0.02), vec3(1.0,0.48,0.06), smoothstep(0.0, 0.7, body));
   col = mix(col, vec3(1.0,0.86,0.45), core); col += vec3(1.0,0.95,0.8)*core*core*0.6;
   float a = body * flick; if (a < 0.01) discard;
-  gl_FragColor = vec4(col*a*1.6, 1.0); }`;
+  gl_FragColor = vec4(col*a*.82, 1.0); }`;
   function lE(i = 0.5, e = 0.26) {
     let t = new J(),
       n = Math.random() * 10,

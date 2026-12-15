@@ -647,13 +647,25 @@
           ((c.uniforms.uJaw = a.jaw),
             (c.vertexShader = `uniform float uJaw;
 varying float vJw;
-varying float vJz;
-` + c.vertexShader.replace("#include <begin_vertex>", "#include <begin_vertex>\n float jw = step(transformed.y, -1.05);\n vJw = jw; vJz = transformed.z;\n float ja = uJaw * jw * smoothstep(3.3, 3.85, transformed.z);\n if (ja > 0.0) { vec2 r = vec2(transformed.y + 1.05, transformed.z - 3.3); float cs = cos(ja), sn = sin(ja); transformed.y = -1.05 + r.x * cs - r.y * sn; transformed.z = 3.3 + r.x * sn + r.y * cs; }")),
+varying float vJz, vJx;
+` + c.vertexShader.replace("#include <begin_vertex>", "#include <begin_vertex>\n float jw = step(transformed.y, -1.05);\n vJw = jw; vJz = transformed.z; vJx = transformed.x;\n float ja = uJaw * jw * smoothstep(3.61, 3.91, transformed.z);\n if (ja > 0.0) { vec2 r = vec2(transformed.y + 1.05, transformed.z - 3.3); float cs = cos(ja), sn = sin(ja); transformed.y = -1.05 + r.x * cs - r.y * sn; transformed.z = 3.3 + r.x * sn + r.y * cs; }")),
             // หน้าที่ถูกยืดระหว่างขากรรไกรบน-ล่าง = ด้านในปาก: ทาสีแดงเข้ม + ฟันขาวตามขอบ
             (c.fragmentShader = `uniform float uJaw;
 varying float vJw;
-varying float vJz;
-` + c.fragmentShader.replace("#include <opaque_fragment>", "#include <opaque_fragment>\n if (uJaw > 0.03 && vJw > 0.06 && vJw < 0.94 && vJz > 3.5) { float ed = min(vJw, 1.0 - vJw); vec3 mc = mix(vec3(0.32, 0.04, 0.06), vec3(0.75, 0.25, 0.3), smoothstep(0.2, 0.5, ed)); if (ed < 0.2 && fract(vJz * 16.0) < 0.55 && vJz > 3.7) mc = vec3(0.95, 0.93, 0.88); gl_FragColor.rgb = mc * (0.55 + 0.45 * clamp(dot(normal, vec3(0.0, 0.0, 1.0)) * 0.5 + 0.5, 0.0, 1.0)); }")));
+varying float vJz, vJx;
+` + c.fragmentShader.replace("#include <opaque_fragment>", `#include <opaque_fragment>
+ float arc = (vJz-3.68)*8.3 - abs(vJx)*4.7 + step(.5,vJw)*.48;
+ float aa = clamp(fwidth(arc)*.46,.025,.37);
+ if(uJaw>.015 && vJz>3.5){
+   float edge=min(vJw,1.-vJw);
+   vec3 mouth=mix(vec3(.38,.066,.064),vec3(.046,.005,.012),smoothstep(.08,.36,edge));
+   mouth+=vec3(.29,.045,.053)*smoothstep(.42,.78,vJw)*(1.-smoothstep(.77,.91,vJw));
+   float h=clamp((edge-.087)/(.185+.023*sin(floor(arc)*2.3)),0.,1.);
+   float dx=abs(fract(arc)-.5+.065*h);
+   float tooth=(1.-smoothstep(.32-aa,.32+aa,dx+.32*pow(h,3.2)))*smoothstep(.07,.115,edge)*(1.-smoothstep(.92,1.,h))*smoothstep(3.7,3.86,vJz);
+   vec3 ivory=vec3(.89,.79,.63)*(.57+.38*h+.27*(1.-smoothstep(.0,.3,dx)));
+   gl_FragColor.rgb=mix(gl_FragColor.rgb,mix(mouth,ivory,tooth)*(.49+.51*abs(normal.z)),smoothstep(.015,.13,uJaw)*smoothstep(.02,.064,edge)*smoothstep(3.68,3.83,vJz));
+ }`)));
         }),
           (n.customProgramCacheKey = () => "orcajaw"),
           (t.material = n));
@@ -970,7 +982,7 @@ varying float vJz;
   // โยนเหยื่อจากปลายท่าเรือ
   var ccsBaitFly = null;
   function ccsPierEnd(i) {
-    return i && !Se && !ho && i.z > Rt + 18.5 && Math.abs(i.x) < 2.1;
+    return i && !Se && !ho && i.z > Rt + 18.5 && i.z < Rt + 24.4 && Math.abs(i.x) < 2.1;
   }
   function ccsBegPt(n) {
     let i = Le[0]?.pos;
@@ -1066,12 +1078,13 @@ varying float vJz;
       e = ccsWh?.pods.find((n) => n.k === "orca"),
       t = e && (e.mode === "linger" || e.mode === "beg");
     (Gi(
-      "🐳 ให้อาหารปลาวาฬ · ท่าเรือ",
+      "🐳 เพื่อนทะเล · ปลายท่าเรือ",
       `<p class="note">โยนเหยื่อจากปลายท่าเรือ วาฬแต่ละชนิดชอบไม่เหมือนกัน · ให้บ่อย ๆ จะผูกพันและมีของขวัญ</p>${Object.entries(ccsBaitDef)
-        .map(([n, s]) => `<div class="row" data-dk="bait:${n}"><div class="ic">${CCS_BAIT_PIC[n] ? `<img class="shoppic" src="ui/${CCS_BAIT_PIC[n]}.webp" alt="${s.icon}">` : s.icon}</div><div class="nm"><b>${s.n} → ${ccsWhInfo[s.who].n}</b><small>มี ${i[n] ?? 0} · ผูกพัน ${(z.whale ?? {})[s.who] ?? 0}</small></div><button class="buy" data-bait="${n}" ${(i[n] ?? 0) > 0 ? "" : "disabled"}>โยน</button></div>`)
-        .join("")}${t ? `<button class="buy wide" data-orcaplay>🐳 เล่นกับออร์กา</button>` : ""}${ccsDolCanPlay() ? `<button class="buy wide" data-dolplay>🐬 เล่นกับโลมา</button>` : ""}<p class="note">ซื้อเหยื่อได้ที่แผงปลาลุงทะเลริมหาด</p>`,
+        .map(([n, s]) => `<div class="row" data-dk="bait:${n}"><div class="ic">${CCS_BAIT_PIC[n] ? `<img class="shoppic" src="ui/${CCS_BAIT_PIC[n]}.webp" alt="${s.icon}">` : s.icon}</div><div class="nm"><b>${s.n} → ${ccsWhInfo[s.who].n}</b><small>มี ${i[n] ?? 0} · ผูกพัน ${(z.whale ?? {})[s.who] ?? 0}</small></div><button class="buy" data-bait="${n}" ${(i[n] ?? 0) > 0 ? "" : "disabled"}>${n==="salmon"&&ccsOrcaBeg()?"ป้อนออร์กา":"โยน"}</button></div>`)
+        .join("")}<button class="buy wide" data-seacow>🌿 เรียก / ให้อาหาร / เล่นกับ Manatee · หญ้า ${z.seagrass??0} กำ</button>${t ? `<button class="buy wide" data-orcaplay>🐳 เล่นกับออร์กา</button>` : ""}${ccsDolCanPlay() ? `<button class="buy wide" data-dolplay>🐬 เล่นกับโลมา</button>` : ""}<p class="note">ซื้อเหยื่อได้ที่แผงปลาลุงทะเลริมหาด</p>`,
     ),
       document.querySelectorAll("[data-bait]").forEach((n) => n.addEventListener("click", () => ccsWhaleThrow(n.dataset.bait))),
+      document.querySelector("[data-seacow]").onclick=()=>{qs();manateeMenu()},
       document.querySelector("[data-orcaplay]")?.addEventListener("click", () => (qs(), ccsOrcaPlay())),
       document.querySelector("[data-dolplay]")?.addEventListener("click", () => (qs(), ccsDolphinPlay())));
   }

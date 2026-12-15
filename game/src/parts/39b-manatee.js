@@ -1,10 +1,10 @@
   // v261: Manatee ใหม่ — ท่าทางสร้างจากกระดูกโมเดลทั้งหมด (ไม่ใช้คลิปว่ายเดิม)
   //   หางตีขึ้นลงเป็นคลื่นแล้วไหลตัว · ลำตัวโค้งตามทางเลี้ยว · ครีบหน้าคัดทิศ/เดินพื้น/กอดอาหาร
-  //   พฤติกรรมเอง: โผล่หายใจพ่นละออง · กินหญ้าพื้นทะเลตะกอนฟุ้ง · พักลอยนิ่ง · ม้วนตัว · ว่ายหงายท้อง · ถูตัวกับเสาสะพาน
+  //   พฤติกรรมเอง: โผล่หายใจพ่นละออง · กินหญ้าพื้นทะเลตะกอนฟุ้ง · พักลอยนิ่ง · ม้วนตัว · ว่ายหงายท้อง · เอียงตัวเล่น
   //   กิจกรรมกับผู้เล่น: ให้หญ้าทะเล · เกมดันบอลกลับสะพาน · ท่าโชว์ตามความคุ้นเคย · ลูก Manatee ว่ายตามแม่
   let manatee = null, manateeLoading = false, manateeRetry = 0;
-  const manateeDock = new H(-2.7, 0, Rt + 17);
-  const MANATEE_ZONE = { x0: -17, x1: -3.3, z0: Rt + 9, z1: Rt + 24 };
+  const manateeDock = new H(-1.45, 0, Rt + 25.8);
+  const MANATEE_ZONE = { x0: -34, x1: -7, z0: Rt + 19, z1: Rt + 38 };
   const MANATEE_TRICKS = [
     { k: "wave", need: 2, t: "🖐️ โบกครีบทักทาย" },
     { k: "belly", need: 4, t: "🙃 หงายท้องโชว์" },
@@ -177,10 +177,10 @@
     manateeLoading = true;
     Po(ccsCoastalAssets + "manatee.glb").then((gltf) => {
       const mom = manateeSpawn(gltf, 2.7);
-      mom.root.position.set(-10, Ph - .9, Rt + 17);
-      const forage = [], tufts = [], grass = manateeGrass(), meadow = new di(grass.geometry, grass.material, 52), transform = new J();
-      for (let i = 0; i < 52; i++) {
-        const x = -6 - Math.random() * 10, zz = Rt + 12 + Math.random() * 10, s = .68 + Math.random() * .75, ry = Math.random() * 6.28;
+      mom.root.position.set(-21, Ph - .9, Rt + 25);
+      const forage = [], tufts = [], grass = manateeGrass(), meadow = new di(grass.geometry, grass.material, 124), transform = new J();
+      for (let i = 0; i < 124; i++) {
+        const x = i<52 ? mnRand(-16,-6) : i<88 ? mnRand(-35,-20) : mnRand(-24,-9), zz = Rt + (i<52 ? mnRand(12,22) : i<88 ? mnRand(20,30) : mnRand(31,39)), s = .68 + Math.random() * .75, ry = Math.random() * 6.28;
         forage.push(new H(x, Lc(zz), zz)); tufts.push({ x, z: zz, s, ry, eaten: 0 });
         transform.position.set(x, Lc(zz) - .02, zz); transform.rotation.y = ry; transform.scale.setScalar(s); transform.updateMatrix(); meadow.setMatrixAt(i, transform.matrix);
       }
@@ -189,7 +189,7 @@
       grass.visible = ball.visible = false; K.add(grass, meadow, ball);
       manatee = {
         gltf, mom, calf: null, forage, tufts, meadow, grass, ball, transform,
-        st: "cruise", t: 0, goal: forage[0].clone(), tuft: -1, breath: mnRand(18, 30), next: null,
+        st: "cruise", t: 0, goal: forage[60].clone(), tuft: -1, breath: mnRand(18, 30), next: null,
         phase: 0, streak: 0, ballV: new H(), lastBlow: 0, peek: 4, cooldown: 0,
       };
       manateeCalfCheck();
@@ -205,7 +205,7 @@
 
   // ---------- ผู้เล่น ----------
   function manateeAtPier(p) {
-    return p && !Se && !ho && Math.abs(p.x) < 2.15 && Math.abs(p.z - manateeDock.z) < 1.7;
+    return ccsPierEnd(p);
   }
   const mnEngaged = () => ["come", "wait", "feed", "eat", "happy", "chase", "push", "flip", "wave", "belly", "bubble"].includes(manatee?.st);
   function mnSet(st, extra) {
@@ -245,7 +245,7 @@
     const nextT = MANATEE_TRICKS.find(t => bond < t.need);
     const hearts = "💙".repeat(Math.min(5, Math.floor(bond / 2))) || "🤍";
     const tricks = MANATEE_TRICKS.map(t => `<button class="buy" data-man="${t.k}" ${bond >= t.need ? "" : "disabled"}>${t.t}${bond >= t.need ? "" : ` · คุ้นเคย ${t.need}`}</button>`).join(" ");
-    Gi("Manatee ข้างสะพาน", `<p>${hearts} ความคุ้นเคย ${bond}${nextT ? ` · อีก ${nextT.need - bond} ปลดล็อก ${nextT.t}` : ""}${bond < MANATEE_CALF_BOND ? ` · ถึง ${MANATEE_CALF_BOND} ลูกน้อยจะมาด้วย` : " · 🍼 ลูกน้อยว่ายตามแม่แล้ว"}</p>
+    Gi("Manatee ปลายท่าเรือ", `<p>${hearts} ความคุ้นเคย ${bond}${nextT ? ` · อีก ${nextT.need - bond} ปลดล็อก ${nextT.t}` : ""}${bond < MANATEE_CALF_BOND ? ` · ถึง ${MANATEE_CALF_BOND} ลูกน้อยจะมาด้วย` : " · 🍼 ลูกน้อยว่ายตามแม่แล้ว"}</p>
       <button class="buy wide" data-man="feed" ${z.seagrass > 0 ? "" : "disabled"}>🌿 ให้หญ้าทะเล 1 กำ (มี ${z.seagrass ?? 0})</button><p class="note">หญ้าทะเลซื้อได้ที่ร้านลุงทะเล</p>
       <button class="buy wide" data-man="ball">⚽ โยนบอลให้น้องดันกลับมา${m.streak ? ` · คอมโบ ${m.streak}` : ""}</button>
       <p class="note">ท่าโชว์</p>${tricks}`);
@@ -262,11 +262,11 @@
   function mnPickWild(m) {
     const r = Math.random(), p = m.mom.root.position;
     if (r < .45) {
-      const i = Math.floor(Math.random() * m.tufts.length), t = m.tufts[i];
+      const i = Math.floor(Math.random()<.15 ? mnRand(0,52) : mnRand(52,m.tufts.length)), t = m.tufts[i];
       mnSet("cruise", { tuft: i }); m.goal.set(t.x, 0, t.z); m.next = "graze";
     } else if (r < .62) { mnSet("rest", { dur: mnRand(6, 11) }); }
     else if (r < .74) { mnSet("cruise"); m.goal.set(mnRand(MANATEE_ZONE.x0, MANATEE_ZONE.x1), 0, mnRand(MANATEE_ZONE.z0, MANATEE_ZONE.z1)); m.next = Math.random() < .5 ? "roll" : "belly"; }
-    else if (r < .86) { mnSet("cruise"); m.goal.set(-2.55, 0, mnRand(Rt + 9, Rt + 21)); m.next = "scratch"; }
+    else if (r < .86) { mnSet("cruise"); m.goal.set(mnRand(-30,-11), 0, mnRand(Rt + 20, Rt + 36)); m.next = "scratch"; }
     else { mnSet("cruise"); m.goal.set(mnRand(MANATEE_ZONE.x0, MANATEE_ZONE.x1), 0, mnRand(MANATEE_ZONE.z0, MANATEE_ZONE.z1)); m.next = null; }
     if (Math.hypot(m.goal.x - p.x, m.goal.z - p.z) < 1.2) m.goal.x = Math.max(MANATEE_ZONE.x0, m.goal.x - 3);
   }
@@ -288,7 +288,7 @@
     if (["wait", "happy", "wave", "belly", "surface"].includes(m.st)) m.breath = Math.max(m.breath, 14);
     else m.breath -= dt;
     if (m.breath < 0 && ["cruise", "rest", "graze", "scratch"].includes(m.st)) mnSet("surface", { resume: m.st === "cruise" ? m.next : null });
-    if (!mnEngaged() && m.st !== "toss" && atPier && (z.manateeBond ?? 0) >= 2 && m.cooldown <= 0 && m.st !== "surface") { mnSet("come"); m.goal.copy(manateeDock); m.cooldown = 40; }
+    if (!mnEngaged() && m.st !== "toss" && atPier && m.cooldown <= 0 && m.st !== "surface") { m.cooldown = mnRand(60,140); if(Math.random()<.12){mnSet("come"); m.goal.copy(manateeDock);} }
     m.cooldown -= dt;
 
     // เป้าหมายของแต่ละท่า: ความเร็ว ความลึก ท่าทาง
@@ -305,7 +305,7 @@
           else if (m.next === "roll") mnSet("roll");
           else if (m.next === "belly") mnSet("belly-glide");
           else if (m.next === "scratch") mnSet("scratch", { side: Math.random() < .5 ? -1 : 1 });
-          else mnPickWild(m);
+          else { mnPickWild(m); break; }
           m.next = null;
         }
         break;
@@ -349,22 +349,22 @@
         break;
       }
       case "scratch": {
-        // ถูข้างลำตัว/หลังกับเสาสะพาน (พฤติกรรมจริงของ Manatee)
+        // เอียงตัวเล่นระหว่างทาง
         const along = Math.sin(m.t * .9) * .55;
-        goal = mnGoal.set(-2.55, 0, m.goal.z + along);
+        goal = mnGoal.set(m.goal.x, 0, m.goal.z + along);
         Object.assign(want, { speed: .18, amp: .1, freq: .9, depth: .7, roll: m.side * (.9 + .25 * Math.sin(m.t * 1.8)), tuck: .3 });
-        if (m.t % 1.8 < dt) mnFx("ripple", mnTmp.set(-2.4, 0, p.z), wy, .6);
+        if (m.t % 1.8 < dt) mnFx("ripple", mnTmp.set(p.x, 0, p.z), wy, .6);
         if (m.t > 7) mnPickWild(m);
         break;
       }
       case "come": {
         goal = manateeDock;
-        Object.assign(want, { speed: 1.05, amp: .5, freq: 1.8, depth: .45 });
+        Object.assign(want, { speed: Math.min(3,1+Math.hypot(p.x-goal.x,p.z-goal.z)*.22), amp: .5, freq: 1.8, depth: .45 });
         if (Math.hypot(goal.x - p.x, goal.z - p.z) < 1.5) { mnSet("wait"); m.peek = 1.5; }
         break;
       }
       case "wait": {
-        // ลอยรอข้างสะพาน หันมามองผู้เล่น · โผล่จมูกขึ้นมาดมอากาศเป็นพัก ๆ
+        // ลอยรอปลายท่าเรือ หันมามองผู้เล่น · โผล่จมูกขึ้นมาดมอากาศเป็นพัก ๆ
         const look = player ? mnWrap(Math.atan2(player.x - p.x, player.z - p.z) - mom.yaw) : 0;
         m.peek -= dt;
         const peeking = m.peek < 0 && m.peek > -2.4;
@@ -501,7 +501,7 @@
     const thrust = .75 + .45 * Math.max(0, Math.sin(s.phase));
     a.speed = mnLerp(a.speed, want.speed * (want.amp > .2 ? thrust : 1), 1 - Math.exp(-dt * (want.speed > a.speed ? 1.4 : .6)));
     p.x += Math.sin(a.yaw) * a.speed * dt; p.z += Math.cos(a.yaw) * a.speed * dt;
-    p.x = Math.max(-19, Math.min(-2.35, p.x));
+    p.x = Math.max(-38, Math.min(p.z < Rt+24 ? -3.8 : -.55, p.x));
     const targetY = Math.min(wy - .12, Math.max(floor + .42, wy - want.depth));
     a.vy = mnLerp(a.vy, (targetY - p.y) * 1.2, 1 - Math.exp(-dt * 1.8));
     p.y += a.vy * dt;

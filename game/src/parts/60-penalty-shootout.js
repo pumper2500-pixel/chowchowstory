@@ -458,42 +458,8 @@
     }
     let r = new be({ color: 16752704 }),
       a = (d, u) => {
-        if (ze("tiki_torch")) {
-          let E = je("tiki_torch", 2);
-          (E.position.set(d, mE(d, u) - 0.12, u), (E.rotation.y = d * 1.7), K.add(E));
-          let g = null;
-          (E.updateMatrixWorld(!0),
-            E.traverse((b) => {
-              let w = b;
-              w.isMesh &&
-                ((w.castShadow = !0),
-                (w.material.name === "fire_flame" || w.name === "fire_flame") &&
-                  ((g = new mt().setFromObject(w)), (w.visible = !1)));
-            }));
-          let y = lE(0.55, 0.3),
-            x = g;
-          (x
-            ? y.position.set((x.min.x + x.max.x) / 2, x.min.y + 0.02, (x.min.z + x.max.z) / 2)
-            : y.position.set(d, E.position.y + 1.82, u),
-            (y.visible = !1),
-            K.add(y),
-            hE.push(y),
-            i1.push(y));
-          {
-            let b = new En(16747056, 0, 8, 1.8);
-            (b.position.copy(y.position).add(new H(0, 0.35, 0)),
-              K.add(b),
-              u4.push(b),
-              pd(y.position.x, y.position.z, 2.2, 0.9));
-          }
-          pt.push({ x: d, z: u, hw: 0.12, hd: 0.12, low: !0 });
-          return;
-        }
-        if (!ze("b_torch")) return;
-        let p = je("b_torch", 1.5);
-        (p.position.set(d, 0, u), K.add(p));
-        let m = lE(0.42, 0.24);
-        (m.position.set(d, 1.45, u), (m.visible = !1), K.add(m), hE.push(m), i1.push(m));
+        coastTorch(d,mE(d,u),u,true);
+        pt.push({x:d,z:u,hw:.12,hd:.12,low:true});
       };
     for (let d = Mt + 4, u = 0; d < o - 1; d += 7, u++) a(Bo + (u % 2 ? 1.25 : -1.25), d);
     (a(i - 0.75, e + 4.5), a(i + 3.65, e + 4.35));

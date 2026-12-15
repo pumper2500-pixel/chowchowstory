@@ -6,8 +6,8 @@
     return null;
   }
   function qM(scene){
-    const deck=new J(),boat=new J(),solids=[],lights=[];
-    scene.add(deck,boat);deck.position.z=Rt;boat.position.set(-3.22,Ph,Rt+14.5);
+    const deck=new J(),solids=[],lights=[];
+    scene.add(deck);deck.position.z=Rt;
     const mat=color=>new X({color,roughness:.83});
     const grain=Qr(512,128,(c)=>{const w=512,h=128;
       c.fillStyle="#fff1dd";c.fillRect(0,0,w,h);
@@ -160,23 +160,8 @@
     for(let z of [0,9,19]){
       const l=new En(0xffb957,0,6,1.6);l.position.set(z===9?1:0,2.44,z);deck.add(l);lights.push(l);
     }
-    root=boat;
-    for(let k=0;k<12;k++){
-      const z=-2+k/3,edge=v=>.76*(1-.21*v*v);
-      const a=edge(z),b=edge(z+1/3);
-      box(cedar,0,.042,z+1/6,a+b,.09,.34);
-      for(const s of [-1,1]){
-        rail(oak,[s*a,.19,z],[s*b,.19,z+1/3],.094,.38);
-        rail(dark,[s*a,.4,z],[s*b,.4,z+1/3],.108,.075);
-      }
-    }
-    for(let z of [-2,2])box(dark,0,.2,z,.31,.41,.08);
-    for(let z of [-1,0,1])box(pine,0,.31,z,1.4-z*z*.25,.09,.3);
-    rail(beam,[.48,.5,-.6],[-1.47,.28,.75],.072);
-    box(pine,-1.62,.25,.85,.54,.07,.21).rotation.y=.61;
-    line(cord,[0,.34,-2],[-.4,.24,-2.84],[-.78,1.3,-3.86],.031);
     // Batch repeated boards, nails and supports by shared geometry and material.
-    for(const group of [deck,boat]){
+    for(const group of [deck]){
       group.userData.noMerge=true;
       const batches=new Map();
       for(const o of group.children){
@@ -193,7 +178,7 @@
         m.castShadow=m.receiveShadow=true;m.userData.noOcc=true;group.add(m);
       }
     }
-    return {ship:new J(),boat,solids,bulbMat:light,setNight(on){
+    return {ship:new J(),solids,bulbMat:light,setNight(on){
       for(const m of timber){m.emissive.setHex(on?0x431e08:0)}
       for(const m of pools)m.opacity=on?.48:0;
       for(const l of lights)l.intensity=on?5:0;

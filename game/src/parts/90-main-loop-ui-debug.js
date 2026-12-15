@@ -1069,14 +1069,7 @@
     if (ccsRide) return nt(ccsRide.k >= 0 ? "🎡 กำลังชมวิว… ลากจอ/จอยขวา หมุนมุมมอง" : "🎡 กำลังขึ้นกระเช้า…", null, !0);
     if (ccsFW && !Se && e.distanceTo(ccsFW.gate) < 2.2)
       return nt("🎡 ขึ้นชิงช้าสวรรค์ชมวิว 50💰", ccsRideStart);
-    if(manateeAtPier(e))return nt("🌿 เรียก / เล่นกับ Manatee",manateeMenu);
-    if (ccsPierEnd(e) && ccsWh) {
-      let h = ccsWh.pods.find((f) => f.k === "orca");
-      if (ccsOrcaBeg() && (z.bait?.salmon ?? 0) > 0 && !ccsBaitFly) return nt(`🐟 ป้อนแซลมอนเข้าปากออร์กา (มี ${z.bait.salmon})`, () => ccsWhaleThrow("salmon"));
-      return h && (h.mode === "linger" || h.mode === "beg") && Object.values(z.bait ?? {}).every((f) => !(f > 0))
-        ? nt("🐳 เล่นกับออร์กา", ccsOrcaPlay)
-        : nt(`🐳 ให้อาหารปลาวาฬ · ${Object.entries(z.bait ?? {}).filter(([, f]) => f > 0).map(([f, d]) => ccsBaitDef[f].icon + d).join(" ") || "ยังไม่มีเหยื่อ"}${h && (h.mode === "linger" || h.mode === "beg") ? " · เล่นกับออร์กา" : ""}`, ccsWhaleMenu);
-    }
+    if(ccsPierEnd(e))return nt("🐳 ให้อาหาร / เล่นกับสัตว์ทะเล",ccsWhaleMenu);
     if (ccsFreeGift && !ccsFreeGift.eating && e.distanceTo(ccsFreeGift.p) < 1.3)
       return nt({ chick: "🍗 กินไก่ย่างฟรี (หมวกลูกไก่)", santa: "🎁 เปิดกล่องของขวัญ (หมวกซานต้า)", pumpkin: "🥧 กินพายฟักทองฟรี (หมวกฟักทอง)" }[ccsFreeGift.k], () => ccsGiftTake(e));
     if ((ccsTRMakeNpc(), ccsTRNpc && !Se && !ho && e.distanceTo(ccsTRNpc.pos) < 2))
@@ -3818,7 +3811,7 @@
       },
     ],
     Yk = [
-      { icon:"🌿", seagrass:true, name:"หญ้าทะเลสด", price:10, note:"ให้น้อง Manatee ข้างสะพาน", lines:["น้องชอบใบหญ้าสด ๆ"] },
+      { icon:"🌿", seagrass:true, name:"หญ้าทะเลสด", price:10, note:"ให้น้อง Manatee ปลายท่าเรือ", lines:["น้องชอบใบหญ้าสด ๆ"] },
       { icon: "🎣", bait: "salmon", n: 3, name: "แซลมอนทั้งตัว (เหยื่อออร์กา)", price: 60, food: 0, note: "โยนที่ปลายท่าเรือ ฝูงออร์กาจะว่ายมากิน", lines: ["ออร์กาชอบแซลมอนที่สุด ยืนปลายท่าโยนไกล ๆ นะ", "ฝูงวาฬเพชรฆาตฉลาดมาก ให้บ่อย ๆ เดี๋ยวมาเล่นด้วย"] },
       { icon: "🦑", bait: "squid", n: 4, name: "ปลาหมึกสด (เหยื่อวาฬนำร่อง)", price: 40, food: 0, note: "วาฬนำร่องชอบหมึก มากันทั้งฝูง", lines: ["วาฬนำร่องว่ายกันเป็นครอบครัวเลยนะ", "หมึกสดจากเรือเช้านี้ วาฬชอบ"] },
       { icon: "🐟", bait: "smallfish", n: 4, name: "ปลาซาร์ดีนสด (เหยื่อโลมา)", price: 35, food: 0, note: "โลมาปากขวดชอบปลาตัวเล็ก ๆ ให้แล้วมาเล่นกับน้อง", lines: ["โลมาฉลาดมาก ให้ปลาแล้วชอบโชว์กระโดดหมุนตัว", "ซาร์ดีนสด ๆ เช้านี้ โลมาได้กลิ่นจากไกลเลย"] },

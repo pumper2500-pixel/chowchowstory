@@ -1535,60 +1535,52 @@
     return (ccsTh.c.set(i, t), t);
   }
   // v83: แผงลุงทะเล: คบเพลิง 2 ต้นหน้าแผง (ไฟติดตอนกลางคืน) + โต๊ะไม้วางเรือซาชิมิ
+  function coastTorch(x,y,z,lit){
+    // Reuse the brazier geometry across the coast. Only flames animate.
+    if(!coastTorch.model){
+      const g=coastTorch.model=new J(),iron=Ae(0x382720,.43),brass=Ae(0xb97a36,.4),lash=Ae(0xcc985a,.85);
+      function band(a,b,h,m,v){
+        const o=new R(new re(a,b,h,12),m);o.position.y=v;g.add(o);return o;
+      }
+      band(.045,.056,1.38,new X({map:Cn(0x98552b,"#4e2818")}),.67);
+      band(.068,.084,.17,iron,.085);
+      for(const v of [.175,.49,.91,1.27])band(.056,.057,.029,brass,v);
+      for(let i=0;i<6;i++)band(.057,.058,.019,lash,1.13+i*.021);
+      band(.103,.046,.14,iron,1.35);
+      band(.138,.094,.23,Ae(0x582c18,.82),1.52);
+      for(let i=0;i<10;i++){
+        const a=i*Math.PI/5,o=band(.012,.009,.28,iron,1.53);
+        o.position.x=.122*Math.sin(a);o.position.z=.122*Math.cos(a);o.rotation.set(.19,a,0,"YXZ");
+      }
+      band(.115,.11,.033,brass,1.42);band(.154,.151,.032,iron,1.628);band(.15,.148,.014,brass,1.605);
+    }
+    const g=coastTorch.model.clone();g.position.set(x,y,z);K.add(g);
+    const f=lE(.57,.33);f.position.set(x,y+1.59,z);f.visible=false;K.add(f);hE.push(f);i1.push(f);
+    if(lit){
+      const l=new En(0xff8934,0,8,1.65);l.position.set(x,y+1.86,z);K.add(l);u4.push(l);pd(x,z,2,.76);
+    }
+  }
   function ccsStallExtras() {
     if (!ccsStall || ccsStall.userData.ext) return;
     ccsStall.userData.ext = !0;
     ccsStockSeafood();
     let i = (o) => Math.max(od.y, Cr ? Cr.heightAt(o.x, o.z) : 0);
-    for (let o of [-1.55, 1.55]) {
-      let r = new H(od.x + .52, 0, od.z + o * 1.29);
-      if (((r.y = i(r)), ze("tiki_torch"))) {
-        let a = je("tiki_torch", 2);
-        (a.position.copy(r).setY(r.y - 0.12), K.add(a));
-        let c = null;
-        (a.updateMatrixWorld(!0),
-          a.traverse((f) => {
-            let d = f;
-            d.isMesh && (d.material.name === "fire_flame" || d.name === "fire_flame") && ((c = new mt().setFromObject(d)), (d.visible = !1));
-          }));
-        let l = lE(0.55, 0.3);
-        (c ? l.position.set((c.min.x + c.max.x) / 2, c.min.y + 0.02, (c.min.z + c.max.z) / 2) : l.position.set(r.x, r.y + 1.82, r.z), (l.visible = !1), K.add(l), hE.push(l), i1.push(l));
-        let h = new En(16747056, 0, 6, 1.8);
-        (h.position.copy(l.position).add(new H(0, 0.35, 0)), K.add(h), u4.push(h), pd(l.position.x, l.position.z, 1.85, 0.65));
-      }
-      pt.push({ x: r.x, z: r.z, hw: 0.14, hd: 0.14 });
+    for(const x of [-1.62,1.62])for(const z of [1.6,7,12.4,17.8,22.6]){
+      if(x>0&&z===22.6)continue;
+      coastTorch(x,.34,Rt+z,x<0&&[1.6,12.4,22.6].includes(z));
     }
-    // v84: คบเพลิงตลอดสะพานไม้ (สองฝั่ง) ไฟติดตอนกลางคืน แสงส้มอุ่นส่องพื้นไม้
-    if (ze("tiki_torch")) {
-      let o = Rt + 1;
-      for (let [r, a] of [[0.6, !0], [6, !1], [11.4, !0], [16.8, !1], [21.6, !0]])
-        for (let c of [-1.62, 1.62]) {
-          if (r === 21.6 && c > 0) continue;
-          let l = je("tiki_torch", 1.7);
-          (l.position.set(c, 0.34, o + r), K.add(l), l.updateMatrixWorld(!0));
-          let h = null;
-          l.traverse((d) => {
-            d.isMesh && (d.material.name === "fire_flame" || d.name === "fire_flame") && ((h = new mt().setFromObject(d)), (d.visible = !1));
-          });
-          let f = lE(0.48, 0.26);
-          (h ? f.position.set((h.min.x + h.max.x) / 2, h.min.y + 0.02, (h.min.z + h.max.z) / 2) : f.position.set(c, 1.85, o + r), (f.visible = !1), K.add(f), hE.push(f), i1.push(f));
-          if (a && (c < 0 || r === 21.6)) {
-            let d = new En(16747056, 0, 10, 1.4);
-            (d.position.set(0, f.position.y + 0.3, f.position.z), K.add(d), u4.push(d));
-          }
-        }
-    }
+    coastTorch(od.x+2.94,od.y,od.z+.9,true);
     // หลอดไฟใต้กันสาด ส่องของบนแผงให้เห็นชัดตอนกลางคืน
     for (let o of [-0.7, 0.7]) {
       let r = new R(new we(0.07, 10, 8), new be({ color: 16773832 }));
-      (r.position.set(od.x + 0.55, od.y + 2.25, od.z + o), K.add(r));
+      (r.position.set(od.x + o, od.y + 1.95, od.z + .5), K.add(r));
     }
     {
       let o = new En(16767392, 0, 7, 1.4);
-      (o.position.set(od.x + 0.9, od.y + 2.1, od.z), K.add(o), H0.push({ l: o, on: 10 }));
+      (o.position.set(od.x, od.y + 2.1, od.z + .9), K.add(o), H0.push({ l: o, on: 10 }));
     }
     // โต๊ะไม้ข้างแผง + เรือซาชิมิ
-    let e = new H(od.x + 0.15, 0, od.z + 2.05);
+    let e = new H(od.x + 2, 0, od.z + .2);
     e.y = i(e);
     let t = new X({ map: Cn(11565636, "#7a4a24"), roughness: 0.75 }),
       n = new R(new ee(1.25, 0.07, 0.8), t);
@@ -1602,7 +1594,7 @@
       (o.position.set(e.x, e.y + 0.815, e.z), (o.rotation.y = Math.PI / 2), K.add(o));
     }
     let s = ro("เรือซาชิมิ 159฿", 2, 1.1, 0.3);
-    (s.position.set(e.x + 0.45, e.y + 1.35, e.z), (s.rotation.y = Math.PI / 2), K.add(s));
+    (s.position.set(e.x, e.y + .55, e.z+.42), (s.rotation.y = 0), K.add(s));
     pt.push({ x: e.x, z: e.z, hw: 0.66, hd: 0.44 });
   }
   // ป้ายชื่อแนวนอนสำหรับแผ่นทองเหลืองบนหินแต่ละแปลง
