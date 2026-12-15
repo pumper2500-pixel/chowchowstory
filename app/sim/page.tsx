@@ -12,11 +12,23 @@ const MODES = [
 export default function SimPage() {
   const [mode, setMode] = useState<(typeof MODES)[number]["id"]>("farm");
   const cur = MODES.find((m) => m.id === mode)!;
-  // แอดมิน (ตรวจจากฐานข้อมูล is_admin) เข้าเกมโหมดทดสอบ: เงิน 9999 · ผู้เล่นทั่วไปเริ่มที่ 100
   const { session } = useGame();
-  const [admin, setAdmin] = useState(false);
-  useEffect(() => { if (!session) { setAdmin(false); return; } supabase.rpc("is_admin").then(({ data }) => setAdmin(!!data)); }, [session]);
-  const src = admin ? `${cur.src}?admin=1` : cur.src;
+  const [verified, setVerified] = useState<typeof session>(null);
+  const [testing, setTesting] = useState(false);
+  useEffect(() => {
+    let active = true;
+    setTesting(false);
+    setVerified(null);
+    if (session) {
+      supabase.rpc("is_admin").then(({ data, error }) => {
+        if (active && !error && data === true) setVerified(session);
+      });
+    }
+    return () => { active = false; };
+  }, [session]);
+  const canTest = !!session && verified === session;
+  const admin = canTest && testing;
+  const src = cur.src;
   // ส่งขอบรอยบาก (safe area) ให้เกมใน iframe — ใน iframe อ่านค่าเองไม่ได้ เกมเต็มจอแล้ว HUD จะได้ไม่จมใต้รอยบาก
   const frame = useRef<HTMLIFrameElement>(null);
   useEffect(() => {
@@ -39,11 +51,14 @@ export default function SimPage() {
           {MODES.map((m) => (
             <button key={m.id} type="button" role="tab" aria-selected={m.id === mode} className={m.id === mode ? "on" : ""} onClick={() => setMode(m.id)}>{m.label}</button>
           ))}
+          {canTest && <button type="button" aria-pressed={admin} onClick={() => setTesting(!testing)}>
+            {admin ? "กลับโหมดผู้เล่น" : "เข้าโหมดทดสอบ"}
+          </button>}
           <a className="sim-full" href={src} aria-label="เปิดเต็มจอ">⛶</a>
         </div>
       </header>
       <a className="sim-exit" href="/" aria-label="ออกจากเกม">✕</a>
-      <iframe ref={frame} onLoad={() => setTimeout(() => dispatchEvent(new Event("resize")), 300)} key={cur.id + (admin ? "-a" : "")} className="sim-frame" src={src} title={`Chow Chow Live Simulator · ${cur.label}`} allow="fullscreen; autoplay; gamepad" />
+      <iframe data-test-mode={admin ? "on" : "off"} ref={frame} onLoad={() => setTimeout(() => dispatchEvent(new Event("resize")), 300)} key={cur.id + (admin ? "-a" : "")} className="sim-frame" src={src} title={`Chow Chow Live Simulator · ${cur.label}`} allow="fullscreen; autoplay; gamepad" />
     </div>
   );
 }

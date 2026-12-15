@@ -2118,14 +2118,13 @@
   var z = LM(),
     WA = (() => {
       try {
-        // v167: โหมดแอดมิน (เจ้าของเกมทดสอบระบบ) — เปิดด้วย ?admin=1 ครั้งเดียว เครื่องนี้จำไว้ (ปิดด้วย ?admin=0) · เงินเติมเป็น 9999 ทุกครั้งที่เปิดเกม
-        let q = new URLSearchParams(location.search).get("admin");
-        q === "1" ? localStorage.setItem("ccsAdmin", "1") : q === "0" && localStorage.removeItem("ccsAdmin");
-        return localStorage.getItem("ccsAdmin") === "1";
+        // Only the verified parent can opt into the local test UI for this frame.
+        return window.frameElement?.getAttribute("data-test-mode") === "on";
       } catch {
         return !1;
       }
     })();
+  try { localStorage.removeItem("ccsAdmin"); } catch {}
   WA && (z.money = Math.max(z.money, 9999));
   z.energy ?? (z.energy = 100);
   var j = {
