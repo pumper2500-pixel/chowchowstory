@@ -1957,6 +1957,7 @@
       let o = Math.hypot(i.x - kn.x, i.z - kn.z);
       if ((!t && Math.abs(o - 7.31) < 0.37 + e * 0.7) || o < 4.02 * xr + e * 0.5) return !0;
     }
+    if(i.z>Rt-2)for(const o of nl.solids)if(Math.abs(i.x-o.x)<o.hw+e&&Math.abs(i.z-o.z)<o.hd+e)return true;
     for (let o of pt) if (!(t && o.low) && Math.abs(i.x - o.x) < o.hw + e && Math.abs(i.z - o.z) < o.hd + e) return !0;
     if (!n && vr(i, e) > 0) return !0;
     for (let o of lo) if (Math.hypot(i.x - o.x, i.z - o.z) < 0.9 + e * 0.3) return !0;
@@ -2417,7 +2418,7 @@
         .lerp(oa.setHex(16777215), f ? 0.05 : 0.75 - 0.5 * r)
         .multiplyScalar(f ? 0.14 : 1 - 0.38 * r),
       nl.bulbMat.color.setHex(f ? 16773242 : 15262408),
-      nl.winMat.color.setHex(f ? 16769162 : 10410224));
+      nl.setNight(f));
     let u = i % 1 > 0.7917 || i % 1 < 0.2083;
     if (u !== R6) {
       R6 = u;
@@ -2589,7 +2590,7 @@
     }
     ((nl.ship.position.y = -0.3 + Math.sin(t * 0.8) * 0.12),
       (nl.ship.rotation.z = Math.sin(t * 0.6) * 0.02),
-      (nl.boat.position.y = -0.15 + Math.sin(t * 1.1 + 1) * 0.08),
+      (nl.boat.position.y = ccsFloatHeight(nl.boat.position.x,nl.boat.position.z)-.06), (nl.boat.rotation.z=.045*Math.sin(t*1.6)),
       Le[0] && ccsSunFollow(Le[0].pos),
       G4(j.time % 1),
       Se && ((x0.intensity = Math.max(x0.intensity, 1.45)), x0.color.setHex(14478591), x0.groundColor.setHex(8034908), (ii.intensity = Math.max(ii.intensity, 0.9))));

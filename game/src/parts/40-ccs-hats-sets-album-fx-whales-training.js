@@ -1853,12 +1853,12 @@ varying float vJz;
     let t = Math.hypot(i - kn.x, e - kn.z);
     return t < 7
       ? Math.min(0.45, (7 - t) * 0.22)
-      : e > Rt - 1.4 && !(Math.abs(i) < 1.9 && e > Rt - 1.45 && e < Rt + 23.4)
+      : e > Rt - 1.4 && pierFloor(i,e)===null
         ? Math.min(0.58, Math.max(0, -Lc(e)))   // v202: ทะเลลึกขึ้นเรื่อย ๆ จนว่ายน้ำ · ลึกกว่านั้นน้องลอยตัวหัวพ้นน้ำ (ไม่จมลงตามพื้นทะเล)
         : 0;
   }
   function KH(i, e) {
-    return Math.abs(i) < 1.9 && e > Rt - 1.45 && e < Rt + 23.4 ? 0.36 : mE(i, e);
+    return pierFloor(i,e) ?? mE(i, e);
   }
   function dE(i) {
     return Math.hypot(i.x - kn.x, i.z - kn.z) < 7.5 ? 0.07 : Ph;
