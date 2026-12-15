@@ -21,7 +21,10 @@ export default function SimPage() {
     setVerified(null);
     if (session) {
       supabase.rpc("is_admin").then(({ data, error }) => {
-        if (active && !error && data === true) setVerified(session);
+        if (active && !error && data === true) {
+          setVerified(session);
+          setTesting(new URLSearchParams(location.search).get("admin") === "1");
+        }
       });
     }
     return () => { active = false; };

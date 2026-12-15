@@ -215,6 +215,7 @@
   }
   function ccsIsleY(x, zz) {
     const dx=x-CCS_ISLE.x, dz=zz-CCS_ISLE.z;
+    const deck=islandPierHeight(dx,dz);if(deck!==null)return deck;
     if(Math.abs(dx)>10 || Math.abs(dz)>10)return null;
     const r=Math.hypot(dx,dz), angle=Math.atan2(dz,dx);
     if(r>ccsIslandRadius(angle))return null;

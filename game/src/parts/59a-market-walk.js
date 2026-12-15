@@ -133,7 +133,9 @@
     for(const {board,open,rig} of promenade.boards){
       board.visible=!open();if(rig)harborFade(rig,!board.visible,dt);
     }
-    for(const mat of vendingGlow)mat.emissiveIntensity=.06+.8*(1-h0.daylight.value);
+    const night = 1-h0.daylight.value;
+    for(const mat of vendingGlow)mat.emissiveIntensity=.42+1.05*night;
+    for(const lamp of vendingLamps)lamp.intensity=2+6*night;
     if(promenade.lights)promenade.lights.emissiveIntensity=.12+1.96*(1-h0.daylight.value);
     if(js.classList.contains("on")&&((!breadHours()&&Ea.querySelector("[data-bread]"))||(!grillHours()&&Ea.querySelector("[data-grill]"))))qs();
     const crowd=promenade.listeners;

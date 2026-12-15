@@ -168,7 +168,7 @@
       voice.start(start);voice.stop(end+.02);
     }
   }
-  var ccsDrinkMachines=[],vendingGlow=[];
+  var ccsDrinkMachines=[],vendingGlow=[], vendingLamps=[];
   function streetVending(){
     const lit=new Map();
     for(const [i,anchor] of [-47,-18,20,48].entries()){
@@ -191,6 +191,15 @@
         lit.set(m,n);vendingGlow.push(n);
       }
       return lit.get(m);
+    }
+    for(const machine of ccsDrinkMachines){
+      const direction = machine.front.clone().sub(machine.pos).setY(0).normalize();
+      const lamp = new En(0xfff3db, 3, 5, 1.5);
+      lamp.position.copy(machine.pos).addScaledVector(direction,.85);
+      lamp.position.y += 1.65;
+      K.add(lamp);
+      if(g1) g1.adopt(lamp);
+      vendingLamps.push(lamp);
     }
     for(const machine of ccsDrinkMachines)machine.model?.traverse(o=>{
       if(o.isMesh)o.material=Array.isArray(o.material)?o.material.map(light):light(o.material);

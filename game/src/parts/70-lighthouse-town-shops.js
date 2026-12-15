@@ -127,20 +127,28 @@
   function ccsLookoutExit(){
     if(!ccsLookout)return;
     ccsLookout.root.visible=ccsLookout.visible;
+    if(ccsLookout.scope){
+      Lt.zoom=ccsLookout.zoom;
+      Lt.updateProjectionMatrix();
+    }
     j.yaw=Math.PI-.18;
     j.pitch=.3;
     Lt.position.set(42,4.4,157);
     ccsLookout=null;
     c0.set(0,0,0);
   }
-  function ccsLookoutEnter(){
+  function ccsLookoutEnter(scope=false){
     if(ccsLookout || Se)return;
     const root=Le[0].rig.root;
-    ccsLookout={root,visible:root.visible};
+    ccsLookout={root,visible:root.visible,scope:scope===true,origin:Le[0].pos.clone(),zoom:Lt.zoom};
+    if(ccsLookout.scope){
+      Lt.zoom*=2.2;
+      Lt.updateProjectionMatrix();
+    }
     j.yaw=.24;
     j.pitch=.18;
     c0.set(0,0,0);
-    De("ห้องชมวิว · เลื่อนซ้ายขวาเพื่อมองรอบเกาะ",3200);
+    De(ccsLookout.scope?"🔭 เลื่อนเพื่อส่องทะเล":"ห้องชมวิว · เลื่อนซ้ายขวาเพื่อมองรอบเกาะ",3200);
   }
   function ccsLighthouse() {
     if (ccsLH.g) return;
@@ -198,6 +206,7 @@
       }
     }
     ccsLH.lantern=lantern;
+    buildKeeperHouse(i);
     i.add(tower);
     ccsLH.lampM = lamp;
     ccsLH.windowM = windowMat;
@@ -233,6 +242,7 @@
     ((ccsLH.g = i), (ccsLH.beam = g), (ccsLH.beamM = f), (ccsLH.glow = y), (window.__ccsLH = ccsLH));
   }
   function ccsLighthouseTick(i) {
+    ccsLH.houseTick?.(i);
     if(ccsLH.lantern)ccsLH.lantern.emissiveIntensity=1.6*(1-h0.daylight.value);
     if (!ccsLH.g) return;
     const sun = Math.sin((j.time-.25)*Math.PI*2);
@@ -2664,7 +2674,7 @@
         aT();
       j.running && j.started && (z.energy = Math.max(0, (z.energy ?? 100) - e * 0.35 * (fairOn("collar")?.9:1) * F6() * (1 - ccsSt("stam") / 200) * (ccsHG("helmet") ? 0.5 : 1) * (ccsBuffOn("stam") ? 0.65 : 1)));
       if(ccsLookout){
-        if(Se || Math.hypot(n.pos.x-41,n.pos.z-162.5)>2.3) ccsLookoutExit();
+        if(Se || n.pos.distanceTo(ccsLookout.origin)>2.3) ccsLookoutExit();
         else {
           j.yaw-=s*e*1.6;
           j.pitch=Math.max(.02,Math.min(.85,j.pitch+o*e));
@@ -2968,8 +2978,13 @@
       if(ccsLookout){
         // First-person view between the lens and the glazing in the lantern room.
         const dx=-Math.sin(j.yaw), dz=-Math.cos(j.yaw);
+        if(ccsLookout.scope){
+          Lt.position.set(44.85,2.98,Rt+88.6);
+          Lt.lookAt(44.85+8*dx,2.98-8*Math.tan(j.pitch-.14),Rt+88.6+8*dz);
+        }else{
         Lt.position.set(41+.72*dx,14.64,Rt+94+.72*dz);
         Lt.lookAt(41+8*dx,14.64-7.28*Math.tan(j.pitch-.08),Rt+94+8*dz);
+        }
         n.rig.root.visible=false;
 
         r4();

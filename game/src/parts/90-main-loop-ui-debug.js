@@ -756,7 +756,11 @@
     const booth=harborAt(i.pos);
     if(booth>=0&&!harborOpen())return nt("🔒 เปิด 18:00–24:00",null,true);
     if(booth>=0)return nt("🏮 "+harbor.stalls[booth].label,()=>harborMenu(booth));
-    if(ccsLookout)return nt("🚪 กลับลงเกาะ",ccsLookoutExit);
+    if(!Se && !ccsLookout && Math.hypot(i.pos.x-36.28,i.pos.z-(Rt+91.6))<1.6 && ccsLH.toggleHouse)
+      return nt("🏡 เปิด/ปิดไฟบ้านผู้ดูแล",ccsLH.toggleHouse);
+    if(ccsLookout)return nt(ccsLookout.scope?"วางกล้อง":"🚪 กลับลงเกาะ",ccsLookoutExit);
+    if(!Se && !j.sleeping && Math.hypot(i.pos.x-44.85,i.pos.z-(Rt+89.45))<1.4)
+      return nt("🔭 ส่องทะเล",()=>ccsLookoutEnter(true));
     {   // v295: ว่ายน้ำอยู่ใกล้ฝูงโลมาที่มาเล่นด้วย → กดเล่นกับโลมาได้เลย
       let dp = typeof ccsDolPod == "function" && ccsDolCanPlay() && j.wade > 0.3 ? ccsDolPod() : null;
       if (dp && dp.m.some((o) => o.pos.distanceTo(i.pos) < 9)) return nt("🐬 เล่นกับโลมา", ccsDolphinPlay);

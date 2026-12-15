@@ -418,25 +418,19 @@
     return ccsFoodFn(harborFoods[n][0])().clone(true);
   }
   const harborFoods=[["dk:ribeye","สเต็กเนื้อริบอายวากิว",120],["dk:tbone","เนื้อย่างกระทะร้อน",75]];
-  function fairIcon(balloons){
-    const art=balloons?[[16,17,"#45c6ef"],[45,16,"#ffb422"],[30,12,"#fa5067"]].map(([x,y,color])=>
-      `<g transform="translate(${x} ${y})"><path d="M0 10Q3 16 ${30-x} ${39-y}" stroke="#835035" fill="none"/><ellipse rx="10" ry="11" fill="${color}"/><ellipse cx="-4" cy="-4" rx="2" ry="3" fill="white"/></g>`).join(""):
-      '<ellipse cx="31" cy="25" rx="28" ry="15" fill="#76daf1"/><path fill="#ff792e" d="M19 22Q3 6 8 23Q3 40 19 28Q34 42 49 24Q38 5 19 22Z"/><path d="M26 18Q34 24 27 31" stroke="#fff4d3" stroke-width="5" fill="none"/><circle cx="41" cy="23" r="2"/><g fill="white"><circle cx="50" cy="13" r="3"/><circle cx="44" cy="6" r="2"/></g>';
-    return `<svg width="62" height="43" viewBox="0 0 62 43" aria-hidden="true">${art}</svg>`;
-  }
-  function marketIcon(sheet,col,row){
-    const url=window.__IMG[sheet+"-menu"];
-    return `<span style="display:block;width:62px;height:43px;border-radius:10px;background:url('${url}') ${[9,50,91][col]}% ${row?92:38}% / 336% auto no-repeat"></span>`;
+  function marketIcon(sheet,index){
+    return `<img class="shoppic" src="ui/market-${sheet}-${index}.webp" alt="">`;
   }
   function harborMenu(i){
     if(i<0||harborNearby(Le[0].pos)!==i)return qs();
     ccsV126Save();
     const stall=harbor.stalls[i],rows=[];
     function add(pic,name,detail,action,fn,price=0){
+      if(i!==2) CCS_DESC[`market:${i}:${rows.length}`] = detail.replace(/^.*?💰 · /,"");
       rows.push({pic,name,detail,action,fn,price});
     }
     if(i===0)harborFoods.forEach(([key,name,price],n)=>{
-      add(marketIcon("steak",n+1,0),name,price+" 💰 · "+(n?"เนื้อหั่นชิ้นย่างบนกระทะร้อน หอมเกรียมพอดี":"ริบอายลายหินอ่อน ย่างถ่านแบบไม่ปรุงรส")+" · เก็บในเป้","ซื้อ",()=>{
+      add(marketIcon("steak",n),name,price+" 💰 · "+(n?"เนื้อหั่นชิ้นย่างบนกระทะร้อน หอมเกรียมพอดี":"ริบอายลายหินอ่อน ย่างถ่านแบบไม่ปรุงรส")+" · เก็บในเป้","ซื้อ",()=>{
         if(!ccsBagRoom("pk",key))return ccsBagFullMsg(true);
         if(!harborPay(price))return;
         ccsPack().push({k:key,l:name});ccsPackVis();ccsPackUI();harborCommit();qs();De("🎒 ได้รับ"+name,1800);
@@ -449,15 +443,15 @@
       [3,"มะพร้าวปั่นนมสด",30,60,"มะพร้าวอ่อนเนื้อนุ่มและนมสด"],
       [4,"น้ำสับปะรดปั่น",25,50,"เปรี้ยวหวานหอมสับปะรด"],
       [5,"น้ำผลไม้รวมปั่น",35,70,"กีวี ส้ม และสตรอว์เบอร์รี"]]){
-      add(marketIcon("fruit",id%3,id>=3),name,price+" 💰 · "+note+" · ดื่มทันที +"+value+"💧","ซื้อ",()=>{
+      add(marketIcon("fruit",id),name,price+" 💰 · "+note+" · ดื่มทันที +"+value+"💧","ซื้อ",()=>{
         if(!harborPay(price))return;
         mi(0,value);ke("water");ccsActPose("drink",2.4);harborCommit();qs();De(name+" 💧 +"+value,1600);
       },price);
     }
     if(i===1){
-      add(fairIcon(false),"ตักปลา","5 💰 · จุ่มสวิงดักหน้าปลา เลี่ยงปลาที่แรงเยอะเพื่อรักษาสวิง เก็บตั๋วแลกรางวัล","เล่น",()=>harborPlay(false),5);
-      add(fairIcon(true),"ปาลูกโป่ง","5 💰 · กะจังหวะและเล็งเผื่อแรงลม ปาให้แตกเพื่อสะสมตั๋วแลกรางวัล","เล่น",()=>harborPlay(true),5);
-      add("🎟","ของรางวัลงานวัด","มี "+(z.marketTickets??0)+" ใบ","แลก",()=>fairMenu(true));
+      add(marketIcon("fair",0),"ตักปลา","5 💰 · จุ่มสวิงดักหน้าปลา เลี่ยงปลาที่แรงเยอะเพื่อรักษาสวิง เก็บตั๋วแลกรางวัล","เล่น",()=>harborPlay(false),5);
+      add(marketIcon("fair",1),"ปาลูกโป่ง","5 💰 · กะจังหวะและเล็งเผื่อแรงลม ปาให้แตกเพื่อสะสมตั๋วแลกรางวัล","เล่น",()=>harborPlay(true),5);
+      add('<img class="shoppic" src="ui/menu_plushbook.webp" alt="">',"ของรางวัลงานวัด","มี "+(z.marketTickets??0)+" ใบ · สะสมตั๋วจากทั้งสองเกมเพื่อแลกของรางวัลพิเศษ","แลก",()=>fairMenu(true));
     }
     if(i===2){
       ["คลื่นยามเย็น","ดาวเหนืออ่าว"].forEach((name,k)=>{
@@ -469,7 +463,7 @@
       });
     }
     Gi(stall.label,'<p class="note" data-night-shop>18:00 – 24:00 · '+(i===2?"ฟังเพลงหน้าเวที":"💰 "+z.money)+'</p>'+rows.map((r,k)=>
-      '<div class="row"><span class="ic">'+r.pic+'</span><div><b>'+r.name+'</b><small>'+r.detail+'</small></div><button data-port="'+k+'" '+(r.price>z.money?"disabled":"")+'>'+r.action+'</button></div>').join(""));
+      `<div class="row" data-dk="market:${i}:${k}"><span class="ic">`+r.pic+'</span><div><b>'+r.name+'</b><small>'+r.detail+'</small></div><button data-port="'+k+'" '+(r.price>z.money?"disabled":"")+'>'+r.action+'</button></div>').join(""));
     Ea.querySelectorAll("[data-port]").forEach(b=>b.onclick=()=>{
       if(harborNearby(Le[0].pos)!==i)return qs();
       rows[+b.dataset.port].fn();
