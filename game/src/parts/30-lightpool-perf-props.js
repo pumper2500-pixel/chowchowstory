@@ -441,16 +441,26 @@
     GE =
       /Android|iPhone|iPad|iPod|Mobi/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && innerWidth < 1100),
     dn = new ih({ antialias: !GE, powerPreference: "high-performance" });
-  dn.domElement.addEventListener("webglcontextlost", (i) => {
-    (i.preventDefault(),
-      UE(
-        "หน่วยความจำภาพของเครื่องเต็ม กำลังเปิดใหม่ในโหมดภาพต่ำ…",
-      ));
-    try {
-      (localStorage.setItem("ccs-q2", "low"),
-        sessionStorage.getItem("ccs-relost") ||
-          (sessionStorage.setItem("ccs-relost", "1"), setTimeout(() => location.reload(), 1500)));
-    } catch {}
+  let ccsRecoveryTimer;
+  dn.domElement.addEventListener("webglcontextlost", event => {
+    event.preventDefault();
+    clearTimeout(ccsRecoveryTimer);
+    ccsRecoveryTimer = setTimeout(() => {
+      if (dn.getContext().isContextLost() && !document.getElementById("fatal")) {
+        UE("กำลังรอการ์ดจอกู้ภาพ หากภาพไม่กลับมาให้กดโหลดใหม่");
+        document.getElementById("fatal").dataset.contextLoss = "1";
+      }
+    }, 12000);
+  });
+  dn.domElement.addEventListener("webglcontextrestored", () => {
+    clearTimeout(ccsRecoveryTimer);
+    document.querySelector('#fatal[data-context-loss="1"]')?.remove();
+    dn.shadowMap.needsUpdate = true;
+    H6 = performance.now();
+    if (!document.body.classList.contains("ready") && it("sceneLoading").value >= 98) {
+      stableFrames = 0;
+      ccsFirstFramePending = true;
+    }
   });
   function UE(i) {
     let e = document.getElementById("fatal");

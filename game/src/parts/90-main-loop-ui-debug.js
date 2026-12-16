@@ -5313,11 +5313,7 @@
           (s.receiveShadow = !0));
       }),
       ZC(),
-      setTimeout(() => {
-        try {
-          sessionStorage.removeItem("ccs-relost");   // v187: เล่นได้ปกติแล้ว → ถ้าหน่วยความจำเต็มอีกครั้ง ให้เปิดใหม่อัตโนมัติได้อีกรอบ
-        } catch (e) {}
-      }, 20000),
+
       ccsSafe(ccsWInit),   // v183: สร้างระบบหยดน้ำก่อนคอมไพล์ shader ล่วงหน้า → กระโดดลงน้ำครั้งแรกไม่กระตุก
       ccsLoading(95),
       await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))),

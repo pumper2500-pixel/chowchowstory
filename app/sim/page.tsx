@@ -1,6 +1,8 @@
 "use client";
+import { useOwner } from "@/lib/use-owner";
 
-import { useEffect, useRef, useState } from "react";
+
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useGame } from "@/lib/game";
 import { supabase } from "@/lib/supabase";
 
@@ -14,30 +16,27 @@ export default function SimPage() {
   const cur = MODES.find((m) => m.id === mode)!;
   const { session } = useGame();
   const [requested, setRequested] = useState<boolean | null>(null);
-  const [result, setResult] = useState<{session: typeof session; status: "ok" | "error" | "denied"} | null>(null);
+  const status = useOwner();
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
   useEffect(() => {
     setRequested(new URLSearchParams(location.search).get("admin") === "1");
   }, []);
-  useEffect(() => {
-    let active = true;
-    setResult(null);
-    if (session) {
-      const fail = () => { if (active) setResult({session, status:"error"}); };
-      supabase.rpc("is_admin").then(({data,error}) => {
-        if (active) setResult({session, status:error ? "error" : data === true ? "ok" : "denied"});
-      }, fail);
-    }
-    return () => { active = false; };
-  }, [session]);
-  const status = session && result && result.session === session ? result.status : null;
   const canTest = status === "ok";
   const admin = canTest && requested === true;
   const switchMode = () => location.replace(admin ? "/sim/" : "/sim/?admin=1");
   const src = cur.src;
   // ส่งขอบรอยบาก (safe area) ให้เกมใน iframe — ใน iframe อ่านค่าเองไม่ได้ เกมเต็มจอแล้ว HUD จะได้ไม่จมใต้รอยบาก
-  const frame = useRef<HTMLIFrameElement>(null);
+  const frame = useRef<HTMLIFrameElement | null>(null);
+  const bindFrame = useCallback((node: HTMLIFrameElement | null) => {
+    frame.current = node;
+    if (node && admin) {
+      Object.defineProperty(node, "ccsOwnerFrame", {
+        configurable: true,
+        value: (caller: Window) => frame.current === node && node.contentWindow === caller
+      });
+    }
+  }, [admin]);
   useEffect(() => {
     const probe = document.createElement("div");
     probe.style.cssText = "position:fixed;visibility:hidden;pointer-events:none;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)";
@@ -91,12 +90,18 @@ export default function SimPage() {
           {canTest && <button type="button" aria-pressed={admin} onClick={switchMode}>
             {admin ? "กลับโหมดผู้เล่น" : "🛠️ Admin"}
           </button>}
-          {!admin && <a className="sim-full" href={src} aria-label="เปิดเต็มจอ">⛶</a>}
+          {!admin && <a className="sim-full" href="#fullscreen" onClick={e => {
+            e.preventDefault();
+            const game = frame.current;
+            if (!game) return;
+            if (game.requestFullscreen) void game.requestFullscreen().catch(() => game.focus());
+            else game.focus();
+          }} aria-label="เปิดเต็มจอ">⛶</a>}
         </div>
       </header>
       <a className="sim-exit" href="/" aria-label="ออกจากเกม">✕</a>
       {canTest && <button type="button" className="sim-exit" style={{marginTop:36,marginLeft:36}} aria-label={admin?"กลับโหมดผู้เล่น":"เข้า Admin"} onClick={switchMode}>{admin?"🎮":"🛠️"}</button>}
-      <iframe data-test-mode={admin ? "on" : "off"} ref={frame} onLoad={() => setTimeout(() => dispatchEvent(new Event("resize")), 300)} key={cur.id + (admin ? "-a" : "")} className="sim-frame" src={src} title={`Chow Chow Live Simulator · ${cur.label}`} allow="fullscreen; autoplay; gamepad" />
+      <iframe ref={bindFrame} onLoad={() => setTimeout(() => dispatchEvent(new Event("resize")), 300)} key={cur.id + (admin ? "-a" : "")} className="sim-frame" src={src} title={`Chow Chow Live Simulator · ${cur.label}`} allow="fullscreen; autoplay; gamepad" />
     </div>
   );
 }

@@ -1,4 +1,6 @@
 "use client";
+import { useOwner } from "@/lib/use-owner";
+
 
 import { useCallback, useEffect, useState } from "react";
 import { PageHead } from "@/components/Chrome";
@@ -8,7 +10,8 @@ import { photoUrl, supabase, type DogPost, type Memorial } from "@/lib/supabase"
 // คิวอนุมัติ — ฐานข้อมูลตรวจสิทธิ์แอดมินอีกชั้น (RLS) หน้านี้แค่ซ่อนจากคนทั่วไป
 export default function ReviewPage() {
   const { session, showToast } = useGame();
-  const [admin, setAdmin] = useState<boolean | null>(null);
+  const owner = useOwner();
+  const admin = owner === null ? null : owner === "ok";
   const [queue, setQueue] = useState<DogPost[]>([]);
   const [reason, setReason] = useState<Record<string, string>>({});
   const [mems, setMems] = useState<Memorial[]>([]);
@@ -34,9 +37,8 @@ export default function ReviewPage() {
   };
 
   useEffect(() => {
-    if (!session) { setAdmin(false); return; }
-    supabase.rpc("is_admin").then(({ data }) => { setAdmin(!!data); if (data) load(); });
-  }, [session, load]);
+    if (admin) void load();
+  }, [admin, load]);
 
   const decide = async (p: DogPost, status: "approved" | "rejected") => {
     const { error } = await supabase.from("dog_posts").update({

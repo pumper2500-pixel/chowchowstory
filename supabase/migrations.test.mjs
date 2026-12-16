@@ -334,3 +334,26 @@ test("เกม: รอยเท้าเงา/ข้อความบนพ�
     await assert.rejects(db.query("select user_id from public.ghost_walks"), "ไม่เปิดเผย user_id");
   });
 });
+
+test("only the verified owner can administer, regardless of legacy flags", async () => {
+  const db = await setup();
+  try {
+    await db.exec("alter table auth.users add column email_confirmed_at timestamptz");
+    const sql = readFileSync(new URL("./migrations/0007_owner_admin.sql", import.meta.url), "utf8");
+    await db.exec(sql);
+    await db.exec(sql);
+    await db.query("update public.profiles set is_admin=true where id=$1", [B]);
+    await db.query("update auth.users set email='Pumper2500@hotmail.com' where id=$1", [A]);
+    const check = (id, expected) => as(db, id, async () => {
+      const res = await db.query("select public.is_admin() as allowed");
+      assert.equal(res.rows[0].allowed, expected);
+    });
+    await check(null, false);
+    await check(A, false);
+    await db.exec("update auth.users set email_confirmed_at=now()");
+    await check(B, false);
+    await check(A, true);
+    await db.query("update auth.users set email='other@example.com' where id=$1", [A]);
+    await check(A, false);
+  } finally { await db.close(); }
+});

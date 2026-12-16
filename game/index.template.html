@@ -1,7 +1,9 @@
 <!DOCTYPE html>
 <html lang="th"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<script>if (window.top === window && new URLSearchParams(location.search).get("admin") === "1") location.replace("/sim/?admin=1");</script>
+<script>
+if (window.top === window) location.replace("/sim/" + location.search + location.hash);
+</script>
 <title>ฟาร์มน้องเชา</title>
 <meta name="theme-color" content="#FFD23F">
 <link rel="manifest" href="manifest.webmanifest">

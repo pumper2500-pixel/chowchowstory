@@ -2129,7 +2129,8 @@
     WA = (() => {
       try {
         // Only the verified parent can opt into the local test UI for this frame.
-        return window.frameElement?.getAttribute("data-test-mode") === "on";
+        return window.parent !== window && /^\/sim\/?$/.test(window.parent.location.pathname) &&
+          window.frameElement?.ccsOwnerFrame?.(window) === true;
       } catch {
         return !1;
       }
@@ -2485,7 +2486,15 @@
     TE = 0;
   // v129: ลูปหลักกันพัง — ถ้ามีระบบไหน error เกมไม่หยุดค้าง แต่เก็บข้อความไว้ให้ดู (__ccs.lastErr)
   var ccsLoopErrT = 0;
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden) H6 = performance.now();
+  });
   function U4(i) {
+    if (document.hidden || dn.getContext().isContextLost()) {
+      H6 = i;
+      requestAnimationFrame(U4);
+      return;
+    }
     try {
       U4b(i);
     } catch (e) {

@@ -1,4 +1,6 @@
 "use client";
+import { useOwner } from "@/lib/use-owner";
+
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
@@ -34,18 +36,21 @@ export default function AccountPage() {
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
   const [editName, setEditName] = useState<string | null>(null);
   const [newPass, setNewPass] = useState("");
+  const owner = useOwner();
   const [pending, setPending] = useState<number | null>(null);
   useEffect(() => {
-    if (!session) { setPending(null); return; }
-    supabase.rpc("is_admin").then(async ({ data }) => {
-      if (!data) return;
+    let active = true;
+    setPending(null);
+    if (owner !== "ok") return;
+    void (async () => {
       const [a, b] = await Promise.all([
         supabase.from("dog_posts").select("id", { count: "exact", head: true }).eq("status", "pending"),
         supabase.from("memorials").select("id", { count: "exact", head: true }).eq("status", "pending"),
       ]);
-      setPending((a.count ?? 0) + (b.count ?? 0));
-    });
-  }, [session]);
+      if (active) setPending((a.count ?? 0) + (b.count ?? 0));
+    })();
+    return () => { active = false; };
+  }, [owner]);
 
   const redirect = typeof window !== "undefined" ? `${window.location.origin}/account/` : undefined;
 
@@ -104,8 +109,8 @@ export default function AccountPage() {
             {sync === "error" && syncError && <p className="form-msg bad" style={{ fontFamily: "monospace", fontSize: 12.5 }}>{syncError}</p>}
             <button className="btn signout" type="button" onClick={async () => { await supabase.auth.signOut(); showToast("ออกจากระบบแล้ว"); }}>ออกจากระบบ</button>
           </div>
-          {pending !== null && <Link href="/sim/?admin=1" className="card admin-link">🛠️ เข้าเกมแบบ Admin · เวลาและสภาพอากาศ</Link>}
-          {pending !== null && (
+          {owner === "ok" && pending !== null && <Link href="/sim/?admin=1" className="card admin-link">🛠️ เข้าเกมแบบ Admin · เวลาและสภาพอากาศ</Link>}
+          {owner === "ok" && pending !== null && (
             <Link href="/review/" className="card admin-link">🛠️ คิวรออนุมัติ (รูป + ความทรงจำ) <b>{pending}</b></Link>
           )}
           <Link href="/share/" className="card admin-link">📷 ส่งรูปน้อง / ดูรูปที่ฉันส่ง</Link>
