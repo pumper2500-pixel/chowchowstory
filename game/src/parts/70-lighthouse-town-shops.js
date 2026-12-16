@@ -1877,7 +1877,7 @@
         n = Fc()
           ? ui(i === 0 ? (z.coat ?? "orange") : OA[i - 1], i === 0 ? 0.8 : 0.72)
           : Py(e, t, i === 0 ? 0.76 : 0.68);
-      if (i === 0 && n.uni?.uKhaotomMuzzle) n.uni.uKhaotomMuzzle.value = 1;
+      if (i === 0) chowApply(n,z.chowFace);
       K.add(n.root);
       let s = i === 0 ? new H(-30, 0, 12) : new H(y6[i - 1][0], 0, y6[i - 1][1]);
       Le.push({ rig: n, pos: s, found: i === 0, idx: i, face: 1, phase: Math.random() * 6, dir: null, spd: 0 });
@@ -2139,6 +2139,7 @@
       }
     })();
   try { localStorage.removeItem("ccsAdmin"); } catch {}
+  chowInit(z,b3);
   WA && (z.money = Math.max(z.money, 9999));
   z.energy ?? (z.energy = 100);
   var j = {
@@ -2499,8 +2500,13 @@
       return;
     }
     try {
+      if(ringRun){
+        const dt=Math.min(.05,Math.max(.001,(i-H6)*.001));H6=i;
+        ringFrame(dt);requestAnimationFrame(U4);return;
+      }
       U4b(i);
     } catch (e) {
+      if(ringRun)ringExit();
       ((window.__ccsLastErr = String(e?.stack || e).slice(0, 600)), console.error("[ccs loop]", e));
       try {
         localStorage.setItem("ccs-lastErr", new Date().toISOString() + " " + window.__ccsLastErr);

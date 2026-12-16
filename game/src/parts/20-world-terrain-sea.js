@@ -105,7 +105,12 @@ vec4 ripS(vec2 xz){
   }
   const coastalStrike = {value:new H(0,0,0)};
   let squallEnergy=0;
+  // Two high tides per game day. Ph is the shared reference for floating objects.
+  const clubTide={value:0};
+  function clubTideHeight(time){return -.115*Math.cos(4*Math.PI*time)}
   function aM(i, e, t, n, s, o) {
+    clubTide.value=clubTideHeight(j.time);
+    Ph=-.12+clubTide.value;
     // v183: เฟสคลื่นซัดหาดสะสมทีละเฟรม (คาบ 10 วิ ตอนทะเลสงบ → 7.5 วิ ตอนคลื่นลมแรง แบบหาดจริง)
     let dt = Math.max(0, Math.min(0.1, i - ccsSeaT));
     ccsSeaT = i;
@@ -158,7 +163,7 @@ vec4 ripS(vec2 xz){
       uWindSea: { value: 1 },
       uBandGain:{value:ccsBandGain}, uContact:{value:ccsWaterContact},
       uSeaDir: ccsSeaHeading, uTravel:ccsWindTravel,
-      uSwellSizes: { value: ccsSwellBank.values },
+      uTide:clubTide, uSwellSizes: { value: ccsSwellBank.values },
       uShoreK: { value: ccsOceanWaves[0][0]/(2*Math.PI) },
       uSwPh: { value: 0 },
       uRipT: { value: ccsRipGet().tex },
@@ -370,7 +375,7 @@ vec4 ripS(vec2 xz){
   uniform vec3 uSeaDir, uTravel;
   uniform float uBandGain[${ccsOceanWaves.length}];
   uniform vec3 uContact;
-  uniform float uSwellSizes[64];
+  uniform float uTide, uSwellSizes[64];
   float oceanScale(vec2 p) {
     float d = p.y - ${Rt.toFixed(1)};
     float shoal = smoothstep(-0.6, 4.7, d) * (0.52 + 0.48*smoothstep(6.0, 23.0, d));
@@ -513,7 +518,7 @@ vec4 ripS(vec2 xz){
           vH = w.x;
           // Keep the swash sheet above the sloping sand through every trough.
           // Its visible edge is set by coverage, not by triangles crossing the bed.
-          world.y = max(world.y + w.x, bank + 0.065);
+          world.y = max(world.y + uTide + w.x, bank + 0.065);
           gl_Position = projectionMatrix * viewMatrix * vec4(world,1.0);
         }`,
       fragmentShader: `
@@ -548,14 +553,14 @@ vec4 ripS(vec2 xz){
         void main() {
           vec2 p = world.xz;
           float d = p.y - ${Rt.toFixed(1)};
-          float line = ${(Rt + 0.85).toFixed(2)};
+          float line = ${(Rt + 0.85).toFixed(2)} - 9.*uTide;
           float swashWeight = 1.0 - smoothstep(0.4,4.7,d);
           vec3 sheet = vec3(0.0);
           if (swashWeight > 0.0) {
             sheet = oceanSwash(p,line);
           }
           vec3 swell = oceanWave(p);
-          float coverage = mix(smoothstep(-.025,.13,${Ph.toFixed(4)} + swell.x - oceanBank(p.y)), 1.0, smoothstep(.45,2.7,d));
+          float coverage = mix(smoothstep(-.025,.13,-.12 + uTide + swell.x - oceanBank(p.y)), 1.0, smoothstep(.45,2.7,d));
           coverage = max(coverage, sheet.x*swashWeight);
           if (coverage < .008 && sheet.z < .01) discard;
 
@@ -581,7 +586,7 @@ vec4 ripS(vec2 xz){
           vec3 N = normalize(vec3(-swell.y,1.0,-swell.z) + vec3(-slope.x-.93*ripple.x*ripple.w,0.0,-slope.y-.93*ripple.y*ripple.w));
           float viewCos = clamp(dot(N,V),.0,1.0);
           float fresnel = .022 + .94*pow(1.0-viewCos,5.0);
-          float depth = max(0.0, ${Ph.toFixed(4)} + swell.x - oceanBank(p.y));
+          float depth = max(0.0, -.12 + uTide + swell.x - oceanBank(p.y));
           float offshore = smoothstep(10.0,45.0,d);
           vec3 sea = mix(vec3(.065,.39,.265),vec3(.008,.076,.15),offshore);
           float crest = smoothstep(.06,.88,swell.x/max(.55,uSea));
@@ -772,7 +777,7 @@ vec4 ripS(vec2 xz){
     surface.computeBoundingSphere();
     const ocean = new R(surface, material);
     ocean.name = "Coastal ocean surface";
-    ocean.position.y = Ph;
+    ocean.position.y = -.12;
     ocean.userData.noOcc = true;
     ocean.renderOrder = 2;
     scene.add(ocean);
@@ -4292,6 +4297,10 @@ vec4 ripS(vec2 xz){
       }
     },
     T3 = [
+      {id:"mackerel",name:"ปลาทู",icon:"🐟",sea:true,w:45,size:24,sell:38},
+      {id:"reef",name:"ปลานกแก้ว",icon:"🐠",sea:true,w:27,size:36,sell:60},
+      {id:"bass",name:"ปลากะพง",icon:"🐟",sea:true,w:19,size:64,sell:92},
+      {id:"moon",name:"ปลาแสงจันทร์",icon:"✨",sea:true,w:3,size:78,sell:220},
       { id: "tilapia", name: "ปลานิล", icon: "🐟", sell: 40, w: 50 },
       {
         id: "carp",

@@ -1,0 +1,125 @@
+  // Stable save IDs. Shape = cheek width, ear height, muzzle width and projection.
+  const chowFaces = [
+    ["A","ต้นฉบับ", [0,0,0,0], [0,0]],
+    ["B","แก้มกลม", [.115,-.015,.025,-.028], [0,0]],
+    ["C","ตาใส", [-.028,0,0,0], [.011,.009]],
+    ["D","หูตั้ง", [-.115,.065,-.12,.04], [.006,.005]],
+    ["E","ปากอิ่ม", [0,0,.36,.025], [0,0]],
+    ["F","หมีน้อย", [.091,-.021,-.055,-.015], [.009,.008]]
+  ];
+  function chowProfile(id){
+    return chowFaces.find(row=>row[0]===id) || chowFaces[4];
+  }
+  function chowApply(rig,id){
+    const u=rig?.uni;
+    if(!u?.uChowShape)return;
+    const [, ,shape,eyes]=chowProfile(id);
+    u.uChowShape.value.set(...shape);
+    u.uChowEyes.value.set(...eyes);
+  }
+  function chowInit(save,source){
+    // Autosaves (including coat changes) can happen before the first Start.
+    if(source==="fresh")save.chowFacePending=true;
+    save.chowFace=chowProfile(save.chowFace)[0];
+  }
+  function chowCanPick(){
+    return WA || (!j.started && z.chowFacePending===true);
+  }
+  function chowSelect(id){
+    if(!chowCanPick() || chowProfile(id)[0]!==id)return false;
+    z.chowFace=id;
+    chowApply(Le[0]?.rig,id);
+    _t(z);
+    return true;
+  }
+  function chowConfirm(){
+    if(z.chowFacePending===true){
+      delete z.chowFacePending;
+      _t(z);
+    }
+  }
+  // One independent portrait rig, rendered on demand only. Never move the player.
+  let chowStudio;
+  function chowPortrait(canvas,id,pose=-1){
+    if(!canvas.isConnected || !Fc())return;
+    if(!chowStudio){
+      const scene=new pc(),camera=new Tn(30,1,.05,30);
+      const count=ccsFurList.length;
+      let rig;
+      try{rig=ui(z.coat??"orange",.8)}finally{ccsFurList.length=count}
+      rig.uni.uJaw.value=0;
+      rig.ud.uChinF.value=1;
+      const sun=new hr(0xfff1db,2.32);
+      sun.position.set(.34,.71,.616);
+      scene.background=new ae(0xb3d6bb);
+      scene.add(rig.root,sun,new Tc(0xe6f5ff,0xb5a48e,1.82));
+      camera.position.set(0,.78,2.23);camera.lookAt(0,.676,0);
+      const size=240;
+      const target=new qn(size,size,{colorSpace:Ye,samples:Math.min(4,dn.capabilities.maxSamples)});
+      chowStudio={scene,camera,rig,target,size,pixels:new Uint8Array(size*size*4)};
+    }
+    const {scene,camera,rig,target,size,pixels}=chowStudio;
+    rig.setCoat(z.coat??"orange");chowApply(rig,id);
+    if(pose>=0){
+      camera.position.set(0,.81,2.96);camera.lookAt(0,.5,0);
+      rig.root.rotation.y=pose===0?.6:0;
+      rig.uni.uHeadY.value=pose===2?.48:0;
+      ccsGreetingBones(rig,pose===1?.97:0);
+    }else{
+      camera.position.set(0,.78,2.23);camera.lookAt(0,.676,0);
+      rig.root.rotation.y=rig.uni.uHeadY.value=rig.uni.uGreeting.value=0;
+    }
+    const old=dn.getRenderTarget(),auto=dn.autoClear;
+    try{
+      dn.autoClear=true;
+      dn.setRenderTarget(target);
+      dn.render(scene,camera);
+      dn.setRenderTarget(old);
+      dn.readRenderTargetPixels(target,0,0,size,size,pixels);
+    }finally{dn.setRenderTarget(old);dn.autoClear=auto}
+    const ctx=canvas.getContext("2d"),img=ctx.createImageData(size,size);
+    for(let i=0;i<size;i++)img.data.set(pixels.subarray(i*size*4,(i+1)*size*4),(size-1-i)*size*4);
+    ctx.putImageData(img,0,0);
+  }
+  function chowRefresh(host){
+    if(!host)return;
+    const [id,label]=chowProfile(z.chowFace);
+    host.querySelector("strong").textContent=id+" · "+label;
+    for(const btn of host.querySelectorAll("[data-chow-face]")){
+      const active=btn.dataset.chowFace===id;
+      btn.setAttribute("aria-pressed",String(active));
+      btn.style.background=active?"#ffda58":"#fffdf7";
+      btn.style.borderColor=active?"#492e17":"#dbc7a5";
+    }
+    const canvas=host.querySelector("canvas");
+    try{chowPortrait(canvas,id)}catch(err){canvas.hidden=true;console.warn("Chow portrait",err)}
+  }
+  function chowPicker(host){
+    if(!host||!chowCanPick())return;
+    host.innerHTML='<div style="font-weight:700;color:#a32970">ใบหน้าข้าวต้ม · <strong aria-live="polite"></strong></div>'+
+      '<div style="display:grid;grid-template-columns:32% 1fr;gap:8px;align-items:center;margin:6px 0">'+
+      '<canvas width="240" height="240" aria-label="ตัวอย่างใบหน้า" style="position:static;width:100%;height:auto;border-radius:18px;border:2px solid #664427"></canvas>'+
+      '<div role="group" aria-label="เลือกใบหน้า" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px">'+
+      chowFaces.map(([id,name])=>'<button type="button" data-chow-face="'+id+'" style="cursor:pointer;font:600 13px Mitr,sans-serif;color:#432912;border:2px solid;border-radius:12px;padding:6px 0">'+id+' '+name+'</button>').join("")+
+      '</div></div><div style="font-size:12px;line-height:1.5;margin-bottom:8px">'+
+      (WA?"แอดมินเปลี่ยนหน้าได้ตลอด · บันทึกทันที":"เลือกครั้งเดียว · กดออกเดินเพื่อยืนยัน")+'</div>';
+    host.onclick=e=>{
+      const btn=e.target.closest("[data-chow-face]");
+      if(btn&&chowSelect(btn.dataset.chowFace))chowRefresh(host);
+    };
+    chowRefresh(host);
+  }
+  function chowStartPicker(){
+    if(!chowCanPick())return;
+    const host=document.createElement("section");
+    host.id="chowStartFace";
+    const guide=it("menu").querySelector(".card > ul");
+    if(guide){
+      const fold=document.createElement("details");
+      fold.innerHTML='<summary style="cursor:pointer;font-size:14px">วิธีเล่นและปุ่มควบคุม</summary>';
+      guide.before(fold);
+      fold.append(guide);
+    }
+    it("coats").after(host);
+    chowPicker(host);
+  }

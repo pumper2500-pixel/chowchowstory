@@ -103,13 +103,16 @@
     const hh = (t) => { const m = Math.round(((t + 1) % 1) * 1440) % 1440; return String(Math.floor(m / 60)).padStart(2, "0") + ":" + String(m % 60).padStart(2, "0"); };
     const cur = ccsWxNow ?? ccsWxToday(), mp = typeof window.__moonP === "number" ? window.__moonP : null;
     const btn = (attr, v, label, on) => `<button class="buy" ${attr}="${v}" style="margin:2px;${on ? "outline:3px solid #e0457b" : ""}">${label}</button>`;
-    Gi("🛠️ แอดมิน · เวลาและอากาศ", `<p class="note" style="margin-top:0">ใช้ทดสอบเกมเท่านั้น (เห็นเฉพาะเครื่องแอดมิน)</p>
+    Gi("🛠️ แอดมิน", `<p class="note" style="margin-top:0">ใช้ทดสอบเกมเท่านั้น (เห็นเฉพาะเครื่องแอดมิน)</p>
+      <section id="chowAdminFace"></section>
       <div class="row" style="display:block"><b>🕒 เวลา <span id="admT">${hh(j.time)}</span></b>
         <input id="admTime" type="range" min="0" max="1439" step="5" value="${Math.round(j.time * 1440) % 1440}" style="width:100%;margin:6px 0">
         <div>${[["05:45", .2396], ["07:00", .2917], ["12:00", .5], ["17:30", .7292], ["18:15", .7604], ["20:00", .8333], ["00:00", 0]].map(([l, v]) => btn("data-adt", v, l)).join("")}</div>
         <div>${btn("data-adh", 1, ccsTimeHold ? "▶️ ให้เวลาเดินต่อ" : "⏸️ หยุดเวลา", ccsTimeHold)}</div></div>
       <div class="row" style="display:block"><b>🌦️ อากาศวันนี้</b><div>${Object.entries(CCS_WX).map(([k, w]) => btn("data-adw", k, w.ic + " " + w.n.split(" ")[0], ccsWxForce && cur.type === k)).join("")}${btn("data-adw", "auto", "🔄 ตามพยากรณ์", !ccsWxForce)}</div></div>
       <div class="row" style="display:block"><b>🌙 ดวงจันทร์</b><div>${[["🌑 ดับ", 0], ["🌒 เสี้ยว", .13], ["🌓 ครึ่ง", .25], ["🌔 เกือบเต็ม", .38], ["🌕 เต็มดวง", .5], ["🌗 แรมครึ่ง", .75]].map(([l, v]) => btn("data-adm", v, l, mp === v)).join("")}${btn("data-adm", "auto", "🔄 ตามจริง", mp === null)}</div></div>`);
+    chowPicker(document.getElementById("chowAdminFace"));
+    ccsPadRefocus();
     const t = document.getElementById("admTime"), tl = document.getElementById("admT");
     t?.addEventListener("input", () => { j.time = +t.value / 1440; tl.textContent = hh(j.time); });
     document.querySelectorAll("[data-adt]").forEach((b) => b.addEventListener("click", () => { j.time = +b.dataset.adt; ccsAdminPanel(); }));
@@ -122,7 +125,7 @@
     const more = document.getElementById("more");
     if (!more) return;
     const b = document.createElement("button");
-    b.className = "chip btn"; b.id = "adminBtn"; b.textContent = "🛠️ แอดมิน: เวลา/อากาศ";
+    b.className = "chip btn"; b.id = "adminBtn"; b.textContent = "🛠️ แอดมิน · ใบหน้า / เวลา / อากาศ";
     b.addEventListener("click", () => ccsAdminPanel());
     more.insertBefore(b, more.firstChild);
   }

@@ -767,7 +767,7 @@ vObj = position;`,
         uAmp: { value: 0 },
         uWag: { value: 0 },
         uJaw: { value: 1 },
-        uKhaotomMuzzle: { value: 0 },
+        uChowShape: { value: new Kt(0,0,0,0) }, uChowEyes: { value: new me(0,0) },
         uHeadY: { value: 0 },
         uHeadX: { value: 0 },
         uHeadZ: { value: 0 },
@@ -1291,7 +1291,7 @@ attribute float aT;
 #ifdef FUR_SHELL
 varying float vFm, vRear;
 #endif
-uniform float uKhaotomMuzzle;
+uniform vec4 uChowShape; uniform vec2 uChowEyes;
 uniform float uChow, uPhase, uAmp, uWag, uJaw, uHip, uZF, uZB, uZMid, uTailZ, uTailY, uTailY1, uTailPZ, uNoseY, uNoseZ, uH, uL, uHeadY, uHeadX, uHeadZ, uFrontC, uRearC, uScr, uScrPh, uGal, uFootOn, uPawF, uPuff, uFurLen, uShellK, uFurT, uHX, uTailSep; uniform vec3 uNeck, uFurVel, uTailRoot, uNose3, uEyeL, uEyeR; uniform mat4 uFootM, uArmBones[3]; uniform float uGreeting; uniform vec4 uLegA[4]; uniform float uFlop, uFlopR, uFlopF; uniform vec2 uHeadT; uniform vec4 uFlopP, uGnd, uFlopQ, uPawLift, uHindLift; varying float vGndH; uniform float uShoe3D, uMouthIn; uniform vec4 uHatCut; uniform vec3 uHatC; uniform float uHatHole; uniform float uHatSec[16]; uniform float uGlass, uMuz, uChinF;
 uniform float uPat, uBlink; uniform vec4 uEarA; uniform vec3 uEarC0, uEarC1;
 uniform vec3 uBelly;
@@ -1439,12 +1439,21 @@ vec3 ccsFoldN(vec3 n, vec4 f) { float c = cos(f.x), s = sin(f.x); return vec3(n.
           off.x += position.x * 0.2 * uFlop * lowB * (1.0 - hw);
           off.y -= max(position.y - uHip * 0.5, 0.0) * 0.07 * uFlop * (1.0 - hw);
         }
-        // Profile E in chow.glb bind space, shared by skin and fur before jaw rotation.
-        if (uKhaotomMuzzle > 0.0) {
-          float muzzleE = smoothstep(.505, .65, position.z)
-            * (1.0 - smoothstep(.88, .97, position.y))
-            * (1.0 - smoothstep(.092, .166, abs(position.x)));
-          off += muzzleE * vec3(.36 * (position.x - .004), .216 * (position.y - .85), .025);
+        // Rest-space face controls precede fur extrusion and jaw animation.
+        if (position.z > .12 && position.y > .49 && (uChowShape.z != 0.0 || uChowEyes.x > 0.0)) {
+          vec3 pt = position;
+          float cheek = smoothstep(.06,.19,abs(pt.x))*smoothstep(.49,.74,pt.y)*(1.-smoothstep(.9,1.1,pt.y))*smoothstep(.12,.33,pt.z);
+          float ear = smoothstep(.99,1.14,pt.y)*smoothstep(.062,.15,abs(pt.x))*smoothstep(.23,.45,pt.z);
+          float muzzle = smoothstep(.505,.65,pt.z)*(1.-smoothstep(.88,.97,pt.y))*(1.-smoothstep(.092,.166,abs(pt.x)));
+          off.xy += vec2(pt.x*uChowShape.x*cheek - sign(pt.x)*ear*uChowShape.y*.26, uChowShape.y*ear);
+          off += muzzle*vec3(uChowShape.z*(pt.x-.004),uChowShape.z*.6*(pt.y-.85),uChowShape.w);
+          if (uChowEyes.x > 0.0) {
+            vec3 ec = pt.x < 0. ? uEyeL : uEyeR;
+            vec3 de = (pt-ec)/vec3(.055,.049,.065);
+            float eye = exp(-dot(de,de));
+            off.y += uChowEyes.x*eye*(smoothstep(-.013,.026,pt.y-ec.y)+.5*clamp(de.y*4.,-1.,1.));
+            off.z += uChowEyes.y*eye;
+          }
         }
         transformed += off * uChow;
         if (uPat > 0.5) transformed += normalize(normal) * (0.014 * uH) * ccsWearM(position, 0.02);   // v188: เสื้อหนาคลุมทับขน (ไม่แปะติดผิวเหมือนทาสี)   // v145: ฟูถึงฝ่าเท้า (เดิมขอบล่างไม่ฟู → เห็นเป็นขอบสีส้มสว่างใต้เท้า)

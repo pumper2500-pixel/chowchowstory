@@ -244,7 +244,7 @@
     P.t += e;
     (P.ht = (P.ht ?? 0) - e) < 0 && ((P.ht = 0.7), rt("💕", t.pos.clone().setY(1.05), "cool"));
     if (P.t > 2.8) {
-      (typeof ccsDailyEv == "function" && ccsDailyEv("pat"), (z.compLove = (z.compLove ?? 0) + 1), _t(z), (ccsPat = null), ccsDogSay?.("happy"), rt(`😊 ${t.sale?.name ?? "เพื่อน"} ชอบมาก! ความสนิท 💕 ${z.compLove}`, t.pos.clone().setY(1.3), "cool"));
+      (typeof ccsDailyEv == "function" && ccsDailyEv("pat"), chowBond(t), (z.compLove = (z.compLove ?? 0) + 1), _t(z), (ccsPat = null), ccsDogSay?.("happy"), rt(`😊 ${t.sale?.name ?? "เพื่อน"} ชอบมาก! ความสนิท 💕 ${z.compLove}`, t.pos.clone().setY(1.3), "cool"));
     }
   }
   // ===== v214: AI เดินหลบสิ่งกีดขวางเอง (เพื่อนเดินตาม / ในบ้าน / ไล่จับ) =====

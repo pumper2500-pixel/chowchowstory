@@ -1184,8 +1184,9 @@ varying float vJz, vJx;
         .join("");
     (Gi(
       "🏅 ครูฝึกพี่ต้น · เลือกคอร์สฝึก",
-      `<p class="note">ฝึกได้คอร์สละ 3 ครั้ง/วัน · ได้ดาวมาก = พลังขึ้นมาก (⭐ +1.5 · ⭐⭐ +3 · ⭐⭐⭐ +5 ยิ่งสูงยิ่งขึ้นช้า) · เลเวลฝึก ${i.lvl}</p><div class="stbars">${ccsStatBars()}</div><div class="trlv">${ccsTRLvDef.map((d, u) => `<button data-trlv="${u}" class="${u === L ? "on" : ""}">Lv.${u + 1} ${d.n}<small>ค่าฝึก ×${d.mul} · พลัง ×${d.gain}</small></button>`).join("")}</div><button class="buy wide" data-cmdmenu>🐾 สั่งน้อง (คำสั่งที่ปลดล็อกแล้ว)</button>${e}`,
+      `<button class="bigbtn" id="showSignup">🏆 ลงทะเบียนประกวดเชาเชา</button><p class="note">ฝึกได้คอร์สละ 3 ครั้ง/วัน · ได้ดาวมาก = พลังขึ้นมาก (⭐ +1.5 · ⭐⭐ +3 · ⭐⭐⭐ +5 ยิ่งสูงยิ่งขึ้นช้า) · เลเวลฝึก ${i.lvl}</p><div class="stbars">${ccsStatBars()}</div><div class="trlv">${ccsTRLvDef.map((d, u) => `<button data-trlv="${u}" class="${u === L ? "on" : ""}">Lv.${u + 1} ${d.n}<small>ค่าฝึก ×${d.mul} · พลัง ×${d.gain}</small></button>`).join("")}</div><button class="buy wide" data-cmdmenu>🐾 สั่งน้อง (คำสั่งที่ปลดล็อกแล้ว)</button>${e}`,
     ),
+      it("showSignup").onclick=chowShow,
       document.querySelectorAll("[data-crs]").forEach((n) => n.addEventListener("click", () => ccsTRBuy(n.dataset.crs))),
       document.querySelector("[data-cmdmenu]")?.addEventListener("click", ccsCmdMenu),
       document.querySelectorAll("[data-trlv]").forEach((n) =>
@@ -1264,6 +1265,14 @@ varying float vJz, vJx;
       const booth=new J();
       booth.position.set(e.x,.04,15.72);booth.rotation.y=Math.PI;K.add(booth);
       fieldKiosk(booth,false);
+      const showSign=ccsCvTex(768,128,(ctx,w,h)=>{
+        ctx.fillStyle="#581943";ctx.fillRect(0,0,w,h);
+        ctx.strokeStyle="#ffc869";ctx.lineWidth=8;ctx.strokeRect(6,6,w-12,h-12);
+        ctx.fillStyle="#ffeba8";ctx.textAlign="center";ctx.textBaseline="middle";
+        ctx.font="bold 61px Mitr,sans-serif";ctx.fillText("★ ลงทะเบียนประกวดเชาเชา ★",w/2,h/2,w-42);
+      });
+      const banner=new R(new Te(3.02,.5),new be({map:showSign,toneMapped:false}));
+      banner.position.set(0,3.47,-.36);booth.add(banner);
       pt.push({x:e.x,z:15.72,hw:1.83,hd:.34});
       i.root.visible=ccsTROpen();
       ccsTRNpc = { rig: i, pos: e };
@@ -1851,7 +1860,7 @@ varying float vJz, vJx;
     return t < 7
       ? Math.min(0.45, (7 - t) * 0.22)
       : e > Rt - 1.4 && pierFloor(i,e)===null
-        ? Math.min(0.58, Math.max(0, -Lc(e)))   // v202: ทะเลลึกขึ้นเรื่อย ๆ จนว่ายน้ำ · ลึกกว่านั้นน้องลอยตัวหัวพ้นน้ำ (ไม่จมลงตามพื้นทะเล)
+        ? Math.min(0.58, Math.max(0, clubTide.value-Lc(e)))   // v202: ทะเลลึกขึ้นเรื่อย ๆ จนว่ายน้ำ · ลึกกว่านั้นน้องลอยตัวหัวพ้นน้ำ (ไม่จมลงตามพื้นทะเล)
         : 0;
   }
   function KH(i, e) {

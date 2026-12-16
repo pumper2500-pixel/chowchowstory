@@ -1247,6 +1247,17 @@
           c = a6[r];
         return ((a6[r] = a), a && !c);
       };
+    if (!j.started && chowCanPick() && document.getElementById("chowStartFace")) {
+      const step = Number(s(15))-Number(s(14))+2*(Number(s(13))-Number(s(12)));
+      if(step){
+        const idx=chowFaces.indexOf(chowProfile(z.chowFace));
+        const host=it("chowStartFace");
+        host.querySelectorAll("[data-chow-face]")[(idx+step+6)%6].click();
+        host.scrollIntoView({block:"nearest"});
+      }
+      if(s(0))it("start").click();
+      return null;
+    }
     if (ho?.tr) {
       // v117: สนามฝึก: Ⓐ = กด, ◀ ▶ / สติ๊กซ้าย = เลี้ยว/ทรงตัว
       let r = t(e.axes[0] ?? 0);

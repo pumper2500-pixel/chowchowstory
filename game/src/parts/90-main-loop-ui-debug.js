@@ -767,7 +767,13 @@
     }
     if(!Se && !j.sleeping && Math.abs(i.pos.x-41)<1.22 && Math.abs(i.pos.z-(Rt+90.5))<1.12)
       return nt("🔭 เข้าประภาคารชมวิว",ccsLookoutEnter);
+    if(!Se&&!j.sleeping&&!ho&&Math.abs(i.pos.x-CCS_ISLE.x)<.97&&Math.abs(i.pos.z-CCS_ISLE.z+7.68)<.45)
+      return nt("🎣 ตกปลาที่เกาะ",clubFishing);
     if(keeperAction(i.pos))return;
+    if(!Se && !j.sleeping && !ho && !ccsRide && !ccsCoaster?.riding &&
+      ((i.pos.x < -1.9 && pierFloor(i.pos.x,i.pos.z)!==null) ||
+       (Math.abs(i.pos.x-kn.x)<9 && Math.hypot(i.pos.x-kn.x,i.pos.z-kn.z)>=8.4 && clubSpot()==="ริมบ่อ")))
+      return nt("🎣 ตกปลา · "+clubTideText(),clubFishing);
     ccsClawDaily();
     let e = i.pos;
     if (typeof ccsLifeActTop == "function" && ccsLifeActTop(i)) return;   // v217: บทเรียน/สตูดิโอ/ฟุตบอล มาก่อนทุกอย่าง
@@ -1080,7 +1086,7 @@
     if (ccsFreeGift && !ccsFreeGift.eating && e.distanceTo(ccsFreeGift.p) < 1.3)
       return nt({ chick: "🍗 กินไก่ย่างฟรี (หมวกลูกไก่)", santa: "🎁 เปิดกล่องของขวัญ (หมวกซานต้า)", pumpkin: "🥧 กินพายฟักทองฟรี (หมวกฟักทอง)" }[ccsFreeGift.k], () => ccsGiftTake(e));
     if ((ccsTRMakeNpc(), ccsTRNpc && !Se && !ho && e.distanceTo(ccsTRNpc.pos) < 2))
-      return nt(ccsTROpen() ? "🏅 คุยกับครูฝึกพี่ต้น · เลือกคอร์สฝึก" : "🔒 สนามฝึกปิดแล้ว (เปิด 08:00-19:00)", ccsTROpen() ? ccsTRMenu : null, !ccsTROpen());
+      return nt(ccsTROpen() ? "🏅 พี่ต้น · ประกวด / เลือกคอร์สฝึก" : "🔒 สนามฝึกปิดแล้ว (เปิด 08:00-19:00)", ccsTROpen() ? ccsTRMenu : null, !ccsTROpen());
     if (ccsPK) return nt(`⚽ ดวลจุดโทษ ${ccsPK.me.filter(Boolean).length}:${ccsPK.cpu.filter(Boolean).length}`, null, !0);
     if (!Se && ccsKitchenNear(e)) return nt(ccsKitchen.cook ? "🍲 กำลังทำอาหาร..." : "🍲 ครัวน้องหมา · ทำเมนูพิเศษ", ccsKitchen.cook ? null : ccsKitchenMenu, !!ccsKitchen.cook);
     if (ccsPKNpc && !Se && !ccsSoc && ccsFBNear(e)) return nt("⚽ คุยกับพี่บอล · ดวลจุดโทษ / แข่ง 2 vs 2", ccsFBMenu); // v282: ซุ้มพี่บอล
@@ -1372,10 +1378,13 @@
   }
   var $h;
   function xT() {
-    if (!Tr(2)) return;
+    const spot=clubSpot();
+    if(!spot)return clubFishing();
+    if(!Tr(2))return;
+    _t(z);Ei();
     (kp(_i(), 0.35),
       Gi(
-        "ตกปลา 🎣",
+        "ตกปลา 🎣 · "+spot,
         '<div class="fish"><div class="water"><div class="bob" id="bob"></div><div class="ripple"></div></div><p id="fmsg">รอปลากินเหยื่อ…</p><button class="bigbtn" id="reel">ดึง!</button></div>',
       ));
     let i = it("bob"),
@@ -1383,9 +1392,13 @@
       t = it("reel"),
       n = !1,
       s = !1;
+    const live=()=>e.isConnected&&C0()&&spot===clubSpot();
+    const book=document.createElement("button");book.className="buy";book.textContent="สมุดปลา / ขาย";
+    book.onclick=()=>{clearTimeout($h);clubFishing()};t.after(book);
     clearTimeout($h);
     let o = 1200 + Math.random() * (z.tools.rod ? 1600 : 2800);
     (($h = setTimeout(() => {
+      if(!live())return;
       ((n = !0),
         i.classList.add("bite"),
         (e.textContent =
@@ -1393,7 +1406,7 @@
         ke("pop"),
         ($h = setTimeout(
           () => {
-            s ||
+            s || !live() ||
               ((n = !1),
               i.classList.remove("bite"),
               (e.textContent = "ปลาหนีไปแล้ว 😢"),
@@ -1405,8 +1418,9 @@
         )));
     }, o)),
       t.addEventListener("click", () => {
+        if(!live())return clubFishing();
         if (s) {
-          (js.classList.remove("on"), xT());
+          xT();
           return;
         }
         if (!n) {
@@ -1419,7 +1433,7 @@
           return;
         }
         ((s = !0), clearTimeout($h));
-        let r = T3.map((h) => ({ f: h, w: h.w * (z.tools.rod && h.id === "gold" ? 3 : 1) })),
+        let r = clubFishPool(spot),
           a = Math.random() * r.reduce((h, f) => h + f.w, 0),
           c = r[0].f;
         for (let h of r)
@@ -1429,10 +1443,11 @@
           }
         let l = `fish:${c.id}`;
         ccsBagRoom("inv", l) || (ccsBagFullMsg(!0), (l = ""));   // v293: เป้เต็ม → ปล่อยปลาคืนน้ำ
+        const length=clubCatch(c);
         (l && (z.inv[l] = (z.inv[l] ?? 0) + 1),
           (j.score += 20),
           Ai("fish"),
-          (e.innerHTML = `ได้<b>${c.name}</b> ${c.icon}! ${c.id === "gold" ? "หายากมาก ✨" : ""}`),
+          (e.innerHTML = `ได้<b>${c.name}</b> ${c.icon} ${length} ซม. ${l?"":"· ปล่อยคืนแล้ว"} ${c.id === "gold" || c.id==="moon" ? "หายากมาก ✨" : ""}`),
           (t.textContent = "ตกต่อ"),
           i.classList.remove("bite"),
           (i.textContent = c.icon),
@@ -4253,6 +4268,7 @@
     if (t)
       try {
         let n = t.make();
+        if(i.startsWith("chow_"))chowGrow(chowRoster().find(d=>d.id===Pr.length+1),n);
         n.root.userData.noMerge=true;
         n.root.userData.noCull=true;
         (ccsLifeOn(n), K.add(n.root));
@@ -4271,6 +4287,7 @@
   }
   function Jk(i) {
     let e = z.comps ?? (z.comps = []);
+    if(z.chowClub?.due && e.length>=w1-1)return De("จองช่องสุดท้ายให้ลูกเชาเชาที่กำลังจะเกิด");
     if (e.length >= w1) {
       (ke("nope"),
         De(
@@ -4730,6 +4747,7 @@
     ((z.eggs += n), (z.fed = 0));
     if(z.hatch){z.hatch=0;z.chickens=Math.min(4,z.chickens+1);}
     z.eggUse={};
+    chowMidnight();
     wd();Dk();k1();Ei();
     if(e)ke("coin");
     _t(z);
@@ -5410,10 +5428,15 @@
           let a = r.target.closest("button");
           if (!a) return;
           ((z.coat = a.dataset.k), _t(z), o(), Le[0]?.rig?.setCoat?.(z.coat));
+          chowRefresh(document.getElementById("chowStartFace"));
         }));
     }
+    chowClubButton();
+    chowStartPicker();
     it("start").addEventListener("click", () => {
       if(it("start").disabled||j.started)return;
+      chowConfirm();
+      document.getElementById("chowStartFace")?.remove();
       ((j.started = !0),
         it("menu").classList.add("hide"),
         document.body.classList.add("playing"),
