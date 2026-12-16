@@ -103,6 +103,8 @@ vec4 ripS(vec2 xz){
     audio.layers.forEach((track,i)=>track.gain.gain.setTargetAtTime(
       level*(i?.12+.88*wind:1-.74*wind)*(track.fallback?.045:1),t,.38));
   }
+  const coastalStrike = {value:new H(0,0,0)};
+  let squallEnergy=0;
   function aM(i, e, t, n, s, o) {
     // v183: เฟสคลื่นซัดหาดสะสมทีละเฟรม (คาบ 10 วิ ตอนทะเลสงบ → 7.5 วิ ตอนคลื่นลมแรง แบบหาดจริง)
     let dt = Math.max(0, Math.min(0.1, i - ccsSeaT));
@@ -123,7 +125,8 @@ vec4 ripS(vec2 xz){
       const [kx,kz,,,,k,short]=ccsOceanWaves[n];
       const alignment=(kx*dir.x+kz*dir.z)/k;
       const exposure=n===0?0:Math.min(.6,k*.48);
-      ccsBandGain[n]=(1+(ratio-1)*short)*(1+exposure*alignment);
+      ccsBandGain[n]=(1+(ratio-1)*short)*(1+exposure*alignment)
+        *(1+squallEnergy*(n===0?.39:n===1?.09:-.32));
     }
     const swimmer=Le[0]?.pos;
     if(swimmer && !Se && j.wade>.15)ccsWaterContact.copy(swimmer);
@@ -174,6 +177,8 @@ vec4 ripS(vec2 xz){
     const breeze = 0.5 + 0.28*Math.sin(time/48) + 0.16*Math.sin(time/17 + 1.1);
     const gust = 0.5 + 0.5*Math.sin(time/5.3 + Math.sin(time/13));
     const wind = 0.20 + breeze*0.62 + gust*0.16 + (weather?.o ?? 0)*0.33 + (weather?.r ?? 0)*0.99 + ((typeof ccsWxNow !== "undefined" && ccsWxNow?.wind) ? (ccsWxNow.wind - 1) * .75 : 0);
+    const squall=ccsOceanSmooth(.56,.96,weather?.o??0)*ccsOceanSmooth(.32,.9,weather?.r??0);
+    squallEnergy+=((window.__seaOv?0:squall)-squallEnergy)*-Math.expm1(-dt/(squall>squallEnergy?5:19));
     const target = window.__seaOv || wind;
     // Wind chop builds first. Long swell retains energy after the squall passes.
     ccsWindSea += (target - ccsWindSea) * -Math.expm1(-dt / 3);
@@ -346,7 +351,7 @@ vec4 ripS(vec2 xz){
   // Gravity waves travel towards the coast at dispersion-dependent speeds.
   // The same terms drive the GPU surface and the CPU buoyancy samples.
   var ccsOceanWaves = [
-    [0.15, -1, 31, 0.66, 0.6],
+    [0.15, -1, 36, 0.66, 0.6],
     [-0.47, -1, 18, 0.30, 2.3],
     [-1, -.38, 24.7, .125, 1.7],
     [.93, -.51, 15.3, .095, 5.1],
@@ -467,6 +472,7 @@ vec4 ripS(vec2 xz){
     const uniforms = cM();
     for(const key of ["cloudDensity","cloudOffset","sunCol","storm","rain","daylight","cloudCover"])
       uniforms[key]=h0[key];
+    uniforms.uStrike=coastalStrike;
     const material = new Qt({
       uniforms,
       transparent: true,
@@ -510,6 +516,7 @@ vec4 ripS(vec2 xz){
         varying vec2 vBase;
         varying float vH;
         uniform float uLowQ, uMoonK;
+        uniform vec3 uStrike;
         uniform vec3 uMoon;
         uniform float uNight, uSwPh, storm, rain, daylight, cloudCover;
         uniform sampler2D cloudDensity;
@@ -690,6 +697,10 @@ vec4 ripS(vec2 xz){
           float surfW = 1.1 + 3.2*smoothstep(.35,.75,lace3);
           float surf = (clamp(.9-shore/(surfW*.9),0.0,.9) + smoothstep(.7,.98,pulse)*clamp(1.0-shore/(surfW*2.8),0.0,1.0)*.6)
             *(1.0-step(63.0,shore))*clamp(.55+.45*uSea,.6,1.4);
+          // Wind strips foam off the highest breaking faces, leaving gaps between sets.
+          float breaker=smoothstep(.58,.96,storm)*smoothstep(4.,17.,d)
+            *smoothstep(.48,1.38,vH+.45*(lace3-.5));
+          whitecap=max(whitecap,breaker*(.54+.43*lace3));
           float fnew = clamp(whitecap + surf*(.55+.5*lace3)*smoothstep(1.0,6.0,d), 0.0, 1.1);
           if(fnew>.001 || residue>.001){
             vec2 qa = vec2(dot(vBase,vec2(.989,.149))*.55, dot(vBase,vec2(-.149,.989))*1.5);   // ฟองยืดไปตามแนวสันคลื่น
@@ -717,6 +728,13 @@ vec4 ripS(vec2 xz){
           color+=glitter*(1.-foam)*(1.-.58*smoothstep(130.,420.,distanceToEye));
           float damp = sheet.z*swashWeight*(1.0-coverage);
           color = mix(color,vec3(.23,.19,.14)*mix(1.0,.45,uNight),damp);
+          if(uStrike.z>.001){
+            vec2 ray=uStrike.xy-world.xz;
+            vec2 viewAxis=V.xz/max(.001,length(V.xz));
+            float stripe=dot(ray/max(.01,length(ray)),viewAxis)+.22*N.x;
+            color+=vec3(.52,.69,1.)*uStrike.z*(.09+.24*foam+
+              smoothstep(.92,1.,-stripe)*(.32+1.25*fresnel));
+          }
           gl_FragColor = vec4(color, max(opacity*coverage,damp*.38));
           #include <tonemapping_fragment>
           #include <colorspace_fragment>
@@ -3724,6 +3742,37 @@ vec4 ripS(vec2 xz){
         y.start());
     }
     const rainTick = ccsMakeCoastalRain(i);
+    // One world-space ribbon, depth tested against headlands. Reuse it between strikes.
+    const boltMat=new Qt({
+      uniforms:{strike:coastalStrike,seed:{value:0}},transparent:true,
+      depthWrite:false,blending:$i,side:Ke,fog:false,
+      vertexShader:`varying vec2 q;
+        void main(){q=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+      fragmentShader:`varying vec2 q; uniform vec3 strike; uniform float seed;
+        float jag(float x){
+          vec2 h=fract(sin((floor(x)+vec2(0.,1.)+seed)*37.1)*4375.1);
+          return mix(h.x,h.y,fract(x))-.5;
+        }
+        float arc(float y){return .24*jag(6.*y)+.093*jag(21.*y)+.041*jag(64.*y)+.016*jag(128.*y);}
+        void main(){
+          float y=q.y,x=q.x-.5;
+          float trunk=abs(x-arc(y)*smoothstep(0.,.18,y));
+          float aa=max(.002,fwidth(x));
+          float light=1.-smoothstep(.003,.004+aa,trunk);
+          light+=.46*exp(-trunk*55.)+.12*exp(-trunk*10.);
+          for(int j=0;j<3;j++){
+            float h=.82-.19*float(j),t=(h-y)*3.6;
+            float branch=arc(h)+t*(j==1?-.31:.29)+.5*(arc(y+.3)-arc(h+.3));
+            light+=.67*(1.-smoothstep(.001,.002+aa,abs(x-branch)))*step(0.,t)*(1.-smoothstep(.1,1.,t));
+          }
+          gl_FragColor=vec4(vec3(.73,.86,1.)*light*strike.z*(1.-smoothstep(.84,1.,y)),1.);
+        }`
+    });
+    const bolt=new R(new Te(40,82),boltMat);
+    bolt.visible=false;
+    bolt.renderOrder=4;
+    i.add(bolt);
+    const lowFlash=window.matchMedia("(prefers-reduced-motion: reduce)");
     let h = document.getElementById("flash"),
       d = 3,
       u = 0,
@@ -3739,18 +3788,32 @@ vec4 ripS(vec2 xz){
         (m.rb += (_.rb - m.rb) * S),
         document.body.classList.toggle("raining", m.r > 0.25),
         rainTick(g, x, m.r, w, y),
-        m.o > 0.55 && ((d -= g), d < 0))
+        m.o > .6 && m.r > .3 && ((d -= g), d < 0))
       ) {
         d = 5 + Math.random() * 9;
+        const bx=x.position.x+(Math.random()-.5)*146;
+        const bz=Math.max(Rt+95,x.position.z+72)+Math.random()*60;
+        bolt.position.set(bx,Ph+41,bz);
+        bolt.lookAt(x.position.x,Ph+41,x.position.z);
+        boltMat.uniforms.seed.value=Math.random()*100;
+        coastalStrike.value.set(bx,bz,0);
         let M = 0.6 + Math.random() * 0.4;
         ((p = [0, 0.09 + Math.random() * 0.05, 0.25 + Math.random() * 0.1].slice(0, 2 + (Math.random() < 0.5 ? 1 : 0))),
-          v && rH(v, 0.35 + Math.random() * 1.2, M * Math.min(1, m.o), w));
+          v && rH(v, Math.hypot(bx-x.position.x,bz-x.position.z)/343, M * Math.min(1, m.o), w));
       }
+      if(m.o<.5 || m.r<.2){p.length=0;u=0;}
+      if(lowFlash.matches && p.length>1)p.length=1;
       if (p.length) {
         for (let M = 0; M < p.length; M++) p[M] -= g;
-        p[0] <= 0 && ((u = w ? 0.35 : 1), p.shift());
+        p[0] <= 0 && ((u = lowFlash.matches ? .22 : w ? .35 : 1), p.shift());
       }
-      if (((u = Math.max(0, u - g * 7)), (m.flash = u), h && (h.style.opacity = String(u * (w ? 0.25 : 0.7))), v)) {
+      u*=Math.exp(-Math.min(g,.05)*13);
+      if(u<.012)u=0;
+      m.flash=u;
+      bolt.visible=u>0 && !w;
+      coastalStrike.value.z=bolt.visible?u:0;
+      if(h)h.style.opacity=String(u*(w?.07:.17));
+      if (v) {
         l(v);
         let M = w ? m.r * 0.035 : m.r * 0.11;
         (a.gain.setTargetAtTime(M, v.currentTime, 0.5),
