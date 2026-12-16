@@ -13,24 +13,28 @@ export default function SimPage() {
   const [mode, setMode] = useState<(typeof MODES)[number]["id"]>("farm");
   const cur = MODES.find((m) => m.id === mode)!;
   const { session } = useGame();
-  const [verified, setVerified] = useState<typeof session>(null);
-  const [testing, setTesting] = useState(false);
+  const [requested, setRequested] = useState<boolean | null>(null);
+  const [result, setResult] = useState<{session: typeof session; status: "ok" | "error" | "denied"} | null>(null);
+  const [message, setMessage] = useState("");
+  const [busy, setBusy] = useState(false);
+  useEffect(() => {
+    setRequested(new URLSearchParams(location.search).get("admin") === "1");
+  }, []);
   useEffect(() => {
     let active = true;
-    setTesting(false);
-    setVerified(null);
+    setResult(null);
     if (session) {
-      supabase.rpc("is_admin").then(({ data, error }) => {
-        if (active && !error && data === true) {
-          setVerified(session);
-          setTesting(new URLSearchParams(location.search).get("admin") === "1");
-        }
-      });
+      const fail = () => { if (active) setResult({session, status:"error"}); };
+      supabase.rpc("is_admin").then(({data,error}) => {
+        if (active) setResult({session, status:error ? "error" : data === true ? "ok" : "denied"});
+      }, fail);
     }
     return () => { active = false; };
   }, [session]);
-  const canTest = !!session && verified === session;
-  const admin = canTest && testing;
+  const status = session && result && result.session === session ? result.status : null;
+  const canTest = status === "ok";
+  const admin = canTest && requested === true;
+  const switchMode = () => location.replace(admin ? "/sim/" : "/sim/?admin=1");
   const src = cur.src;
   // ส่งขอบรอยบาก (safe area) ให้เกมใน iframe — ใน iframe อ่านค่าเองไม่ได้ เกมเต็มจอแล้ว HUD จะได้ไม่จมใต้รอยบาก
   const frame = useRef<HTMLIFrameElement>(null);
@@ -46,6 +50,36 @@ export default function SimPage() {
     const iv = setInterval(send, 1500); addEventListener("resize", send); addEventListener("orientationchange", send); send();
     return () => { clearInterval(iv); removeEventListener("resize", send); removeEventListener("orientationchange", send); probe.remove(); };
   }, [src]);
+  if (requested === null) return null;
+  if (requested && !admin) return (
+    <main style={{maxWidth:420,margin:"8vh auto",padding:24}}>
+      <h1>🛠️ แอดมินเกม</h1>
+      {!session ? <form className="card" style={{display:"grid",gap:14,padding:20}} onSubmit={async e=>{
+        e.preventDefault();
+        if (busy) return;
+        const fields = new FormData(e.currentTarget);
+        setBusy(true);
+        setMessage("");
+        try {
+          const {error} = await supabase.auth.signInWithPassword({
+            email:String(fields.get("email")).trim(), password:String(fields.get("password"))
+          });
+          if (error) setMessage("เข้าสู่ระบบไม่สำเร็จ กรุณาตรวจสอบอีเมลและรหัสผ่าน");
+        } catch { setMessage("เชื่อมต่อไม่ได้ กรุณาลองอีกครั้ง"); }
+        finally { setBusy(false); }
+      }}>
+        <b>ใช้บัญชีเจ้าของเกมที่มีสิทธิ์แอดมิน</b>
+        <input style={{padding:12,border:"1px solid #aaa",borderRadius:10}} aria-label="อีเมล" name="email" type="email" autoComplete="username" placeholder="อีเมล" required />
+        <input style={{padding:12,border:"1px solid #aaa",borderRadius:10}} aria-label="รหัสผ่าน" name="password" type="password" autoComplete="current-password" placeholder="รหัสผ่าน" required />
+        <button style={{background:"#ffd23f",color:"#241c15",padding:12,borderRadius:20}} disabled={busy}>{busy?"กำลังเข้าสู่ระบบ…":"เข้าเกมแบบแอดมิน"}</button>
+        <span role="alert">{message}</span>
+        <a href="/account/">จัดการบัญชี / ลืมรหัสผ่าน</a>
+      </form> : !status ? <p>กำลังตรวจสิทธิ์…</p> : status === "error" ?
+        <button onClick={()=>location.reload()}>ตรวจสิทธิ์ไม่สำเร็จ กดเพื่อลองใหม่</button> :
+        <p>บัญชี {session.user.email} ยังไม่มีสิทธิ์แอดมิน · <a href="/account/">เปลี่ยนบัญชี</a></p>}
+      <p style={{marginTop:20}}><a href="/sim/">กลับเข้าเกมแบบผู้เล่น</a></p>
+    </main>
+  );
   return (
     <div className="sim">
       <header className="sim-bar">
@@ -54,13 +88,14 @@ export default function SimPage() {
           {MODES.map((m) => (
             <button key={m.id} type="button" role="tab" aria-selected={m.id === mode} className={m.id === mode ? "on" : ""} onClick={() => setMode(m.id)}>{m.label}</button>
           ))}
-          {canTest && <button type="button" aria-pressed={admin} onClick={() => setTesting(!testing)}>
-            {admin ? "กลับโหมดผู้เล่น" : "เข้าโหมดทดสอบ"}
+          {canTest && <button type="button" aria-pressed={admin} onClick={switchMode}>
+            {admin ? "กลับโหมดผู้เล่น" : "🛠️ Admin"}
           </button>}
-          <a className="sim-full" href={src} aria-label="เปิดเต็มจอ">⛶</a>
+          {!admin && <a className="sim-full" href={src} aria-label="เปิดเต็มจอ">⛶</a>}
         </div>
       </header>
       <a className="sim-exit" href="/" aria-label="ออกจากเกม">✕</a>
+      {canTest && <button type="button" className="sim-exit" style={{marginTop:36,marginLeft:36}} aria-label={admin?"กลับโหมดผู้เล่น":"เข้า Admin"} onClick={switchMode}>{admin?"🎮":"🛠️"}</button>}
       <iframe data-test-mode={admin ? "on" : "off"} ref={frame} onLoad={() => setTimeout(() => dispatchEvent(new Event("resize")), 300)} key={cur.id + (admin ? "-a" : "")} className="sim-frame" src={src} title={`Chow Chow Live Simulator · ${cur.label}`} allow="fullscreen; autoplay; gamepad" />
     </div>
   );
