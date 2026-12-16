@@ -121,8 +121,8 @@
     return new be({color:0xcde4e8,transparent:true,opacity:.048,depthWrite:false,side:Ke});
   }
 
-  function ccsPuppy(coat){
-    const rig=ui(coat,.52);
+  function ccsPuppy(coat,scale=.52){
+    const rig=ui(coat,scale);
     const mesh=rig.poseMesh;
     mesh.geometry.computeBoundingBox();
     rig.puppy={pawFloor:Math.max(-.09,Math.min(.09,mesh.geometry.boundingBox.min.y*mesh.scale.y))};

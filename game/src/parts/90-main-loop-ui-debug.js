@@ -3046,7 +3046,7 @@
     shop.solids.push({x:pen.x,z:pen.z,hw:halfW+.1,hd:halfD+.1});
     // v287: เอาชิวาวา 2 ตัว + ฟาโรห์ฮาวด์ออก → ลูกเชาเด็กเล็ก 3 สี · เพิ่มเชาผู้ใหญ่สีดำ + ครีม (ตัวเท่าน้อง)
     const breeds=["chow_cream","labrador","pup:orange","bulldog","chow_black","poodle",
-      "sharpei","pup:cream","chow_red","bulldogpup","pup:black","adult:black","adult:cream"];
+      "sharpei","pup:cream","chow_red","bulldogpup","pup:black","adult:black","adult:cream","adult:orange"];
     for(const [index,breed] of breeds.entries()){
       try{
         const chow=breed.includes(":");
@@ -4066,9 +4066,37 @@
   }
   var T1 = [
       {
+        key: "chow_tiny_red",
+        name: "เชาเชาเด็กเล็กสีส้มแดง",
+        icon: "🦁",
+        pic: "nm_108",
+        price: 850,
+        note: "ร่าเริง ชอบวิ่ง",
+        make: () => ccsPuppy("orange",.42),
+      },
+      {
+        key: "chow_tiny_cream",
+        name: "เชาเชาเด็กเล็กสีครีม",
+        icon: "🐻",
+        pic: "nm_109",
+        price: 850,
+        note: "ขนฟูนุ่ม ขี้อ้อน",
+        make: () => ccsPuppy("cream",.42),
+      },
+      {
+        key: "chow_tiny_black",
+        name: "เชาเชาเด็กเล็กสีดำ",
+        icon: "🐼",
+        pic: "nm_110",
+        price: 1000,
+        note: "หายาก เท่สุด ๆ",
+        make: () => ccsPuppy("black",.42),
+      },
+      {
         key: "chow_red",
         name: "ลูกเชาเชาสีส้มแดง",
         icon: "🦁",
+        pic: "nm_108",
         price: 1200,
         note: "ร่าเริง ชอบวิ่ง",
         make: () => ccsPuppy("orange"),
@@ -4077,6 +4105,7 @@
         key: "chow_cream",
         name: "ลูกเชาเชาสีครีม",
         icon: "🐻",
+        pic: "nm_109",
         price: 1200,
         note: "ขนฟูนุ่ม ขี้อ้อน",
         make: () => ccsPuppy("cream"),
@@ -4085,9 +4114,37 @@
         key: "chow_black",
         name: "ลูกเชาเชาสีดำ",
         icon: "🐼",
+        pic: "nm_110",
         price: 1400,
         note: "หายาก เท่สุด ๆ",
         make: () => ccsPuppy("black"),
+      },
+      {
+        key: "chow_adult_red",
+        name: "เชาเชาวัยผู้ใหญ่สีส้มแดง",
+        icon: "🦁",
+        pic: "nm_108",
+        price: 1800,
+        note: "ร่าเริง ชอบวิ่ง",
+        make: () => ui("orange",.8),
+      },
+      {
+        key: "chow_adult_cream",
+        name: "เชาเชาวัยผู้ใหญ่สีครีม",
+        icon: "🐻",
+        pic: "nm_109",
+        price: 1800,
+        note: "ขนฟูนุ่ม ขี้อ้อน",
+        make: () => ui("cream",.8),
+      },
+      {
+        key: "chow_adult_black",
+        name: "เชาเชาวัยผู้ใหญ่สีดำ",
+        icon: "🐼",
+        pic: "nm_110",
+        price: 2100,
+        note: "หายาก เท่สุด ๆ",
+        make: () => ui("black",.8),
       },
       {
         key: "poodle",
@@ -4334,7 +4391,7 @@
       t = T1.map(
         (n, s) =>
           n.need && !n.need() ? "" :
-          `<div class="row" data-dk="dog:${n.key}"><span class="ic">${(n.make && ccsThumb("dog:" + n.key, n.make)) || n.icon}</span><div><b>${n.name}</b><small>${n.price} 💰 \xB7 ${n.note}</small></div><button data-dog="${s}" ${z.money < n.price || e.length >= w1 ? "disabled" : ""}>รับเลี้ยง</button></div>`,
+          `<div class="row" data-dk="dog:${n.key}"><span class="ic">${n.pic ? `<img class="shoppic" src="${ccsUiPic(n.pic)}" alt="">` : ((n.make && ccsThumb("dog:" + n.key, n.make)) || n.icon)}</span><div><b>${n.name}</b><small>${n.price} 💰 \xB7 ${n.note}</small></div><button data-dog="${s}" ${z.money < n.price || e.length >= w1 ? "disabled" : ""}>รับเลี้ยง</button></div>`,
       ).join("");
     (Gi(
       "ร้านสัตว์เลี้ยง 🐶",

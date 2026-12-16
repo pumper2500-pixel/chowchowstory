@@ -1266,9 +1266,16 @@
         s(0) && (ccsPK.ph === "power" ? ccsPKInput("K") : ccsPK.ph === "aim" ? ccsPKInput(document.querySelector("[data-pk].on")?.dataset.pk ?? "C") : 0),
         (s(1) || s(9)) && qs());
     } else if (C0() || ccsMoreOpen()) {
-      let r = eA(),
-        // v286: กล่องที่เลื่อนได้ของเมนู (แผงร้าน/กิจกรรม/เมนู ☰) — ให้จอยเลื่อนลงได้สุดทุกเมนู
-        box = (() => {
+      let r = eA();
+      if(gr < 0 && r.length && Ea.querySelector("[data-harbor-music]")){
+        const first=r.findIndex(b=>Ea.contains(b));
+        gr=first<0?0:first;
+        r.forEach((b,k)=>b.classList.toggle("padfocus",k===gr));
+        Ea.__descShow?.(r[gr]);
+        r[gr].scrollIntoView({block:"nearest"});
+      }
+      // v286: กล่องที่เลื่อนได้ของเมนู (แผงร้าน/กิจกรรม/เมนู ☰) — ให้จอยเลื่อนลงได้สุดทุกเมนู
+      let box = (() => {
           let el = (gr >= 0 && r[gr]) || (C0() ? document.getElementById("pbody") : document.getElementById("more"));
           for (; el && el !== document.body; el = el.parentElement) {
             let cs = getComputedStyle(el);
@@ -1310,7 +1317,7 @@
       (s(13) && a(1),
         s(12) && a(-1),
         rng ? ((s(15) || lx > 0.6) && nudge(1), (s(14) || lx < -0.6) && nudge(-1)) : (s(15) && a(1), s(14) && a(-1)),
-        s(0) && (cur ? (cur.click(), cur.tagName === "SELECT" && cur.focus()) : r.length && a(1)),
+        s(0) && (()=>{const selected=r[gr];if(selected){selected.click();if(selected.tagName==="SELECT")selected.focus()}else if(r.length)a(1)})(),
         (s(1) || s(9)) && (ccsMoreOpen() && !C0() ? ccsMoreClose() : qs(), (gr = -1), r.forEach((l) => l.classList.remove("padfocus"))),
         s(2),
         s(3),
@@ -1335,7 +1342,7 @@
       !(C0() || ccsMoreOpen()) && s(5) && it("zin").click(),
       (xE = (e.buttons[7]?.value ?? 0) > 0.35),
       s(10) && O4(!A1),
-      { lx: t(e.axes[0] ?? 0), ly: t(e.axes[1] ?? 0), rx: t(e.axes[2] ?? 0), ry: t(e.axes[3] ?? 0) }
+      (C0() && Ea.querySelector("[data-harbor-music]")) ? {lx:0,ly:0,rx:0,ry:0} : { lx: t(e.axes[0] ?? 0), ly: t(e.axes[1] ?? 0), rx: t(e.axes[2] ?? 0), ry: t(e.axes[3] ?? 0) }
     );
   }
   function qs() {

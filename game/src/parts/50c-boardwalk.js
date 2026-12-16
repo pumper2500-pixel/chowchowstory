@@ -187,14 +187,14 @@
     function light(m){
       if(!m?.map||!m.emissive)return m;
       if(!lit.has(m)){
-        const n=m.clone();n.emissiveMap=n.map;n.emissive.set(0xfff4dd);n.emissiveIntensity=.06;
+        const n=m.clone();n.emissiveMap=n.map;n.emissive.set(0xfff4dd);n.emissiveIntensity=.036;
         lit.set(m,n);vendingGlow.push(n);
       }
       return lit.get(m);
     }
     for(const machine of ccsDrinkMachines){
       const direction = machine.front.clone().sub(machine.pos).setY(0).normalize();
-      const lamp = new En(0xfff3db, 3, 5, 1.5);
+      const lamp = new En(0xfff3db, 1.8, 5, 1.5);
       lamp.position.copy(machine.pos).addScaledVector(direction,.85);
       lamp.position.y += 1.65;
       K.add(lamp);

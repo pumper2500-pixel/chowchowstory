@@ -787,6 +787,7 @@ vObj = position;`,
         uGnd: { value: new Kt(0, 0, 0, 0) },
         uFlopQ: { value: new Kt(0, 0.08, 0, 0) },
         uHeadT: { value: { x: 0, y: 0 } },
+        uGreeting: {value:0}, uArmBones:{value:[new Oe(),new Oe(),new Oe()]},
         uPawLift: { value: new Kt(0, 0, 0, 0) },
         uHindLift: { value: new Kt(0, 0, 0, 0) },   // v191: ยกขาหลังซ้าย/ขวา (ยกขาฉี่)   // v190: ยกขาหน้า ซ้าย/ขวา · งออุ้งเท้า · กางออกข้าง
       },
@@ -1289,7 +1290,7 @@ attribute float aT;
 #ifdef FUR_SHELL
 varying float vFm, vRear;
 #endif
-uniform float uChow, uPhase, uAmp, uWag, uJaw, uHip, uZF, uZB, uZMid, uTailZ, uTailY, uTailY1, uTailPZ, uNoseY, uNoseZ, uH, uL, uHeadY, uHeadX, uHeadZ, uFrontC, uRearC, uScr, uScrPh, uGal, uFootOn, uPawF, uPuff, uFurLen, uShellK, uFurT, uHX, uTailSep; uniform vec3 uNeck, uFurVel, uTailRoot, uNose3, uEyeL, uEyeR; uniform mat4 uFootM; uniform vec4 uLegA[4]; uniform float uFlop, uFlopR, uFlopF; uniform vec2 uHeadT; uniform vec4 uFlopP, uGnd, uFlopQ, uPawLift, uHindLift; varying float vGndH; uniform float uShoe3D, uMouthIn; uniform vec4 uHatCut; uniform vec3 uHatC; uniform float uHatHole; uniform float uHatSec[16]; uniform float uGlass, uMuz, uChinF;
+uniform float uChow, uPhase, uAmp, uWag, uJaw, uHip, uZF, uZB, uZMid, uTailZ, uTailY, uTailY1, uTailPZ, uNoseY, uNoseZ, uH, uL, uHeadY, uHeadX, uHeadZ, uFrontC, uRearC, uScr, uScrPh, uGal, uFootOn, uPawF, uPuff, uFurLen, uShellK, uFurT, uHX, uTailSep; uniform vec3 uNeck, uFurVel, uTailRoot, uNose3, uEyeL, uEyeR; uniform mat4 uFootM, uArmBones[3]; uniform float uGreeting; uniform vec4 uLegA[4]; uniform float uFlop, uFlopR, uFlopF; uniform vec2 uHeadT; uniform vec4 uFlopP, uGnd, uFlopQ, uPawLift, uHindLift; varying float vGndH; uniform float uShoe3D, uMouthIn; uniform vec4 uHatCut; uniform vec3 uHatC; uniform float uHatHole; uniform float uHatSec[16]; uniform float uGlass, uMuz, uChinF;
 uniform float uPat, uBlink; uniform vec4 uEarA; uniform vec3 uEarC0, uEarC1;
 uniform vec3 uBelly;
 ${ccsWearGL}
@@ -1682,12 +1683,23 @@ vec3 ccsFoldN(vec3 n, vec4 f) { float c = cos(f.x), s = sin(f.x); return vec3(n.
         float gq = dot(uGnd.xyz, uGnd.xyz);   // v167: ขาที่พับวางบนพื้นพอดีเสมอ (ไม่จม ไม่ถูกกดแบน ไม่ลอย) ไม่ว่าตัวจะลดต่ำแค่ไหน
         if (gq > 1e-8) { float hP = dot(uGnd.xyz, vec3(ccsFX, ccsFq.y, ccsFq.z)) + uGnd.w; transformed += uGnd.xyz / gq * (uFlopQ.y - hP) * ccsFq.w * uFlop; }
       }   // v162: พับขาราบ (นอนหมอบ)
+      vec3 armBind = transformed;
       { // เท้าติดพื้นตอนนั่ง/หมอบ/ก้ม: ปลายเท้าคืนสู่ตำแหน่งเดิมบนพื้น ไล่น้ำหนักขึ้นไปถึงสะโพก (ขาที่กำลังเกาไม่ดึง)
         float wf = uFootOn * (1.0 - clamp((position.y - uHip * 0.1) / (uHip * 0.95), 0.0, 1.0));
         if (position.z < uZMid && position.x > 0.0) wf *= 1.0 - clamp(uScr, 0.0, 1.0);
         if (wf > 0.0) { transformed = mix(transformed, (uFootM * vec4(transformed, 1.0)).xyz, wf); if (position.z > uZMid) transformed.z += uPawF * wf; }   // หมอบ: เหยียดขาหน้าไปข้างหน้า
       }
-      if (uPawLift.x + uPawLift.y > 0.001 && position.z > uZMid && uFlop < 0.01) { // v190/v191: ยกขาหน้า (ขอมือ ขุด เลียขา) — ไหล่ขยับนิดเดียว ศอกยกแขนท่อนล่าง ข้อมืองอ (ไม่ลากขนอกตาม)
+      if (abs(uGreeting)>.0001 && position.x*uGreeting>0.0 && position.z>uZMid && uFlop<.01) {
+        float ht=position.y/uHip;
+        float cover=(1.0-smoothstep(.57,1.12,ht))*smoothstep(.015,.085,abs(position.x)/uH)
+          *smoothstep(-.035,.04,position.z/uH)*(1.0-smoothstep(.24,.34,position.z/uH)*smoothstep(.34,.72,ht));
+        float tip=1.0-smoothstep(.18,.34,ht), upper=smoothstep(.40,.68,ht);
+        mat4 bone=uArmBones[0]*upper+uArmBones[1]*(1.0-upper-tip)+uArmBones[2]*tip;
+        transformed=mix(transformed,(bone*vec4(armBind,1.0)).xyz,cover);
+        #ifndef FLAT_SHADED
+        vNormal=normalize(mix(vNormal,normalMatrix*mat3(bone)*objectNormal,cover));
+        #endif
+      } else       if (uPawLift.x + uPawLift.y > 0.001 && position.z > uZMid && uFlop < 0.01) { // v190/v191: ยกขาหน้า (ขอมือ ขุด เลียขา) — ไหล่ขยับนิดเดียว ศอกยกแขนท่อนล่าง ข้อมืองอ (ไม่ลากขนอกตาม)
         float sd = position.x > 0.0 ? 1.0 : -1.0, lf = sd > 0.0 ? uPawLift.y : uPawLift.x;
         float mk = (1.0 - smoothstep(uHip * 0.55, uHip * 0.9, position.y)) * step(0.001, lf);
         vec4 la = sd > 0.0 ? uLegA[1] : uLegA[0];
@@ -1721,12 +1733,36 @@ vec3 ccsFoldN(vec3 n, vec4 f) { float c = cos(f.x), s = sin(f.x); return vec3(n.
         if (uChow > 0.5) { vec2 lc = mix(la.xy, la.zw, clamp((position.y - uHip * 0.12) / (uHip * 0.48), 0.0, 1.0)); mk *= 1.0 - smoothstep(0.09 * uH, 0.16 * uH, length(position.xz - lc)); }
         else { la = vec4(sd * 0.09 * uH, uZB, sd * 0.09 * uH, uZB); mk *= smoothstep(0.01 * uH, 0.04 * uH, abs(position.x)); }
         if (mk > 0.0) {
-          vec3 sp = vec3(la.z, uHip * 0.9, la.w);
-          float a = 1.15 * lf * mk * sd, ca = cos(a), sa = sin(a);
-          vec3 q = transformed - sp; q = vec3(q.x * ca - q.y * sa, q.x * sa + q.y * ca, q.z);
-          a = -0.3 * lf * mk; ca = cos(a); sa = sin(a);
-          q = vec3(q.x, q.y * ca - q.z * sa, q.y * sa + q.z * ca);
-          transformed = sp + q;
+          vec3 sp = vec3(la.z, uHip * .9, la.w);
+          if (uChow > .5) {
+            // Bend the hock and stifle first, then raise the thigh from its hip.
+            // Local joint pivots follow the planted-foot transform with the same vertex weights.
+            vec2 hxy = mix(la.xy,la.zw,.25), kxy = mix(la.xy,la.zw,.78);
+            vec3 hp = vec3(hxy.x,uHip*.24,hxy.y), kp = vec3(kxy.x,uHip*.55,kxy.y+.035*uH);
+            float hf = uFootOn*(1.0-clamp((hp.y-uHip*.1)/(uHip*.95),0.0,1.0));
+            float kf = uFootOn*(1.0-clamp((kp.y-uHip*.1)/(uHip*.95),0.0,1.0));
+            hp = mix(hp,(uFootM*vec4(hp,1.0)).xyz,hf);
+            kp = mix(kp,(uFootM*vec4(kp,1.0)).xyz,kf);
+            float hwgt = (1.0-smoothstep(uHip*.19,uHip*.36,position.y))*mk;
+            float kwgt = (1.0-smoothstep(uHip*.43,uHip*.67,position.y))*mk;
+            float a = .36*lf*hwgt, ca = cos(a), sa = sin(a);
+            vec3 q = transformed-hp;
+            q=vec3(q.x,q.y*ca-q.z*sa,q.y*sa+q.z*ca);
+            // Counter-roll the hock so the toes relax down rather than twisting the pad outward.
+            a=-.53*lf*hwgt*sd; ca=cos(a); sa=sin(a);
+            transformed=hp+vec3(q.x*ca-q.y*sa,q.x*sa+q.y*ca,q.z);
+            a=-.72*lf*kwgt; ca=cos(a); sa=sin(a);
+            q=transformed-kp; transformed=kp+vec3(q.x,q.y*ca-q.z*sa,q.y*sa+q.z*ca);
+            a=.98*lf*mk*sd; ca=cos(a); sa=sin(a);
+            q=transformed-sp; q=vec3(q.x*ca-q.y*sa,q.x*sa+q.y*ca,q.z);
+            a=-.18*lf*mk; ca=cos(a); sa=sin(a);
+            transformed=sp+vec3(q.x,q.y*ca-q.z*sa,q.y*sa+q.z*ca);
+          } else {
+            float a=1.15*lf*mk*sd,ca=cos(a),sa=sin(a);
+            vec3 q=transformed-sp; q=vec3(q.x*ca-q.y*sa,q.x*sa+q.y*ca,q.z);
+            a=-.3*lf*mk; ca=cos(a); sa=sin(a);
+            transformed=sp+vec3(q.x,q.y*ca-q.z*sa,q.y*sa+q.z*ca);
+          }
         }
       }
       if (uFlop > 0.001 && uChow > 0.5) { // v165: นอนหมอบ — ส่วนที่จะจมพื้น (อก ท้อง ก้น ขน) ถูกกดแผ่ราบบนพื้นแทน ไม่จม ไม่ทะลุ
@@ -3153,6 +3189,39 @@ ${ccsLifeGL}
     }
     return new Float32Array(n);
   }
+  function ccsPoseEase(v) { const x=Math.max(0,Math.min(1,v)); return x*x*(3-2*x); }
+  // Three joint bind-to-pose matrices shared by skin, fur shells and shoes.
+  function ccsGreetingBones(r,signed,osc=0) {
+    const u=r.uni;
+    if(!u?.uGreeting)return;
+    u.uGreeting.value=r.chowF?signed:0;
+    if(!r.chowF||Math.abs(signed)<.0001)return;
+    const side=Math.sign(signed),v=Math.min(1,Math.abs(signed)),h=r.M.hip,
+      a=u.uLegA.value[side>0?1:0],bones=u.uArmBones.value,
+      work=r.armWork??={bind:new H(),dst:new H(),tmp:new Oe()},
+      {bind,dst,tmp}=work;
+    function segment(index,x,y,z,angle,spread) {
+      bind.set(x,y,z);
+      dst.copy(bind);
+      if(index)dst.applyMatrix4(bones[index-1]);
+      if(!index){dst.x+=side*h*.085*v;dst.y+=h*.29*v;dst.z+=h*.32*v;}
+      bones[index].makeRotationY(side*spread*v).multiply(tmp.makeRotationX(-angle*v))
+        .multiply(tmp.makeTranslation(-x,-y,-z));
+      const m=bones[index].elements;m[12]+=dst.x;m[13]+=dst.y;m[14]+=dst.z;
+    }
+    segment(0,a.z,h*1.08,a.w+h*.23,2.23,.51);
+    segment(1,a.z,h*.53,a.w,1.94,.38+osc);
+    segment(2,a.x,h*.215,a.y-h*.08,1.87,.07+osc);
+  }
+  function ccsGreetingPose(c,mode,time,side){
+    if(mode!=="paw"&&mode!=="wave"&&mode!=="highfive")return;
+    const v=ccsPoseEase((time-.12)/.58), weight=ccsPoseEase(time/.28);
+    c.sit=0;c.pl=c.pr=c.curl=c.reach=c.abd=0;
+    c.salute=side*v*(mode==="paw"?.979:1);
+    c.sway=mode==="wave"?.18*Math.sin((time-.7)*5.6)*ccsPoseEase((time-.7)/.3):0;
+    c.balance=0;c.hz=side*.29*weight;c.hy=side*.085*weight;c.hx=-.13*weight;
+    c.jaw=.12*weight;
+  }
   function z7(i, e, t) {
     let n = {
       sit: 0,
@@ -3181,6 +3250,7 @@ ${ccsLifeGL}
       hl: 0,
       hr: 0,
       nk: 0,
+      balance: 0, salute:0, sway:0,
     };
     switch (i) {
       case "sit":
@@ -3231,17 +3301,17 @@ ${ccsLifeGL}
         ((n.roll = 1), (n.rollA = 2.72 + Math.sin(e * 0.8) * 0.06), (n.paddle = 0.35), (n.hx = -0.28), (n.hz = 0.15 * t), (n.jaw = 0.55 + Math.abs(Math.sin(e * 5)) * 0.15), (n.tng = 0.55), (n.wag = 6), (n.pl = 0.5), (n.pr = 0.45), (n.curl = 1.2));
         break;
       case "paw": {   // ขอมือ: นั่งแล้วยื่นอุ้งเท้าหน้าข้างเดียว
-        let u = Math.min(1, Math.max(0, (e - 0.25) / 0.5)), v = 0.85 * u + Math.sin(e * 2.2) * 0.04 * u;
+        let u = ccsPoseEase((e-.22)/.55), v = (.90 + Math.sin(e*2.2)*.025)*u;
         (t > 0 ? (n.pr = v) : (n.pl = v), (n.sit = 1), (n.curl = 0.55), (n.hx = 0.14), (n.hz = -0.14 * t), (n.hy = 0.1 * t), (n.wag = 10), (n.jaw = 0.05));
         break;
       }
       case "highfive": {   // v217: ไฮไฟว์ — นั่ง ยกขาหน้าข้างเดียวขึ้นสูง เงยหน้ามองมือ
-        let u = Math.min(1, Math.max(0, (e - 0.2) / 0.4)), v = 1.75 * u + (e > 0.9 && e < 1.15 ? -0.25 : 0) * u;
+        let u = ccsPoseEase((e-.18)/.52), v = (1.43-.13*Math.exp(-Math.pow((e-1.03)/.18,2)))*u;
         (t > 0 ? (n.pr = v) : (n.pl = v), (n.sit = 1), (n.curl = 0.1), (n.reach = 0.45 * u), (n.hx = -0.32 * u), (n.hz = -0.1 * t), (n.wag = 16), (n.jaw = 0.5 * u));
         break;
       }
       case "wave": {   // v217: โบกมือทักทาย — นั่ง ยกขาหน้าโบกไปมา
-        let u = Math.min(1, Math.max(0, (e - 0.2) / 0.4)), v = (1.3 + Math.sin(e * 9) * 0.28) * u;
+        let u = ccsPoseEase((e-.18)/.55), v = (1.16 + Math.sin(e*7.5)*.17)*u;
         (t > 0 ? (n.pr = v) : (n.pl = v), (n.sit = 1), (n.curl = 0.4), (n.reach = 0.2 * u), (n.hx = -0.12), (n.hz = Math.sin(e * 4.5) * 0.12), (n.wag = 15), (n.jaw = 0.45 + Math.abs(Math.sin(e * 6)) * 0.2));
         break;
       }
@@ -3284,9 +3354,13 @@ ${ccsLifeGL}
         ((n.bow = 0.55), (n.hx = 0.6), (n.pl = Math.max(0, s) * 0.55), (n.pr = Math.max(0, -s) * 0.55), (n.curl = 1), (n.wag = 12), (n.jaw = 0.3));
         break;
       }
-      case "pee":   // v191: ยกขาหลังฉี่ — ตัวเอียงหลบนิดหน่อย หางนิ่ง
-        ((n.hl = t > 0 ? 0 : Math.min(1, e / 0.5)), (n.hr = t > 0 ? Math.min(1, e / 0.5) : 0), (n.hx = 0.05), (n.hy = 0.25 * t), (n.wag = 0.3), (n.jaw = 0), e > 2.2 && ((n.hl = 0), (n.hr = 0)));
+      case "pee": { // shift weight before lifting; hold and lower smoothly.
+        const lift=ccsPoseEase((e-.17)/.53)*(1-ccsPoseEase((e-1.97)/.55));
+        n.hl=t>0?0:lift; n.hr=t>0?lift:0;
+        n.balance=t*ccsPoseEase(e/.24)*(1-ccsPoseEase((e-2.34)/.26));
+        n.hx=.05; n.hy=.18*t*lift; n.wag=.3; n.jaw=0;
         break;
+      }
       case "petted": {   // v191: ถูกลูบหัว — หลับตาพริ้ม เงยหน้าดุนมือ หางส่ายเร็ว ตัวเอียงพิง
         ((n.sit = 0.8), (n.hx = -0.32 + Math.sin(e * 2.2) * 0.05), (n.hz = Math.sin(e * 1.3) * 0.18), (n.hy = Math.sin(e * 0.9) * 0.15), (n.wag = 17), (n.jaw = 0.08));
         break;
@@ -3416,6 +3490,7 @@ ${ccsLifeGL}
       FC = n.chowF && s.uFlop;
     c.flop = 0;
     // v162 เชาเชา: ท่าหมอบ = นอนแผ่ราบแบบแพนเค้ก (ขาหน้าเหยียดไปหน้า คางวางบนพื้น ตัวแบนกว้าง)
+    if(n.chowF)ccsGreetingPose(c,a.want,a.t,a.side);
     ccsAnimPre(n, a, c, e, t);   // v190: หอบ เลียปาก มองกล้อง กระโดด ว่ายน้ำ
     FC && c.lie > 0 && ((c.flop = c.lie), (c.lie = 0), (c.hx = CCS_FLOP.hx + Math.sin(a.t * 0.35) * 0.03), (c.hy = Math.sin(a.t * 0.21) * 0.12 * Math.max(0, Math.sin(a.t * 0.09))));
     for (let C of [
@@ -3441,6 +3516,7 @@ ${ccsLifeGL}
       "tng",
       "hl",
       "hr",
+      "balance", "salute", "sway",
       "nk",
     ]) {
       let P = c[C],
@@ -3495,7 +3571,7 @@ ${ccsLifeGL}
       let y0 = x - tg, ka = (v + w * y0) * dt, ex = Math.exp(-w * dt);
       ((x = tg + (y0 + ka) * ex), (v = (v - w * ka) * ex), (n.ccsJwV = v), (n.ccsJwO = x), (s.uJaw.value = Math.max(0, x)));
     }
-    let w = Math.min(1, l.sit + l.lie + l.bow + l.crouch + Math.abs(l.raise) + l.shake + l.tremble + l.bounce + l.roll);
+    let w = Math.min(1, l.sit + l.lie + l.bow + l.crouch + Math.abs(l.raise) + l.shake + l.tremble + l.bounce + l.roll + (n.chowF ? Math.max(l.hl??0,l.hr??0,l.pl??0,l.pr??0,Math.abs(l.balance??0),Math.abs(l.salute??0)) : 0));
     s.uHeadT && ((s.uHeadT.value.x = CCS_FLOP.dy * (l.flop ?? 0) - 0.05 * (l.nk ?? 0)), (s.uHeadT.value.y = CCS_FLOP.dz * (l.flop ?? 0) + 0.07 * (l.nk ?? 0)));   // v194: ยืดคอยื่นหัวลงไปกิน/ดื่ม
     s.uGnd && (i.body.updateMatrix(), r.updateMatrix(), ccsGM.multiplyMatrices(i.body.matrix, r.matrix), s.uGnd.value.set(ccsGM.elements[1], ccsGM.elements[5], ccsGM.elements[9], ccsGM.elements[13]));   // v165: พื้นในพิกัดตัวหมา
     s.uFlop && ((s.uFlop.value = l.flop), (s.uFlopR.value = CCS_FLOP.rr), (s.uFlopF.value = CCS_FLOP.pf), s.uFlopP.value.set(CCS_FLOP.yF, CCS_FLOP.yR, CCS_FLOP.sR, CCS_FLOP.sp), ((i.ccsLF = ccsLieFloor(i, l.flop)), s.uFlopQ.value.set(CCS_FLOP.rs, CCS_FLOP.lt + i.ccsLF - 0.012, i.ccsLF, CCS_FLOP.ps)), l.flop > 0.01 && (i.body.position.y += Math.sin(i.t * 1.7) * 0.003 * l.flop));   // หายใจช้า ๆ
@@ -3511,6 +3587,7 @@ ${ccsLifeGL}
         Rh.copy(r.matrix),
         vy.copy(Rh).invert(),
         s.uFootM.value.copy(vy).multiply(wy).multiply(Ty).multiply(Rh)));
+    ccsGreetingBones(n,l.salute??0,l.sway??0);
     let v = n.gait,
       _ = v ? Math.sin(v.ph * 2 + 0.8) * (0.035 + 0.06 * v.gal) * v.amp : 0,
       S = l.hx + _,

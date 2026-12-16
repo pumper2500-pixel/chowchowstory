@@ -555,7 +555,8 @@ img.ckic{width:18px;height:18px;object-fit:contain;vertical-align:-4px}
 #panel.hasdesc #pbody{display:flex;flex-direction:column;flex:1;min-height:0}
 #panel.hasdesc .descscroll{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;padding:2px 4px 6px;margin:0 -4px}
 #pbody .row[data-dk].dsel{border-color:#5cb85c!important;box-shadow:0 0 0 3px #5cb85c}
-#pbody .row[data-dk] .padfocus{outline:none!important}
+#pbody .row[data-dk].dsel .padfocus{outline:none!important}
+#pbody .row[data-song]:has(.padfocus){border-color:#5cb85c!important;box-shadow:0 0 0 3px #5cb85c}
 /* v296: กล่องคำพูดค่อย ๆ โผล่/จางหาย */
 #bubble{transition:opacity .45s ease,scale .45s cubic-bezier(.2,.9,.3,1.25);scale:.88;transform-origin:50% 100%}
 #bubble.on{scale:1}

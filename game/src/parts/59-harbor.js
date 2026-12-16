@@ -1,4 +1,11 @@
   const harbor={stalls:[],active:false,notes:[],leds:[],steam:[],beat:-1,song:0};
+  const harborTracks=[
+    {name:"คลื่นยามเย็น",icon:"🌊",genre:"ฟังสบาย",bpm:91,key:261.63,roots:[0,-3,5,7],melody:[0,4,7,11,9,7,4,2,0,4,7,12,11,7,4,2,5,9,12,16,14,12,9,7,4,2,0,-3,0,2,4,7]},
+    {name:"ดาวเหนืออ่าว",icon:"🌟",genre:"จังหวะสดใส",bpm:122,key:293.66,roots:[0,5,-3,7],melody:[7,9,12,14,12,9,7,4,5,7,9,5,4,2,0,2,7,11,14,16,14,11,9,7,5,4,2,0,2,4,7,9]},
+    {name:"ไฟร็อกริมอ่าว",icon:"🎸",genre:"Rock",bpm:146,key:164.81,roots:[0,3,5,7],melody:[0,null,7,0,10,7,3,null,3,3,10,7,12,null,10,7,5,null,12,5,15,12,10,null,7,7,14,12,10,7,3,0]},
+    {name:"หัวใจสีฟ้า",icon:"💙",genre:"Pop",bpm:112,key:261.63,roots:[0,-3,5,7],melody:[7,9,12,null,12,14,16,14,12,9,7,null,4,7,9,12,12,14,17,16,14,12,9,null,11,14,19,17,14,12,7,null]},
+    {name:"อุ้งเท้ากรูฟ",icon:"🪩",genre:"Funk",bpm:108,key:196,roots:[0,5,3,7],melody:[0,null,7,10,null,12,10,null,5,7,null,12,15,null,12,7,3,null,10,12,null,15,12,10,7,null,14,12,null,10,7,null]}
+  ];
   function harborOpen(){const hour=(j.time%1)*24;return hour>=18}
   function seaShopOpen(){const h=(j.time%1)*24;return h>=9&&h<18}
   function harborFade(rig,on,dt){
@@ -42,8 +49,8 @@
       if(ctx.state!=="running")await ctx.resume();
       if(harbor.band!==band)return;
       if(!harborOpen()||ctx.state!=="running")throw Error();
-      const tunes=[[0,4,7,11,9,7,4,2,0,4,7,12,11,7,4,2,5,9,12,16,14,12,9,7,4,2,0,-3,0,2,4,7],
-        [7,9,12,14,12,9,7,4,5,7,9,5,4,2,0,2,7,11,14,16,14,11,9,7,5,4,2,0,2,4,7,9]];
+      const track=harborTracks[k];
+      if(!track)throw Error("Unknown track");
       harbor.song=k;band.next=ctx.currentTime+.025;
       band.bus.connect(ctx.destination);
       function note(freq,t,v,len,type,drum=false){
@@ -61,19 +68,33 @@
         band.bus.gain.setTargetAtTime(Math.min(1,(18-dist)/13),now,.06);
         band.next=Math.max(now,band.next);
         while(band.next<now+.22){
-          const b=band.step++,t=band.next,step=k?.246:.33;
-          const root=(k?[0,5,-3,7]:[0,-3,5,7])[Math.floor(b/8)%4];
-          const f=(k?293.66:261.63)*2**(tunes[k][b%32]/12);
-          note(f,t,.15,step*1.9,k?"sine":"triangle");
-          note(f*2,t+.014,.037,step,"triangle");
-          if(b%2===0)note(130.81*2**(root/12),t,.14,step*2,"sine");
-          if(b%4===0)note(170,t,.16,.26,"sine",true);
-          if(b%4===2)note(620,t,.038,.12,"triangle",true);
-          band.next+=step;
+          const b=band.step++,t=band.next,step=30/track.bpm;
+          const root=track.roots[Math.floor(b/8)%4],tone=track.melody[b%32];
+          const f=track.key*2**((tone??0)/12),bass=track.key*.5*2**(root/12);
+          if(k<2){
+            note(f,t,.15,step*1.9,k?"sine":"triangle");
+            note(f*2,t+.014,.037,step,"triangle");
+            if(b%2===0)note(130.81*2**(root/12),t,.14,step*2,"sine");
+          }else if(k===2){
+            if(tone!==null){note(f,t,.09,step*.88,"sawtooth");note(f*1.5,t+.006,.038,step*.8,"triangle")}
+            if(b%2===0||b%8===7){note(bass,t,.12,step*.92,"triangle");note(bass*2,t,.053,step*.65,"square")}
+          }else if(k===3){
+            if(tone!==null){note(f,t,.12,step*1.48,"triangle");note(f*2,t+.016,.024,step*.85,"sine")}
+            if(b%2===0)note(bass,t,.13,step*1.65,"sine");
+            if(b%8===0)for(const interval of [0,root===-3?3:4,7])note(bass*2**(1+interval/12),t,.031,step*6,"triangle");
+          }else{
+            if(tone!==null)note(f*2,t,.075,step*.47,"triangle");
+            if([0,1,3,4,6,7].includes(b%8))note(bass*(b%8===6?1.5:b%8===7?2:1),t,.12,step*.63,"square");
+            if(b%2===1)for(const interval of [0,3,7,10])note(bass*2**(1+interval/12),t,.017,step*.45,"sawtooth");
+          }
+          if(b%4===0||(k===2&&b%8===5))note(170,t,.14,.20,"sine",true);
+          if(b%4===2)note(620,t,.041,.10,"triangle",true);
+          if(k>=2)note(7200,t,.009,b%2?.065:.037,"square");
+          band.next+=step*(k===4?(b%2===0?1.12:.88):1);
         }
       }
       band.timer=setInterval(schedule,70);schedule();
-      if(harbor.band===band)De("♫ "+["คลื่นยามเย็น","ดาวเหนืออ่าว"][k],1800);
+      if(harbor.band===band)De("♫ "+track.name,1800);
     }catch{if(harbor.band===band){harborStop();De("เปิดเสียงไม่สำเร็จ ลองเลือกเพลงอีกครั้ง",2400)}}
   }
   function harborPanel(title,body,actions=[]){
@@ -430,7 +451,10 @@
       rows.push({pic,name,detail,action,fn,price});
     }
     if(i===0)harborFoods.forEach(([key,name,price],n)=>{
-      add(marketIcon("steak",n),name,price+" 💰 · "+(n?"เนื้อหั่นชิ้นย่างบนกระทะร้อน หอมเกรียมพอดี":"ริบอายลายหินอ่อน ย่างถ่านแบบไม่ปรุงรส")+" · เก็บในเป้","ซื้อ",()=>{
+      const [food,water,energy]=o6[key];
+      const stats=[food&&"+"+food+"🍖",water&&"+"+water+"💧",energy&&"+"+energy+"⚡"].filter(Boolean).join(" ");
+      const note=n?"เนื้อหั่นชิ้นย่างบนกระทะร้อน หอมเกรียมพอดี":"ริบอายลายหินอ่อน ย่างถ่านแบบไม่ปรุงรส";
+      add(marketIcon("steak",n),name,price+" 💰 · "+stats+" · "+note+" · เก็บในเป้","ซื้อ",()=>{
         if(!ccsBagRoom("pk",key))return ccsBagFullMsg(true);
         if(!harborPay(price))return;
         ccsPack().push({k:key,l:name});ccsPackVis();ccsPackUI();harborCommit();qs();De("🎒 ได้รับ"+name,1800);
@@ -454,16 +478,17 @@
       add('<img class="shoppic" src="ui/menu_plushbook.webp" alt="">',"ของรางวัลงานวัด","มี "+(z.marketTickets??0)+" ใบ · สะสมตั๋วจากทั้งสองเกมเพื่อแลกของรางวัลพิเศษ","แลก",()=>fairMenu(true));
     }
     if(i===2){
-      ["คลื่นยามเย็น","ดาวเหนืออ่าว"].forEach((name,k)=>{
+      harborTracks.forEach((track,k)=>{
         const playing=harbor.band&&harbor.song===k;
-        add(k?"🌟":"🌊",name,playing?"♫ กำลังเล่น":k?"จังหวะสดใส · 122 BPM":"ฟังสบาย · 91 BPM",playing?"หยุด":"เล่น",()=>{
-          if(playing)harborStop();else harborSong(k);
-          qs();
+        add(track.icon,track.name,(playing?"♫ กำลังเล่น · ":"")+track.genre+" · "+track.bpm+" BPM",playing?"หยุด":"เล่น",async()=>{
+          if(playing)harborStop();else await harborSong(k);
+          // Keep the list and controller selection open; don't reopen a menu the player has closed.
+          if(C0()&&Ea.querySelector("[data-harbor-music]")&&harborNearby(Le[0].pos)===i)harborMenu(i);
         });
       });
     }
-    Gi(stall.label,'<p class="note" data-night-shop>18:00 – 24:00 · '+(i===2?"ฟังเพลงหน้าเวที":"💰 "+z.money)+'</p>'+rows.map((r,k)=>
-      `<div class="row" data-dk="market:${i}:${k}"><span class="ic">`+r.pic+'</span><div><b>'+r.name+'</b><small>'+r.detail+'</small></div><button data-port="'+k+'" '+(r.price>z.money?"disabled":"")+'>'+r.action+'</button></div>').join(""));
+    Gi(stall.label,'<p class="note" data-night-shop '+(i===2?'data-harbor-music':'')+'>18:00 – 24:00 · '+(i===2?'ฟังเพลงหน้าเวที <span class="padhint">· ↑↓ เลือก · Ⓐ เล่น/หยุด · Ⓑ ปิด</span>':"💰 "+z.money)+'</p>'+rows.map((r,k)=>
+      `<div class="row" ${i===2?'data-song="'+k+'"':'data-dk="market:'+i+':'+k+'"'}><span class="ic">`+r.pic+'</span><div><b>'+r.name+'</b><small>'+r.detail+'</small></div><button data-port="'+k+'" '+(r.price>z.money?"disabled":"")+'>'+r.action+'</button></div>').join(""));
     Ea.querySelectorAll("[data-port]").forEach(b=>b.onclick=()=>{
       if(harborNearby(Le[0].pos)!==i)return qs();
       rows[+b.dataset.port].fn();

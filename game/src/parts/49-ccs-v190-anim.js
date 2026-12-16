@@ -22,10 +22,24 @@
         sx = la ? la.z : sd * 0.09 * s.H,
         sz = la ? la.w : s.zB,
         y0 = s.hip * 0.9;
-      V.a.makeTranslation(sx, y0, sz).multiply(V.b.makeRotationX(-0.3 * lf)).multiply(V.m.makeRotationZ(1.15 * lf * sd));
-      lp.premultiply(V.a.multiply(V.m.makeTranslation(-sx, -y0, -sz)));
+      if (i.chowF && la) {
+        const around=(p,angle,axis)=>lp.premultiply(V.a.makeTranslation(p.x,p.y,p.z).multiply(axis==="x"?V.b.makeRotationX(angle):V.b.makeRotationZ(angle)).multiply(V.m.makeTranslation(-p.x,-p.y,-p.z)));
+        const pivot=(mix,y,zoff)=>{
+          V.v.set(la.x+(la.z-la.x)*mix,y,la.y+(la.w-la.y)*mix+zoff);
+          const f=(n.uFootOn?.value??0)*(1-Math.max(0,Math.min(1,(y-s.hip*.1)/(s.hip*.95))));
+          V.w.copy(V.v).applyMatrix4(n.uFootM.value); return V.v.lerp(V.w,f);
+        };
+        around(pivot(.25,s.hip*.24,0),.36*lf,"x");
+        around(V.v,-.53*lf*sd,"z");
+        around(pivot(.78,s.hip*.55,.035*s.H),-.72*lf,"x");
+        V.v.set(sx,y0,sz); around(V.v,.98*lf*sd,"z"); around(V.v,-.18*lf,"x");
+      } else {
+        V.a.makeTranslation(sx, y0, sz).multiply(V.b.makeRotationX(-0.3 * lf)).multiply(V.m.makeRotationZ(1.15 * lf * sd));
+        lp.premultiply(V.a.multiply(V.m.makeTranslation(-sx, -y0, -sz)));
+      }
       return;
     }
+    if (i.chowF && Math.abs(n.uGreeting?.value??0)>.0001 && m.x*n.uGreeting.value>0 && n.uFlop.value<.01) {lp.copy(n.uArmBones.value[2]);return;}
     if (!pl || (n.uFlop?.value ?? 0) > 0.01) return;
     let sd = m.x > 0 ? 1 : -1,
       lf = sd > 0 ? pl.y : pl.x;
@@ -296,7 +310,7 @@
     if (S.sw > 0.02) {
       let k = S.sw;
       let dr = a.want === "drink";   // v202: กดดื่มน้ำตอนลอยน้ำ → ก้มหน้าแตะผิวน้ำ เอาลิ้นตวัดน้ำ (ไม่ถูกท่าว่ายทับ)
-      for (let C of ["sit", "lie", "bow", "crouch", "roll", "raise", "pl", "pr", "reach"]) c[C] *= 1 - k;
+      for (let C of ["sit", "lie", "bow", "crouch", "roll", "raise", "pl", "pr", "reach", "hl", "hr", "balance", "salute"]) c[C] *= 1 - k;
       dr ? ((c.hx = c.hx * (1 - k) + 0.3 * k), (c.nk = 0.6)) : ((c.hx = c.hx * (1 - k) - 0.34 * k), (c.jaw = 0), (c.tng *= 1 - k));   // v202: ว่ายน้ำหุบปาก (หัวพ้นน้ำแบบหมาจริง)
       c.wag = 1.5;
     }
@@ -359,7 +373,15 @@
       ((b.rotation.x += 0.2 * q), (b.position.y -= 0.03 * q), (b.rotation.z += Math.sin(i.t * 30) * 0.03 * q));
     }
     (S.wex ?? 0) > 0 && (b.rotation.x -= 0.14 * Math.sin((S.wex / 0.6) * Math.PI));
-    a.want === "pee" && (b.rotation.z -= 0.07 * a.side * Math.min(1, a.t / 0.5) * (a.t > 2.2 ? 0 : 1));
+    if (i.chowF) {
+      // Lean into the supporting legs. hT builds the foot-lock matrix after this step.
+      const hind=l.balance??0;
+      const front=l.salute??0;
+      const shift=hind*.075+front*.075;
+      b.rotation.z+=shift; b.position.x-=shift*i.M.H*.62;
+      // Small forward weight transfer for the three-legged rear-paw stance.
+      b.position.z+=Math.abs(hind)*i.M.H*.022;
+    } else if (a.want === "pee") b.rotation.z -= .07*a.side*Math.min(1,a.t/.5)*(a.t>2.2?0:1);
     P && (ccsCarryTick(i, e), ccsHoldTick(i, e));
     if (S.land > 0) {
       S.land -= e;
