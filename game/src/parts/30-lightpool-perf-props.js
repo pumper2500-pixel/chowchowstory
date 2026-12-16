@@ -165,10 +165,10 @@
           if ((n++, (s += a), (r -= a), s < 2)) return;
           let c = n / s;
           if (((n = 0), (s = 0), r > 0)) return;
-          c < (pa?28:54) && o > e
+          c < (pa?28:57) && o > e
             ? (this.low = (this.low ?? 0) + 1) >= 2 &&
               ((o = Math.max(e, o - (c < 30 ? 0.2 : 0.1))), t(o), (r = 4), (this.low = 0), (this.high = 0))
-            : c > 59 && o < i
+            : c > 59 && o < i && (pa || o < .94)
               ? (this.high = (this.high ?? 0) + 1) >= 5 && ((o = Math.min(i, o + 0.1)), t(o), (r = 10), (this.high = 0), (this.low = 0))
               : ((this.low = 0), (this.high = 0));
         },

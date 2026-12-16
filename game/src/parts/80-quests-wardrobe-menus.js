@@ -2688,30 +2688,87 @@
       e + s
     );
   }
-  function ek() {
-    // v79: คอมไพล์ shader ล่วงหน้าทุกเครื่อง (รวมมือถือ) ทีละร้าน ให้สถานะไฟ/หมอกตรงกับตอนอยู่ในร้านจริง
-    // ไม่งั้นเข้าร้านครั้งแรกเกมค้าง (มือถือคอมไพล์ใหม่ ~70 shader ตอนเข้าถูกจังมาร์ท)
-    // compile ไม่อัปโหลดภาพ จึงไม่กินหน่วยความจำการ์ดจอ
-    let i = performance.now(),
-      e = 0;
-    try {
-      e = dn.compile(K, Lt).size;
-      // ในร้านมี 3 แบบ: วาดลงจอ, วิวนอกหน้าต่างร้าน (UC → render target VE), ภาพภายในร้านบนกระจกหน้าร้าน (x6 → render target ไม่มีหมอก)
-      // render target ใช้สี linear + ไม่ tone map → shader คนละตัวกับวาดลงจอ ต้องคอมไพล์แยก
-      let t = K.fog,
-        n = (o) => {
-          (dn.setRenderTarget(VE), (e += dn.compile(K, o).size), (K.fog = null), (e += dn.compile(K, o).size), (K.fog = t), dn.setRenderTarget(null));
-        };
-      n(Lt);
-      for (let o of _r) {
-        let s = !o.parent;
-        (s && K.add(o), (e += dn.compile(K, Lt).size), n(Lt), s && K.remove(o));
-      }
-    } catch (t) {
-      console.warn("prewarm", t);
-    }
-    console.log(`[perf] prewarm ${dn.info.programs.length} shaders (${e} materials) \xB7 ${(performance.now() - i) | 0}ms`);
-  }
+  const gpuFrame=()=>new Promise(resolve=>requestAnimationFrame(resolve));
+async function gpuCheck(){
+ const gl=dn.getContext(),ext=gl.getExtension('KHR_parallel_shader_compile');
+ for(const p of [...dn.info.programs]){
+   if(!p.program)continue;
+   while(ext&&!gl.getProgramParameter(p.program,ext.COMPLETION_STATUS_KHR)){
+     if(gl.isContextLost())throw Error('WebGL context lost');
+     await gpuFrame();
+   }
+   if(!gl.getProgramParameter(p.program,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(p.program)||'Shader link failed');
+ }
+}
+async function ek(){
+ const label=it('scenePercent').previousSibling;
+ label.textContent='เตรียม Shader ';
+ const target=dn.getRenderTarget(),fog=K.fog;
+ TH();
+ for(const [index,root] of [null,..._r].entries()){
+   const attach=root&&!root.parent;
+   try{
+     if(attach)K.add(root);
+     dn.compile(K,Lt);
+     dn.setRenderTarget(VE);
+     dn.compile(K,Lt);
+     K.fog=null;
+     dn.compile(K,Lt);
+   }finally{
+     K.fog=fog;
+     dn.setRenderTarget(target);
+     if(attach)K.remove(root);
+   }
+   if(index%3===0)await gpuFrame();
+ }
+ ccsLoading(96);
+ await gpuCheck();
+ label.textContent='เตรียมฉากและแสงเงา ';
+ const cam=Lt.clone();
+ try{
+   dn.setRenderTarget(VE);
+   for(let i=0;i<(pa?1:4);i++){
+     cam.quaternion.copy(Lt.quaternion);
+     cam.rotateOnWorldAxis(new H(0,1,0),i*Math.PI/2);
+     dn.render(K,cam);
+     await gpuFrame();
+   }
+ }finally{dn.setRenderTarget(target)}
+ ccsLoading(97);
+ rE?S0.render():dn.render(K,Lt);
+ await gpuCheck();
+ label.textContent='ตรวจความพร้อม GPU ';
+}
+let ccsFirstFramePending=false,stableFrames=0,lastPrograms=-1;
+function ccsFirstFrameRendered(){
+ if(!ccsFirstFramePending)return;
+ const count=dn.info.programs.length;
+ stableFrames=count===lastPrograms?stableFrames+1:0;
+ lastPrograms=count;
+ if(stableFrames<2)return;
+ ccsFirstFramePending=false;ccsLoading(99);
+ const gl=dn.getContext(),sync=gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE,0);
+ gl.flush();
+ (async()=>{
+   try{
+     await gpuCheck();
+     if(!sync)throw Error('GPU fence unavailable');
+     while(true){
+       const state=gl.clientWaitSync(sync,0,0);
+       if(state===gl.WAIT_FAILED||gl.isContextLost())throw Error('GPU wait failed');
+       if(state!==gl.TIMEOUT_EXPIRED)break;
+       await gpuFrame();
+     }
+     if(count!==dn.info.programs.length){ccsFirstFramePending=true;return}
+     it('scenePercent').previousSibling.textContent='พร้อมเล่น ';
+     ccsLoading(100);it('start').disabled=false;document.body.classList.add('ready');
+   }catch(err){
+     console.error(err);
+     it('scenePercent').previousSibling.textContent='GPU ไม่พร้อม กรุณาโหลดใหม่ ';
+   }finally{if(sync)gl.deleteSync(sync)}
+ })();
+}
+
   var N6 = 0,
     tk = 0,
     G6 = !1,
@@ -2723,7 +2780,7 @@
         let t = QC();
         ((G6 = !0), KC(), console.log(`[perf] merged ${t} loose meshes \xB7 cull ${E1.length}`));
       }
-    if ((g1?.update(i, Le[0]?.pos ?? Lt.position, Se ? Se.origin : null), $p?.tick(i), (N6 -= i) > 0)) return;
+    if ((g1?.update(i, Le[0]?.pos ?? Lt.position, Se ? Se.origin : null), j.started && $p?.tick(i), (N6 -= i) > 0)) return;
     N6 = 0.4;
     let e = Lt.position;
     {

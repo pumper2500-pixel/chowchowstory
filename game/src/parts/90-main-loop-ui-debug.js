@@ -4873,25 +4873,6 @@
       Vt.stroke(),
       Vt.restore());
   }
-  let ccsFirstFramePending=false;
-  function ccsFirstFrameRendered(){
-    if(!ccsFirstFramePending)return;
-    ccsFirstFramePending=false;
-    const gl=dn.getContext(), fence=gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE,0);
-    gl.flush();
-    function ready(){
-      if(gl.isContextLost()){ccsFirstFramePending=true;return;}
-      if(fence&&gl.clientWaitSync(fence,0,0)===gl.TIMEOUT_EXPIRED){
-        requestAnimationFrame(ready);
-        return;
-      }
-      if(fence)gl.deleteSync(fence);
-      it("start").disabled=false;
-      document.body.classList.add("ready");
-      ccsLoading(100);
-    }
-    requestAnimationFrame(ready);
-  }
   function ccsLoading(percent) {
     it("sceneLoading").value = percent;
     it("scenePercent").textContent = percent + "%";
@@ -5340,7 +5321,10 @@
       ccsSafe(ccsWInit),   // v183: สร้างระบบหยดน้ำก่อนคอมไพล์ shader ล่วงหน้า → กระโดดลงน้ำครั้งแรกไม่กระตุก
       ccsLoading(95),
       await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))),
-      ek(),
+      await ek().catch(error => {
+        it("scenePercent").previousSibling.textContent = "เตรียมภาพไม่สำเร็จ กรุณาโหลดใหม่ ";
+        throw error;
+      }),
       ccsLoading(98));
     {
       let n = setInterval(() => {
