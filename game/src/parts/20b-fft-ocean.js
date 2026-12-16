@@ -192,11 +192,11 @@
       const w = Math.max(.35, Math.min(1.7, wind));
       const energy=Math.max(.35,Math.min(1.7,swell));
       windScale.value=w;
-      amps[0].value=.17+.22*energy;
-      amps[1].value=.15+.46*w;
+      amps[0].value=.12+.13*energy;
+      amps[1].value=.13+.29*w;
       amps[2].value=.38+.22*w;
-      chops[0].value=1.35+.28*energy;
-      chops[1].value=1.02+.21*w;
+      chops[0].value=1.04+.17*energy;
+      chops[1].value=.94+.14*w;
       const gap = out.last === null ? Infinity : t - out.last;
       // Seed foam at the current crest after a pause instead of replaying 17 FFT frames.
       if (gap < -.001 || gap > .5) out.step(t,.22,true);

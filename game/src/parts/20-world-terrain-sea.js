@@ -126,7 +126,7 @@ vec4 ripS(vec2 xz){
       const alignment=(kx*dir.x+kz*dir.z)/k;
       const exposure=n===0?0:Math.min(.6,k*.48);
       ccsBandGain[n]=(1+(ratio-1)*short)*(1+exposure*alignment)
-        *(1+squallEnergy*(n===0?.39:n===1?.09:-.32));
+        *(1+squallEnergy*(n===0?.14:n===1?.07:-.16));
     }
     const swimmer=Le[0]?.pos;
     if(swimmer && !Se && j.wade>.15)ccsWaterContact.copy(swimmer);
@@ -351,13 +351,14 @@ vec4 ripS(vec2 xz){
   // Gravity waves travel towards the coast at dispersion-dependent speeds.
   // The same terms drive the GPU surface and the CPU buoyancy samples.
   var ccsOceanWaves = [
-    [0.15, -1, 36, 0.66, 0.6],
-    [-0.47, -1, 18, 0.30, 2.3],
-    [-1, -.38, 24.7, .125, 1.7],
-    [.93, -.51, 15.3, .095, 5.1],
-    [0.63, -1, 10.5, 0.20, 4.6],
-    [-0.9, -0.5, 6.5, 0.075, 0.2],
-    [0.86, -0.55, 4.2, 0.043, 3.5],
+    // Long shoreward sets, then increasingly dispersed wind ripples.
+    [0.15, -1, 36, .43, .6],
+    [.034, -1, 23.7, .185, 2.3],
+    [.29, -1, 16.4, .104, 1.7],
+    [-.18, -1, 12.3, .061, 5.1],
+    [.36, -1, 8.9, .045, 4.6],
+    [-.52, -1, 6.5, .029, .2],
+    [.73, -1, 4.2, .016, 3.5],
   ].map(([x, z, length, amplitude, phase]) => {
     const magnitude = Math.hypot(x, z), k = 2 * Math.PI / length;
     return [x / magnitude * k, z / magnitude * k, Math.sqrt(9.81 * k), amplitude, phase, k, ccsOceanSmooth(.25,1.3,k)];
@@ -374,7 +375,7 @@ vec4 ripS(vec2 xz){
     float d = p.y - ${Rt.toFixed(1)};
     float shoal = smoothstep(-0.6, 4.7, d) * (0.52 + 0.48*smoothstep(6.0, 23.0, d));
     float breakZone = smoothstep(0.0, 3.0, d) * (1.0 - smoothstep(6.0, 18.0, d));
-    float groups = 0.79 + 0.21*sin(p.x*0.039 - p.y*0.062 - uT*0.51);
+    float groups = 0.90 + 0.10*sin(p.x*0.039 - p.y*0.062 - uT*0.51);
     float pier = 1.0 - 0.53*(1.0 - smoothstep(1.9, 6.8, abs(p.x)))*(1.0 - smoothstep(23.0, 29.0, d));
     float depthLimit = mix(.26,1.0,smoothstep(.4,10.0,d));
     return depthLimit * (shoal + 0.23*breakZone) * groups * pier * clamp(uSea, 0.45, 1.85);
@@ -382,8 +383,8 @@ vec4 ripS(vec2 xz){
   vec3 oceanWave(vec2 p) {
     vec3 wave = vec3(0.0);
     float size = 1.0;
-      float sharp=mix(.29,.49,smoothstep(.4,1.75,uWindSea))*smoothstep(0.,9.,p.y-${Rt.toFixed(1)});
-      sharp=mix(.36,sharp,smoothstep(3.,12.,p.y-${Rt.toFixed(1)}));
+      float sharp=mix(.12,.21,smoothstep(.4,1.75,uWindSea))*smoothstep(0.,9.,p.y-${Rt.toFixed(1)});
+      sharp=mix(.19,sharp,smoothstep(3.,12.,p.y-${Rt.toFixed(1)}));
     vec2 sizeGradient = vec2(0.0);
     ${ccsOceanWaves.map(([x, z, omega, amplitude, offset], index) => `{
       vec2 k = vec2(${x.toFixed(9)}, ${z.toFixed(9)});
@@ -397,6 +398,10 @@ vec4 ripS(vec2 xz){
       float response=uBandGain[${index}];
       wave += a * response * vec3(s + sharp*(s*s - 0.5), k * c*(1.0 + 2.*sharp*s));
     }`).join("\n")}
+    float offshore=smoothstep(6.,26.,p.y-${Rt.toFixed(1)});
+    float weight=1.-.62*offshore;
+    sizeGradient*=weight;
+    size=mix(1.,size,weight);
     return vec3(size*wave.x, size*wave.yz+wave.x*sizeGradient)*oceanScale(p);
   }
   float oceanBed(float z) {
@@ -414,11 +419,11 @@ vec4 ripS(vec2 xz){
     const smooth = ccsOceanSmooth;
     const shoal = smooth(-0.6, 4.7, d) * (0.52 + 0.48 * smooth(6, 23, d));
     const breakZone = smooth(0, 3, d) * (1 - smooth(6, 18, d));
-    const groups = 0.79 + 0.21 * Math.sin(x * 0.039 - z * 0.062 - time * 0.51);
+    const groups = 0.90 + 0.10 * Math.sin(x * 0.039 - z * 0.062 - time * 0.51);
     const pier = 1 - 0.53 * (1 - smooth(1.9, 6.8, Math.abs(x))) * (1 - smooth(23, 29, d));
     const depthLimit = .26 + .74 * smooth(.4,10,d);
     const scale = depthLimit * (shoal + 0.23 * breakZone) * groups * pier * Math.max(0.45, Math.min(1.85, uniforms.uSea.value));
-    const sharp=.36+((.29+.2*smooth(.4,1.75,uniforms.uWindSea.value))*smooth(0,9,d)-.36)*smooth(3,12,d);
+    const sharp=.19+((.12+.09*smooth(.4,1.75,uniforms.uWindSea.value))*smooth(0,9,d)-.19)*smooth(3,12,d);
     let height = 0;
     for(let n=0;n<ccsOceanWaves.length;n++){
       const [kx,kz,omega,amplitude,offset]=ccsOceanWaves[n];
@@ -431,7 +436,7 @@ vec4 ripS(vec2 xz){
     const id=Math.floor(cycle), slot=((id%64)+64)%64;
     const sizes=ccsSwellBank.values;
     const size=sizes[slot]+(sizes[(slot+1)%64]-sizes[slot])*smooth(0,1,cycle-id);
-    return Ph + height * scale * size;
+    return Ph + height * scale * (1+(size-1)*(1-.62*smooth(6,26,d)));
   }
 
   function ccsOceanSmooth(start, end, value) {
@@ -698,9 +703,14 @@ vec4 ripS(vec2 xz){
           float surf = (clamp(.9-shore/(surfW*.9),0.0,.9) + smoothstep(.7,.98,pulse)*clamp(1.0-shore/(surfW*2.8),0.0,1.0)*.6)
             *(1.0-step(63.0,shore))*clamp(.55+.45*uSea,.6,1.4);
           // Wind strips foam off the highest breaking faces, leaving gaps between sets.
-          float breaker=smoothstep(.58,.96,storm)*smoothstep(4.,17.,d)
-            *smoothstep(.48,1.38,vH+.45*(lace3-.5));
-          whitecap=max(whitecap,breaker*(.54+.43*lace3));
+          // Follow the leading shoulder of the primary wave, not absolute elevation.
+          float front=dot(vBase,vec2(${ccsOceanWaves[0][0].toFixed(9)},${ccsOceanWaves[0][1].toFixed(9)}))
+            -uT*${ccsOceanWaves[0][2].toFixed(9)}+${ccsOceanWaves[0][4].toFixed(2)};
+          float edge=sin(front-.19+.24*(foamNoise-.5));
+          float breaker=smoothstep(.58,.96,storm)*smoothstep(8.,22.,d)
+            *smoothstep(.963,.997,edge)*smoothstep(.21,.53,swell.x/max(.55,uSea))
+            *smoothstep(.36,.72,lace3+.26*(foamNoise-.5))*(1.-smoothstep(60.,195.,distanceToEye));
+          whitecap=max(whitecap,breaker*(.18+.52*broken+.18*lace));
           float fnew = clamp(whitecap + surf*(.55+.5*lace3)*smoothstep(1.0,6.0,d), 0.0, 1.1);
           if(fnew>.001 || residue>.001){
             vec2 qa = vec2(dot(vBase,vec2(.989,.149))*.55, dot(vBase,vec2(-.149,.989))*1.5);   // ฟองยืดไปตามแนวสันคลื่น

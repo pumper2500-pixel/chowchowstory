@@ -767,6 +767,7 @@ vObj = position;`,
         uAmp: { value: 0 },
         uWag: { value: 0 },
         uJaw: { value: 1 },
+        uKhaotomMuzzle: { value: 0 },
         uHeadY: { value: 0 },
         uHeadX: { value: 0 },
         uHeadZ: { value: 0 },
@@ -1290,6 +1291,7 @@ attribute float aT;
 #ifdef FUR_SHELL
 varying float vFm, vRear;
 #endif
+uniform float uKhaotomMuzzle;
 uniform float uChow, uPhase, uAmp, uWag, uJaw, uHip, uZF, uZB, uZMid, uTailZ, uTailY, uTailY1, uTailPZ, uNoseY, uNoseZ, uH, uL, uHeadY, uHeadX, uHeadZ, uFrontC, uRearC, uScr, uScrPh, uGal, uFootOn, uPawF, uPuff, uFurLen, uShellK, uFurT, uHX, uTailSep; uniform vec3 uNeck, uFurVel, uTailRoot, uNose3, uEyeL, uEyeR; uniform mat4 uFootM, uArmBones[3]; uniform float uGreeting; uniform vec4 uLegA[4]; uniform float uFlop, uFlopR, uFlopF; uniform vec2 uHeadT; uniform vec4 uFlopP, uGnd, uFlopQ, uPawLift, uHindLift; varying float vGndH; uniform float uShoe3D, uMouthIn; uniform vec4 uHatCut; uniform vec3 uHatC; uniform float uHatHole; uniform float uHatSec[16]; uniform float uGlass, uMuz, uChinF;
 uniform float uPat, uBlink; uniform vec4 uEarA; uniform vec3 uEarC0, uEarC1;
 uniform vec3 uBelly;
@@ -1436,6 +1438,13 @@ vec3 ccsFoldN(vec3 n, vec4 f) { float c = cos(f.x), s = sin(f.x); return vec3(n.
           float lowB = 1.0 - smoothstep(uHip * 0.45, uHip * 1.4, position.y);
           off.x += position.x * 0.2 * uFlop * lowB * (1.0 - hw);
           off.y -= max(position.y - uHip * 0.5, 0.0) * 0.07 * uFlop * (1.0 - hw);
+        }
+        // Profile E in chow.glb bind space, shared by skin and fur before jaw rotation.
+        if (uKhaotomMuzzle > 0.0) {
+          float muzzleE = smoothstep(.505, .65, position.z)
+            * (1.0 - smoothstep(.88, .97, position.y))
+            * (1.0 - smoothstep(.092, .166, abs(position.x)));
+          off += muzzleE * vec3(.36 * (position.x - .004), .216 * (position.y - .85), .025);
         }
         transformed += off * uChow;
         if (uPat > 0.5) transformed += normalize(normal) * (0.014 * uH) * ccsWearM(position, 0.02);   // v188: เสื้อหนาคลุมทับขน (ไม่แปะติดผิวเหมือนทาสี)   // v145: ฟูถึงฝ่าเท้า (เดิมขอบล่างไม่ฟู → เห็นเป็นขอบสีส้มสว่างใต้เท้า)

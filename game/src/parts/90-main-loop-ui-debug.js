@@ -767,6 +767,7 @@
     }
     if(!Se && !j.sleeping && Math.abs(i.pos.x-41)<1.22 && Math.abs(i.pos.z-(Rt+90.5))<1.12)
       return nt("🔭 เข้าประภาคารชมวิว",ccsLookoutEnter);
+    if(keeperAction(i.pos))return;
     ccsClawDaily();
     let e = i.pos;
     if (typeof ccsLifeActTop == "function" && ccsLifeActTop(i)) return;   // v217: บทเรียน/สตูดิโอ/ฟุตบอล มาก่อนทุกอย่าง

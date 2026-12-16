@@ -207,6 +207,7 @@
     }
     ccsLH.lantern=lantern;
     buildKeeperHouse(i);
+    keeperBuild(i);
     i.add(tower);
     ccsLH.lampM = lamp;
     ccsLH.windowM = windowMat;
@@ -243,6 +244,7 @@
   }
   function ccsLighthouseTick(i) {
     ccsLH.houseTick?.(i);
+    keeperTick(i);
     if(ccsLH.lantern)ccsLH.lantern.emissiveIntensity=1.6*(1-h0.daylight.value);
     if (!ccsLH.g) return;
     const sun = Math.sin((j.time-.25)*Math.PI*2);
@@ -1875,6 +1877,7 @@
         n = Fc()
           ? ui(i === 0 ? (z.coat ?? "orange") : OA[i - 1], i === 0 ? 0.8 : 0.72)
           : Py(e, t, i === 0 ? 0.76 : 0.68);
+      if (i === 0 && n.uni?.uKhaotomMuzzle) n.uni.uKhaotomMuzzle.value = 1;
       K.add(n.root);
       let s = i === 0 ? new H(-30, 0, 12) : new H(y6[i - 1][0], 0, y6[i - 1][1]);
       Le.push({ rig: n, pos: s, found: i === 0, idx: i, face: 1, phase: Math.random() * 6, dir: null, spd: 0 });
@@ -3003,7 +3006,47 @@
       let s = Math.min(0.1, e);
       (lC(s, Le[0]), pC(s, Le[0]), Q4(s, Le[0]), sT(s, Le[0]), FC(s, Le[0]), BC(s, Le[0]), oC(s), j.started && p0());
     }
-    (nk(Math.min(0.1, e)), rE ? S0.render() : dn.render(K, Lt), ccsSnapTick(Math.min(0.1, e)), ccsSnapAfterRender(), ccsFaceRT(), ccsFirstFrameRendered(), requestAnimationFrame(U4));
+    (nk(Math.min(0.1, e)), cityDraw(), ccsSnapTick(Math.min(0.1, e)), ccsSnapAfterRender(), ccsFaceRT(), ccsFirstFrameRendered(), requestAnimationFrame(U4));
+  }
+  // Cull complete rigs for this camera only. Restore before portraits and snapshots.
+  const cityFrustum=new sr(),cityVP=new Oe(),cityBounds=new Sn(),cityHidden=[];
+  let cityShadowAt=-Infinity;
+  function cityDraw(){
+    const shadow=dn.shadowMap,auto=shadow.autoUpdate;
+    if(!j.started||Se||ccsLookout||Lt.parent){
+      cityShadowAt=-Infinity;
+      return rE?S0.render():dn.render(K,Lt);
+    }
+    const now=performance.now();
+    const refresh=shadow.needsUpdate||!ii.shadow.map||now-cityShadowAt>=40;
+    if(refresh)cityShadowAt=now;
+    else shadow.autoUpdate=false;
+    Lt.updateMatrixWorld();
+    cityVP.multiplyMatrices(Lt.projectionMatrix,Lt.matrixWorldInverse);
+    cityFrustum.setFromProjectionMatrix(cityVP);
+    try{
+      for(let list=0;list<2;list++){
+        const people=list?wi:Nn;
+        for(let k=0;k<people.length;k++){
+          const root=people[k].rig.root;
+          if(!root.visible||root.parent!==K)continue;
+          const d=root.position.distanceToSquared(Lt.position);
+          // The shadow camera spans 52m. Keep nearby casters on update frames.
+          if(d<64||(refresh&&d<48*48))continue;
+          cityBounds.center.copy(root.position);
+          cityBounds.radius=4;
+          if(!cityFrustum.intersectsSphere(cityBounds)){
+            root.visible=false;
+            cityHidden.push(root);
+          }
+        }
+      }
+      if(rE)S0.render();else dn.render(K,Lt);
+    }finally{
+      shadow.autoUpdate=auto;
+      for(let k=0;k<cityHidden.length;k++)cityHidden[k].visible=true;
+      cityHidden.length=0;
+    }
   }
   var rn = { list: [], t: 0, rebuild: 0, fade: new Map(), ray: new Ls(), lift: !1, ro: 0 },
     $A = 0.14;
