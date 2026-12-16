@@ -104,6 +104,7 @@ export default function AccountPage() {
             {sync === "error" && syncError && <p className="form-msg bad" style={{ fontFamily: "monospace", fontSize: 12.5 }}>{syncError}</p>}
             <button className="btn signout" type="button" onClick={async () => { await supabase.auth.signOut(); showToast("ออกจากระบบแล้ว"); }}>ออกจากระบบ</button>
           </div>
+          {pending !== null && <Link href="/sim/?admin=1" className="card admin-link">🛠️ เข้าเกมแบบ Admin · เวลาและสภาพอากาศ</Link>}
           {pending !== null && (
             <Link href="/review/" className="card admin-link">🛠️ คิวรออนุมัติ (รูป + ความทรงจำ) <b>{pending}</b></Link>
           )}
