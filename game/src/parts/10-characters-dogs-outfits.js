@@ -834,6 +834,7 @@ vObj = position;`,
         uHatSec: { value: new Array(16).fill(2) },   // v191: ขอบล่างของหมวกจริงรอบหัว 16 ทิศ (ตัดขนเฉพาะใต้ตัวหมวก)
         uBlink: { value: 0 },                     // v188: เปลือกตา 0 = ลืม · 1 = หลับ
         uLidC: { value: new ae(13140540) },
+        uMuzzleInk: { value: new H() },
         uChinK: { value: 1 },
         uEarA: { value: new Kt(0, 0, 0, 0) },     // v188: หู (ก้ม/เอียง) ซ้าย xy · ขวา zw
         uEarC0: { value: new H(...(s.geo?.userData?.ccsEarC?.[0] ?? [0, -9, 0])) },
@@ -871,7 +872,7 @@ vObj = position;`,
             `#ifdef FUR_SHELL
 varying float vFm, vRear;
 #endif
-uniform float uRecolor, uChow, uNoseY, uNoseZ, uH, uL, uHip, uZF, uZB, uZMid, uTailZ, uTailY, uTailY1, uPat, uShoeOn, uShoeStyle, uDirt, uWet, uWetY, uShellK, uFurDen, uFurFlat; uniform vec3 uDark, uLight, uShirt, uShirt2, uShoe, uNose3, uEyeL, uEyeR; varying float vCav; uniform vec3 uWrk; varying vec3 vPosM; varying float vMouth; varying vec4 vFix; varying float vJawS; float browShV = 0.0;
+uniform vec3 uMuzzleInk; uniform float uRecolor, uChow, uNoseY, uNoseZ, uH, uL, uHip, uZF, uZB, uZMid, uTailZ, uTailY, uTailY1, uPat, uShoeOn, uShoeStyle, uDirt, uWet, uWetY, uShellK, uFurDen, uFurFlat; uniform vec3 uDark, uLight, uShirt, uShirt2, uShoe, uNose3, uEyeL, uEyeR; varying float vCav; uniform vec3 uWrk; varying vec3 vPosM; varying float vMouth; varying vec4 vFix; varying float vJawS; float browShV = 0.0;
 uniform float uJaw; uniform vec4 uHatCut, uColN; uniform vec3 uHatC, uLidC, uColC; uniform float uHatHole, uBlink, uChinK, uChinF; uniform float uHatSec[16];
 vec3 ccsLidE = vec3(0.0); float ccsGarW = 0.0, ccsGarR = 0.88; vec2 ccsGarD = vec2(0.0); vec3 ccsGarS = vec3(0.0);
 uniform vec3 uBelly;
@@ -1013,6 +1014,15 @@ vec3 ccsBumpN(vec3 sp, vec3 sn, vec2 dH, float fd) {   // v188: ผิวผ้�
           base = mix(fur, uDark * 0.1 + c0 * 0.4, keep);
         }
         if (uRecolor < 0.5 && uChow > 0.5) { float chin2 = muz * (1.0 - smoothstep(-0.15 * uH, -0.118 * uH, mq.y)) * (1.0 - smoothstep(0.06, 0.22, l)) * uChinK; base = mix(base, uLidC * (0.5 + 0.6 * l), chin2 * 0.75); }   // v188: คางขนส้ม ไม่ดำ
+        // Original painted sole in bind space, independent of the coat palette.
+        if (uChow > .5 && uShoeOn < .5 && vPosM.y < .092*uHip) {
+          float sole = 1.0 - smoothstep(.035,.092,vPosM.y/uHip);
+          float pad = sole*(1.0-smoothstep(.068,.135,l));
+          #ifdef FUR_SHELL
+          if (pad > .28) discard;
+          #endif
+          base = mix(base,vec3(.012,.010,.012)+.14*min(l,.10),pad);
+        }
         base = mix(base, vec3(0.035, 0.03, 0.035) * (0.8 + 1.2 * l), noseM);   // จมูกดำเรียบ (เงาวาวตามผิวเดิม)
         float clz = 0.0, chinExterior = 0.0;
         if (uChow > 0.5) {   // v202: หุบปาก → ริมฝีปากล่าง/ใต้ปากเป็นขนคางสีเดียวกับหน้า (ไม่เห็นแถบม่วงดำเหมือนอ้าปากค้าง)
@@ -1211,6 +1221,18 @@ vec3 ccsBumpN(vec3 sp, vec3 sn, vec2 dH, float fd) {   // v188: ผิวผ้�
             diffuseColor.rgb = mix(diffuseColor.rgb, c, ccsGarW);
           }
           if (wm < 0.5) diffuseColor.rgb *= 1.0 - 0.22 * smoothstep(0.08, 0.5, wOut);              // ขอบเสื้อทอดเงาลงบนขนรอบ ๆ
+        }
+        // Only the original orange coat may receive the player's muzzle pigment.
+        if(uChow>.5 && uRecolor<.5 && vMouth<.5 && dot(uMuzzleInk,uMuzzleInk)>0.){
+          vec3 mp=(vPosM-uNose3)/vec3(uL,uH,uL);
+          float front=smoothstep(-.151,-.066,mp.z);
+          float nose=1.-smoothstep(.72,1.06,length(mp/vec3(.046,.041,.057)));
+          float muzzle=1.-smoothstep(.57,1.08,length(vec2(mp.x/.115,(mp.y+.06)/.105)));
+          float jaw=1.-smoothstep(.67,1.12,length(vec2(mp.x/.098,(mp.y+.149)/.057)));
+          float low=smoothstep(.102,.134,-mp.y);
+          float ink=mix(muzzle*(1.-low)*uMuzzleInk.y+jaw*low*uMuzzleInk.z,uMuzzleInk.x,nose)*front;
+          vec3 charcoal=vec3(.009,.008,.009)+diffuseColor.rgb*.014;
+          diffuseColor.rgb=mix(diffuseColor.rgb,charcoal,1.-pow(1.-clamp(ink,0.,1.),2.4));
         }
         // รองเท้า: 0 แบบเดิม (ปลายเท้า) \xB7 1 บูตยางกันร้อน \xB7 2 บูตหนังขุดดิน \xB7 3 ผ้าใบวิ่งสายฟ้า
         if (uShoeOn > 0.5) {
@@ -1548,6 +1570,8 @@ vec3 ccsFoldN(vec3 n, vec4 f) { float c = cos(f.x), s = sin(f.x); return vec3(n.
           fm *= 2.15 * (1.0 + 0.15 * smoothstep(0.35, 1.0, aT));   // v180: ขนหางยาวเท่า ๆ กันทั้งพวง เต็มฟู (ไม่แหลมเฉพาะปลาย)   // v165: หางพวงขนยาวฟูเป็นเส้นแหลม ๆ (ยาวขึ้นไปทางปลาย)
           #endif
         }
+        // Taper neighbouring hairs at their roots so they cannot cross the sole.
+        fm *= mix(1.,smoothstep(.095,.195,position.y/uHip),uChow);
         vFm = fm;
         float fl = uShellK * uFurLen * uH * fm;
         transformed += nn * fl;
@@ -3404,11 +3428,6 @@ ${ccsLifeGL}
       case "dance": {   // v217: เต้น — นั่งชันตัว ยกขาหน้าสลับซ้ายขวาตามจังหวะ ส่ายหัว
         let b = Math.sin(e * 7.5), u = Math.min(1, e / 0.4);
         ((n.sit = 1), (n.pl = Math.max(0, b) * 1.25 * u), (n.pr = Math.max(0, -b) * 1.25 * u), (n.curl = 0.5), (n.hx = -0.35), (n.hz = b * 0.22), (n.hy = Math.sin(e * 3.75) * 0.25), (n.bounce = 1), (n.wag = 18), (n.jaw = 0.6 + Math.abs(b) * 0.3));
-        break;
-      }
-      case "patpaw": {   // v205: ลูบหัวเพื่อน — ยกขาหน้า (จากท่าขอมือ) ยื่นไปแตะหัวเพื่อนแล้วลูบขึ้นลงเบา ๆ
-        let u = Math.min(1, Math.max(0, (e - 0.2) / 0.45)), v = (1.45 + Math.sin(e * 6.5) * 0.22) * u;
-        (t > 0 ? (n.pr = v) : (n.pl = v), (n.sit = 0.3), (n.curl = 0.15), (n.reach = 1.1 * u), (n.hx = 0.36), (n.hz = -0.1 * t), (n.hy = 0.06 * t), (n.wag = 13), (n.jaw = 0.04));
         break;
       }
       case "eat":   // กินอาหาร: ก้มหัวลงชาม เคี้ยว

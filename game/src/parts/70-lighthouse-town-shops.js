@@ -1877,7 +1877,7 @@
         n = Fc()
           ? ui(i === 0 ? (z.coat ?? "orange") : OA[i - 1], i === 0 ? 0.8 : 0.72)
           : Py(e, t, i === 0 ? 0.76 : 0.68);
-      if (i === 0) chowApply(n,z.chowFace);
+      if (i === 0) {chowApply(n,z.chowFace);chowInkApply(n);}
       K.add(n.root);
       let s = i === 0 ? new H(-30, 0, 12) : new H(y6[i - 1][0], 0, y6[i - 1][1]);
       Le.push({ rig: n, pos: s, found: i === 0, idx: i, face: 1, phase: Math.random() * 6, dir: null, spd: 0 });

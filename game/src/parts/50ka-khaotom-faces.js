@@ -10,10 +10,17 @@
   function chowProfile(id){
     return chowFaces.find(row=>row[0]===id) || chowFaces[4];
   }
+  function chowInkValues(){
+    return [0,1,2].map(i=>Math.min(100,Math.max(0,Number(z.chowInk?.[i])||0)));
+  }
+  function chowInkApply(rig){
+    rig?.ud?.uMuzzleInk?.value.set(...chowInkValues().map(v=>v/100));
+  }
   function chowApply(rig,id){
     const u=rig?.uni;
     if(!u?.uChowShape)return;
     const [, ,shape,eyes]=chowProfile(id);
+    if(rig===Le[0]?.rig)chowInkApply(rig);
     u.uChowShape.value.set(...shape);
     u.uChowEyes.value.set(...eyes);
   }
@@ -59,7 +66,7 @@
       chowStudio={scene,camera,rig,target,size,pixels:new Uint8Array(size*size*4)};
     }
     const {scene,camera,rig,target,size,pixels}=chowStudio;
-    rig.setCoat(z.coat??"orange");chowApply(rig,id);
+    rig.setCoat(z.coat??"orange");chowApply(rig,id);chowInkApply(rig);
     if(pose>=0){
       camera.position.set(0,.81,2.96);camera.lookAt(0,.5,0);
       rig.root.rotation.y=pose===0?.6:0;
@@ -83,6 +90,8 @@
   }
   function chowRefresh(host){
     if(!host)return;
+    const ink=host.querySelector("[data-ink-panel]");
+    if(ink)ink.hidden=(z.coat??"orange")!=="orange";
     const [id,label]=chowProfile(z.chowFace);
     host.querySelector("strong").textContent=id+" · "+label;
     for(const btn of host.querySelectorAll("[data-chow-face]")){
@@ -103,7 +112,22 @@
       chowFaces.map(([id,name])=>'<button type="button" data-chow-face="'+id+'" style="cursor:pointer;font:600 13px Mitr,sans-serif;color:#432912;border:2px solid;border-radius:12px;padding:6px 0">'+id+' '+name+'</button>').join("")+
       '</div></div><div style="font-size:12px;line-height:1.5;margin-bottom:8px">'+
       (WA?"แอดมินเปลี่ยนหน้าได้ตลอด · บันทึกทันที":"เลือกครั้งเดียว · กดออกเดินเพื่อยืนยัน")+'</div>';
+    host.insertAdjacentHTML("beforeend",'<div data-ink-panel style="padding:6px 0"><b>สีดำบนหน้า · เฉพาะสีต้นฉบับ</b>'+
+      ["จมูก","รอบปาก","ปากล่าง"].map((name,i)=>'<label style="display:flex;gap:6px;align-items:center">'+name+
+        '<input style="flex:1;min-width:50px" data-ink="'+i+'" type="range" min="0" max="100" value="'+chowInkValues()[i]+'"><output>'+chowInkValues()[i]+'%</output></label>').join("")+
+      '<button type="button" data-ink-reset>คืนสีเดิม</button></div>');
+    host.oninput=e=>{
+      if(!e.target.matches("[data-ink]")||!chowCanPick()||(z.coat??"orange")!=="orange")return;
+      z.chowInk=chowInkValues();
+      z.chowInk[+e.target.dataset.ink]=+e.target.value;
+      e.target.nextElementSibling.textContent=e.target.value+"%";
+      chowInkApply(Le[0]?.rig);chowRefresh(host);
+    };
+    host.onchange=e=>{if(e.target.matches("[data-ink]")&&chowCanPick())_t(z)};
     host.onclick=e=>{
+      if(e.target.closest("[data-ink-reset]")&&chowCanPick()&&(z.coat??"orange")==="orange"){
+        z.chowInk=[0,0,0];chowInkApply(Le[0]?.rig);_t(z);chowPicker(host);return;
+      }
       const btn=e.target.closest("[data-chow-face]");
       if(btn&&chowSelect(btn.dataset.chowFace))chowRefresh(host);
     };
