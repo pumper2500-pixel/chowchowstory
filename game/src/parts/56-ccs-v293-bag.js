@@ -12,6 +12,7 @@
     let b = z.box;
     (!b || typeof b != "object") && (b = z.box = {});
     (Array.isArray(b.pk) || (b.pk = []), b.inv ?? (b.inv = {}), b.ing ?? (b.ing = {}), Array.isArray(b.tools) || (b.tools = []));
+    z.tb321 || ccsTboneFix();   // v321
     return b;
   }
   // ของใช้ติดตัวทำงานเฉพาะตอนอยู่ในเป้และกด "ใช้" ไว้

@@ -60,7 +60,7 @@
       };
     for (let [k, d] of Object.entries(CCS_V280_TOOLS)) w.push({ key: "tool:" + k, label: `${d[0]} ${d[1]} (ของใช้ติดตัว · ${d[2]})`, price: d[3], make: shot(k, d[4], d[5]) });
     for (let [k, d] of Object.entries(CCS_V280_FOOD)) w.push({ key: k, label: `${d[0]} ${d[1]} (${d[6]})`, price: d[2], make: k === "dk:congee" ? ccsCongee : () => je(d[3], d[4]) });
-    w.push({ key: "toy:squeak", label: "ของเล่นบีบเสียงรูปกระดูก 🦴 (+15💪 ผูกพัน +3)", price: 90, make: () => ccsBone(0.3) });
+    w.push({ key: "toy:squeak", label: "ของเล่นบีบเสียงรูปกระดูก 🦴 (+15💪 ผูกพัน +3)", price: 90, make: () => ccsSqueakBone(0.3) });   // v321: โมเดลยางเหลืองของตัวเอง ไม่ซ้ำกระดูกแทะ
     for (let [k, d] of Object.entries(CCS_V280_GIFT)) w.push({ key: k, label: `${d[0]} ${d[1]} (ของคน · ซื้อเป็นของฝาก 🎁)`, price: d[2], make: () => je(d[3], d[4]) });
     w.push({ key: "sardine", label: "ปลาซาร์ดีนไม่ปรุงรส 🐠 (ให้แมวในเมือง ความรักเพิ่ม)", price: 25, make: () => je("Sardine", 0.26) });
     w.push({ key: "mag", label: "นิตยสารเมืองฉบับวันนี้ 📰 (ของหายาก · เทศกาล · พยากรณ์ 7 วัน)", price: 30, make: () => je("b_magazine", 0.36) });
@@ -80,7 +80,7 @@
     "dk:chips": "mart_chips", "dk:bread": "mart_bread", "dk:milk": "mart_milk", "dk:cereal": "mart_cereal", "dk:banana": "mart_banana",
     "dk:apple": "mart_apple", "dk:sushi": "mart_sushi", "dk:beefpk": "mart_beefpk", "dk:icecream": "mart_icecream", "dk:sandw": "mart_sandw",
     "dk:melonpan": "mart_melonpan", "dk:cookie": "mart_cookie", "dk:sashimi": "mart_sashimi", "dk:seafood": "mart_seafood",
-    "dk:kitkat": "mart_kitkat", "dk:ribeye": "mart_ribeye", "dk:tbone": "mart_tbone", "dk:salmonpk": "mart_salmonpk",
+    "dk:kitkat": "mart_kitkat", "dk:ribeye": "mart_ribeye", "dk:panbeef": "market-steak-1", "dk:salmonpk": "mart_salmonpk",
     "dk:sausage": "mart_sausage", eggfresh: "mart_eggfresh",
     // ไก่ในถูกจังใช้ภาพชุดไก่ย่างป้าอู้ด
     "dk:drum": "chk_drum", "dk:roastchk": "chk_whole",

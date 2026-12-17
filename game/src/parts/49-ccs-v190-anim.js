@@ -454,7 +454,14 @@
     return /^(plush|toy):/.test(k) || k === "chew" ? "toy" : k.startsWith("st:") || CCS_FOOD.includes(k) || (typeof o6 != "undefined" && o6[k]) ? "food" : null;
   }
   function ccsPack() {
-    return Array.isArray(z.pack) ? z.pack : (z.pack = []);
+    let p = Array.isArray(z.pack) ? z.pack : (z.pack = []);
+    return (z.tb321 || ccsTboneFix(), p);
+  }
+  // v321: เซฟเก่า — สเต๊กเนื้อแพ็กถาด (dk:tbone) เลิกขายแล้ว · ของที่ค้างในเป้/กล่อง → เนื้อย่างกระทะร้อน (ค่าอิ่มเท่าเดิม +90🍖)
+  function ccsTboneFix() {
+    z.tb321 = 1;
+    let fix = (L) => Array.isArray(L) && L.forEach((it) => it && it.k === "dk:tbone" && ((it.k = "dk:panbeef"), (it.l = "เนื้อย่างกระทะร้อน")));
+    (fix(z.pack), fix(z.box?.pk));
   }
   function ccsItemIcon(l) {
     let m = (l ?? "").match(/\p{Extended_Pictographic}(?:️|‍\p{Extended_Pictographic})*/u);
@@ -662,7 +669,7 @@
     ((d.pos.x = p.x - Math.sin(yw) * 0.46 * sc), (d.pos.z = p.z - Math.cos(yw) * 0.46 * sc), (d.dir = yw), (r.yaw = yw), (d.spd = 0));
     ((gf.eating = 1), gf.tag && (gf.tag.visible = !1));
     ccsHold = { k: "gift:" + gf.k, l: gf.k === "chick" ? "🍗 ไก่ย่างฟรี" : "🥧 พายฟักทองฟรี", kind: "food", big: 1, src: w, w, ws: w.scale.x, wy: w.position.y, wr: w.rotation.y, ph: "use", t: 0, pt: 0, bt: 0.35, gift: gf };
-    ccsActPose("eatfloor", 3.4);
+    ccsActPose("eatfloor", 99);   // v321: ค้างท่าก้มกินจนหมดจาน
     return (ke("pop"), !0);
   }
   function ccsAtHome() {
@@ -692,7 +699,7 @@
   }
   function ccsHoldPlace() {
     let h = ccsHold;
-    h && h.k!==CCS_CAT_PACK && h.ph === "carry" && ((h.ph = "drop"), (h.pt = 0), ccsActPose("drop", 0.9));
+    h && h.k!==CCS_CAT_PACK && h.ph === "carry" && ((h.ph = "drop"), (h.pt = 0), ccsActPose("drop", 1.1));   // v321: ท่าวางยาวกว่าช่วงวาง (0.95 วิ) ไม่ให้เงยหัวแว้บก่อนเริ่มกิน
   }
   function ccsGroundY(r) {
     return r.root.position.y;
@@ -724,18 +731,46 @@
       h.pt > 0.95 &&
         (h.kind !== "food" && h.w && ccsPlayStart({ w: h.w, k: h.k, l: h.l, ex: h.ex, hold: h })
           ? (h.ph = "play")   // v198: ของเล่น → คาบขึ้นมาเล่น (สะบัด/โยนแล้ววิ่งไปเก็บ/เคี้ยว) ไม่ก้มหัวทับของบนพื้น
-          : ((h.ph = "use"), (h.pt = 0), (h.bt = 0.25), ccsActPose(h.kind === "food" ? "eatfloor" : "chewtoy", h.kind === "food" ? 3.4 : 3.6)));
+          : ((h.ph = "use"), (h.pt = 0), (h.bt = 0.25), ccsActPose(h.kind === "food" ? "eatfloor" : "chewtoy", h.kind === "food" ? 99 : 3.6)));   // v321: ก้มกินค้างไว้จนอาหารหมดจริง (ปล่อยท่าใน ccsHoldEnd)
     } else if (h.ph === "use") {
-      h.pt += e;
       let w = h.w,
         dur = h.kind === "food" ? 3.4 : 3.6;
+      // v321: ถ้าเดินออก (โยกจอย/กดเดิน) ระหว่างกิน → หยุดนับเวลาและคำ อาหารรออยู่บนพื้น · หยุดใกล้ ๆ แล้วน้องหันกลับมาก้มกินต่อจนหมด
+      if (w && h.kind === "food" && ccsEatAway(r, h, w, d, e)) return;
+      h.pt += e;
       if (w && h.kind === "food") {
         // v195: กินทีละคำตามจังหวะงับ — รอยกัดแหว่งจากขอบ + เศษร่วง (ไม่หายวับ)
-        (h.bt -= e) < 0 && ((h.bt = 0.52), ccsBite(w, h));
+        (h.nb ?? 0) < 6 && (h.bt -= e) < 0 && ((h.bt = 0.5), ccsBite(w, h));
         ccsFaceCam(w, h);
       } else if (w) ((w.rotation.z = Math.sin(h.pt * 9) * 0.35), (w.rotation.y = h.wr + Math.sin(h.pt * 3) * 0.5), (w.position.y = h.wy + Math.abs(Math.sin(h.pt * 6)) * 0.035));
       h.pt > dur && ccsHoldEnd();
     }
+  }
+  // v321: เลิกท่าก้มกิน (ตอนอาหารหมดแล้ว) → hT คืนท่าปกติเองเฟรมถัดไป
+  function ccsEatPoseOff(r) {
+    let o = r && B6.get(r);
+    r && gp(r) === "eatfloor" && o && ((o.it = 0), (o.end = 0), (r.ccsNext = null));
+  }
+  // v321: น้องเดินออกตอนกินยังไม่หมด → รอ (ไม่นับเวลา/ไม่กัด) · หยุดใกล้อาหาร → หันกลับมาก้มกินต่อ · เดินไปไกลมาก → ทิ้งไว้ไม่ได้ กินให้จบเลย
+  function ccsEatAway(r, h, w, d, e) {
+    let mv = (d.spd ?? 0) > 0.3 || (j.jy ?? 0) > 0.01,
+      sc = (r.root.scale.x || 0.8) / 0.8,
+      dx = w.position.x - d.pos.x,
+      dz = w.position.z - d.pos.z,
+      far = Math.hypot(dx, dz);
+    if (mv || gp(r) !== "eatfloor") {
+      if (!h.away) ((h.away = 1), (h.awayT = 0));
+      h.awayT += e;
+      if (mv) return !0;
+      if (far > 4 * sc) return (ccsHoldEnd(), !0);
+      if (far > 1.1 * sc) return (h.awayT > 1.2 && !h.awayMsg && ((h.awayMsg = 1), De("🍽️ น้องยังกินไม่หมด · เดินกลับไปหยุดข้างอาหาร น้องจะกินต่อจนหมดจาน", 2400)), !0);
+      let yw = Math.atan2(dx, dz),
+        fw = (h.gift ? 0.46 : 0.58) * sc;
+      ((d.pos.x = w.position.x - Math.sin(yw) * fw), (d.pos.z = w.position.z - Math.cos(yw) * fw), (d.dir = yw), (r.yaw = yw), (d.spd = 0));
+      ((h.away = 0), ccsActPose("eatfloor", 99));
+      return !0;
+    }
+    return !1;
   }
   function ccsPlaceWorld(r, src, big = 1, fw = 0.38) {
     let rr = r.root,
@@ -773,6 +808,7 @@
       cd.A.needsUpdate = !0;
     } else {
       w.scale.setScalar(h.ws * Math.max(.20, 1 - n * .135));
+      last && (w.visible = !1);   // v321: คำสุดท้าย = หมดจาน (เดิมเหลือชิ้น 20% ค้างบนพื้นตอนน้องเงยหน้า)
       if (w.userData.floorY !== undefined) w.position.y = w.userData.floorY + w.scale.y * w.userData.halfHeight;
       w.rotation.y += (Math.random() - .5) * .22;
     }
@@ -815,6 +851,7 @@
       r = Le[0]?.rig;
     if (!h) return;
     ccsHold = null;
+    h.kind === "food" && ccsEatPoseOff(r);   // v321
     (h.g && (h.g.parent?.remove(h.g), h.g.traverse((o) => o.isMesh && o.geometry.dispose())), r && r.ccsCarryM === h.g && (r.ccsCarryM = null));
     if(h.k===CCS_CAT_PACK)return;
     if (h.gift) {
@@ -1733,7 +1770,7 @@
     [/^can$/, () => ccsM("dk_fc_37")],
     [/^beef$/, () => ccsM("deli_31")],   // v203: ของจริงจากไฟล์โมเดลในเกม
     [/^chicken$/, () => ccsM("leg_0")],
-    [/^salmon$/, ccsSalmonModel],
+    [/^salmon$/, ccsSteamedSalmon],
     [/^snack$/, () => ccsM("cookie_7")],
     [/^water$/, () => ccsM("dk_fc_36")],
     [/^fruit$/, () => ccsM("dk_apple")],
@@ -2065,6 +2102,52 @@
     ((m.position.y = 0.045), m.scale.set(1, 0.85, 1), o.add(m));
     return o;
   }
+  // v321: แซลมอนนึ่ง (ร้านถูกจัง) — ชิ้นแซลมอนหนาบนเขียงหินสีเข้ม + มะนาวฝาน + ใบผักชีฝรั่ง (ตรงกับรูปเมนู mart_salmon)
+  function ccsSteamedSalmon() {
+    if (ccsSteamedSalmon.src) return ccsSteamedSalmon.src.clone(true);
+    let tx = (ccsFoodTex.salmon3 ??= ccsTexC(256, 128, (g, w, h) => {
+      let gr = g.createLinearGradient(0, 0, 0, h);
+      (gr.addColorStop(0, "#f08a5d"), gr.addColorStop(0.45, "#f7a173"), gr.addColorStop(0.8, "#f29468"), gr.addColorStop(1, "#e7d6cf"), (g.fillStyle = gr), g.fillRect(0, 0, w, h));
+      ((g.strokeStyle = "rgba(255,236,220,.85)"), (g.lineWidth = 3));
+      for (let q = -6; q < 22; q++) (g.beginPath(), g.moveTo(q * 15, h * 0.08), g.quadraticCurveTo(q * 15 + 14, h * 0.5, q * 15 + 3, h * 0.9), g.stroke());
+      ccsNoiseDots(g, w, h, 380, ["rgba(225,110,60,.25)", "rgba(255,215,185,.35)"]);
+    }));
+    let o = new J(),
+      board = new R(new Dc(0.56, 0.036, 0.34, 2, 0.016), Ae(0x4b3427, 0.82));
+    ((board.position.y = 0.018), o.add(board));
+    let f = new R(ccsBodyGeo(0.32, 0.075, 0.12, (u) => Math.pow(Math.sin(Math.PI * Math.min(1, Math.max(0, u * 0.94 + 0.03))), 0.3)), new X({ map: tx, roughness: 0.5 }));
+    (f.scale.set(1, 0.8, 1), f.position.set(-0.04, 0.036 + 0.075 * 0.8 * 0.92, -0.01), (f.rotation.y = 0.12), o.add(f));
+    let lem = new R(new re(0.07, 0.07, 0.03, 18, 1, !1, 0, Math.PI), Ae(0xf6d64a, 0.45)),
+      pith = new R(new re(0.058, 0.058, 0.032, 18, 1, !1, 0, Math.PI), Ae(0xfff3b8, 0.6));
+    let lg = new J();
+    (lem.rotation.x = Math.PI / 2, pith.rotation.x = Math.PI / 2, lg.add(lem), lg.add(pith));
+    (lg.position.set(0.17, 0.036, 0.06), (lg.rotation.y = -0.6), o.add(lg));
+    let leaf = Ae(0x4f8a2e, 0.6);
+    for (let [x, z2, r2] of [[-0.06, -0.02, 0], [-0.02, -0.05, 1.3], [-0.09, -0.06, 2.4], [-0.05, 0.01, 3.6]]) {
+      let l2 = new R(new we(1, 10, 8), leaf);
+      (l2.scale.set(0.028, 0.008, 0.018), l2.position.set(x, 0.036 + 0.075 * 0.8 * 1.84, z2), (l2.rotation.y = r2), o.add(l2));
+    }
+    ccsSteamedSalmon.src = o;
+    return o.clone(true);
+  }
+  // v321: ของเล่นบีบเสียงรูปกระดูก — ยางสีเหลืองเงา มีจุดบุ๋มกลางแท่ง (ตรงกับรูปเมนู shop_squeak · คนละโมเดลกับกระดูกแทะสีครีม)
+  function ccsSqueakBone(i = 0.3) {
+    let e = new J(),
+      t = new X({ color: 0xf2bd45, roughness: 0.32, metalness: 0.02 }),
+      d = new X({ color: 0xc98a1f, roughness: 0.5 }),
+      n = new R(new re(0.1, 0.1, 0.56, 16), t);
+    ((n.rotation.z = Math.PI / 2), n.scale.set(1, 1, 0.82), e.add(n));
+    for (let o of [-0.31, 0.31]) for (let r of [-0.085, 0.085]) {
+      let a = new R(new we(0.13, 16, 12), t);
+      (a.scale.set(1, 0.85, 1), a.position.set(o, 0, r), e.add(a));
+    }
+    for (let q = 0; q < 7; q++) {
+      let dot = new R(new we(0.014, 8, 6), d);
+      (dot.scale.set(1, 0.35, 1), dot.position.set(-0.12 + q * 0.04, 0.084, (q % 2 ? 0.03 : -0.02)), e.add(dot));
+    }
+    let s = new J();
+    return ((e.position.y = 0.11), (e.rotation.y = 0.5), s.add(e), s.scale.setScalar(i / 0.9), s);
+  }
   function ccsFishModel(kind) {   // ปลาทูนึ่ง (ตัวเรียว หลังเขียวคล้ำลายหยัก ท้องเงิน) / ปลานิลนึ่ง (ตัวป้อม ลายพาดจาง ๆ) · ครีบหลัง ครีบหาง ตา
     let mk = kind === "mackerel",
       tx = (ccsFoodTex[kind + "2"] ??= ccsTexC(256, 128, (g, w, h) => {
@@ -2143,7 +2226,7 @@
   }
   // คืนฟังก์ชันสร้างโมเดลอาหารจริงของเมนูนี้ (ไม่มี → null)
   function ccsFoodFn(k) {
-    if(k==="dk:ribeye"||k==="dk:tbone"){
+    if(k==="dk:ribeye"||k==="dk:panbeef"){   // v321: dk:tbone ถูกตัดออกแล้ว · เนื้อย่างกระทะร้อนที่ท่าเรือใช้คีย์ dk:panbeef
       const model=k==="dk:ribeye"?"Meat_Steak_1":"Meat_Steak_2";
       return ()=>vp[model]?je(model,.44):ccsMarketFood(k,true);
     }

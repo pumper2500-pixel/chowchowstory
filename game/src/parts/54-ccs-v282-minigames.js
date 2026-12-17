@@ -19,7 +19,7 @@
     CCS_SORT_ITEMS = [
       ["mart_apple", "veg"], ["mart_banana", "veg"], ["mart_fruit", "veg"], ["shop_melon", "veg"], ["shop_pumpkin", "veg"], ["nx_00", "veg"], ["nx_02", "veg"],
       ["mart_water", "drink"], ["mart_milk", "drink"], ["shop_juice", "drink"], ["shop_coffee", "drink"], ["nx_01", "drink"],
-      ["mart_beefpk", "meat"], ["mart_salmonpk", "meat"], ["mart_tbone", "meat"], ["mart_ribeye", "meat"], ["mart_sausage", "meat"], ["mart_drum", "meat"], ["mart_sashimi", "meat"], ["mart_seafood", "meat"],
+      ["mart_beefpk", "meat"], ["mart_salmonpk", "meat"], ["mart_ribeye", "meat"], ["mart_sausage", "meat"], ["mart_drum", "meat"], ["mart_sashimi", "meat"], ["mart_seafood", "meat"],
       ["mart_chips", "snack"], ["mart_cookie", "snack"], ["mart_kitkat", "snack"], ["mart_icecream", "snack"], ["mart_melonpan", "snack"], ["mart_snack", "snack"], ["mart_cereal", "snack"],
     ];
   function ccsMiniImg(n) {

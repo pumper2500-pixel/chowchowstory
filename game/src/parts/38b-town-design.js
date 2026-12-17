@@ -217,11 +217,7 @@
     }else if(groom){
       banner("โซนอาบน้ำ", -W+.12,3.83,3.14,2.44,Math.PI/2);
       banner("โต๊ะตัดแต่งขน", .2,3.67,-D+.13,2.55);
-      const tileMat=Ae(0xe8ced0,.44);
-      const splash=add(2.7,1.91,.085,.041,tileMat,-W+.14,2.19,3.42);splash.rotation.y=Math.PI/2;
-      for(let i=0;i<6;i++)for(let k=0;k<2;k++){
-        const grout=add(.012,1.84,.018,.005,k?shell:middle,-W+.189,2.18,2.34+i*.43+k*.025);grout.rotation.y=Math.PI/2;
-      }
+      // v321: ผนังกระเบื้องโซนอาบน้ำย้ายไปอยู่ใน ccsDogSpaInterior
       const station=new J();station.position.set(.2,0,-4.29);g.add(station);
       ccsRoundedMesh(station,1.66,.128,.89,.059,frame,0,.848,0);
       ccsRoundedMesh(station,1.57,.043,.80,.018,middle,0,.926,0);

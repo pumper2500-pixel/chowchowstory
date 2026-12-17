@@ -4367,7 +4367,7 @@ ${ccsLifeGL}
     if (i === "grocery" || i === "pet")
       return Cn(i === "pet" ? 14267498 : 13208139, i === "pet" ? "#9a7a3a" : "#8a5a2b");
     if(i==="petshop")return Cn(0xc6a37a,"#9a7957");
-    let e = { chow: ["#ffe3ea", "#fff6e5"], clinic: ["#ffefd8", "#f8e6cd"], groom: ["#f0dbd5", "#fff3e4"] },
+    let e = { chow: ["#ffe3ea", "#fff6e5"], clinic: ["#ffefd8", "#f8e6cd"], groom: ["#f4c3cf", "#fff6f3"] },
       [t, n] = e[i] ?? ["#eee", "#fff"];
     return Qr(256, 256, (s) => {
       for (let o = 0; o < 4; o++)
@@ -4646,7 +4646,9 @@ ${ccsLifeGL}
     (v.position.set(0, 3, 3.5), r.add(v));
     const petshop=i.id==="petshop";
     const retail=petshop?[]:n.filter(item=>!item.noShelf);
-    const stockRows=petshop?[.85,1.55,.15]:[.85];
+    // v321: Dog Spa วางเครื่องแต่งกายที่ขายครบทุกชิ้นบนชั้น (3 ระดับ บนชั้นหลังร้าน + ชั้นผนังขวา)
+    const groomShop=i.id==="groom";
+    const stockRows=petshop||groomShop?[.85,1.55,.15]:[.85];
     let _ = o
         ? new X({ color: 16053494, roughness: 0.45, metalness: 0.35 })
         : new X({ map: Cn(11565636, "#7a4a24"), roughness: 0.7 }),
@@ -4670,7 +4672,7 @@ ${ccsLifeGL}
         }
         for (let U of [-q / 2, q / 2]) ccsRoundedMesh(te,.105,2.2,$ ? 1.3 : .7,.051,o ? S : _,U,1.1,0);
         r.add(te);
-        let Y = petshop ? Math.max(10,Math.ceil(retail.length/stockRows.length)) : Math.max(1, Math.round(q / (F ? 0.82 : 1.1))),
+        let Y = petshop ? Math.max(10,Math.ceil(retail.length/stockRows.length)) : groomShop ? Math.max(3, Math.ceil(q * retail.length / (stockRows.length * (4.27 + 6.2)) - 1e-6)) : Math.max(1, Math.round(q / (F ? 0.82 : 1.1))),
           O = $ ? [L, L + Math.PI] : [L];
         for (let U of O) {
           let W = $ ? 0.35 : 0;
@@ -4681,7 +4683,7 @@ ${ccsLifeGL}
             T.push([_e + Math.sin(U) * 1, ge + Math.cos(U) * 1, U, itemY, q/Y]);
           }
           let Q = Math.max(2, Math.round(q / 0.55));
-          for (let Z of petshop?[2.23]:[0.13, 1.53, 2.23])
+          for (let Z of petshop||groomShop?[2.23]:[0.13, 1.53, 2.23])
             for (let fe = 0; fe < Q; fe++) {
               let _e = -q / 2 + (fe + 0.5) * (q / Q);
               A.push({
@@ -4697,7 +4699,7 @@ ${ccsLifeGL}
     if (o) for (let k of y.shelves) C(k.x, k.z, k.ry, k.len, k.both);
     else {
       C(backShelf.x,-c/2+.55,0,backShelf.len);
-      if (!clinic&&!petshop) C(-a/2+.45,.9,Math.PI/2,6.2);
+      if (!clinic&&!petshop&&i.id!=="groom") C(-a/2+.45,.9,Math.PI/2,6.2);   // v321: Dog Spa ผนังซ้ายเป็นโซนอาบน้ำ
       if (!clinic&&!petshop) C(a/2-.45,.9,-Math.PI/2,6.2);
     }
     let P = o
@@ -4705,7 +4707,7 @@ ${ccsLifeGL}
       : [
           { x: t.x + x, z: t.z + b, hw: 2, hd: 0.7 },
           { x: t.x + backShelf.x, z: t.z - c / 2 + 0.55, hw: backShelf.len/2+.16, hd: 0.6 },
-          ...(clinic||petshop ? [] : [{ x: t.x - a / 2 + 0.45, z: t.z + 0.9, hw: 0.6, hd: 3.3 },
+          ...(clinic||petshop ? [] : [...(i.id==="groom"?[]:[{ x: t.x - a / 2 + 0.45, z: t.z + 0.9, hw: 0.6, hd: 3.3 }]),
           { x: t.x + a / 2 - 0.45, z: t.z + 0.9, hw: 0.6, hd: 3.3 }]),
         ];
     F && !o && i.id !== "petshop" && i.id !== "groom" && (C(2.4, -0.4, 0, 3.6, !0), P.push({ x: t.x + 2.4, z: t.z - 0.4, hw: 2, hd: 0.8 })); // v112: ร้านสัตว์เลี้ยงไม่ตั้งชั้นกลางร้าน (บังคอกน้องหมา)

@@ -1,12 +1,12 @@
   const ccsMarketRecipes = {
-    kibble:"kibble", can:"pate", beef:"steak", chicken:"drum", salmon:"fish",
+    kibble:"kibble", can:"pate", beef:"steak", chicken:"drum", salmon:"steamedSalmon",
     snack:"biscuit", water:"water", fruit:"fruit", chew:"chew",
     "dk:bento":"bento", "dk:ramen":"ramen", "dk:nuggets":"nuggets", "dk:chips":"chips",
     "dk:bread":"loaf", "dk:soda":"soda", "dk:milk":"milk", "dk:cereal":"cereal",
     "dk:banana":"banana", "dk:apple":"apple", "dk:sushi":"sushi", "dk:beefpk":"braised",
     "dk:icecream":"icecream", "dk:sandw":"sandwich", "dk:melonpan":"melonpan",
     "dk:cookie":"cookie", "dk:sashimi":"sashimi", "dk:seafood":"seafood", "dk:drum":"drum",
-    "dk:kitkat":"wafer", "dk:ribeye":"ribeye", "dk:tbone":"steak", "dk:shabu":"shabu",
+    "dk:kitkat":"wafer", "dk:ribeye":"ribeye", "dk:panbeef":"steak", "dk:shabu":"shabu",
     "dk:chkpk":"boiledBird", "dk:porkpk":"pork", "dk:salmonpk":"salmon",
     "dk:wholechk":"boiledBird", "dk:roastchk":"roastBird", "dk:sausage":"sausage", "dk:cola":"cola",
   };
@@ -23,6 +23,7 @@
       if(source && !new mt().setFromObject(source).isEmpty())return source;
     }
     if (kind === "loaf") return ccsPastryModel(kind);
+    if (kind === "steamedSalmon") return ccsSteamedSalmon();   // v321: แซลมอนนึ่ง = ชิ้นแซลมอนบนเขียง (เดิมใช้ปลาทูผิดตัว)
     if (kind === "fish") return ccsFishModel("mackerel");
     if (ccsMarketFoodCache.has(cacheKey)) return ccsMarketFoodCache.get(cacheKey).clone(true);
     const g = new J(), dice = bM(120 + kind.length * 53);

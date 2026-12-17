@@ -438,7 +438,7 @@
   function harborMeal(n){
     return ccsFoodFn(harborFoods[n][0])().clone(true);
   }
-  const harborFoods=[["dk:ribeye","สเต็กเนื้อริบอายวากิว",120],["dk:tbone","เนื้อย่างกระทะร้อน",75]];
+  const harborFoods=[["dk:ribeye","สเต็กเนื้อริบอายวากิว",120],["dk:panbeef","เนื้อย่างกระทะร้อน",75]];
   function marketIcon(sheet,index){
     return `<img class="shoppic" src="ui/market-${sheet}-${index}.webp" alt="">`;
   }

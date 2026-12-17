@@ -1375,6 +1375,7 @@
       s.group.userData.prop = "shop";
       const o = t.id === "grocery" && ze("donki_store");
       pt.push(s.solid);
+      s.extra && pt.push(...s.extra);
       if(t.id==="petshop")for(const [x,z,hw,hd] of [[-4,1.1,.69,.54],[-1.94,1.2,.58,.26],[3.43,1.22,1.28,.88]])
         pt.push({x:t.x+x,z:t.z+z,hw,hd});
       if(t.id==="clinic")pt.push(
@@ -1394,6 +1395,7 @@
       }
       t.id === "clinic" && typeof ccsClinicDecor == "function" && ccsSafe(ccsClinicDecor, a);   // v204: ของในคลินิก
       ccsTownInterior(a);
+      t.id === "groom" && ccsSafe(ccsDogSpaInterior, a);   // v321: ของตกแต่ง Dog Spa
       if(t.id==="petshop")ccsStockPetShop(a);
       if(t.id==="grocery"){
         for(const side of [-1,1])for(let i=0;i<3;i++)

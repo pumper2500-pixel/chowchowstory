@@ -3059,17 +3059,15 @@
       fixtures.push({x:shop.origin.x+x-.65,z:shop.origin.z+centerZ+fz-.935,r:.57},{x:shop.origin.x+x+1.11,z:shop.origin.z+centerZ+fz-.99,r:.16});
       vT.push(new H(shop.origin.x+x,0,shop.origin.z+centerZ+halfD+.45));
     }
-    const play=vetKit(enclosure);
+    // v321: เอาสะพานแผ่นไม้กลางคอกออก (เกะกะ) · ลูกบอล 3 ลูกกลิ้งได้จริง น้องในคอกวิ่งไล่ดันบอล
+    const balls=[];
     for(const [x,z,c] of [[-2.81,1.33,0xe99962],[2.9,.77,0x65b5ac],[.73,-.3,0xfbcd47]]){
-      play.ball(x,.176,z,.157,.157,.157,c);
-      fixtures.push({x:shop.origin.x+x,z:shop.origin.z+centerZ+z,r:.16});
+      const ball=new R(new we(.157,24,16),new X({map:ccsPenBallTex(c),roughness:.42}));
+      ball.position.set(x,.172,z);ball.rotation.set(Math.random()*3,Math.random()*3,0);ball.castShadow=true;
+      enclosure.add(ball);
+      balls.push({m:ball,pos:new H(shop.origin.x+x,0,shop.origin.z+centerZ+z),vel:new H(),r:.157});
     }
-    for(let j=0;j<13;j++){
-      const x=-1.44+j*.24;
-      play.b(x,.08+(.41*Math.min(1,(1.44-Math.abs(x))/.98)),1.36,.245,.068,.78,0xc08b58,.021);
-      if(j%2===0)fixtures.push({x:shop.origin.x+x,z:shop.origin.z+centerZ+1.36,r:.41});
-    }
-    const pen={x:shop.origin.x,z:shop.origin.z+centerZ,hw:halfW-.4,hd:halfD-.4,fixtures};
+    const pen={x:shop.origin.x,z:shop.origin.z+centerZ,hw:halfW-.4,hd:halfD-.4,fixtures,balls,bhw:halfW-.1,bhd:halfD-.1};
     shop.solids.push({x:pen.x,z:pen.z,hw:halfW+.1,hd:halfD+.1});
     // v287: เอาชิวาวา 2 ตัว + ฟาโรห์ฮาวด์ออก → ลูกเชาเด็กเล็ก 3 สี · เพิ่มเชาผู้ใหญ่สีดำ + ครีม (ตัวเท่าน้อง)
     const breeds=["chow_cream","labrador","pup:orange","bulldog","chow_black","poodle",
@@ -3093,14 +3091,20 @@
     }
   }
   function ccsPenTick(i) {
-    let e = Le[0]?.pos;
+    let e = Le[0]?.pos, penBalls = null;
     for (let t of wT) {
       if (!t.pen) continue;
       let n = t.pen,
         s = t.rig;
       if (((t.tt -= i), t.st === 0)) {
         // ยืนดู/ดมพื้น แล้วสุ่มเป้าหมายใหม่ในคอก
-        if (((t.sp += (0 - t.sp) * Math.min(1, i * 6)), t.tt <= 0)) {
+        if (((t.sp += (0 - t.sp) * Math.min(1, i * 6)), t.tt <= 0) && n.balls && Math.random() < 0.35) {
+          // v321: บางทีวิ่งไล่ลูกบอล
+          t.ball = n.balls[(Math.random() * n.balls.length) | 0];
+          t.tgt.set(t.ball.pos.x, 0, t.ball.pos.z);
+          ((t.st = 1), (t.tt = 3 + Math.random() * 3), (t.want = 0.9 + Math.random() * 0.8));
+        } else if (t.tt <= 0) {
+          t.ball = null;
           let o = 0;
           do (t.tgt.set(n.x + (Math.random() * 2 - 1) * n.hw, 0, n.z + (Math.random() * 2 - 1) * n.hd), o++);
           while (o < 6 && (n.fixtures.some(f=>Math.hypot(f.x-t.tgt.x,f.z-t.tgt.z)<f.r+t.r) ||
@@ -3108,11 +3112,12 @@
           ((t.st = 1), (t.tt = 6), (t.want = 0.45 + Math.random() * 0.6), Math.random() < 0.15 && (t.want = 1.6));
         }
       } else {
+        t.ball && t.tgt.set(t.ball.pos.x, 0, t.ball.pos.z);
         let o = t.tgt.x - t.pos.x,
           r = t.tgt.z - t.pos.z,
           a = Math.hypot(o, r);
-        ((t.sp += ((a > 0.25 ? t.want : 0) - t.sp) * Math.min(1, i * 4)), (t.yawT = Math.atan2(o, r)));
-        if (a < 0.2 || t.tt <= 0) ((t.st = 0), (t.tt = 1.2 + Math.random() * 4), Math.random() < 0.25 && (t.hop = 0.6));
+        ((t.sp += ((a > 0.25 || t.ball ? t.want : 0) - t.sp) * Math.min(1, i * 4)), (t.yawT = Math.atan2(o, r)));
+        if (a < 0.2 || t.tt <= 0) ((t.st = 0), (t.ball = null), (t.tt = 1.2 + Math.random() * 4), Math.random() < 0.25 && (t.hop = 0.6));
       }
       // เดินหลบตัวอื่นในคอก + อยู่ในรั้ว
       let o = t.st === 1 ? Math.sin(t.yawT ?? 0) * t.sp * i : 0,
@@ -3140,7 +3145,88 @@
       s.root.position.set(t.pos.x, c, t.pos.z);
       // ยืนเฉย ๆ หันมองน้องเชาที่มาดูคอก
       let a = t.st === 1 ? (t.yawT ?? null) : e && e.distanceTo(t.pos) < 3.5 ? Math.atan2(e.x - t.pos.x, e.z - t.pos.z) : null;
+      penBalls = n.balls ? n : penBalls;
       (Number.isFinite(s.yaw) || (s.yaw = 0), hT(s, i, t.st === 1 || t.sp > 0.15, !1, !1), Qi(s, i, t.sp * 2.2, a)); // v203: ลูกหมาในร้านทำท่าทาง/อารมณ์ได้ครบเหมือนตัวใหญ่ · v113: กันมุม NaN (เดิมทำให้น้องหมาในคอกหายทั้งคอก)
+    }
+    penBalls && ccsPenBalls(penBalls, Math.min(i, 0.05));
+  }
+  // v321: ลูกบอลในคอกร้านสัตว์เลี้ยง กลิ้งจริง (แรงเสียดทาน · เด้งรั้ว/ที่นอน/ชาม · ชนกันเอง · น้องดันแล้วกลิ้งตาม)
+  function ccsPenBallTex(hex) {
+    ccsPenBallTex.m ??= {};
+    return (ccsPenBallTex.m[hex] ??= ccsTexC(256, 128, (g, w, h) => {
+      const c = "#" + hex.toString(16).padStart(6, "0");
+      g.fillStyle = "#fffaf0"; g.fillRect(0, 0, w, h);
+      for (let k = 0; k < 6; k++) if (k % 2 === 0) ((g.fillStyle = c), g.fillRect((k * w) / 6, 0, w / 6 + 1, h));
+      g.fillStyle = "rgba(0,0,0,.12)"; for (let k = 1; k < 6; k += 2) g.fillRect((k * w) / 6, 0, 3, h);
+      g.fillStyle = "#fffaf0"; g.fillRect(0, 0, w, h * 0.12); g.fillRect(0, h * 0.88, w, h * 0.12);
+      g.fillStyle = c; g.fillRect(0, 0, w, h * 0.05); g.fillRect(0, h * 0.95, w, h * 0.05);
+    }));
+  }
+  function ccsPenBalls(pen, dt) {
+    const B = pen.balls, ox = pen.x, oz = pen.z;
+    for (const b of B) {
+      // น้องในคอกชน → ดันบอลออกไปตามทิศที่วิ่งมา
+      for (const t of wT) {
+        if (t.pen !== pen) continue;
+        let dx = b.pos.x - t.pos.x, dz = b.pos.z - t.pos.z, d = Math.hypot(dx, dz), min = t.r * 0.8 + b.r;
+        if (d < min && d > 1e-4) {
+          (dx /= d), (dz /= d);
+          (b.pos.x += dx * (min - d)), (b.pos.z += dz * (min - d));
+          const run = t.st === 1 ? t.sp : 0,
+            dv = Math.sin(t.yawT ?? 0) * run * dx + Math.cos(t.yawT ?? 0) * run * dz,
+            kick = Math.max(0.35, dv * 1.7 + 0.25),
+            vn = b.vel.x * dx + b.vel.z * dz;
+          vn < kick && ((b.vel.x += dx * (kick - vn)), (b.vel.z += dz * (kick - vn)));
+        }
+      }
+    }
+    // บอลชนบอล (มวลเท่ากัน แลกความเร็วตามแนวชน)
+    for (let i = 0; i < B.length; i++)
+      for (let k = i + 1; k < B.length; k++) {
+        const a = B[i], c = B[k];
+        let dx = c.pos.x - a.pos.x, dz = c.pos.z - a.pos.z, d = Math.hypot(dx, dz), min = a.r + c.r;
+        if (d < min && d > 1e-4) {
+          (dx /= d), (dz /= d);
+          const push = (min - d) / 2;
+          (a.pos.x -= dx * push), (a.pos.z -= dz * push), (c.pos.x += dx * push), (c.pos.z += dz * push);
+          const rel = (c.vel.x - a.vel.x) * dx + (c.vel.z - a.vel.z) * dz;
+          if (rel < 0) {
+            const j = rel * 0.92;
+            (a.vel.x += dx * j), (a.vel.z += dz * j), (c.vel.x -= dx * j), (c.vel.z -= dz * j);
+          }
+        }
+      }
+    for (const b of B) {
+      const sp0 = Math.hypot(b.vel.x, b.vel.z);
+      if (sp0 > 3) b.vel.multiplyScalar(3 / sp0);
+      // แรงเสียดทานกลิ้งบนหญ้าเทียม: ช้าลงนุ่ม ๆ แล้วหยุด
+      const f = Math.exp(-1.15 * dt);
+      (b.vel.x *= f), (b.vel.z *= f);
+      Math.hypot(b.vel.x, b.vel.z) < 0.03 && b.vel.set(0, 0, 0);
+      (b.pos.x += b.vel.x * dt), (b.pos.z += b.vel.z * dt);
+      // ที่นอน/ชาม
+      for (const fx of pen.fixtures) {
+        let dx = b.pos.x - fx.x, dz = b.pos.z - fx.z, d = Math.hypot(dx, dz), min = fx.r + b.r;
+        if (d < min && d > 1e-4) {
+          (dx /= d), (dz /= d);
+          (b.pos.x += dx * (min - d)), (b.pos.z += dz * (min - d));
+          const vn = b.vel.x * dx + b.vel.z * dz;
+          vn < 0 && ((b.vel.x -= dx * vn * 1.6), (b.vel.z -= dz * vn * 1.6));
+        }
+      }
+      // รั้วคอก: เด้งกลับ เสียพลังงานนิดหน่อย
+      const lx = pen.bhw - b.r, lz = pen.bhd - b.r;
+      b.pos.x < ox - lx && ((b.pos.x = ox - lx), (b.vel.x = Math.abs(b.vel.x) * 0.62));
+      b.pos.x > ox + lx && ((b.pos.x = ox + lx), (b.vel.x = -Math.abs(b.vel.x) * 0.62));
+      b.pos.z < oz - lz && ((b.pos.z = oz - lz), (b.vel.z = Math.abs(b.vel.z) * 0.62));
+      b.pos.z > oz + lz && ((b.pos.z = oz + lz), (b.vel.z = -Math.abs(b.vel.z) * 0.62));
+      // หมุนตามระยะที่กลิ้งจริง (มุม = ระยะ / รัศมี)
+      const sp = Math.hypot(b.vel.x, b.vel.z);
+      if (sp > 1e-3) {
+        (ccsPenBalls.ax ??= new H()).set(b.vel.z / sp, 0, -b.vel.x / sp);
+        b.m.rotateOnWorldAxis(ccsPenBalls.ax, (sp * dt) / b.r);
+      }
+      b.m.position.set(b.pos.x - ox, 0.172, b.pos.z - oz);
     }
   }
   var Q3 = {};
@@ -4438,7 +4524,7 @@
   var ccsMartEmo = {
     kibble: "🥣", can: "🥫", salmon: "🐟", chick: "🐣", "dk:bento": "🍱", "dk:ramen": "🍜", "dk:chips": "🍟", "dk:bread": "🍞", "dk:milk": "🥛",
     "dk:sushi": "🍣", "dk:icecream": "🍨", "dk:sandw": "🥪", "dk:cookie": "🍪", "dk:seafood": "🍤", "dk:kitkat": "🍫",
-    "dk:tbone": "🍖", "dk:sausage": "🌭", "dk:roastchk": "🐔",
+    "dk:sausage": "🌭", "dk:roastchk": "🐔",
   };
   function v1(i, e = !1) {
     if (i.def.id === "petshop" && !e) return gb(i);
