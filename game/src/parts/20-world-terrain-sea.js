@@ -2561,6 +2561,7 @@ vec4 ripS(vec2 xz){
       x = [];
     for (let C = 0; C < 3; C++) {
       let P = new J();
+      P.userData.noMerge=true;P.name="rotisserie-spit";
       (P.position.set(0, f + 0.3 + C * 0.33, 0.02), t.add(P), x.push(P));
       let I = new R(new re(0.012, 0.012, c - 0.12, 6), r);
       ((I.rotation.z = Math.PI / 2), P.add(I));
@@ -2656,13 +2657,11 @@ vec4 ripS(vec2 xz){
     return {
       group: t,
       update: (C, P) => {
+        for(let row=0;row<w.length;row++)w[row].rotation.x=C*(1.1+.15*row)+row;
         const grilling=grillHours();
         for(const puff of A)puff.m.visible=grilling;
         if(!grilling){b.material.emissiveIntensity=0;return}
-        (w.forEach((I, k) => {
-          I.rotation.x = C * (1.1 + k * 0.15) + k;
-        }),
-          (b.material.emissiveIntensity = 1.2 + Math.sin(C * 7) * 0.2 + Math.sin(C * 13) * 0.1));
+        b.material.emissiveIntensity=1.2+Math.sin(C*7)*.2+Math.sin(C*13)*.1;
         for (let I of A) {
           ((I.t += P * 0.28), I.t > 1 && ((I.t -= 1), (I.sx = (Math.random() - 0.5) * 1.4)));
           let k = I.t,

@@ -1194,6 +1194,7 @@
     pet: ["egg_001", "egg_002", "Chick_01", "Bowl", "Pumpkin"],
   };
   function CA(i, e) {
+    if(i==="petshop")return;
     let t = (F4[i] ?? []).filter((s) => ze(s));
     if (!t.length || !e.decor || (i === "grocery" && ze("dk_chips_0"))) return;
     let n = 0;
@@ -1374,6 +1375,8 @@
       s.group.userData.prop = "shop";
       const o = t.id === "grocery" && ze("donki_store");
       pt.push(s.solid);
+      if(t.id==="petshop")for(const [x,z,hw,hd] of [[-4,1.1,.69,.54],[-1.94,1.2,.58,.26],[3.43,1.22,1.28,.88]])
+        pt.push({x:t.x+x,z:t.z+z,hw,hd});
       if(t.id==="clinic")pt.push(
         {x:t.x+2.25,z:t.z+1.29,hw:.74,hd:.9},
         {x:t.x-2.19,z:t.z+.76,hw:.81,hd:.34},
@@ -1391,6 +1394,7 @@
       }
       t.id === "clinic" && typeof ccsClinicDecor == "function" && ccsSafe(ccsClinicDecor, a);   // v204: ของในคลินิก
       ccsTownInterior(a);
+      if(t.id==="petshop")ccsStockPetShop(a);
       if(t.id==="grocery"){
         for(const side of [-1,1])for(let i=0;i<3;i++)
           pt.push({x:t.x+side*(1.56+i*.86),z:t.z+.689,hw:.43,hd:.36});

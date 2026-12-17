@@ -179,7 +179,7 @@
     const theme={
       groom:{wall:0xf5dddc,accent:0x8c455f,roof:0x563747,base:0xbb8592,name:"อาบน้ำตัดขน",tag:"อาบน้ำ · ตัดขน · แต่งตัว",goods:[0xf1d4d5,0x9d686c,0xd9aa95]},
       grocery:{wall:0xe9e3d5,accent:0x9f3238,roof:0x252f38,base:0x75808a,name:"ถูกจัง! มาร์ท",tag:"ของกิน · ของใช้ · ของสด",goods:[0xe69b4a,0xc15254,0x5c8b63]},
-      petshop:{wall:0xf0e5d1,accent:0x386286,roof:0x263e55,base:0xb48e6a,name:"ร้านสัตว์เลี้ยง",tag:"ของเล่น · อาหาร · เพื่อนใหม่",goods:[0xc48f56,0x506d94,0xc39f6c]},
+      petshop:{wall:0xf0e5d1,accent:0x956139,roof:0x674532,base:0xc79160,name:"ร้านสัตว์เลี้ยง",tag:"ของเล่น · อาหาร · เพื่อนใหม่",goods:[0xc48f56,0x506d94,0xc39f6c]},
     }[def.id];
     if(!theme)return qy(def,scene);
     const g=new J();g.position.set(def.x,0,def.z);

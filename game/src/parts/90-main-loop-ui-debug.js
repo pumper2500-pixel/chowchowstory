@@ -1792,6 +1792,7 @@
     };
   }
   function MT(i) {
+    i.inside.refreshPetStock?.();
     ((rn.rebuild = 0), (rn.t = 0), Sd(i.inside));
     let e = Le[0];
     (e.pos.copy(i.inside.exit).add(new H(0, 0, -1.2)),
@@ -3024,8 +3025,8 @@
     shop.keeperYaw = Math.PI / 2;
   }
   function $k(shop) {
-    const railMaterial=new X({color:0xffffff,roughness:.5});
-    const postMaterial=new X({color:0xf28b28,roughness:.5});
+    const railMaterial=new X({color:0x92603d,roughness:.5});
+    const postMaterial=new X({color:0xc98f57,roughness:.5});
     // v287: ขยายคอกไปทางชั้นของเล่น (เดิมลึก 4 → 6.4) · ย้ายเคาน์เตอร์คนขายไปมุมหน้าต่าง หันออกตามทางเดิน
     const width=10.8, depth=6.4, centerZ=-.5, halfW=width/2, halfD=depth/2;
     ccsPetShopRelayout(shop);
@@ -3033,7 +3034,7 @@
     enclosure.name="petshop-dog-enclosure";
     enclosure.position.z=centerZ;
     shop.group.add(enclosure);
-    const mat=new R(new Te(width,depth),new X({color:0xffe6cf,roughness:.9}));
+    const mat=new R(new Te(width,depth),new X({color:0xb5ce75,roughness:.9}));
     mat.rotation.x=-Math.PI/2;mat.position.y=.015;
     enclosure.add(mat);
     const railGeometry=new Dc(width,.065,.065,1,.025);
@@ -3048,8 +3049,8 @@
       const endRail=new R(new Dc(depth,.065,.065,1,.025),railMaterial);
       endRail.position.set(side*halfW,.45,0);endRail.rotation.y=Math.PI/2;
       enclosure.add(endRail);
-      for(let i=0;i<=5;i++)post(-halfW+i*width/5,side*halfD);
-      for(let j=1;j<4;j++)post(side*halfW,-halfD+j*depth/4);
+      for(let i=0;i<=30;i++)post(-halfW+i*width/30,side*halfD);
+      for(let j=1;j<18;j++)post(side*halfW,-halfD+j*depth/18);
     }
     const fixtures=[];
     const fz=-halfD+1.52; // ที่นอน/ชามชิดรั้วด้านหลังเหมือนเดิม
@@ -3057,6 +3058,16 @@
       ccsPenFurniture(enclosure,x,fz,index);
       fixtures.push({x:shop.origin.x+x-.65,z:shop.origin.z+centerZ+fz-.935,r:.57},{x:shop.origin.x+x+1.11,z:shop.origin.z+centerZ+fz-.99,r:.16});
       vT.push(new H(shop.origin.x+x,0,shop.origin.z+centerZ+halfD+.45));
+    }
+    const play=vetKit(enclosure);
+    for(const [x,z,c] of [[-2.81,1.33,0xe99962],[2.9,.77,0x65b5ac],[.73,-.3,0xfbcd47]]){
+      play.ball(x,.176,z,.157,.157,.157,c);
+      fixtures.push({x:shop.origin.x+x,z:shop.origin.z+centerZ+z,r:.16});
+    }
+    for(let j=0;j<13;j++){
+      const x=-1.44+j*.24;
+      play.b(x,.08+(.41*Math.min(1,(1.44-Math.abs(x))/.98)),1.36,.245,.068,.78,0xc08b58,.021);
+      if(j%2===0)fixtures.push({x:shop.origin.x+x,z:shop.origin.z+centerZ+1.36,r:.41});
     }
     const pen={x:shop.origin.x,z:shop.origin.z+centerZ,hw:halfW-.4,hd:halfD-.4,fixtures};
     shop.solids.push({x:pen.x,z:pen.z,hw:halfW+.1,hd:halfD+.1});

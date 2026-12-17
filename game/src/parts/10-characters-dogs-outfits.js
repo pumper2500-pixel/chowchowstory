@@ -4004,8 +4004,8 @@ ${ccsLifeGL}
         z: -11,
         w: 9.4,
         d: 7,
-        wall: 14676991,
-        trim: 2849727,
+        wall: 0xffe8c7,
+        trim: 0xa97146,
         roof: 4163272,
         awning: [16777215, 15895592],
         signBg: 16774885,
@@ -4475,6 +4475,41 @@ ${ccsLifeGL}
         i.add(tt(l + 0.4, 0.08, 0.32, u, c, 0.95 - 0.12, y - 0.14)));
     }
   }
+  function ccsStockPetShop(room){
+    const stock=new J();
+    stock.name="petshop-menu-models";
+    stock.userData.noMerge=true;
+    room.group.add(stock);
+    let signature;
+    function refresh(){
+      const items=g4("petshop"), id=items.map(a=>a.key).join("|");
+      if(signature===id)return;
+      const models=items.map(item=>({item,model:item.make()}));
+      stock.clear();room.wares.length=0;
+      let complete=true;
+      function display(entry,x,y,z,yaw,width,height,depth,primary){
+        const {item,model}=entry;
+        const mesh=new J(), body=primary?model:model.clone(true);
+        mesh.add(body);
+        const box=new mt().setFromObject(mesh),size=box.getSize(new H()),center=box.getCenter(new H());
+        if(box.isEmpty()){complete=false;return}
+        body.position.sub(new H(center.x,box.min.y,center.z));
+        mesh.scale.setScalar(Math.min(width/size.x,height/size.y,depth/size.z));
+        mesh.rotation.y=yaw;mesh.position.set(x,y,z);mesh.name=item.key;stock.add(mesh);
+        if(primary)room.wares.push({key:item.key,label:item.label,price:item.price,mesh,pos:new H(x,0,z+1).add(room.origin)});
+      }
+      for(let row=0;row<3;row++){
+        const list=models.filter((_,i)=>i%3===row),pitch=8.34/list.length;
+        list.forEach((m,i)=>display(m,2.5+(i-(list.length-1)/2)*pitch,1.496-row*.7,-room.D/2+.57,0,pitch*.87,.57,.56,true));
+      }
+      const side=models.filter(m=>m.item.key.startsWith("toy:")||m.item.key==="treat");
+      side.forEach((m,i)=>display(m,7.003,.306+(2-i%3)*.84,-.15+(Math.floor(i/3)-1)*1.88,-Math.PI/2,1.36,.69,.54,false));
+      signature=complete?id:null;
+    }
+    room.refreshPetStock=refresh;
+    refresh();
+    ccsToys2Load().then(refresh);
+  }
   function Xy(i, e, t, n, s, o = !1) {
     let r = new J();
     r.position.copy(t);
@@ -4517,11 +4552,11 @@ ${ccsLifeGL}
     }
     Ep(r, a, c, l, s, i.trim, i.door, t3, B7);
     let p = new R(new gt(0.85, 40), new be({ map: r3(i) }));
-    if(i.id!=="groom"&&i.id!=="clinic"){
+    if(i.id!=="groom"&&i.id!=="clinic"&&i.id!=="petshop"){
       p.position.set(0,3.16,-c/2+.06);r.add(p);
     }
     let m = new R(new gt(2, 40), Ve(i.awning[1], 0.95));
-    ((m.rotation.x = -Math.PI / 2), m.position.set(0, 0.01, 2.2), m.scale.set(1.5, 1, 1), i.id!=="clinic" && r.add(m));
+    ((m.rotation.x = -Math.PI / 2), m.position.set(0, 0.01, 2.2), m.scale.set(1.5, 1, 1), i.id!=="clinic" && i.id!=="petshop" && r.add(m));
     let E = new R(new Te(2, 1), Ve(9067051, 0.95));
     ((E.rotation.x = -Math.PI / 2), E.position.set(t3, 0.012, c / 2 - 0.8), r.add(E));
     let g = new X({ map: Cn(10185274, "#6b4220"), roughness: 0.7 }),
@@ -4564,7 +4599,7 @@ ${ccsLifeGL}
         }
       }
     } else {
-      const front=Ae({clinic:0xeec99a,groom:0x9c6079,petshop:0x597a7d}[i.id]??0x935f41,.65);
+      const front=Ae({clinic:0xeec99a,groom:0x9c6079,petshop:0xcc955d}[i.id]??0x935f41,.65);
       ccsRoundedMesh(r,3.67,.63,.96,.13,front,x,.348,b);
       ccsRoundedMesh(r,3.51,.53,.04,.018,g,x,.33,b+.484);
       ccsRoundedMesh(r,3.82,.085,1.10,.04,w,x,.684,b);
@@ -4610,7 +4645,7 @@ ${ccsLifeGL}
     let v = new En(16773336, 4, 16, 1.4);
     (v.position.set(0, 3, 3.5), r.add(v));
     const petshop=i.id==="petshop";
-    const retail=n.filter(item=>!item.noShelf);
+    const retail=petshop?[]:n.filter(item=>!item.noShelf);
     const stockRows=petshop?[.85,1.55,.15]:[.85];
     let _ = o
         ? new X({ color: 16053494, roughness: 0.45, metalness: 0.35 })
