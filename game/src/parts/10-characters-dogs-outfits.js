@@ -3970,10 +3970,10 @@ ${ccsLifeGL}
         z: -11,
         w: 6.4,
         d: 6,
-        wall: 15398898,
-        trim: 1943770,
+        wall: 0xffedd2,
+        trim: 0xb0744a,
         roof: 6074584,
-        awning: [16777215, 6080757],
+        awning: [16777215, 0xe5be89],
         signBg: 16777215,
         signFg: 1736614,
         door: 10410224,
@@ -4367,7 +4367,7 @@ ${ccsLifeGL}
     if (i === "grocery" || i === "pet")
       return Cn(i === "pet" ? 14267498 : 13208139, i === "pet" ? "#9a7a3a" : "#8a5a2b");
     if(i==="petshop")return Cn(0xc6a37a,"#9a7957");
-    let e = { chow: ["#ffe3ea", "#fff6e5"], clinic: ["#eeeae0", "#dfe9e3"], groom: ["#f0dbd5", "#fff3e4"] },
+    let e = { chow: ["#ffe3ea", "#fff6e5"], clinic: ["#ffefd8", "#f8e6cd"], groom: ["#f0dbd5", "#fff3e4"] },
       [t, n] = e[i] ?? ["#eee", "#fff"];
     return Qr(256, 256, (s) => {
       for (let o = 0; o < 4; o++)
@@ -4521,7 +4521,7 @@ ${ccsLifeGL}
       p.position.set(0,3.16,-c/2+.06);r.add(p);
     }
     let m = new R(new gt(2, 40), Ve(i.awning[1], 0.95));
-    ((m.rotation.x = -Math.PI / 2), m.position.set(0, 0.01, 2.2), m.scale.set(1.5, 1, 1), r.add(m));
+    ((m.rotation.x = -Math.PI / 2), m.position.set(0, 0.01, 2.2), m.scale.set(1.5, 1, 1), i.id!=="clinic" && r.add(m));
     let E = new R(new Te(2, 1), Ve(9067051, 0.95));
     ((E.rotation.x = -Math.PI / 2), E.position.set(t3, 0.012, c / 2 - 0.8), r.add(E));
     let g = new X({ map: Cn(10185274, "#6b4220"), roughness: 0.7 }),
@@ -4564,7 +4564,7 @@ ${ccsLifeGL}
         }
       }
     } else {
-      const front=Ae({clinic:0x6d9b94,groom:0x9c6079,petshop:0x597a7d}[i.id]??0x935f41,.65);
+      const front=Ae({clinic:0xeec99a,groom:0x9c6079,petshop:0x597a7d}[i.id]??0x935f41,.65);
       ccsRoundedMesh(r,3.67,.63,.96,.13,front,x,.348,b);
       ccsRoundedMesh(r,3.51,.53,.04,.018,g,x,.33,b+.484);
       ccsRoundedMesh(r,3.82,.085,1.10,.04,w,x,.684,b);
@@ -4604,7 +4604,7 @@ ${ccsLifeGL}
         let L = new R(new we(0.14, 10, 8), new be({ color: 16773568 }));
         (L.position.set(k, l - 0.75, 0), r.add(L));
       }
-      let q = new En(i.id==="clinic"?0xe4f5ff:0xffe2c5, o?8:6, 12, 1.6);
+      let q = new En(i.id==="clinic"?0xffefd9:0xffe2c5, o?8:6, 12, 1.6);
       (q.position.set(k, l - 0.9, 0), r.add(q));
     }
     let v = new En(16773336, 4, 16, 1.4);

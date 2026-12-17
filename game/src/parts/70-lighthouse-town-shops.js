@@ -1229,7 +1229,7 @@
   function kA(i, e) {
     let t = i,
       n = t.fz ?? i.z,
-      s = Math.max(2.2, Math.min(4.2, t.top ?? 3.2) - 0.05),
+      s = i.id==="clinic" ? 2.52 : Math.max(2.2, Math.min(4.2, t.top ?? 3.2) - 0.05),
       o = t.winX ? t.winX[0] + 0.02 : i.x - (i.w - 0.3) / 2,
       r = t.winX ? t.winX[1] - 0.02 : i.x + (i.w - 0.3) / 2;
     {
@@ -1374,6 +1374,11 @@
       s.group.userData.prop = "shop";
       const o = t.id === "grocery" && ze("donki_store");
       pt.push(s.solid);
+      if(t.id==="clinic")pt.push(
+        {x:t.x+2.25,z:t.z+1.29,hw:.74,hd:.9},
+        {x:t.x-2.19,z:t.z+.76,hw:.81,hd:.34},
+        {x:t.x-3.46,z:t.z-3.2,hw:.08,hd:2.6}
+      );
       let a = Xy(t, K, new H(400 + n * 40, 0, 760), g4(t.id), VE.texture, o);
       WE.set(a, iE(new H(t.x,0,t.z),1,a.W,4.6,1.45));
       if ((OH(t.id, a), CA(t.id, a), o && fA(a), t.id === "groom")) {

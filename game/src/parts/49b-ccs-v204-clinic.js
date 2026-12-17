@@ -130,14 +130,14 @@
       tz = 1.3,
       th = 0.72;
     box(1.45, 0.06, 0.82, steel, tx, th - 0.03, tz);
-    box(1.38, 0.05, 0.75, mt2(5089495, 0.6), tx, th + 0.02, tz);
-    plane(0.42, 0.42, bm(ccsCrossTex("#4da9d7")), tx, th + 0.047, tz).rotation.set(-Math.PI / 2, 0, 0);
+    box(1.38, 0.05, 0.75, mt2(0x79b9a6, 0.6), tx, th + 0.02, tz);
+    plane(0.42, 0.42, bm(ccsCrossTex("#79b9a6")), tx, th + 0.047, tz).rotation.set(-Math.PI / 2, 0, 0);
     for (let [dx, dz] of [[-0.62, -0.32], [0.62, -0.32], [-0.62, 0.32], [0.62, 0.32]]) cyl(0.03, th - 0.06, steel, tx + dx, (th - 0.06) / 2, tz + dz);
     box(1.3,.055,.66,steel,tx,.22,tz);
     box(1.40,.10,.78,mt2(0x5d8c8c,.73),tx,th-.056,tz);
     for(const x of [-.61,.61])for(const z of [-.30,.30])cyl(.066,.046,mt2(0x526466,.64),tx+x,.036,tz+z);
     // บันไดเล็กให้น้องปีนขึ้นโต๊ะ
-    box(0.5, 0.3, 0.42, mt2(5089495, 0.6), tx + 0.35, 0.15, tz + 0.66);
+    box(0.5, 0.3, 0.42, mt2(0x79b9a6, 0.6), tx + 0.35, 0.15, tz + 0.66);
     // ---- เครื่องวัดชีพจร (บนรถเข็น) + เสาน้ำเกลือ + โคมไฟตรวจ ----
     let mx = tx - 1.15;
     box(0.5, 0.06, 0.45, steel, mx, 0.95, tz - 0.1);
@@ -218,7 +218,7 @@
     if (wa) return wa;
     if (C.book && Math.hypot(d.pos.x - C.book.x, d.pos.z - C.book.z) < 1.2) return [`📒 สมุดวัคซีน (ตราประทับ ${ccsVacc().s.length}/${CCS_VACC_N})`, () => ccsVaccBook()];
     if (Math.hypot(d.pos.x - C.tableFront.x, d.pos.z - C.tableFront.z) < 1.5 || Math.hypot(d.pos.x - C.table.x, d.pos.z - C.table.z) < 1.25)
-      return [z.examDay === z.day ? "🩺 ขึ้นโต๊ะให้คุณหมอตรวจอีกรอบ" : "🩺 ขึ้นโต๊ะตรวจสุขภาพกับคุณหมอ (ฟรีวันละครั้ง)", () => ccsExamStart()];
+      return ["🩺 โต๊ะคุณหมอ · ตรวจสุขภาพ / DNA", chowClinicDesk];
     return null;
   }
   function ccsExamStart() {
@@ -238,6 +238,7 @@
     let C = ccsClinic;
     if (!C) return;
     ccsWaitTick(e);
+    if(ccsInClinic())vetBreathe(C.a,e);
     let inC = ccsInClinic(),
       d = Le[0];
     // เครื่องวัดชีพจร: กราฟหัวใจวิ่ง (เร็วขึ้นตอนตรวจ)
@@ -390,7 +391,7 @@
     if (!C || C.wr) return;
     let O = a.origin, G = C.G, D = o3 / 2, W = s3 / 2;
     // ม้านั่งรอ (ไม้+เบาะฟ้า) ชิดผนังขวา
-    let wood = new X({ color: 12884085, roughness: 0.7 }), cush = new X({ color: 5089495, roughness: 0.8 }), steel = new X({ color: 13687518, roughness: 0.3, metalness: 0.8 });
+    let wood = new X({ color: 12884085, roughness: 0.7 }), cush = new X({ color: 0x79b9a6, roughness: 0.8 }), steel = new X({ color: 13687518, roughness: 0.3, metalness: 0.8 });
     let bx = W - 1.25, bz0 = 0.9, bL = 3.2;
     let add = (o, x, y, zz) => (o.position.set(x, y, zz), (o.castShadow = !0), (o.receiveShadow = !0), G.add(o), o);
     add(new R(new Dc(.62,.08,bL,2,.038), wood), bx, 0.44, bz0 + bL / 2);

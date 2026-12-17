@@ -144,7 +144,7 @@
       const next=relatives.length?'<div class="dnaFork">'+relatives.map(v=>branch(v,up,seen)).join("")+'</div>':"";
       return '<div class="dnaBranch">'+(up?next:"")+node(q)+(up?"":next)+'</div>';
     }
-    const hidden=chowRecipes.filter(([,,k])=>k!==d.color&&d.loci[k]).map(([,,k])=>chowColors[k]+" ×"+d.loci[k]);
+    if(chowTested(d))actions.report=()=>chowReport(d.id,false);
     let html=`<style>
     .dnaTree{text-align:center;color:#482b27}.dnaTree .dnaScroll{overflow:auto;padding:10px 0;background:#fff4d9;border-radius:18px}
     .dnaBranch{display:flex;align-items:center;flex-direction:column;flex:none;position:relative;padding:0 4px}
@@ -155,7 +155,7 @@
     .dnaNode{background:#fffdf8;min-width:86px;border:1px solid #d3b388;border-radius:13px;font:600 13px/1.4 Mitr,sans-serif;color:#422d26;cursor:pointer;padding:5px}
     .dnaNode[aria-pressed=true]{background:#ffe295;border:2px solid #9e462d}.dnaTree .dnaFork+.dnaNode{margin-top:12px}.dnaTree .dnaNode+.dnaFork{margin-top:12px}
     </style><div class="dnaTree">${chowButton("back","ครอบครัว")}${chowButton("root","ข้าวต้ม")}<h3>${chowName(d)} · ${chowColors[d.color]} · ${d.nature}</h3>
-    ${chowTraits(d.body)}<br>ยีนแฝง · ${hidden.join(" / ")||"ไม่มี"}<p>เลือกสมาชิกเพื่อดูสายเลือดของตัวนั้น</p><div class="dnaScroll"><div style="width:max-content;min-width:100%">`;
+    ${chowTraits(d.body)}<br>${chowTested(d)?chowButton("report","ดูผล DNA"):"ยังไม่ได้ตรวจ DNA · ตรวจได้ที่คลินิก"}<p>เลือกสมาชิกเพื่อดูสายเลือดของตัวนั้น</p><div class="dnaScroll"><div style="width:max-content;min-width:100%">`;
     const kids=list.filter(v=>v.parents.includes(d.id));
     html+='<div class="dnaUp">'+branch(d,true)+'</div>';
     if(kids.length)html+='<div style="width:max-content;margin:12px auto 0" class="dnaFork">'+kids.map(v=>branch(v,false,new Set([d.id]))).join("")+'</div>';
@@ -278,6 +278,7 @@
   function chowButton(key,label){return '<button class="buy" style="margin:4px" data-club="'+key+'">'+label+'</button>'}
   function chowPage(title,html,actions){
     Gi(title,html);
+    chowHeads();
     Ea.querySelectorAll("[data-club]").forEach(el=>el.onclick=()=>{
       if(el.isConnected&&C0())actions[el.dataset.club]?.();
     });
@@ -296,21 +297,41 @@
     for(const k of ["red","cream","black"])out[k]*=remaining;
     return out;
   }
+  // Shared offscreen model. Keep only a bounded cache of finished thumbnails.
+  const chowHeadCache=new Map();
+  let chowHeadFrame=0;
   function chowGeneIcon(d,x,y,size){
-    const [fur,shade,light]=({red:["#df8743","#a74b26","#ffcf90"],cream:["#ffefcf","#cfaa7e","#fffaf0"],cinnamon:["#81472e","#81472e","#ddb48c"],blue:["#27344f","#27344f","#97a9ca"],honey:["#b56715","#b56715","#ffe094"],silver:["#788194","#788194","#e3e8f3"],lilac:["#82567e","#82567e","#e2bfdc"],snow:["#c9cbd1","#c9cbd1","#ffffff"],black:["#474052","#211d2d","#786e80"]})[d.color];
-    const [,,shape]=chowProfile(d.face),eye=chowProfile(d.eyes||d.face)[3][0]*200;
-    const oval=(x,y,w,h,c)=>'<ellipse cx="'+x+'" cy="'+y+'" rx="'+w+'" ry="'+h+'" fill="'+c+'"/>';
-    let face=oval(50,52,43+shape[0]*24,42,shade);
-    for(const s of [-1,1]){
-      const ex=50+s*26,ey=21-shape[1]*85;
-      face+=oval(ex,ey,12,15,shade)+oval(ex,ey,7,10,light);
+    const body=d.body||{fur:1,build:1,ear:1,leg:1};
+    const ink=d.id===0&&d.color==="red"&&typeof chowInkValues==="function"?chowInkValues():[0,0,0];
+    const key=encodeURIComponent(JSON.stringify([d.color,d.face,d.eyes||d.face,body,ink,d.id!=null&&chowAge(d)>=26]));
+    return `<svg x="${x}" y="${y}" width="${size}" height="${size}" viewBox="0 0 160 160" aria-hidden="true"><circle cx="80" cy="80" r="80" fill="#f8e3c1"/><image data-chow-head="${key}" width="160" height="160"/></svg>`;
+  }
+  function chowHeads(){
+    if(!dn||!Fc()||chowHeadFrame)return;
+    const pending=[...Ea.querySelectorAll("image[data-chow-head]")];
+    function paint(){
+      chowHeadFrame=0;
+      let drew=false;
+      for(const el of pending){
+        if(!el.isConnected||el.hasAttribute("href"))continue;
+        const key=el.getAttribute("data-chow-head");
+        if(!chowHeadCache.has(key)){
+          if(drew){chowHeadFrame=requestAnimationFrame(()=>{chowHeadFrame=0;chowHeads()});return}
+          const [coat,face,eyes,body,ink,adult]=JSON.parse(decodeURIComponent(key));
+          const canvas=document.createElement("canvas");
+          canvas.width=canvas.height=160;
+          chowDrawPup(canvas,coat,face,eyes,0,body,{ink,adult});
+          const ctx=canvas.getContext("2d");
+          ctx.globalCompositeOperation="destination-in";
+          ctx.beginPath();ctx.arc(80,80,80,0,Math.PI*2);ctx.fill();
+          if(chowHeadCache.size>=48)chowHeadCache.delete(chowHeadCache.keys().next().value);
+          chowHeadCache.set(key,canvas.toDataURL());
+          drew=true;
+        }
+        el.setAttribute("href",chowHeadCache.get(key));
+      }
     }
-    face+=oval(50,51,40+shape[0]*24,39,fur)+oval(50,72,30,17,light)+oval(50,69,11,11,"#331f2a")+oval(50,76,7,6,"#ee8590");
-    for(const s of [-1,1]){
-      const ex=50+s*16;
-      face+=oval(ex,47,4+eye,5+eye,"#211928")+oval(ex-1,45,1.6,1.6,"white")+oval(50+s*8,62,12+shape[2]*11,10,light);
-    }
-    return '<svg x="'+x+'" y="'+y+'" width="'+size+'" height="'+size+'" viewBox="0 0 100 100" aria-hidden="true">'+face+oval(50,56,7+shape[2]*6,5,"#251d26")+oval(48,54,2,1,"#fff5df")+'</svg>';
+    paint();
   }
   function chowChart(a,b){
     const odds=chowOdds(a,b),txt=(x,y,t,n=21,c="#442c32")=>`<text x="${x}" y="${y}" font-size="${n}" font-weight="bold" fill="${c}" text-anchor="middle">${t}</text>`;
@@ -328,8 +349,8 @@
   }
   // A single cached puppy in a separate scene. Render only on interaction.
   let chowPupStage;
-  function chowDrawPup(canvas,color,face,eyes,yaw,body){
-    if(!canvas.isConnected)return;
+  function chowDrawPup(canvas,color,face,eyes,yaw,body,head=null){
+    if(!head&&!canvas.isConnected)return;
     if(!Fc())throw Error("Chow model unavailable");
     if(!chowPupStage){
       const scene=new pc(),camera=new Tn(32,1,.05,10),size=448,count=ccsFurList.length;
@@ -346,7 +367,21 @@
       const target=new qn(size,size,{colorSpace:Ye,samples:Math.min(2,dn.capabilities.maxSamples)});
       chowPupStage={scene,camera,rig,target,size,pixels:new Uint8Array(size*size*4)};
     }
-    const {scene,camera,rig,target,size,pixels}=chowPupStage;
+    const {scene,camera,rig}=chowPupStage;
+    if(head&&!chowPupStage.head){
+      chowPupStage.head={size:160,target:new qn(160,160,{colorSpace:Ye,samples:Math.min(2,dn.capabilities.maxSamples)}),pixels:new Uint8Array(160*160*4)};
+    }
+    const {target,size,pixels}=head?chowPupStage.head:chowPupStage;
+    rig.ud.uFurLen.value=head?.adult ? .03 : .039;
+    rig.ud.uFurDen.value=head?.adult?150:126;
+    rig.ud.uMuzzleInk?.value.set(...(head?.ink||[0,0,0]).map(v=>v/100));
+    if(head){
+      const scale=.42*(1+.08*(body.build-1))/.8;
+      camera.position.set(0,.78*scale,2.23*scale);
+      camera.lookAt(0,.676*scale,0);
+    }else{
+      camera.position.set(0,.54,1.66);camera.lookAt(0,.25,0);
+    }
     if(chowPupStage.color!==color){
       rig.setCoat(color==="red"?"orange":color);
       if(color==="black"){
@@ -426,17 +461,22 @@
     const b=females.find(d=>d.id===(c.due?.parents?.[1]??female))||females[0];
     const actions={home:chowHome,album:()=>chowCollection(),tree:()=>chowTree()};
     let viewer;
-    let html='<section class="genePane"><style>.genePane{color:#442c32;text-align:center;line-height:1.55;font-size:16px}.genePane .geneBox{background:#fff;border:1px solid #ead9be;padding:10px;border-radius:16px;margin:8px 0}.genePane .geneRow{display:flex;align-items:center;text-align:left;gap:9px}.genePane svg{flex-shrink:0}.genePane .buy{white-space:normal;height:auto;font-size:15px}.genePane small{display:block;color:#745549;font-size:14px}</style>'+chowButton("home","กลับชมรม")+chowButton("album","คอลเลกชัน")+chowButton("tree","ผังครอบครัว");
+    let html=chowLabStyle+'<section class="genePane"><style>.genePane{color:#442c32;text-align:center;line-height:1.55;font-size:16px}.genePane .geneBox{background:#fff;border:1px solid #ead9be;padding:10px;border-radius:16px;margin:8px 0}.genePane .geneRow{display:flex;align-items:center;text-align:left;gap:9px}.genePane svg{flex-shrink:0}.genePane .buy{white-space:normal;height:auto;font-size:15px}.genePane small{display:block;color:#745549;font-size:14px}</style>'+chowButton("home","กลับชมรม")+chowButton("album","คอลเลกชัน")+chowButton("tree","ผังครอบครัว");
     if(a&&b){
       if(!c.due){
         if(males.length>1){html+=chowButton("dad","เปลี่ยนพ่อ ›");actions.dad=()=>chowFamily(males[(males.indexOf(a)+1)%males.length].id,b.id)}
         if(females.length>1){html+=chowButton("mom","เปลี่ยนแม่ ›");actions.mom=()=>chowFamily(a.id,females[(females.indexOf(b)+1)%females.length].id)}
       }
+      if(chowTested(a)&&chowTested(b)){
       viewer=chowPupView(a,b,actions);html+=chowChart(a,b)+viewer.html;
       const split=(x,y)=>x===y?x+" 100%":x+" 50% · "+y+" 50%";
       const face=d=>d.face+" "+chowProfile(d.face)[1];
       const eyes=d=>({A:"ปกติ",B:"ปกติ",C:"ตาใส",D:"เปิดเล็กน้อย",E:"ปกติ",F:"กลมใส"})[d.eyes||d.face];
       html+='<div class="geneBox"><b>ลูกอาจได้ลักษณะไหนบ้าง</b><br>หน้า · '+split(face(a),face(b))+'<br>ตา · '+split(eyes(a),eyes(b))+'<br>นิสัย · '+split(a.nature,b.nature)+'<small>สุ่มแต่ละลักษณะแยกกัน ภาพลูกแสดงเฉพาะสีขน</small></div>';
+      }else{
+        html+=`<div class="geneBox"><div class="kPair">${[a,b].map(d=>'<div>'+chowGeneIcon(d,0,0,72)+'<br><b>'+chowName(d)+'</b><small>'+chowColors[d.color]+' · '+(chowTested(d)?"ตรวจแล้ว":"รอตรวจ")+'</small></div>').join("<b>×</b>")}</div>
+        <div class="kNote">ตรวจ DNA ของ${[a,b].filter(d=>!chowTested(d)).map(chowName).join(" และ ")} ที่โต๊ะคุณหมอในคลินิก เพื่อดูโอกาสสีขนและพรีวิวลูก 3D</div></div>`;
+      }
       if(c.due){
         const left=Math.max(0,c.due.day-chowDay());
         html+='<b>รอลูกอีก '+left+' วัน</b><br><progress max="5" value="'+Math.max(0,5-left)+'"></progress><small>'+(c.due.nursery?"ลูกอยู่ที่ชมรม":"จองช่องเพื่อนให้ลูกแล้ว")+'</small>';
@@ -445,14 +485,15 @@
         html+=why?'<b>ยังจับคู่ไม่ได้ · '+why+'</b>':chowButton("pair","ยืนยันจับคู่ · รอ 5 วัน");
         actions.pair=()=>chowPair(a,b);
       }
-    }else html+='<div class="geneBox">'+chowGeneIcon(a,0,0,86)+'<br>รับเชาเชาเพศเมียจากร้านสัตว์เลี้ยง<br>เพื่อดูโอกาสสีขนลูกก่อนจับคู่<small>เว้นช่องเพื่อนให้ลูก 1 ช่อง</small></div>';
+    }else html+='<div class="geneBox">'+chowGeneIcon(a,0,0,86)+'<br>รับเชาเชาเพศเมียจากร้านสัตว์เลี้ยง<br>แล้วตรวจ DNA ทั้งคู่เพื่อดูโอกาสสีลูก<small>เว้นช่องเพื่อนให้ลูก 1 ช่อง</small></div>';
     html+='<p><b>สมาชิกครอบครัว</b></p>';
     for(const d of dogs){
       actions["node"+d.id]=()=>chowTree(d.id);
+      if(chowTested(d))actions["result"+d.id]=()=>chowReport(d.id,false);
       const lineage=d.parents.map(k=>chowName(c.dogs[k])).join(" × ");
-      html+='<div class="geneBox geneRow">'+chowGeneIcon(d,0,0,76)+'<div><b>'+chowName(d)+(d.sex?" ♀":" ♂")+" · "+chowStage(d)+" · รุ่น "+d.generation+'</b><br>'+chowColors[d.color]+" · หน้า "+d.face+" · ตา "+(d.eyes||d.face)+" · "+d.nature+"<br>"+chowTraits(d.body)+chowButton("node"+d.id,"ดูสายเลือด")+'<small>ผูกพัน '+d.bond+'/100 · '+d.dark+" "+d.coat+'</small><progress max="100" value="'+d.bond+'"></progress>'+(lineage?"<small>พ่อแม่ "+lineage+"</small>":"")+(chowAge(d)<26?"<small>โตอีก "+(26-chowAge(d))+" วัน</small>":"")+"</div></div>";
+      html+='<div class="geneBox geneRow">'+chowGeneIcon(d,0,0,76)+'<div><b>'+chowName(d)+(d.sex?" ♀":" ♂")+" · "+chowStage(d)+" · รุ่น "+d.generation+'</b><br>'+chowColors[d.color]+" · หน้า "+d.face+" · ตา "+(d.eyes||d.face)+" · "+d.nature+"<br>"+chowTraits(d.body)+chowButton("node"+d.id,"ดูสายเลือด")+'<small>ผูกพัน '+d.bond+'/100 · '+(chowTested(d)?chowButton("result"+d.id,"ผล DNA"):"ยังไม่ได้ตรวจ DNA")+'</small><progress max="100" value="'+d.bond+'"></progress>'+(lineage?"<small>พ่อแม่ "+lineage+"</small>":"")+(chowAge(d)<26?"<small>โตอีก "+(26-chowAge(d))+" วัน</small>":"")+"</div></div>";
     }
-    chowPage("🧬 ครอบครัวเชาเชา",html+'<small>กติกาในเกม · cc ให้ขนครีมเสมอ ถ้าไม่ใช่ cc มี B จะได้สีดำ ส่วน bb ได้สีส้มแดง</small></section>',actions);
+    chowPage("ครอบครัวเชาเชา",html+"</section>",actions);
     viewer?.mount();
   }
   function clubSpot(){
@@ -508,14 +549,98 @@
     }
     chowPage("🎣 บันทึกนักตกปลา",html,actions);
   }
+  const chowLabStyle=`<style>
+  .kennel{color:#382539;font:500 15px/1.5 Mitr,Tahoma,sans-serif;text-align:left;display:grid;gap:11px}
+  .kennel *{box-sizing:border-box}.kennel small{font-size:13px;display:block;line-height:1.55}
+  .kennel button{font:inherit;color:inherit;text-align:left;cursor:pointer;white-space:normal;height:auto;min-width:0}
+  .kennel button:focus-visible,.kennel button:hover{outline:3px solid #da8026;outline-offset:1px}
+  .kennel .kBanner{position:relative;border-radius:22px;overflow:hidden;background:linear-gradient(118deg,#193e44,#176b66);color:#fff6e1;padding:19px 13px 17px 17px;isolation:isolate}
+  .kBanner>svg{position:absolute;bottom:-2px;right:0;width:43%;max-width:200px;z-index:-1}
+  .kBanner .kCopy{width:59%}.kBanner b{font-size:clamp(18px,4vw,23px);display:block;line-height:1.4;margin:7px 0}
+  .kBanner .eyebrow{font:bold 11px system-ui;color:#ffdb88;letter-spacing:1.8px}
+  .kGrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .kennel .kTile,.kennel .kPaper{padding:13px;border-radius:17px;border:1px solid #e6d5be;background:#fffefa;box-shadow:0 3px 0 #ddc6a9}
+  .kennel .kTile{display:flex;gap:9px;align-items:center;width:100%}
+  .kTile>span{flex:1}.kTile b,.kPaper b{font-size:16px;display:block}.kTile small,.kPaper small{color:#665463}
+  .kTile>i{font:24px system-ui;font-style:normal;line-height:1.1}
+  .kTile>svg{flex:none}.kTile:after{content:"›";font:bold 20px system-ui;color:#885839}
+  .kennel .kGrid .kTile{display:grid;grid-template-columns:1fr auto;align-content:start;gap:6px}
+  .kGrid .kTile>span{grid-column:1/-1;grid-row:2}.kGrid .kTile:after{grid-column:2;grid-row:1}
+  .kGrid .kTile:nth-child(1){background:#ffebcc}.kGrid .kTile:nth-child(2){background:#eae3fc}
+  .kGrid .kTile:nth-child(3){background:#ffe0d9}.kGrid .kTile:nth-child(4){background:#daf1f2}
+  .kNote{border-radius:15px;padding:12px;background:#e4f3ec;color:#225449;line-height:1.6}
+  .kTag{display:inline-block;background:#ffedc8;border-radius:9px;padding:3px 9px;font-size:13px;color:#794822}
+  .kLab{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}
+  .kLab div{background:#e9f5f2;padding:10px;border-radius:13px}.kLab code{display:block;font:bold 26px monospace;color:#156559}
+  .kennel .kPrimary{background:#19655f;border:0;color:white;text-align:center;border-radius:16px;padding:13px;width:100%}
+  .kennel .kBack{border:0;background:transparent;padding:6px;color:#75432f;text-align:center}
+  .kPair{display:flex;justify-content:space-evenly;align-items:center;gap:5px}.kPair>div{flex:1}
+  </style>`;
+  function chowBanner(top,title,desc,dogs){
+    const art=dogs.slice(0,3).reverse().map((d,i,l)=>chowGeneIcon(d,l.length===1?35:[83,0,34][i],l.length===1?17:[43,47,26][i],l.length===1||i===2?110:94)).join("");
+    return `<header class="kBanner"><div class="kCopy"><div class="eyebrow">${top}</div><b>${title}</b><small>${desc}</small></div>
+      <svg viewBox="0 0 180 152" aria-hidden="true"><circle cx="104" cy="109" r="87" fill="#42867a"/><circle cx="104" cy="109" r="72" fill="#f4bc5e"/><path fill="#ffe8ab" d="M26 8l4 10 10 4-10 4-4 10-4-10-10-4 10-4zm127 13 3 8 8 3-8 3-3 8-3-8-8-3 8-3z"/>${art}<path fill="#0d504f" d="M0 126Q85 105 180 132V153H0Z"/></svg></header>`;
+  }
+  function chowTile(key,icon,title,note){
+    return `<button type="button" class="kTile" data-club="${key}">${icon.startsWith("<")?icon:"<i>"+icon+"</i>"}<span><b>${title}</b><small>${note}</small></span></button>`;
+  }
+  function chowTested(d){return Number.isInteger(d?.dnaDay)&&d.dnaDay>=0}
+  function chowClinicDesk(){
+    if(!ccsInClinic()||ccsExam)return;
+    const dogs=chowRoster();
+    chowPage("โต๊ะคุณหมอ",chowLabStyle+'<section class="kennel">'+chowBanner("CHOW CLINIC","วันนี้มาตรวจอะไรดี","เลือกบริการที่ต้องการ",dogs.slice(0,1))+
+      chowTile("health","🩺","ตรวจสุขภาพ",z.examDay===z.day?"ตรวจซ้ำวันนี้":"ฟรีวันละครั้ง")+
+      chowTile("lab","🧬","ตรวจ DNA","ตรวจฟรีครั้งเดียวต่อตัว · รู้ผลทันที")+
+      chowTile("book","📒","สมุดวัคซีน","ดูตราประทับและรางวัล")+"</section>",
+      {health:()=>ccsExamStart(),lab:()=>chowLab(true),book:()=>ccsVaccBook()});
+  }
+  function chowLab(clinic=false){
+    if(clinic&&!ccsInClinic())return;
+    const dogs=chowRoster(),count=dogs.filter(chowTested).length;
+    const actions={back:clinic?chowClinicDesk:chowHome};
+    let html=chowLabStyle+'<section class="kennel">'+chowBanner("DNA  /  "+count+" OF "+dogs.length,clinic?"เลือกเชาเชาที่จะตรวจ":"สมุดผลตรวจ",clinic?"เลือกจากสมาชิกที่บ้านได้ทุกตัว":"ตรวจแล้ว "+count+" จาก "+dogs.length+" ตัว",dogs.slice(0,1));
+    if(!clinic&&count<dogs.length)html+='<div class="kNote">ไปที่คลินิกสัตว์ เดินไปโต๊ะคุณหมอ แล้วเลือก “ตรวจ DNA”</div>';
+    for(const d of dogs){
+      const done=chowTested(d),id="dna"+d.id;
+      const label=chowName(d)+" · "+chowColors[d.color];
+      if(!done&&!clinic){html+='<div class="kPaper">'+label+' <span class="kTag">ยังไม่ได้ตรวจ</span></div>';continue}
+      html+=chowTile(id,chowGeneIcon(d,0,0,57),label,done?"ดูผลตรวจ DNA":"ตรวจฟรี · เลือกเพื่อยืนยัน");
+      actions[id]=()=>chowReport(d.id,clinic);
+    }
+    chowPage(clinic?"ห้องตรวจ DNA":"ผลตรวจ DNA",html+'<button class="kBack" data-club="back">กลับ'+(clinic?"โต๊ะคุณหมอ":"ชมรม")+"</button></section>",actions);
+  }
+  function chowReport(id,clinic){
+    const d=chowRoster().find(v=>v.id===id);
+    if(!d||(clinic&&!ccsInClinic()))return;
+    const actions={back:()=>chowLab(clinic),family:()=>chowFamily()};
+    let html=chowLabStyle+'<section class="kennel">'+chowBanner("CHOW CLINIC",chowName(d),chowColors[d.color]+" · "+chowStage(d),[d]);
+    if(!chowTested(d)){
+      if(!clinic)return chowLab(false);
+      html+='<div class="kPaper"><b>เก็บตัวอย่างจากกระพุ้งแก้ม</b>คุณหมอจะตรวจยีนสีขนและสีแฝง ผลตรวจจะบันทึกในสมุดของชมรมโดยอัตโนมัติ</div><button data-club="run" class="kPrimary">ยืนยันตรวจ DNA ฟรี</button>';
+      actions.run=()=>{
+        if(!ccsInClinic()||ccsExam||chowRoster().find(v=>v.id===id)!==d||chowTested(d))return;
+        d.dnaDay=chowDay();_t(z);ke("heart");chowReport(id,true);
+      };
+    }else{
+      const hidden=chowRecipes.filter(([,,k])=>k!==d.color&&d.loci[k]>0).map(([,,k])=>chowColors[k]+" ×"+d.loci[k]);
+      html+=`<div class="kPaper"><b>ผลตรวจพันธุกรรมในเกม</b><div class="kLab"><div>ยีนสีครีม<code>${d.coat}</code>${d.coat==="cc"?"แสดงสีครีม":d.coat.includes("c")?"มียีนครีมแฝง":"ไม่มียีนครีม"}</div><div>ยีนสีเข้ม<code>${d.dark}</code>${d.dark.includes("B")?"มียีนสีดำ":"พื้นสีส้มแดง"}</div></div><small>ถ้าเป็น cc ขนจะเป็นสีครีม แม้มียีนสีดำ</small></div>
+      <div class="kPaper"><b>ยีนสีพิเศษที่แฝงอยู่</b>${hidden.length?hidden.map(t=>'<span class="kTag">'+t+'</span>').join(" "):"ไม่พบสีแฝง"}<small>ตัวเลขคือจำนวนสำเนายีนที่พบในเกม</small></div>
+      <div class="kNote">บันทึกผลแล้ว · เมื่อตรวจครบทั้งคู่ เปิดเมนูครอบครัวเพื่อดูโอกาสสีขนลูก</div><button class="kPrimary" data-club="family">ดูครอบครัว</button>`;
+    }
+    chowPage(chowTested(d)?"ใบผลตรวจ DNA":"ยืนยันการตรวจ",html+'<button class="kBack" data-club="back">กลับรายชื่อ</button></section>',actions);
+  }
   function chowHome(){
-    const c=chowClub();
-    chowPage("ชมรมเชาเชา",'<p>🌊 '+clubTideText()+'</p>'+
-      chowButton("tree","ผังครอบครัว")+chowButton("album","คอลเลกชัน 9 สี")+
-      chowButton("family","🧬 ครอบครัวและ DNA")+
-      chowButton("show","🏆 ประกวดสุนัข · แชมป์ "+c.cups+" ครั้ง")+
-      chowButton("fish","🎣 ตกปลา · "+Object.keys(c.fish).length+"/"+T3.length+" ชนิด"),
-      {tree:()=>chowTree(),album:()=>chowCollection(),family:chowFamily,show:chowShow,fish:clubFishing});
+    const c=chowClub(),dogs=chowRoster(),n=dogs.filter(chowTested).length,colors=Object.keys(chowColors).filter(chowFound).length;
+    const group=dogs.slice(0,3);while(group.length<3)group.push({face:"A",color:group.length===1?"cream":"black"});
+    const waiting=c.due?"รอลูกอีก "+Math.max(0,c.due.day-chowDay())+" วัน":"เลือกคู่และดูตัวอย่างลูก";
+    let html=chowLabStyle+'<section class="kennel">'+chowBanner("CHOW CHOW CLUB","บ้านของข้าวต้ม","สมาชิก "+dogs.length+" ตัว · สะสม "+colors+"/9 สี",group);
+    html+=chowTile("family",chowGeneIcon(dogs[0],0,0,62),"ครอบครัวของฉัน",waiting)+'<div class="kGrid">'+
+      chowTile("album","🎨","สมุดสะสมสี",colors+" จาก 9 สี")+
+      chowTile("tree","🌳","ผังครอบครัว","ดูพ่อแม่และลูก")+
+      chowTile("show","🏆","เวทีประกวด","แชมป์ "+c.cups+" ครั้ง")+
+      chowTile("fish","🎣","ตกปลา",Object.keys(c.fish).length+"/"+T3.length+" ชนิด · "+clubTideText())+"</div>"+
+      chowTile("reports","🧬","สมุดผลตรวจ DNA","ตรวจแล้ว "+n+"/"+dogs.length+" ตัว"+(n<dogs.length?" · ตรวจเพิ่มที่คลินิก":""))+"</section>";
+    chowPage("ชมรมเชาเชา",html,{tree:()=>chowTree(),album:()=>chowCollection(),family:chowFamily,show:chowShow,fish:clubFishing,reports:()=>chowLab(false)});
   }
   function chowClubButton(){
     const b=document.createElement("button");b.className="chip btn";b.id="chowClubBtn";
