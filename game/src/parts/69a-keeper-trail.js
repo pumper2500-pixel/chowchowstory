@@ -67,20 +67,9 @@
     const state=keeperDay(),remaining=3-(state.mask&1)-((state.mask>>1)&1)-((state.mask>>2)&1);
     if(keeperNear(p,0,-10.94,.87)){
       const tr=ccsLH.trail;
-      nt(!tr.run?"⛵ ส่งไฟนำเรือ": "กดเมื่อไฟเข้าแถบเขียว "+tr.run.hits+"/3",()=>{
-        if(!keeperNear(p,0,-10.94,.87)||keeperDay()!==state)return;
-        if(!tr.run){
-          tr.run={hits:0,phase:-1.45,time:22,state};
-          De("กดตอนดวงไฟอยู่กลางแถบสีเขียว 3 ครั้ง ภายใน 22 วินาที");return;
-        }
-        const run=tr.run;
-        if(run.state!==state||run.time<=0)return;
-        if(Math.abs(Math.sin(run.phase))>.27){run.time-=1;De("พลาด เสียเวลา 1 วินาที");return}
-        keeperChord(run.hits++);run.phase=-1.45;
-        if(run.hits===3){
-          tr.run=null;tr.docked=9;
-          if(!keeperReward(state,"pilot",150))De("เรือถึงท่าแล้ว! วันนี้รับรางวัลไปแล้ว");
-        }else De("เรือเข้าใกล้ท่าแล้ว "+run.hits+"/3");
+      nt("🗼 เล่นนำเรือเข้าฝั่ง",()=>{
+        if(!keeperNear(p,0,-10.94,.87))return;
+        ccsBeaconGame(()=>{const st=keeperDay();if(st.pilot)return false;tr.docked=9;return keeperReward(st,"pilot",150)});
       });return true;
     }
     for(let k=0;k<3;k++){
@@ -98,10 +87,9 @@
         if(!keeperNear(p,-.68,-9,1.5)||state!==keeperDay())return;
         if(state.mask===7&&!state.chest){keeperReward(state,"chest",120);return;}
         const map='<div style="position:relative;height:146px;background:#a0dcd9;border-radius:14px;overflow:hidden"><div style="position:absolute;left:24%;width:52%;top:24%;height:73%;background:#98bd64;border:6px solid #f7d698;border-radius:50%"></div><div style="position:absolute;left:49%;top:9%;width:3%;height:26%;background:#966342"></div>'+[[0,-10,"⚓"],[-4,-1,"🏡"],[0,0,"🗼"],[4,-4,"🔭"],...keeperSites.map(([x,d],k)=>[x,d,state.mask&(1<<k)?"✅":"🐚"])].map(([x,d,ic])=>'<span style="position:absolute;transform:translate(-50%,-50%);left:'+(50+x*3)+'%;top:'+(61+d*4.1)+'%">'+ic+'</span>').join("")+'</div>';
-        Gi("บันทึกผู้ดูแลเกาะ",map+'<p>เก็บเปลือกหอยทั้งสามแล้วกลับมาเปิดหีบที่ท่าเรือ · 120 เหรียญ</p>'+keeperSites.map(([x,d,name,where],k)=>'<p>'+((state.mask&(1<<k))?"✅":"🐚")+" "+name+" · "+where+"</p>").join("")+'<p>🔔 ปลายท่าเรือ · จำเสียงระฆัง 3 รอบ</p><p class="note">ภารกิจเริ่มใหม่ทุกวันในเกม</p>');
+        Gi("บันทึกผู้ดูแลเกาะ",map+'<p>เก็บเปลือกหอยทั้งสามแล้วกลับมาเปิดหีบที่ท่าเรือ · 120 เหรียญ</p>'+keeperSites.map(([x,d,name,where],k)=>'<p>'+((state.mask&(1<<k))?"✅":"🐚")+" "+name+" · "+where+"</p>").join("")+'<p>🗼 หน้าประตูประภาคาร · นำเรือเข้าฝั่งให้ได้ 5 ลำ · 150 เหรียญ</p><p class="note">ภารกิจเริ่มใหม่ทุกวันในเกม</p>');
       });return true;
     }
-    if(keeperNear(p,.84,-12.8,1.65)){nt("🔔 เล่นระฆังนำเรือ",keeperBells);return true;}
     return false;
   }
   function keeperBuild(group){

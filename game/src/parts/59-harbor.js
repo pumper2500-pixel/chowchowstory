@@ -473,8 +473,8 @@
       },price);
     }
     if(i===1){
-      add(marketIcon("fair",0),"ตักปลา","5 💰 · จุ่มสวิงดักหน้าปลา เลี่ยงปลาที่แรงเยอะเพื่อรักษาสวิง เก็บตั๋วแลกรางวัล","เล่น",()=>harborPlay(false),5);
-      add(marketIcon("fair",1),"ปาลูกโป่ง","5 💰 · กะจังหวะและเล็งเผื่อแรงลม ปาให้แตกเพื่อสะสมตั๋วแลกรางวัล","เล่น",()=>harborPlay(true),5);
+      add(marketIcon("fair",0),"ตักปลา","5 💰 · อ่างปลา 3D · กดค้างจุ่มสวิง ปล่อยยกปลา กระดาษเปื่อยได้ ปลาทองยักษ์ 5 ใบ!","เล่น",()=>harborPlay(false),5);
+      add(marketIcon("fair",1),"ปาลูกโป่ง","5 💰 · ซุ้ม 3D · 6 ดอก · กดค้างชาร์จแรง เล็งเผื่อลม ลูกทอง 3 ใบ ระวังลูกดำ","เล่น",()=>harborPlay(true),5);
       add('<img class="shoppic" src="ui/menu_plushbook.webp" alt="">',"ของรางวัลงานวัด","มี "+(z.marketTickets??0)+" ใบ · สะสมตั๋วจากทั้งสองเกมเพื่อแลกของรางวัลพิเศษ","แลก",()=>fairMenu(true));
     }
     if(i===2){
@@ -497,63 +497,7 @@
   function harborPlay(dart){
     if(harborNearby(Le[0].pos)!==1||!harborPay(5))return;
     _t(z);Ei();
-    const name=dart?"ปาลูกโป่ง":"ตักปลา";
-    let tries=5,points=0,combo=0;
-    const bonus=fairOn("hat")&&!dart;
-    const wind=Math.random()<.5?-1:1;
-    harborPanel(name,(dart?"เล็งเผื่อลม "+(wind>0?"→":"←")+" · แตะจุดที่จะปา":"แตะดักหน้าปลา · สวิงจุ่มช้ากว่านิ้ว")+
-      '<div class="scoopBay '+(dart?'dart302':'')+'"></div><strong class="bayScore"></strong>สีทอง 3 ใบ · สีอื่น 1 ใบ · โดนติดกันโบนัส 1 ใบ');
-    const bay=Ea.querySelector(".scoopBay");
-    bay.parentElement.classList.add("fairRound");
-    if(!dart)for(let i=0;i<15;i++){
-      const dot=document.createElement("b");dot.style.cssText="left:"+Math.random()*95+"%;animation-delay:-"+Math.random()*6+"s";bay.append(dot);
-    }
-    function score(){Ea.querySelector(".bayScore").textContent="🎟 "+points+" ใบ  •  เหลือ "+tries+" ครั้ง"}
-    score();
-    if(dart){
-      const offset=Math.floor(Math.random()*5);
-      for(let n=0;n<12;n++){
-        const balloon=document.createElement("button");
-        balloon.className="pop302";balloon.ariaLabel="ลูกโป่ง "+(n+1);
-        balloon.dataset.value=(n+offset)%5===1?3:1;
-        balloon.style.cssText="left:"+(9+n%4*22)+"%;top:"+(7+Math.floor(n/4)*31)+"%;--h:"+((n+offset)%5===1?45:[345,200,270,165][n%4])+";animation-delay:-"+n*.31+"s";
-        bay.append(balloon);
-      }
-    }else
-    for(let n=0;n<6;n++){
-      const fish=document.createElement("button");
-      fish.dataset.value=n%2?3:1;fish.className="koi301";fish.ariaLabel="ตักปลาตัวที่ "+(n+1);
-      fish.style.cssText="top:"+(4+n*14)+"%;animation-duration:"+((n%2?2.6:4.7)+Math.random()*.6)+"s;animation-delay:-"+(.35+(n*1.79)%4)+"s";
-      fish.innerHTML='<svg viewBox="0 0 90 46"><path fill="#ff9832" d="M32 23L3 4Q11 22 3 42Z M57 17L36 2L43 23L36 44L57 29Z"/><ellipse cx="53" cy="23" rx="29" ry="13" fill="'+(n%2?"#ffac28":"#fff9df")+'"/><path fill="#f54824" d="M36 13Q47 21 43 35L57 36Q47 22 54 10Z M62 11Q72 11 79 18L64 23Z"/><circle cx="71" cy="25" r="3"/></svg>';
-      if(n%2)fish.querySelectorAll("path").forEach(o=>o.setAttribute("fill","#ef9200"));
-      bay.append(fish);
-    }
-    let busy=false;
-    bay.onclick=e=>{
-      if(busy||!tries)return;
-      busy=true;
-      const r=bay.getBoundingClientRect(),b=e.target.closest("button")?.getBoundingClientRect();
-      const x=(e.detail||!b?e.clientX:b.left+b.width/2)+(dart?wind*r.width*.055:0);
-      const y=e.detail||!b?e.clientY:b.top+b.height/2;
-      const net=document.createElement("i");
-      net.style.left=x-r.left-bay.clientLeft+"px";net.style.top=y-r.top-bay.clientTop+"px";bay.append(net);
-      setTimeout(()=>{
-        if(!Ea.contains(bay)||!js.classList.contains("on"))return;
-        let hit=false;
-        for(const obj of bay.querySelectorAll("button")){
-          const rect=obj.getBoundingClientRect();
-          if(Math.hypot((x-rect.left)/rect.width-.5,(y-rect.top)/rect.height-.5)>.52)continue;
-          points+=Number(obj.dataset.value)+(combo?1:0);combo++;obj.remove();hit=true;ke("pop");break;
-        }
-        if(!hit)combo=0;
-        net.remove();busy=false;tries--;score();
-        if(!tries){
-          if(bonus&&points)points++;
-          z.marketTickets=(z.marketTickets??0)+points;harborCommit();
-          harborPanel(name,"ได้ "+points+" ใบ · รวม "+z.marketTickets+" ใบ",[["เล่นต่อ / แลกรางวัล",()=>harborMenu(1)],["ออก",qs]]);
-        }
-      },dart?160:220);
-    };
+    dart?ccsDartGame():ccsScoopGame();
   }
 
   const fairCatalog=[

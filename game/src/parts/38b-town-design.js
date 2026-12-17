@@ -647,6 +647,7 @@
     if(pup)pup.root.scale.y=.52*(1+.016*Math.sin(a.vetTime*2.19));
     if(cat)cat.lu.uLPose.value.w=.028*Math.sin(a.vetTime*2.63+1.4);
   }
+  var ccsPetVend=null;
   function chowStore(g,outside){
     const {b,ball,pot,paw,mesh,plant}=vetKit(g),oak=0xac693d,edge=0x74422c,cream=0xffe4b4,red=0xc95645,black=0x463531;
     const paint=[red,0x67aba1,0xffbf55,0xea9990,0x779f50];
@@ -719,12 +720,17 @@
       pot(5.22,3.69,.14,.455,.135,edge).rotation.x=Math.PI/2;paw(5.22,3.69,.23,.88,cream);
       b(0,.024,1.28,2,.039,.83,cream);
       const rug=new J();rug.rotation.x=-Math.PI/2;rug.position.set(0,.049,1.28);g.add(rug);vetKit(rug).paw(0,0,0,.82,oak);
+      if(outside&&ze("vend_red")){
+        const vm=je("vend_red",1.95);vm.position.set(-3.99,0,1.01);g.add(vm);
+        ccsPetVend={g,model:vm,x:-3.99,z:1.01};
+      }else if(!outside){
       b(-3.99,1.16,1.01,1.31,2.32,.89,red,.085);
       b(-4.1,1.36,1.47,.87,1.43,.053,black);
       for(let i=0;i<12;i++)pot(-4.4+i%3*.298,.836+Math.floor(i/3)*.345,1.529,.093,.239,paint[i%5]);
       b(-3.527,1.34,1.47,.19,.59,.05,cream);b(-3.527,1.48,1.51,.139,.123,.05,black);
       b(-4.07,.354,1.46,.78,.167,.06,black);
       for(let i=0;i<2;i++)bowl(-4.36+i*.56,0,1.84,paint[i]);
+      }
       b(-1.94,.61,1.36,1.12,1.21,.115,oak);b(-1.94,.586,.996,.92,1.2,.09,edge).rotation.x=.54;
       label("ลูกเชาเชา",1,.49,-1.94,.882,1.425,black,cream);label("ยินดีต้อนรับ",1,.47,-1.94,.401,1.425,black,cream);
       b(3.43,.059,1.22,2.44,.11,1.68,0xa8bd64);

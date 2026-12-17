@@ -614,3 +614,12 @@ img.ckic{width:18px;height:18px;object-fit:contain;vertical-align:-4px}
 .fairRound .dart302{background:radial-gradient(circle at 50% 10%,#944762,transparent 62%),repeating-linear-gradient(90deg,#25193c 0 22px,#302043 22px 44px);border:9px dotted #ffda81;outline:5px solid #802739}
 .fairRound button[data-value="3"]{filter:drop-shadow(0 0 6px #ffe062)}
 .dart302 button[data-value="3"]:before{content:"★";color:#fff9c3;text-shadow:0 2px 2px #c67314;font-size:21px}
+#miniGame.arc3d{cursor:none}
+#miniGame.arc3d .arcAim{position:absolute;width:46px;height:46px;translate:-50% -50%;pointer-events:none;border:3px solid #fff;border-radius:50%;box-shadow:0 0 0 2px #0008,inset 0 0 0 2px #0008;background:radial-gradient(circle,#ff3b5c 0 4px,transparent 5px)}
+#miniGame.arc3d .arcBar{display:none;position:absolute;right:18px;top:50%;translate:0 -50%;width:20px;height:42vh;border:3px solid #fff;border-radius:12px;background:#0006;overflow:hidden;box-shadow:0 0 0 2px #0008}
+#miniGame.arc3d .arcBar i{position:absolute;left:0;right:0;bottom:0;display:block;transition:background .2s}
+#miniGame.arc3d .arcBar.hp::before{content:"📄";position:absolute;top:-30px;left:-4px;font-size:20px}
+#miniGame.arc3d .mgEnd{cursor:auto}#miniGame.arc3d .arcBtns{display:flex;gap:10px;justify-content:center;margin-top:10px}
+#miniGame.arc3d .arcPad{display:block;margin-top:8px;color:#7a6650;font:500 12px Mitr,sans-serif}
+#miniGame.arc3d .mgTip{white-space:normal;text-align:center;width:min(560px,92vw)}
+body.minigame>*:not(#miniGame):not(#app):not(script){visibility:hidden!important}body.minigame #app>*:not(canvas:first-of-type){visibility:hidden!important}

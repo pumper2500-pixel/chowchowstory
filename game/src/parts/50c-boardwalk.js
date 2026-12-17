@@ -171,7 +171,14 @@
   var ccsDrinkMachines=[],vendingGlow=[], vendingLamps=[];
   function streetVending(){
     const lit=new Map();
-    for(const [i,anchor] of [-47,-18,20,48].entries()){
+    if(ccsPetVend){
+      const {g,model,x,z}=ccsPetVend;g.updateMatrixWorld(true);
+      const pos=g.localToWorld(new H(x,0,z)),front=g.localToWorld(new H(x,0,z+1.1));
+      pt.push({x:pos.x,z:pos.z,hw:.62,hd:.62});
+      ccsDrinkMachines.push({model,pos,front});ccsPetVend=null;
+    }
+    for(const [i,anchor] of [-47,-18,null,48].entries()){
+      if(anchor===null)continue; // v320: ตู้หน้าประตูร้านสัตว์เลี้ยงเอาออก (ขวางประตู)
       const side=i%2?1:-1;
       for(const offset of [0,2,-2,4,-4,6,-6,8,-8,10,-10]){
         const x=anchor+offset,z=side*(Mt-.68), yaw=side>0?Math.PI:0;

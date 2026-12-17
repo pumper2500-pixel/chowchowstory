@@ -3027,6 +3027,7 @@
   const cityFrustum=new sr(),cityVP=new Oe(),cityBounds=new Sn(),cityHidden=[];
   let cityShadowAt=-Infinity;
   function cityDraw(){
+    if(ccsArcFrame())return;
     const shadow=dn.shadowMap,auto=shadow.autoUpdate;
     if(!j.started||Se||ccsLookout||Lt.parent){
       cityShadowAt=-Infinity;
