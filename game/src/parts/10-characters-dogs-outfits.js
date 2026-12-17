@@ -751,7 +751,7 @@ vObj = position;`,
   var Fc = (i = "chow") => !!jg[i],
     o0 = {
       orange: { name: "ส้มแดง (ต้นฉบับ)" },
-      cream: { name: "ครีม", dark: 12094040, light: 16773334 },
+      cream: {  name: "ครีม", dark: 12094040, light: 16773334 },
       black: { name: "ดำ", dark: 460294, light: 3157034 },   // v283: ดำเข้มขึ้นอีก 50% (เดิม dark 920589 light 6379604)
       cinnamon: {name:"Cinnamon",dark:0x81472e,light:0xddb48c},
       blue: {name:"Blue",dark:0x27344f,light:0x97a9ca},
@@ -830,7 +830,7 @@ vObj = position;`,
         uHatHole: { value: 2 },
         uGlass: { value: 0 },   // v205: ใส่แว่นอยู่ (ขนรอบเลนส์สั้นลง)
         uMuz: { value: 0 },
-        uChinF: { value: 0 },   // v206: ท่าปกติหุบปาก → คางล่างเป็นขน (ไม่เห็นริมปากล่างม่วง)     // v205: ท่าปกติ → ขยายโครงจมูก-ปาก (เฉพาะตอนหุบปาก)
+        uChinF: { value: o ? 1 : 0 },   // v206: ท่าปกติหุบปาก → คางล่างเป็นขน (ไม่เห็นริมปากล่างม่วง)     // v205: ท่าปกติ → ขยายโครงจมูก-ปาก (เฉพาะตอนหุบปาก)
         uHatSec: { value: new Array(16).fill(2) },   // v191: ขอบล่างของหมวกจริงรอบหัว 16 ทิศ (ตัดขนเฉพาะใต้ตัวหมวก)
         uBlink: { value: 0 },                     // v188: เปลือกตา 0 = ลืม · 1 = หลับ
         uLidC: { value: new ae(13140540) },
@@ -1014,32 +1014,67 @@ vec3 ccsBumpN(vec3 sp, vec3 sn, vec2 dH, float fd) {   // v188: ผิวผ้�
         }
         if (uRecolor < 0.5 && uChow > 0.5) { float chin2 = muz * (1.0 - smoothstep(-0.15 * uH, -0.118 * uH, mq.y)) * (1.0 - smoothstep(0.06, 0.22, l)) * uChinK; base = mix(base, uLidC * (0.5 + 0.6 * l), chin2 * 0.75); }   // v188: คางขนส้ม ไม่ดำ
         base = mix(base, vec3(0.035, 0.03, 0.035) * (0.8 + 1.2 * l), noseM);   // จมูกดำเรียบ (เงาวาวตามผิวเดิม)
-        float clz = 0.0;
+        float clz = 0.0, chinExterior = 0.0;
         if (uChow > 0.5) {   // v202: หุบปาก → ริมฝีปากล่าง/ใต้ปากเป็นขนคางสีเดียวกับหน้า (ไม่เห็นแถบม่วงดำเหมือนอ้าปากค้าง)
           // v206: ท่าปกติหุบปาก (ไม่แลบลิ้น/ไม่หอบ) → ริมฝีปากล่าง+คางเป็นขนสีเดียวกับปากกระบอก เหลือเส้นปากบาง ๆ ใต้ริมฝีปากบน
           float czx = 1.0 - smoothstep(0.12 * uL, 0.17 * uL, abs(mq.x));
-          float czy = smoothstep(-0.062 * uH, -0.074 * uH, mq.y) * (1.0 - smoothstep(-0.16 * uH, -0.2 * uH, mq.y));
+          float czy = (1.0 - smoothstep(-0.074 * uH, -0.062 * uH, mq.y)) * (1.0 - (1.0 - smoothstep(-0.2 * uH, -0.16 * uH, mq.y)));
           float dk = max(1.0 - smoothstep(0.12, 0.34, l), clamp(max(pinkish, redish) * 2.5, 0.0, 1.0));   // v210: เปลี่ยนเฉพาะสีม่วงเข้ม/ชมพูของริมปากล่าง → ขอบตามรูปปากจริง (ไม่เป็นเส้นตรง)   // สีเข้ม/ชมพูในปาก + ริมปากล่างทั้งแถบ (ถูกแก้มย้อยคลุมแล้ว เห็นแค่ร่องกลาง)   // เปลี่ยนเฉพาะส่วนที่เป็นสีเข้ม (ริมปากม่วง) ขนเดิมรอบ ๆ ไม่แตะ
           clz = uChinF * (1.0 - smoothstep(0.06, 0.25, uJaw)) * czx * czy * smoothstep(-0.34 * uL, -0.27 * uL, mq.z) * dk;
-          clz = max(clz, uChinF * (1.0 - smoothstep(0.06, 0.25, uJaw)) * max(vMouth, (1.0 - step(0.5, float(gl_FrontFacing))) * czx * smoothstep(-0.05 * uH, -0.07 * uH, mq.y)));   // ด้านในปาก/ด้านหลังผิว (มองลอดร่อง) = สีขน
-          float seam = uChinF * (1.0 - smoothstep(0.06, 0.25, uJaw)) * czx * smoothstep(-0.07 * uH, -0.076 * uH, mq.y) * (1.0 - smoothstep(-0.08 * uH, -0.086 * uH, mq.y));
+          clz = max(clz, uChinF * (1.0 - smoothstep(0.06, 0.25, uJaw)) * max(vMouth, (1.0 - step(0.5, float(gl_FrontFacing))) * czx * (1.0 - smoothstep(-0.07 * uH, -0.05 * uH, mq.y))));   // ด้านในปาก/ด้านหลังผิว (มองลอดร่อง) = สีขน
+          float seam = uChinF * (1.0 - smoothstep(0.06, 0.25, uJaw)) * czx * (1.0 - smoothstep(-0.076 * uH, -0.07 * uH, mq.y)) * (1.0 - (1.0 - smoothstep(-0.086 * uH, -0.08 * uH, mq.y)));
           vec3 chinC = uRecolor > 0.5 ? mix(uDark, uLight, 0.65) : mix(uLidC, vec3(0.86, 0.76, 0.62), 0.45);
           chinC *= 0.66 + 0.45 * l + 0.08 * sin(vPosM.x * 900.0) * sin(vPosM.y * 700.0);
           chinC = mix(chinC, chinC * 0.9, seam);
           chinC *= mix(0.88, 1.0, smoothstep(0.012 * uL, 0.045 * uL, abs(mq.x)));   // v208: ร่องกลางใต้จมูกเป็นเงาขน กลืนกับแก้มย้อย (ไม่เป็นจุดขาว)
           tgw *= 1.0 - clz;
           base = mix(base, chinC, clz * 0.95);
-          float gro = uChinF * (1.0 - smoothstep(0.06, 0.25, uJaw)) * (1.0 - smoothstep(0.035 * uL, 0.065 * uL, abs(mq.x))) * smoothstep(-0.04 * uH, -0.06 * uH, mq.y) * (1.0 - smoothstep(-0.14 * uH, -0.17 * uH, mq.y)) * (1.0 - smoothstep(0.2, 0.45, l));
+          float gro = uChinF * (1.0 - smoothstep(0.06, 0.25, uJaw)) * (1.0 - smoothstep(0.035 * uL, 0.065 * uL, abs(mq.x))) * (1.0 - smoothstep(-0.06 * uH, -0.04 * uH, mq.y)) * (1.0 - (1.0 - smoothstep(-0.17 * uH, -0.14 * uH, mq.y))) * (1.0 - smoothstep(0.2, 0.45, l));
           // Closed jaw: continue the active chin coat through the lower muzzle.
           vec3 grooveCoat = uRecolor > 0.5
             ? chinC * (0.76 + 0.16 * smoothstep(0.0, 0.32, l))
             : mix(uLidC, vec3(0.8, 0.68, 0.52), 0.4) * (0.62 + 0.6 * l);
           base = mix(base, grooveCoat, gro);
+          // Rest-space exterior below the lip. Never tint the separate tongue or gums.
+          float rim = smoothstep(-.212*uH,-.166*uH,mq.y)
+                    * (1.0-smoothstep(-.121*uH,-.096*uH,mq.y))
+                    * (1.0-smoothstep(.064*uL,.101*uL,abs(mq.x)))
+                    * smoothstep(-.15*uL,-.08*uL,mq.z);
+          float exterior = rim * (1.0-smoothstep(.02,.35,vMouth)) * uChinF;
+          chinExterior=exterior;
+          float openJaw = smoothstep(.04,.32,uJaw);
+          vec3 rimFur = uRecolor>.5 ? mix(uDark,uLight,.50) : mix(uLidC,vec3(.86,.76,.62),.37);
+          float rimWeight = exterior * dk * mix(.96,.88,openJaw);
+          base = mix(base,rimFur*(.67+.29*clamp(l,0.,1.)),rimWeight);
+          tgw *= 1.0-exterior;
+          clz = max(clz,exterior*(1.0-openJaw));
           tgw *= 1.0 - gro;
         }
         tgw = max(tgw, vMouth * (1.0 - clz));   // v152: ลิ้น/ฟัน/เหงือก (ชิ้นในปากทั้งหมด) ม่วงอมดำทั้งหมด
         diffuseColor.rgb = mix(base, vec3(0.03, 0.02, 0.045) * (0.7 + 0.3 * l), tgw);   // ลิ้นม่วงอมดำทั้งลิ้น
-        diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.045, 0.022, 0.03), clamp(vJawS * 1.8, 0.0, 1.0) * (1.0 - uChinF * (1.0 - smoothstep(0.06, 0.25, uJaw))));   // v193: ผนังปากด้านในตอนหาว (เหงือกดำแบบเชาเชา)
+        float wall = clamp(vJawS*1.38,0.0,1.0)*(1.0-chinExterior)*(1.0-uChinF*(1.0-smoothstep(.06,.25,uJaw)));
+        diffuseColor.rgb = mix(diffuseColor.rgb,vec3(.066,.03,.047),wall);
+        // Feather the outer commissures of an open yawn; preserve the recessed mouth.
+        if(uChow>.5 && uJaw>1.0 && vMouth<.5){
+          vec3 lipPos = mq / vec3(uL,uH,uL);
+          float lipX = abs(lipPos.x);
+          float lipSide = smoothstep(.025,.069,lipX);
+          float lipTop = 1.0-smoothstep(.055,.103,-lipPos.y);
+          float border = max(lipSide,.48*lipTop);
+          float zone = smoothstep(-.172,-.127,lipPos.y)*(1.0-smoothstep(-.071,-.043,lipPos.y))
+                     * smoothstep(-.162,-.074,lipPos.z)*(1.0-smoothstep(.085,.119,lipX));
+          float darkEdge = 1.0-smoothstep(.056,.185,dot(diffuseColor.rgb,vec3(.213,.715,.072)));
+          float blendEdge = smoothstep(1.0,1.58,uJaw)*zone*border*darkEdge*(1.0-smoothstep(.0,.5,vMouth));
+          vec3 edgeCoat = uRecolor>.5 ? mix(uDark,uLight,.38) : mix(uLidC,vec3(.86,.76,.62),.19);
+          vec3 edgeShade = mix(vec3(.085,.057,.065),edgeCoat,.16+.35*lipSide);
+          diffuseColor.rgb = mix(diffuseColor.rgb,max(diffuseColor.rgb,edgeShade),.77*blendEdge);
+          // Reduce the remaining contrast at the two corners only.
+          float cornerFade = .20*blendEdge*lipSide;
+          diffuseColor.rgb = mix(diffuseColor.rgb,max(diffuseColor.rgb,edgeCoat),cornerFade);
+          // Soften another 30% of the remaining side contrast, preserving the central cavity.
+          float sideMask = smoothstep(.019,.046,lipX)*zone*darkEdge*smoothstep(1.0,1.58,uJaw)*(1.0-smoothstep(.0,.5,vMouth));
+          diffuseColor.rgb = mix(diffuseColor.rgb,max(diffuseColor.rgb,edgeCoat),.30*sideMask);
+        }
         if (uChow > 0.5 && uEyeL.y > -5.0) {   // v152: รอยย่นหน้าเชาเชา — ร่องเหนือตา, ร่องขมวดกลางหน้าผาก, รอยพับหน้าผาก, ร่องแก้มรอบปาก
           vec3 em = (uEyeL + uEyeR) * 0.5; float cr = 0.0, fr = step(em.z - 0.08 * uL, vPosM.z);
           for (int e = 0; e < 2; e++) {   // v156: ร่องใต้คิ้วโค้งตามแนวคิ้ว
@@ -1489,7 +1524,9 @@ vec3 ccsFoldN(vec3 n, vec4 f) { float c = cos(f.x), s = sin(f.x); return vec3(n.
           float noseM = 1.0 - smoothstep(0.06 * uH, 0.09 * uH, length(mq * vec3(1.0, 1.0, 0.8)));
           float lipM = (1.0 - smoothstep(0.06 * uL, 0.1 * uL, abs(mq.x))) * (1.0 - smoothstep(-0.03 * uH, 0.0, mq.y)) * smoothstep(-0.13 * uH, -0.1 * uH, mq.y) * smoothstep(-0.1 * uL, -0.06 * uL, mq.z);   // v151: เฉพาะริมฝีปาก (คาง/ใต้ปากมีขนปิดเหมือนเดิม ไม่เลอะดำ)
           fm *= 1.0 + uBodyDNA.x * (1.0-front*hw);
-          fm *= (1.0 - eyeM) * (1.0 - noseM) * (1.0 - lipM * uChow * (1.0 - 0.9 * uChinF * (1.0 - smoothstep(0.06, 0.25, uJaw)) * smoothstep(-0.03 * uH, -0.05 * uH, mq.y)));   // v208: ปากปิด → ขอบแก้มย้อย+ริมปากล่างมีขนคลุม กลืนกับขนคาง (ไม่เป็นขอบแข็ง)   // v206: หุบปากท่าปกติ → ริมปากล่างมีขนคลุม
+          // Keep short guard hairs on the moving chin even while panting.
+          lipM *= 1.0 - .78*uChinF*(1.0-aMouth)*(1.0-smoothstep(-.125*uH,-.099*uH,mq.y));
+          fm *= (1.0 - eyeM) * (1.0 - noseM) * (1.0 - lipM * uChow * (1.0 - 0.9 * uChinF * (1.0 - smoothstep(0.06, 0.25, uJaw)) * (1.0 - smoothstep(-0.05 * uH, -0.03 * uH, mq.y))));   // v208: ปากปิด → ขอบแก้มย้อย+ริมปากล่างมีขนคลุม กลืนกับขนคาง (ไม่เป็นขอบแข็ง)   // v206: หุบปากท่าปกติ → ริมปากล่างมีขนคลุม
           if (uGlass > 0.5) {   // v205: ใส่แว่น → ขนรอบเลนส์ทั้งสองข้าง (กว้างกว่าตา) สั้นลงมาก แว่นไม่จมในขนตอนหันหน้า/เงย/เอียง
             vec3 g1 = (position - uEyeL) / vec3(1.0, 0.8, 1.6), g2 = (position - uEyeR) / vec3(1.0, 0.8, 1.6);
             fm *= mix(0.12, 1.0, smoothstep(0.075 * uH, 0.115 * uH, min(length(g1), length(g2))));
@@ -1563,19 +1600,23 @@ vec3 ccsFoldN(vec3 n, vec4 f) { float c = cos(f.x), s = sin(f.x); return vec3(n.
         }
       }
       { // ขากรรไกรล่าง: หุบ/อ้า
-        float bigJ = smoothstep(1.2, 1.8, uJaw) * uChow;   // v193: หาวกว้าง — แยกริมฝีปากบนไว้กับหัวแบบคม · ชิ้นในปากหมุนไปกับคางทั้งชิ้น · แถบที่ยืดระหว่างริมฝีปากเป็นผนังปากสีเข้ม
-        float ySp = mix(0.06, 0.112, smoothstep(0.7, 1.9, uJaw)), yW = mix(0.035, 0.016, bigJ);
+        float bigJ = smoothstep(.58, 1.68, uJaw) * uChow;   // v193: หาวกว้าง — แยกริมฝีปากบนไว้กับหัวแบบคม · ชิ้นในปากหมุนไปกับคางทั้งชิ้น · แถบที่ยืดระหว่างริมฝีปากเป็นผนังปากสีเข้ม
+        float ySp = mix(.083,.112,bigJ), yW = mix(.032,.024,bigJ);
         float zM = smoothstep(uNoseZ - 0.22 * uL, uNoseZ - 0.1 * uL, position.z), yM = 1.0 - smoothstep(uNoseY - ySp * uH, uNoseY - (ySp - yW) * uH, position.y);
         float jw = zM * yM * smoothstep(uNoseY - 0.3 * uH, uNoseY - 0.18 * uH, position.y);
         jw *= uChow;
         #ifdef CCS_CARRY
         jw = uChow;   // v196: ของที่คาบ — ติดไปกับขากรรไกรล่างทั้งชิ้น (คาบจริง ไม่บิดงอ)
         #endif
-        jw = max(jw, aMouth * bigJ * step(uNoseZ - 0.2 * uL, position.z));
+        // The old inner mouth stays behind the new tongue, never stretched across the opening.
+        jw = mix(jw, .68, aMouth * uChow);
+        #ifdef CCS_SOFT_TONGUE
+          jw = (.81 - .29*smoothstep(1.0,1.65,uJaw)) * uChow;
+        #endif
         #ifndef CCS_CARRY
         if (uChow > 0.5) {   // v202: ปากหุบสนิท — ริมฝีปากล่าง (แถบม่วงดำใต้ริมฝีปากบน) หดเข้าไปหลังขนคาง
           vec3 mqV = position - uNose3;
-          float lb = (1.0 - smoothstep(0.05 * uL, 0.085 * uL, abs(mqV.x))) * smoothstep(-0.105 * uH, -0.13 * uH, mqV.y) * smoothstep(-0.26 * uH, -0.2 * uH, mqV.y) * smoothstep(-0.26 * uL, -0.18 * uL, mqV.z);
+          float lb = (1.0 - smoothstep(0.05 * uL, 0.085 * uL, abs(mqV.x))) * (1.0-smoothstep(-0.13*uH,-0.105*uH,mqV.y)) * smoothstep(-0.26 * uH, -0.2 * uH, mqV.y) * smoothstep(-0.26 * uL, -0.18 * uL, mqV.z);
           float clV = (1.0 - smoothstep(0.04, 0.3, uJaw)) * lb;
           transformed += vec3(0.0, 0.03 * uH, -0.075 * uL) * clV * (1.0 + 0.6 * uMuz);
           float cf = 0.0 * uChinF;   // v210: เลิกปรับรูปทรงปากปิด (กลับเป็นรูปทรงหน้า v205) — แก้แค่สีริมปากล่างเป็นขน
@@ -1613,11 +1654,13 @@ vec3 ccsFoldN(vec3 n, vec4 f) { float c = cos(f.x), s = sin(f.x); return vec3(n.
           float ins = max((1.0 - smoothstep(0.15, 0.55, uJaw)) * uMouthIn, uChinF * (1.0 - smoothstep(0.04, 0.25, uJaw)));   // v206: ท่าปกติปากปิด → ลิ้น/เหงือกเก็บเข้าปากหมด
           vec3 mc = vec3(uHX, uNoseY - 0.13 * uH, uNoseZ - 0.22 * uL);
           transformed = mix(transformed, mc, ins);
+          transformed.z -= .048*uL*smoothstep(.23,1.05,uJaw);
         }
         float sideX = smoothstep(0.06 * uH, 0.14 * uH, abs(position.x - uHX));   // มุมปากอ้าน้อยกว่ากลางปาก (ไม่ฉีกแก้มเป็นปีกดำ)
         vJawS = clamp(yM * (1.0 - yM) * 4.0, 0.0, 1.0) * smoothstep(0.5, 0.9, zM) * bigJ * (1.0 - aMouth) * (1.0 - sideX);
         if (jw > 0.0) {
-          float a = uJaw * 0.3 * jw * mix(1.0, 1.0 - 0.75 * sideX, bigJ);
+          float hinge = min(uJaw,1.95);
+          float a = hinge * .285 * jw * (1.0 - .68 * sideX * smoothstep(.18,1.35,uJaw));
           vec3 piv = vec3(transformed.x, uNoseY - 0.06 * uH, uNoseZ - 0.24 * uL);
           vec3 q = transformed - piv; float ca = cos(a), sa = sin(a);
           transformed = piv + vec3(q.x, q.y * ca - q.z * sa, q.y * sa + q.z * ca);
@@ -1814,6 +1857,7 @@ vec3 ccsFoldN(vec3 n, vec4 f) { float c = cos(f.x), s = sin(f.x); return vec3(n.
     p.userData.ccsG = s;
     let m = (v) => {
       let _ = o0[v] ?? o0.orange;
+      if(o)d.uChinF.value=1;
       ((f.uRecolor.value = _.dark !== void 0 ? 1 : 0),
         f.uDark.value.set(_.dark ?? 0),
         f.uLight.value.set(_.light ?? 16777215),
@@ -3253,6 +3297,19 @@ ${ccsLifeGL}
     c.balance=0;c.hz=side*.29*weight;c.hy=side*.085*weight;c.hx=-.13*weight;
     c.jaw=.12*weight;
   }
+  function chowEase(a,b,t){
+    const u=Math.min(1,Math.max(0,(t-a)/(b-a)));
+    return u*u*(3-2*u);
+  }
+  function chowYawn(t){
+    const lift=chowEase(.03,1.17,t)*(1-chowEase(1.47,2.56,t));
+    const wide=chowEase(.24,1.29,t)*(1-chowEase(1.49,2.22,t));
+    const tongue=chowEase(.5,1.31,t)*(1-chowEase(1.53,2.06,t));
+    return {jaw:.24*lift+1.44*wide+.065*Math.sin(6*(t-1.18))*wide,
+      hx:-.292*lift+.054*chowEase(2.03,2.33,t)*(1-chowEase(2.33,2.72,t)),
+      hz:.033*lift,blink:chowEase(.13,.73,t)*(1-chowEase(1.9,2.5,t)),
+      tng:.65*tongue,tdroop:.12-.79*tongue,tcurl:-.19*tongue};
+  }
   function z7(i, e, t) {
     let n = {
       sit: 0,
@@ -3316,15 +3373,13 @@ ${ccsLifeGL}
       case "tilt":
         ((n.hz = 0.42 * (Math.sin(e * 0.8) > 0 ? 1 : -1)), (n.hx = -0.1), (n.wag = 2));
         break;
-      case "yawn": {   // v192: หาวง่วง — เงยหน้า หลับตา อ้าปากกว้างสุด ลิ้นม่วงม้วนปลายขึ้น ค้างไว้ แล้วหุบช้า ๆ
-        let k = e < 0.75 ? Math.sin((e / 0.75) * Math.PI * 0.5) : e < 1.85 ? 1 : Math.max(0, 1 - (e - 1.85) / 0.55);
-        ((n.hx = -0.42 * k - 0.05), (n.hz = 0.1 * k), (n.jaw = 0.1 + 2.1 * k), (n.tng = 0.62 * k), (n.tdroop = -1.6), (n.wag = 1), (n.bounce = 0));
+      case "yawn":
+        Object.assign(n,chowYawn(e),{wag:1,bounce:0});
         break;
-      }
       // ===== v190: ท่าใหม่ตามสเปก =====
       case "stretch": {   // บิดขี้เกียจ: โก่งก้น เหยียดขาหน้ายาว + หาว แล้วยืดตัวไปข้างหน้า
         let k = e < 1.9 ? 1 : Math.max(0, 1 - (e - 1.9) / 0.5);
-        ((n.bow = 1.15 * k), (n.reach = k), (n.hx = 0.05 - 0.42 * k), (n.wag = 1.5), (n.jaw = e > 0.35 && e < 1.5 ? 1.3 : 0.2), (n.tng = e > 0.5 && e < 1.4 ? 0.3 : 0), (n.tdroop = -0.9));
+        ((n.bow = 1.15 * k), (n.reach = k), (n.hx = 0.05 - 0.42 * k), (n.wag = 1.5), (n.jaw = .15+1.1*chowEase(.23,.93,e)*(1-chowEase(1.18,1.8,e))), (n.tng = .3*chowEase(.43,.96,e)*(1-chowEase(1.17,1.58,e))), (n.tdroop = -0.9));
         e >= 1.9 && ((n.raise = 0.7 * (1 - k)), (n.hx = -0.15));
         break;
       }
@@ -3596,11 +3651,17 @@ ${ccsLifeGL}
     }
     ((s.uScr.value = 1.1 * l.scr), (s.uScrPh.value = i.t * 26));
     ccsAnimPost(n, a, l, c, e, t);   // v190
+    if(n.chowF && a.want==="yawn"&&!n.ccsCarryM&&!n.ccsTgDbg)s.uJaw.value=c.jaw;
     if (n.chowF && s.uJaw) {   // v208: ขยับปากนุ่มนวล — สปริงหน่วงพอดี (ค่อย ๆ เริ่ม ค่อย ๆ หยุด ไม่กระตุก)
-      let tg = s.uJaw.value, x = n.ccsJwO ?? tg, v = n.ccsJwV ?? 0, w = n.ccsCarryM || gp(n) === "bark" ? 22 : 13, dt = Math.min(e, 0.05);
+      let tg = s.uJaw.value, x = n.ccsJwO ?? tg, v = n.ccsJwV ?? 0, w = n.ccsCarryM || gp(n) === "bark" ? 22 : a.want==="yawn"?19:13, dt = Math.min(e, 0.05);
       // v214: สูตรสปริงแบบแม่นยำ (เดิมคำนวณทีละก้าว ตอนเฟรมช้า เช่นมือถือ 20–30 fps ค่ากระโดดเกินแล้วแกว่ง → ปากกระตุก/ของที่คาบงอกระพริบ)
       let y0 = x - tg, ka = (v + w * y0) * dt, ex = Math.exp(-w * dt);
       ((x = tg + (y0 + ka) * ex), (v = (v - w * ka) * ex), (n.ccsJwV = v), (n.ccsJwO = x), (s.uJaw.value = Math.max(0, x)));
+    }
+    if(n.chowF && !n.ccsTgDbg && !n.ccsCarryM && !(n.ccsA?.lkT>0)){
+      const yawn=a.want==="yawn", opening=chowEase(.15,.77,s.uJaw.value);
+      const amount=yawn?c.tng:Math.max(l.tng||0,.31*opening);
+      ccsTongue(n,amount*opening,yawn?c.tdroop:(n.ccsA?.td??.3),n.ccsA?.ts??0,c.tcurl??0,undefined,yawn?chowEase(.03,.64,c.tng)*opening:0);
     }
     let w = Math.min(1, l.sit + l.lie + l.bow + l.crouch + Math.abs(l.raise) + l.shake + l.tremble + l.bounce + l.roll + (n.chowF ? Math.max(l.hl??0,l.hr??0,l.pl??0,l.pr??0,Math.abs(l.balance??0),Math.abs(l.salute??0)) : 0));
     s.uHeadT && ((s.uHeadT.value.x = CCS_FLOP.dy * (l.flop ?? 0) - 0.05 * (l.nk ?? 0)), (s.uHeadT.value.y = CCS_FLOP.dz * (l.flop ?? 0) + 0.07 * (l.nk ?? 0)));   // v194: ยืดคอยื่นหัวลงไปกิน/ดื่ม
@@ -3627,7 +3688,6 @@ ${ccsLifeGL}
     ((s.uHeadY.value = M), (s.uHeadX.value = S), (s.uHeadZ.value = T));
     let uMz = n.chowF && n.ud?.uMuz, neu = (gp(n) || "none") === "none" ? 1 : 0;
     uMz && (uMz.value += ((ccsFace205() ? neu : 0) - uMz.value) * Math.min(1, e * 5));   // ?face=205 = ปากจมูกใหญ่ (ค่าเริ่มต้น = หน้าเดิม)
-    n.chowF && n.ud?.uChinF && (n.ud.uChinF.value += ((ccsFaceChin() ? neu : 0) - n.ud.uChinF.value) * Math.min(1, e * 5));   // v212: กลับเป็นหน้าแบบ v203 (คาง/ริมปากล่างสีเดิม) · ?face=chin = ริมปากล่างสีขน   // v205: ปากจมูกใหญ่ขึ้นเฉพาะท่าปกติ
     n.chowF && n.ud && ccsFaceTick(n, a, e);   // v188: กะพริบตา/หลับตา/กระดิกหู
     // v93: สปริงตามแรงเร่ง — ของบนหัว/ผ้าพันคอ/หางเด้งตามตอนวิ่ง-หยุด-เลี้ยว
     let SQ = ccsSpring(i, e);

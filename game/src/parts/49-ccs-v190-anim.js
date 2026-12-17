@@ -121,7 +121,9 @@
     }
   }
   // ลิ้นม่วงดำแยกชิ้น — สร้างในพิกัดโมเดลดิบที่ปาก แล้วให้ shader ตัวน้องดัดตาม (ฟูหัว หันหัว อ้าปาก) เหมือนเครื่องประดับ
-  function ccsTongue(i, out, droop, side, curl, zq) {
+  const basePurple=new ae(0x8661b2), chowYawnPurple=new ae(0x372744);
+  function ccsTongue(i, out, droop, side, curl, zq, reach=0) {
+    const lift = reach;
     let pm = i.poseMesh,
       T = i.ccsTg;
     if (!i.chowF || !pm?.material?.onBeforeCompile || typeof ccsAccMat != "function") return;
@@ -141,21 +143,28 @@
       for (let v = 0; v < NV; v++) ix.push((NU - 1) * NV + v, (NU - 1) * NV + ((v + 1) % NV), NU * NV);
       (g.setAttribute("position", new Je(pos, 3)), g.setAttribute("normal", new Je(new Float32Array(pos.length), 3)), g.setIndex(ix));
       ccsTgM ?? (ccsTgM = new X({ color: 3880038, roughness: 0.5, metalness: 0, side: 2 }));   // v192: ม่วงอมน้ำเงินเข้มแบบลิ้นเชาเชาจริง
-      let m = new R(g, ccsAccMat(ccsTgM, pm)),
+      const tongueMat=ccsAccMat(ccsTgM,pm);
+      tongueMat.defines={...tongueMat.defines,CCS_SOFT_TONGUE:1};
+      let m = new R(g, tongueMat),
         M = i.M,
         fe = i.faceI?.e;
       ((m.name = "ccsTongue"), (m.frustumCulled = !1), (m.castShadow = !1), pm.add(m));
       T = i.ccsTg = { m, g, NU, NV, k: "", x0: fe ? (fe[0][0] + fe[1][0]) / 2 : 0, y0: M.noseY - 0.101 * M.H, z0: M.noseZ - 0.157 * M.L, L: M.L };
     }
     T.m.visible = out > 0.02;
-    let k = [out, droop, side, curl, zq ?? -1].map((v) => Math.round(v * 150)).join();
+    let k = [out, droop, side, curl, zq ?? -1,reach,lift].map((v) => Math.round(v * 150)).join();
     if (!T.m.visible || k === T.k) return;
     T.k = k;
+    // Per-rig material. Preserve the original colour for panting, licking and resting.
+    T.m.material.color.setHex(3880038).lerp(basePurple,reach).lerp(chowYawnPurple,lift);
+    T.m.material.emissive.setHex(0x512578);
+    T.m.material.emissiveIntensity=0;
+    T.m.material.roughness=.5-.11*reach;
     let A = T.g.attributes.position.array,
       L = T.L,
       NU = T.NU,
       NV = T.NV,
-      len = L * (0.11 + 0.085 * out),
+      len = L * (0.11 + 0.085 * out + .079*reach),
       ds = len / (NU - 1),
       zl = T.z0 + (zq ?? (droop < 0 ? 0.17 : 0.09)) * L,
       kb = ds / (0.0223 * L),
@@ -168,7 +177,7 @@
       dy = 0,
       dz = 1;
     // v192: ลิ้นแบน กว้าง ปลายมนครึ่งวงกลมแบบลิ้นจริง (วงแหวนถี่ขึ้นที่ปลาย)
-    let W = 0.034 * L,
+    let W = (.034+.005*reach) * L,
       RT = Math.min(W * 1.05, len * 0.45),
       fu = (u) => 1 - Math.pow(1 - u / (NU - 1), 1.55);
     for (let u = 0; u < NU; u++) {
@@ -185,7 +194,7 @@
         Y2 = dx * X1 - dy * X0,
         tq = sA > len - RT ? Math.sqrt(Math.max(0, 1 - ((sA - (len - RT)) / RT) ** 2)) : 1,
         w = W * (0.88 + 0.14 * f) * Math.max(0.02, tq),
-        h = 0.0105 * L * (1 - 0.3 * f) * Math.max(0.3, Math.sqrt(tq));
+        h = (.0105+.003*reach) * L * (1 - 0.3 * f) * Math.max(0.3, Math.sqrt(tq));
       for (let v = 0; v < NV; v++) {
         let a = (v / NV) * Math.PI * 2,
           ca = Math.cos(a),
@@ -193,6 +202,24 @@
           cup = sa > 0 ? -0.5 * h * (1 - ca * ca) * tq : 0,   // ร่องกลางลิ้นด้านบน
           o = (u * NV + v) * 3;
         ((A[o] = x + X0 * w * ca + Y0 * (h * sa + cup)), (A[o + 1] = y + X1 * w * ca + Y1 * (h * sa + cup)), (A[o + 2] = z + X2 * w * ca + Y2 * (h * sa + cup)));
+      }
+      // Lift the middle away from the lower jaw, then let the rounded tip fall over the lip.
+      if(reach>0){
+        const rise=L*reach*(.026*chowEase(0,.58,f)-.031*chowEase(.69,1,f));
+        for(let v=0;v<NV;v++)A[(u*NV+v)*3+1]+=rise;
+      }
+      // Support the blade above the jaw, rolling the cross-section around the lip.
+      if(lift>0){
+        const bend=chowEase(.55,1,f), theta=1.24*bend,
+          cy=T.y0+L*(.031*Math.sin(Math.PI*f)-.024*bend),
+          cz=T.z0+L*(.226*f-.022*bend);
+        for(let v=0;v<NV;v++){
+          const j=(u*NV+v)*3, angle=2*Math.PI*v/NV, c=Math.cos(angle), b=Math.sin(angle),
+            height=h*.65*(b-.23*Math.max(0,b)*Math.exp(-10*c*c)*tq);
+          A[j]+=lift*(T.x0+.72*w*c-A[j]);
+          A[j+1]+=lift*(cy+height*Math.cos(theta)-A[j+1]);
+          A[j+2]+=lift*(cz+height*Math.sin(theta)-A[j+2]);
+        }
       }
       if (u < NU - 1) {
         let dsu = (fu(u + 1) - f) * len,
@@ -202,7 +229,10 @@
       }
     }
     let o = NU * NV * 3;
-    ((A[o] = x + dx * ds * 0.05), (A[o + 1] = y + dy * ds * 0.05), (A[o + 2] = z + dz * ds * 0.05));
+    ((A[o] = x + dx * ds * 0.05), (A[o + 1] = y + dy * ds * 0.05 - .005*L*reach), (A[o + 2] = z + dz * ds * 0.05));
+    A[o]+=lift*(T.x0-A[o]);
+    A[o+1]+=lift*(T.y0-.025*L-A[o+1]);
+    A[o+2]+=lift*(T.z0+.204*L-A[o+2]);
     ((T.g.attributes.position.needsUpdate = !0), T.g.computeVertexNormals());
   }
   // ก่อนผสมท่า: ปรับเป้าหมายของช่องท่าทาง
@@ -217,7 +247,7 @@
     t && g && (g.gal ?? 0) > 0.25 ? (S.pant = Math.min(1, S.pant + e * 0.07 * g.gal)) : (S.pant = Math.max(0, S.pant - e * (t ? 0.02 : 0.04)));   // v193: หอบเฉพาะหลังวิ่งเร็ว · เดิน/ยืนเฉย ๆ ปากปิด ไม่แลบลิ้น
     if (S.pant > 0.2 && (calm || w === "happy")) {
       let k = Math.min(1, (S.pant - 0.2) * 2);
-      ((c.jaw = Math.max(c.jaw, 0.85 + Math.abs(Math.sin(i.t * 11)) * 0.25 * k)), (c.tng = Math.max(c.tng, 0.85 * k)), (c.tdroop = 0.7));
+      ((c.jaw = Math.max(c.jaw, 0.76 + (.12+.12*Math.sin(i.t*10.4+.18*Math.sin(i.t*2.1))) * k)), (c.tng = Math.max(c.tng, 0.85 * k)), (c.tdroop = 0.7));
     } else t && S.pant > 0.35 && (c.tng = Math.max(c.tng, 0.55 * S.pant));
     // เลียปาก/จมูกเป็นพัก ๆ ตอนอยู่เฉย
     calm && S.pant < 0.3 && !i.ccsSleep && (S.lk -= e) < 0 && ((S.lkT = 0.9), (S.lk = 6 + Math.random() * 10), (S.lkS = Math.random() < 0.5 ? -1 : 1));
@@ -389,10 +419,10 @@
       ((b.scale.y *= 1 - 0.14 * q), (b.scale.x *= 1 + 0.07 * q), (b.scale.z *= 1 + 0.05 * q), (b.position.y -= 0.025 * q));
     }
     // ลิ้น
-    l.tng > 0.02 && (s.uJaw.value = S.lkT > 0 ? Math.max(s.uJaw.value * 0.5, S.lkJ ?? 0.3) : Math.max(s.uJaw.value, Math.min(0.95, 0.3 + 0.55 * l.tng)));
+    a.want!=="yawn" && l.tng > 0.02 && (s.uJaw.value = S.lkT > 0 ? Math.max(s.uJaw.value * 0.5, S.lkJ ?? 0.3) : Math.max(s.uJaw.value, Math.min(0.95, 0.3 + 0.55 * l.tng)));
     ((S.td += ((c.tdroop ?? 1) - S.td) * Math.min(1, e * 10)), (S.ts += ((c.tside ?? 0) - S.ts) * Math.min(1, e * 14)));
     let dbg = i.ccsTgDbg;   // [ยาว, งอ, ข้าง, อ้าปาก, จุดเริ่มงอ] สำหรับปรับลิ้น
-    dbg ? ((s.uJaw.value = dbg[3]), ccsTongue(i, dbg[0], dbg[1], dbg[2], 0, dbg[4])) : i.chowF && ccsTongue(i, l.tng ?? 0, S.td, S.ts, c.tcurl ?? 0, S.lkT > 0 ? CCS_LICK[4] : void 0);
+    dbg ? ((s.uJaw.value = dbg[3]), ccsTongue(i, dbg[0], dbg[1], dbg[2], 0, dbg[4])) : i.chowF && (S.lkT>0||i.ccsCarryM) && ccsTongue(i, l.tng ?? 0, S.td, S.ts, c.tcurl ?? 0, S.lkT > 0 ? CCS_LICK[4] : void 0);
     i.ccsCarryM && (s.uJaw.value = (i.ccsCarryJ ?? 0.5) + ((i.ccsPlayFx?.chomp ?? 0) > 0 ? 0.28 * Math.max(0, Math.sin(i.t * 8.5)) : 0));   // v198: นอนเคี้ยวของเล่น (งับ ๆ) · v196: คาบอยู่ → งับค้างไว้ (เดิน/วิ่งก็ไม่อ้าหุบ)
     // เสียง (เฉพาะน้องของผู้เล่น)
     if (P && typeof ccsDogSay == "function") {
