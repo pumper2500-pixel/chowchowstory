@@ -29,7 +29,7 @@
   }
   function ccsReach(x, t) {
     let st = Math.max(0, Math.min(1, (ccsSeaV - 0.75) / 1.1)),
-      ph = t - x*ccsOceanWaves[0][0]/(2*Math.PI) + .19*Math.sin(x*.27)+.10*Math.sin(x*.71+.8),
+      ph = t - x*ccsOceanWaves[0][0]/(2*Math.PI) + .042*Math.sin(x*.143)+.012*Math.sin(x*.39+.8),
       k = Math.floor(ph), u = ph-k,
       big = ccsSwellBank.values[((k%64)+64)%64],
       lobe = .84+.22*Math.sin(x*.54+k*1.3)+.13*Math.sin(x*.91-k*.7),

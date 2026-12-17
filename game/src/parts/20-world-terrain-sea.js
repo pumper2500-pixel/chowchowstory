@@ -82,6 +82,15 @@ vec4 ripS(vec2 xz){
     });
     return track;
   }
+  // Use the incoming set for the impact and the outgoing one for the hiss.
+  function surfMix(x,phase,wind,distance){
+    const {u,big,k}=ccsReach(x,phase),next=ccsSwellBank.values[((k+1)%64+64)%64];
+    const pulse=(center,width)=>Math.exp(-Math.pow(((u-center+1.5)%1-.5)/width,2));
+    const impact=pulse(.855,.064)*next, wash=pulse(.08,.155)*(u>.5?next:big);
+    const level=1-ccsOceanSmooth(3,48,distance);
+    return [level*(.18+.21*wash+.11*impact)*(1-.42*wind),
+            level*(.052+.19*wind+.30*impact+.06*wash)];
+  }
   function ccsWashAudio(){
     const pos=Le[0]?.pos,ctx=zh;
     if(!ctx)return;
@@ -97,11 +106,10 @@ vec4 ripS(vec2 xz){
     if(ctx.state!=="running")return;
     const audio=ccsWashSound??={layers:["shore","swell"].map(key=>surfTrack(ctx,key)),next:0};
     if(t<audio.next)return;
-    audio.next=t+.1;
-    const wind=ccsOceanSmooth(.35,1.75,ccsWindSea);
-    const level=(1-ccsOceanSmooth(3,48,distance))*(.32+.1*Math.min(1.5,ccsReach(pos.x,ccsSwPh).R/3));
+    audio.next=t+.05;
+    const mix=surfMix(pos.x,ccsSwPh,ccsOceanSmooth(.35,1.75,ccsWindSea),distance);
     audio.layers.forEach((track,i)=>track.gain.gain.setTargetAtTime(
-      level*(i?.12+.88*wind:1-.74*wind)*(track.fallback?.045:1),t,.38));
+      mix[i]*(track.fallback?.045:1),t,i?.085:.17));
   }
   const coastalStrike = {value:new H(0,0,0)};
   let squallEnergy=0;
@@ -316,7 +324,7 @@ vec4 ripS(vec2 xz){
     return o < 6 ? t.clone().lerp(n, a) : n.clone().lerp(s, Math.min(1, (o - 6) / 25));
   }
   var ccsOceanSwashGL = `
-      uniform float uShoreK;
+      
       float hs2(vec2 p){ vec3 p3 = fract(vec3(p.xyx) * 0.1031); p3 += dot(p3, p3.yzx + 33.33); return fract((p3.x + p3.y) * p3.z); }
       float vn2(vec2 p){ vec2 i=floor(p), f=fract(p); vec2 u=f*f*(3.0-2.0*f);
         return mix(mix(hs2(i),hs2(i+vec2(1,0)),u.x), mix(hs2(i+vec2(0,1)),hs2(i+vec2(1,1)),u.x), u.y); }
@@ -325,7 +333,7 @@ vec4 ripS(vec2 xz){
       float reach(float x, float t, out float u, out float big){
         float storm = clamp((uSea - 0.75) / 1.1, 0.0, 1.0);
         // v183: t = เฟสสะสม (รอบ) จาก CPU — เดิมใช้ t/คาบ ทำให้ตอนคาบเปลี่ยนตามความแรงทะเล เฟสกระโดด → คลื่นวิ่งเร็วผิดธรรมชาติเป็นบางจังหวะ
-        float ph = t - x*uShoreK + .19*sin(x*.27)+.10*sin(x*.71+.8);
+        float ph = t - x*uShoreK + .042*sin(x*.143)+.012*sin(x*.39+.8);
         float k = floor(ph); u = fract(ph);
         big = uSwellSizes[int(mod(k,64.0))];
         float lobe = .84 + .22*sin(x*.54+k*1.3) + .13*sin(x*.91-k*.7);
@@ -349,9 +357,10 @@ vec4 ripS(vec2 xz){
         float lip = inWater*exp(-max(0.0,behind)*mix(2.6,4.5,ebb));
         float trailing = inWater*(1.0-smoothstep(.28,2.0+big,behind));
         float bubbles = smoothstep(.35,.67,lumps+.16*fizz);
-        float foam = porous*(lip*.65 + trailing*.34*bubbles);
+        float foam = porous*(lip*1.04 + trailing*.59*bubbles);
         float wet = (1.0-inWater)*smoothstep(front-1.5,front-.12,p.y)*ebb;
-        return vec3(inWater,foam*cycleFade,wet*cycleFade);
+        float spill=exp(-behind*behind*.48)*inWater*porous;
+        return vec3(inWater,foam*cycleFade+spill*.74*max(1.-smoothstep(.0,.23,u),smoothstep(.90,1.,u)),wet*cycleFade);
       }`;
   // Gravity waves travel towards the coast at dispersion-dependent speeds.
   // The same terms drive the GPU surface and the CPU buoyancy samples.
@@ -376,6 +385,26 @@ vec4 ripS(vec2 xz){
   uniform float uBandGain[${ccsOceanWaves.length}];
   uniform vec3 uContact;
   uniform float uTide, uSwellSizes[64];
+  uniform float uShoreK, uSwPh;
+  // Parametric cross-section. The crest overtakes its foot, tips down and spreads.
+  vec4 shoreRoll(vec2 p){
+    float d=p.y-${Rt.toFixed(1)};
+    if(d>14. || d< -1.5)return vec4(0.);
+    float x=p.x, ph=uSwPh-x*uShoreK+.042*sin(x*.143)+.012*sin(x*.39+.8);
+    float u=fract(ph), size=uSwellSizes[int(mod(floor(ph)+1.,64.))];
+    float q=d-.85+9.*uTide-15.*(1.-u);
+    float fold=smoothstep(.58,.79,u)*(1.-smoothstep(.84,.955,u));
+    float crash=smoothstep(.782,.893,u);
+    float env=smoothstep(.18,.56,u)*(1.-smoothstep(.865,1.,u));
+    float power=env*clamp(.32+.53*size,.45,1.17)*clamp(.55+.45*uSea,.68,1.25)
+               *mix(.21,1.,smoothstep(2.,7.,abs(x)))*(.91+.09*sin(.52*x+floor(ph)));
+    float front=q/mix(mix(1.65,.78,fold),2.4,smoothstep(-.15,1.45,q));
+    float body=exp(-front*front), lip=exp(-2.15*q*q);
+    float h=power*(body*(.58+.32*fold-.39*crash)-.21*exp(-1.4*(q+1.15)*(q+1.15))-.28*lip*crash*fold);
+    float push=-power*(.34*body+1.19*fold*lip);
+    float froth=smoothstep(.735,.906,u)*(1.-smoothstep(.94,1.,u))*exp(-q*q/(.34+2.9*crash));
+    return vec4(h,push,froth,body*power);
+  }
   float oceanScale(vec2 p) {
     float d = p.y - ${Rt.toFixed(1)};
     float shoal = smoothstep(-0.6, 4.7, d) * (0.52 + 0.48*smoothstep(6.0, 23.0, d));
@@ -441,7 +470,17 @@ vec4 ripS(vec2 xz){
     const id=Math.floor(cycle), slot=((id%64)+64)%64;
     const sizes=ccsSwellBank.values;
     const size=sizes[slot]+(sizes[(slot+1)%64]-sizes[slot])*smooth(0,1,cycle-id);
-    return Ph + height * scale * (1+(size-1)*(1-.62*smooth(6,26,d)));
+    let lift=0;
+    if(d>=-1.5 && d<=14){
+      const {u,k}=ccsReach(x,ccsSwPh),next=sizes[((k+1)%64+64)%64];
+      const q=d-.85+9*clubTide.value-15*(1-u);
+      const fold=smooth(.58,.79,u)*(1-smooth(.84,.955,u)),crash=smooth(.782,.893,u);
+      const power=smooth(.18,.56,u)*(1-smooth(.865,1,u))*Math.min(1.17,Math.max(.45,.32+.53*next))*
+        Math.min(1.25,Math.max(.68,.55+.45*uniforms.uSea.value))*(.21+.79*smooth(2,7,Math.abs(x)))*(.91+.09*Math.sin(.52*x+k));
+      const width=1.65-.87*fold,front=q/(width+(2.4-width)*smooth(-.15,1.45,q));
+      lift=power*(Math.exp(-front*front)*(.58+.32*fold-.39*crash)-.21*Math.exp(-1.4*(q+1.15)*(q+1.15))-.28*Math.exp(-2.15*q*q)*crash*fold);
+    }
+    return Ph + lift + height * scale * (1+(size-1)*(1-.62*smooth(6,26,d)));
   }
 
   function ccsOceanSmooth(start, end, value) {
@@ -491,7 +530,7 @@ vec4 ripS(vec2 xz){
       vertexShader: `
         varying vec3 world;
         varying vec2 vBase;
-        varying float vH;
+        varying float vH; varying vec2 vRoll;
         uniform vec3 uCam;
         ${ccsOceanSurfaceGL}
         ${ccsFFTGL}
@@ -515,6 +554,10 @@ vec4 ripS(vec2 xz){
             world.xz += f.xz*damp;
             w.x += f.y*damp;
           }
+          vec4 roll=shoreRoll(vBase);
+          world.z+=roll.y;
+          w.x+=roll.x;
+          vRoll=roll.zw;
           vH = w.x;
           // Keep the swash sheet above the sloping sand through every trough.
           // Its visible edge is set by coverage, not by triangles crossing the bed.
@@ -524,11 +567,11 @@ vec4 ripS(vec2 xz){
       fragmentShader: `
         varying vec3 world;
         varying vec2 vBase;
-        varying float vH;
+        varying float vH; varying vec2 vRoll;
         uniform float uLowQ, uMoonK;
         uniform vec3 uStrike;
         uniform vec3 uMoon;
-        uniform float uNight, uSwPh, storm, rain, daylight, cloudCover;
+        uniform float uNight, storm, rain, daylight, cloudCover;
         uniform sampler2D cloudDensity;
         uniform vec3 cloudOffset,sunCol;
         float seaCloud(vec3 dir){
@@ -584,9 +627,12 @@ vec4 ripS(vec2 xz){
             slope = slope*mix(1.0,.3,smoothstep(1.0,10.0,d)) + fsl/max(vec2(1.0)+fst,vec2(.35));
           }
           vec3 N = normalize(vec3(-swell.y,1.0,-swell.z) + vec3(-slope.x-.93*ripple.x*ripple.w,0.0,-slope.y-.93*ripple.y*ripple.w));
+          vec3 face=cross(dFdx(world),dFdy(world));
+          face*=inversesqrt(max(dot(face,face),1.e-16));
+          N=normalize(mix(N,face+.32*vec3(-slope.x,0.,-slope.y),.87*smoothstep(.01,.48,vRoll.y)));
           float viewCos = clamp(dot(N,V),.0,1.0);
           float fresnel = .022 + .94*pow(1.0-viewCos,5.0);
-          float depth = max(0.0, -.12 + uTide + swell.x - oceanBank(p.y));
+          float depth = max(0.0, -.12 + uTide + vH - oceanBank(p.y));
           float offshore = smoothstep(10.0,45.0,d);
           vec3 sea = mix(vec3(.065,.39,.265),vec3(.008,.076,.15),offshore);
           float crest = smoothstep(.06,.88,swell.x/max(.55,uSea));
@@ -728,13 +774,25 @@ vec4 ripS(vec2 xz){
             sea = mix(sea, vec3(.12,.45,.43)*(skyAmb+sunCol*sunVis*.4)*.75, clamp(fnew*.6-coverF*.35,0.0,.45)*.4);
             foam = max(foam, coverF*mix(.45,.95,thickF)+.23*residue*(1.-coverF));
           }
+          float aerated=0.;
+          if(vRoll.x>.01){
+            vec2 frothUV=vec2(vBase.x,world.y*1.8+vBase.y+uT*2.7);
+            float wash=fbm(frothUV*vec2(2.8,4.6)+foamNoise);
+            float flecks=vn(frothUV*17.+detail);
+            aerated=smoothstep(.29,.67,vRoll.x*.50+.74*wash+.24*flecks-.23)
+                     *smoothstep(.02,.58,vRoll.x);
+          }
+          foam=max(foam,aerated*(.78+.2*detail));
+          color=mix(color,vec3(.032,.49,.42)*mix(1.,.18,uNight),.4*vRoll.y*(1.-foam));
           float path = depth / max(.48,abs(V.y));
           float body = 1.0 - exp(-path * mix(.34,.85,uNight));
           float opacity = mix(.09,.65,body);
           opacity = mix(opacity,1.0,deepMix);
           opacity = max(opacity,fresnel*.60);
           opacity = max(opacity, sheet.x*swashWeight*.29);
-          opacity = max(opacity,foam*.86);
+          opacity = max(opacity,foam*.97);
+          opacity=max(opacity,.89*smoothstep(.03,.55,vRoll.y));
+          color=mix(color,vec3(.012,.24,.205)*mix(1.,.19,uNight),.54*vRoll.y*(1.-foam));
           color = mix(color,vec3(.89,.93,.89)*mix(1.0,.3,uNight)*mix(1.0,.8,storm),foam*.91);
           // Sky fill keeps the water contour readable after sunset.
           color = color*mix(1.0,.44,uNight) + uNight*vec3(.012,.023,.041)
@@ -763,7 +821,7 @@ vec4 ripS(vec2 xz){
       uFs0: { value: ccsFFT?.slope[0] ?? null }, uFs1: { value: ccsFFT?.slope[1] ?? null }, uFs2: { value: ccsFFT?.slope[2] ?? null },
       uFfoam: ccsFFT ? ccsFFT.foam : { value: null }, uCoast: { value: ccsCoast.tex }, uCoastBox: { value: ccsCoast.box },
     });
-    const surface = new Te(900, 420, highQuality ? 354 : 226, highQuality ? 200 : 132);
+    const surface = new Te(900, 420, highQuality ? 354 : 226, highQuality ? 288 : 188);
     surface.rotateX(-Math.PI / 2);
     const vertices = surface.getAttribute("position");
     for (let index = 0; index < vertices.count; index++) {
@@ -771,7 +829,7 @@ vec4 ripS(vec2 xz){
       const z = (vertices.getZ(index) + 210) / 420;
       // More samples along the playable shoreline, fewer at the horizon.
       vertices.setX(index, Math.sign(x) * Math.pow(Math.abs(x), 1.65) * 450);
-      vertices.setZ(index, Rt - 12 + (z < 0.71 ? z / 0.71 * 69 : 69 + (z - 0.71) / 0.29 * 351));
+      vertices.setZ(index, Rt - 12 + (z < .52 ? z/.52*25 : z < .81 ? 25+(z-.52)/.29*44 : 69+(z-.81)/.19*351));
     }
     ccsSurfaceGrid={positions:vertices,cols:surface.parameters.widthSegments,rows:surface.parameters.heightSegments};
     surface.computeBoundingSphere();
