@@ -25,6 +25,7 @@
     if (kind === "loaf") return ccsPastryModel(kind);
     if (kind === "steamedSalmon") return ccsSteamedSalmon();   // v321: แซลมอนนึ่ง = ชิ้นแซลมอนบนเขียง (เดิมใช้ปลาทูผิดตัว)
     if (kind === "fish") return ccsFishModel("mackerel");
+    if (kind === "grill") return ccsGrillBeef(key);   // v322: เมนูเนื้อใหม่ของครัวเตาถ่าน
     if (ccsMarketFoodCache.has(cacheKey)) return ccsMarketFoodCache.get(cacheKey).clone(true);
     const g = new J(), dice = bM(120 + kind.length * 53);
     const put = (geo, mat, x=0, y=0, z=0) => {

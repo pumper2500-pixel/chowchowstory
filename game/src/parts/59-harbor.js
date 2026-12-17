@@ -4,7 +4,10 @@
     {name:"ดาวเหนืออ่าว",icon:"🌟",genre:"จังหวะสดใส",bpm:122,key:293.66,roots:[0,5,-3,7],melody:[7,9,12,14,12,9,7,4,5,7,9,5,4,2,0,2,7,11,14,16,14,11,9,7,5,4,2,0,2,4,7,9]},
     {name:"ไฟร็อกริมอ่าว",icon:"🎸",genre:"Rock",bpm:146,key:164.81,roots:[0,3,5,7],melody:[0,null,7,0,10,7,3,null,3,3,10,7,12,null,10,7,5,null,12,5,15,12,10,null,7,7,14,12,10,7,3,0]},
     {name:"หัวใจสีฟ้า",icon:"💙",genre:"Pop",bpm:112,key:261.63,roots:[0,-3,5,7],melody:[7,9,12,null,12,14,16,14,12,9,7,null,4,7,9,12,12,14,17,16,14,12,9,null,11,14,19,17,14,12,7,null]},
-    {name:"อุ้งเท้ากรูฟ",icon:"🪩",genre:"Funk",bpm:108,key:196,roots:[0,5,3,7],melody:[0,null,7,10,null,12,10,null,5,7,null,12,15,null,12,7,3,null,10,12,null,15,12,10,7,null,14,12,null,10,7,null]}
+    {name:"อุ้งเท้ากรูฟ",icon:"🪩",genre:"Funk",bpm:108,key:196,roots:[0,5,3,7],melody:[0,null,7,10,null,12,10,null,5,7,null,12,15,null,12,7,3,null,10,12,null,15,12,10,7,null,14,12,null,10,7,null]},
+    // v322: เพลงใหม่ 2 เพลง
+    {name:"บอสซาริมท่า",icon:"🌴",genre:"Bossa Nova",bpm:132,key:220,roots:[0,5,-2,3],melody:[12,null,10,7,null,5,7,null,8,7,null,5,3,null,5,null,7,null,12,10,null,7,5,null,3,5,null,7,null,null,0,null]},
+    {name:"แจ๊สหางกระดิก",icon:"🎷",genre:"Swing Jazz",bpm:138,key:174.61,roots:[0,5,2,7],melody:[0,4,7,9,10,9,7,4,5,null,9,12,14,12,9,null,7,9,10,12,14,null,12,10,9,7,5,4,2,null,0,null]}
   ];
   function harborOpen(){const hour=(j.time%1)*24;return hour>=18}
   function seaShopOpen(){const h=(j.time%1)*24;return h>=9&&h<18}
@@ -82,15 +85,31 @@
             if(tone!==null){note(f,t,.12,step*1.48,"triangle");note(f*2,t+.016,.024,step*.85,"sine")}
             if(b%2===0)note(bass,t,.13,step*1.65,"sine");
             if(b%8===0)for(const interval of [0,root===-3?3:4,7])note(bass*2**(1+interval/12),t,.031,step*6,"triangle");
+          }else if(k===5){
+            // Bossa Nova: เมโลดี้นุ่ม ๆ · เบสจังหวะ 1 กับ 2-และ · คอร์ดกีตาร์ maj7 ตีขัดจังหวะ · ริมช็อตแบบคลาฟ 3-2
+            if(tone!==null){note(f,t,.1,step*1.7,"sine");note(f*2,t+.01,.02,step*.9,"triangle")}
+            if([0,3,4,7].includes(b%8))note(bass*(b%8===3||b%8===7?1.5:1),t,.13,step*1.4,"sine");
+            if([1,3,6].includes(b%8))for(const interval of [0,4,7,11])note(bass*2**(1+interval/12),t+interval*.002,.022,step*.9,"triangle");
+            if([0,3,6,10,12].includes(b%16))note(1900,t,.03,.035,"square",true);
+            note(9000,t,.006,.03,"square");
+          }else if(k===6){
+            // Swing Jazz: เบสเดิน 4 จังหวะ · ไลด์ฉาบ · คอร์ด 7th กระตุกตอน 2-และ · เมโลดี้แซกโซโฟน
+            if(tone!==null){note(f,t,.08,step*1.2,"sawtooth");note(f,t+.004,.07,step*1.25,"sine")}
+            if(b%2===0)note(bass*2**([0,4,7,9][(b/2)%4]/12),t,.14,step*1.8,"triangle");
+            if(b%8===3)for(const interval of [0,4,7,10])note(bass*2**(1+interval/12),t,.026,step*.6,"triangle");
+            if(b%2===0||b%4===3)note(6200,t,.012,.12,"square");
+            if(b%8===4)note(240,t,.07,.09,"triangle",true);
           }else{
             if(tone!==null)note(f*2,t,.075,step*.47,"triangle");
             if([0,1,3,4,6,7].includes(b%8))note(bass*(b%8===6?1.5:b%8===7?2:1),t,.12,step*.63,"square");
             if(b%2===1)for(const interval of [0,3,7,10])note(bass*2**(1+interval/12),t,.017,step*.45,"sawtooth");
           }
-          if(b%4===0||(k===2&&b%8===5))note(170,t,.14,.20,"sine",true);
-          if(b%4===2)note(620,t,.041,.10,"triangle",true);
-          if(k>=2)note(7200,t,.009,b%2?.065:.037,"square");
-          band.next+=step*(k===4?(b%2===0?1.12:.88):1);
+          if(k<5){
+            if(b%4===0||(k===2&&b%8===5))note(170,t,.14,.20,"sine",true);
+            if(b%4===2)note(620,t,.041,.10,"triangle",true);
+            if(k>=2)note(7200,t,.009,b%2?.065:.037,"square");
+          }else if(b%8===0||(k===5&&b%8===6))note(150,t,.11,.18,"sine",true);
+          band.next+=step*(k===4?(b%2===0?1.12:.88):k===6?(b%2===0?1.3:.7):1);
         }
       }
       band.timer=setInterval(schedule,70);schedule();
@@ -438,7 +457,18 @@
   function harborMeal(n){
     return ccsFoodFn(harborFoods[n][0])().clone(true);
   }
-  const harborFoods=[["dk:ribeye","สเต็กเนื้อริบอายวากิว",120],["dk:panbeef","เนื้อย่างกระทะร้อน",75]];
+  // v322: [key, ชื่อ, ราคา, ไอคอน, คำบรรยายตลก] · 2 เมนูแรกใช้รูปเมนูเดิม เมนูใหม่ใช้ภาพจากโมเดล 3D ของตัวเอง
+  const harborFoods=[
+    ["dk:ribeye","สเต็กเนื้อริบอายวากิว",120,"🥩","ริบอายลายหินอ่อนย่างถ่านไม่ปรุงรส หอมจนน้องลืมชื่อตัวเองไปสามวินาที"],
+    ["dk:panbeef","เนื้อย่างกระทะร้อน",75,"🍳","กระทะร้อนดังฉ่า น้องสะดุ้งถอยหนึ่งก้าว แล้วรีบกลับมานั่งรอหน้าสลอน"],
+    ["dk:beefcube","เนื้อเต๋าย่างถ่าน",85,"🎲","เนื้อหั่นลูกเต๋าย่างถ่าน ทอยกี่ครั้งก็ออกหน้าอร่อยทุกครั้ง ไม่ต้องลุ้น"],
+    ["dk:hamburg","แฮมเบิร์กเนื้อย่างถ่าน",69,"🍔","เนื้อบดปั้นก้อนหนาย่างถ่าน ไม่มีหัวหอม ไม่มีเกลือ มีแต่ความฟินล้วน ๆ"],
+    ["dk:beefpot","เนื้อตุ๋นหม้อดิน",79,"🫕","เนื้อตุ๋นในหม้อดินจนเปื่อย เคี้ยวยังไม่ทันก็ละลาย น้ำซุปจืดซดได้จนหม้อเงา"]
+  ];
+  // v322: รูปเมนูน้ำปั่นและเมนูเนื้อใหม่ ตัดจากภาพตัวอย่างที่คุณส่งมา
+  function harborPic(n){
+    return `<img class="shoppic" src="ui/harbor-${n}.webp" alt="">`;
+  }
   function marketIcon(sheet,index){
     return `<img class="shoppic" src="ui/market-${sheet}-${index}.webp" alt="">`;
   }
@@ -450,25 +480,24 @@
       if(i!==2) CCS_DESC[`market:${i}:${rows.length}`] = detail.replace(/^.*?💰 · /,"");
       rows.push({pic,name,detail,action,fn,price});
     }
-    if(i===0)harborFoods.forEach(([key,name,price],n)=>{
+    if(i===0)harborFoods.forEach(([key,name,price,icon,note],n)=>{
       const [food,water,energy]=o6[key];
       const stats=[food&&"+"+food+"🍖",water&&"+"+water+"💧",energy&&"+"+energy+"⚡"].filter(Boolean).join(" ");
-      const note=n?"เนื้อหั่นชิ้นย่างบนกระทะร้อน หอมเกรียมพอดี":"ริบอายลายหินอ่อน ย่างถ่านแบบไม่ปรุงรส";
-      add(marketIcon("steak",n),name,price+" 💰 · "+stats+" · "+note+" · เก็บในเป้","ซื้อ",()=>{
-        if(!ccsBagRoom("pk",key))return ccsBagFullMsg(true);
+      const pic=n<2?marketIcon("steak",n):harborPic("beef-"+(n-2));
+      add(pic,name,price+" 💰 · "+note+" · "+stats,"ซื้อ",()=>{
         if(!harborPay(price))return;
-        ccsPack().push({k:key,l:name});ccsPackVis();ccsPackUI();harborCommit();qs();De("🎒 ได้รับ"+name,1800);
+        // v322: ซื้อแล้วน้องคาบออกมาวางกินแบบร้านไก่ป้าอู้ด (คาบของอยู่ → เก็บเข้าเป้)
+        if(typeof ccsDogItemBuy=="function"&&ccsDogItemBuy(key,name+" "+icon,{icon})){harborCommit();qs();return;}
+        mi(food,water);energy&&(z.energy=Math.min(100,(z.energy??0)+energy));
+        const p=Le[0];p&&rt("อร่อย! +"+food+"🍖",p.pos.clone().setY(1.4),"big");
+        harborCommit();qs();
       },price);
     });
-    if(i===3)for(const [id,name,price,value,note] of [
-      [0,"น้ำมะพร้าวสด",15,30,"หอมหวานเย็นจากลูก"],
-      [1,"มะม่วงปั่น",25,50,"เนื้อมะม่วงสุกปั่นละเอียด"],
-      [2,"น้ำแตงโมปั่น",20,40,"เนื้อแตงโมฉ่ำกับน้ำแข็งเกล็ด"],
-      [3,"มะพร้าวปั่นนมสด",30,60,"มะพร้าวอ่อนเนื้อนุ่มและนมสด"],
-      [4,"น้ำสับปะรดปั่น",25,50,"เปรี้ยวหวานหอมสับปะรด"],
-      [5,"น้ำผลไม้รวมปั่น",35,70,"กีวี ส้ม และสตรอว์เบอร์รี"]]){
-      add(marketIcon("fruit",id),name,price+" 💰 · "+note+" · ดื่มทันที +"+value+"💧","ซื้อ",()=>{
+    if(i===3)for(const [id,name,price,value,icon,note] of CCS_HARBOR_DRINK){
+      add(harborPic("drink-"+id),name,price+" 💰 · "+note+" · +"+value+"💧","ซื้อ",()=>{
         if(!harborPay(price))return;
+        // v322: ได้เป็นแก้ว/ลูกมะพร้าวเสียบหลอด น้องคาบไปวางแล้วก้มดูด (💧 ขึ้นตอนดูดหมด)
+        if(typeof ccsStallBuy=="function"&&ccsStallBuy({name,icon,food:0,drink:value,energy:0})){harborCommit();qs();return;}
         mi(0,value);ke("water");ccsActPose("drink",2.4);harborCommit();qs();De(name+" 💧 +"+value,1600);
       },price);
     }

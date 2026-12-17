@@ -40,7 +40,7 @@
       for (let u=0;u<180;u++)n(u/180*Math.PI*2,9.89,d,0,u/180);
       for (let u=0;u<90;u++)n(u/90*Math.PI*2,5.46,d,1,u/90);
       for(let u=0;u<42;u++)n(u/42*Math.PI*2,2.06,d,3,u/42);
-      for(const u of i.cabs)for(let p=0;p<21;p++)n(u.a+.030,2.20+p*.37,d,2,p/20);
+      // v322: ก้านเปลี่ยนเป็นไฟนีออนเส้น (ccsSpokeLights) แทนจุดไฟ
     }
     let s = new qe();
     s.setAttribute("position", new Fe(e, 3));
@@ -61,9 +61,21 @@
       let p = new zi(new vi({ map: r, color: 16764032, transparent: !0, depthWrite: !1, blending: $i, opacity: 0, toneMapped: !1 }));
       (p.scale.setScalar(1.35), p.position.copy(u.position), d.g.add(p), l.push({ b: u, g: p }));
     }
-    i.led={pts:[a,c],col:o,info:t,geo:s,cabL:l,mode:0,mt:0,bands:ccsWheelLightBands(i.hub)};
+    i.led={pts:[a,c],col:o,info:t,geo:s,cabL:l,mode:0,mt:0,bands:ccsWheelLightBands(i.hub),spokes:ccsSpokeLights(i.hub,i.cabs)};
   }
   var ccsFWC = null;
+  // v322: เช็กว่าวัตถุ (จุดกึ่งกลาง + ยกสูง up + รัศมี r) อยู่ในมุมกล้องไหม — ใช้ข้ามงานหนักที่มองไม่เห็น
+  function ccsInView(pos,r,up=0){
+    const v=ccsInView.v??(ccsInView.v={f:new sr(),m:new Oe(),s:new Sn(),n:-1});
+    if(v.n!==TE){
+      v.n=TE;
+      Lt.updateMatrixWorld();
+      v.m.multiplyMatrices(Lt.projectionMatrix,Lt.matrixWorldInverse);
+      v.f.setFromProjectionMatrix(v.m);
+    }
+    v.s.center.set(pos.x,pos.y+up,pos.z);v.s.radius=r;
+    return v.f.intersectsSphere(v.s);
+  }
   function ccsFWLedTick(i, e, t) {
     let n = ccsFW?.led;
     if (!n) return;
@@ -71,13 +83,21 @@
     for(const band of n.bands.bands)band.visible=t;
     for (let o of n.cabL) ((o.g.material.opacity = t ? 0.71 + 0.10 * Math.sin(e * 3 + o.b.id) : 0), (o.b.material.color.setHex(t ? 16770992 : 13421772)));
     ccsCabinLightTick(n,i,t);
-    if (!t){n.rise=0;return;}
+    if (!t){n.rise=0;ccsSpokeTick(n.spokes,i,e,!1,0);return;}
     n.mt=(n.mt+i)%100;
     const index=Math.floor(n.mt/10), next=(index+1)%ccsWheelPatterns.length;
     const blend=Math.max(0,Math.min(1,(n.mt%10-8.5)/1.5));
     const fade=Math.min(1,(n.rise=(n.rise??0)+i)*2);
     const first=ccsFWC ?? (ccsFWC=new ae()), second=n.second??(n.second=new ae());
     n.pts[1].material.opacity=.34*fade;
+    n.bands.time.value=e;
+    n.bands.fade.value=.85*fade;
+    n.bands.palette.value=(index+blend)%10;
+    ccsSpokeTick(n.spokes,i,e,!0,fade);
+    // v322: ไฟ LED ~620 ดวงคำนวณสีบน CPU — ข้ามเมื่อวงล้ออยู่นอกจอ · ภาพไม่ใช่ "สูง" อัปเดตเฟรมเว้นเฟรม
+    if(!ccsInView(ccsFW.root.position,13,12))return;
+    n.skip=si!=="high"&&!n.skip;
+    if(n.skip)return;
     for(let k=0;k<n.info.length;k++){
       const point=n.info[k], angle=point.a+ccsFW.ang, radius=point.r/9.89;
       ccsWheelColor(first,index,angle,radius,point.k,e);
@@ -87,9 +107,6 @@
       }
       first.multiplyScalar(fade*1.30).toArray(n.col,k*3);
     }
-    n.bands.time.value=e;
-    n.bands.fade.value=.85*fade;
-    n.bands.palette.value=(index+blend)%10;
     n.geo.attributes.color.needsUpdate = !0;
   }
   function ccsFWEntrance(i, e, t) {

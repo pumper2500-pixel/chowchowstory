@@ -109,6 +109,23 @@
       const f = new R(new we(.035, 8, 6), i % 3 ? pink : white); f.position.set(x - w / 2 + .08 + i * (w - .16) / 10, y + .22 + (i % 2) * .04, z + (i % 2 ? .07 : -.04)); p.add(f);
     }
   }
+  // v322: รวมวัสดุที่ค่าเหมือนกันทุกอย่างให้เป็นตัวเดียว (ยกเว้นตัวที่เปลี่ยนค่าตอนเล่น เช่นไฟกลางคืน · วัสดุโปร่งใส · shader พิเศษ)
+  function ccsDedupeMats(root, keep = new Set()) {
+    const seen = new Map(), base = jn.prototype.onBeforeCompile;
+    const one = (m) => {
+      if (!m || keep.has(m) || m.transparent || m.onBeforeCompile !== base || m.userData.noDedupe || !m.isMeshStandardMaterial) return m;
+      const k = [m.type, m.color?.getHex(), m.map?.uuid, m.roughness, m.metalness, m.emissive?.getHex(), m.emissiveIntensity,
+        m.emissiveMap?.uuid, m.normalMap?.uuid, m.roughnessMap?.uuid, m.bumpMap?.uuid, m.alphaMap?.uuid, m.envMap?.uuid,
+        m.side, m.vertexColors, m.flatShading, m.opacity, m.alphaTest, m.wireframe, m.polygonOffset, m.depthWrite].join("/");
+      const hit = seen.get(k);
+      return hit ?? (seen.set(k, m), m);
+    };
+    root.traverse((o) => {
+      if (!o.isMesh || o.userData.noMerge) return;
+      o.material = Array.isArray(o.material) ? o.material.map(one) : one(o.material);
+    });
+    return seen.size;
+  }
   function ccsDogSpaFacade(def, scene) {
     const g = new J(); g.position.set(def.x, 0, def.z);
     const w = def.w, d = def.d, WH = 3.0, FW = -.42, RW = w / 2 + .38, RISE = 2.25;
@@ -270,6 +287,8 @@
     // พุ่มไม้ดอกชมพูรอบร้าน
     for (const [x, z, s] of [[-w / 2 - .25, FW + .55, 1], [w / 2 + .25, FW + .45, 1.1], [-w / 2 - .2, FW - 2.9, .9], [w / 2 + .2, FW - 2.9, .9], [-3.25, FW + 1.35, .7], [3.4, FW + 1.3, .7]]) ccsSpaBush(g, x, z, s);
     Lo(g);
+    // v322: วัสดุหน้าตาเหมือนกันใช้ตัวเดียวกัน → ตอนรวม mesh ร้านนี้เหลือ draw call ราว ๆ ครึ่งเดียว (ภาพเหมือนเดิม)
+    ccsDedupeMats(g, new Set([glassM, lampM, ...nightM.map((n) => n.m)]));
     def.fz = def.z; def.top = WH + RISE; g.userData.prop = "shop"; scene.add(g);
     const W = (x, z, hw, hd) => ({ x: def.x + x, z: def.z + z, hw, hd });
     return {

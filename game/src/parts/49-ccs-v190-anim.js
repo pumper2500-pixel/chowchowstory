@@ -652,7 +652,7 @@
     let nm = ccsItemName(l);
     De(
       kind === "food"
-        ? Se ? `${ccsItemIcon(l)} น้องคาบ${nm}แล้ว · เดินออกจากร้านแล้วหยุด น้องจะวางลงพื้นแล้วกิน` : `${ccsItemIcon(l)} น้องคาบ${nm}แล้ว · หยุดเดินตรงที่อยากให้วางกิน`
+        ? src.getObjectByName?.("ccsStraw") ? `${ccsItemIcon(l)} น้องคาบแก้ว${nm}แล้ว · หยุดเดินตรงที่อยากให้วาง แล้วน้องจะก้มดูดหลอด` : Se ? `${ccsItemIcon(l)} น้องคาบ${nm}แล้ว · เดินออกจากร้านแล้วหยุด น้องจะวางลงพื้นแล้วกิน` : `${ccsItemIcon(l)} น้องคาบ${nm}แล้ว · หยุดเดินตรงที่อยากให้วางกิน`
         : `${ccsItemIcon(l)} น้องคาบ${nm}แล้ว · กดปุ่มเหลือง "วางตรงนี้" ตรงไหนก็ได้ หรือคาบกลับบ้านแล้วหยุด จะวางไว้ในบ้านให้กัดเล่นได้ตลอด`,
       3200,
     );
@@ -731,7 +731,7 @@
       h.pt > 0.95 &&
         (h.kind !== "food" && h.w && ccsPlayStart({ w: h.w, k: h.k, l: h.l, ex: h.ex, hold: h })
           ? (h.ph = "play")   // v198: ของเล่น → คาบขึ้นมาเล่น (สะบัด/โยนแล้ววิ่งไปเก็บ/เคี้ยว) ไม่ก้มหัวทับของบนพื้น
-          : ((h.ph = "use"), (h.pt = 0), (h.bt = 0.25), ccsActPose(h.kind === "food" ? "eatfloor" : "chewtoy", h.kind === "food" ? 99 : 3.6)));   // v321: ก้มกินค้างไว้จนอาหารหมดจริง (ปล่อยท่าใน ccsHoldEnd)
+          : ((h.ph = "use"), (h.pt = 0), (h.bt = 0.25), h.w && ((h.straw = h.w.getObjectByName("ccsStraw") ?? null), (h.liq = h.w.getObjectByName("ccsLiq") ?? null), (h.liqS = h.liq?.scale.y ?? 1)), ccsActPose(h.kind === "food" ? "eatfloor" : "chewtoy", h.kind === "food" ? 99 : 3.6)));   // v321: ก้มกินค้างไว้จนอาหารหมดจริง (ปล่อยท่าใน ccsHoldEnd)
     } else if (h.ph === "use") {
       let w = h.w,
         dur = h.kind === "food" ? 3.4 : 3.6;
@@ -740,7 +740,7 @@
       h.pt += e;
       if (w && h.kind === "food") {
         // v195: กินทีละคำตามจังหวะงับ — รอยกัดแหว่งจากขอบ + เศษร่วง (ไม่หายวับ)
-        (h.nb ?? 0) < 6 && (h.bt -= e) < 0 && ((h.bt = 0.5), ccsBite(w, h));
+        (h.nb ?? 0) < 6 && (h.bt -= e) < 0 && ((h.bt = 0.5), h.straw ? ccsSip(w, h) : ccsBite(w, h));   // v322: แก้วน้ำปั่น → ก้มดูดหลอด น้ำลดลงทีละอึก
         ccsFaceCam(w, h);
       } else if (w) ((w.rotation.z = Math.sin(h.pt * 9) * 0.35), (w.rotation.y = h.wr + Math.sin(h.pt * 3) * 0.5), (w.position.y = h.wy + Math.abs(Math.sin(h.pt * 6)) * 0.035));
       h.pt > dur && ccsHoldEnd();
@@ -864,7 +864,7 @@
       if (h.kind === "food") K.remove(h.w);
       else if (h.home) ((h.w.rotation.z = 0), (h.w.position.y = h.wy), ccsHomeToyAdd(h.k, h.l, h.w, h.ex));   // ของเล่นในบ้าน → วางทิ้งไว้ กัดเล่นได้ตลอด
       else ccsDropped.push({ g: h.w, vy: 0, t: 1.4, y0: h.wy });
-    (h.fx && ccsItemFxX(h.k, h.ex), rt(h.kind === "food" ? "😋 อร่อย!" : "🐾 สนุกจัง!", Le[0].pos.clone().setY(1.4), "cool"), ccsDogSay?.("happy"), Ei(), _t(z));
+    (h.fx && ccsItemFxX(h.k, h.ex), rt(h.kind === "food" ? (h.straw ? "🥤 ชื่นใจ!" : "😋 อร่อย!") : "🐾 สนุกจัง!", Le[0].pos.clone().setY(1.4), "cool"), ccsDogSay?.("happy"), Ei(), _t(z));
     h.kind === "food" && r?.ccsA && ((r.ccsA.lk = 0.6));   // กินเสร็จเลียปาก
     h.kind === "food" && typeof ccsDailyEv == "function" && (ccsDailyEv("eat"), z.life?.pers === "foodie" && mi(8, 0));   // v217
   }
@@ -2230,6 +2230,7 @@
       const model=k==="dk:ribeye"?"Meat_Steak_1":"Meat_Steak_2";
       return ()=>vp[model]?je(model,.44):ccsMarketFood(k,true);
     }
+    if(k==="dk:salmonpk")return ()=>ccsMarketFood(k,true);   // v322: แซลมอนสดแพ็ก ตอนคาบ/กิน = เนื้อปลาส้มหนาแบบเดิม ไม่ใช่ถาดแพ็ก (ชั้นวาง/รูปเมนูยังเป็นแพ็ก)
     if (ccsHasMarketFood(k)) return () => ccsMarketFood(k);
     const pastry = ccsPastryKind(k);
     if (pastry) return () => ccsPastryModel(pastry);

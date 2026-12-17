@@ -3164,6 +3164,8 @@
   }
   function ccsPenBalls(pen, dt) {
     const B = pen.balls, ox = pen.x, oz = pen.z;
+    // v322: บอลหยุดนิ่งและไม่มีน้องในคอก → ไม่ต้องคำนวณฟิสิกส์เฟรมนี้
+    if (!B.some((b) => b.vel.x || b.vel.z) && !wT.some((t) => t.pen === pen)) return;
     for (const b of B) {
       // น้องในคอกชน → ดันบอลออกไปตามทิศที่วิ่งมา
       for (const t of wT) {

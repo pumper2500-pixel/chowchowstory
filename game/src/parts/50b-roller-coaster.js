@@ -27,18 +27,7 @@
       if(!track?.isMesh)throw Error("Missing steel rail surface");
       const railMaterial=track.material.clone();
       const railClock={value:0}, railPower={value:0};
-      railMaterial.onBeforeCompile=shader=>{
-        shader.uniforms.railClock=railClock;shader.uniforms.railPower=railPower;
-        shader.vertexShader="varying vec3 railPos;\n"+shader.vertexShader.replace(
-          "#include <begin_vertex>","#include <begin_vertex>\nrailPos=position;");
-        shader.fragmentShader="uniform float railClock, railPower; varying vec3 railPos;\n"+shader.fragmentShader.replace(
-          "#include <emissivemap_fragment>",`#include <emissivemap_fragment>
-          float phase=railPos.z*.23+railPos.y*.14-railClock*1.32;
-          vec3 rainbow=.56+.44*cos(phase+vec3(0.,2.094,4.189));
-          float chase=.68+.32*cos(railPos.z*.44+railPos.y*.31-railClock*2.6);
-          totalEmissiveRadiance+=rainbow*chase*railPower;`);
-      };
-      railMaterial.customProgramCacheKey=()=>"the-fall-rail-strip";
+      const railFx=ccsRailLightShader(railMaterial,railClock,railPower);
       track.material=railMaterial;
       const booth=new J();booth.position.set(root.position.x+4.9,0,root.position.z-15.45);booth.rotation.y=Math.PI;K.add(booth);
       const navy=Ae(0x253954,.54), coral=Ae(0xe76748,.62), cream=Ae(0xffdfa2,.54);
@@ -81,7 +70,7 @@
       K.add(root);
       mixer.setTime(0);
       const course=ccsCoasterCourse(clip,scale);
-      ccsCoaster={root,model,mixer,clip,vehicle,gate,seat,rider,railClock,railPower,exit,course,riding:false,elapsed:0};
+      ccsCoaster={root,model,mixer,clip,vehicle,gate,seat,rider,railClock,railPower,railFx,exit,course,riding:false,elapsed:0};
     }catch(error){console.warn("Coaster asset",error);}
   }
   function ccsCoasterStart(){
@@ -106,6 +95,7 @@
     const night=j.time>.79||j.time<.21;
     ride.railClock.value=time;
     ride.railPower.value=night?1.30:0;
+    if(night)ccsLightCycle(ride.railFx,time,CCS_RAIL_FX.length,6);
     if(!ride.riding&&!ride.auto)return;
     const finished=ccsAdvanceCoaster(ride,dt);
     if(ride.audio)ccsCoasterAudioTick(ride,dt);

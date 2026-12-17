@@ -102,20 +102,21 @@
     oo(group);
   }
   const ccsWheelPatterns=[
-    (a,r,k,t)=>[a+t*.045,.78+.20*Math.cos(a*18-t*2)],                         // Rainbow spiral
-    (a,r,k,t)=>[.54+.15*Math.sin(a*6-r*5+t),.62+.35*Math.sin(a*12+t*1.7)],    // Aurora
-    (a,r,k,t)=>[.05+.13*r,.29+.70*Math.pow(Math.max(0,Math.cos(a*18-t*2.3)),7)], // Golden comet
-    (a,r,k,t)=>[.52+.12*r,.28+.70*Math.pow(.5+.5*Math.cos(r*18-t*2.8),4)],     // Blue ripples
-    (a,r,k,t)=>[.9+.16*Math.sin(t*.72+r*2),.55+.42*Math.sin(t*2.4-r*7)],       // Heartbeat
-    (a,r,k,t)=>[.08+.19*(Math.floor(a*12+t*.7)%2),.51+.46*Math.cos(a*30+t*2+r*6)], // Carnival
-    (a,r,k,t)=>[.67+.11*Math.sin(a*21+r*3+t*.3),.33+.65*Math.pow(.5+.5*Math.sin(a*131+r*27+t*1.5),9)], // Stars
-    (a,r,k,t)=>[.29+.26*r,.27+.71*Math.pow(.5+.5*Math.cos(a*6.283-t*1.7),9)],   // Radar
-    (a,r,k,t)=>[.85+.23*Math.cos(a*25-r*8+t),.36+.62*Math.pow(.5+.5*Math.cos(a*31+r*12-t*2),4)], // Flower
-    (a,r,k,t)=>[.12+.48*(k%2)+.13*Math.sin(t*.65+a*9),.55+.43*Math.cos(a*13+t*2.7-r*9)] // Fire and ice
+    (a,r,k,t,o)=>(o[0]=a+t*.045,o[1]=.78+.20*Math.cos(a*18-t*2),o),                         // Rainbow spiral
+    (a,r,k,t,o)=>(o[0]=.54+.15*Math.sin(a*6-r*5+t),o[1]=.62+.35*Math.sin(a*12+t*1.7),o),    // Aurora
+    (a,r,k,t,o)=>(o[0]=.05+.13*r,o[1]=.29+.70*Math.pow(Math.max(0,Math.cos(a*18-t*2.3)),7),o), // Golden comet
+    (a,r,k,t,o)=>(o[0]=.52+.12*r,o[1]=.28+.70*Math.pow(.5+.5*Math.cos(r*18-t*2.8),4),o),     // Blue ripples
+    (a,r,k,t,o)=>(o[0]=.9+.16*Math.sin(t*.72+r*2),o[1]=.55+.42*Math.sin(t*2.4-r*7),o),       // Heartbeat
+    (a,r,k,t,o)=>(o[0]=.08+.19*(Math.floor(a*12+t*.7)%2),o[1]=.51+.46*Math.cos(a*30+t*2+r*6),o), // Carnival
+    (a,r,k,t,o)=>(o[0]=.67+.11*Math.sin(a*21+r*3+t*.3),o[1]=.33+.65*Math.pow(.5+.5*Math.sin(a*131+r*27+t*1.5),9),o), // Stars
+    (a,r,k,t,o)=>(o[0]=.29+.26*r,o[1]=.27+.71*Math.pow(.5+.5*Math.cos(a*6.283-t*1.7),9),o),   // Radar
+    (a,r,k,t,o)=>(o[0]=.85+.23*Math.cos(a*25-r*8+t),o[1]=.36+.62*Math.pow(.5+.5*Math.cos(a*31+r*12-t*2),4),o), // Flower
+    (a,r,k,t,o)=>(o[0]=.12+.48*(k%2)+.13*Math.sin(t*.65+a*9),o[1]=.55+.43*Math.cos(a*13+t*2.7-r*9),o) // Fire and ice
   ];
+  const ccsWheelOut=[0,0];   // v322: ใช้อาร์เรย์เดิมซ้ำ ไม่สร้างใหม่ทุกจุดทุกเฟรม (ลดขยะ → ลดอาการกระตุก)
   function ccsWheelColor(color,index,angle,radius,ring,time){
-    const [hue,level]=ccsWheelPatterns[index](angle/(Math.PI*2),radius,ring,time);
-    return color.setHSL(((hue%1)+1)%1,.94,.54).multiplyScalar(Math.max(.09,level));
+    const o=ccsWheelPatterns[index](angle/(Math.PI*2),radius,ring,time,ccsWheelOut);
+    return color.setHSL(((o[0]%1)+1)%1,.94,.54).multiplyScalar(Math.max(.09,o[1]));
   }
   function ccsWheelLightBands(group){
     const time={value:0}, fade={value:0}, palette={value:0}, bands=[];
