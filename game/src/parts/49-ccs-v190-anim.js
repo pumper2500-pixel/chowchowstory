@@ -1489,6 +1489,7 @@
       rig.root.position.copy(p);
     }
     const stopActivity=()=>{
+      if(t.act?.k==="nap"){Io(rig,"none");const state=B6.get(rig);if(state)state.end=0}
       if(t.act?.y)t.act.y.busy=null;
       t.act=null;
     };
@@ -1517,7 +1518,7 @@
         if(candidate.distanceToSquared(t.pos)>1&&free(candidate)){t.homeP.copy(candidate);break;}
       }
     }
-    const remaining=ccsPathWalk(t,t.homeP,t.folGo?2.6:1.6,dt,.25);
+    const remaining=ccsPathWalk(t,t.homeP,(t.folGo?2.6:1.6)*(rig.chowMood?.pace??1),dt,.25);
     if(t.blk>1.6){
       t.homeP.copy(t.pos);t.hw=1.5;t.blk=0;t.path=null;
     }

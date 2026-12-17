@@ -4,7 +4,7 @@
   var ccsPad = null;
   function ccsCompNeeds(t, i) {
     let nd = (t.nd ??= { potty: Math.random() * 45, food: 55 + Math.random() * 40, water: 50 + Math.random() * 45 });
-    ((nd.potty = Math.min(100, nd.potty + i * 0.32)), (nd.food = Math.max(0, nd.food - i * 0.11)), (nd.water = Math.max(0, nd.water - i * 0.16)));
+    ((nd.potty = Math.min(100, nd.potty + i * 0.32)), (nd.food = Math.max(0, nd.food - i * 0.11 * (t.rig.chowMood?.food??1))), (nd.water = Math.max(0, nd.water - i * 0.16)));
     return nd;
   }
   // แผ่นรองซับขับถ่ายมุมบ้าน (มุมซ้ายล่าง ห่างเบาะ/ชาม/ประตู)
@@ -52,7 +52,7 @@
   }
   // เดินไปหาเป้าหมาย (ชนของ → ยกเลิก) · คืนระยะที่เหลือ
   function ccsCompWalk(t, tg, i, sp = 1.7) {   // v214: เดินตามเส้นทางอ้อมของ + หลบสิ่งกีดขวางเอง
-    return ccsPathWalk(t, tg, sp, i);
+    return ccsPathWalk(t, tg, sp*(t.rig.chowMood?.pace??1), i);
   }
   // เลือกกิจกรรมถัดไปของเพื่อนในบ้าน
   function ccsCompPick(t, n) {
@@ -61,7 +61,9 @@
     if (nd.water < 35) return { k: "water", tg: Rn.bowls.clone().add(new H(0.45, 0, 0.62)), face: Rn.bowls.clone().add(new H(0.45, 0, 0)) };
     if (nd.food < 35) return { k: "food", tg: Rn.bowls.clone().add(new H(-0.45, 0, 0.62)), face: Rn.bowls.clone().add(new H(-0.45, 0, 0)) };
     let r = Math.random();
-    if (r < 0.34 && toys.length) {
+    const mood=t.rig.chowMood;
+    if(mood&&r>1-mood.nap)return {k:"nap",tg:t.pos.clone(),dur:mood.rest};
+    if (r < (mood?.toy??.34) && toys.length) {
       let y = toys[Math.floor(Math.random() * toys.length)];
       if (y.rad === void 0) {   // v205: ขนาด/รูปทรงของเล่น (ทรงกลม = ดุนให้กลิ้ง)
         let s2 = new mt().setFromObject(y.w).getSize(new H());
@@ -69,8 +71,8 @@
       }
       return { k: "toy", y, tg: y.w.position.clone().setY(0), n: 2 + Math.floor(Math.random() * 3) };
     }
-    if (r < 0.5 && d && !j.sleeping) return { k: "greet", tg: d.pos.clone() };
-    if (r < 0.58) return { k: "water", tg: Rn.bowls.clone().add(new H(0.45, 0, 0.62)), face: Rn.bowls.clone().add(new H(0.45, 0, 0)) };
+    if (r < (mood?.greet??.5) && d && !j.sleeping) return { k: "greet", tg: d.pos.clone() };
+    if (r < (mood?mood.greet+.08:.58)) return { k: "water", tg: Rn.bowls.clone().add(new H(0.45, 0, 0.62)), face: Rn.bowls.clone().add(new H(0.45, 0, 0)) };
     return null;
   }
   // คืน true = กิจกรรมคุมตำแหน่ง/ท่าแล้วในเฟรมนี้
@@ -104,7 +106,8 @@
         else if (a.k === "food") (ccsCompPose(t.rig, "eat", 3.4), (a.dur = 3.4));
         else if (a.k === "toy" && a.y.ball) (ccsCompPose(t.rig, Math.random() < 0.5 ? "bow" : "search", 0.7), (a.dur = 0.55));   // ลูกบอล: เอาจมูกดุน/ตะปบให้กลิ้งแล้ววิ่งไล่
         else if (a.k === "toy") (ccsCompPose(t.rig, "chewtoy", 2.6), (a.dur = 2.6), (a.n = 1 + Math.floor(Math.random() * 2)), ke("pop"));
-        else if (a.k === "greet") (ccsCompPose(t.rig, Math.random() < 0.5 ? "bow" : "happy", 2), (a.dur = 2), rt("💕", t.pos.clone().setY(1.05), "cool"), ccsDogSay?.("happy"));
+        else if(a.k==="nap")ccsCompPose(t.rig,"sleep",a.dur);
+        else if (a.k === "greet") (ccsCompPose(t.rig, t.rig.chowMood?.hello??(Math.random() < 0.5 ? "bow" : "happy"), 2), (a.dur = 2), rt("💕", t.pos.clone().setY(1.05), "cool"), ccsDogSay?.("happy"));
       }
     } else if (a.ph === "do") {
       if (a.k === "potty" && !a.sq && a.t > 1.1) ((a.sq = 1), ccsCompPose(t.rig, "potty", 2.1));

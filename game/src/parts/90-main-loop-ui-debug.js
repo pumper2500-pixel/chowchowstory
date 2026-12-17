@@ -4287,7 +4287,7 @@
   }
   function Jk(i) {
     let e = z.comps ?? (z.comps = []);
-    if(z.chowClub?.due && e.length>=w1-1)return De("จองช่องสุดท้ายให้ลูกเชาเชาที่กำลังจะเกิด");
+    if(z.chowClub?.due && !z.chowClub.due.nursery && e.length>=w1-1)return De("จองช่องสุดท้ายให้ลูกเชาเชาที่กำลังจะเกิด");
     if (e.length >= w1) {
       (ke("nope"),
         De(
@@ -4363,7 +4363,7 @@
                 .sub(t.pos)
                 .setY(0)
                 .normalize()
-                .multiplyScalar(Math.min(11.5, 1.3 + o * 1.7))
+                .multiplyScalar(Math.min(11.5, (1.3 + o * 1.7)*(t.rig.chowMood?.pace??1)))
             : Xt.set(0, 0, 0),
           r.vel.lerp(Xt, 1 - Math.exp(-i * 6.5)));
         let a = r.vel.length();
@@ -5423,10 +5423,22 @@
             )
             .join("");
         };
+      if(WA){
+        const preview=document.createElement("div");
+        preview.style.cssText="display:flex;flex-wrap:wrap;gap:5px;justify-content:center";
+        preview.innerHTML='<small style="width:100%">แอดมิน · ลองสีชั่วคราว</small>';
+        for(const k of Object.keys(chowColors)){
+          const btn=document.createElement("button");
+          btn.type="button";btn.className="chip btn";btn.textContent=chowColors[k];
+          btn.onclick=()=>{if(chowTestColor(k))De("ทดลอง · "+chowColors[k])};
+          preview.append(btn);
+        }
+        n.after(preview);
+      }
       (o(),
         n.addEventListener("click", (r) => {
           let a = r.target.closest("button");
-          if (!a) return;
+          if (!a||!["orange","cream","black"].includes(a.dataset.k)) return;
           ((z.coat = a.dataset.k), _t(z), o(), Le[0]?.rig?.setCoat?.(z.coat));
           chowRefresh(document.getElementById("chowStartFace"));
         }));

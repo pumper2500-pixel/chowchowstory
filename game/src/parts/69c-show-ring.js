@@ -125,39 +125,24 @@
     orb(gold,0,3.89,-4.29,.26,.18,.05);
     for(let k=0;k<4;k++)orb(gold,(k-1.5)*.165,4.07+.13*Math.sin(k*Math.PI/3),-4.29,.074,.104,.04);
     const judges=[],fans=[];
-    function person(x,y,z,shirt,hair,skin,scale,angle,judge){
-      const root=new J();root.position.set(x,y,z);root.scale.setScalar(scale);root.rotation.y=angle;
-      const pieces=new Map();
-      function limb(g,c,x,y,z,w,h,d){
-        if(!pieces.has(g))pieces.set(g,[]);
-        dummy.position.set(x,y,z);dummy.scale.set(w,h,d);dummy.rotation.set(0,0,0);dummy.updateMatrix();
-        pieces.get(g).push([dummy.matrix.clone(),new ae(c)]);
+    function resident(seed,x,y,z,height,angle,official){
+      const outfit=mr()?Hh(seed,official):null;
+      if(official&&outfit){
+        outfit[0]="Body_"+["10","12","09"][judges.length];
+        outfit[1]="Ears_"+["10","12","09"][judges.length];
+        outfit[2]=outfit[2].split("_")[0]+"_Emotion_Happy_01";
+        for(let j=outfit.length-1;j>=3;j--)if(/^(Hat|Glasses|Headphones|Mustache|Beard)_/.test(outfit[j]))outfit.splice(j,1);
       }
-      limb(ball,shirt,0,.48,0,.34,.38,.23);
-      limb(ball,skin,0,.99,0,.305,.316,.292);
-      limb(ball,hair,0,1.155,-.027,.32,.2,.31);
-      limb(ball,hair,-.147,1.103,.168,.169,.077,.112);
-      limb(ball,cream,0,.677,.17,.13,.125,.07);
-      limb(ball,red,0,.655,.236,.048,.065,.038);
-      for(const s of [-1,1]){
-        limb(ball,skin,.293*s,.98,0,.064,.086,.063);
-        limb(ball,0x291924,.109*s,1,.274,.028,.043,.02);
-        limb(ball,0xffffff,.108*s,.016+1,.292,.011,.012,.009);
-        limb(ball,0xf2897c,.18*s,.929,.232,.043,.023,.017);
-        limb(ball,skin,.26*s,.49,.204,.096,.116,.104);
-        if(judge)limb(ring,0x342441,.111*s,1,.294,.092,.086,.06);
-      }
-      limb(ball,0x70263c,0,.876,.277,.054,.018,.016);
-      for(const [g,rows] of pieces){
-        const im=new di(g,solid,rows.length);
-        rows.forEach(([m,c],i)=>{im.setMatrixAt(i,m);im.setColorAt(i,c)});root.add(im);
-      }
-      scene.add(root);return root;
+      const rig=mr()?Zr(outfit,height):Ic(Sh[seed%Sh.length]);
+      if(!rig.person)rig.root.scale.multiplyScalar(height/(rig.height||1.8));
+      rig.root.position.set(x,y,z);rig.root.rotation.y=angle;
+      scene.add(rig.root);
+      if(!official)Ah(rig,"happy");
+      return rig;
     }
-    const tones=[0xffca95,0x985137,0xe5a073,0xc87b52];
     for(let k=0;k<3;k++){
       const x=(k-1)*1.58;
-      const judge=person(x,.44,-3.16,[teal,wine,navy][k],[0x482525,0xdfad78,0x231b26][k],tones[k],1.18,-x*.13,true);
+      const judge=resident([19,27,48][k],x,.24,-3.24,1.79,-x*.055,true);
       box(navy,x,.49,-2.69,1.55,.97,.73);box(gold,x,.971,-2.69,1.55,.066,.77);
       for(const side of [-1,1]){
         box(gold,x+side*.714,.47,-2.315,.014,.79,.02);
@@ -168,15 +153,27 @@
       box(cream,x+.43,1.01,-2.57,.37,.009,.24,0,.12);
       placard(["STYLE","FORM","CHARM"][k],1.21,.31,x,.61,-2.31,"#173d49","#ffe5a1",93);
       const card=placard("10",.67,.43,x+.47,.55,-2.41,"#ffefca","#792444",135);
-      card.visible=false;judges.push({judge,card});
+      const signGroup=new J(),handle=new R(new re(.021,.021,.60,10),new X({color:0x965127}));
+      signGroup.visible=false;handle.position.y=.18;card.position.set(0,.593,.012);card.rotation.z=-.34;
+      const edge=new R(new ee(.716,.477,.027),brass.clone());edge.material.color.setHex(gold);edge.position.set(0,.593,-.009);edge.rotation.z=-.34;
+      signGroup.add(handle,edge,card);scene.add(signGroup);
+      const arm=judge.bones?.RightArm?.b,fore=judge.bones?.RightForeArm?.b;
+      const hand=judge.root.getObjectByName("RightHand"),grip=judge.root.getObjectByName("RightHandProp")||hand;
+      const q=new At(),axis=new H(),direction=new H();
+      function aim(bone,end,x,y,z){
+        bone.parent.getWorldQuaternion(q).invert();
+        direction.set(x,y,z).normalize().applyQuaternion(q);
+        axis.copy(end.position).normalize().applyQuaternion(bone.quaternion);
+        bone.quaternion.premultiply(q.setFromUnitVectors(axis,direction));
+      }
+      judges.push({judge,card,grip,signGroup,arm,fore,hand,aim});
     }
     for(const sign of [-1,1]){
       for(let k=0;k<6;k++){
         const z=-.57+k*.82;
         for(let row=0;row<2;row++){
           const x=sign*(2.85+row*1.05+.1*Math.sin(k*3));
-          fans.push(person(x,-.37+row*.32,z,[teal,red,0x9563ad,0xefaa3c,0x436699][(k+row*2)%5],
-            [0x351d1e,0x9f5734,0x362644,0xd79540][(k+row)%4],tones[(k+row*3)%4],.8+.08*(k%3),-sign*1.18,false));
+          fans.push(resident(601+fans.length*11,x,-.405+row*.32,z,1.17+.065*(k%3),-sign*(1.15+k*.11),false));
         }
       }
       box(navy,sign*3.91,-.27,1.59,1.08,.46,5.37);
@@ -372,27 +369,42 @@
     Qi(r.actor,dt,walk?1.35:0,0);
     h.shadow.position.set(0,r.root.position.y+.007,depth);
     const aspect=innerWidth/innerHeight;h.cam.aspect=aspect;h.cam.updateProjectionMatrix();
-    const close=final?.45:r.phase==="pose"?1:0;
+    const close=final?0:r.phase==="pose"?.18:0;
     r.zoom=(r.zoom||0)+(close-(r.zoom||0))*(1-Math.exp(-dt*3));
     const x=walk?2.45*(1-u):Math.sin(r.time*.52)*(.08+.85*r.zoom);
     h.cam.position.set(x,1.66+.78*(1-u)-.42*r.zoom,6.9+.7*(1-u)-1.22*r.zoom+Math.max(0,1.25/aspect-1)*2.2);
     h.cam.lookAt(0,.82+.07*(1-u),depth+.11);
-    h.judges.forEach(({judge,card},i)=>{
-      judge.rotation.x=.045*Math.sin(r.time*3+i);
-      const mark=final?r.total:r.scores[r.round];
-      const scored=mark!==undefined;
-      card.visible=scored;
-      if(scored){
-        card.position.y=1.58+.68*Math.min(1,Math.max(0,(r.elapsed-i*.08)-.45)*3);
-        if(card.userData.score!==mark){
-          card.userData.score=mark;
-          const map=card.material.map,c=map.userData.g;
-          c.fillStyle="#ffedbc";c.fillRect(0,0,768,192);c.fillStyle="#6d143e";c.font="bold 160px sans-serif";
-          c.fillText(String(mark),384,100);map.needsUpdate=true;
-        }
+    const smooth=x=>{x=Math.min(1,Math.max(0,x));return x*x*(3-2*x)};
+    h.judges.forEach(({judge,card,grip,signGroup,arm,fore,hand,aim},i)=>{
+      judge.person?.mixer.update(dt);judge.face?.update(dt);
+      const mark=final?r.total:r.scores[r.round],scored=mark!==undefined;
+      const lift=scored?smooth((r.elapsed-.12-i*.09)/.53)*(final?1:1-smooth((r.elapsed-1.6)/.5)):0;
+      if(arm&&fore&&hand){
+        // Orient each arm segment in its parent's coordinates after the idle clip.
+        aim(arm,fore,-.46-.54*lift,-.92+1.08*lift,.70);
+        aim(fore,hand,-.15-.64*lift,-.33+1.23*lift,.94-.12*lift);
+        if(grip!==hand)aim(hand,grip,-.2-.46*lift,.15+.72*lift,.93-.08*lift);
+        grip.getWorldPosition(signGroup.position);
+      }else if(judge.arms[0]){
+        const limb=judge.arms[0];limb.rotation.z=-.5-1.76*lift;
+        limb.localToWorld(signGroup.position.set(0,-.42,0));
+      }
+      signGroup.rotation.z=.52-.16*lift;
+      signGroup.rotation.x=1.45*(1-lift);
+      signGroup.visible=scored&&lift>.015;
+      if(scored&&card.userData.score!==mark){
+        card.userData.score=mark;
+        const map=card.material.map,c=map.userData.g;
+        c.fillStyle="#ffedbc";c.fillRect(0,0,768,192);c.fillStyle="#6d143e";c.font="bold 160px sans-serif";
+        c.save();c.translate(384,100);c.scale(2.3,1);c.fillText(String(mark),0,0,275);c.restore();map.needsUpdate=true;
       }
     });
-    h.fans.forEach((fan,i)=>fan.rotation.z=(final?.16:.036)*Math.sin(i+r.time*(final?7:2)));
+    h.fans.forEach((fan,i)=>{
+      const cheer=final||r.phase==="pose";
+      fan.person?.mixer.update(dt*(cheer?1.22:.75));fan.face?.update(dt);
+      fan.body.rotation.z=(cheer?.083:.019)*Math.sin(i+r.time*(cheer?7:2));
+      fan.body.position.y=cheer?.065*Math.abs(Math.sin(r.time*6+i)):0;
+    });
     h.confetti.visible=final&&r.cash>0&&r.elapsed<5;
     if(h.confetti.visible){
       for(let i=0;i<110;i++){

@@ -753,7 +753,13 @@ vObj = position;`,
       orange: { name: "ส้มแดง (ต้นฉบับ)" },
       cream: { name: "ครีม", dark: 12094040, light: 16773334 },
       black: { name: "ดำ", dark: 460294, light: 3157034 },   // v283: ดำเข้มขึ้นอีก 50% (เดิม dark 920589 light 6379604)
-      // v213: ลบสีแดงเข้ม/บลูออกจากเกม (ใช้แค่สีหลัก)
+      cinnamon: {name:"Cinnamon",dark:0x81472e,light:0xddb48c},
+      blue: {name:"Blue",dark:0x27344f,light:0x97a9ca},
+      honey: {name:"Honey Gold",dark:0xb56715,light:0xffe094},
+      silver: {name:"Silver Mist",dark:0x788194,light:0xe3e8f3},
+      lilac: {name:"Lilac",dark:0x82567e,light:0xe2bfdc},
+      snow: {name:"Snow White",dark:0xc9cbd1,light:0xffffff},
+
     };
   function ui(i = "orange", e = 1, t = "chow", n) {
     let s = jg[t],
@@ -767,7 +773,7 @@ vObj = position;`,
         uAmp: { value: 0 },
         uWag: { value: 0 },
         uJaw: { value: 1 },
-        uChowShape: { value: new Kt(0,0,0,0) }, uChowEyes: { value: new me(0,0) },
+        uBodyDNA: {value:new Kt(0,0,0,0)}, uChowShape: { value: new Kt(0,0,0,0) }, uChowEyes: { value: new me(0,0) },
         uHeadY: { value: 0 },
         uHeadX: { value: 0 },
         uHeadZ: { value: 0 },
@@ -1024,7 +1030,11 @@ vec3 ccsBumpN(vec3 sp, vec3 sn, vec2 dH, float fd) {   // v188: ผิวผ้�
           tgw *= 1.0 - clz;
           base = mix(base, chinC, clz * 0.95);
           float gro = uChinF * (1.0 - smoothstep(0.06, 0.25, uJaw)) * (1.0 - smoothstep(0.035 * uL, 0.065 * uL, abs(mq.x))) * smoothstep(-0.04 * uH, -0.06 * uH, mq.y) * (1.0 - smoothstep(-0.14 * uH, -0.17 * uH, mq.y)) * (1.0 - smoothstep(0.2, 0.45, l));
-          base = mix(base, mix(uLidC, vec3(0.8, 0.68, 0.52), 0.4) * (0.62 + 0.6 * l), gro);   // สีขนแก้มย้อย (โทนเดียวกับรอบ ๆ)   // v209: ปลายร่องกลางปาก (เงาดำเหมือนลิ้น) → ขนเนียนต่อจากแก้มย้อย
+          // Closed jaw: continue the active chin coat through the lower muzzle.
+          vec3 grooveCoat = uRecolor > 0.5
+            ? chinC * (0.76 + 0.16 * smoothstep(0.0, 0.32, l))
+            : mix(uLidC, vec3(0.8, 0.68, 0.52), 0.4) * (0.62 + 0.6 * l);
+          base = mix(base, grooveCoat, gro);
           tgw *= 1.0 - gro;
         }
         tgw = max(tgw, vMouth * (1.0 - clz));   // v152: ลิ้น/ฟัน/เหงือก (ชิ้นในปากทั้งหมด) ม่วงอมดำทั้งหมด
@@ -1291,7 +1301,7 @@ attribute float aT;
 #ifdef FUR_SHELL
 varying float vFm, vRear;
 #endif
-uniform vec4 uChowShape; uniform vec2 uChowEyes;
+uniform vec4 uBodyDNA, uChowShape; uniform vec2 uChowEyes;
 uniform float uChow, uPhase, uAmp, uWag, uJaw, uHip, uZF, uZB, uZMid, uTailZ, uTailY, uTailY1, uTailPZ, uNoseY, uNoseZ, uH, uL, uHeadY, uHeadX, uHeadZ, uFrontC, uRearC, uScr, uScrPh, uGal, uFootOn, uPawF, uPuff, uFurLen, uShellK, uFurT, uHX, uTailSep; uniform vec3 uNeck, uFurVel, uTailRoot, uNose3, uEyeL, uEyeR; uniform mat4 uFootM, uArmBones[3]; uniform float uGreeting; uniform vec4 uLegA[4]; uniform float uFlop, uFlopR, uFlopF; uniform vec2 uHeadT; uniform vec4 uFlopP, uGnd, uFlopQ, uPawLift, uHindLift; varying float vGndH; uniform float uShoe3D, uMouthIn; uniform vec4 uHatCut; uniform vec3 uHatC; uniform float uHatHole; uniform float uHatSec[16]; uniform float uGlass, uMuz, uChinF;
 uniform float uPat, uBlink; uniform vec4 uEarA; uniform vec3 uEarC0, uEarC1;
 uniform vec3 uBelly;
@@ -1439,13 +1449,15 @@ vec3 ccsFoldN(vec3 n, vec4 f) { float c = cos(f.x), s = sin(f.x); return vec3(n.
           off.x += position.x * 0.2 * uFlop * lowB * (1.0 - hw);
           off.y -= max(position.y - uHip * 0.5, 0.0) * 0.07 * uFlop * (1.0 - hw);
         }
+        // Raise the torso gradually from a fixed paw plane. Keep head proportions.
+        off.y += uBodyDNA.z * smoothstep(.045*uH,.43*uH,position.y);
         // Rest-space face controls precede fur extrusion and jaw animation.
-        if (position.z > .12 && position.y > .49 && (uChowShape.z != 0.0 || uChowEyes.x > 0.0)) {
+        if (position.z > .12 && position.y > .49 && (uChowShape.z != 0.0 || uChowEyes.x > 0.0 || uBodyDNA.y != 0.0)) {
           vec3 pt = position;
           float cheek = smoothstep(.06,.19,abs(pt.x))*smoothstep(.49,.74,pt.y)*(1.-smoothstep(.9,1.1,pt.y))*smoothstep(.12,.33,pt.z);
           float ear = smoothstep(.99,1.14,pt.y)*smoothstep(.062,.15,abs(pt.x))*smoothstep(.23,.45,pt.z);
           float muzzle = smoothstep(.505,.65,pt.z)*(1.-smoothstep(.88,.97,pt.y))*(1.-smoothstep(.092,.166,abs(pt.x)));
-          off.xy += vec2(pt.x*uChowShape.x*cheek - sign(pt.x)*ear*uChowShape.y*.26, uChowShape.y*ear);
+          off.xy += vec2(pt.x*uChowShape.x*cheek - sign(pt.x)*ear*(uChowShape.y+uBodyDNA.y)*.26, (uChowShape.y+uBodyDNA.y)*ear);
           off += muzzle*vec3(uChowShape.z*(pt.x-.004),uChowShape.z*.6*(pt.y-.85),uChowShape.w);
           if (uChowEyes.x > 0.0) {
             vec3 ec = pt.x < 0. ? uEyeL : uEyeR;
@@ -1476,6 +1488,7 @@ vec3 ccsFoldN(vec3 n, vec4 f) { float c = cos(f.x), s = sin(f.x); return vec3(n.
           vec3 mq = position - uNose3;
           float noseM = 1.0 - smoothstep(0.06 * uH, 0.09 * uH, length(mq * vec3(1.0, 1.0, 0.8)));
           float lipM = (1.0 - smoothstep(0.06 * uL, 0.1 * uL, abs(mq.x))) * (1.0 - smoothstep(-0.03 * uH, 0.0, mq.y)) * smoothstep(-0.13 * uH, -0.1 * uH, mq.y) * smoothstep(-0.1 * uL, -0.06 * uL, mq.z);   // v151: เฉพาะริมฝีปาก (คาง/ใต้ปากมีขนปิดเหมือนเดิม ไม่เลอะดำ)
+          fm *= 1.0 + uBodyDNA.x * (1.0-front*hw);
           fm *= (1.0 - eyeM) * (1.0 - noseM) * (1.0 - lipM * uChow * (1.0 - 0.9 * uChinF * (1.0 - smoothstep(0.06, 0.25, uJaw)) * smoothstep(-0.03 * uH, -0.05 * uH, mq.y)));   // v208: ปากปิด → ขอบแก้มย้อย+ริมปากล่างมีขนคลุม กลืนกับขนคาง (ไม่เป็นขอบแข็ง)   // v206: หุบปากท่าปกติ → ริมปากล่างมีขนคลุม
           if (uGlass > 0.5) {   // v205: ใส่แว่น → ขนรอบเลนส์ทั้งสองข้าง (กว้างกว่าตา) สั้นลงมาก แว่นไม่จมในขนตอนหันหน้า/เงย/เอียง
             vec3 g1 = (position - uEyeL) / vec3(1.0, 0.8, 1.6), g2 = (position - uEyeR) / vec3(1.0, 0.8, 1.6);
