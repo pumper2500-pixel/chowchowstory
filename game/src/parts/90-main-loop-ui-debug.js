@@ -2256,6 +2256,12 @@
         c1: 1118481,
         c2: 14212322,
       },
+      // v323: ชุดใหม่ 5 ชุด (ลายผ้า pat 18–22 ใน shader ตัวน้อง + ของประกอบชุดใน 57a)
+      { key: "chef", slot: "body", name: "ชุดเชฟน้อย", icon: "👨‍🍳", price: 280, pat: 18, c1: 16184558, c2: 13840682 },
+      { key: "lifeguard", slot: "body", name: "ชุดไลฟ์การ์ดชายหาด", icon: "🛟", price: 260, pat: 19, c1: 14165547, c2: 16777215 },
+      { key: "astro", slot: "body", name: "ชุดนักบินอวกาศ", icon: "🚀", price: 380, pat: 20, c1: 15527923, c2: 15763492 },
+      { key: "aloha", slot: "body", name: "เสื้อฮาวายลายชบา", icon: "🌺", price: 180, pat: 21, c1: 1619888, c2: 16736162 },
+      { key: "muaythai", slot: "body", name: "ชุดนักมวยไทย", icon: "🥊", price: 300, pat: 22, c1: 13112350, c2: 15909198 },
       {
         key: "col_sniff",
         slot: "neck",
@@ -2934,10 +2940,12 @@
         (h.position.set(f.x, f.y - 0.02, 0.05), h.rotation.set(0.69, 0, 0), t.neck.add(h));
       }
     }
+    s && typeof ccsOutfit323 == "function" && ccsSafe(ccsOutfit323, i, { s, e, t, n, o });   // v323: ของประกอบชุดใหม่ 5 ชุด
     for (let r in t)
       t[r].traverse((a) => {
         a.isMesh && (a.renderOrder = 2);
       });    ccsHatSec(i);   // v191
+    s && typeof ccsOutfit323Late == "function" && ccsSafe(ccsOutfit323Late, i, { s, e, t, n });   // v323: หมวกแก้วนักบินอวกาศ (ไม่ตัดขนหัว)
     i.ud?.uGlass && (i.ud.uGlass.value = t.eyes?.children.length ? 1 : 0);   // v205: ใส่แว่น → ขนรอบตาสั้นลง เลนส์ไม่จมขน เห็นแว่นเต็มทั้งสองข้างทุกท่า
     typeof ccsPackVis == "function" && ccsPackVis(i);   // v194: เป้บนหลัง
     ccsSkinAcc(i, t.neck);   // v190
