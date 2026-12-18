@@ -384,10 +384,16 @@
     SB.add("satin", new Yi(new Xi([V(kx - 0.08, Y + 0.008, kz - 0.12), V(kx - 0.1, Y + 0.004, kz - 0.02), V(kx - 0.15, Y + 0.05, kz + 0.06), V(kx - 0.12, Y + 0.4, kz + 0.07)]), 24, 0.0035, 4, !1), ccsBandC(1184274));
     // ไมค์บนขาตั้งหน้านักร้อง
     let sr = b.singer.root.position;
-    b.mic = ccsBandMic(SB, V(sr.x, Y, sr.z + 0.345), Y + 0.8, V(sr.x, Y + 0.93, sr.z + 0.262));
+    b.mic = ccsBandMic(SB, V(sr.x, Y, sr.z + 0.4), Y + 0.8, V(sr.x, Y + 0.93, sr.z + 0.318));   // v327: ถอยไมค์ออกจากหน้าอีก 5.6 ซม. ให้มีช่องว่างตอนโยกตัว
     SB.mesh(g);
     // กลองชุด
     b.kit = ccsBandDrums(g, b.dr.root.position.clone().setY(Y), Y);
+    // v327: จำท่ายืนตั้งต้นของกระดูกทุกชิ้น ไว้คืนค่าก่อนจัดท่าทุกเฟรม (กันการหมุนสะสมจนขาแกว่ง/หัวทิ่ม)
+    for (let r of [b.singer, b.kp, b.dr, b.gt]) {
+      let a = [];
+      r.root.traverse((x) => x.isBone && a.push([x, x.quaternion.clone()]));
+      r.ccsRest = a;
+    }
     ccsBand.on = !0;
     return b;
   }
@@ -449,6 +455,14 @@
     let o = ccsBandFind(rig);
     ccsBandIK(o[side + "Arm"], o[side + "ForeArm"], o[side + "HandProp"] ?? o[side + "Hand"], target, pole, w);
   }
+  function ccsBandReset(rig) {   // v327: คืนกระดูกเป็นท่าตั้งต้นก่อนจัดท่า (แอนิเมชันของตัวละครเขียนทับเฉพาะตอนค่าเปลี่ยน ทำให้ท่าที่ซ้อนเพิ่มสะสมทุกเฟรม)
+    if (rig.ccsRest) for (let [x, q] of rig.ccsRest) x.quaternion.copy(q);
+  }
+  function ccsBandFoot(rig, side, ang) {   // v327: กระดกข้อเท้ารอบแกนข้างตัว (เหยียบแป้นเบา ๆ)
+    let f = ccsBandFind(rig)[side + "Foot"], T = ccsBandT;
+    if (!f || !ang) return;
+    (rig.root.getWorldQuaternion(T.q2), T.v[6].copy(ccsBandAX).applyQuaternion(T.q2), T.q.setFromAxisAngle(T.v[6], ang), f.parent.getWorldQuaternion(T.q2), T.q3.copy(T.q2).invert().multiply(T.q).multiply(T.q2), f.quaternion.premultiply(T.q3));
+  }
   function ccsBandBob(rig, p, amp, nod = 1) {   // โยกตัว/ผงกหัวตามจังหวะ
     let ph = p * Math.PI * 0.5;
     (ccsBandMs(rig, "Spine", ccsBandAX, amp * 0.06 * (0.5 + 0.5 * Math.cos(ph * 2))), ccsBandMs(rig, "Spine", ccsBandAZ, amp * 0.035 * Math.sin(ph)));
@@ -468,8 +482,16 @@
     // นักร้อง: มือขวากุมไมค์ มือซ้ายวาดตามทำนอง ปากขยับตามโน้ต
     let r = b.singer;
     if (r.root.visible && r.bones) {
+      ccsBandReset(r);
       let bi = Math.floor(p), tone = tr.melody[ccsBandIM(bi, 32)], fr = p - bi, sing = st.live > 0.5 && tone != null && fr < 0.8;
-      ccsBandBob(r, p, amp);
+      // v327: ระยะหัวกับไมค์ตอนยืนตรง → โยกตัว/ผงกหัวเบา ๆ → ถ้าหัวเข้าใกล้ไมค์เกิน 2.5 ซม. จากท่ายืน ดึงลำตัวกลับทันที (ตรวจทุกเฟรม)
+      let hd = ccsBandFind(r).Head, gw = g.localToWorld(b.mic.grille.clone()), hw = V(0, 0, 0), d0 = hd ? hd.getWorldPosition(hw).distanceTo(gw) : 0;
+      ccsBandBob(r, p, amp * 0.8, 0.6);
+      for (let it = 0; hd && it < 3; it++) {
+        let d = hd.getWorldPosition(hw).distanceTo(gw), lack = d0 - 0.025 - d;
+        if (lack <= 0) break;
+        ccsBandMs(r, "Spine", ccsBandAX, -Math.min(0.2, lack / 0.38 + 0.004));
+      }
       ccsBandArm(r, "Right", g.localToWorld(b.mic.grip.clone().add(V(-0.012, -0.01, -0.012))), W(-0.6, -0.6, -0.2).sub(W(0, 0, 0)).normalize());
       let ph = p * Math.PI * 0.25, up = tone != null ? Math.min(1, Math.max(0, (tone + 3) / 22)) : 0.2, sp = r.root.position;
       ccsBandArm(r, "Left", W(sp.x + 0.25 + 0.04 * Math.sin(ph), 0.19 + 0.5 + 0.13 * up * st.live + 0.03 * Math.sin(ph * 2), sp.z + 0.2), W(0.4, -0.7, -0.4).sub(W(0, 0, 0)).normalize(), 0.9);
@@ -483,6 +505,7 @@
     // มือกีตาร์: มือขวาดีดลง-ขึ้นตามโน้ตเขบ็ต มือซ้ายย้ายตำแหน่งคอร์ดตามรากคอร์ดของห้อง
     r = b.gt;
     if (r.root.visible && r.bones) {
+      ccsBandReset(r);
       let gt = b.guitar, slow = k < 2 || k === 5, ph = slow ? p / 2 : p, sy = 0.045 * Math.cos(Math.PI * (ph + 0.5)) * amp;
       gt.rotation.z = 0.5 + 0.02 * Math.sin(p * Math.PI * 0.5);
       gt.updateWorldMatrix(!0, !1);
@@ -497,6 +520,7 @@
     // คนคีย์บอร์ด: มือซ้ายกดคอร์ดเสียงต่ำทุก 2 ช่อง มือขวาตามทำนอง คีย์ที่กดยุบลงจริง
     r = b.kp;
     if (r.root.visible && r.bones) {
+      ccsBandReset(r);
       let kb = b.kb, keys = kb.userData.keys, bi = Math.floor(p);
       kb.updateWorldMatrix(!0, !1);
       ccsBandBob(r, p, amp * 0.8);
@@ -512,11 +536,15 @@
     // มือกลอง: นั่งเก้าอี้ เท้าซ้ายเหยียบกระเดื่อง มือขวาไฮแฮต/ไรด์ มือซ้ายสแนร์ · ทุก 8 ห้องมีฟิลทอม แล้วฟาดแคร้ช
     r = b.dr;
     if (r.root.visible && r.bones) {
+      ccsBandReset(r);
       let kit = b.kit, dz = r.root.position;
       r.body.position.y = -0.15;
       (ccsBandMs(r, "LeftUpLeg", ccsBandAX, -1.5), ccsBandMs(r, "RightUpLeg", ccsBandAX, -1.5));
       let kick = (bb) => (k < 5 ? bb % 4 === 0 || (k === 2 && bb % 8 === 5) : bb % 8 === 0 || (k === 5 && bb % 8 === 6)), kl = ccsBandLift(p, kick);
-      (ccsBandMs(r, "LeftLeg", ccsBandAX, 1.25 - 0.18 * kl.l), ccsBandMs(r, "RightLeg", ccsBandAX, 1.3));
+      // v327: นั่งนิ่ง เท้าซ้ายกดกระเดื่องเบา ๆ (ส้นยก-ปลายเท้ากด) เท้าขวาแตะไฮแฮตตามจังหวะ 2 กับ 4
+      let hp = ccsBandLift(p, (bb) => ccsBandIM(bb, 4) === 2);
+      (ccsBandMs(r, "LeftLeg", ccsBandAX, 1.25 - 0.05 * kl.l * amp), ccsBandMs(r, "RightLeg", ccsBandAX, 1.3 - 0.03 * hp.l * amp));
+      (ccsBandFoot(r, "Left", 0.16 * kl.l * amp), ccsBandFoot(r, "Right", 0.1 * hp.l * amp));
       kit.beater.rotation.x = -0.55 * kl.l * amp - 0.05;
       ccsBandBob(r, p, amp, 1.3);
       let fill = (bb) => k >= 2 && k < 5 && ccsBandIM(Math.floor(bb / 8), 4) === 3 && ccsBandIM(bb, 8) >= 4, crash = (bb) => k >= 2 && k < 5 && ccsBandIM(bb, 32) === 0;
