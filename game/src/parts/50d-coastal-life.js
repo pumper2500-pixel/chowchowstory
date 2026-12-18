@@ -6,10 +6,11 @@
   }
   const ccsBoardwalkModels=new Map();
   function ccsLoadBoardwalkArt(){
-    for(const name of ["cat-food","sashimi-plate","winter-props"]){
+    for(const name of ["cat-food","sashimi-plate","winter-props","salmon-steak"]){   // v323: salmon-steak = แซลมอนสดแพ็กตอนคาบ/กิน
       ccsBoardwalkAsset(name).then(model=>{
         ccsBoardwalkModels.set(name,model);
         ccsTh.c.delete("w:dk:sashimi");
+        if(name==="salmon-steak"){ccsTh.c.delete("w:dk:salmonpk");ccsTh.c.delete("f:dk:salmonpk");}
         if(name==="winter-props"&&ccsFestDeco?.id==="xmas")ccsWinterProps(ccsFestDeco);
       }).catch(e=>console.warn("Boardwalk art",e));
     }

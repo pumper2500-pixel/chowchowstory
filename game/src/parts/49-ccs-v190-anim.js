@@ -2230,7 +2230,7 @@
       const model=k==="dk:ribeye"?"Meat_Steak_1":"Meat_Steak_2";
       return ()=>vp[model]?je(model,.44):ccsMarketFood(k,true);
     }
-    if(k==="dk:salmonpk")return ()=>ccsMarketFood(k,true);   // v322: แซลมอนสดแพ็ก ตอนคาบ/กิน = เนื้อปลาส้มหนาแบบเดิม ไม่ใช่ถาดแพ็ก (ชั้นวาง/รูปเมนูยังเป็นแพ็ก)
+    if(k==="dk:salmonpk")return ()=>ccsBoardwalkModels.has("salmon-steak")?ccsFitBoardwalkArt(ccsBoardwalkModels.get("salmon-steak"),.42):ccsMarketFood(k,true);   // v323: โมเดลแซลมอนที่ส่งมา (ยังโหลดไม่เสร็จ → เนื้อปลาเดิม)   // v322: แซลมอนสดแพ็ก ตอนคาบ/กิน = เนื้อปลาส้มหนาแบบเดิม ไม่ใช่ถาดแพ็ก (ชั้นวาง/รูปเมนูยังเป็นแพ็ก)
     if (ccsHasMarketFood(k)) return () => ccsMarketFood(k);
     const pastry = ccsPastryKind(k);
     if (pastry) return () => ccsPastryModel(pastry);

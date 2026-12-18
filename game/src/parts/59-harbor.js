@@ -68,7 +68,7 @@
         const p=Le[0]?.pos,s=harbor.stalls[2],dist=p?Math.hypot(p.x-s.x,p.z-s.z):99;
         if(!harborOpen()||Se||dist>18||document.hidden||!j.started)return harborStop();
         const now=ctx.currentTime;
-        band.bus.gain.setTargetAtTime(Math.min(1,(18-dist)/13),now,.06);
+        band.bus.gain.setTargetAtTime(Math.min(1,(18-dist)/13)*1.3,now,.06);   // v323: ดังขึ้น 30% ทุกเพลง (ยอดเสียงสูงสุดราว .46 ยังไม่แตก)
         band.next=Math.max(now,band.next);
         while(band.next<now+.22){
           const b=band.step++,t=band.next,step=30/track.bpm;
