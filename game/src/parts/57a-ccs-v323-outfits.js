@@ -45,9 +45,8 @@
   }
   // ทุกเฟรม: ของห้อยแกว่งตามจังหวะก้าว (uPhase/uAmp ของตัวน้อง) + ลมโชยเบา ๆ ตอนยืน
   function ccsOutfitTick() {
-    let t = performance.now() / 1000;
-    typeof ccsWL != "undefined" && (ccsWL.uT.value = t % 1000);   // v325: เวลาให้ผ้าพลิ้วตอนยืน
     if (!ccs323.sway.size) return;
+    let t = performance.now() / 1000;
     for (let o of ccs323.sway) {
       let s = o.userData.ccsSway;
       if (!o.parent || !s) {
@@ -137,24 +136,6 @@
       (c.position.copy(f).addScaledVector(dn, 0.06).add(new H(s2 * 0.022, 0, 0)), c.quaternion.setFromUnitVectors(new H(0, -1, 0), dn), c.rotateZ(s2 * 0.35), g.add(c));
     }
     return g;
-  }
-  function ccs323Spoon(n) {   // v325: ทัพพีไม้เสียบข้างผ้าพันคอเชฟ — ด้ามเรียว หัวทัพพีเว้า มีลายเสี้ยนไม้ (รูปทรงเดียว 1 draw call)
-    let lo = ccs323Lo(), m = ccs323Mat("woodSpoon", { color: 12220500, roughness: 0.62 }),
-      geo = ccs323Geo("spoon" + lo, () => {
-        let h = new re(0.0075, 0.0105, 0.2, lo ? 6 : 10), b = new we(0.032, lo ? 10 : 16, lo ? 6 : 10, 0, Math.PI * 2, Math.PI * 0.42, Math.PI * 0.58);
-        (b.scale(1, 0.45, 1.35), b.rotateX(Math.PI / 2), b.translate(0, 0.12, 0.004));
-        let t = new Oe(), mg = ccs323Merge([{ g: h, m: t, c: new ae(12220500) }, { g: b, m: t, c: new ae(13404243) }]), P = mg.attributes.position, C = mg.attributes.color;
-        for (let k = 0; k < P.count; k++) {   // เสี้ยนไม้: ริ้วเข้ม-อ่อนตามแนวยาว
-          let f = 0.86 + 0.14 * Math.sin(P.getY(k) * 160 + Math.sin(P.getX(k) * 300) * 2);
-          C.setXYZ(k, C.getX(k) * f, C.getY(k) * f, C.getZ(k) * f);
-        }
-        return mg;
-      });
-    m.vertexColors = !0;
-    let sp = new R(geo, m), f = n.ring[36].clone().setLength(n.ring[36].length() + 0.03),
-      dn = n.chest ? n.chest.clone().sub(f).normalize() : new H(0, -1, 0.3).normalize();
-    (sp.position.copy(f).addScaledVector(dn, 0.07).addScaledVector(n.chestN ?? new H(0, 0, 1), 0.035).add(new H(0.07, 0, 0)), sp.quaternion.setFromUnitVectors(new H(0, 1, 0), new H(0.68, 0.62, 0.38).normalize()), sp.scale.setScalar(1.35), (sp.castShadow = !0), (sp.userData.noWL = !0));
-    return sp;
   }
   function ccs323Whistle(n) {   // นกหวีดเงินคล้องเชือกเหลือง
     let g = new J(), cord = ccs323Mat("cordY", { color: 16761856, roughness: 0.7 }), steel = ccs323Mat("steel", { color: 13423572, roughness: 0.22, metalness: 0.9 });
@@ -296,7 +277,7 @@
         (h.position.copy(ccs323HeadAt(i, n, 0.15, -0.03)), (h.rotation.x = -0.08), t.head.add(h), ccs323HatCut(i, -0.08));
         ccs323AddSway(h.userData.top, i, 0.05, "xz", 0.4);
       }
-      !e.neck && t.neck && n && (t.neck.add(ccs323Kerchief(n)), t.neck.add(ccs323Spoon(n)), ccsColBand(i, 0.03));
+      !e.neck && t.neck && n && (t.neck.add(ccs323Kerchief(n)), ccsColBand(i, 0.03));
     }
     if (k === "lifeguard") {
       !e.neck && t.neck && n && (t.neck.add(ccs323Whistle(n)), ccsColBand(i, 0.014));

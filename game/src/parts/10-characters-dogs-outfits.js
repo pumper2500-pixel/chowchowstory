@@ -1,13 +1,5 @@
   // v188: ขอบเขตเสื้อแบบนุ่ม (0..1) ใช้ร่วมกันทั้ง vertex/fragment/ชั้นขน — b = ความกว้างขอบไล่ (หน่วย uL)
   var ccsWearGL = `
-// v325: เนื้อผ้าแต่ละชุด — k = ความลึกรอยพับ/ความพลิ้ว · r = ความด้าน (ต่ำ = มันวาว)
-float ccsClothK(float t) {
-  return t < 1.5 ? 0.8 : t < 4.5 ? 0.85 : t < 7.5 ? 0.7 : t < 8.5 ? 0.85 : t < 9.5 ? 0.7 : t < 10.5 ? 1.0 : t < 11.5 ? 0.55 : t < 12.5 ? 0.85
-       : t < 13.5 ? 0.5 : t < 14.5 ? 0.55 : t < 15.5 ? 0.85 : t < 16.5 ? 0.4 : t < 17.5 ? 0.5 : t < 18.5 ? 0.75 : t < 19.5 ? 0.6 : t < 20.5 ? 0.45 : t < 21.5 ? 1.0 : 0.9;
-}
-float ccsClothR(float t) {
-  return t > 21.5 ? 0.42 : t > 19.5 && t < 20.5 ? 0.6 : t > 16.5 && t < 17.5 ? 0.5 : t > 15.5 && t < 16.5 ? 0.62 : t > 9.5 && t < 10.5 ? 0.55 : 0.86;
-}
 float ccsWearM(vec3 p, float b) {
   if (uPat < 0.5) return 0.0;
   #ifdef CCS_TAIL
@@ -1012,16 +1004,6 @@ vec3 ccsBumpN(vec3 sp, vec3 sn, vec2 dH, float fd) {   // v188: ผิวผ้�
           float bc = max(step(bk.x, 0.022) * step(bk.y, 0.07), step(bk.y, 0.022) * step(bk.x, 0.07));
           if (n.y > 0.6 && bc > 0.5) c = vec3(0.97, 0.96, 0.94) * (0.92 + 0.08 * fn);
           if (abs(p.z - (uZB + 0.1 * uL)) < 0.022 * uL) c = vec3(0.99, 0.8, 0.12) * (0.88 + 0.14 * fn);
-          float lfz = step(0.4, n.z) * step(0.4 * uH, p.y);   // v325: เสื้อกั๊กชูชีพ — ซิปกลางอก กากบาทขาวที่อก สายรัดดำหัวเข็มขัดพลาสติก
-          if (lfz > 0.5) {
-            if (abs(p.x) < 0.006 * uL) c = vec3(0.3, 0.3, 0.32) * (0.8 + 0.4 * step(0.5, fract(p.y * 260.0)));
-            vec2 lc = abs(vec2(p.x - 0.055 * uL, p.y - 0.74 * uH) / uL);
-            float lcr = max(step(lc.x, 0.009) * step(lc.y, 0.026), step(lc.y, 0.009) * step(lc.x, 0.026));
-            if (lcr > 0.5) c = vec3(0.97, 0.96, 0.94);
-            if (abs(p.y - 0.56 * uH) < 0.014 * uH) { c = vec3(0.08, 0.08, 0.09) * (0.8 + 0.4 * fn); if (abs(p.x) < 0.024 * uL) c = vec3(0.16, 0.16, 0.18) * (0.9 + 0.5 * fn); }
-          }
-          if (belt > 0.5) c = vec3(0.08, 0.08, 0.09) * (0.8 + 0.4 * fn);
-          if (buckle > 0.5) c = vec3(0.18, 0.18, 0.2) * (0.9 + 0.5 * fn);
           if (edge > 0.5) c = vec3(0.99, 0.8, 0.12) * (0.85 + 0.2 * fn);
           return c;
         } else if (st < 20.5) { // v323 นักบินอวกาศ: ผ้าไนลอนขาวบุนวมเป็นปล้อง แถบส้มข้างตัว อาร์มภารกิจสีน้ำเงิน แผงปุ่มที่อก เข็มขัดเทา
@@ -1039,14 +1021,7 @@ vec3 ccsBumpN(vec3 sp, vec3 sn, vec2 dH, float fd) {   // v188: ผิวผ้�
             if (length(pc - vec2(-0.016, 0.017)) < 0.006 || length(pc - vec2(0.02, -0.014)) < 0.004) c = vec3(1.0);
             if (rr > 0.039) c = vec3(0.96);
           }
-          vec2 fg = side - vec2(-0.075, 0.05);   // v325: อาร์มธงแดงขาวน้ำเงิน + ป้ายชื่อเหนือแผงปุ่ม
-          if (isSide > 0.5 && abs(fg.x) < 0.036 && abs(fg.y) < 0.024) {
-            c = fract((fg.y + 0.024) / 0.0096) < 0.5 ? vec3(0.85, 0.14, 0.16) : vec3(0.97);
-            if (fg.x < -0.004 && fg.y > 0.0) c = vec3(0.14, 0.24, 0.6);
-            if (abs(fg.x) > 0.032 || abs(fg.y) > 0.021) c = vec3(0.7, 0.72, 0.76);
-          }
           vec2 cp = vec2(p.x, p.y - 0.62 * uH) / uL;
-          if (n.z > 0.45 && abs(cp.x) < 0.05 && abs(cp.y - 0.05) < 0.011) c = abs(cp.y - 0.05) > 0.008 ? vec3(0.6, 0.62, 0.66) : vec3(0.15, 0.27, 0.62) * (0.9 + 0.2 * step(0.6, fract(cp.x * 90.0)));
           if (n.z > 0.45 && abs(cp.x) < 0.045 && abs(cp.y) < 0.032) {
             c = vec3(0.55, 0.58, 0.62) * (0.9 + 0.15 * fn);
             vec2 gq = fract((cp + vec2(0.045, 0.032)) / vec2(0.03, 0.032)) - 0.5;
@@ -1055,7 +1030,7 @@ vec3 ccsBumpN(vec3 sp, vec3 sn, vec2 dH, float fd) {   // v188: ผิวผ้�
           if (edge > 0.5) c = vec3(0.62, 0.64, 0.68) * (0.85 + 0.2 * fn);
           return c;
         } else if (st < 21.5) { // v323 เสื้อฮาวาย: ผ้าเรยอนเขียวอมฟ้า ดอกชบาสุ่มตำแหน่ง/หมุน กลีบไล่สีมีเส้นกลีบ เกสรเหลือง ใบเขียวมีเส้นกลางใบ กระดุมกะลา
-          c = vec3(0.93, 0.43, 0.38) * (0.86 + 0.14 * fn);   // v325: สีปะการังตามภาพ
+          c = vec3(0.07, 0.62, 0.66) * (0.86 + 0.14 * fn);
           vec2 g = u / 0.13, id = floor(g), f = fract(g) - 0.5;
           float h1 = hsh(vec3(id, 3.1)), h2 = hsh(vec3(id, 7.7)), h3 = hsh(vec3(id, 1.3));
           vec2 o = (vec2(h1, h2) - 0.5) * 0.22;
@@ -1069,7 +1044,7 @@ vec3 ccsBumpN(vec3 sp, vec3 sn, vec2 dH, float fd) {   // v188: ผิวผ้�
           }
           vec2 fq2 = f - o; float r = length(fq2), a = atan(fq2.y, fq2.x) + an;
           float pr = 0.2 * (0.55 + 0.45 * pow(abs(cos(a * 2.5)), 0.6));
-          vec3 pcol = h1 < 0.55 ? vec3(1.0, 0.62, 0.72) : h1 < 0.8 ? vec3(0.99, 0.95, 0.9) : vec3(1.0, 0.82, 0.45);
+          vec3 pcol = h1 < 0.6 ? vec3(1.0, 0.36, 0.6) : h1 < 0.85 ? vec3(1.0, 0.5, 0.3) : vec3(0.98, 0.95, 0.88);
           if (r < pr) {
             c = mix(pcol * 0.55, pcol, smoothstep(0.02, pr, r));
             c *= 0.9 + 0.12 * cos(a * 25.0) * smoothstep(0.03, 0.1, r);                // เส้นกลีบ
@@ -1079,7 +1054,7 @@ vec3 ccsBumpN(vec3 sp, vec3 sn, vec2 dH, float fd) {   // v188: ผิวผ้�
           if (sl < 0.006 && dot(fq2, dir) > 0.0 && dot(fq2, dir) < 0.1) c = vec3(0.98, 0.85, 0.3);
           if (length(sp) < 0.02) c = vec3(1.0, 0.85, 0.2);
           if (front > 0.5) { c *= 0.85; if (fract(p.y / (0.08 * uH)) < 0.25 && abs(p.x) < 0.012 * uL) c = vec3(0.42, 0.28, 0.16); }
-          if (edge > 0.5) c = vec3(0.82, 0.34, 0.3) * (0.9 + 0.15 * fn);
+          if (edge > 0.5) c = vec3(0.05, 0.5, 0.53) * (0.9 + 0.15 * fn);
           return c;
         } else {               // v323 กางเกงมวยไทย: ซาตินแดงเงาวาว ขอบเอวทองลายข้าวหลามตัด แถบขาวข้าง ขอบขาทอง
           c = vec3(0.76, 0.04, 0.07) * (0.85 + 0.15 * fn);
@@ -1297,8 +1272,8 @@ vec3 ccsBumpN(vec3 sp, vec3 sn, vec2 dH, float fd) {   // v188: ผิวผ้�
           float seam = exp(-pow((wIn - 0.94) / 0.018, 2.0)) * smoothstep(0.45, 0.55, wm);
           float dash = step(0.42, fract(mix(arc, vPosM.z, zEdge) / (0.009 * uL)));
           float xH = 0.0, ccsDr = 0.0, ccsLz = 0.0;   // v323: ชุดใหม่ — รอยพับผ้าห้อยใกล้ชายเสื้อที่ขยับตามก้าวเดิน + ความพองเฉพาะชุด
-          if (uPat > 0.5) {   // v325: ทุกชุด (เดิม + ใหม่) มีรอยพับห้อยที่ขยับตามก้าว · ความลึกตามเนื้อผ้า
-            ccsLz = ccsClothK(uPat);
+          if (uPat > 17.5) {
+            ccsLz = uPat < 18.5 ? 0.75 : uPat < 19.5 ? 0.6 : uPat < 20.5 ? 0.45 : uPat < 21.5 ? 1.0 : 0.9;
             float wk = min(uAmp * 2.2, 1.0);
             float lowD = 1.0 - smoothstep(uHip * 0.7, uHip * 1.45, vPosM.y);
             float dp = arc / (0.052 * uL) + 0.9 * nz + 0.45 * sin(uPhase * 2.0 - fq.z * 9.0) * wk;
@@ -1306,8 +1281,6 @@ vec3 ccsBumpN(vec3 sp, vec3 sn, vec2 dH, float fd) {   // v188: ผิวผ้�
             xH = ccsDr * ccsLz * 0.007;
             if (uPat > 19.5 && uPat < 20.5) xH += 0.006 * sin(fract((vPosM.z - uZB) / (0.1 * uL)) * 3.1416) * (1.0 - sw);   // ชุดอวกาศบุนวมพองเป็นปล้อง
             if (uPat > 21.5) xH += 0.004 * pow(1.0 - tri, 2.0) * fA;   // ผ้าซาตินพับยับนุ่ม
-            if (uPat > 15.5 && uPat < 16.5) xH += 0.005 * sin(fract((vPosM.z - uZB) / (0.085 * uL)) * 3.1416) * (1.0 - sw);   // v325: เสื้อขนเป็ดพองเป็นปล้อง
-            if ((uPat > 9.5 && uPat < 10.5) || (uPat > 16.5 && uPat < 17.5)) xH += 0.003 * pow(1.0 - tri, 2.0) * fA;   // v325: ผ้าซาตินตัวตลก · หนังแจ็กเก็ตยับนุ่ม
           }
           float Hc = (xH + tri * tri * fA * 0.011 + knit * 0.0011 * (1.0 - hem) + hem * (0.0035 + 0.0016 * rib * aaR) - seam * 0.0012) * uL;
           ccsGarD = vec2(dFdx(Hc), dFdy(Hc)) / vec2(max(length(dFdx(vViewPosition)), 1e-6), max(length(dFdy(vViewPosition)), 1e-6));
@@ -1352,7 +1325,7 @@ vec3 ccsBumpN(vec3 sp, vec3 sn, vec2 dH, float fd) {   // v188: ผิวผ้�
             c *= 1.0 - 0.3 * crease * fA;                                                          // ร่องย่นมืดลง
             c *= 0.93 + 0.1 * knit;
             c = mix(c, c * 0.62, seam * dash * 0.8);                                                // ตะเข็บเย็บ
-            if (uPat > 0.5) { c *= 1.0 - 0.26 * ccsDr * ccsLz; ccsGarR = ccsClothR(uPat); }   // v323: ร่องพับมืด · ซาตินมวยมันวาว · ไนลอนชุดอวกาศกึ่งเงา
+            if (uPat > 17.5) { c *= 1.0 - 0.26 * ccsDr * ccsLz; ccsGarR = uPat > 21.5 ? 0.42 : uPat > 19.5 && uPat < 20.5 ? 0.6 : 0.86; }   // v323: ร่องพับมืด · ซาตินมวยมันวาว · ไนลอนชุดอวกาศกึ่งเงา
             ccsGarW = smoothstep(0.45, 0.55, wm);
             ccsGarS = c * 0.45 + 0.04;
             diffuseColor.rgb = mix(diffuseColor.rgb, c, ccsGarW);
@@ -1663,10 +1636,10 @@ vec3 ccsFoldN(vec3 n, vec4 f) { float c = cos(f.x), s = sin(f.x); return vec3(n.
         }
         transformed += off * uChow;
         if (uPat > 0.5) transformed += normalize(normal) * (0.014 * uH) * ccsWearM(position, 0.02);   // v188: เสื้อหนาคลุมทับขน (ไม่แปะติดผิวเหมือนทาสี)   // v145: ฟูถึงฝ่าเท้า (เดิมขอบล่างไม่ฟู → เห็นเป็นขอบสีส้มสว่างใต้เท้า)
-        if (uPat > 0.5) {   // v325: ทุกชุด   // v323: ชุดใหม่ผ้าพลิ้ว — ชายผ้าโบกเข้าออกตามจังหวะก้าว กระเพื่อมขึ้นลง ลู่ไปหลังตามความเร็ว และไหวเบา ๆ ตอนยืน (เฉพาะช่วงใกล้ชายเสื้อ)
+        if (uPat > 17.5) {   // v323: ชุดใหม่ผ้าพลิ้ว — ชายผ้าโบกเข้าออกตามจังหวะก้าว กระเพื่อมขึ้นลง ลู่ไปหลังตามความเร็ว และไหวเบา ๆ ตอนยืน (เฉพาะช่วงใกล้ชายเสื้อ)
           float v3W = ccsWearM(position, 0.02);
           if (v3W > 0.001) {
-            float v3L = ccsClothK(uPat) * (uPat > 19.5 && uPat < 20.5 ? 0.78 : 1.0);
+            float v3L = uPat < 18.5 ? 0.75 : uPat < 19.5 ? 0.6 : uPat < 20.5 ? 0.35 : uPat < 21.5 ? 1.0 : 0.9;
             float v3Lo = (1.0 - smoothstep(uHip * 0.72, uHip * 1.35, position.y)) * v3W * v3L;
             float v3K = min(uAmp * 2.2, 1.0), v3Z = position.z / uL;
             float v3S = sin(uPhase * 2.0 - v3Z * 9.0) * v3K + 0.3 * sin(uFurT * 1.4 + v3Z * 7.0 + position.x * 18.0) * (1.0 - 0.6 * v3K);

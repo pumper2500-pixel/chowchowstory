@@ -885,7 +885,6 @@ vec4 ripS(vec2 xz){
           cc = 1.17 - pow(cc/4.0, 1.4);
           float caustic = pow(abs(cc), 8.0)*(.55+.9*bn(bp*.27+uT*.05));
           diffuseColor.rgb *= 1.0 + caustic*1.2*under*uCaustK*exp(bedP.y*.17)*mix(1.0,.5,rocky);`);
-      ccsSandOnCompile(shader);   // v325: เม็ดทราย ริ้วคลื่นทราย ทรายเปียกใกล้น้ำ
     };
     const seabed = new R(floor,bedMat);
     seabed.userData.noOcc = true;
@@ -2658,10 +2657,8 @@ vec4 ripS(vec2 xz){
     return {
       group: t,
       update: (C, P) => {
+        for(let row=0;row<w.length;row++)w[row].rotation.x=C*(1.1+.15*row)+row;
         const grilling=grillHours();
-        // v325: ร้านปิด = เอาไก่ออกจากตู้ ไม่มีไม้เสียบหมุน
-        for(let row=0;row<w.length;row++){w[row].visible=grilling;if(grilling)w[row].rotation.x=C*(1.1+.15*row)+row;}
-        M.intensity=grilling?5:0;
         for(const puff of A)puff.m.visible=grilling;
         if(!grilling){b.material.emissiveIntensity=0;return}
         b.material.emissiveIntensity=1.2+Math.sin(C*7)*.2+Math.sin(C*13)*.1;

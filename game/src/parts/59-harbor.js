@@ -190,7 +190,6 @@
       }
       trim(2.45,.04,.055,gold,0,2.22,.53);
       if(i<3){
-        const goods=new J();g.add(goods);(harbor.goods??=[]).push(goods);   // v325: ของขาย ซ่อนตอนร้านปิด
         trim(2.54,.71,.78,color,0,.51,.55);
         for(let q=-10;q<=10;q++)trim(.101,.61,.036,wood,q*.12,.5,.949);
         for(const y of [.2,.79])trim(2.58,.045,.055,brass,0,y,.98);
@@ -214,19 +213,19 @@
           for(let k=0;k<=3;k++)trim(2.44,.03,.13,brass,0,.89+k*.4,-.53);
           for(let n=0;n<3;n++)for(let k=0;k<8;k++){
             const x=(k-3.5)*.30,y=1.09+n*.4,m=palette[(n*3+k*5)%6];
-            lamp(goods,x,y,-.48,.123,m);lamp(goods,x-.043,y+.067,-.37,.022,ivory);
+            lamp(g,x,y,-.48,.123,m);lamp(g,x-.043,y+.067,-.37,.022,ivory);
           }
           for(const side of [-1,1]){
             const m=palette[side+3],x=side*1.08;
-            box(goods,.014,.4,.014,brass,x,2.1,.47);
-            lamp(goods,x,1.74,.47,.115,m);
-            lamp(goods,x,1.91,.47,.126,m).scale.y=.11;
+            trim(.014,.4,.014,brass,x,2.1,.47);
+            lamp(g,x,1.74,.47,.115,m);
+            lamp(g,x,1.91,.47,.126,m).scale.y=.11;
             for(const d of [-1,1]){
-              lamp(goods,x+d*.09,2,.47,.041,m);
-              lamp(goods,x+d*.044,1.92,.583,.014,black);
-              lamp(goods,x+d*.075,1.62,.51,.047,m);
+              lamp(g,x+d*.09,2,.47,.041,m);
+              lamp(g,x+d*.044,1.92,.583,.014,black);
+              lamp(g,x+d*.075,1.62,.51,.047,m);
             }
-            lamp(goods,x,1.87,.587,.032,ivory);
+            lamp(g,x,1.87,.587,.032,ivory);
           }
           trim(2.34,.16,.71,wood,0,.113,1.421);
           trim(2.25,.45,.61,new X({color:0x34d4fc,transparent:true,opacity:.41,depthWrite:false}),0,.414,1.42);
@@ -238,15 +237,18 @@
             net.position.set(side*.86,.75,1.34);net.rotation.x=1.14;g.add(net);
             trim(.028,.026,.49,wood,side*.86,.892,1.007).rotation.x=.4;
           }
-          // v325: ปลาทอง/ปลาคาร์ปมีครีบ เกล็ด ว่ายเต็มอ่างตอนร้านเปิด (มือถือ/ภาพต่ำ ปลาน้อยลง)
-          harbor.fishTank=ccsFishTank(goods,{x0:-1.08,x1:1.08,y0:.25,y1:.56,z0:1.15,z1:1.69},typeof ccsGroundLite=="function"&&ccsGroundLite());
+          for(let q=-4;q<=4;q++){
+            const x=q*.231,y=.425+.10*Math.cos(q*4),m=palette[(q+6)%6];
+            lamp(g,x,y,1.53,.054,m).scale.x=.098;
+            lamp(g,x-.095,y,1.53,.037,m);lamp(g,x+.056,y+.018,1.577,.014,black);
+          }
           medal(1.014,.824);
         }else{
           // Stock the chilled shelves from the mart and keep the hot grill separate.
           const metal=Ae(0x52606b,.37,{metalness:.57});
           const meat=(key,size,x,y,z,angle)=>{
             const item=ccsFitBoardwalkArt(ze(key)?je(key,.48):harborMeal(0),size);
-            item.position.set(x,y,z);item.rotation.y=angle;goods.add(item);
+            item.position.set(x,y,z);item.rotation.y=angle;g.add(item);
           };
           trim(1.49,.2,.79,metal,.61,.128,1.455);
           for(let k=0;k<2;k++){
@@ -268,14 +270,14 @@
           }
           trim(1.02,.057,.68,metal,-.8,.255,1.46);
           trim(1.068,.175,.76,black,-.8,.752,1.46);
-          const ember=harbor.ember=new X({color:0xff5318,emissive:0xff4206,emissiveIntensity:1.3});
+          const ember=new X({color:0xff5318,emissive:0xff4206,emissiveIntensity:1.3});
           trim(.978,.025,.68,ember,-.8,.85,1.46);
           for(let q=-7;q<=7;q++)trim(.029,.032,.71,black,-.8+q*.068,.874,1.46);
           for(const x of [-1.04,-.56]){
             meat("Meat_Steak_1",.433,x,.894,1.46,x);
             for(let q=0;q<5;q++){
               const puff=new zi(new vi({map:ccsSoft(),transparent:true,depthWrite:false,color:0xfff4e2}));
-              goods.add(puff);harbor.steam.push({puff,x});
+              g.add(puff);harbor.steam.push({puff,x});
             }
           }
           trim(.68,.044,.39,wood,.69,.928,.48);
@@ -285,8 +287,20 @@
       }else{
         vendor(-.88,-.15,1);vendor(.88,-.15,0);
         vendor(-1.97,.08,3);
+        const player=harbor.notes[5];
         trim(1.15,.2,1.84,wood,-2,.09,0);
         const stage=harbor.stalls[2];stage.hw+=.6;stage.x-=.6;
+        const guitar=harbor.guitar=new J();player.body.add(guitar);guitar.position.set(-.056,.667,.22);
+        ccsDesignTube(player.body,[[-.24,.62,.25],[-.29,.99,.066],[-.16,1.13,-.09],[.19,1.08,-.07],[.26,.795,.235]],.023,wood);
+        const lacquer=Ae(0xc54325,.32);
+        for(const [x,r] of [[-.13,.22],[.105,.157]]){
+          const body=lamp(guitar,x,0,0,r,lacquer);body.scale.set(r,r,.085);
+        }
+        lamp(guitar,0,0,.084,.063,black).scale.z=.012;
+        box(guitar,.61,.069,.04,wood,.4,0,.05);
+        box(guitar,.145,.105,.05,brass,.703,0,.05);
+        for(let q=-1;q<=1;q++)box(guitar,.86,.005,.006,ivory,.255,q*.016,.098);
+        for(let q=0;q<3;q++)for(const sign of [-1,1])lamp(guitar,.66+.047*q,.066*sign,.05,.018,brass);
         for(const d of [-2.64,1.49])trim(.087,2.52,.087,wood,d,1.34,.76);
         trim(4.2,.086,.096,wood,-.575,2.43,.76);
         for(let k=0;k<45;k++){
@@ -295,10 +309,16 @@
           harbor.leds.push(m);
         }
         const fill=new En(0xffdfa3,2,3,1.6);fill.position.set(0,1.76,1.11);g.add(fill);
+        ccsDesignSign(g,"♫",.32,.29,.85,.54,.58,0x24172c,0xffdb80);
         trim(4.21,2.38,.066,color,-.57,1.38,-.78);
         for(let k=-6;k<=6;k++)lamp(g,k*.18,1.76+.15*Math.cos(k*.8),-.69,.041,gold);
-        // v325: เครื่องดนตรีชุดใหม่ (กีตาร์ คีย์บอร์ด ไมค์ กลองชุด) + ท่าเล่นตามเพลง อยู่ใน 59f-ccs-v325-band.js
-        ccsBandBuild(g,harbor);
+        trim(.86,.16,.39,black,-.86,.97,.38);
+        for(let k=0;k<12;k++)trim(.058,.03,.3,ivory,k*.066-1.22,1.07,.42);
+        for(let x of [-1.15,-.59])trim(.05,.78,.05,black,x,.55,.38);
+        disk(.03,1.05,black,0,.72,.5);lamp(g,0,1.3,.5,.075,black);
+        disk(.17,.06,black,0,.22,.5);
+        for(let r of [.35,.3])disk(r,.35,r>.31?black:ivory,.85,.54,r>.31?.37:.39).rotation.x=Math.PI/2;
+        for(let x of [.56,1.15]){disk(.16,.25,wood,x,.93,.38);disk(.17,.035,brass,x,1.06,.38)}
       }
     }
     const bar=new J();bar.position.x=4.18;market.add(bar);
@@ -312,18 +332,17 @@
     }
     box(bar,2.76,.11,.83,wood,0,.8,.59);
     ccsDesignSign(bar,"มะพร้าว & ผลไม้ปั่น",2.31,.36,0,2.25,1.14,0x69391e,0xffefbd);
-    const fruits=new J();bar.add(fruits);harbor.goods.push(fruits);   // v325: ผลไม้กับแก้วปั่น เก็บตอนร้านปิด
     for(let k=-2;k<=2;k++){
       lamp(bar,k*.47,1.84+.09*Math.abs(k),.9,.066,gold);
       const fruit=Ae([0x85ab39,0xeab330,0xf97487,0xfdbb32,0x79ba53][k+2],.52);
       const x=k*.49;
       if(k<0){
-        for(let n=0;n<3;n++)lamp(fruits,x+n*.14-.14,1+(n===1?.18:0),.75,.132,fruit);
-        for(let n=-2;n<=2;n++)lamp(fruits,x+.05*n,1.36,.76,.045,Ae(0x407331,.7)).scale.y=.16;
+        for(let n=0;n<3;n++)lamp(bar,x+n*.14-.14,1+(n===1?.18:0),.75,.132,fruit);
+        for(let n=-2;n<=2;n++)lamp(bar,x+.05*n,1.36,.76,.045,Ae(0x407331,.7)).scale.y=.16;
       }else{
-        box(fruits,.29,.21,.27,fruit,x,.96,.68);
+        box(bar,.29,.21,.27,fruit,x,.96,.68);
         for(const [r,h,y,m] of [[.165,.35,1.24,fruit],[.17,.043,1.44,ivory],[.061,.047,1.48,ink]]){
-          const o=new R(new re(r,r*.78,h,12),m);fruits.add(o);o.position.set(x,y,.68);
+          const o=new R(new re(r,r*.78,h,12),m);bar.add(o);o.position.set(x,y,.68);
         }
       }
     }
@@ -350,7 +369,7 @@
     for(const stall of harbor.stalls.slice(0,2))pt.push({x:stall.x,z:stall.z+1.40,hw:1.34,hd:.45});
     if(qt.ready)fk();
     // Batch repeated static pieces only. Leave articulated rigs and controls independent.
-    for(const group of [market,...market.children.filter(o=>o.isGroup),...harbor.goods]){
+    for(const group of [market,...market.children.filter(o=>o.isGroup)]){
       const batches=new Map();
       for(const o of group.children){
         if(!o.isMesh||o.material.transparent||o.geometry!==sphere&&!(o.geometry instanceof Dc))continue;
@@ -374,6 +393,25 @@
       return board;
     });
   }
+  // Aim each arm at a point on the instrument, using the animated shoulder as origin.
+  function harborStrum(rig,time){
+    const guitar=harbor.guitar;
+    for(const side of ["Left","Right"]){
+      const upper=rig.bones[side+"Arm"]?.b,fore=rig.bones[side+"ForeArm"]?.b;
+      const hand=fore?.children.find(o=>o.name===side+"Hand");
+      if(!upper||!hand)continue;
+      const left=side==="Left";
+      const target=guitar.localToWorld(left?new H(.39+.035*Math.sin(time*3),-.033,.068):new H(-.11,.046*Math.sin(time*11),.105));
+      // Estimate palm centre just beyond the wrist.
+      const palm=()=>hand.localToWorld(new H(0,.039,0));
+      for(let pass=0;pass<4;pass++)for(const joint of [fore,upper]){
+        const origin=joint.getWorldPosition(new H());
+        const turn=new At().setFromUnitVectors(palm().sub(origin).normalize(),target.clone().sub(origin).normalize());
+        const parent=joint.parent.getWorldQuaternion(new At());
+        joint.quaternion.premultiply(parent.clone().invert().multiply(turn).multiply(parent));
+      }
+    }
+  }
   function harborTick(dt,time){
     if(!j.started)return;
     marketClock(dt,time);fairTick(time);harborInit();if(!harbor.base)return;
@@ -384,13 +422,10 @@
     if(!open&&harbor.band)harborStop();
     harbor.market.visible=!Se&&p.distanceTo(harbor.base)<85;
     harbor.closed.forEach((board,i)=>board.visible=i===4?!day:!open);
-    // v325: ร้านปิด = เก็บของหมด (เนื้อบนเตาและในตู้ ลูกโป่ง ปลา ผลไม้) เตาถ่านดับ
-    harbor.goods?.forEach(o=>o.visible=open);
-    if(harbor.ember){harbor.ember.emissiveIntensity=open?1.3:0;harbor.ember.color.setHex(open?0xff5318:0x2b2523);}
     harborFade(harbor.uncle,day,dt);
     harbor.notes.forEach(rig=>harborFade(rig,open,dt));
     if(harbor.market.visible){
-      if(open)ccsFishTankTick(harbor.fishTank,dt,time);
+      harbor.guitar.rotation.z=.36+.018*Math.sin(time*7);
       harbor.steam.forEach(({puff,x},i)=>{
         const u=(time*.72+i*.381)%1;
         puff.position.set(x+.19*Math.sin(i*3+u*2)+u*.12,1.04+u*.81,1.46+.13*Math.cos(i));
@@ -406,10 +441,10 @@
         Qi(rig,dt,0,0);
         if(i>=2&&i<6){
           rig.root.position.y=.19;
-          if(!rig.bones)rig.root.rotation.z=.035*Math.sin(time*3.5+i);
+          if(i!==5)rig.root.rotation.z=.035*Math.sin(time*3.5+i);
+          else if(rig.bones)harborStrum(rig,time);
         }
       });
-      ccsBandTick(dt,time);   // v325: นักดนตรีเล่นตามจังหวะเพลงจริง
     }
   }
   function harborNearby(p){
@@ -501,61 +536,61 @@
     ["ring","ห่วงยางเรืองแสง",80,"แสงออโรรากลางทะเล · ลดการใช้พลังขณะลุยน้ำอีก 25% จากห่วงปกติ"]
   ];
   function fairOn(k){return !!z?.fair?.[k]?.on}
-  function fairModel(k){   // v325: โมเดลละเอียดตามภาพตัวอย่าง (59c-fair-prizes.js)
-    return k==="hat"?fairHat():k==="koi"?fairKoi():k==="collar"?fairCollarDemo():fairRingDemo();
-  }
-  // v325: กดใช้ของรางวัล 1 ชิ้น (แลก/สวม/ถอด/เล่น) · ใช้ทั้งในซุ้มเกมและแท็บของรางวัลในตู้เสื้อผ้า · redo = เปิดหน้าเดิมใหม่
-  function fairUse(k,redo){
-    const item=fairCatalog.find(c=>c[0]===k);if(!item)return;
-    const [,name,cost]=item,owned=z.fair?.[k];
-    if(!owned){
-      if(harborNearby(Le[0].pos)!==1)return De("แลกได้ที่ซุ้มเกมงานวัด เวลา 18–24 น. · ใช้ "+cost+" ตั๋ว",2200);
-      if((z.marketTickets??0)<cost)return De("ตั๋วยังไม่พอ · มี "+(z.marketTickets??0)+"/"+cost+" ใบ",2000);
-      z.marketTickets-=cost;(z.fair??={})[k]={on:false};harborCommit();return redo();
+  function fairModel(k){
+    const g=new J();
+    function oval(c,x,y,z,w,h,d){
+      const m=new R(new we(1,20,14),Ae(c,.61));g.add(m);m.position.set(x,y,z);m.scale.set(w,h,d);return m;
     }
-    if(k==="koi"){
-      if(j.wade>.15||ccsPlay||ccsHold||j.sleeping)return De("ขึ้นบกและวางของก่อนนะ",1800);
-      const d=Le[0],toy=harbor.koi??=fairModel("koi");
-      toy.position.copy(d.pos);toy.position.x+=Math.sin(d.dir)*.74;toy.position.z+=Math.cos(d.dir)*.74;
-      if(ri(toy.position,.16))return De("ขยับไปที่โล่งก่อนนะ",1800);
-      toy.position.y=ccsFloorAt(toy.position.x,toy.position.z)+.13;
-      K.add(toy);toy.visible=true;
-      if(!ccsPlayStart({w:toy,k:"fairKoi",l:name})){K.remove(toy);return De("ลองอีกครั้งเมื่อน้องพร้อม",1500)}
-      if(owned.day!==z.day){owned.day=z.day;z.energy=Math.min(100,(z.energy??100)+15);_t(z);De("พลัง +15",1700)}
-      return qs();
+    if(k==="hat"||k==="koi"){
+      const hat=k==="hat",orange=0xf6531b;
+      oval(hat?0xffa41d:0xfff1d4,0,0,0,.174,.121,.23);
+      for(let side of [-1,1]){
+        oval(orange,.066*side,.03,-.24,.071,.029,.125).rotation.y=-side*.59;
+        oval(orange,.156*side,-.02,-.03,.067,.028,.094);
+        oval(0xffffff,.109*side,.038,.166,.041,.047,.039);
+        oval(0x2b1923,.119*side,.042,.192,.023,.028,.018);
+      }
+      oval(orange,0,.113,-.046,.024,.052,.093);
+      oval(0xff8855,0,-.022,.228,.046,.018,.012);
+      if(!hat){
+        oval(orange,0,.091,.096,.088,.032,.071);
+        oval(orange,.063,.041,-.08,.102,.069,.092);
+        g.rotation.y=Math.PI/2;
+      }else oval(orange,0,-.075,.128,.185,.024,.179);
+    }else for(let i=0;i<12;i++){
+      const m=Ae(0xffffff,.32);m.color.setHSL(i/12,.9,.55);m.emissive.copy(m.color);m.emissiveIntensity=.43;
+      const part=new R(new vt(.41,k==="ring"?.108:.042,10,10,Math.PI/6),m);part.rotation.z=i*Math.PI/6;g.add(part);g.rotation.x=-1.14;
     }
-    if(k==="ring"&&j.wade>.15)return De("ขึ้นบกก่อนเปลี่ยนห่วงยาง",1600);
-    owned.on=!owned.on;
-    if(k==="ring"&&owned.on)(z.toolOn??={}).surf=false;
-    x1();_t(z);redo();
+    return g;
   }
-  function fairLabel(k,cost){
-    const owned=z.fair?.[k];
-    return owned?(k==="koi"?"เล่น":owned.on?"ถอด":"สวม"):cost+" ตั๋ว";
-  }
-  // ซุ้มเกมงานวัด (ร้าน i===1) → ปุ่ม "แลก" เปิดหน้านี้ · เมนู ☰ แยกถูกลบแล้ว ไปอยู่แท็บในตู้เสื้อผ้า
   function fairMenu(exchange=false){
     const actions=fairCatalog.map(([k,name,cost,desc])=>{
-      const owned=z.fair?.[k];
-      const pic='<img class="th" src="'+ccsUiPic("fair_"+k)+'" alt="">';   // v325: ไอคอนตามภาพตัวอย่าง
-      return ['<span class="fairPrize">'+pic+'<span><b>'+name+'</b><small>'+desc+'</small><em>'+fairLabel(k,cost)+'</em></span></span>',
-        owned||exchange&&(z.marketTickets??0)>=cost?()=>fairUse(k,()=>fairMenu(exchange)):null];
+      const owned=z.fair?.[k],label=owned?(k==="koi"?"เล่น":owned.on?"ถอด":"สวม"):cost+" ตั๋ว";
+      const pic=ccsThumb("fair:"+k,()=>fairModel(k));
+      return ['<span class="fairPrize">'+pic+'<span><b>'+name+'</b><small>'+desc+'</small><em>'+label+'</em></span></span>',
+        owned||exchange&&(z.marketTickets??0)>=cost?()=>{
+          if(!owned){
+            if(harborNearby(Le[0].pos)!==1||z.marketTickets<cost)return qs();
+            z.marketTickets-=cost;(z.fair??={})[k]={on:false};harborCommit();return fairMenu(exchange);
+          }
+          if(k==="koi"){
+            if(j.wade>.15||ccsPlay||ccsHold||j.sleeping)return De("ขึ้นบกและวางของก่อนนะ",1800);
+            const d=Le[0],toy=harbor.koi??=fairModel("koi");
+            toy.position.copy(d.pos);toy.position.x+=Math.sin(d.dir)*.74;toy.position.z+=Math.cos(d.dir)*.74;
+            if(ri(toy.position,.16))return De("ขยับไปที่โล่งก่อนนะ",1800);
+            toy.position.y=ccsFloorAt(toy.position.x,toy.position.z)+.13;
+            K.add(toy);toy.visible=true;
+            if(!ccsPlayStart({w:toy,k:"fairKoi",l:name})){K.remove(toy);return De("ลองอีกครั้งเมื่อน้องพร้อม",1500)}
+            if(owned.day!==z.day){owned.day=z.day;z.energy=Math.min(100,(z.energy??100)+15);_t(z);De("พลัง +15",1700)}
+            return qs();
+          }
+          if(k==="ring"&&j.wade>.15)return De("ขึ้นบกก่อนเปลี่ยนห่วงยาง",1600);
+          owned.on=!owned.on;
+          if(k==="ring"&&owned.on)(z.toolOn??={}).surf=false;
+          x1();_t(z);fairMenu(exchange);
+        }:null];
     });
     harborPanel("🎟 ของรางวัลงานวัด","สะสม "+(z.marketTickets??0)+" ใบ · "+(exchange?"แลกแล้วกดใช้อีกครั้ง":"แลกที่ซุ้มเกมเวลา 18–24 น."),actions);
-  }
-  // v325: แท็บ "ของรางวัลงานวัด" ในตู้เสื้อผ้า (แทนเมนู ☰ แยก)
-  function fairWardHtml(){
-    const grid=fairCatalog.map(([k,name,cost,desc])=>{
-      const owned=z.fair?.[k],on=owned&&owned.on&&k!=="koi";
-      return '<button class="wt fwt'+(on?" on":"")+(owned?"":" locked")+'" data-fair="'+k+'" title="'+desc+'"><img class="fwi" src="'+ccsUiPic("fair_"+k)+'" alt=""><small>'+name+'</small><em class="wst">'+fairLabel(k,cost)+'</em></button>';
-    }).join("");
-    return '<div class="wgrid">'+grid+'</div><p class="note">🎟 สะสม '+(z.marketTickets??0)+' ใบ · ของที่ยังไม่มีแลกได้ที่ซุ้มเกมงานวัด 18–24 น.</p>'+
-      fairCatalog.filter(c=>z.fair?.[c[0]]).map(c=>'<p class="note">'+c[1]+': '+c[3]+'</p>').join("");
-  }
-  function fairWardBind(redo){
-    Ea.querySelectorAll("[data-fair]").forEach(b=>b.addEventListener("click",ev=>{
-      ev.stopPropagation();ke("pop");fairUse(b.dataset.fair,redo);
-    }));
   }
   function fairWear(i,t,n){
     if(!z.fair||Le[0]?.rig!==i)return;
@@ -563,14 +598,17 @@
       const hat=harbor.hat??=fairModel("hat");hat.position.y=.091;t.head.clear();t.head.add(hat);
     }
     if(fairOn("collar")&&t.neck&&n){
-      harbor.rgb?.traverse(o=>{if(o.isMesh&&o.geometry.userData.fairOwn)o.geometry.dispose()});
-      harbor.rgb=fairCollar(n);   // v325: ปลอกคอไฟ LED เป็นช่อง หัวเข็มขัดทอง ป้ายรอยเท้า
-      t.neck.clear();t.neck.add(harbor.rgb);ccsColBand(i,.034);
+      const m=harbor.rgb??=new X({color:0xffffff,emissive:0x35ffff,emissiveIntensity:.82});
+      t.neck.clear();t.neck.add(mb(n,.022,.044,m));ccsColBand(i,.034);
     }
   }
   function fairTick(time){
-    if(harbor.rgb&&fairOn("collar"))fairCollarTick(harbor.rgb,time);
+    if(harbor.rgb&&fairOn("collar")){
+      harbor.rgb.color.setHSL(time*.25%1,.92,.55);harbor.rgb.emissive.copy(harbor.rgb.color);
+    }
     const tube=ccsV280?.ring;
-    if(tube)fairRingTick(tube,time);   // v325: ห่วงยางพาสเทลรุ้ง เรืองแสงออโรรา
+    if(tube?.material?.emissive){
+      if(fairOn("ring"))tube.material.emissive.setHSL((.48+.11*Math.sin(time*2)),.93,.42);
+      else tube.material.emissive.setHex(0);
+    }
   }
-

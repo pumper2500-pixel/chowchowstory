@@ -152,12 +152,12 @@
           const pastry=ccsPastryFit(kind,j===0?.33:.265);
           pastry.position.set(-1+i*.50+(j?.055:-.03),y,.182-j*.29);
           pastry.rotation.y=(i%2?.23:-.18)+j*.45;
-          g.add(pastry);(g.userData.goods??=[]).push(pastry);
+          g.add(pastry);
         }
       }
     }
     for(const x of [-.9,0,.93]){
-      const bread=ccsPastryFit(x===0?"loaf":"pretzel",.48);bread.position.set(x,1.91,0);bread.rotation.y=x*.4;g.add(bread);g.userData.goods.push(bread);
+      const bread=ccsPastryFit(x===0?"loaf":"pretzel",.48);bread.position.set(x,1.91,0);bread.rotation.y=x*.4;g.add(bread);
     }
     for(let i=0;i<10;i++){
       const roof=bar(.324,.045,1.55,i%2?green:linen,-1.455+i*.323,3.18,.007);
