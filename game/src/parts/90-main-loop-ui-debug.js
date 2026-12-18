@@ -2257,11 +2257,11 @@
         c2: 14212322,
       },
       // v323: ชุดใหม่ 5 ชุด (ลายผ้า pat 18–22 ใน shader ตัวน้อง + ของประกอบชุดใน 57a)
-      { key: "chef", slot: "body", name: "ชุดเชฟน้อย", icon: "👨‍🍳", price: 280, pat: 18, c1: 16184558, c2: 13840682 },
-      { key: "lifeguard", slot: "body", name: "ชุดไลฟ์การ์ดชายหาด", icon: "🛟", price: 260, pat: 19, c1: 14165547, c2: 16777215 },
-      { key: "astro", slot: "body", name: "ชุดนักบินอวกาศ", icon: "🚀", price: 380, pat: 20, c1: 15527923, c2: 15763492 },
-      { key: "aloha", slot: "body", name: "เสื้อฮาวายลายชบา", icon: "🌺", price: 180, pat: 21, c1: 1619888, c2: 16736162 },
-      { key: "muaythai", slot: "body", name: "ชุดนักมวยไทย", icon: "🥊", price: 300, pat: 22, c1: 13112350, c2: 15909198 },
+      { key: "chef", img: "dw-chef", slot: "body", name: "ชุดเชฟน้อย", icon: "👨‍🍳", price: 280, pat: 18, c1: 16184558, c2: 13840682 },
+      { key: "lifeguard", img: "dw-lifeguard", slot: "body", name: "ชุดไลฟ์การ์ดชายหาด", icon: "🛟", price: 260, pat: 19, c1: 14165547, c2: 16777215 },
+      { key: "astro", img: "dw-astro", slot: "body", name: "ชุดนักบินอวกาศ", icon: "🚀", price: 380, pat: 20, c1: 15527923, c2: 15763492 },
+      { key: "aloha", img: "dw-aloha", slot: "body", name: "เสื้อฮาวายลายชบา", icon: "🌺", price: 180, pat: 21, c1: 15297376, c2: 16752564 },
+      { key: "muaythai", img: "dw-muaythai", slot: "body", name: "ชุดนักมวยไทย", icon: "🥊", price: 300, pat: 22, c1: 13112350, c2: 15909198 },
       {
         key: "col_sniff",
         slot: "neck",
@@ -2293,7 +2293,7 @@
         q: !0,
       },
     ];
-  for (let i of R0) _n[`dw:${i.key}`] = { slot: i.slot, name: i.name, icon: i.icon };
+  for (let i of R0) _n[`dw:${i.key}`] = { slot: i.slot, name: i.name, icon: i.icon, img: i.img };   // v325: img = ไอคอนรูป (ui/*.webp)
   {
     let i = {
       "dw:vest_det": "dw:folk_pirate",
@@ -2863,6 +2863,14 @@
         ccsColBand(i, a === "scarf" ? 0.034 : 0.02);
         continue;
       }
+      if (c.slot === "eyes" && typeof ccsGlass325 == "function") {   // v325: แว่นทุกแบบแบบใหม่ วางตรงตาจริงทีละข้าง
+        let g = null;
+        try { g = ccsGlass325(i, a, t.eyes?.userData.b0, n?.glassZ); } catch (er) { console.error("[ccs glass325]", er); }
+        if (g) {
+          t[r].add(g);
+          continue;
+        }
+      }
       let fit = i.chowF && a.startsWith("cc:") && (c.slot === "head" || c.slot === "eyes") ? ccsWearFit(i, a.slice(3), c.slot) : null;
       if (fit) {
         (fit.traverse((h) => {
@@ -2948,6 +2956,7 @@
     s && typeof ccsOutfit323Late == "function" && ccsSafe(ccsOutfit323Late, i, { s, e, t, n });   // v323: หมวกแก้วนักบินอวกาศ (ไม่ตัดขนหัว)
     i.ud?.uGlass && (i.ud.uGlass.value = t.eyes?.children.length ? 1 : 0);   // v205: ใส่แว่น → ขนรอบตาสั้นลง เลนส์ไม่จมขน เห็นแว่นเต็มทั้งสองข้างทุกท่า
     typeof ccsPackVis == "function" && ccsPackVis(i);   // v194: เป้บนหลัง
+    typeof ccsWearLife == "function" && ccsSafe(ccsWearLife, i);   // v325: รอยยับ/ผ้าพลิ้ว/ผิวโลหะของของสวมใส่ทุกชิ้น
     ccsSkinAcc(i, t.neck);   // v190
     fairWear(i,t,n);
   }
@@ -2963,6 +2972,7 @@
       ["neck", "🦮 ปลอกคอ"],
       ["body", "👕 เสื้อ"],
       ["feet", "👟 รองเท้า"],
+      ["fair", "🎟 ของรางวัลงานวัด"],   // v325: ย้ายมาจากเมนู ☰ แยก
     ];
   function _0() {
     (x1(), (uo = !0), js.classList.add("dress"));
@@ -2972,15 +2982,15 @@
         `<button class="wt${e ? "" : " on"}" data-wnone><span>🚫</span><small>ไม่ใส่</small></button>`,
         ...i.map(
           (s) =>
-            `<button class="wt${e === s ? " on" : ""}" data-wear="${s}"><span>${_n[s].icon}</span><small>${_n[s].name}</small>${A0(s) ? `<em class="wst">${A0(s)}</em>` : ""}</button>`,
+            `<button class="wt${e === s ? " on" : ""}" data-wear="${s}"><span>${_n[s].img ? `<img class="fwi" src="ui/${_n[s].img}.webp" alt="${_n[s].icon}">` : _n[s].icon}</span><small>${_n[s].name}</small>${A0(s) ? `<em class="wst">${A0(s)}</em>` : ""}</button>`,
         ),
       ].join(""),
       n = Math.round(z.clean ?? 100);
     (Gi(
       "ตู้เสื้อผ้าน้องเชา 👗",
       `<div class="tabs wtabs">${jk.map(([s, o]) => `<button data-wtab="${s}" class="${s === Kh ? "on" : ""}">${o}</button>`).join("")}</div>
-    <div class="wgrid">${t}</div>
-    ${i.length ? "" : '<p class="note">ยังไม่มีของช่องนี้ \xB7 ซื้อได้ที่แคตตาล็อกในร้านอาบน้ำตัดขน</p>'}
+    ${Kh === "fair" ? fairWardHtml() : `<div class="wgrid">${t}</div>
+    ${i.length ? "" : '<p class="note">ยังไม่มีของช่องนี้ \xB7 ซื้อได้ที่แคตตาล็อกในร้านอาบน้ำตัดขน</p>'}`}
     <p class="note">🎽 พลังจากชุดที่ใส่: ${
       Object.entries(cb())
         .filter(([, s]) => s)
@@ -3001,7 +3011,8 @@
         s.addEventListener("click", () => {
           (vd(s.dataset.wear, !0), ke("heart"), _0());
         }),
-      ));
+      ),
+      Kh === "fair" && fairWardBind(() => _0()));
   }
   var wT = [],
     vT = [];
@@ -4607,7 +4618,7 @@
             k: `dw:${s.key}`,
             n: s.key,
             l: s.name,
-            ic: s.icon,
+            ic: s.img ? `<img class="shoppic" src="ui/${s.img}.webp" alt="${s.icon}">` : s.icon,   // v325
             pr: s.price,
           }))
         : KE.filter(([s]) =>
@@ -5575,7 +5586,6 @@
     ccsFirstFramePending=true;
     requestAnimationFrame(U4);
   })();
-  it("fairBtn").onclick=()=>fairMenu(false);
   it("wardBtn").addEventListener("click", () => _0());
   it("poopBtn").addEventListener("click", () => {
     let i = Le[0];
