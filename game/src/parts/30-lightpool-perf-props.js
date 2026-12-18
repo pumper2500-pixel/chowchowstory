@@ -849,10 +849,9 @@
   {
     let i = Fp("#efd9a6", ["#e2c48a", "#f7e8c4", "#d8b97c"], 256, 260);
     i.repeat.set(10, 10);
-    let e = Fp("#8cc865", ["#6fb34e", "#a6d878", "#5aa043", "#c3e08a", "#7cbf5a"], 512, 700);
-    e.repeat.set(36, 24);
+    // v325: หญ้าใหม่ (texture ใบหญ้า + normal map · ใกล้หาดค่อย ๆ เป็นทราย) แทนลายจุดเดิม — 19-ccs-v325-ground.js
     let t = 260 + Rt - 3,
-      n = new R(new Te(560, t), new bt({ map: e }));
+      n = new R(new Te(560, t), ccsGrassMaterial(new ae(15785130)));
     ((n.rotation.x = -Math.PI / 2), n.position.set(0, 0.01, Rt - 3 - t / 2), (n.receiveShadow = !0), K.add(n));
     let s = Fp("#f0dcb0", ["#e0c48e", "#f8ead0", "#d4b582"], 256, 220);
     s.repeat.set(4, 4);

@@ -208,6 +208,7 @@ body.sniffing #app canvas{filter:grayscale(.85) brightness(.72) contrast(1.08)}
 .srow{display:flex;align-items:center;gap:8px;padding:6px 2px;border-bottom:1.5px dashed #e3d4b8}.srow>div{flex:1;min-width:0}.srow .ic{font-size:22px}.srow b{font-size:13.5px}.srow b em{font-style:normal;background:#7B4FD1;color:#fff;border-radius:8px;padding:0 6px;font-size:11.5px;margin-left:4px}
 .srow small{display:block;font-size:11px;color:#8a7a68;line-height:1.35}.srow .dots{font-size:12px;color:#7B4FD1;letter-spacing:1px}.srow .dots i{font-style:normal;color:#3fb37f;font-size:11px;letter-spacing:0}
 .srow button{width:36px;font-size:17px;padding:2px 0}
+.wt img.fwi{width:46px;height:46px;border-radius:50%;background:radial-gradient(#fff,#ffe5a4)}.wt.locked img.fwi{opacity:.55;filter:saturate(.6)}
 .wt .wst{display:block;font-style:normal;font-size:10px;color:#7B4FD1;line-height:1.2}
 /* r53: สวนสายรุ้ง */
 .memf label{display:block;font:600 13px Mitr,sans-serif;margin:8px 0 2px;color:#6a4fb0}.memf input,.memf select{width:100%;box-sizing:border-box;border:2px solid var(--ink);border-radius:10px;padding:7px 9px;font:500 14px Mitr,sans-serif;background:#fff;margin-top:3px}
@@ -456,6 +457,8 @@ img.bic{width:30px;height:30px;object-fit:contain;display:block;pointer-events:n
 .qh.trh{display:flex;align-items:center;gap:6px}.qh.trh img.trsk{width:34px;height:34px;object-fit:contain}
 .row .ic img.shoppic{margin:auto}
 .row div.ic:has(img.shoppic){flex:0 0 56px}
+.row .ic img.shoppic[src*="ui/dw-"],.wt img.fwi[src*="ui/dw-"]{border-radius:12px;background:none}
+.row span.ic:has(img.shoppic){flex:0 0 56px}
 .stb b img.trsk{width:24px;height:24px;object-fit:contain;vertical-align:middle;margin:-4px 2px 0 0}
 /* v282: มินิเกมร้านถูกจัง! */
 #miniGame{position:fixed;inset:0;z-index:60;touch-action:none;user-select:none;font-family:Mitr,sans-serif}

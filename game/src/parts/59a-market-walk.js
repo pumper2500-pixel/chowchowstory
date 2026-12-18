@@ -89,26 +89,15 @@
     for(let i=0;i<10;i++)flowers(-25.82,58.5+i*.57);
     for(const x of [-17.65,-5.4]){
       const z=64.62;
-      box(oak,x,.713,z,2.38,.127,.96);
-      for(const s of [-1,1]){
-        box(dark,x+s*.86,.33,z,.139,.67,.74);
-        box(oak,x,.34,z+s*.949,2.34,.106,.45);
-        for(const d of [-1,1])box(dark,x+d*.86,.16,z+s*.949,.14,.32,.35);
-        for(const d of [-1,1])ua.push({p:new H(x+d*.55,0,z+s*.95),front:new H(x+d*.55,0,z+s*1.92),yaw:s>0?Math.PI:0,who:null,market:true});
-      }
+      // v325: โต๊ะปิกนิกไม้จริงกับร่มผ้าโค้ง (แทนกล่องเหลี่ยม) · ที่นั่ง 4 ที่ตรงเดิม
+      ccsPicnicSet(g,x,z,x<-10?red:sage);
+      for(const s of [-1,1])for(const d of [-1,1])ua.push({p:new H(x+d*.55,0,z+s*.95),front:new H(x+d*.55,0,z+s*1.92),yaw:s>0?Math.PI:0,who:null,market:true});
       solid(x,z,1.18,1.18);
-      box(dark,x,1.32,z,.078,2.64,.078);
-      for(let k=0;k<12;k++){
-        const shape=new yt(1.71,.62,12,1,true,k*Math.PI/6,Math.PI/6);
-        const panel=new R(shape,new X({color:k%2?ivory:x<-10?red:sage,side:Ke}));
-        panel.position.set(x,2.68,z);g.add(panel);
-      }
-      leaf(oak,x,3.01,z,.085,.113,.085);
     }
     for(const z of [22,29]){
       const x=-39;
-      for(const dz of [-.83,.83])box(dark,x,.28,z+dz,.54,.55,.103);
-      box(oak,x,.49,z,.64,.098,2.24);box(oak,x-.3,.81,z,.08,.36,2.24);
+      // v325: ม้านั่งสวนขาเหล็กหล่อ แผ่นไม้ขอบมน พนักเอน
+      const bench=ccsParkBench(.47,2.24);bench.position.set(x+.04,0,z);bench.rotation.y=Math.PI/2;g.add(bench);
       solid(x,z,.32,1.12);
     }
     for(const [at,yaw,hours,open,rig] of [[ni,In,"07:00 – 18:00",breadHours,md],[fn,Math.PI/2,"10:00 – 22:00",grillHours,nA]]){
@@ -130,6 +119,7 @@
     });
   }
   function marketClock(dt,time){
+    ccsHoursGoodsTick();   // v325: ร้านปิด = เก็บของ (ข้าวอบไก่ · ขนมลุงปั้ม)
     for(const {board,open,rig} of promenade.boards){
       board.visible=!open();if(rig)harborFade(rig,!board.visible,dt);
     }

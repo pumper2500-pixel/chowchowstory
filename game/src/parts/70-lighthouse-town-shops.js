@@ -467,7 +467,7 @@
           [0.34, 0.375, 0.06, 0.2],
         ]) {
           let D = je("food_rice", 0.36);
-          (D.position.set(C, P, I), (D.rotation.y = k), S.add(D));
+          (D.position.set(C, P, I), (D.rotation.y = k), S.add(D), ccsRiceGoods.push(D));
         }
       }
       let g = new R(
@@ -511,6 +511,13 @@
       rack.name="bakery-original-rack";
       Lo(rack);
       K.add(rack);
+      // v325: ร้านปิด = ขนมในตู้หายไป ชั้นวางขนมปังมีผ้าคลุม
+      {
+        const cover=ccsRackCover(new mt().setFromObject(rack,true));
+        cover.rotation.y=0;K.add(cover);
+        ccsAddHoursGoods(u.userData.goods??[],breadHours);
+        ccsAddHoursGoods([cover],breadHours,true);
+      }
       const bounds=new mt().setFromObject(rack,true), center=bounds.getCenter(new H()), span=bounds.getSize(new H());
       pt.push({x:center.x,z:center.z,hw:span.x*.5,hd:span.z*.5});
       ccsBakeryDrinkMachines(bounds.min.z);
@@ -1441,23 +1448,7 @@
           yaw: s,
           who: null,
         });
-      if (ze("table_bench")) {
-        let h = je("table_bench");
-        ((h.rotation.y = Math.PI / 2), h.scale.set(1.1, 0.6, 1.1), o.add(h));
-      } else {
-        for (let h = 0; h < 3; h++) {
-          let f = new R(new ee(2.2, 0.08, 0.16), i);
-          (f.position.set(0, 0.55, -0.2 + h * 0.2), o.add(f));
-        }
-        for (let h = 0; h < 2; h++) {
-          let f = new R(new ee(2.2, 0.14, 0.06), i);
-          (f.position.set(0, 0.8 + h * 0.2, -0.32), o.add(f));
-        }
-        for (let h of [-0.95, 0.95]) {
-          let f = new R(new ee(0.08, 0.55, 0.5), e);
-          (f.position.set(h, 0.28, -0.05), o.add(f));
-        }
-      }
+      o.add(ccsParkBench(0.34, 2.2));   // v325: ม้านั่งสวนแบบใหม่ (ความสูงที่นั่งเท่าเดิม)
       (o.position.set(t, 0, n),
         (o.rotation.y = s),
         o.traverse((h) => {
