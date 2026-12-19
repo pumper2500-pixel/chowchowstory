@@ -2981,6 +2981,15 @@
       ["feet", "👟 รองเท้า"],
       ["fair", "🎟 ของรางวัลงานวัด"],   // v325: ย้ายมาจากเมนู ☰ แยก
     ];
+  // v328: ตู้เสื้อผ้าใช้รูปเดียวกับแคตตาล็อก (รูปของไอเท็ม หรือรูปตามชื่อ) ไม่เป็นอีโมจิ
+  function ccsWearPic(k) {
+    let t = _n[k];
+    if (!t) return null;
+    if (t.img) return `ui/${t.img}.webp`;
+    ccsNamePics.map || (ccsNamePics.map = Object.fromEntries(Object.entries(CCS_NAME_PIC).map(([kk, v]) => [ccsNameKey(kk), v])));
+    let n = ccsNamePics.map[ccsNameKey(t.name)];
+    return n ? ccsUiPic(n) : null;
+  }
   function _0() {
     (x1(), (uo = !0), js.classList.add("dress"));
     let i = (WA ? Object.keys(_n) : z.hats ?? []).filter((s) => _n[s] && _n[s].slot === Kh),   // v328: แอดมินเห็นของสวมใส่ครบทุกชิ้นไว้ทดสอบ (ไม่บันทึกลงเซฟ)
@@ -2989,7 +2998,7 @@
         `<button class="wt${e ? "" : " on"}" data-wnone><span>🚫</span><small>ไม่ใส่</small></button>`,
         ...i.map(
           (s) =>
-            `<button class="wt${e === s ? " on" : ""}" data-wear="${s}"><span>${_n[s].img ? `<img class="fwi" src="ui/${_n[s].img}.webp" alt="${_n[s].icon}">` : _n[s].icon}</span><small>${_n[s].name}</small>${A0(s) ? `<em class="wst">${A0(s)}</em>` : ""}</button>`,
+            `<button class="wt${e === s ? " on" : ""}" data-wear="${s}"><span>${ccsWearPic(s) ? `<img class="fwi" src="${ccsWearPic(s)}" alt="${_n[s].icon}">` : _n[s].icon}</span><small>${_n[s].name}</small>${A0(s) ? `<em class="wst">${A0(s)}</em>` : ""}</button>`,
         ),
       ].join(""),
       n = Math.round(z.clean ?? 100);
