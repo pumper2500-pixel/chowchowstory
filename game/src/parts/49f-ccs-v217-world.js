@@ -952,7 +952,6 @@
     ccsSocTick(dt);
     ccsFestTick(dt, time);
     typeof ccsRainLifeTick == "function" && ccsRainLifeTick(dt, time);   // v332: แอ่งน้ำ กบ หอยทาก ภารกิจหน้าฝน
-    typeof ccsPFTick == "function" && ccsPFTick(dt);   // v333: แช่ของที่ไม่ขยับ + ไม่วาดของเล็กที่ไกล
   }
   function ccsWorldAct(d) {
     if (Se) return !1;
