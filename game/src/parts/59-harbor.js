@@ -507,7 +507,9 @@
   // v325: กดใช้ของรางวัล 1 ชิ้น (แลก/สวม/ถอด/เล่น) · ใช้ทั้งในซุ้มเกมและแท็บของรางวัลในตู้เสื้อผ้า · redo = เปิดหน้าเดิมใหม่
   function fairUse(k,redo){
     const item=fairCatalog.find(c=>c[0]===k);if(!item)return;
-    const [,name,cost]=item,owned=z.fair?.[k];
+    const [,name,cost]=item;
+    if(WA&&!z.fair?.[k])(z.fair??={})[k]={on:false};   // v328: แอดมินใช้ของรางวัลได้ทันทีไว้ทดสอบ
+    const owned=z.fair?.[k];
     if(!owned){
       if(harborNearby(Le[0].pos)!==1)return De("แลกได้ที่ซุ้มเกมงานวัด เวลา 18–24 น. · ใช้ "+cost+" ตั๋ว",2200);
       if((z.marketTickets??0)<cost)return De("ตั๋วยังไม่พอ · มี "+(z.marketTickets??0)+"/"+cost+" ใบ",2000);
@@ -546,7 +548,7 @@
   // v325: แท็บ "ของรางวัลงานวัด" ในตู้เสื้อผ้า (แทนเมนู ☰ แยก)
   function fairWardHtml(){
     const grid=fairCatalog.map(([k,name,cost,desc])=>{
-      const owned=z.fair?.[k],on=owned&&owned.on&&k!=="koi";
+      const owned=z.fair?.[k]||WA,on=owned&&owned.on&&k!=="koi";   // v328: แอดมินมีของรางวัลครบ
       return '<button class="wt fwt'+(on?" on":"")+(owned?"":" locked")+'" data-fair="'+k+'" title="'+desc+'"><img class="fwi" src="'+ccsUiPic("fair_"+k)+'" alt=""><small>'+name+'</small><em class="wst">'+fairLabel(k,cost)+'</em></button>';
     }).join("");
     return '<div class="wgrid">'+grid+'</div><p class="note">🎟 สะสม '+(z.marketTickets??0)+' ใบ · ของที่ยังไม่มีแลกได้ที่ซุ้มเกมงานวัด 18–24 น.</p>'+

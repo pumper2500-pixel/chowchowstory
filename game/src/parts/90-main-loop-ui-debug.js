@@ -2983,7 +2983,7 @@
     ];
   function _0() {
     (x1(), (uo = !0), js.classList.add("dress"));
-    let i = (z.hats ?? []).filter((s) => _n[s] && _n[s].slot === Kh),
+    let i = (WA ? Object.keys(_n) : z.hats ?? []).filter((s) => _n[s] && _n[s].slot === Kh),   // v328: แอดมินเห็นของสวมใส่ครบทุกชิ้นไว้ทดสอบ (ไม่บันทึกลงเซฟ)
       e = Ar()[Kh],
       t = [
         `<button class="wt${e ? "" : " on"}" data-wnone><span>🚫</span><small>ไม่ใส่</small></button>`,
@@ -4635,7 +4635,7 @@
           ).map(([s, o, r, a]) => ({ k: `cc:${s}`, n: s, l: o, ic: r, pr: a })),
       n = t
         .map((s, o) => {
-          let r = e.includes(s.k);
+          let r = WA || e.includes(s.k);
           let ic = s.k.startsWith("cc:")
             ? ccsThumb(s.k, () => r0(s.n, Ok(s.n), ub(s.n) === "head" ? "bottom" : "center"))
             : s.k.startsWith("dw:") && R0.find((a) => a.key === s.n)?.slot === "neck"
@@ -4656,7 +4656,7 @@
       document.querySelectorAll("[data-cat]").forEach((s) =>
         s.addEventListener("click", () => {
           let o = t[+s.dataset.cat];
-          ((z.hats ?? []).includes(o.k) ? (vd(o.k), ke("pop")) : P1({ key: `hat:${o.k}`, label: o.l, price: o.pr }),
+          (WA || (z.hats ?? []).includes(o.k) ? (vd(o.k, !0), ke("pop")) : P1({ key: `hat:${o.k}`, label: o.l, price: o.pr }),
             OE());
         }),
       ));
