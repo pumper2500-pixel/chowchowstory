@@ -542,6 +542,7 @@
     let g = f(i, n), fit = CCS_HAT327_FIT[k], hm = fit && ccs327HeadMap(i);
     if (hm) {
       try { fit[0] === "c" ? ccs327Conform(g, hm, 0.4 * hm.sc, fit[1] * hm.sc) : ccs327Seat(g, hm, fit[1] * hm.sc); } catch (er) { console.error("[ccs hat fit]", er); }
+      g.userData.post && ccsSafe(g.userData.post, g, hm);   // v330: ชิ้นที่ต้องวางหลังวัดหัว (สายรัดคางหมวกอุนจิ)
     }
     g.traverse((o) => o.isMesh && ((o.castShadow = !0), (o.userData.noWL = 1)));
     if (CCS_HAT327_HOOD[k]) ccs327HoodCut(i);
