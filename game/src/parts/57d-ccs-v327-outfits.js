@@ -177,23 +177,23 @@
       em = ccs323Mat("dinoEyeW", { color: 16645629, roughness: 0.3 }), pm = ccs323Mat("dinoEyeP", { color: 1118481, roughness: 0.2 });
     // จมูก/ปากบนยื่นเหนือหน้าผาก
     let snout = new R(ccs323Geo("dinoSnout" + lo, () => { let q = new we(1, lo ? 18 : 28, lo ? 12 : 18, 0, Math.PI * 2, 0, Math.PI * 0.55); return ccs323Crumple(q, 0.02, 5, 7); }), gm);
-    (snout.scale.set(R0h * 0.62, R0h * 0.42, R0h * 0.7), snout.position.set(0, R0h * 0.62, R0h * 0.38), (snout.rotation.x = 0.2), g.add(snout));
+    (snout.scale.set(R0h * 0.62, R0h * 0.42, R0h * 0.7), snout.position.set(0, R0h * 0.8, R0h * 0.3), (snout.rotation.x = 0.05), g.add(snout));
     for (let s2 of [-1, 1]) {   // รูจมูก + ตาโต
       let ns = new R(ccs323Geo("dinoNos", () => new we(1, 8, 6)), pm);
-      (ns.scale.set(R0h * 0.04, R0h * 0.025, R0h * 0.03), ns.position.set(s2 * R0h * 0.16, R0h * 0.82, R0h * 0.9), g.add(ns));
+      (ns.scale.set(R0h * 0.04, R0h * 0.025, R0h * 0.03), ns.position.set(s2 * R0h * 0.16, R0h * 1.0, R0h * 0.86), g.add(ns));
       let ew = new R(ccs323Geo("dinoEye", () => new we(1, 14, 10)), em);
-      (ew.scale.setScalar(R0h * 0.15), ew.position.set(s2 * R0h * 0.42, R0h * 0.92, R0h * 0.15), g.add(ew));
+      (ew.scale.setScalar(R0h * 0.15), ew.position.set(s2 * R0h * 0.42, R0h * 1.06, R0h * 0.08), g.add(ew));
       let ep = new R(ccs323Geo("dinoEye", () => new we(1, 14, 10)), pm);
-      (ep.scale.setScalar(R0h * 0.075), ep.position.set(s2 * R0h * 0.46, R0h * 0.96, R0h * 0.27), g.add(ep));
+      (ep.scale.setScalar(R0h * 0.075), ep.position.set(s2 * R0h * 0.46, R0h * 1.1, R0h * 0.2), g.add(ep));
     }
     // ฟันบน: ใต้ขอบจมูก · ฟันข้าง: ตามขอบช่องหน้า
     let tg = ccs323Geo("dinoToothG", () => new yt(1, 1, 4));
     for (let k = 0; k < 7; k++) {
       let a = (k / 6 - 0.5) * 2.0, t3 = new R(tg, tm);
-      (t3.scale.set(R0h * 0.05, R0h * 0.12, R0h * 0.05), t3.position.set(Math.sin(a) * R0h * 0.55, R0h * 0.36, R0h * 0.38 + Math.cos(a) * R0h * 0.6), (t3.rotation.x = Math.PI), g.add(t3));
+      (t3.scale.set(R0h * 0.05, R0h * 0.12, R0h * 0.05), t3.position.set(Math.sin(a) * R0h * 0.55, R0h * 0.55, R0h * 0.3 + Math.cos(a) * R0h * 0.6), (t3.rotation.x = Math.PI), g.add(t3));
     }
     for (let s2 of [-1, 1]) for (let k = 0; k < 4; k++) {
-      let theta = 0.95 + k * 0.32, phi = Math.PI / 2 + s2 * 0.73, t3 = new R(tg, tm),
+      let theta = 1.15 + k * 0.3, phi = Math.PI / 2 + s2 * 0.73, t3 = new R(tg, tm),
         pp = new H(-Math.cos(phi) * Math.sin(theta), Math.cos(theta), Math.sin(phi) * Math.sin(theta)).multiplyScalar(R0h * 1.02);
       (t3.scale.set(R0h * 0.045, R0h * 0.1, R0h * 0.045), t3.position.copy(pp), t3.lookAt(0, pp.y, R0h * 2), t3.rotateX(Math.PI / 2), t3.rotateZ(s2 * -1.2), g.add(t3));
     }
@@ -207,7 +207,7 @@
       geo = ccs323Geo("dinoPlate" + lo, () => { let q = new we(1, lo ? 10 : 16, lo ? 8 : 12, 0, Math.PI * 2, 0, Math.PI / 2); q.scale(0.32, 1, 1); return q; });
     let z0 = M.zF - 0.02, z1 = M.zB + 0.2, cnt = 6;
     for (let k = 0; k < cnt; k++) {
-      let f = k / (cnt - 1), z = z0 + (z1 - z0) * f, sz = 0.085 + 0.045 * Math.sin(f * Math.PI), p = new R(geo, m);
+      let f = k / (cnt - 1), z = z0 + (z1 - z0) * f, sz = 0.1 + 0.05 * Math.sin(f * Math.PI), p = new R(geo, m);
       (p.scale.set(sz, sz * 1.9, sz * 1.05), p.position.set(0, back(z) + 0.035, z), (p.rotation.x = -0.15), g.add(p));
     }
     return g;
@@ -216,14 +216,14 @@
   function ccs327DinoTail(i) {
     let g = new J(), back = i.backY, M = i.M, lo = ccs323Lo();
     if (!back || !M) return g;
-    let sc = ccs323Sc(i), z = M.zB - 0.02, y = (M.hip ?? 0.41) * 1.15,
-      pts = [new H(0, y, z + 0.06), new H(0, y - 0.05 * sc, z - 0.18 * sc), new H(0, y - 0.17 * sc, z - 0.38 * sc), new H(0.03, Math.max(0.06, y - 0.36 * sc), z - 0.56 * sc)],
+    let sc = ccs323Sc(i), z = M.zB - 0.04, y = (M.hip ?? 0.41) * 1.2,
+      pts = [new H(0, y, z + 0.08), new H(0, y - 0.02 * sc, z - 0.22 * sc), new H(0, y - 0.14 * sc, z - 0.46 * sc), new H(0.04, Math.max(0.07, y - 0.34 * sc), z - 0.7 * sc)],
       cv = new Xi(pts), seg = lo ? 16 : 28, geo = new Yi(cv, seg, 1, lo ? 8 : 14, !1),
       P = geo.attributes.position, v = new H(), cp = new H();
     for (let k = 0; k < P.count; k++) {   // เรียวจากโคนถึงปลาย
       let t2 = Math.floor(k / ((lo ? 8 : 14) + 1)) / seg;
       cv.getPointAt(Math.min(1, t2), cp); v.fromBufferAttribute(P, k).sub(cp);
-      let r = (0.11 * Math.pow(1 - t2, 0.8) + 0.012) * sc; v.setLength(r).add(cp); P.setXYZ(k, v.x, v.y, v.z);
+      let r = (0.13 * Math.pow(1 - t2, 0.8) + 0.014) * sc; v.setLength(r).add(cp); P.setXYZ(k, v.x, v.y, v.z);
     }
     geo.computeVertexNormals();
     let m = ccs323Mat("dinoTail", { color: 3383368, roughness: 0.8 }), t = new R(geo, m);

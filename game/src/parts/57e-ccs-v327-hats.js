@@ -184,11 +184,11 @@
         c.fillStyle = "#000"; c.fillRect(0, 0, w, h);
         let cx = w * 0.25, gl = "#ffcf4a";
         c.fillStyle = gl;
-        for (let s2 of [-1, 1]) { c.beginPath(); c.moveTo(cx + s2 * 44, h * 0.38); c.lineTo(cx + s2 * 74, h * 0.52); c.lineTo(cx + s2 * 18, h * 0.52); c.closePath(); c.fill(); }
-        c.beginPath(); c.moveTo(cx, h * 0.55); c.lineTo(cx + 10, h * 0.62); c.lineTo(cx - 10, h * 0.62); c.fill();
-        c.beginPath(); c.moveTo(cx - 80, h * 0.66);
-        for (let k = 0; k <= 8; k++) c.lineTo(cx - 80 + k * 20, h * (k % 2 ? 0.7 : 0.66) + Math.pow((k - 4) / 4, 2) * -12 + 10);
-        for (let k = 8; k >= 0; k--) c.lineTo(cx - 80 + k * 20, h * (k % 2 ? 0.78 : 0.82) - Math.pow((k - 4) / 4, 2) * 14 + 6);
+        for (let s2 of [-1, 1]) { c.beginPath(); c.moveTo(cx + s2 * 40, h * 0.26); c.lineTo(cx + s2 * 70, h * 0.42); c.lineTo(cx + s2 * 14, h * 0.42); c.closePath(); c.fill(); }
+        c.beginPath(); c.moveTo(cx, h * 0.44); c.lineTo(cx + 11, h * 0.52); c.lineTo(cx - 11, h * 0.52); c.fill();
+        c.beginPath(); c.moveTo(cx - 84, h * 0.54);
+        for (let k = 0; k <= 8; k++) c.lineTo(cx - 84 + k * 21, h * 0.54 + (1 - Math.pow((k - 4) / 4, 2)) * 26 + (k % 2 ? 7 : 0));
+        for (let k = 8; k >= 0; k--) c.lineTo(cx - 84 + k * 21, h * 0.6 + (1 - Math.pow((k - 4) / 4, 2)) * 40 - (k % 2 ? 0 : 7));
         c.fill();
       });
       let geo = ccs323Geo("pumpG" + lo, () => {
@@ -483,7 +483,7 @@
           a0 = Math.floor(fa), b0_ = Math.floor(fb), ta = fa - a0, tb = fb - b0_, A = (x, y) => sm[Math.min(NT - 1, y) * NA + ((x % NA) + NA) % NA];
         return (A(a0, b0_) * (1 - ta) + A(a0 + 1, b0_) * ta) * (1 - tb) + (A(a0, b0_ + 1) * (1 - ta) + A(a0 + 1, b0_ + 1) * ta) * tb;
       };
-    let cap = 0.4 * sc, at2 = (d) => { let r = at(d), th = Math.acos(Math.max(-1, Math.min(1, d.y / d.length()))); return th > Math.PI * 0.5 ? Math.min(r, cap) : r; };
+    let cap = 0.4 * sc, at2 = (d) => { let r = at(d), th = Math.acos(Math.max(-1, Math.min(1, d.y / d.length()))); return Math.min(r, th > Math.PI * 0.45 || d.z < 0 ? cap : 0.43 * sc); };
     return { C, Ms, at: at2, sc };
   }
   // บีบหมวกตามผิวหัว: จุดที่ระยะ R (รัศมีออกแบบ) → ผิวหัว + off · จุดไกลกว่า/ใกล้กว่าขยับตามสัดส่วน (ความหนา หู ตา ฟันไปด้วย)
@@ -510,9 +510,10 @@
   // หมวกบนยอด: เลื่อนลงจนฐานแตะผิวหัวพอดี (วัดจากจุดล่างสุดของตัวหมวกในแนวตั้งเหนือหัว)
   function ccs327Seat(g, hm, sink) {
     g.updateMatrixWorld(!0);
-    let v = new H(), d = new H(), gap = 1e9, M = new Oe();
+    let v = new H(), d = new H(), gap = 1e9, M = new Oe(), only = !1;
+    g.traverse((o) => o.isMesh && o.userData.seat && (only = !0));   // มีชิ้นฐานที่ระบุ → วัดจากชิ้นนั้นเท่านั้น (ชายผ้า/ของห้อยจมขนได้)
     g.traverse((o) => {
-      if (!o.isMesh || o.userData.noSeat) return;
+      if (!o.isMesh || o.userData.noSeat || (only && !o.userData.seat)) return;
       let P = o.geometry.attributes.position;
       M.multiplyMatrices(hm.Ms, o.matrixWorld);
       for (let k = 0; k < P.count; k += 2) {

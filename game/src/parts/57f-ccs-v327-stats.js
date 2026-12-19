@@ -124,10 +124,8 @@
     "dw:stripe_navy": { stam: 1, luck: 1 },
     "dw:dots_pink": { charm: 2 },
     "dw:check_brown": { det: 1, nose: 1 },
-    "dw:bee": { luck: 1, nose: 1 },
     "dw:raincoat": { stam: 2, heat: 1 },
     "dw:hoodie": { stam: 1, charm: 1, heat: 1 },
-    "dw:pirate": { luck: 2, dig: 1 },
     "dw:dots_blue": { heat: 1, charm: 1 },
     "dw:folk_santa": { charm: 2, luck: 2 },
     "dw:folk_bee": { speed: 2, nose: 1, luck: 1 },
@@ -191,5 +189,4 @@
     "dw:folk_pirate": ["v7_folk_pirate", "ชุดกัปตันโจรสลัด"],
     "dw:folk_dino": ["v7_folk_dino", "ชุดไดโนเสาร์"],
   };
-  // ชุดผึ้งน้อย (dw:folk_bee) ชื่อซ้ำกับเสื้อลายผึ้ง (dw:bee) ในแคตตาล็อก → ไม่ผูกตามชื่อ ใช้เฉพาะในตู้เสื้อผ้า
-  for (let k in CCS_ICON327) k !== "dw:folk_bee" && typeof CCS_NAME_PIC != "undefined" && (CCS_NAME_PIC[CCS_ICON327[k][1]] = CCS_ICON327[k][0]);
+  for (let k in CCS_ICON327) typeof CCS_NAME_PIC != "undefined" && (CCS_NAME_PIC[CCS_ICON327[k][1]] = CCS_ICON327[k][0]);

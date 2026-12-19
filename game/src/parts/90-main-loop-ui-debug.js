@@ -1967,16 +1967,7 @@
         c1: 11565636,
         c2: 15983560,
       },
-      {
-        key: "bee",
-        slot: "body",
-        name: "ชุดผึ้งน้อย",
-        icon: "🐝",
-        price: 200,
-        pat: 2,
-        c1: 16765503,
-        c2: 2826520,
-      },
+      // v328: เสื้อลายผึ้ง (dw:bee) ถูกเอาออก ซ้ำกับชุดผึ้งน้อยมีปีก (dw:folk_bee) — เซฟเก่าย้ายไปเป็น dw:folk_bee อัตโนมัติ
       {
         key: "raincoat",
         slot: "body",
@@ -1997,16 +1988,7 @@
         c1: 8378548,
         c2: 16777215,
       },
-      {
-        key: "pirate",
-        slot: "body",
-        name: "ชุดโจรสลัด",
-        icon: "🏴‍☠️",
-        price: 220,
-        pat: 2,
-        c1: 2826520,
-        c2: 14829119,
-      },
+      // v328: ชุดโจรสลัดลายขวาง (dw:pirate) ถูกเอาออก ซ้ำกับชุดกัปตันโจรสลัด (dw:folk_pirate)
       {
         key: "dots_blue",
         slot: "body",
@@ -2170,7 +2152,7 @@
         pat: 9,
         c1: 16761876,
         c2: 1118481,
-        q: !0,
+        // v328: วางขายในแคตตาล็อกแทนเสื้อลายผึ้ง
       },
       {
         key: "folk_jester",
@@ -2203,7 +2185,7 @@
         pat: 12,
         c1: 11735322,
         c2: 15908928,
-        q: !0,
+        // v328: วางขายในแคตตาล็อกแทนชุดโจรสลัดลายขวาง
       },
       {
         key: "folk_dino",
@@ -2299,6 +2281,8 @@
     let i = {
       "dw:vest_det": "dw:folk_pirate",
       "dw:vest_cool": "dw:folk_bee",
+      "dw:bee": "dw:folk_bee",   // v328
+      "dw:pirate": "dw:folk_pirate",   // v328
       "dw:vest_lucky": "dw:folk_jester",
       "dw:boots_paw": "dw:kick_santa",
       "dw:boots_dig": "dw:folk_dino",
@@ -2734,9 +2718,9 @@
   // v190: ของที่คอ (ปลอกคอ ผ้าพันคอ บันดานา โบว์) ผ่าน vertex shader ชุดเดียวกับตัวน้อง → พองฟูและขยับตามทุกท่า
   //   (หมอบ นอน กลิ้ง หันหัว) เหมือนเป็นผิวเดียวกัน ไม่ลอย/ไม่จม · วางของบนผิวโมเดลดิบ แล้วให้ shader ดัดเหมือนผิวตัว
   var ccsAccMats = new Map();
-  function ccsAccMat(m0, pm) {
+  function ccsAccMat(m0, pm, sp) {
     let k = m0.uuid + pm.material.uuid,
-      c = ccsAccMats.get(k);
+      c = sp ? null : ccsAccMats.get(k);
     if (c) return c;
     let dm = pm.material,
       hook = dm.onBeforeCompile;
@@ -2747,16 +2731,20 @@
       let fs = sh.fragmentShader;
       hook.call(dm, sh, r);
       sh.fragmentShader = fs;   // สี/ลายของเครื่องประดับเดิม · ใช้เฉพาะการดัดรูปทรงของตัวน้อง
+      if (sp) {   // v328: ใบพัดหมุน/ปีกกระพือ ก่อนดัดตามหัว
+        Object.assign(sh.uniforms, { uSpP: { value: sp.p }, uSpK: { value: sp.a }, uSpW: { value: sp.w }, uSpA: { value: sp.amp }, uSpF: { value: sp.f }, uSpT: ccsWL.uT });
+        sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nuniform vec3 uSpP, uSpK; uniform float uSpW, uSpA, uSpF, uSpT;").replace("#include <begin_vertex>", "#include <begin_vertex>\n" + CCS_SPIN_GLSL);
+      }
     };
-    c.customProgramCacheKey = () => "ccsAcc" + (dm.customProgramCacheKey?.() ?? "") + (m0.customProgramCacheKey?.() ?? "") + (own ? "o" : "");
-    ccsAccMats.set(k, c);
+    c.customProgramCacheKey = () => "ccsAcc" + (sp ? "sp" : "") + (dm.customProgramCacheKey?.() ?? "") + (m0.customProgramCacheKey?.() ?? "") + (own ? "o" : "");
+    sp || ccsAccMats.set(k, c);
     return c;
   }
-  function ccsSkinAcc(i, slot) {
+  function ccsSkinAcc(i, slot, nm = "ccsAccHold") {   // v328: แยกกลุ่มตามช่อง (คอ / หัว) — หมวกขยับหันตามหัวด้วยการดัดรูปทรงเดียวกับตัวน้อง
     let pm = slot?.parent;
     if (!i.chowF || !pm?.material?.onBeforeCompile || !slot.userData.q0) return;
-    let hold = pm.getObjectByName("ccsAccHold");
-    hold || ((hold = new J()), (hold.name = "ccsAccHold"), pm.add(hold));
+    let hold = pm.getObjectByName(nm);
+    hold || ((hold = new J()), (hold.name = nm), pm.add(hold));
     hold.clear();
     if (!slot.children.length) return;
     let Ms = new Oe().compose(slot.userData.b0, slot.userData.q0, new H(1, 1, 1)),
@@ -2769,8 +2757,24 @@
     for (let o of list) {
       if (!o.material?.isMeshStandardMaterial) continue;
       let g = o.geometry.clone();
-      (g.applyMatrix4(new Oe().multiplyMatrices(Ms, o.matrixWorld)), g.computeBoundingSphere());
-      let m = new R(g, ccsAccMat(o.material, pm));
+      for (let nmA of ["position", "normal"]) {   // v328: GLB บีบอัด (Int16 normalized) → Float32 ก่อนย้ายพิกัด ไม่งั้นค่าเกิน ±1 ถูกตัด หมวกหาย
+        let A0 = g.attributes[nmA];
+        if (!A0 || (A0.array instanceof Float32Array && !A0.normalized && !A0.isInterleavedBufferAttribute)) continue;
+        let F = new Float32Array(A0.count * 3);
+        for (let k = 0; k < A0.count; k++) ((F[k * 3] = A0.getX(k)), (F[k * 3 + 1] = A0.getY(k)), (F[k * 3 + 2] = A0.getZ(k)));
+        g.setAttribute(nmA, new Je(F, 3));
+      }
+      g.applyMatrix4(new Oe().multiplyMatrices(Ms, o.matrixWorld));
+      let unS = nm === "ccsAccHoldHead" && i.poseMesh?.userData?.ccsG;   // v328: หมวกวัดไว้บนหัวที่ดัดแล้ว → ถอยกลับก่อนดัด ไม่ให้พองซ้ำ
+      if (unS) { let Q = ccs328Unskin(i, g.attributes.position); g.setAttribute("position", new Je(Q, 3)); g.userData.unE = Q.maxE; }
+      g.computeBoundingSphere();
+      let sp = null;
+      if (o.userData.spin) {   // v328: แปลงจุดหมุน/แกนเป็นพิกัดตัวน้อง
+        let M = new Oe().multiplyMatrices(Ms, o.matrixWorld), S = o.userData.spin;
+        sp = { p: S.p.clone().applyMatrix4(M), a: S.a.clone().transformDirection(M), w: S.w, amp: S.amp, f: S.f };
+        if (unS) { let pa = new Je(new Float32Array(sp.p.toArray()), 3), Q = ccs328Unskin(i, pa); sp.p.set(Q[0], Q[1], Q[2]); }
+      }
+      let m = new R(g, ccsAccMat(o.material, pm, sp));
       ((m.frustumCulled = !1), (m.castShadow = !1), (m.renderOrder = o.renderOrder), hold.add(m));
     }
   }
@@ -2874,15 +2878,16 @@
           continue;
         }
       }
-      if (c.slot === "head" && a.startsWith("cc:") && typeof ccsHat327 == "function") {   // v327: หมวก 16 แบบทำใหม่ละเอียดตามภาพต้นแบบ
+      if (c.slot === "head" && typeof ccsHat327 == "function" && typeof CCS_HAT327 != "undefined" && CCS_HAT327[a.replace(/^cc:/, "")]) {   // v327/v328: หมวกที่ทำใหม่ละเอียดตามภาพต้นแบบ (รวมหมวกพื้นฐาน)
         let hz = null;
-        try { hz = ccsHat327(i, a.slice(3), n); } catch (er) { console.error("[ccs hat327]", er); }
+        try { hz = ccsHat327(i, a.replace(/^cc:/, ""), n); } catch (er) { console.error("[ccs hat327]", er); }
         if (hz) {
           t[r].add(hz);
           continue;
         }
       }
       let fit = i.chowF && a.startsWith("cc:") && (c.slot === "head" || c.slot === "eyes") ? ccsWearFit(i, a.slice(3), c.slot) : null;
+      fit && a === "cc:Hat_20" && typeof ccs328Propeller == "function" && ccsSafe(ccs328Propeller, fit);   // v328: ใบพัดหมุนจริง
       if (fit) {
         (fit.traverse((h) => {
           h.castShadow = !0;
@@ -2942,6 +2947,7 @@
           let h = r0("Costume_2_04", 0.85, "center"),
             f = l.zMid + 0.1;
           (h.position.set(0, c(f) + 0.1, f), (h.rotation.y = Math.PI), t.back.add(h));
+          typeof ccs328BeeWings == "function" && ccsSafe(ccs328BeeWings, h);   // v328: ปีกผึ้งกระพือ
         }
         // v327: หนามหลังไดโนแบบใหม่อยู่ใน ccsOutfit327 (57d)
       }
@@ -2958,6 +2964,7 @@
     typeof ccsPackVis == "function" && ccsPackVis(i);   // v194: เป้บนหลัง
     typeof ccsWearLife == "function" && ccsSafe(ccsWearLife, i);   // v325: รอยยับ/ผ้าพลิ้ว/ผิวโลหะของของสวมใส่ทุกชิ้น
     ccsSkinAcc(i, t.neck);   // v190
+    ccsSkinAcc(i, t.head, "ccsAccHoldHead");   // v328: หมวกทุกใบติดไปกับหัว (หัน ก้ม เงย ตามหัวจริง ไม่ทะลุ ไม่จม)
     fairWear(i,t,n);
   }
   function x1() {

@@ -47,6 +47,7 @@
   function ccsOutfitTick() {
     let t = performance.now() / 1000;
     typeof ccsWL != "undefined" && (ccsWL.uT.value = t % 1000);   // v325: เวลาให้ผ้าพลิ้วตอนยืน
+    typeof ccs328FlapTick == "function" && ccs328FlapTick();   // v328: ปีกกระพือ
     if (!ccs323.sway.size) return;
     for (let o of ccs323.sway) {
       let s = o.userData.ccsSway;
@@ -127,11 +128,30 @@
   // v327: มงคลวัดตามหัวจริง — หาขอบผิวหัวรอบวง (72 ทิศ) จากโมเดลตัวน้อง แล้ววางเชือกแนบผิวพอดี
   //   + แหวกขนใต้เชือกเป็นร่อง (uHbN) → เชือกเห็นรอบหัวทุกมุม ไม่จมขน · หางมงคลห้อยจากจุดหลังหัว
   // v327: ตำแหน่งผิวหัวหลังเชเดอร์ทำหัวฟูกลม (สูตรเดียวกับ vertex shader ของตัวน้อง: พองรอบแกน + ดึงเป็นลูกบอล)
+  // v328: หาจุดก่อนดัด q ที่ดัดแล้วตกที่ p พอดี — หมวกที่วางไว้บนหัวท่าปกติ (หลังดัด) จึงอยู่ที่เดิมเป๊ะ และขยับตามหัวเมื่อหัน/ก้ม
+  function ccs328Unskin(i, pos, its = 24) {
+    let n = pos.count, Q = new Float32Array(n * 3), A = new Je(Q, 3), v = new H(), st = new Float32Array(n).fill(1), e0 = new Float32Array(n).fill(1e9), B = new Float32Array(n * 3);
+    A.ccsNoEar = 1;
+    for (let k = 0; k < n; k++) ((Q[k * 3] = pos.getX(k)), (Q[k * 3 + 1] = pos.getY(k)), (Q[k * 3 + 2] = pos.getZ(k)));
+    let Pz = Float32Array.from(Q);
+    B.set(Q);
+    for (let t = 0; t < its; t++)
+      for (let k = 0; k < n; k++) {
+        ccs327Skin(i, A, k, v);
+        let dx = Pz[k * 3] - v.x, dy = Pz[k * 3 + 1] - v.y, dz = Pz[k * 3 + 2] - v.z, e = dx * dx + dy * dy + dz * dz;
+        if (e < e0[k]) { e0[k] = e; B[k * 3] = Q[k * 3]; B[k * 3 + 1] = Q[k * 3 + 1]; B[k * 3 + 2] = Q[k * 3 + 2]; }   // จำตำแหน่งที่ดีที่สุด
+        else { st[k] *= 0.5; Q[k * 3] = B[k * 3]; Q[k * 3 + 1] = B[k * 3 + 1]; Q[k * 3 + 2] = B[k * 3 + 2]; continue; }   // แกว่ง → ถอยกลับ ก้าวสั้นลง
+        Q[k * 3] += dx * st[k]; Q[k * 3 + 1] += dy * st[k]; Q[k * 3 + 2] += dz * st[k];
+      }
+    let mx = 0; for (let k = 0; k < n; k++) e0[k] > mx && (mx = e0[k]);
+    B.maxE = Math.sqrt(mx);
+    return B;
+  }
   function ccs327Skin(i, P, k, out) {
     let G = i.poseMesh.userData.ccsG, U = (n) => (i.uni?.[n] ?? i.ud?.[n])?.value,
       uH = G.H, uL = G.L, uHX = G.headX ?? 0, nk = U("uNeck"), uPuff = U("uPuff") ?? 0.075, uHip = G.hip ?? 0.41 * uH, uZB = G.zB ?? -0.5 * uL, uNoseZ = G.noseZ,
       ss = (a, b, x) => { let t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); },
-      x = P.getX(k), y = P.getY(k), z = P.getZ(k), aE = i.poseMesh.geometry.attributes.aEar?.getX(k) ?? 0,
+      x = P.getX(k), y = P.getY(k), z = P.getZ(k), aE = P.ccsNoEar ? 0 : (i.poseMesh.geometry.attributes.aEar?.getX(k) ?? 0),
       hc = [uHX, nk.y + 0.19 * uH, nk.z + 0.07 * uL],
       sa = [0, uHip * 1.25, uZB + 0.05 * uL], sb = [0, nk.y - 0.02 * uH, nk.z - 0.02 * uL],
       ab = [sb[0] - sa[0], sb[1] - sa[1], sb[2] - sa[2]],
