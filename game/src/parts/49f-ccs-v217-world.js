@@ -861,39 +861,11 @@
     K.add(g);
     ccsFestDeco = D;
   }
+  // v332: พลุชุดใหม่อยู่ใน 57m (ccsFW*) · ตรงนี้แค่จัดตารางยิง
   function ccsFireworkTick(dt) {
-    let F = ccsFestNow();
-    if (!F || (F.id !== "newyear" && F.id !== "cny") || Se || !(j.time > 0.8 || j.time < 0.15)) return;
-    ccsFWT = (ccsFWT ?? 3) - dt;
-    if (ccsFWT < 0) {
-      ccsFWT = 1.2 + Math.random() * 2.2;
-      let d = Le[0], N = 60, pos = new Float32Array(N * 3), vel = [], c = [0xff4a4a, 0xffd84a, 0x4aa8ff, 0x7aff6a, 0xff6af0][Math.floor(Math.random() * 5)],
-        o = new H(d.pos.x + (Math.random() - 0.5) * 40, 14 + Math.random() * 8, d.pos.z - 20 - Math.random() * 25);
-      for (let k = 0; k < N; k++) {
-        let a = Math.random() * Math.PI * 2, b = Math.acos(Math.random() * 2 - 1), s = 5 + Math.random() * 2;
-        (vel.push(new H(Math.sin(b) * Math.cos(a) * s, Math.cos(b) * s, Math.sin(b) * Math.sin(a) * s)), pos.set([o.x, o.y, o.z], k * 3));
-      }
-      let geo = new qe();
-      geo.setAttribute("position", new Je(pos, 3));
-      let p = new bs(geo, new ls({ color: c, size: 0.35, transparent: !0, opacity: 1, depthWrite: !1, fog: !1 }));
-      ((p.frustumCulled = !1), K.add(p), (ccsFWL ??= []).push({ p, vel, t: 0 }));
-      ke("pop");
-    }
+    typeof ccsFWShowTick == "function" && ccsFWShowTick(dt);
   }
-  var ccsFWT = 3, ccsFWL = null;
-  function ccsFireworkFx(dt) {
-    if (!ccsFWL) return;
-    for (let k = ccsFWL.length - 1; k >= 0; k--) {
-      let f = ccsFWL[k], a = f.p.geometry.attributes.position;
-      f.t += dt;
-      for (let q = 0; q < f.vel.length; q++) {
-        let v = f.vel[q];
-        ((v.y -= 3 * dt), v.multiplyScalar(Math.pow(0.4, dt)), (a.array[q * 3] += v.x * dt), (a.array[q * 3 + 1] += v.y * dt), (a.array[q * 3 + 2] += v.z * dt));
-      }
-      ((a.needsUpdate = !0), (f.p.material.opacity = Math.max(0, 1 - f.t / 2.2)));
-      f.t > 2.2 && (K.remove(f.p), f.p.geometry.dispose(), ccsFWL.splice(k, 1));
-    }
-  }
+  function ccsFireworkFx(dt) {}
   function ccsFestTick(dt, time) {
     let F = ccsFestNow();
     if (!F) {
@@ -979,6 +951,7 @@
     ccsAnimTick(dt, time);
     ccsSocTick(dt);
     ccsFestTick(dt, time);
+    typeof ccsRainLifeTick == "function" && ccsRainLifeTick(dt, time);   // v332: แอ่งน้ำ กบ หอยทาก ภารกิจหน้าฝน
   }
   function ccsWorldAct(d) {
     if (Se) return !1;
@@ -994,6 +967,7 @@
     }
     if (ccsAnimAct(d)) return !0;
     if (ccsFestAct(d)) return !0;
+    if (typeof ccsRainAct == "function" && ccsRainAct(d)) return !0;
     // v282: แข่ง 2v2 เลือกได้ที่ซุ้มพี่บอล (ข้างสนามกลาง) แทนกดบนสนาม
     return !1;
   }

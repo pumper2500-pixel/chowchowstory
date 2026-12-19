@@ -7,7 +7,7 @@ import { GAME_VERSION, UPDATES } from "@/lib/updates";
 // v215: หน้าแรก = หน้าแนะนำเกม ChowChowStory Live Simulator พร้อมปุ่มเล่นเกม
 export const metadata: Metadata = {
   title: { absolute: "ChowChowStory · Chow Chow Live Simulator เกมเลี้ยงน้องเชาเชา 3D เล่นฟรีบนเว็บ" },
-  description: "เกมเลี้ยงน้องเชาเชาในเมืองริมทะเลแบบ 3D เล่นฟรีบนเว็บ ทั้งมือถือ แท็บเล็ต และคอม เดินเล่นชายหาด ว่ายน้ำ แต่งตัว พาไปคลินิก อาบน้ำ และมีเพื่อนเชาเชาเดินตาม",
+  description: "เกมเลี้ยงน้องเชาเชาในเมืองริมทะเลแบบ 3D เล่นฟรีบนเว็บด้วยคอมพิวเตอร์ (Windows · Mac) เดินเล่นชายหาด ว่ายน้ำ แต่งตัว พาไปคลินิก อาบน้ำ และมีเพื่อนเชาเชาเดินตาม",
   alternates: { canonical: "/" },
 };
 
@@ -43,7 +43,8 @@ export default function Home() {
           <h1 id="gx-h">ChowChowStory<span>Live Simulator</span></h1>
           <p className="gx-tag">A little dog. A whole world of happiness.<br />น้องเชาเชาตัวน้อย กับโลกใบใหญ่แห่งความสุข</p>
           <Link href={PLAY_HREF} className="gx-play"><span aria-hidden="true">🎮</span> PLAY NOW</Link>
-          <p className="gx-note">มือถือ · แท็บเล็ต · คอม · จอยเกม · เวอร์ชัน {GAME_VERSION}</p>
+          <p className="gx-note">เล่นบนคอมพิวเตอร์ (Windows · Mac) · คีย์บอร์ด หรือจอยเกม · เวอร์ชัน {GAME_VERSION}</p>
+          <p className="gx-note gx-pconly">📱 มือถือและแท็บเล็ตยังเล่นไม่ได้ เปิดเว็บนี้บนคอมแล้วกด PLAY NOW นะ</p>
         </div>
       </section>
 

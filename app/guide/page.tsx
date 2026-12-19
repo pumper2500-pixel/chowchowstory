@@ -5,7 +5,7 @@ import { PLAY_HREF } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "วิธีเล่นและการควบคุม",
-  description: "วิธีเล่นเกม ChowChowStory Live Simulator ปุ่มควบคุมบนคีย์บอร์ด จอสัมผัส และจอยเกม พร้อมเคล็ดลับดูแลน้องเชาเชาในเกม",
+  description: "วิธีเล่นเกม ChowChowStory Live Simulator ปุ่มควบคุมบนคีย์บอร์ดและจอยเกม (เล่นบนคอมพิวเตอร์) พร้อมเคล็ดลับดูแลน้องเชาเชาในเกม",
   alternates: { canonical: "/guide/" },
 };
 
@@ -51,11 +51,11 @@ export default function HowTo() {
         <h2>ปุ่มควบคุม</h2>
         <div className="gx-tbl-wrap">
           <table className="gx-tbl">
-            <thead><tr><th>ทำอะไร</th><th>⌨️ คีย์บอร์ด</th><th>📱 จอสัมผัส</th><th>🎮 จอยเกม</th></tr></thead>
-            <tbody>{KEYS.map((k) => <tr key={k[0]}>{k.map((c, i) => <td key={i}>{c}</td>)}</tr>)}</tbody>
+            <thead><tr><th>ทำอะไร</th><th>⌨️ คีย์บอร์ด</th><th>🎮 จอยเกม</th></tr></thead>
+            <tbody>{KEYS.map((k) => <tr key={k[0]}>{k.filter((_, i) => i !== 2).map((c, i) => <td key={i}>{c}</td>)}</tr>)}</tbody>
           </table>
         </div>
-        <p className="gx-note">มือถือแนวตั้ง เกมจะหมุนเป็นแนวนอนให้อัตโนมัติ</p>
+        <p className="gx-note">เกมนี้เล่นบนคอมพิวเตอร์ (Windows · Mac) ด้วยคีย์บอร์ดหรือจอยเกม ยังไม่รองรับมือถือและแท็บเล็ต เพราะเป็นเกม 3D ที่ต้องใช้เครื่องแรง</p>
       </section>
       <section className="gx-sec">
         <h2>เคล็ดลับดูแลน้อง</h2>

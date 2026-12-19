@@ -650,3 +650,15 @@ body.minigame>*:not(#miniGame):not(#app):not(script){visibility:hidden!important
 .w9col{display:flex;gap:7px;margin:9px 0 2px;flex-wrap:wrap}.w9col button{width:26px;height:26px;border-radius:50%;border:2px solid rgba(255,255,255,.35);padding:0;cursor:pointer}.w9col button.on{border-color:#fff;box-shadow:0 0 0 3px #ff5ad1}
 
 @media (max-width:520px){.tabs.wtabs.w9tabs button{white-space:normal;line-height:1.15;font-size:12px;padding:5px 2px}}
+/* v332: นับถอยหลังปีใหม่ */
+#fwCd{position:fixed;left:50%;top:22%;transform:translate(-50%,-50%) scale(.6);opacity:0;pointer-events:none;z-index:60;text-align:center;font-family:Mitr,sans-serif;color:#fff;text-shadow:0 0 18px #ffb84a,0 0 40px #ff5ad1,0 4px 0 #6b2a00;transition:opacity .25s}
+#fwCd.on{opacity:1;animation:fwPop .9s ease-out}
+#fwCd.num b{font-size:150px;font-weight:900;line-height:1}
+#fwCd.hny{font-size:54px;font-weight:800;white-space:nowrap}
+#fwCd.hny small{display:block;font-size:26px;font-weight:600;opacity:.9}
+@keyframes fwPop{0%{transform:translate(-50%,-50%) scale(1.6);opacity:0}25%{transform:translate(-50%,-50%) scale(1);opacity:1}100%{transform:translate(-50%,-50%) scale(.92);opacity:1}}
+/* v332: ภารกิจหน้าฝน */
+#rainQ{position:fixed;right:14px;top:120px;z-index:40;display:none;flex-direction:column;gap:3px;padding:9px 13px;border-radius:14px;background:rgba(18,40,64,.82);border:2px solid #7cc4ff;color:#eaf6ff;font:600 13px/1.35 Mitr,sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.25);pointer-events:none;max-width:260px}
+#rainQ.on{display:flex}
+#rainQ>b{font-size:14px;color:#bfe3ff}
+#rainQ span b{color:#ffe27a}

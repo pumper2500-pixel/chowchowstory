@@ -692,3 +692,15 @@ html:has(.gx) .app{background:transparent;border:none;box-shadow:none;max-width:
 .gx-fb b{font:600 16px var(--display)}
 .gx-fb small{opacity:.9;font-size:13px}
 @media (min-width:960px) and (max-width:1199px){.nav .brand{margin-right:auto}.nav .brand b{display:none}.nav a:not(.brand){padding:8px 10px;font-size:14px}}
+/* v332: เกมเล่นบนคอมเท่านั้น — ข้อความนี้โชว์เฉพาะเครื่องจอสัมผัส */
+.gx-pconly{display:none;color:#ffe27a;font-weight:600}
+@media (hover:none) and (pointer:coarse){.gx-pconly{display:block}}
+.pc-only{min-height:100dvh;display:flex;align-items:center;justify-content:center;padding:24px;background:linear-gradient(160deg,#1b2a4a,#3a2a6a);color:#fff;font-family:Mitr,sans-serif;text-align:center}
+.pc-only .box{max-width:420px;background:rgba(255,255,255,.08);border:2px solid rgba(255,255,255,.18);border-radius:22px;padding:26px 22px}
+.pc-only .ic{font-size:64px;line-height:1}
+.pc-only h1{font-size:24px;margin:12px 0 8px}
+.pc-only p{font-size:15px;line-height:1.6;opacity:.92;margin:0 0 10px}
+.pc-only .btns{display:grid;gap:10px;margin-top:16px}
+.pc-only .btns a,.pc-only .btns button{display:block;padding:12px;border-radius:22px;font:600 15px Mitr,sans-serif;border:0;cursor:pointer;text-decoration:none}
+.pc-only .btns .y{background:#ffd23f;color:#241c15}
+.pc-only .btns .g{background:rgba(255,255,255,.14);color:#fff}

@@ -18,6 +18,15 @@ export default function SimPage() {
   const [requested, setRequested] = useState<boolean | null>(null);
   const status = useOwner();
   const [message, setMessage] = useState("");
+  // v332: เกมเล่นบนคอมเท่านั้น — มือถือ/แท็บเล็ตเห็นหน้าบอกให้เปิดบนคอมแทน (ไม่โหลดเกม 3D ที่หนัก)
+  const [mobile, setMobile] = useState<boolean | null>(null);
+  const [copied, setCopied] = useState(false);
+  useEffect(() => {
+    const ua = navigator.userAgent;
+    const ipad = /Macintosh/.test(ua) && navigator.maxTouchPoints > 1;
+    const touchOnly = matchMedia("(pointer: coarse)").matches && !matchMedia("(any-pointer: fine)").matches;
+    setMobile(/Android|iPhone|iPad|iPod|Mobile|Silk|Kindle|Opera Mini/i.test(ua) || ipad || touchOnly);
+  }, []);
   const [busy, setBusy] = useState(false);
   useEffect(() => {
     setRequested(new URLSearchParams(location.search).get("admin") === "1");
@@ -49,7 +58,22 @@ export default function SimPage() {
     const iv = setInterval(send, 1500); addEventListener("resize", send); addEventListener("orientationchange", send); send();
     return () => { clearInterval(iv); removeEventListener("resize", send); removeEventListener("orientationchange", send); probe.remove(); };
   }, [src]);
-  if (requested === null) return null;
+  if (requested === null || mobile === null) return null;
+  if (mobile && !requested) return (
+    <main className="pc-only">
+      <div className="box">
+        <div className="ic" aria-hidden="true">🖥️🐾</div>
+        <h1>เล่นบนคอมพิวเตอร์นะ</h1>
+        <p>Chow Chow Live Simulator เป็นเกม 3D ที่ต้องใช้เครื่องแรง ตอนนี้เล่นได้บนคอมพิวเตอร์ (Windows · Mac) ด้วยคีย์บอร์ดหรือจอยเกม</p>
+        <p>เปิด <b>chowchowstory.com</b> บนคอมแล้วกด PLAY NOW ได้เลย</p>
+        <div className="btns">
+          <button className="y" onClick={() => { navigator.clipboard?.writeText(location.origin + "/sim/").then(() => setCopied(true), () => setCopied(false)); }}>{copied ? "✅ คัดลอกลิงก์แล้ว" : "📋 คัดลอกลิงก์ไปเปิดบนคอม"}</button>
+          <a className="g" href="/gallery/">🖼️ ดูภาพในเกม</a>
+          <a className="g" href="/">← กลับหน้าแรก</a>
+        </div>
+      </div>
+    </main>
+  );
   if (requested && !admin) return (
     <main style={{maxWidth:420,margin:"8vh auto",padding:24}}>
       <h1>🛠️ แอดมินเกม</h1>

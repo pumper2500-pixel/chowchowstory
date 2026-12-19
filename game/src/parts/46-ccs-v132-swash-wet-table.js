@@ -101,10 +101,13 @@
         // v182: น้ำหยดติ๋ง ๆ จากขน/ท้องตอนตัวยังเปียก (หลังสะบัดก็ยังหยดอยู่บ้าง)
         w.y > 0.2 && ccsWDrip(e, rg.root.position, hgt, w.v * Math.min(1, w.y), rg.yaw ?? n.dir ?? 0, n.spd ?? 0);
         // เปียกมาก (ลงน้ำถึงตัว) → หยุดยืนแล้วสะบัดตัว 1-2 ครั้ง ไล่น้ำ
-        const needsShake=w.y>.38 && w.v>(rain?.52:.28);
+        // v332: เปียกฝนแล้วเข้าที่ร่ม/หลังคา/ในบ้าน → หยุดสะบัดขนไล่น้ำ 1 ครั้ง
+        w.wasRain && !rain && w.v > .2 && (w.shelterShake = 1);
+        w.wasRain = rain;
+        const needsShake=(w.y>.38 && w.v>(rain?.52:.28)) || (w.shelterShake && !rain);
         const canShake= w.outT>.5 && w.shakeT<0 && n.spd<.25 && j.jy<=.001 &&
           !j.sleeping && !ho && !ccsRide && !ccsCoaster?.riding && !ccsHold;
-        if(needsShake&&canShake)ccsDoShake(n);
+        if(needsShake&&canShake){ccsDoShake(n); w.shelterShake = 0; rain && (w.shakeT = 15);}   // v332: ยืนกลางฝนสะบัดห่าง ๆ (เดิมทุก 2.6 วิ) เก็บไว้สะบัดจริงจังตอนเข้าที่ร่ม
       }
     } else w.prevIn = 0;
     let vv = Math.round(w.v * 50) / 50,
