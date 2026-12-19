@@ -2387,6 +2387,7 @@
   }
   function Gk(i, e) {
     if (!["col_sniff", "col_gold", "col_crown"].includes(i.key)) return null;
+    { let c3 = ccs328Collar(i.key, e); if (c3) return c3; }   // v328: ปลอกคอใหม่ตามภาพแบบ
     let t = new J(),
       { n } = Nk(e),
       s = new X({ color: 16106818, roughness: 0.18, metalness: 1, emissive: 3811328, emissiveIntensity: 0.25 }),
@@ -2840,6 +2841,8 @@
         i.ud?.uShoe3D && (i.ud.uShoe3D.value = o?.shoe && i.chowF ? 1 : 0);
         o?.shoe &&
           a.forEach((c, l) => {
+            let bt = i.chowF && ccs328Boot(o.key, c, i, l);   // v328: บูตซานต้า/ไวกิ้งแบบใหม่
+            if (bt) { (bt.traverse((m) => (m.castShadow = !0)), r[l].add(bt)); return; }
             let h = Vy(o.shoe, c.side, c.w * 1.42, c.d * 1.42, o.tint, o.tm);   // v191: รองเท้าใหญ่พอครอบทั้งอุ้งเท้า (ส้นไม่โผล่)
             h && (h.position.set(c.x, c.y0 - 0.006, c.z + c.d * 0.02), (h.renderOrder = 2), r[l].add(h));
           });
@@ -2913,6 +2916,10 @@
           cf && (l.position.add(new H(cf[0], cf[1], cf[2])), l.scale.multiplyScalar(cf[3]));
         }
         else if (c.slot === "face") l.position.z += n.faceZ;
+        else if (a === "bowtie" && ccs328Bowtie(n)) {   // v328: สายคาดคอดำ หัวเข็มขัดทอง โบว์ซาติน
+          l = ccs328Bowtie(n);
+          i.chowF && ccsColBand(i, 0.014);
+        }
         else if (a === "bowtie") {
           let h = n.ring[36];
           (l.position.set(h.x, h.y - 0.02, 0.03), l.rotation.set(0.69, 0, 0));
