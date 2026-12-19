@@ -822,11 +822,11 @@ vObj = position;`,
         uLight: { value: new ae(h.light ?? 16777215) },
       },
       d = {
-        uPat: { value: 0 },
+        uPat: { value: 0 }, uDeco: { value: 0 }, uDecoR: { value: new Kt(0, 0, 0.1, 0.1) }, uDecoTx: { value: null },   // v327: ลายพิมพ์/ป้ายบนชุด (เลขเสื้อ ตัวหนังสือ)
         uShirt: { value: new ae(14829119) },
         uShirt2: { value: new ae(16777215) },
         uShoeOn: { value: 0 },
-        uShoe3D: { value: 0 },
+        uShoe3D: { value: 0 }, uGlvA: { value: 0.45 }, uGlvB: { value: 0.66 }, uGlvC: { value: 0.58 }, uGlvD: { value: 0.76 },   // v327: ช่วงขนสั้นลงเหนือนวม
         uMouthIn: { value: 0.85 },   // v193: หุบปากแล้วดันชิ้นในปากเข้าไป (0-1)   // v191: ใส่รองเท้า 3D → อุ้งเท้าหดอยู่ในรองเท้า ไม่มีขนทะลุ
         uShoeStyle: { value: 0 },
         uShoe: { value: new ae(14829119) },
@@ -893,7 +893,7 @@ varying float vFm, vRear;
 uniform vec3 uMuzzleInk; uniform float uRecolor, uChow, uNoseY, uNoseZ, uH, uL, uHip, uZF, uZB, uZMid, uTailZ, uTailY, uTailY1, uPat, uShoeOn, uShoeStyle, uDirt, uWet, uWetY, uShellK, uFurDen, uFurFlat; uniform vec3 uDark, uLight, uShirt, uShirt2, uShoe, uNose3, uEyeL, uEyeR; varying float vCav; uniform vec3 uWrk; varying vec3 vPosM; varying float vMouth; varying vec4 vFix; varying float vJawS; float browShV = 0.0;
 uniform float uJaw; uniform vec4 uHatCut, uColN, uHbN; uniform vec3 uHatC, uLidC, uColC, uHbC; uniform float uHatHole, uBlink, uChinK, uChinF; uniform float uHatSec[16];
 vec3 ccsLidE = vec3(0.0); float ccsGarW = 0.0, ccsGarR = 0.88; vec2 ccsGarD = vec2(0.0); vec3 ccsGarS = vec3(0.0);
-uniform vec3 uBelly; uniform float uPhase, uAmp;   // v323: จังหวะก้าว → รอยพับผ้าขยับตามการเดิน
+uniform vec3 uBelly; uniform float uPhase, uAmp; uniform float uDeco; uniform vec4 uDecoR; uniform sampler2D uDecoTx;   // v323: จังหวะก้าว → รอยพับผ้าขยับตามการเดิน
 ${ccsWearGL}
 vec3 ccsBumpN(vec3 sp, vec3 sn, vec2 dH, float fd) {   // v188: ผิวผ้า (ย่น/ลายถัก/ขอบเย็บ) แบบ bump
   vec3 sx = normalize(dFdx(sp)), sy = normalize(dFdy(sp));
@@ -952,7 +952,9 @@ vec3 ccsBumpN(vec3 sp, vec3 sn, vec2 dH, float fd) {   // v188: ผิวผ้�
           c = vec3(0.7, 0.07, 0.09) * (0.85 + 0.2 * fn);
           float emb = isSide * step(0.92, sin(side.x * 120.0 + sin(side.y * 70.0) * 2.0)) * step(abs(side.y), 0.12) * step(abs(side.x), 0.16);
           if (emb > 0.5) c = vec3(0.95, 0.74, 0.28);
-          if (step(zFr - 0.15 * uL, p.z) > 0.5 && abs(abs(p.x) - 0.06 * uL) < 0.02 * uL && fract(p.y / (0.07 * uH)) < 0.35) c = vec3(1.0, 0.82, 0.3);
+          if (step(zFr - 0.15 * uL, p.z) > 0.5 && abs(p.x) < 0.035 * uL) c = vec3(0.5, 0.05, 0.06) * (0.85 + 0.2 * fn);   // v327: สาบหน้าโค้ต
+          { vec2 bq = vec2((abs(p.x) - 0.065 * uL) / uL, (mod(p.y - 0.4 * uH, 0.08 * uH) - 0.04 * uH) / uL); float bl = length(bq);   // กระดุมทองกลมนูน 2 แถว
+            if (step(zFr - 0.15 * uL, p.z) > 0.5 && p.y > 0.4 * uH && p.y < 0.9 * uH && bl < 0.017) c = bl > 0.013 ? vec3(0.6, 0.42, 0.12) : vec3(1.0, 0.82, 0.35) * (0.65 + 0.6 * clamp(0.5 + bq.y / 0.022, 0.0, 1.0)); }
           if (edge > 0.5) c = vec3(0.95, 0.75, 0.28) * (0.85 + 0.3 * fn);
           if (belt > 0.5) c = vec3(0.08, 0.06, 0.05);
           if (buckle > 0.5) c = vec3(1.0, 0.8, 0.25);
@@ -968,7 +970,10 @@ vec3 ccsBumpN(vec3 sp, vec3 sn, vec2 dH, float fd) {   // v188: ผิวผ้�
           if (strap > 0.5) c = abs(abs(abs(p.x) - 0.1 * uL + (p.z - uZMid) * 0.25) - 0.021 * uL) < 0.005 * uL ? vec3(0.95, 0.62, 0.2) : vec3(0.1, 0.2, 0.42);
           vec2 pk = vec2(p.x / uL, (p.y - 0.62 * uH) / uL);
           if (step(zFr - 0.14 * uL, p.z) > 0.5 && abs(pk.x) < 0.07 && abs(pk.y) < 0.06) c = (abs(abs(pk.x) - 0.064) < 0.006 || abs(abs(pk.y) - 0.054) < 0.006) ? vec3(0.95, 0.6, 0.2) : vec3(0.18, 0.32, 0.56);
-          if (step(zFr - 0.1 * uL, p.z) > 0.5 && length(vec2(abs(p.x) / uL - 0.09, (p.y - 0.74 * uH) / uL)) < 0.018) c = vec3(1.0, 0.8, 0.3);
+          { vec2 bq = vec2(abs(p.x) / uL - 0.09, (p.y - 0.74 * uH) / uL); float bl = length(bq);   // v327: กระดุมโลหะทองเหลืองนูนมีขอบ + ไฮไลต์
+            if (step(zFr - 0.1 * uL, p.z) > 0.5 && bl < 0.024) c = bl > 0.019 ? vec3(0.55, 0.38, 0.12) : vec3(1.0, 0.8, 0.32) * (0.7 + 0.6 * clamp(0.5 + bq.y / 0.03 - bq.x / 0.05, 0.0, 1.0)) * (bl < 0.006 ? 0.65 : 1.0); }
+          { float sx = abs(abs(p.x) - 0.1 * uL + (p.z - uZMid) * 0.25);   // หมุดย้ำสายเอี๊ยมด้านหลัง
+            vec2 rq = vec2(sx / uL, (p.z - (uZB + 0.12 * uL)) / uL); if (n.y > 0.35 && length(rq) < 0.014) c = vec3(0.95, 0.75, 0.3) * (0.7 + 0.5 * clamp(0.5 - rq.y / 0.02, 0.0, 1.0)); }
           if (edge > 0.5) c = mix(vec3(0.24, 0.4, 0.66), vec3(0.95, 0.6, 0.2), step(0.7, fract((p.x + p.z) * 140.0)));
         } else if (st < 15.5) { // เชิ้ตลายสก็อตคนตัดไม้: แดงตัดดำ เส้นเล็กสีเหลือง กระดุมขาวหน้าอก
           vec2 g = fract(u / 0.12); float a = step(0.5, g.x), b = step(0.5, g.y);
@@ -978,9 +983,13 @@ vec3 ccsBumpN(vec3 sp, vec3 sn, vec2 dH, float fd) {   // v188: ผิวผ้�
           if (front > 0.5) { c = vec3(0.35, 0.04, 0.04); if (fract(p.y / (0.08 * uH)) < 0.3) c = vec3(0.95, 0.93, 0.88); }
           if (edge > 0.5) c = vec3(0.08, 0.05, 0.05);
         } else if (st < 16.5) { // เสื้อขนเป็ด: ห่วงพองเป็นปล้องรอบตัว ผ้ามันวาว ตะเข็บลึก
-          float s = fract((p.z - uZB) / (0.085 * uL));
-          c = vec3(0.12, 0.42, 0.85) * (0.6 + 0.55 * sin(s * 3.1416)) + vec3(0.35) * pow(sin(s * 3.1416), 12.0);
-          if (s < 0.06 || s > 0.96) c = vec3(0.04, 0.12, 0.3);
+          // v327: ช่องบุนวมเรียงเป็นแถวตามแนวยาวตัว ซ้อนจากหลังลงท้อง (เหมือนเสื้อพัฟเฟอร์จริง) · แขนเป็นปล้องรอบแขน
+          float ar = abs(atan(p.x, p.y - 0.6 * uH)) * 0.26 * uL, slv = 1.0 - smoothstep(uHip * 0.6, uHip * 0.72, p.y);
+          float s = mix(fract(ar / (0.068 * uL)), fract(p.y / (0.07 * uH)), slv), sn = sin(s * 3.1416);
+          c = vec3(0.13, 0.45, 0.88) * (0.5 + 0.62 * pow(sn, 0.8)) + vec3(0.42) * pow(sn, 14.0) * (0.6 + 0.4 * max(n.y, 0.0));
+          c *= 0.95 + 0.08 * vnoise(p * 420.0);
+          if (s < 0.05 || s > 0.95) c = vec3(0.03, 0.1, 0.26);
+          if (abs(s - 0.5) < 0.004 && fract((p.z + p.y) * 160.0) < 0.5) c *= 0.9;
           if (edge > 0.5) c = vec3(0.06, 0.16, 0.38) * (0.9 + 0.2 * fn);
           return c;
         } else if (st < 17.5) { // แจ็กเก็ตหนังร็อกเกอร์: หนังดำมันวาว หมุดเงินบนบ่าและหลัง ซิปเงินหน้าอก ซับในแดง
@@ -1308,7 +1317,7 @@ vec3 ccsBumpN(vec3 sp, vec3 sn, vec2 dH, float fd) {   // v188: ผิวผ้�
             xH = ccsDr * ccsLz * 0.007;
             if (uPat > 19.5 && uPat < 20.5) xH += 0.006 * sin(fract((vPosM.z - uZB) / (0.1 * uL)) * 3.1416) * (1.0 - sw);   // ชุดอวกาศบุนวมพองเป็นปล้อง
             if (uPat > 21.5) xH += 0.004 * pow(1.0 - tri, 2.0) * fA;   // ผ้าซาตินพับยับนุ่ม
-            if (uPat > 15.5 && uPat < 16.5) xH += 0.005 * sin(fract((vPosM.z - uZB) / (0.085 * uL)) * 3.1416) * (1.0 - sw);   // v325: เสื้อขนเป็ดพองเป็นปล้อง
+            if (uPat > 15.5 && uPat < 16.5) xH += 0.0075 * pow(sin(fract(abs(arc) / (0.068 * uL)) * 3.1416), 0.7) * (1.0 - sw) + 0.006 * pow(sin(fract(vPosM.y / (0.07 * uH)) * 3.1416), 0.7) * sw;   // v327: ช่องบุนวมพองเป็นแถวตามแนวยาวตัว (ซ้อนจากหลังลงท้อง) · แขนเป็นปล้องรอบแขน   // v325: เสื้อขนเป็ดพองเป็นปล้อง
             if ((uPat > 9.5 && uPat < 10.5) || (uPat > 16.5 && uPat < 17.5)) xH += 0.003 * pow(1.0 - tri, 2.0) * fA;   // v325: ผ้าซาตินตัวตลก · หนังแจ็กเก็ตยับนุ่ม
           }
           float Hc = (xH + tri * tri * fA * 0.011 + knit * 0.0011 * (1.0 - hem) + hem * (0.0035 + 0.0016 * rib * aaR) - seam * 0.0012) * uL;
@@ -1351,6 +1360,32 @@ vec3 ccsBumpN(vec3 sp, vec3 sn, vec2 dH, float fd) {   // v188: ผิวผ้�
             }
             if (uPat > 7.5) { c = folkWear(uPat, vPosM, nM, tw, side, isSide, hem > 0.5 ? 1.0 : 0.0, zFr, zBk, 1.0); }
             else if (hem > 0.02) c = mix(c, (uPat > 4.5 ? uShirt2 * 0.92 : uShirt2) * (0.86 + 0.18 * rib * aaR + 0.06 * (1.0 - aaR)), smoothstep(0.0, 0.25, hem));   // ขอบยางยืด
+            if (uDeco > 0.5) {   // v327: ลายพิมพ์บนชุด
+              float zF2 = zFr - 0.15 * uL, fr2 = step(zF2, vPosM.z) * step(0.4 * uH, vPosM.y);
+              if (uDeco < 1.5 || uDeco > 3.5) {   // 1 เลขเสื้อ / 4 ตัวหนังสือ "มวยไทย": ภาพจาก canvas ฉายบนข้างตัว
+                vec2 dq = (side - uDecoR.xy) / uDecoR.zw;
+                float isS2 = smoothstep(0.35, 0.65, abs(nM.x));
+                if (isS2 > 0.01 && abs(dq.x) < 1.0 && abs(dq.y) < 1.0) {
+                  vec4 tx = texture2D(uDecoTx, vec2((vPosM.x > 0.0 ? -dq.x : dq.x) * 0.5 + 0.5, dq.y * 0.5 + 0.5));
+                  c = mix(c, pow(tx.rgb, vec3(2.2)) * (0.9 + 0.12 * knit), tx.a * isS2);
+                }
+                if (uDeco < 1.5 && vPosM.z > zFr - 0.05 * uL && vPosM.y > 0.55 * uH) c = mix(c, uShirt2, step(0.5, hem));   // คอเสื้อขาว
+              }
+              if (uDeco > 1.5 && uDeco < 2.5 && fr2 > 0.5) {   // 2 เสื้อกันฝน: สาบหน้าสีเข้ม + กระดุมไม้ตอกทรงแท่ง ห่วงเชือก
+                float px = abs(vPosM.x) / uL;
+                if (px < 0.032) c = uShirt * 0.78;
+                float ty = mod(vPosM.y - 0.47 * uH, 0.09 * uH) - 0.045 * uH;
+                vec2 tq = vec2(vPosM.x / uL, ty / uL);
+                float tg = length(vec2(tq.x / 2.6, tq.y)) ;
+                if (vPosM.y > 0.44 * uH && vPosM.y < 0.9 * uH && tg < 0.0105) c = vec3(0.42, 0.25, 0.12) * (0.75 + 0.5 * clamp(0.5 - tq.y / 0.02, 0.0, 1.0)) * (0.9 + 0.2 * vnoise(vPosM * 900.0));
+                else if (vPosM.y > 0.44 * uH && vPosM.y < 0.9 * uH && abs(tq.y) < 0.0035 && px < 0.05 && px > 0.02) c = vec3(0.12, 0.1, 0.08);
+              }
+              if (uDeco > 2.5 && uDeco < 3.5) {   // 3 ฮู้ดดี้: กระเป๋าจิงโจ้หน้าท้อง ตะเข็บคู่ + ขอบยางชายเสื้อ
+                vec2 pk = vec2(vPosM.x / uL, (vPosM.y - 0.5 * uH) / uL);
+                float inP = step(zFr - 0.2 * uL, vPosM.z) * step(abs(pk.x), 0.1 - pk.y * 0.25) * step(abs(pk.y), 0.055);
+                if (inP > 0.5) { c *= 0.93; float e2 = min(0.1 - pk.y * 0.25 - abs(pk.x), 0.055 - abs(pk.y)); if (e2 < 0.006) c *= 0.8; if (abs(e2 - 0.01) < 0.0015) c *= 0.75; }
+              }
+            }
             c *= 1.0 - 0.3 * crease * fA;                                                          // ร่องย่นมืดลง
             c *= 0.93 + 0.1 * knit;
             c = mix(c, c * 0.62, seam * dash * 0.8);                                                // ตะเข็บเย็บ
@@ -1500,6 +1535,7 @@ varying float vFm, vRear;
 #endif
 uniform vec4 uBodyDNA, uChowShape; uniform vec2 uChowEyes;
 uniform float uChow, uPhase, uAmp, uWag, uJaw, uHip, uZF, uZB, uZMid, uTailZ, uTailY, uTailY1, uTailPZ, uNoseY, uNoseZ, uH, uL, uHeadY, uHeadX, uHeadZ, uFrontC, uRearC, uScr, uScrPh, uGal, uFootOn, uPawF, uPuff, uFurLen, uShellK, uFurT, uHX, uTailSep; uniform vec3 uNeck, uFurVel, uTailRoot, uNose3, uEyeL, uEyeR; uniform mat4 uFootM, uArmBones[3]; uniform float uGreeting; uniform vec4 uLegA[4]; uniform float uFlop, uFlopR, uFlopF; uniform vec2 uHeadT; uniform vec4 uFlopP, uGnd, uFlopQ, uPawLift, uHindLift; varying float vGndH; uniform float uShoe3D, uMouthIn; uniform vec4 uHatCut; uniform vec3 uHatC; uniform float uHatHole; uniform float uHatSec[16]; uniform float uGlass, uMuz, uChinF;
+uniform float uGlvA, uGlvB, uGlvC, uGlvD;
 uniform float uPat, uBlink; uniform vec4 uEarA; uniform vec3 uEarC0, uEarC1;
 uniform vec3 uBelly;
 ${ccsWearGL}
@@ -1636,7 +1672,7 @@ vec3 ccsFoldN(vec3 n, vec4 f) { float c = cos(f.x), s = sin(f.x); return vec3(n.
             vec4 la = li == 0 ? uLegA[0] : li == 1 ? uLegA[1] : li == 2 ? uLegA[2] : uLegA[3];
             float lf = clamp((position.y - uHip * 0.12) / (uHip * 0.48), -0.3, 1.6);
             vec2 lc = mix(la.xy, la.zw, lf);
-            float gv = step(1.5, uShoe3D), shK = (gv > 0.5 ? float(li < 2) : uShoe3D) * (1.0 - smoothstep(uHip * mix(0.2, 0.3, gv), uHip * mix(0.34, 0.46, gv), position.y));   // v327: uShoe3D=2 → เฉพาะขาหน้า (นวมมวย)   // v191: ในรองเท้า — อุ้งเท้าเล็กลงให้อยู่ในรองเท้าทั้งหมด
+            float gv = step(1.5, uShoe3D), shK = (gv > 0.5 ? float(li < 2) : uShoe3D) * (1.0 - smoothstep(uHip * mix(0.2, uGlvA, gv), uHip * mix(0.34, uGlvB, gv), position.y));   // v327: uShoe3D=2 → เฉพาะขาหน้า (นวมมวย)   // v191: ในรองเท้า — อุ้งเท้าเล็กลงให้อยู่ในรองเท้าทั้งหมด
             off.xz += (position.xz - lc) * mix(0.45 * lT, -0.22, shK) * step(0.001, abs(la.x) + abs(la.y));
             off.y -= shK * max(position.y - uHip * 0.02, 0.0) * 0.25;
           }
@@ -1685,7 +1721,7 @@ vec3 ccsFoldN(vec3 n, vec4 f) { float c = cos(f.x), s = sin(f.x); return vec3(n.
         float fm = min(1.15 + 0.3 * hw * top * (1.0 - front), 0.8 + 0.2 * legM + 0.2 * mane + 0.55 * hw * top * (1.0 - front)) * face;   // v198: กระหม่อมขนฟูขึ้นอีกนิด หัวกลมขึ้น   // v158: ความยาวขนเท่า ๆ กันทั้งตัว (ไม่ยาวพิเศษจนลอย)   // v149: ขาขนแน่นยาวเกือบเท่าตัว   // v144: ขนบนหัวยาวขึ้น
         fm *= 1.0 - 0.45 * aEar;
         fm *= 1.0 - 0.5 * vCav;
-        fm *= 1.0 - (uShoe3D > 1.5 ? step(uZMid, position.z) : uShoe3D) * (1.0 - smoothstep(uHip * (uShoe3D > 1.5 ? 0.4 : 0.24), uHip * (uShoe3D > 1.5 ? 0.56 : 0.36), position.y));   // v327: นวม (=2) ขนสั้นลงถึงเหนือข้อมือนวม   // v191: ไม่มีขนทะลุรองเท้า
+        fm *= 1.0 - (uShoe3D > 1.5 ? step(uZMid, position.z) : uShoe3D) * (1.0 - smoothstep(uHip * (uShoe3D > 1.5 ? uGlvC : 0.24), uHip * (uShoe3D > 1.5 ? uGlvD : 0.36), position.y));   // v327: นวม (=2) ขนสั้นลงถึงเหนือข้อมือนวม   // v191: ไม่มีขนทะลุรองเท้า
         if (uHatCut.w < 1.5 && uHatHole > 1.5) {   // v191: ขนใกล้ขอบหมวกค่อย ๆ สั้นลง (ไม่แทงทะลุปีกหมวกเป็นจุด ๆ)
           vec3 hv = position - uHatC; float hl = length(hv);
           if (hl < 0.36 * uH) { vec3 hd = hv / max(hl, 1e-4); float sf = (atan(hd.z, hd.x) + 3.14159265) / 6.2831853 * 16.0; int s0 = int(floor(sf)) - (int(floor(sf)) / 16) * 16, s1 = s0 + 1 - ((s0 + 1) / 16) * 16;
@@ -2094,7 +2130,7 @@ vec3 ccsFoldN(vec3 n, vec4 f) { float c = cos(f.x), s = sin(f.x); return vec3(n.
       }),
       (w.setCoat = m),
       (w.setWear = (v) => {
-        ((d.uPat.value = v.body ? v.body.pat : 0),
+        ((d.uPat.value = v.body ? v.body.pat : 0), (d.uDeco.value = v.body?.deco ?? 0), v.body?.deco && typeof ccsDecoSet == "function" && ccsDecoSet(d, v.body.deco),
           v.body && (d.uShirt.value.set(v.body.c1), d.uShirt2.value.set(v.body.c2)),
           (d.uShoeOn.value = v.feet ? 1 : 0),
           v.feet && d.uShoe.value.set(v.feet),

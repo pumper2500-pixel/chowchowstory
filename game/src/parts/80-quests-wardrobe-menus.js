@@ -742,7 +742,7 @@
       "dw:kick_santa": { heat: 3 },
       "dw:kick_viking": { speed: 3 },
     },
-    oT = (i) => wC[i] ?? (i.startsWith("cc:") ? ccsHatStat[i.slice(3)] ?? { charm: 1 } : {}),
+    oT = (i) => (typeof CCS_STAT327 != "undefined" && CCS_STAT327[i]) || wC[i] || (i.startsWith("cc:") ? ccsHatStat[i.slice(3)] ?? { charm: 1 } : {}),
     A0 = (i) =>
       Object.entries(oT(i))
         .map(([e, t]) => `${rl[e].ic}+${t}`)

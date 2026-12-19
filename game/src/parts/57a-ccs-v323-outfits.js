@@ -348,17 +348,20 @@
   }
   // ---------- ของที่เท้า ----------
   function ccs323Glove(c) {   // นวมแดงมันวาว + ข้อมือขาว
-    let g = new J(), r = Math.max(c.w, c.d) * 1.0,
+    // v327: นวมเตี้ยลง — เดิมสูงเกือบเท่าขาทั้งขา (ข้อมือขาวไปจมในขนอก) · ตอนนี้ลูกนวมกลมป้อม ข้อมือขาวอยู่ช่วงขาที่โผล่พ้นขน
+    let G = { r: 0.82, sy: 0.8, cy: 1.5, ch: 0.42, cr: 0.74 },
+      g = new J(), r = Math.max(c.w, c.d) * G.r,
       m = ccs323Mat("glove", { color: 13108251, roughness: 0.32 }),
       wm = ccs323Mat("cuff", { color: 16053492, roughness: 0.7 }),
       b = new R(ccs323Geo("gloveB", () => new we(1, 18, 14)), m);
-    (b.scale.set(r, r * 0.86, r * 1.18), (b.position.y = r * 0.82), g.add(b));
+    (b.scale.set(r, r * G.sy, r * 1.18), (b.position.y = r * G.sy), g.add(b));
     let th = new R(ccs323Geo("gloveT", () => new we(1, 12, 10)), m);
-    (th.scale.set(r * 0.36, r * 0.36, r * 0.55), th.position.set(-c.side * r * 0.82, r * 0.95, r * 0.35), g.add(th));
+    (th.scale.set(r * 0.36, r * 0.36, r * 0.55), th.position.set(-c.side * r * 0.82, r * G.sy * 1.1, r * 0.35), g.add(th));
     let cf = new R(ccs323Geo("gloveC", () => new re(1, 1.05, 1, 16, 1, !0)), wm);
-    (cf.scale.set(r * 0.8, r * 0.75, r * 0.8), (cf.position.y = r * 1.85), g.add(cf));
+    (cf.scale.set(r * G.cr, r * G.ch, r * G.cr), (cf.position.y = r * G.cy), g.add(cf));
     let lc = new R(ccs323Geo("gloveL", () => new vt(1, 0.12, 6, 18)), wm);   // ขอบข้อมือพับหนา
-    ((lc.rotation.x = Math.PI / 2), lc.scale.set(r * 0.8, r * 0.8, r * 0.8), (lc.position.y = r * 2.22), g.add(lc));
+    ((lc.rotation.x = Math.PI / 2), lc.scale.set(r * G.cr, r * G.cr, r * G.cr), (lc.position.y = r * (G.cy + G.ch * 0.5)), g.add(lc));
+    g.userData.top = r * (G.cy + G.ch * 0.5);
     return g;
   }
   function ccs323Boot(c) {   // บูตดวงจันทร์: ขาว พองนุ่ม พื้นยางเทา ริ้วรอบข้อ
@@ -379,8 +382,10 @@
     let g = new J(), m = ccs323Mat("prajiad", { color: 12589598, roughness: 0.8 }),
       t = new R(ccs323Geo("prjT", () => ccs323Crumple(new vt(1, 0.2, 8, 24), 0.02, 6, 2)), m);
     ((t.rotation.x = Math.PI / 2), t.scale.setScalar(r), g.add(t));
-    let tl = new R(ccs323Geo("prjTail", () => new ee(0.022, 0.06, 0.008)), m);
-    (tl.position.set(0, -0.03, r * 1.05), (tl.rotation.x = 0.25), g.add(tl));
+    for (let k of [-1, 1]) {   // v327: ปลายผ้าสองชายห้อยลงข้างปม (เดิมเป็นแท่งยื่นออกข้าง)
+      let tl = new R(ccs323Geo("prjTail2", () => ccs323Crumple(new ee(0.018, 0.075, 0.006, 1, 4, 1), 0.004, 3, 5)), m);
+      (tl.position.set(k * 0.012, -0.038, r * 1.13), (tl.rotation.z = k * 0.22), (tl.rotation.x = 0.12), g.add(tl));
+    }
     return g;
   }
   // เรียกจาก qk() หลังชุดแฟนซีเดิม: s = ชุดที่ใส่ (R0), e = ของที่ใส่ทุกช่อง, t = ช่องใส่ของ, n = ข้อมูลรอบคอ, o = รองเท้า
@@ -429,15 +434,18 @@
       if (paws && pawS) {
         let la = i.uni?.uLegA?.value, hip = M?.hip ?? 0.41;
         paws.forEach((c, l) => {
+          let gr = Math.max(c.w, c.d);
           if (!c.front) return;
-          if (la?.[l]) {   // ประเจียดที่ต้นขาหน้า (ตามแกนขาจริง)
-            let q = la[l], f = (hip * 0.56 - hip * 0.12) / (hip * 0.48), b = ccs323Band(Math.max(c.w, c.d) * 0.66);
-            (b.position.set(q.x + (q.z - q.x) * f, hip * 0.56, q.y + (q.w - q.y) * f), pawS[l].add(b));
-          }
           if (!o) {
             let gl = ccs323Glove(c);
             (gl.position.set(c.x, c.y0 - 0.006, c.z + c.d * 0.06), pawS[l].add(gl));
             i.ud?.uShoe3D && i.chowF && (i.ud.uShoe3D.value = 2);   // v327: ขาหน้าในนวม — อุ้งเท้าเล็กลง ขนไม่ทะลุนวม
+            // v327: ประเจียดผูกทับขอบบนข้อมือนวม (เดิมอยู่สูงในขนอก มองไม่เห็น) · ปลายผ้าห้อยออกด้านนอก
+            let PJ = { u: 0.0, r: 0.58 }, bd = ccs323Band(gr * PJ.r);
+            (bd.position.set(c.x, c.y0 - 0.006 + gl.userData.top + gr * PJ.u, c.z + c.d * 0.06), (bd.rotation.y = c.x < 0 ? -Math.PI / 2 : Math.PI / 2), pawS[l].add(bd));
+          } else if (la?.[l]) {   // ใส่รองเท้าแทนนวม: ประเจียดที่ต้นขาหน้า
+            let q = la[l], f = (hip * 0.56 - hip * 0.12) / (hip * 0.48), bd = ccs323Band(gr * 0.66);
+            (bd.position.set(q.x + (q.z - q.x) * f, hip * 0.56, q.y + (q.w - q.y) * f), pawS[l].add(bd));
           }
         });
       }

@@ -1933,7 +1933,7 @@
         name: "เสื้อยืดแดง",
         icon: "👕",
         price: 120,
-        pat: 1,
+        pat: 1, deco: 1,
         c1: 14829119,
         c2: 16777215,
       },
@@ -1983,7 +1983,7 @@
         name: "เสื้อกันฝนเหลือง",
         icon: "🧥",
         price: 170,
-        pat: 1,
+        pat: 1, deco: 2,
         c1: 16765503,
         c2: 4163272,
       },
@@ -1993,7 +1993,7 @@
         name: "ฮู้ดดี้เขียวมิ้นต์",
         icon: "🟩",
         price: 190,
-        pat: 1,
+        pat: 1, deco: 3,
         c1: 8378548,
         c2: 16777215,
       },
@@ -2261,7 +2261,7 @@
       { key: "lifeguard", img: "dw-lifeguard", slot: "body", name: "ชุดไลฟ์การ์ดชายหาด", icon: "🛟", price: 260, pat: 19, c1: 14165547, c2: 16777215 },
       { key: "astro", img: "dw-astro", slot: "body", name: "ชุดนักบินอวกาศ", icon: "🚀", price: 380, pat: 20, c1: 15527923, c2: 15763492 },
       { key: "aloha", img: "dw-aloha", slot: "body", name: "เสื้อฮาวายลายชบา", icon: "🌺", price: 180, pat: 21, c1: 15297376, c2: 16752564 },
-      { key: "muaythai", img: "dw-muaythai", slot: "body", name: "ชุดนักมวยไทย", icon: "🥊", price: 300, pat: 22, c1: 13112350, c2: 15909198 },
+      { key: "muaythai", img: "dw-muaythai", slot: "body", name: "ชุดนักมวยไทย", icon: "🥊", price: 300, pat: 22, deco: 4, c1: 13112350, c2: 15909198 },
       {
         key: "col_sniff",
         slot: "neck",
@@ -2822,7 +2822,7 @@
       s = e.body?.startsWith("dw:") ? R0.find((r) => r.key === e.body.slice(3)) : void 0,
       o = e.feet?.startsWith("dw:") ? R0.find((r) => r.key === e.feet.slice(3)) : void 0;
     i.setWear?.({
-      body: s ? { pat: s.pat ?? 1, c1: s.c1, c2: s.c2 ?? 16777215 } : void 0,
+      body: s ? { pat: s.pat ?? 1, c1: s.c1, c2: s.c2 ?? 16777215, deco: s.deco } : void 0,
       feet: o?.shoe ? void 0 : o?.c1,
       shoeStyle: o?.pat ?? 0,
     });
@@ -2869,6 +2869,14 @@
         try { g = ccsGlass325(i, a, t.eyes?.userData.b0, n?.glassZ); } catch (er) { console.error("[ccs glass325]", er); }
         if (g) {
           t[r].add(g);
+          continue;
+        }
+      }
+      if (c.slot === "head" && a.startsWith("cc:") && typeof ccsHat327 == "function") {   // v327: หมวก 16 แบบทำใหม่ละเอียดตามภาพต้นแบบ
+        let hz = null;
+        try { hz = ccsHat327(i, a.slice(3), n); } catch (er) { console.error("[ccs hat327]", er); }
+        if (hz) {
+          t[r].add(hz);
           continue;
         }
       }
@@ -2933,23 +2941,12 @@
             f = l.zMid + 0.1;
           (h.position.set(0, c(f) + 0.1, f), (h.rotation.y = Math.PI), t.back.add(h));
         }
-        if (s.key === "folk_dino") {
-          let h = new X({ color: 16756782, roughness: 0.45 });
-          for (let f = 0; f < 5; f++) {
-            let d = 0.24 - f * 0.075,
-              u = 0.115 - Math.abs(f - 1.5) * 0.012,
-              p = new R(new yt(u * 0.55, u * 1.5, 4), h);
-            ((p.scale.z = 0.45), p.position.set(0, c(d) + u * 0.45, d), (p.rotation.x = -0.25), t.back.add(p));
-          }
-        }
+        // v327: หนามหลังไดโนแบบใหม่อยู่ใน ccsOutfit327 (57d)
       }
-      if (s.key === "folk_dino" && !e.neck && t.neck) {
-        let h = r0("Costume_12_03", 0.22, "center"),
-          f = n.ring[36];
-        (h.position.set(f.x, f.y - 0.02, 0.05), h.rotation.set(0.69, 0, 0), t.neck.add(h));
-      }
+      // v327: โบว์ชมพูใต้คางชุดไดโนถูกเอาออก (ชุดไดโนใช้ฮู้ดหัวไดโนแทน)
     }
     s && typeof ccsOutfit323 == "function" && ccsSafe(ccsOutfit323, i, { s, e, t, n, o });   // v323: ของประกอบชุดใหม่ 5 ชุด
+    s && typeof ccsOutfit327 == "function" && ccsSafe(ccsOutfit327, i, { s, e, t, n, o });   // v327: ฮู้ด ขนเฟอร์ ปกระบาย ชุดไดโน
     for (let r in t)
       t[r].traverse((a) => {
         a.isMesh && (a.renderOrder = 2);
@@ -5396,7 +5393,7 @@
         foodIcon: RT,
         crowd: Nn,
         SEATS: ua,
-        setPose: Io,
+        setPose: Io, items: () => _n, R0: () => R0,
         getPose: gp,
         PR: _p,
         solids: () => pt,
