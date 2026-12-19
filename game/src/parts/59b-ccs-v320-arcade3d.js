@@ -349,29 +349,9 @@
         sc.background = new ae(0x231a2e); sc.fog = new uc(0x231a2e, 6, 16);
         ccsArcLights(sc, 0xfff4e0, 0x2c2440, 1.2, 1.6, [1, 6, 3]);
         A.cam.position.set(0, 3.5, 2.9); A.cam.lookAt(0, -.25, -.15);
-        // อ่างพลาสติก
-        const blue = ccsArcMat(0x2f7fd6, .45);
-        const tub = ccsArcMesh(sc, new re(2.25, 2.05, .75, 64, 1, !0), new X({ color: 0x2f7fd6, roughness: .45, side: Ke }), 0, -.28, 0);
-        ccsArcMesh(sc, new vt(2.25, .07, 10, 64), blue, 0, .1, 0).rotation.x = Math.PI / 2;
-        const bottom = ccsArcTex(512, 512, (g, w, h) => {
-          g.fillStyle = "#3f8fcf"; g.fillRect(0, 0, w, h);
-          for (let i = 0; i < 420; i++) {
-            const r = 4 + Math.random() * 10; g.fillStyle = ["#7fa7c2", "#d9d2c2", "#a69c8c", "#5b7d99"][i % 4];
-            g.beginPath(); g.ellipse(Math.random() * w, Math.random() * h, r, r * .7, Math.random() * 3, 0, 7); g.fill();
-          }
-        });
-        A.bottom = ccsArcMesh(sc, new gt(2.08, 64), new X({ map: bottom, roughness: .9 }), 0, -.56, 0); A.bottom.rotation.x = -Math.PI / 2;
-        A.caust = ccsArcTex(256, 256, (g, w, h) => {
-          g.clearRect(0, 0, w, h); g.strokeStyle = "rgba(255,255,255,.55)"; g.lineWidth = 3;
-          for (let i = 0; i < 26; i++) { g.beginPath(); g.ellipse(Math.random() * w, Math.random() * h, 14 + Math.random() * 30, 10 + Math.random() * 22, Math.random() * 3, 0, 7); g.stroke(); }
-        });
-        A.caust.wrapS = A.caust.wrapT = 1000; A.caust.repeat.set(3, 3);
-        const cm = ccsArcMesh(sc, new gt(2.08, 64), new be({ map: A.caust, transparent: !0, opacity: .16, blending: $i, depthWrite: !1 }), 0, -.545, 0);
-        cm.rotation.x = -Math.PI / 2;
-        A.water = ccsArcMesh(sc, new gt(2.2, 64), new X({ color: 0x67c4ee, roughness: .06, metalness: .15, transparent: !0, opacity: .32, depthWrite: !1 }), 0, 0, 0);
-        A.water.rotation.x = -Math.PI / 2;
+        // v327: อ่างพลาสติกขอบม้วน พื้นลายแม่พิมพ์ แสงใต้น้ำ 2 ชั้น ผิวน้ำมีคลื่น โต๊ะไม้
+        ccsScoopTub(sc, A);
         // โต๊ะ โคม และชามรับปลา
-        ccsArcMesh(sc, new ee(7, .2, 5), ccsArcMat(0x6b4026, .8), 0, -.72, 0);
         for (let i = 0; i < 7; i++) {
           const lan = ccsArcMesh(sc, new we(.22, 16, 12), new be({ color: i % 2 ? 0xff5a3d : 0xffb347 }), -3 + i, 2.3 + Math.sin(i) * .15, -2.6);
           lan.scale.y = 1.25;
@@ -387,23 +367,19 @@
           const a = Math.random() * 6.28, r = Math.random() * 1.6;
           f.g.position.set(Math.cos(a) * r, -.18 - Math.random() * .25, Math.sin(a) * r);
           f.dir = Math.random() * 6.28; f.ph = Math.random() * 6; f.T = T; f.alive = !0; f.depth = f.g.position.y;
+          f.sh = ccsScoopShadow(sc, T.size);
           sc.add(f.g); A.fish.push(f);
         }
-        // สวิงกระดาษ
-        const poi = new J(); sc.add(poi);
-        ccsArcMesh(poi, new vt(.28, .025, 8, 40), ccsArcMat(0xff6fa3, .4)).rotation.x = Math.PI / 2;
-        const handle = ccsArcMesh(poi, new ee(.06, .03, .55), ccsArcMat(0xff6fa3, .4), 0, .03, .55); handle.rotation.x = -.35;
-        A.paperMat = new X({ color: 0xffffff, roughness: .9, transparent: !0, opacity: .9, side: Ke });
-        A.paper = ccsArcMesh(poi, new gt(.27, 40), A.paperMat); A.paper.rotation.x = -Math.PI / 2;
-        A.hole = ccsArcMesh(poi, new gt(.14, 24), new be({ color: 0x67c4ee, transparent: !0, opacity: .9 }), 0, .003, 0); A.hole.rotation.x = -Math.PI / 2; A.hole.visible = !1;
+        // v327: ที่ตักกระดาษแบบจริง (ขอบพลาสติก กระดาษสา ด้ามมีร่อง)
+        const poi = ccsScoopPoi(sc, A);
         A.poi = poi; A.poiY = .3; A.paperHP = 100; A.caught = []; A.tickets = 0; A.dur = 45; A.prev = new H();
         poi.position.set(0, .3, 0);
-        A.onDown = () => { if (!A.torn) { A.dip = !0; ke("splash"); } };
-        A.onUp = () => { if (A.dip) { A.dip = !1; ccsScoopLift(A); } };
+        A.onDown = () => { if (!A.torn) { A.dip = !0; ke("splash"); ccsScoopRipple(A, A.poi.position.x, A.poi.position.z, 1); } };
+        A.onUp = () => { if (A.dip) { A.dip = !1; ccsScoopRipple(A, A.poi.position.x, A.poi.position.z, 1.2); ccsScoopLift(A); } };
       },
       step(A, dt) {
         const t = A.t;
-        A.caust.offset.set(t * .03, t * .02);
+        ccsScoopWaterTick(A, dt);
         const target = ccsArcRay(A, ccsScoopGame.pl ??= new xo(new H(0, 1, 0), 0));
         if (target) {
           const r = Math.hypot(target.x, target.z), max = 1.92;
@@ -420,11 +396,12 @@
         const under = A.poiY < -.05;
         if (under && !A.torn && !A.done) {
           A.paperHP -= dt * (7 + Math.max(0, speed - .8) * 16);
-          A.paperMat.color.setRGB(.92, .95, .97); A.paperMat.opacity = .55 + A.paperHP / 100 * .3;
           if (A.paperHP <= 0) ccsScoopTear(A);
+          if (speed > 1.2 && Math.random() < dt * 6) ccsScoopRipple(A, A.poi.position.x, A.poi.position.z, .6);
         }
+        ccsScoopPaperTick(A, dt, under);
         for (const f of A.fish) {
-          if (!f.alive) { if (f.fly) ccsScoopFly(A, f, dt); continue; }
+          if (!f.alive) { if (f.fly) ccsScoopFly(A, f, dt); ccsScoopShadowTick(f); continue; }
           const p = f.g.position, d = Math.hypot(p.x - A.poi.position.x, p.z - A.poi.position.z);
           let want = f.dir + Math.sin(t * .7 + f.ph) * .6;
           let sp = f.T.sp * (.6 + .4 * Math.sin(t * 1.3 + f.ph));
@@ -432,12 +409,12 @@
           const r = Math.hypot(p.x, p.z);
           if (r > 1.75) want = Math.atan2(-p.z, -p.x) + Math.sin(f.ph) * .5;
           let diff = ((want - f.dir + Math.PI) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2) - Math.PI;
-          f.dir += diff * Math.min(1, dt * 2.4);
+          const turn = diff * Math.min(1, dt * 2.4);
+          f.dir += turn;
           p.x += Math.cos(f.dir) * sp * dt; p.z += Math.sin(f.dir) * sp * dt;
           p.y = f.depth + Math.sin(t * 1.1 + f.ph) * .05;
-          f.g.rotation.y = -f.dir;
-          f.tail.rotation.y = Math.sin(t * (8 + sp * 6) + f.ph) * .55;
-          f.g.rotation.z = Math.sin(t * 3 + f.ph) * .05;
+          ccsScoopSwim(f, dt, sp, turn / Math.max(dt, 1e-3) * .1);
+          ccsScoopShadowTick(f);
         }
         const left = Math.max(0, A.dur - A.t);
         A.status.textContent = "🎟 " + A.tickets + " ใบ · 🐟 " + A.caught.length + " ตัว · 📄 " + Math.max(0, Math.round(A.paperHP)) + "% · ⏱ " + Math.ceil(left);
@@ -449,19 +426,8 @@
       },
     });
   }
-  function ccsScoopFish(T) {
-    const g = new J(), s = T.size, body = ccsArcMat(T.body, .35, { emissive: T.body, emissiveIntensity: .08 }), spot = ccsArcMat(T.spot, .4);
-    const b = ccsArcMesh(g, new we(.1, 18, 12), body); b.scale.set(1.5 * s, .62 * s, .72 * s);
-    for (const [x, zz, r] of [[.04, .02, .05], [-.05, -.02, .045]]) { const m = ccsArcMesh(g, new we(r * s, 10, 8), spot, x * s, .04 * s, zz * s); m.scale.y = .5; }
-    const tail = new J(); tail.position.x = -.14 * s; g.add(tail);
-    const fin = new gt(.15 * s, 14, Math.PI - .75, 1.5), finMat = ccsArcMat(T.spot, .5, { side: Ke, transparent: !0, opacity: .8 });
-    for (const e of [-1, 1]) { const m = ccsArcMesh(tail, fin, finMat, .02 * s, e * .012 * s, 0); m.rotation.set(-Math.PI / 2 + e * .25, 0, 0); }
-    for (const e of [-1, 1]) { const m = ccsArcMesh(g, new gt(.06 * s, 10, -1, 1.4), finMat, 0, -.01, e * .06 * s); m.rotation.set(-Math.PI / 2, 0, e > 0 ? -2.4 : 2.4 - Math.PI); }
-    for (const e of [-1, 1]) {
-      const eye = ccsArcMesh(g, new we((T.eyes ? .028 : .016) * s, 10, 8), ccsArcMat(T.eyes ? 0x111111 : 0x0d0d0d, .2), .12 * s, .025 * s, e * (T.eyes ? .07 : .055) * s);
-      if (T.eyes) eye.scale.set(.8, 1, 1);
-    }
-    return { g, tail };
+  function ccsScoopFish(T) {   // v327: ใช้ปลาสมจริงชุดเดียวกับตู้กระจก (59g)
+    return ccsScoopFishV3(T);
   }
   function ccsScoopLift(A) {
     if (A.torn || A.done) return;
@@ -488,12 +454,13 @@
     const u = Math.min(1, fl.t / .7), to = new H(2.55 + (A.caught.indexOf(f) % 3 - 1) * .12, -.34, 1.05);
     const p = fl.from.clone().lerp(to, u); p.y += Math.sin(u * Math.PI) * .9;
     f.g.position.copy(p); f.g.rotation.z = u * 6; f.tail.rotation.y = Math.sin(fl.t * 30) * .6;
+    if (f.wag) { f.wag.value += dt * 34; f.amp.value = .16 * (1 - u * .6); }   // v327: ปลาดิ้นตัวงอระหว่างถูกตักขึ้น
     if (u >= 1) { f.fly = null; f.g.rotation.z = 0; f.g.scale.setScalar(.55); }
   }
   function ccsScoopTear(A) {
     if (A.torn) return;
     A.torn = !0; A.paperHP = 0; A.dip = !1;
-    A.hole.visible = !0; A.paperMat.opacity = .5;
+    A.hole.visible = !0; ccsScoopTornLook(A);
     ke("nope");
   }
   function ccsScoopEnd(A) {

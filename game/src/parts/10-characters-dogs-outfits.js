@@ -841,6 +841,8 @@ vObj = position;`,
         uFurVel: { value: new H() },
         uColN: { value: new Kt(0, 0, 1, 0) },   // v190: แหวกขนใต้ปลอกคอ/ผ้าพันคอ (แกนคอ xyz · ครึ่งความกว้าง w · 0 = ปิด)
         uColC: { value: new H() },
+        uHbN: { value: new Kt(0, 1, 0, 0) },   // v327: แหวกขนใต้มงคล/ผ้าคาดหัว (แกนวง xyz · ครึ่งความกว้าง w · w=0 = ปิด)
+        uHbC: { value: new H() },
         uHatCut: { value: new Kt(0, 1, 0, 2) },   // v188: ตัดขนใต้หมวก (แกนหมวก xyz · cos มุมคลุม w · w≥1.5 = ปิด)
         uHatC: { value: new H(s.headX ?? 0, 0.71 * (s.H / 1.15) + 0.19 * s.H, 0.33 * (s.H / 1.15) + 0.07 * s.L) },
         uHatHole: { value: 2 },
@@ -889,7 +891,7 @@ vObj = position;`,
 varying float vFm, vRear;
 #endif
 uniform vec3 uMuzzleInk; uniform float uRecolor, uChow, uNoseY, uNoseZ, uH, uL, uHip, uZF, uZB, uZMid, uTailZ, uTailY, uTailY1, uPat, uShoeOn, uShoeStyle, uDirt, uWet, uWetY, uShellK, uFurDen, uFurFlat; uniform vec3 uDark, uLight, uShirt, uShirt2, uShoe, uNose3, uEyeL, uEyeR; varying float vCav; uniform vec3 uWrk; varying vec3 vPosM; varying float vMouth; varying vec4 vFix; varying float vJawS; float browShV = 0.0;
-uniform float uJaw; uniform vec4 uHatCut, uColN; uniform vec3 uHatC, uLidC, uColC; uniform float uHatHole, uBlink, uChinK, uChinF; uniform float uHatSec[16];
+uniform float uJaw; uniform vec4 uHatCut, uColN, uHbN; uniform vec3 uHatC, uLidC, uColC, uHbC; uniform float uHatHole, uBlink, uChinK, uChinF; uniform float uHatSec[16];
 vec3 ccsLidE = vec3(0.0); float ccsGarW = 0.0, ccsGarR = 0.88; vec2 ccsGarD = vec2(0.0); vec3 ccsGarS = vec3(0.0);
 uniform vec3 uBelly; uniform float uPhase, uAmp;   // v323: จังหวะก้าว → รอยพับผ้าขยับตามการเดิน
 ${ccsWearGL}
@@ -1455,6 +1457,7 @@ vec3 ccsBumpN(vec3 sp, vec3 sn, vec2 dH, float fd) {   // v188: ผิวผ้�
           if (uPat > 0.5 && ccsWearM(vPosM, 0.006) > 0.5) discard;   // v188: ใต้เสื้อไม่มีขน — ส่วนที่ไม่ได้ใส่เสื้อ (หัว ขา หาง แผงคอ) ขนฟูครบเหมือนตอนไม่ใส่
           #ifndef CCS_TAIL
           if (uColN.w > 0.0) { vec3 cv = vPosM - uColC; float ax = dot(cv, uColN.xyz); if (abs(ax) < uColN.w && length(cv - ax * uColN.xyz) < 0.6 * uH) discard; }   // v190: ขนแหวกใต้ปลอกคอ เห็นปลอกคอชัด
+          if (uHbN.w > 0.0) { vec3 bv = vPosM - uHbC; float bx = dot(bv, uHbN.xyz); if (abs(bx) < uHbN.w * (0.35 + 0.65 * uShellK) && length(bv - bx * uHbN.xyz) < 0.55 * uH) discard; }   // v327: ขนแหวกเป็นร่องใต้เชือกมงคล (เชือกแนบหัวจริง ไม่จมขน)
           if (uHatCut.w < 1.5) { vec3 hv = vPosM - uHatC, hd = normalize(hv); if (length(hv) < 0.33 * uH) {
             if (uHatHole < 1.5) { if (dot(hd, uHatCut.xyz) > uHatCut.w && hd.z < uHatHole) discard; }
             else { float sf = (atan(hd.z, hd.x) + 3.14159265) / 6.2831853 * 16.0; int s0 = int(floor(sf)) - (int(floor(sf)) / 16) * 16, s1 = s0 + 1 - ((s0 + 1) / 16) * 16;
@@ -1633,7 +1636,7 @@ vec3 ccsFoldN(vec3 n, vec4 f) { float c = cos(f.x), s = sin(f.x); return vec3(n.
             vec4 la = li == 0 ? uLegA[0] : li == 1 ? uLegA[1] : li == 2 ? uLegA[2] : uLegA[3];
             float lf = clamp((position.y - uHip * 0.12) / (uHip * 0.48), -0.3, 1.6);
             vec2 lc = mix(la.xy, la.zw, lf);
-            float shK = uShoe3D * (1.0 - smoothstep(uHip * 0.2, uHip * 0.34, position.y));   // v191: ในรองเท้า — อุ้งเท้าเล็กลงให้อยู่ในรองเท้าทั้งหมด
+            float gv = step(1.5, uShoe3D), shK = (gv > 0.5 ? float(li < 2) : uShoe3D) * (1.0 - smoothstep(uHip * mix(0.2, 0.3, gv), uHip * mix(0.34, 0.46, gv), position.y));   // v327: uShoe3D=2 → เฉพาะขาหน้า (นวมมวย)   // v191: ในรองเท้า — อุ้งเท้าเล็กลงให้อยู่ในรองเท้าทั้งหมด
             off.xz += (position.xz - lc) * mix(0.45 * lT, -0.22, shK) * step(0.001, abs(la.x) + abs(la.y));
             off.y -= shK * max(position.y - uHip * 0.02, 0.0) * 0.25;
           }
@@ -1682,7 +1685,7 @@ vec3 ccsFoldN(vec3 n, vec4 f) { float c = cos(f.x), s = sin(f.x); return vec3(n.
         float fm = min(1.15 + 0.3 * hw * top * (1.0 - front), 0.8 + 0.2 * legM + 0.2 * mane + 0.55 * hw * top * (1.0 - front)) * face;   // v198: กระหม่อมขนฟูขึ้นอีกนิด หัวกลมขึ้น   // v158: ความยาวขนเท่า ๆ กันทั้งตัว (ไม่ยาวพิเศษจนลอย)   // v149: ขาขนแน่นยาวเกือบเท่าตัว   // v144: ขนบนหัวยาวขึ้น
         fm *= 1.0 - 0.45 * aEar;
         fm *= 1.0 - 0.5 * vCav;
-        fm *= 1.0 - uShoe3D * (1.0 - smoothstep(uHip * 0.24, uHip * 0.36, position.y));   // v191: ไม่มีขนทะลุรองเท้า
+        fm *= 1.0 - (uShoe3D > 1.5 ? step(uZMid, position.z) : uShoe3D) * (1.0 - smoothstep(uHip * (uShoe3D > 1.5 ? 0.4 : 0.24), uHip * (uShoe3D > 1.5 ? 0.56 : 0.36), position.y));   // v327: นวม (=2) ขนสั้นลงถึงเหนือข้อมือนวม   // v191: ไม่มีขนทะลุรองเท้า
         if (uHatCut.w < 1.5 && uHatHole > 1.5) {   // v191: ขนใกล้ขอบหมวกค่อย ๆ สั้นลง (ไม่แทงทะลุปีกหมวกเป็นจุด ๆ)
           vec3 hv = position - uHatC; float hl = length(hv);
           if (hl < 0.36 * uH) { vec3 hd = hv / max(hl, 1e-4); float sf = (atan(hd.z, hd.x) + 3.14159265) / 6.2831853 * 16.0; int s0 = int(floor(sf)) - (int(floor(sf)) / 16) * 16, s1 = s0 + 1 - ((s0 + 1) / 16) * 16;

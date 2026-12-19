@@ -2816,6 +2816,7 @@
     for (let r in t) t[r].clear();
     (i.ud?.uHatCut && (i.ud.uHatCut.value.set(0, 1, 0, 2), (i.ud.uHatHole.value = 2)), (i.ccsHatEar = 0));
     i.ud?.uColN && (i.ud.uColN.value.w = 0);
+    i.ud?.uHbN && (i.ud.uHbN.value.w = 0);
     t.neck?.userData.q0 && i.chowF && (t.neck.position.copy(t.neck.userData.b0), t.neck.quaternion.copy(t.neck.userData.q0), t.neck.updateMatrix());   // v190: วัดรอบคอในท่าตั้งต้นเสมอ
     let n = Jg(i),
       s = e.body?.startsWith("dw:") ? R0.find((r) => r.key === e.body.slice(3)) : void 0,

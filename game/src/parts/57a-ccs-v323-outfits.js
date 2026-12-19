@@ -124,6 +124,102 @@
     g.scale.setScalar(sc);
     return g;
   }
+  // v327: มงคลวัดตามหัวจริง — หาขอบผิวหัวรอบวง (72 ทิศ) จากโมเดลตัวน้อง แล้ววางเชือกแนบผิวพอดี
+  //   + แหวกขนใต้เชือกเป็นร่อง (uHbN) → เชือกเห็นรอบหัวทุกมุม ไม่จมขน · หางมงคลห้อยจากจุดหลังหัว
+  // v327: ตำแหน่งผิวหัวหลังเชเดอร์ทำหัวฟูกลม (สูตรเดียวกับ vertex shader ของตัวน้อง: พองรอบแกน + ดึงเป็นลูกบอล)
+  function ccs327Skin(i, P, k, out) {
+    let G = i.poseMesh.userData.ccsG, U = (n) => (i.uni?.[n] ?? i.ud?.[n])?.value,
+      uH = G.H, uL = G.L, uHX = G.headX ?? 0, nk = U("uNeck"), uPuff = U("uPuff") ?? 0.075, uHip = G.hip ?? 0.41 * uH, uZB = G.zB ?? -0.5 * uL, uNoseZ = G.noseZ,
+      ss = (a, b, x) => { let t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); },
+      x = P.getX(k), y = P.getY(k), z = P.getZ(k), aE = i.poseMesh.geometry.attributes.aEar?.getX(k) ?? 0,
+      hc = [uHX, nk.y + 0.19 * uH, nk.z + 0.07 * uL],
+      sa = [0, uHip * 1.25, uZB + 0.05 * uL], sb = [0, nk.y - 0.02 * uH, nk.z - 0.02 * uL],
+      ab = [sb[0] - sa[0], sb[1] - sa[1], sb[2] - sa[2]],
+      tt = Math.min(1, Math.max(0, ((x - sa[0]) * ab[0] + (y - sa[1]) * ab[1] + (z - sa[2]) * ab[2]) / (ab[0] ** 2 + ab[1] ** 2 + ab[2] ** 2))),
+      sp = [sa[0] + ab[0] * tt, sa[1] + ab[1] * tt, sa[2] + ab[2] * tt],
+      hw = ss(nk.z - 0.06 * uL, nk.z + 0.1 * uL, z) * ss(nk.y - 0.16 * uH, nk.y + 0.04 * uH, y),
+      legM = ss(uHip * 0.15, uHip, y),
+      mane = Math.exp(-(((z - (nk.z - 0.03 * uL)) / (0.16 * uL)) ** 2)) * ss(uHip * 0.6, uHip * 1.3, y),
+      sBody = uPuff * (3 + 2.8 * mane) * (0.55 + 0.45 * legM),
+      top = ss(hc[1] - 0.02 * uH, hc[1] + 0.2 * uH, y), front = ss(hc[2] + 0.04 * uL, uNoseZ, z),
+      sHead = uPuff * (1.8 + 1.4 * top * (1 - front)), f = (sBody + (sHead - sBody) * hw) * (1 - 0.45 * aE),
+      anc = [sp[0] + (hc[0] - sp[0]) * hw, sp[1] + (hc[1] - sp[1]) * hw, sp[2] + (hc[2] - sp[2]) * hw],
+      o = [(x - anc[0]) * f, (y - anc[1]) * f, (z - anc[2]) * f];
+    o[2] -= hw * front * 0.035 * uL * ss(0, 1, 1 - top);
+    o[1] *= legM + (1 - legM) * hw;
+    let rv = [x - hc[0], y - hc[1], z - hc[2]], rl = Math.max(Math.hypot(...rv), 1e-4),
+      chk = front * (1 - ss(0.07 * uL, 0.15 * uL, Math.abs(x - uHX))),
+      sph = hw * (1 - chk) * ss(hc[1] - 0.24 * uH, hc[1], y) * 0.65;
+    for (let c = 0; c < 3; c++) o[c] += ((rv[c] / rl) * 0.25 * uH - rv[c]) * sph;
+    return out.set(x + o[0], y + o[1], z + o[2]);
+  }
+  function ccs327Mongkol(i, sc, up, fwd, tilt) {
+    let pm = i.poseMesh, P = pm?.geometry?.attributes?.position, t = i.slots?.head, b0 = t?.userData.b0;
+    if (!i.chowF || !P || !b0 || !t.userData.q0) return null;
+    let C = new H(CCS_HC[0] * sc, (CCS_HC[1] + up) * sc, (CCS_HC[2] + fwd) * sc),
+      N = new H(0, Math.cos(tilt), Math.sin(tilt)),
+      e1 = new H(1, 0, 0), e2 = new H().crossVectors(e1, N).normalize(),
+      K = 72, rad = new Float32Array(K).fill(-1), v = new H(), band = 0.02 * sc, lim = 0.5 * sc, rs0 = 0, rn0 = 0;
+    for (let k = 0; k < P.count; k++) {
+      ccs327Skin(i, P, k, v).sub(C);
+      let d = v.dot(N);
+      if (Math.abs(d) > band || v.length() > lim) continue;
+      (rs0 += (P.getX(k) - C.x) * N.x + (P.getY(k) - C.y) * N.y + (P.getZ(k) - C.z) * N.z), rn0++;   // ระดับเดียวกันในโมเดลก่อนพอง (ใช้แหวกขน)
+      let x = v.dot(e1), z = v.dot(e2), a = Math.floor(((Math.atan2(z, x) + Math.PI) / (2 * Math.PI)) * K) % K, r = Math.hypot(x, z);
+      r > rad[a] && (rad[a] = r);
+    }
+    let got = 0;
+    for (let k = 0; k < K; k++) rad[k] > 0 && got++;
+    if (got < K * 0.4) return null;
+    for (let k = 0; k < K; k++) if (rad[k] < 0) {   // ทิศที่ไม่มีจุด: เติมจากเพื่อนบ้านสองข้าง
+      let a = 1, b = 1;
+      while (rad[(k - a + K) % K] < 0) a++;
+      while (rad[(k + b) % K] < 0) b++;
+      rad[k] = (rad[(k - a + K) % K] * b + rad[(k + b) % K] * a) / (a + b);
+    }
+    let sm = new Float32Array(K);
+    for (let p2 = 0; p2 < 2; p2++) {   // เกลี่ยให้วงเรียบ (ไม่หยักตามรอยพับขน) แต่ไม่ยุบเข้าในหัว
+      for (let k = 0; k < K; k++) sm[k] = Math.max(rad[k], (rad[(k + K - 2) % K] + 2 * rad[(k + K - 1) % K] + 3 * rad[k] + 2 * rad[(k + 1) % K] + rad[(k + 2) % K]) / 9);
+      rad.set(sm);
+    }
+    let tr = 0.026 * sc, inv = new Oe().compose(b0, t.userData.q0, new H(1, 1, 1)).invert(), pts = [];
+    for (let k = 0; k < K; k += 2) {
+      let a = ((k + 0.5) / K) * 2 * Math.PI - Math.PI, r = rad[k] + tr * 0.8;
+      pts.push(C.clone().addScaledVector(e1, Math.cos(a) * r).addScaledVector(e2, Math.sin(a) * r).applyMatrix4(inv));
+    }
+    let lo = ccs323Lo(), seg = lo ? 140 : 260, rs = lo ? 7 : 10,
+      geo = new Yi(new Xi(pts, !0, "centripetal"), seg, tr, rs, !0),
+      Pp = geo.attributes.position, Nn = geo.attributes.normal, U = geo.attributes.uv, col = [], tw = 34;
+    for (let k = 0; k < Pp.count; k++) {   // เชือกถักสองเกลียว: ร่องเกลียวนูน-เว้า + สีแดงสลับขาว
+      let u = U.getX(k), w = U.getY(k), ph = (u * tw + w * 2) % 1, bump = Math.abs(Math.sin(Math.PI * 2 * (u * tw + w * 2))) - 0.6;
+      (Pp.setXYZ(k, Pp.getX(k) + Nn.getX(k) * bump * tr * 0.22, Pp.getY(k) + Nn.getY(k) * bump * tr * 0.22, Pp.getZ(k) + Nn.getZ(k) * bump * tr * 0.22));
+      let red = ph < 0.5, sh = 0.86 + 0.14 * Math.sin(Math.PI * ((ph * 2) % 1));
+      col.push(...(red ? [0.78 * sh, 0.06 * sh, 0.09 * sh] : [0.96 * sh, 0.93 * sh, 0.88 * sh]));
+    }
+    (geo.setAttribute("color", new Fe(col, 3)), geo.computeVertexNormals());
+    let g = new J(), m = ccs323Mat("mongkol", { vertexColors: !0, roughness: 0.72 }), ring = new R(geo, m);
+    g.add(ring);
+    // หางมงคล: จุดหลังสุดของวง ห้อยลงสองเส้น ปลายมีพู่เล็ก
+    let ab = Math.floor(K * 0.25), bk = C.clone().addScaledVector(e2, -(rad[ab] + tr * 0.8)).applyMatrix4(inv),
+      tail = new J();
+    tail.position.copy(bk);
+    for (let s2 of [-1, 1]) {
+      let crv = new Xi([new H(s2 * 0.012 * sc, 0, 0), new H(s2 * 0.03 * sc, -0.07 * sc, -0.035 * sc), new H(s2 * 0.045 * sc, -0.17 * sc, -0.05 * sc), new H(s2 * 0.05 * sc, -0.27 * sc, -0.035 * sc)]),
+        tg = new Yi(crv, lo ? 12 : 24, tr * 0.62, lo ? 5 : 8, !1), tc = [], TU = tg.attributes.uv;
+      for (let k = 0; k < tg.attributes.position.count; k++) { let ph = (TU.getX(k) * 9 + TU.getY(k) * 2) % 1; tc.push(...(ph < 0.5 ? [0.78, 0.06, 0.09] : [0.96, 0.93, 0.88])); }
+      tg.setAttribute("color", new Fe(tc, 3));
+      tail.add(new R(tg, m));
+      let knot = new R(ccs323Geo("mkKnot", () => ccs323Crumple(new we(1, 10, 8), 0.12, 5, 3)), ccs323Mat("mongkolW", { color: 15723998, roughness: 0.85 }));
+      (knot.scale.setScalar(tr * 1.25), knot.position.set(s2 * 0.05 * sc, -0.275 * sc, -0.035 * sc), tail.add(knot));
+    }
+    let kb = new R(ccs323Geo("mkBind", () => new we(1, 10, 8)), m);   // ปมผูกตรงที่หางออกจากวง
+    (kb.scale.set(tr * 1.6, tr * 1.3, tr * 1.3), tail.add(kb));
+    g.add(tail);
+    g.userData.tail = tail;
+    let u2 = i.ud;
+    u2?.uHbN && (u2.uHbN.value.set(N.x, N.y, N.z, tr * 1.45), u2.uHbC.value.copy(C).addScaledVector(N, rn0 ? rs0 / rn0 : 0));
+    return g;
+  }
   // ---------- ของที่คอ (ติดผิวตัวน้องผ่าน ccsSkinAcc) ----------
   function ccs323Kerchief(n) {   // ผ้าพันคอเชฟแดง ผูกปมหน้า ชายผ้าสองแฉก
     let g = new J(), m = ccs323Mat("kerchief", { color: 13840682, roughness: 0.82 });
@@ -252,7 +348,7 @@
   }
   // ---------- ของที่เท้า ----------
   function ccs323Glove(c) {   // นวมแดงมันวาว + ข้อมือขาว
-    let g = new J(), r = Math.max(c.w, c.d) * 0.78,
+    let g = new J(), r = Math.max(c.w, c.d) * 1.0,
       m = ccs323Mat("glove", { color: 13108251, roughness: 0.32 }),
       wm = ccs323Mat("cuff", { color: 16053492, roughness: 0.7 }),
       b = new R(ccs323Geo("gloveB", () => new we(1, 18, 14)), m);
@@ -260,7 +356,9 @@
     let th = new R(ccs323Geo("gloveT", () => new we(1, 12, 10)), m);
     (th.scale.set(r * 0.36, r * 0.36, r * 0.55), th.position.set(-c.side * r * 0.82, r * 0.95, r * 0.35), g.add(th));
     let cf = new R(ccs323Geo("gloveC", () => new re(1, 1.05, 1, 16, 1, !0)), wm);
-    (cf.scale.set(r * 0.72, r * 0.5, r * 0.72), (cf.position.y = r * 1.75), g.add(cf));
+    (cf.scale.set(r * 0.8, r * 0.75, r * 0.8), (cf.position.y = r * 1.85), g.add(cf));
+    let lc = new R(ccs323Geo("gloveL", () => new vt(1, 0.12, 6, 18)), wm);   // ขอบข้อมือพับหนา
+    ((lc.rotation.x = Math.PI / 2), lc.scale.set(r * 0.8, r * 0.8, r * 0.8), (lc.position.y = r * 2.22), g.add(lc));
     return g;
   }
   function ccs323Boot(c) {   // บูตดวงจันทร์: ขาว พองนุ่ม พื้นยางเทา ริ้วรอบข้อ
@@ -324,8 +422,8 @@
     if (k === "aloha") !e.neck && t.neck && n && (t.neck.add(ccs323Lei(n)), ccsColBand(i, 0.03));
     if (k === "muaythai") {
       if (!e.head && t.head) {
-        let h = ccs323Mongkol(sc);
-        (h.position.copy(ccs323HeadAt(i, n, 0.05, -0.02)), (h.rotation.x = -0.16), t.head.add(h));
+        let h = ccs327Mongkol(i, sc, 0.05, -0.02, -0.24);
+        h ? t.head.add(h) : ((h = ccs323Mongkol(sc)), h.position.copy(ccs323HeadAt(i, n, 0.05, -0.02)), (h.rotation.x = -0.16), t.head.add(h));
         ccs323AddSway(h.userData.tail, i, 0.18, "x", 0.8);
       }
       if (paws && pawS) {
@@ -338,7 +436,8 @@
           }
           if (!o) {
             let gl = ccs323Glove(c);
-            (gl.position.set(c.x, c.y0 - 0.004, c.z + c.d * 0.04), pawS[l].add(gl));
+            (gl.position.set(c.x, c.y0 - 0.006, c.z + c.d * 0.06), pawS[l].add(gl));
+            i.ud?.uShoe3D && i.chowF && (i.ud.uShoe3D.value = 2);   // v327: ขาหน้าในนวม — อุ้งเท้าเล็กลง ขนไม่ทะลุนวม
           }
         });
       }

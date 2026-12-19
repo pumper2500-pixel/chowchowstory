@@ -58,6 +58,7 @@
       { base: "#f25a14", spots: ["#ff8a2a"], belly: "#ffc890" },                   // ปลาทองส้ม
       { base: "#262226", spots: ["#e8e2d8", "#d8431f"], belly: "#d9d2c6" },        // โชว่า ดำแดงขาว
       { base: "#fbfaf6", spots: ["#f08a1e"], belly: "#ffffff" },                   // ขาวส้ม
+      { base: "#16131a", spots: ["#2b2531", "#0c0a0e"], belly: "#3a3440" },        // v327: เดเมกิ้นดำ (มินิเกมตักปลา)
     ];
     ccsFishTex = kinds.map((k, n) => {
       const cv = document.createElement("canvas"); cv.width = 256; cv.height = 128;
@@ -117,9 +118,9 @@
   }
   var _shapeOf = null, _shapeGeo = null;
   function ccsFishCtors() { _shapeOf = mn; _shapeGeo = Is; return true; }   // THREE.Shape / ShapeGeometry (ชื่อย่อใน build)
-  function ccsMakeFish(L, kind, lite) {
+  function ccsMakeFish(L, kind, lite, opt) {   // v327: opt = { skin, flowy, bigEyes } ใช้ในมินิเกมตักปลา
     ccsFishCtors();
-    const skins = ccsFishSkins(), skin = skins[kind % skins.length];
+    const skins = ccsFishSkins(), skin = skins[opt?.skin ?? kind % 6];
     const fish = new J(), wag = { value: 0 }, amp = { value: 0 };
     // ลำตัว: ทรงรีหัวมน ท้ายเรียวลง แล้วโค้งตัวด้วย shader ตามจังหวะว่าย
     const geo = new we(1, lite ? 14 : 22, lite ? 10 : 14);
@@ -135,16 +136,17 @@
     const mat = new X({ map: skin.tex, roughness: .36, metalness: .08 });
     if (!lite) {
       mat.onBeforeCompile = (s) => {
-        s.uniforms.uWag = wag; s.uniforms.uAmp = amp;
-        s.vertexShader = "uniform float uWag, uAmp;\n" + s.vertexShader.replace("#include <begin_vertex>", `#include <begin_vertex>
-          { float k = clamp(.5 - transformed.x / ${(L).toFixed(4)}, 0.0, 1.2);   // 0 ที่หัว → 1 ที่โคนหาง
+        s.uniforms.uWag = wag; s.uniforms.uAmp = amp; s.uniforms.uLen = { value: L };   // v327: ความยาวเป็น uniform (เดิมฝังในโค้ด shader ทำให้ปลาทุกตัวใช้ความยาวของตัวแรก)
+        s.vertexShader = "uniform float uWag, uAmp, uLen;\n" + s.vertexShader.replace("#include <begin_vertex>", `#include <begin_vertex>
+          { float k = clamp(.5 - transformed.x / uLen, 0.0, 1.2);   // 0 ที่หัว → 1 ที่โคนหาง
             transformed.z += sin(uWag - k * 2.4) * uAmp * k * k; }`);
       };
-      mat.customProgramCacheKey = () => "ccsFish325";
+      mat.customProgramCacheKey = () => "ccsFish327";
     }
     const body = new R(geo, mat); body.castShadow = false; fish.add(body);
+    body.userData.ccsBend = { wag, amp, L };
     const finMat = new X({ color: skin.fin, map: ccsFinTex(), transparent: true, opacity: .78, side: Ke, depthWrite: false, roughness: .5 });
-    const flowy = kind === 3 || kind === 5;
+    const flowy = opt?.flowy ?? (kind === 3 || kind === 5);
     // หาง: แกนหมุนที่โคนหาง ส่ายตามลำตัว
     const tailPivot = new J(); tailPivot.position.x = -L * .47; fish.add(tailPivot);
     const tail = new R(ccsFishTailGeo(L, flowy), finMat); tailPivot.add(tail);
@@ -166,6 +168,12 @@
     // ตา: ขาวมีประกาย + ตาดำ
     const eyeW = Ae(0xf2efe6, .3), eyeB = Ae(0x0c0b0d, .15);
     for (const s of [-1, 1]) {
+      if (opt?.bigEyes) {   // v327: เดเมกิ้นตาโปนยื่นออกข้างหัว
+        const st = new R(new re(L * .05, L * .06, L * .06, 10), mat); st.rotation.x = Math.PI / 2; st.position.set(L * .3, L * .05, s * L * .12); fish.add(st);
+        const e = new R(new we(L * .07, 12, 10), Ae(0x1a171d, .25)); e.position.set(L * .3, L * .055, s * L * .165); fish.add(e);
+        const b = new R(new we(L * .04, 10, 8), Ae(0x050405, .1)); b.position.set(L * .32, L * .06, s * L * .205); fish.add(b);
+        continue;
+      }
       const e = new R(new we(L * .045, 8, 6), eyeW); e.position.set(L * .37, L * .045, s * L * .088); fish.add(e);
       const b = new R(new we(L * .03, 8, 6), eyeB); b.position.set(L * .385, L * .05, s * L * .112); fish.add(b);
     }
