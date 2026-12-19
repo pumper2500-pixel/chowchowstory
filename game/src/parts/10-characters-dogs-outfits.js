@@ -74,7 +74,12 @@ float ccsWearM(vec3 p, float b) {
   function ccsMixLod(i, a, e) {
     let cam = typeof Lt != "undefined" ? Lt.position : null, dc = cam ? i.root.position.distanceToSquared(cam) : 0, sk = dc > 4900 ? 5 : dc > 1225 ? 2 : 0;
     i.mixAcc = (i.mixAcc ?? 0) + e;
-    if ((i.mixK = (i.mixK ?? 0) + 1) > sk) { a.mixer.update(i.mixAcc); i.mixAcc = 0; i.mixK = 0; }
+    let upd = (i.mixK = (i.mixK ?? 0) + 1) > sk;
+    if (upd) { a.mixer.update(i.mixAcc); i.mixAcc = 0; i.mixK = 0; }
+    // v333: เฟรมที่ท่าทางไม่ได้อัปเดต (คนไกล) หรือคนถูกซ่อน → กระดูกไม่ต้องคำนวณเมทริกซ์ใหม่ (ประหยัด ~3 พันชิ้นต่อเฟรม)
+    let want = upd && i.root.visible, bs = i.pfBones;
+    if (!bs) { bs = i.pfBones = []; i.root.traverse((o) => o.isBone && bs.push(o)); }
+    if (i.pfBA !== want) { for (let b of bs) b.matrixAutoUpdate = want; i.pfBA = want; }
   }
   function Qi(i, e, t, n) {
     ((i.t += e), i.face?.update(e), i.life && ccsLifeTick(i, e, t));
