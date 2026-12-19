@@ -626,3 +626,27 @@ img.ckic{width:18px;height:18px;object-fit:contain;vertical-align:-4px}
 #miniGame.arc3d .arcPad{display:block;margin-top:8px;color:#7a6650;font:500 12px Mitr,sans-serif}
 #miniGame.arc3d .mgTip{white-space:normal;text-align:center;width:min(560px,92vw)}
 body.minigame>*:not(#miniGame):not(#app):not(script){visibility:hidden!important}body.minigame #app>*:not(canvas:first-of-type){visibility:hidden!important}
+
+/* v329: ตู้เสื้อผ้าแบบใหม่ — จอกว้าง: น้องซ้าย เมนูขวาเต็มความสูง · แถบ "กำลังใส่" · ไฟ RGB */
+@media (min-width:760px){#panel.dress{place-items:center end;padding:12px calc(12px + var(--sar)) 12px 12px}#panel.dress .pcard{width:min(480px,40vw);max-width:none;max-height:calc(100dvh - 24px);border-radius:22px}}
+.wt{position:relative}.wt .w9on{position:absolute;top:4px;right:4px;font-style:normal;font-size:9px;background:#d9466f;color:#fff;border-radius:999px;padding:1px 5px;line-height:1.4}
+.wem{display:block;font-size:30px;line-height:46px;height:46px}.wem.dim{opacity:.45;font-size:20px;line-height:34px;height:34px}
+.w9wear{background:#FFF3DE;border:2px solid #EBD4AE;border-radius:16px;padding:8px;margin-bottom:8px}
+.w9wh{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}.w9wh b{font-size:14px;color:#7a4b2a}
+.w9all{font-size:12px;padding:4px 10px;border-radius:999px;border:2px solid #E5D3B5;background:#fff;color:#7a4b2a}
+.w9chips{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}@media (min-width:760px){.w9chips{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.w9chip{position:relative;display:flex;align-items:center;gap:6px;padding:4px 6px;border-radius:12px;background:#fff;border:2px solid #EEDFC6;cursor:pointer;min-width:0}
+.w9chip.has{border-color:#E89BC6;background:#FFF0F7}.w9chip.inc{border-style:dashed;border-color:#E89BC6}
+.w9ci{flex:none;width:34px;height:34px;display:grid;place-items:center}.w9ci img.w9img{width:34px;height:34px;border-radius:50%;background:radial-gradient(#fff,#ffe5a4);object-fit:contain}
+.w9cl{display:flex;flex-direction:column;min-width:0;line-height:1.15}.w9cl b{font-size:10px;color:#a0805a}.w9cl small{font-size:12px;color:#4a3526;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.w9x{position:absolute;top:-7px;right:-7px;width:20px;height:20px;border-radius:50%;border:none;background:#d9466f;color:#fff;font-size:11px;line-height:20px;padding:0;cursor:pointer}
+.tabs.wtabs.w9tabs{grid-template-columns:repeat(4,minmax(0,1fr))}
+.w9sets{display:flex;flex-direction:column;gap:6px}.w9set{display:flex;gap:8px;align-items:center;text-align:left;padding:6px 8px;border-radius:14px;border:2px solid #E5D3B5;background:#fff;cursor:pointer}.w9set.ok{border-color:#6cc07a;background:#F0FFF2}
+.w9sp{display:flex;gap:2px;flex:none}.w9sp img{width:30px;height:30px;border-radius:50%;background:radial-gradient(#fff,#ffe5a4);object-fit:contain}.w9sp .miss img{opacity:.3;filter:grayscale(1)}
+.w9sl{display:flex;flex-direction:column;min-width:0}.w9sl b{font-size:13px;color:#4a3526}.w9sl small{font-size:11px;color:#8a6d4b}
+.w9rgb{margin-top:10px;padding:10px;border-radius:16px;background:linear-gradient(160deg,#1d1830,#2b1f45);color:#fff}.w9rgb .qh{color:#fff;margin:0 0 8px}.w9rgb .note{color:#cfc6ee;margin:6px 0 0}
+.w9fx{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}.w9fx button{padding:6px 2px;border-radius:10px;border:2px solid #3b335a;background:#2a2342;color:#fff;display:flex;flex-direction:column;align-items:center;cursor:pointer;min-width:0}
+.w9fx button b{font-size:11px}.w9fx button small{font-size:9px;opacity:.75}.w9fx button.on{border-color:#fff;background:linear-gradient(135deg,#ff3d8b,#7b4bff,#00c8ff)}
+.w9col{display:flex;gap:7px;margin:9px 0 2px;flex-wrap:wrap}.w9col button{width:26px;height:26px;border-radius:50%;border:2px solid rgba(255,255,255,.35);padding:0;cursor:pointer}.w9col button.on{border-color:#fff;box-shadow:0 0 0 3px #ff5ad1}
+
+@media (max-width:520px){.tabs.wtabs.w9tabs button{white-space:normal;line-height:1.15;font-size:12px;padding:5px 2px}}

@@ -271,7 +271,8 @@
     { id: "sleuth", ic: "🔎", n: "ชุดนักสืบ", need: ["cc:Hat_27", "dw:col_sniff", "dw:folk_flannel", "dw:kick_work"], st: { det: 3, nose: 3 }, d: "รางวัลคดีและของที่ขุดได้ดีขึ้น (พลังนักสืบ/จมูก +3)" },
   ];
   function ccsSetHas(i) {
-    let e = Object.values(Ar());
+    let o = Ar(), e = Object.values(o);
+    typeof CCS_FULL_HEAD329 != "undefined" && !o.head && CCS_FULL_HEAD329[o.body] && e.push(CCS_FULL_HEAD329[o.body]);   // v329: หมวกในตัวของชุดเต็มตัวนับเป็นหมวกเซ็ต
     return i.need.filter((t) => (Array.isArray(t) ? t.some((n) => e.includes(n)) : e.includes(t))).length;
   }
   function ccsSetOn(i) {

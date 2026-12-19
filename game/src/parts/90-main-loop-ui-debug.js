@@ -2276,6 +2276,7 @@
       },
     ];
   for (let i of R0) _n[`dw:${i.key}`] = { slot: i.slot, name: i.name, icon: i.icon, img: i.img };   // v325: img = ไอคอนรูป (ui/*.webp)
+  typeof ccsFairWearDefs == "function" && ccsFairWearDefs(_n);   // v329: หมวกปลาทอง/ปลอกคอ RGB เป็นของในช่องปกติ
   if (typeof CCS_ICON327 != "undefined") for (let k in CCS_ICON327) _n[k] && (_n[k].img = CCS_ICON327[k][0]);   // v328: ไอคอนใหม่
   {
     let i = {
@@ -2356,6 +2357,11 @@
   function vd(i, e) {
     let t = _n[i];
     if (!t) return;
+    if (typeof ccsIsFull == "function") {   // v329: ชุดเต็มตัว (มีหมวกในตัว) ไม่ซ้อนกับหมวกอื่น
+      let o = Ar();
+      t.slot === "head" && ccsIsFull(o.body) && (De(`ถอด${_n[o.body]?.name ?? "ชุด"}ออก เพราะชุดนี้มีหมวกในตัว`, 1800), delete o.body);
+      ccsIsFull(i) && o.head && (e === !0 || o.body !== i) && delete o.head;
+    }
     let n = Ar()[t.slot];
     (e === !0 || n !== i ? (Ar()[t.slot] = i) : delete Ar()[t.slot], x1(), _t(z), ccsSetCheck());
   }
@@ -2776,6 +2782,7 @@
         if (unS) { let pa = new Je(new Float32Array(sp.p.toArray()), 3), Q = ccs328Unskin(i, pa); sp.p.set(Q[0], Q[1], Q[2]); }
       }
       let m = new R(g, ccsAccMat(o.material, pm, sp));
+      g.userData?.rgbFx && typeof ccsRgbLive != "undefined" && ccsRgbLive.add(m);   // v329: ไฟ RGB วิ่งบนชิ้นที่ดัดแล้ว
       ((m.frustumCulled = !1), (m.castShadow = !1), (m.renderOrder = o.renderOrder), hold.add(m));
     }
   }
@@ -2856,6 +2863,10 @@
       let a = e[r],
         c = _n[a];
       if (!c || !t[r]) continue;
+      if (a === "fair:collar") {   // v329: ปลอกคอ RGB อยู่ในช่องปลอกคอ ดัดตามคอเหมือนปลอกคออื่น
+        if (n && typeof fairCollar == "function") { let f = fairCollar(n); t.neck.add(f); ccsColBand(i, 0.034); }
+        continue;
+      }
       if (a.startsWith("dw:")) {
         let h = R0.find((f) => f.key === a.slice(3));
         if (h && h.slot === "neck") {
@@ -2976,9 +2987,9 @@
     typeof ccsWearLife == "function" && ccsSafe(ccsWearLife, i);   // v325: รอยยับ/ผ้าพลิ้ว/ผิวโลหะของของสวมใส่ทุกชิ้น
     ccsSkinAcc(i, t.neck);   // v190
     ccsSkinAcc(i, t.head, "ccsAccHoldHead");   // v328: หมวกทุกใบติดไปกับหัว (หัน ก้ม เงย ตามหัวจริง ไม่ทะลุ ไม่จม)
-    fairWear(i,t,n);
   }
   function x1() {
+    typeof ccsFairMigrate == "function" && z && ccsFairMigrate();
     Le[0] && qk(Le[0].rig, Ar());
   }
   var uo = !1,
@@ -3002,6 +3013,7 @@
     return n ? ccsUiPic(n) : null;
   }
   function _0() {
+    if (typeof ccsW329Open == "function") return ccsW329Open();   // v329: ตู้เสื้อผ้าแบบใหม่
     (x1(), (uo = !0), js.classList.add("dress"));
     let i = (WA ? Object.keys(_n) : z.hats ?? []).filter((s) => _n[s] && _n[s].slot === Kh),   // v328: แอดมินเห็นของสวมใส่ครบทุกชิ้นไว้ทดสอบ (ไม่บันทึกลงเซฟ)
       e = Ar()[Kh],
@@ -5422,7 +5434,7 @@
         foodIcon: RT,
         crowd: Nn,
         SEATS: ua,
-        setPose: Io, items: () => _n, R0: () => R0, hm327: () => { let m = ccs327HeadMap(Le[0].rig); if (!m) return null; let o = []; for (let t = 0; t <= 6; t++) for (let p = 0; p < 4; p++) { let th = t / 6 * Math.PI * 0.9, ph = p / 4 * Math.PI * 2; o.push([t, p, +m.at(new H(Math.sin(ph) * Math.sin(th), Math.cos(th), Math.cos(ph) * Math.sin(th))).toFixed(3)]); } return o; },
+        setPose: Io, prize329: (k) => fairModel(k), rgb329: (k, fx, col) => { let f = ((z.fair ??= {})[k] ??= { on: !1 }); fx && (f.fx = fx); col != null && (f.col = col); return f; }, items: () => _n, R0: () => R0, hm327: () => { let m = ccs327HeadMap(Le[0].rig); if (!m) return null; let o = []; for (let t = 0; t <= 6; t++) for (let p = 0; p < 4; p++) { let th = t / 6 * Math.PI * 0.9, ph = p / 4 * Math.PI * 2; o.push([t, p, +m.at(new H(Math.sin(ph) * Math.sin(th), Math.cos(th), Math.cos(ph) * Math.sin(th))).toFixed(3)]); } return o; },
         getPose: gp,
         PR: _p,
         solids: () => pt,

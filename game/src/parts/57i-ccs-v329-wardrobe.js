@@ -1,0 +1,224 @@
+  // v329: ตู้เสื้อผ้าแบบใหม่ (น้องอยู่ซ้าย เมนูอยู่ขวา) · 1 ช่อง = 1 ชิ้น ไม่ซ้อนกัน · ชุดเต็มตัวแยกแท็บ
+  //   ของรางวัลงานวัด: หมวกปลาทองอยู่ช่องหมวก ปลอกคอ RGB อยู่ช่องปลอกคอ (แทนการสวมทับ) · ไฟ RGB 10 แบบ
+
+  // ---------- ชุดเต็มตัว: เสื้อที่มีหมวก/ฮู้ดในตัวแบบเดียวกัน ----------
+  var CCS_FULL329 = ["dw:folk_santa", "dw:folk_viking", "dw:folk_jester", "dw:folk_pirate", "dw:folk_dino", "dw:hoodie", "dw:raincoat", "dw:chef", "dw:astro", "dw:muaythai"];
+  var CCS_FULL_HEAD329 = { "dw:folk_santa": "cc:Hat_41", "dw:folk_viking": "cc:Hat_17", "dw:folk_jester": "cc:Hat_59", "dw:raincoat": "cc:Hat_04" };   // หมวกในตัวนับเป็นหมวกของเซ็ตโบนัส
+  function ccsIsFull(k) { return CCS_FULL329.includes(k); }
+
+  // ---------- ของรางวัลงานวัดเป็นของในช่องปกติ ----------
+  function ccsFairWearDefs(n) {
+    n["fair:hat"] = { slot: "head", name: "หมวกปลาทอง", icon: "🐟", img: "fair_hat" };
+    n["fair:collar"] = { slot: "neck", name: "ปลอกคอ RGB", icon: "🌈", img: "fair_collar" };
+  }
+  function ccsFairMigrate() {   // เซฟเก่า: หมวกปลาทอง/ปลอกคอ RGB ที่ "สวมทับ" → ย้ายเข้าช่องหมวก/ปลอกคอ
+    let f = z?.fair, o = Ar();
+    if (!f) return;
+    f.hat?.on && ((o.head = "fair:hat"), (f.hat.on = !1));
+    f.collar?.on && ((o.neck = "fair:collar"), (f.collar.on = !1));
+  }
+  function ccsOwnWear() {
+    if (WA) return Object.keys(_n);
+    let l = [...(z.hats ?? [])];
+    z.fair?.hat && l.push("fair:hat");
+    z.fair?.collar && l.push("fair:collar");
+    return l.filter((k) => _n[k]);
+  }
+
+  // ---------- หมวกปลาทอง: ฮู้ดผ้าสักหลาด หน้าน้องลอดปากปลา ตาโต ครีบ หาง จี้รอยเท้า ----------
+  if (typeof CCS_HAT327 != "undefined") {
+    CCS_HAT327["fair:hat"] = function (i, n) {
+      let orange = 16217882, g = ccs327AnimalHood(i, n, orange, 15888410, { th: CCS_HOOD_TH, rimW: 0.075, lin: 16749628 }), R = g.userData.R;
+      // ริมฝีปากหนานูนรอบหน้า (ปากปลาที่อ้า)
+      let lipPts = ccs327OvalRim(CCS_FACE_OP, CCS_HOOD_TH, R * 1.03);
+      g.add(new Mh_(new Yi(new Xi(lipPts, !0, "centripetal"), 96, R * 0.085, 10, !0), ccs327Plush(15558170)));
+      for (let s2 of [-1, 1]) {
+        let e2 = ccs327Eye(R, 16775922, 7029277, 0.21); (e2.position.copy(ccs327On(R, s2 * 0.48, 0.55, 1.07)), e2.lookAt(e2.position.clone().multiplyScalar(2)), g.add(e2));
+        let rim = new Mh_(ccs323Geo("fishEyeRim", () => new vt(1, 0.12, 8, 24)), ccs327Plush(16743450)); (rim.scale.setScalar(R * 0.21), rim.position.copy(ccs327On(R, s2 * 0.48, 0.55, 1.05)), rim.lookAt(rim.position.clone().multiplyScalar(2)), g.add(rim));
+        let gl = new Mh_(ccs323Geo("fishGill", () => new vt(1, 0.07, 4, 18, Math.PI * 0.75)), ccs327Plush(14246426)); (gl.scale.setScalar(R * 0.2), gl.position.copy(ccs327On(R, s2 * 1.55, 1.25, 1.01)), gl.lookAt(gl.position.clone().multiplyScalar(2)), gl.rotateZ(s2 > 0 ? 2.3 : 0.85), g.add(gl));
+        let pf = new Mh_(fairFin("fishPec", 0.075, 0.068, 1.5, 2, 16747036, 16757834, 0.12), ccs327Plush(16743450)); (pf.scale.setScalar(R / 0.3), pf.position.copy(ccs327On(R, s2 * 1.85, 2.0, 0.96)), pf.rotation.set(-0.9, s2 * 0.4, -s2 * (Math.PI / 2 + 0.7)), g.add(pf));
+      }
+      let mo = new Mh_(ccs323Geo("fishMouth", () => new vt(1, 0.42, 10, 22)), ccs327Plush(16749373)); (mo.scale.set(R * 0.07, R * 0.055, R * 0.07), mo.position.copy(ccs327On(R, 0, 0.8, 1.02)), mo.lookAt(mo.position.clone().multiplyScalar(2)), g.add(mo));
+      let dor = new Mh_(fairFin("fishDorsal", 0.15, 0.088, 1.9, 3, 16747036, 16757834, 0.12), ccs327Plush(16743450)); (dor.scale.setScalar(R / 0.28), dor.position.copy(ccs327On(R, Math.PI, 0.25, 0.9)), dor.rotation.set(-0.15, -Math.PI / 2, 0), g.add(dor));
+      let tail = new Mh_(fairFin("fishTail", 0.17, 0.165, 1.8, 3, 16747036, 16759893, 0.15), ccs327Plush(16747036)); (tail.scale.setScalar(R / 0.22), tail.position.copy(ccs327On(R, Math.PI, 0.95, 1.0)), tail.rotation.set(-(Math.PI / 2 - 0.65), -Math.PI / 2, 0), g.add(tail));
+      // ตะเข็บกลางหลัง
+      let seam = [];
+      for (let k = 0; k <= 40; k++) seam.push(ccs327On(R, Math.PI, 0.12 + (k / 40) * 1.5, 1.012));
+      g.add(new Mh_(fairStitches(seam, !1), fairFelt("thread", 16771528)));
+      // เชือกห้อยจี้ไม้รอยเท้าใต้คาง
+      let chin = new H(0, -R * 0.98, R * 0.42), cream = fairFelt("charm", 16179908);
+      let cord = new Mh_(new Yi(new Xi([chin.clone().add(new H(0, R * 0.05, -R * 0.05)), chin.clone().add(new H(0, -R * 0.08, R * 0.04)), chin.clone().add(new H(0, -R * 0.16, R * 0.08))]), 12, R * 0.012, 6, !1), cream); g.add(cord);
+      let disc = new Mh_(ccs323Geo("charmD", () => new re(1, 1, 1, 22).rotateX(Math.PI / 2)), cream); (disc.scale.set(R * 0.07, R * 0.07, R * 0.025), disc.position.copy(chin).add(new H(0, -R * 0.24, R * 0.1)), g.add(disc));
+      fairPaw(g, fairFelt("charmPaw", 9067068), disc.position.clone().add(new H(0, -R * 0.01, R * 0.014)), new At(), R * 0.019, R * 0.008);
+      return ccs327Place(i, n, g, 0, 0, -0.2);
+    };
+    CCS_HAT327_FIT["fair:hat"] = ["c", 0.04];
+    CCS_HAT327_HOOD["fair:hat"] = 1;
+  }
+  var Mh_ = R;
+
+  // ---------- ไฟ RGB 10 แบบ ----------
+  var CCS_RGB_FX = [["static", "Static", "นิ่ง"], ["breath", "Breath", "หายใจ"], ["wave", "Wave", "คลื่น"], ["ripple", "Ripple", "ระลอก"], ["gradient", "Gradient", "ไล่สี"],
+    ["rainbow", "Rainbow", "สเปกตรัม"], ["comet", "Comet", "ดาวหาง"], ["sparkle", "Sparkle", "ระยิบ"], ["strobe", "Strobe", "กะพริบ"], ["dual", "Dual", "สลับสองสี"]];
+  var CCS_RGB_COL = [16722474, 16747008, 16768e3, 2285642, 58879, 3107839, 10173951, 16727483];
+  var ccsRgbLive = new Set(), ccsRgbC = new ae(), ccsRgbC2 = new ae();
+  function ccsRgbCfg(k) {
+    let f = z?.fair?.[k] || {};
+    return { fx: f.fx ?? (k === "ring" ? "gradient" : "wave"), col: f.col ?? (k === "ring" ? 58879 : 16727483) };
+  }
+  function ccsRgbHash(a, b) { let s = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return s - Math.floor(s); }
+  // สีของไฟ ณ ตำแหน่ง u (0..1 รอบวง) · seg = จำนวนช่องไฟ · front = ตำแหน่งหน้าอก (จุดเริ่มระลอก)
+  function ccsRgbAt(fx, u, seg, t, col, out, front = 0.75) {
+    let si = Math.floor(u * seg), su = (si + 0.5) / seg, base = ccsRgbC2.setHex(col), hsl = {};
+    base.getHSL(hsl);
+    switch (fx) {
+      case "static": return out.copy(base);
+      case "breath": { let b = 0.12 + 0.88 * Math.pow(0.5 + 0.5 * Math.sin(t * 2.2), 1.6); return out.copy(base).multiplyScalar(b); }
+      case "wave": return out.setHSL((((su - t * 0.32) % 1) + 1) % 1, 0.95, 0.55);
+      case "ripple": {
+        let d = Math.abs(u - front); d = Math.min(d, 1 - d) * 2;
+        let w = (((d * 2.2 - t * 0.9) % 1) + 1) % 1, k = Math.pow(Math.max(0, 1 - Math.abs(w - 0.5) * 3.2), 2);
+        return out.setHSL((hsl.h + Math.floor(d * 2.2 - t * 0.9) * 0.12 + 10) % 1, 0.95, 0.1 + 0.5 * k);
+      }
+      case "gradient": { let m = 0.5 + 0.5 * Math.sin((u + t * 0.08) * Math.PI * 2); return out.setHSL((hsl.h + 0.33 * m) % 1, 0.9, 0.55); }
+      case "rainbow": return out.setHSL((t * 0.12) % 1, 0.95, 0.55);
+      case "comet": {
+        let hd = (t * 0.55) % 1, d = (((hd - su) % 1) + 1) % 1, k = Math.exp(-d * 7);
+        return out.setHSL((hsl.h + d * 0.25) % 1, 0.95, 0.04 + 0.62 * k);
+      }
+      case "sparkle": {
+        let tw = ccsRgbHash(si, Math.floor(t * 7)), on = tw > 0.78;
+        return on ? out.setRGB(1, 1, 1).lerp(base, 0.3) : out.copy(base).multiplyScalar(0.22);
+      }
+      case "strobe": return Math.floor(t * 8) % 2 ? out.copy(base) : out.setRGB(0.02, 0.02, 0.02);
+      case "dual": { let sw = Math.floor(t * 1.6) % 2; return (si + sw) % 2 ? out.copy(base) : out.setHSL((hsl.h + 0.5) % 1, 0.95, 0.55); }
+    }
+    return out.copy(base);
+  }
+  // ระบายสีแถบไฟปลอกคอ (โครงสร้าง FAIR_M × FAIR_K ใน 59c) · ขีดเงินคั่นระหว่างช่อง
+  function ccsRgbPaintCollar(attr, t) {
+    if (!attr) return;
+    let a = attr.array, M = 96, K = 10, S = 12, cfg = ccsRgbCfg("collar");
+    for (let i2 = 0; i2 < M; i2++) {
+      let u = i2 / M, f = u * S, fr = f - Math.floor(f);
+      fr < 0.07 || fr > 0.93 ? ccsRgbC.setRGB(0.78, 0.8, 0.86) : ccsRgbAt(cfg.fx, u, S, t, cfg.col, ccsRgbC, 0.75);
+      for (let k = 0; k < K; k++) {
+        let o = (i2 * K + k) * 3, lit = 0.72 + 0.28 * Math.cos((k / K) * Math.PI * 2);
+        a[o] = ccsRgbC.r * lit; a[o + 1] = ccsRgbC.g * lit; a[o + 2] = ccsRgbC.b * lit;
+      }
+    }
+    attr.needsUpdate = !0;
+  }
+  function ccsRgbTick(t) {
+    for (let m of ccsRgbLive) {
+      if (!m.parent) { ccsRgbLive.delete(m); continue; }
+      ccsRgbPaintCollar(m.geometry.attributes.color, t);
+    }
+  }
+  // วัสดุไฟ: สีจาก vertex color เรืองแสงเอง (ใช้กับ MeshStandard → ดัดตามคอน้องได้)
+  function ccsRgbGlowMat(key, o = {}) {
+    let m = new X({ vertexColors: !0, color: o.dim ?? 3355443, roughness: 0.35, ...o.extra });
+    m.onBeforeCompile = (sh) => {
+      sh.fragmentShader = sh.fragmentShader.replace("#include <emissivemap_fragment>", `#include <emissivemap_fragment>\n#ifdef USE_COLOR\ntotalEmissiveRadiance += vColor.rgb * ${(o.k ?? 1.25).toFixed(2)};\n#endif`);
+    };
+    m.customProgramCacheKey = () => "rgbGlow" + key;
+    return m;
+  }
+
+  // ---------- เมนูตู้เสื้อผ้าแบบใหม่ ----------
+  var CCS_W329_TABS = [["set", "🧩 ชุดเต็มตัว"], ["head", "🎩 หมวก"], ["eyes", "👓 แว่น"], ["face", "🥸 หน้า"], ["neck", "🦮 ปลอกคอ"], ["body", "👕 เสื้อ"], ["feet", "👟 รองเท้า"], ["fair", "🎟 ของรางวัล"]];
+  var CCS_W329_SLOT = [["head", "หมวก", "🎩"], ["eyes", "แว่น", "👓"], ["face", "หน้า", "🥸"], ["neck", "ปลอกคอ", "🦮"], ["body", "เสื้อ/ชุด", "👕"], ["feet", "รองเท้า", "👟"]];
+  function ccsW329Pic(k, cls = "fwi") {
+    let p = ccsWearPic(k);
+    return p ? `<img class="${cls}" src="${p}" alt="">` : `<span class="wem">${_n[k]?.icon ?? "❔"}</span>`;
+  }
+  function ccsW329Tile(k, on, sub) {
+    return `<button class="wt w9t${on ? " on" : ""}" data-w9="${k}">${ccsW329Pic(k)}<small>${_n[k].name}</small>${sub ? `<em class="wst">${sub}</em>` : A0(k) ? `<em class="wst">${A0(k)}</em>` : ""}${on ? '<i class="w9on">ใส่อยู่</i>' : ""}</button>`;
+  }
+  function ccsW329Wearing() {
+    let o = Ar(), full = ccsIsFull(o.body);
+    let chips = CCS_W329_SLOT.map(([s, l, ic]) => {
+      let k = o[s], inc = s === "head" && !k && full;
+      return `<div class="w9chip${k ? " has" : ""}${inc ? " inc" : ""}" data-w9go="${s === "body" && full ? "set" : s}">
+        <span class="w9ci">${k ? ccsW329Pic(k, "w9img") : inc ? ccsW329Pic(o.body, "w9img") : `<span class="wem dim">${ic}</span>`}</span>
+        <span class="w9cl"><b>${l}</b><small>${k ? _n[k].name : inc ? "รวมในชุด" : "ว่าง"}</small></span>
+        ${k ? `<button class="w9x" data-w9off="${s}" title="ถอด">✕</button>` : ""}</div>`;
+    }).join("");
+    let ring = z.fair?.ring?.on ? `<div class="w9chip has" data-w9go="fair"><span class="w9ci"><img class="w9img" src="${ccsUiPic("fair_ring")}" alt=""></span><span class="w9cl"><b>ห่วงยาง</b><small>ห่วงยางเรืองแสง</small></span><button class="w9x" data-w9ring="1" title="ถอด">✕</button></div>` : "";
+    return `<div class="w9wear"><div class="w9wh"><b>กำลังใส่</b><button class="w9all" data-w9clear="1">ถอดทั้งหมด</button></div><div class="w9chips">${chips}${ring}</div></div>`;
+  }
+  function ccsW329Rgb(k, title) {
+    let c = ccsRgbCfg(k);
+    return `<div class="w9rgb" data-rgbk="${k}"><h4 class="qh">💡 ไฟ RGB · ${title}</h4>
+      <div class="w9fx">${CCS_RGB_FX.map(([id, en, th]) => `<button class="${c.fx === id ? "on" : ""}" data-rgbfx="${id}"><b>${en}</b><small>${th}</small></button>`).join("")}</div>
+      <div class="w9col">${CCS_RGB_COL.map((h) => `<button class="${c.col === h ? "on" : ""}" data-rgbcol="${h}" style="background:#${h.toString(16).padStart(6, "0")}"></button>`).join("")}</div>
+      <p class="note">สีหลักใช้กับ Static · Breath · Ripple · Gradient · Comet · Sparkle · Strobe · Dual</p></div>`;
+  }
+  function ccsW329Body() {
+    let own = ccsOwnWear(), o = Ar(), tab = Kh, html = "";
+    if (tab === "set") {
+      let fulls = own.filter(ccsIsFull);
+      html = `<p class="note">ชุดที่มีหมวก/ฮู้ดในตัว ใส่แล้วแทนทั้งหมวกและเสื้อ · เลือกหมวกอื่นจะถอดชุดนี้ออก</p>
+        <div class="wgrid">${fulls.map((k) => ccsW329Tile(k, o.body === k)).join("") || '<p class="note">ยังไม่มีชุดเต็มตัว · ซื้อได้ที่แคตตาล็อก</p>'}</div>
+        <h4 class="qh">🧩 เซ็ตโบนัส <small>กดเพื่อใส่ชิ้นที่มีทั้งเซ็ต</small></h4>
+        <div class="w9sets">${ccsSets.map((e) => {
+          let hv = ccsSetHas(e), ok = hv === e.need.length, pcs = e.need.map((s) => (Array.isArray(s) ? s.find((x) => own.includes(x)) ?? s[0] : s));
+          return `<button class="w9set${ok ? " ok" : ""}" data-w9set="${e.id}"><span class="w9sp">${pcs.map((p) => `<span class="${own.includes(p) || Object.entries(CCS_FULL_HEAD329).some(([b, h]) => h === p && own.includes(b)) ? "" : "miss"}">${_n[p] ? ccsW329Pic(p, "w9img") : ""}</span>`).join("")}</span>
+            <span class="w9sl"><b>${e.ic} ${e.n} ${ok ? "✅" : `(${hv}/${e.need.length})`}</b><small>${e.d}</small></span></button>`;
+        }).join("")}</div>`;
+    } else if (tab === "fair") {
+      let has = (k) => WA || z.fair?.[k];
+      html = `<div class="wgrid">${fairCatalog.map(([k, name, cost, desc]) => {
+        let owned = has(k), on = k === "hat" ? o.head === "fair:hat" : k === "collar" ? o.neck === "fair:collar" : k === "ring" ? !!z.fair?.ring?.on : !1;
+        let sub = !owned ? cost + " ตั๋ว" : k === "koi" ? "เล่น" : on ? "ถอด" : "ใส่";
+        return `<button class="wt fwt${on ? " on" : ""}${owned ? "" : " locked"}" data-fair="${k}" title="${desc}"><img class="fwi" src="${ccsUiPic("fair_" + k)}" alt=""><small>${name}</small><em class="wst">${sub}</em>${on ? '<i class="w9on">ใส่อยู่</i>' : ""}</button>`;
+      }).join("")}</div>
+      <p class="note">🎟 สะสม ${z.marketTickets ?? 0} ใบ · ของที่ยังไม่มีแลกได้ที่ซุ้มเกมงานวัด 18–24 น. · หมวกปลาทองใส่แทนหมวก ปลอกคอ RGB ใส่แทนปลอกคอ</p>
+      ${has("collar") ? ccsW329Rgb("collar", "ปลอกคอ RGB") : ""}${has("ring") ? ccsW329Rgb("ring", "ห่วงยางเรืองแสง") : ""}
+      ${fairCatalog.filter((c) => has(c[0])).map((c) => `<p class="note">${c[1]}: ${c[3]}</p>`).join("")}`;
+    } else {
+      let list = own.filter((k) => _n[k].slot === tab && !(tab === "body" && ccsIsFull(k)));
+      html = `<div class="wgrid"><button class="wt w9t${o[tab] ? "" : " on"}" data-w9none="1"><span class="wem">🚫</span><small>ไม่ใส่</small></button>${list.map((k) => ccsW329Tile(k, o[tab] === k)).join("")}</div>
+        ${list.length ? "" : '<p class="note">ยังไม่มีของช่องนี้ · ซื้อได้ที่แคตตาล็อกในร้านอาบน้ำตัดขน</p>'}
+        ${tab === "head" && ccsIsFull(o.body) ? `<p class="note">ตอนนี้ใส่${_n[o.body].name}อยู่ (มีหมวกในตัว) · เลือกหมวกจะถอดชุดนี้ออก</p>` : ""}
+        ${tab === "neck" && o.neck === "fair:collar" ? ccsW329Rgb("collar", "ปลอกคอ RGB") : ""}`;
+    }
+    let st = Object.entries(cb()).filter(([, s]) => s).map(([s, v]) => `${rl[s].ic}${rl[s].n} +${v}`).join(" · ") || "ยังไม่มี", cl = Math.round(z.clean ?? 100);
+    return `${ccsW329Wearing()}<div class="tabs wtabs w9tabs">${CCS_W329_TABS.map(([s, l]) => `<button data-wtab="${s}" class="${s === tab ? "on" : ""}">${l}</button>`).join("")}</div>
+      <div class="w9body">${html}</div>
+      <p class="note">🎽 พลังจากชุดที่ใส่: ${st}</p><p class="note">🫧 ความสะอาด ${cl}%${cl < 60 ? " · ตัวเริ่มเหม็นแล้ว ไปอาบน้ำที่ร้านอาบน้ำตัดขนนะ" : ""}</p>`;
+  }
+  function ccsW329Open() {
+    ccsFairMigrate();
+    (x1(), (uo = !0), js.classList.add("dress"));
+    CCS_W329_TABS.some(([s]) => s === Kh) || (Kh = "head");
+    let sc = Ea.querySelector?.(".w9body")?.scrollTop ?? 0, pcSc = Ea.closest?.(".pcard")?.scrollTop;
+    Gi("ตู้เสื้อผ้าน้องเชา 👗", ccsW329Body());
+    let card = Ea.closest?.(".pcard");
+    card && pcSc != null && (card.scrollTop = pcSc);
+    let redo = () => ccsW329Open(), q = (s) => Ea.querySelectorAll(s);
+    q("[data-wtab]").forEach((b) => b.addEventListener("click", () => { Kh = b.dataset.wtab; ke("pop"); redo(); let c2 = Ea.closest?.(".pcard"); c2 && (c2.scrollTop = 0); }));
+    q("[data-w9]").forEach((b) => b.addEventListener("click", () => { vd(b.dataset.w9, !0); ke("heart"); redo(); }));
+    q("[data-w9none]").forEach((b) => b.addEventListener("click", () => { delete Ar()[Kh]; x1(); _t(z); ccsSetCheck(); ke("pop"); redo(); }));
+    q("[data-w9off]").forEach((b) => b.addEventListener("click", (ev) => { ev.stopPropagation(); delete Ar()[b.dataset.w9off]; x1(); _t(z); ccsSetCheck(); ke("pop"); redo(); }));
+    q("[data-w9ring]").forEach((b) => b.addEventListener("click", (ev) => { ev.stopPropagation(); fairUse("ring", redo); }));
+    q("[data-w9go]").forEach((b) => b.addEventListener("click", () => { Kh = b.dataset.w9go; ke("pop"); redo(); }));
+    q("[data-w9clear]").forEach((b) => b.addEventListener("click", () => { let o = Ar(); for (let s in o) delete o[s]; x1(); _t(z); ccsSetCheck(); ke("pop"); redo(); }));
+    q("[data-w9set]").forEach((b) => b.addEventListener("click", () => {
+      let e = ccsSets.find((x) => x.id === b.dataset.w9set), own = ccsOwnWear(), o = Ar(), got = 0;
+      if (!e) return;
+      for (let p of e.need) {
+        let k = Array.isArray(p) ? p.find((x) => own.includes(x)) : own.includes(p) ? p : null;
+        if (!k) { let fb = Object.entries(CCS_FULL_HEAD329).find(([bd, h]) => (Array.isArray(p) ? p.includes(h) : h === p) && own.includes(bd)); if (fb) continue; }
+        k && (vd(k, !0), got++);
+      }
+      // เสื้อในเซ็ตเป็นชุดเต็มตัว → หมวกในตัวนับแทนหมวกเซ็ต
+      ccsIsFull(o.body) && CCS_FULL_HEAD329[o.body] && delete o.head;
+      x1(); _t(z); ccsSetCheck();
+      got || De("ยังไม่มีชิ้นไหนของเซ็ตนี้ · ซื้อได้ที่แคตตาล็อก", 1800);
+      ke("heart"); redo();
+    }));
+    q("[data-fair]").forEach((b) => b.addEventListener("click", (ev) => { ev.stopPropagation(); ke("pop"); fairUse(b.dataset.fair, redo); }));
+    q("[data-rgbfx]").forEach((b) => b.addEventListener("click", () => { let k = b.closest("[data-rgbk]").dataset.rgbk; ((z.fair ??= {})[k] ??= { on: !1 }).fx = b.dataset.rgbfx; _t(z); ke("pop"); redo(); }));
+    q("[data-rgbcol]").forEach((b) => b.addEventListener("click", () => { let k = b.closest("[data-rgbk]").dataset.rgbk; ((z.fair ??= {})[k] ??= { on: !1 }).col = +b.dataset.rgbcol; _t(z); ke("pop"); redo(); }));
+  }

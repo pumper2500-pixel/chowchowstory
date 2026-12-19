@@ -500,7 +500,10 @@
     ["collar","ปลอกคอ RGB",60,"แสงสีหมุนรอบคอ · ลดพลังที่ใช้วิ่ง 10%"],
     ["ring","ห่วงยางเรืองแสง",80,"แสงออโรรากลางทะเล · ลดการใช้พลังขณะลุยน้ำอีก 25% จากห่วงปกติ"]
   ];
-  function fairOn(k){return !!z?.fair?.[k]?.on}
+  function fairOn(k){   // v329: หมวกปลาทอง/ปลอกคอ RGB = ของในช่องหมวก/ปลอกคอ
+    if(k==="hat")return z?.outfit?.head==="fair:hat";
+    if(k==="collar")return z?.outfit?.neck==="fair:collar";
+    return !!z?.fair?.[k]?.on}
   function fairModel(k){   // v325: โมเดลละเอียดตามภาพตัวอย่าง (59c-fair-prizes.js)
     return k==="hat"?fairHat():k==="koi"?fairKoi():k==="collar"?fairCollarDemo():fairRingDemo();
   }
@@ -525,6 +528,11 @@
       if(!ccsPlayStart({w:toy,k:"fairKoi",l:name})){K.remove(toy);return De("ลองอีกครั้งเมื่อน้องพร้อม",1500)}
       if(owned.day!==z.day){owned.day=z.day;z.energy=Math.min(100,(z.energy??100)+15);_t(z);De("พลัง +15",1700)}
       return qs();
+    }
+    if(k==="hat"||k==="collar"){   // v329: ใส่แทนของในช่อง ไม่สวมทับ
+      const key="fair:"+k,slot=k==="hat"?"head":"neck",o=Ar();
+      o[slot]===key?(delete o[slot],x1(),_t(z),ccsSetCheck()):vd(key,true);
+      return redo();
     }
     if(k==="ring"&&j.wade>.15)return De("ขึ้นบกก่อนเปลี่ยนห่วงยาง",1600);
     owned.on=!owned.on;
@@ -571,7 +579,7 @@
     }
   }
   function fairTick(time){
-    if(harbor.rgb&&fairOn("collar"))fairCollarTick(harbor.rgb,time);
+    typeof ccsRgbTick=="function"&&ccsRgbTick(time);   // v329: ไฟ RGB 10 แบบ
     const tube=ccsV280?.ring;
     if(tube)fairRingTick(tube,time);   // v325: ห่วงยางพาสเทลรุ้ง เรืองแสงออโรรา
   }

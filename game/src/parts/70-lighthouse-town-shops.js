@@ -2972,7 +2972,7 @@
         let b = ccsPKGeo();
         (Lt.position.lerp(Xt.set(b.spot.x - 6.2, 3.5, b.spot.z + 0.9), Math.min(1, e * 5)), Lt.lookAt(b.gx - 1.2, 0.7, b.spot.z), r4(), a4(n));
       } else {
-        let b = uo ? 3.1 : Se ? Math.min(j.dist, 7.5) : j.dist,
+        let b = uo ? (innerWidth >= 760 ? 3.9 : innerHeight > innerWidth ? 4.6 : 3.1) : Se ? Math.min(j.dist, 7.5) : j.dist,
           w = uo ? 0.12 : j.pitch,
           v = uo ? n.rig.yaw + 0.5 : j.yaw,
           _ = n.pos.x + Math.sin(v) * Math.cos(w) * b,
@@ -2988,9 +2988,9 @@
             (A = Math.max(C.z0 - 0.2, Math.min(C.z1 + 0.05, S))),
             (M = Math.min(M, 3.7)));
         }
-        if ((ccsBath || Lt.position.lerp(Xt.set(T, uo ? 1.05 : M, A), Math.min(1, e * 6)), uo)) {   // v213: อาบน้ำ = กล้องนิ่งสนิท
-          let C = innerHeight < 500 && innerWidth > innerHeight ? 0.75 : 0;
-          Lt.lookAt(n.pos.x + Math.cos(v) * C, 0.05 + j.jy, n.pos.z - Math.sin(v) * C);
+        if ((ccsBath || Lt.position.lerp(Xt.set(T, uo ? (innerWidth >= 760 ? 1.3 : innerHeight > innerWidth ? 1.55 : 1.05) : M, A), Math.min(1, e * 6)), uo)) {   // v213: อาบน้ำ = กล้องนิ่งสนิท
+          let C = innerWidth >= 760 ? 1.15 : innerHeight < 500 && innerWidth > innerHeight ? 0.75 : 0;   // v329: ตู้เสื้อผ้าจอกว้าง → น้องอยู่ซ้าย เมนูอยู่ขวา
+          Lt.lookAt(n.pos.x + Math.cos(v) * C, (innerWidth < 760 && innerHeight > innerWidth ? -0.45 : innerWidth >= 760 ? 0.32 : 0.05) + j.jy, n.pos.z - Math.sin(v) * C);
         } else Lt.lookAt(n.pos.x - Math.sin(j.yaw) * F * 4, islandHeight + 1.1 + F * 0.25, n.pos.z - Math.cos(j.yaw) * F * 4);
         (ccsBath || MH(n, e), r4(), a4(n));
       }

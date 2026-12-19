@@ -127,7 +127,8 @@
     const sph = fairGeo("sph", () => new we(1, 24, 16));
     const bodyGeo = fairGeo("koiBody", () => {
       const geo = new we(1, 48, 32), pos = geo.attributes.position, cols = [], white = new ae(0xfbf5ea), red = new ae(0xe8522c), c = new ae(), v = new H();
-      const spots = [[0, .85, .5, .42], [.35, .9, -.05, .36], [-.55, .62, -.25, .4], [.15, .72, -.68, .34], [.88, .28, .25, .3], [-.8, .3, .45, .22]].map(([x, y, z, r]) => [new H(x, y, z).normalize(), r]);
+      const black = new ae(0x26222a), blacks = [[-.45, .85, .2, .4], [.62, .55, -.42, .38], [-.7, .45, -.6, .34], [.5, .75, .6, .26]].map(([x, y, z, r]) => [new H(x, y, z).normalize(), r]);
+      const spots = [[0, .85, .5, .62], [.35, .9, -.05, .55], [-.55, .62, -.25, .55], [.15, .72, -.68, .5], [.88, .28, .25, .4], [-.8, .3, .45, .34]].map(([x, y, z, r]) => [new H(x, y, z).normalize(), r]);
       for (let i = 0; i < pos.count; i++) {
         v.fromBufferAttribute(pos, i).normalize();
         let k = 0;
@@ -137,13 +138,17 @@
         }
         if (v.y < -.15) k = 0;
         c.copy(white).lerp(red, Math.max(0, k));
+        let kb = 0;   // v329: ลายดำแบบในไอคอน (โชวะ: ขาว แดง ดำ)
+        for (const [d, r] of blacks) { const wob = r * (1 + .2 * Math.sin(v.x * 8 - v.z * 7) + .12 * Math.sin(v.y * 10 + v.x * 4)); kb = Math.max(kb, Math.min(1, (wob - v.angleTo(d)) * 7)); }
+        if (v.y < -.2) kb = 0;
+        c.lerp(black, Math.max(0, kb));
         cols.push(c.r, c.g, c.b);
       }
       geo.setAttribute("color", new Fe(cols, 3));
       return geo;
     });
     const plush = fairMat("koiBody", () => new X({ vertexColors: true, roughness: .95 })),
-      lipM = fairFelt("koiLip", 0xf6ddd3), mouth = fairFelt("koiMouth", 0x7a3a34), cheek = fairFelt("koiCheek", 0xf7a7a0), thread = fairFelt("threadW", 0xd9cbb8);
+      lipM = fairFelt("koiLip", 0xf6ddd3), mouth = fairFelt("koiMouth", 0x7a3a34), cheek = fairFelt("koiCheek", 0xf7a7a0), thread = fairMat("threadGlit", () => new X({ color: 0xeeeef6, metalness: .55, roughness: .22, emissive: 0x5a5a66 }));   // v329: ตะเข็บกากเพชรระยิบแบบไอคอน
     const add = (geo, mat, x, y, z, sx = 1, sy = sx, sz = sx) => { const m = new R(geo, mat); m.position.set(x, y, z); m.scale.set(sx, sy, sz); body.add(m); return m; };
     add(bodyGeo, plush, 0, 0, 0, RX, RY, RZ);
     // หน้า: ตา แก้ม ปาก
@@ -209,8 +214,10 @@
     const ht = .011, hh = .025, band = fairBandGeo(pts, c, ax, ht, hh), halo = fairBandGeo(pts, c, ax, ht + .009, hh + .009);
     const col = new Fe(new Float32Array(FAIR_M * FAIR_K * 3), 3);
     band.geo.setAttribute("color", col); halo.geo.setAttribute("color", col);
-    const glow = fairMat("rgbBand", () => new be({ vertexColors: true })),
-      haloM = fairMat("rgbHalo", () => new be({ vertexColors: true, transparent: true, opacity: .26, blending: $i, depthWrite: false }));
+    // v329: วัสดุ MeshStandard เรืองแสงจาก vertex color → ดัดตามคอน้องได้ (ก่อนหน้านี้ใส่แล้วหาย)
+    const glow = fairMat("rgbBand329", () => ccsRgbGlowMat("band", { dim: 0x2a2a2a, k: .95 })),
+      haloM = fairMat("rgbHalo329", () => ccsRgbGlowMat("halo", { dim: 0x000000, k: .6, extra: { transparent: true, opacity: .26, blending: $i, depthWrite: false } }));
+    band.geo.userData.rgbFx = halo.geo.userData.rgbFx = "collar";
     const bm = new R(band.geo, glow), hm = new R(halo.geo, haloM);
     hm.renderOrder = 3; hm.userData.noOcc = true;
     g.add(bm, hm);
@@ -249,6 +256,12 @@
     dring.quaternion.copy(q); dring.position.copy(f).addScaledVector(dn, hh * .9);
     g.add(dring);
     fairPaw(g, fairGold(), f.clone().addScaledVector(dn, hh + .036), q, .0105, .004);
+    const dotM = fairMat("ledDot", () => new X({ color: 0x24242c, roughness: .3, metalness: .2 })), dotG = fairGeo("ledDot", () => new we(1, 10, 8));
+    for (let sIdx = 0; sIdx < FAIR_SEG; sIdx++) {   // v329: จุดชิป LED ในแต่ละช่องแบบไอคอน
+      const ii = Math.round((sIdx + .5) / FAIR_SEG * FAIR_M) % FAIR_M;
+      if (Math.abs(ii - ib) < 5) continue;
+      const d2 = new R(dotG, dotM); d2.position.copy(pts[ii]).addScaledVector(band.rad[ii], ht + .001); d2.scale.set(.0055, .0055, .0055); g.add(d2);
+    }
     g.traverse((o) => { if (o.isMesh && o !== hm) o.castShadow = true; });
     return g;
   }
@@ -256,6 +269,7 @@
   function fairCollarTick(g, time) {
     const col = g.userData.band;
     if (!col) return;
+    if (typeof ccsRgbPaintCollar == "function") return ccsRgbPaintCollar(col, time);   // v329
     const a = col.array;
     for (let i = 0; i < FAIR_M; i++) {
       const f = i / FAIR_M * FAIR_SEG, seg = Math.floor(f), fr = f - seg;
@@ -295,7 +309,13 @@
       }
       const tex = new Hs(data, 64, 1);
       tex.wrapS = gn; tex.magFilter = tex.minFilter = Bn; tex.colorSpace = Ye; tex.needsUpdate = true;
-      const mat = new X({ vertexColors: true, roughness: .2, emissive: 0xffffff, emissiveMap: tex, emissiveIntensity: .42 });
+      geo.setAttribute("rgbGlow", new Fe(new Float32Array(uv.count * 3), 3));   // v329: แสง RGB ต่อจุด (10 แบบ)
+      const mat = new X({ vertexColors: true, roughness: .25 });
+      mat.onBeforeCompile = (sh) => {
+        sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nattribute vec3 rgbGlow; varying vec3 vRgbG;").replace("#include <begin_vertex>", "#include <begin_vertex>\nvRgbG = rgbGlow;");
+        sh.fragmentShader = sh.fragmentShader.replace("#include <common>", "#include <common>\nvarying vec3 vRgbG;").replace("#include <emissivemap_fragment>", "#include <emissivemap_fragment>\ntotalEmissiveRadiance += vRgbG;");
+      };
+      mat.customProgramCacheKey = () => "ringRgb329";
       const extra = new J();
       const halo = new R(fairGeo("ringHalo", () => new vt(.52, .165, 10, 48).rotateX(-Math.PI / 2)), new be({ map: tex, transparent: true, opacity: .2, blending: $i, depthWrite: false }));
       halo.renderOrder = 3; extra.add(halo);
@@ -323,9 +343,22 @@
     if (!!tube.userData.fairLook !== on) fairRingLook(tube, on);
     if (!on || !tube.visible) return;
     const P = fairPrizeCache.ring;
-    P.tex.offset.x = (time * .06) % 1;
-    P.mat.emissiveIntensity = .36 + .12 * Math.sin(time * 2);
-    P.halo.material.opacity = .16 + .07 * Math.sin(time * 2 + 1);
+    fairRingFx(P, time);
+  }
+  // v329: ไฟ RGB 10 แบบบนห่วงยาง (ตามที่เลือกในตู้เสื้อผ้า)
+  function fairRingFx(P, time) {
+    const g = P.geo.attributes.rgbGlow, uv = P.geo.attributes.uv, cfg = typeof ccsRgbCfg == "function" ? ccsRgbCfg("ring") : null;
+    if (!g || !cfg) return;
+    const a = g.array, c = new ae();
+    for (let i = 0; i < uv.count; i++) {
+      ccsRgbAt(cfg.fx, uv.getX(i) % 1, 8, time, cfg.col, c, .25);
+      a[i * 3] = c.r * .62; a[i * 3 + 1] = c.g * .62; a[i * 3 + 2] = c.b * .62;
+    }
+    g.needsUpdate = true;
+    P.halo.material.map && (P.halo.material.map = null, P.halo.material.needsUpdate = true);
+    ccsRgbAt(cfg.fx, (time * .1) % 1, 8, time, cfg.col, c, .25);
+    P.halo.material.color.copy(c);
+    P.halo.material.opacity = .2;
   }
   function fairRingDemo() {
     const P = fairRingParts(), g = new J(), m = new R(P.geo, P.mat);
