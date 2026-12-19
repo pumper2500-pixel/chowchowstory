@@ -1,3 +1,4 @@
+  var CCS_FACE_OP = [0.74, 0.74, -0.1];   // v327: ช่องหน้าฮู้ด (ครึ่งกว้าง ครึ่งสูง กลาง) — ขอบบนเหนือคิ้ว ไม่บังตา
   // ===== v327: หมวก 16 แบบสร้างใหม่ให้ละเอียดตามภาพต้นแบบ =====
   //   เดิมเป็นโมเดลโพลีต่ำ (400–2000 จุด) สีจากแผ่นพาเลตเดียว → ทำใหม่เป็นโมเดลโค้งเนียน วัสดุตามจริง
   //   ผ้าตุ๊กตา (sheen นุ่ม) · หนัง · พลาสติกเคลือบเงา (clearcoat) · ทองเหลือง · กระดาษลัง · ฟักทอง
@@ -56,12 +57,12 @@
   var R_ = R;
   // ฮู้ดตุ๊กตาสัตว์: โดมคลุมหัวเว้นช่องหน้า + ขอบช่องหน้าพองนุ่ม (สีขอบแยกได้)
   function ccs327AnimalHood(i, n, col, rimCol, o = {}) {
-    let g = new J(), lo = ccs323Lo(), R = 0.4 * ccs323Sc(i), gap = o.gap ?? 1.5, th = o.th ?? Math.PI * 0.64,
+    let g = new J(), lo = ccs323Lo(), R = 0.4 * ccs323Sc(i), gap = o.gap ?? 1.5, th = o.th ?? Math.PI * 0.8,
       m = ccs327Plush(col, o.sh), mi = ccs327Plush(o.lin ?? rimCol),
       geo = ccs323Geo("ah7" + lo + gap + th, () => ccs327HoodGeo(lo, 1, gap, th)),
       out = new R_(geo, m), inn = new R_(geo, mi);
     (out.scale.setScalar(R), inn.scale.setScalar(R * 0.965), (inn.material = mi), g.add(out, inn));
-    let pts = ccs327OvalRim([0.6, 0.58, -0.12], th, R * 1.01);
+    let pts = ccs327OvalRim(CCS_FACE_OP, th, R * 1.01);
     let rim = new R_(new Yi(new Xi(pts, !0, "centripetal"), 64, R * (o.rimW ?? 0.045), 10, !0), ccs327Plush(rimCol));
     g.add(rim);
     g.userData.R = R;
@@ -77,8 +78,8 @@
   }
   // หมวกกันน็อก/หมวกหนัง: เปลือกโดมคลุมหัว ลงข้างแก้ม เว้นหน้า
   function ccs327Shell(i, mat, o = {}) {
-    let lo = ccs323Lo(), R = 0.4 * ccs323Sc(i) * (o.k ?? 1.03), gap = o.gap ?? 1.9, th = o.th ?? Math.PI * 0.58,
-      op = o.op ?? [0.68, 0.66, -0.1], geo = ccs323Geo("sh7" + lo + op.join() + th, () => ccs327OvalGeo(lo, op, th, 0)),
+    let lo = ccs323Lo(), R = 0.4 * ccs323Sc(i) * (o.k ?? 1.03), gap = o.gap ?? 1.9, th = o.th ?? Math.PI * 0.8,
+      op = o.op ?? [0.78, 0.76, -0.1], geo = ccs323Geo("sh7" + lo + op.join() + th, () => ccs327OvalGeo(lo, op, th, 0)),
       g = new J(), s = new R_(geo, mat);
     (s.scale.set(R, R * (o.sy ?? 0.98), R * 1.04), g.add(s));
     let pts = ccs327OvalRim(op, th, R, o.sy ?? 0.98, 1.04);
@@ -131,7 +132,7 @@
     },
     // นักบินโบราณ: หมวกหนังน้ำตาลเย็บเป็นแผง ที่ปิดหูห้อย สายคาง แว่นทองเหลืองบนหน้าผาก
     Hat_52(i, n) {
-      let lm = ccs327Leather(7027242), g = ccs327Shell(i, lm, { gap: 1.7, th: Math.PI * 0.62, ew: 0.035, edge: ccs327Plush(13940365) }), R = g.userData.R;
+      let lm = ccs327Leather(7027242), g = ccs327Shell(i, lm, { gap: 1.7, th: Math.PI * 0.8, ew: 0.035, edge: ccs327Plush(13940365) }), R = g.userData.R;
       for (let k = 0; k < 4; k++) {   // ตะเข็บแผงหนัง
         let a = -0.75 + k * 0.5, pts = [];
         for (let t2 = 0.05; t2 <= 1.6; t2 += 0.1) pts.push(ccs327On(R, a + Math.PI, t2, 1.005));
@@ -152,7 +153,7 @@
     // หมวกขนนกน้ำเงิน: หมวกบักเก็ตกำมะหยี่น้ำเงิน ขนนกเป็นเส้น ๆ ปักบนยอด ตาโปน
     Hat_45(i, n) {
       let R = 0.4 * ccs323Sc(i), g = new J(), lo = ccs323Lo(), m = ccs327Plush(2902220, 9091583);
-      let cr = new R_(ccs323Geo("fthCr" + lo, () => ccs327Lathe([[0, 0.55], [0.5, 0.52], [0.76, 0.36], [0.84, 0.06], [1.0, -0.04], [1.03, -0.07], [0.84, 0.0]], lo ? 28 : 44)), m);
+      let cr = new R_(ccs323Geo("fthCr" + lo, () => ccs327Lathe([[0, 0.55], [0.5, 0.52], [0.76, 0.36], [0.84, 0.06], [0.95, -0.02], [0.97, -0.05], [0.84, 0.0]], lo ? 28 : 44)), m);
       (cr.scale.setScalar(R), g.add(cr));
       let ft = ccs327Tex("feather", 64, 256, (c, w, h) => {
         c.clearRect(0, 0, w, h);
@@ -218,11 +219,11 @@
         tw = ccs327Tex("tweed", 128, 128, (c, w, h) => { c.fillStyle = "#8a6440"; c.fillRect(0, 0, w, h); for (let k = 0; k < 900; k++) { c.fillStyle = ["#6e4d2e", "#a47a50", "#5c3f24", "#b88d60"][k % 4]; c.fillRect(Math.random() * w, Math.random() * h, 3, 1); } }, [4, 4]),
         m = ccs327M("tweedM", { map: tw, roughness: 0.95, sheen: 0.6, sheenColor: new ae(10514524), sheenRoughness: 0.7, normalMap: ccs327FeltN(), normalScale: new me(0.4, 0.4) }, 1);
       let cr = new R_(ccs323Geo("capCr" + lo, () => { let q = ccs327Sph(1, lo ? 32 : 48, 16, 0, Math.PI * 2, 0, Math.PI * 0.5); q.scale(0.98, 0.74, 1.02); let P = q.attributes.position; for (let k = 0; k < P.count; k++) { let z = P.getZ(k); z > 0 && P.setY(k, P.getY(k) - z * 0.12); } return (q.computeVertexNormals(), q); }), m);
-      (cr.scale.setScalar(R * 1.0), (cr.position.y = R * 0.08), g.add(cr));
+      (cr.scale.setScalar(R * 0.86), (cr.position.y = R * 0.1), g.add(cr));
       let btn = new R_(ccs323Geo("capBtn", () => ccs327Sph(1, 12, 8)), m);
       (btn.scale.set(R * 0.08, R * 0.04, R * 0.08), (btn.position.y = R * 0.82), g.add(btn));
       let vis = new R_(ccs323Geo("capVis" + lo, () => { let q = new re(1, 1, 0.04, 28, 1, !1, -1.05, 2.1); q.scale(1, 1, 0.62); return q; }), m);
-      (vis.scale.set(R * 0.72, R, R * 0.75), vis.position.set(0, R * 0.1, R * 0.72), (vis.rotation.x = 0.18), g.add(vis));
+      (vis.scale.set(R * 0.6, R, R * 0.6), vis.position.set(0, R * 0.12, R * 0.62), (vis.rotation.x = 0.18), g.add(vis));
       let sm = ccs327M("sprS", { color: 7385646, roughness: 0.6 }), lm = ccs327M("sprL", { color: 7329079, roughness: 0.5, side: Ke, clearcoat: 0.4 }, 1);
       g.add(new R_(new Yi(new Xi([new H(0, R * 0.82, 0), new H(R * 0.02, R * 0.96, 0), new H(-R * 0.01, R * 1.08, 0)]), 10, R * 0.022, 6, !1), sm));
       for (let s2 of [-1, 1]) {
@@ -258,9 +259,9 @@
       wall(W * 2, Hh, -W, y0 + Hh / 2, 0, Math.PI / 2, m);
       wall(W * 2, Hh, W, y0 + Hh / 2, 0, Math.PI / 2, ml);
       // หน้า: เจาะช่องเห็นหน้าน้อง
-      wall(W * 2, Hh * 0.3, 0, y0 + Hh * 0.85, W, 0, m);
-      wall(W * 0.45, Hh * 0.7, -W * 0.78, y0 + Hh * 0.35, W, 0, m);
-      wall(W * 0.45, Hh * 0.7, W * 0.78, y0 + Hh * 0.35, W, 0, m);
+      wall(W * 2, Hh * 0.16, 0, y0 + Hh * 0.92, W, 0, m);
+      wall(W * 0.4, Hh * 0.84, -W * 0.8, y0 + Hh * 0.42, W, 0, m);
+      wall(W * 0.4, Hh * 0.84, W * 0.8, y0 + Hh * 0.42, W, 0, m);
       let top = new R_(new ee(W * 2, T, W * 2), ml);
       (top.position.y = y0 + Hh, g.add(top));
       for (let [x, z, ry, rz] of [[0, W, 0, 1], [0, -W, Math.PI, 1], [W, 0, -Math.PI / 2, 1], [-W, 0, Math.PI / 2, 1]]) {   // ฝาพับเปิดอ้า
@@ -289,7 +290,7 @@
     // ฉลาม: ฮู้ดฟ้าท้องขาว ปากฉลามรอบหน้าเหงือกแดง ฟันขาวแหลมสองแถว ครีบหลัง เหงือกข้าง ตาดำ
     Hat_55(i, n) {
       let g = ccs327AnimalHood(i, n, 4752084, 14175803, { rimW: 0.05, lin: 14175803 }), R = g.userData.R, tm = ccs327Gloss(16777210, 0.6);
-      let rp = ccs327OvalRim([0.6, 0.58, -0.12], Math.PI * 0.64, R * 1.0);
+      let rp = ccs327OvalRim(CCS_FACE_OP, Math.PI * 0.8, R * 1.0);
       for (let k = 2; k < rp.length - 2; k += 2) {   // ฟันเรียงรอบปากฉลาม ชี้เข้าหาหน้า
         let p0 = rp[k], t = new R_(ccs323Geo("shTooth", () => { let q = new yt(1, 1, 4); q.scale(1, 1, 0.5); return q; }), tm),
           c0 = new H(0, -0.12 * R, 0.8 * R), dir = c0.clone().sub(p0).setZ(0).normalize();
@@ -307,27 +308,10 @@
       }
       return ccs327Place(i, n, g, 0, 0.0, -0.2);
     },
-    // ไก่: ฮู้ดเหลืองขอบส้ม หงอนแดงสามลอน ปากส้ม เหนียงแดง ตาดำ
-    Hat_48(i, n) {
-      let g = ccs327AnimalHood(i, n, 16304416, 16099626), R = g.userData.R, rm = ccs327Plush(14427686);
-      for (let k = 0; k < 3; k++) {
-        let c = new R_(ccs323Geo("ckCmb", () => { let q = ccs327Sph(1, 18, 12); q.scale(0.55, 1, 0.85); return q; }), rm);
-        (c.scale.setScalar(R * (0.2 - Math.abs(k - 1) * 0.03)), c.position.copy(ccs327On(R, 0, -0.35 + k * 0.32, 1.08)), (c.rotation.x = -0.3 + k * 0.3), g.add(c));
-      }
-      let bk = new R_(ccs323Geo("ckBk", () => { let q = new yt(1, 1.4, 16); q.rotateX(Math.PI / 2); return q; }), ccs327Gloss(16095271, 0.4));
-      (bk.scale.set(R * 0.12, R * 0.08, R * 0.12), bk.position.copy(ccs327On(R, 0, 0.75, 1.1)), g.add(bk));
-      let wt = new R_(ccs323Geo("ckWt", () => { let q = ccs327Sph(1, 14, 10); q.scale(0.6, 1, 0.5); return q; }), rm);
-      (wt.scale.setScalar(R * 0.09), wt.position.copy(ccs327On(R, 0, 0.9, 1.06)), g.add(wt));
-      for (let s2 of [-1, 1]) { let e2 = ccs327Eye(R, 16645626, 1118481, 0.1); e2.position.copy(ccs327On(R, s2 * 0.38, 0.6, 1.02)); e2.lookAt(e2.position.clone().multiplyScalar(2)); g.add(e2); }
-      for (let s2 of [-1, 1]) {   // ขนหางชี้ด้านหลัง
-        let tf = new R_(ccs323Geo("ckTail", () => { let q = ccs327Sph(1, 14, 10); q.scale(0.35, 1, 0.5); return q; }), ccs327Plush(14427686));
-        (tf.scale.setScalar(R * 0.18), tf.position.copy(ccs327On(R, Math.PI + s2 * 0.2, 0.6, 1.0)), (tf.rotation.x = -0.9), (tf.rotation.z = s2 * 0.3), g.add(tf));
-      }
-      return ccs327Place(i, n, g, 0, 0.0, -0.2);
-    },
+    // ไก่ (Hat_48): ใช้หัวไก่โมเดลเดิมตามที่ขอ
     // สตีมพังก์: หมวกหนังน้ำตาลเข้ม หมุดทองเหลือง แว่นสามชั้นมีเฟือง ที่ปิดหู
     Hat_56(i, n) {
-      let lm = ccs327Leather(5126689), g = ccs327Shell(i, lm, { gap: 1.75, th: Math.PI * 0.62, ew: 0.045, edge: ccs327Leather(3418644) }), R = g.userData.R, br = ccs327Brass();
+      let lm = ccs327Leather(5126689), g = ccs327Shell(i, lm, { gap: 1.75, th: Math.PI * 0.8, ew: 0.045, edge: ccs327Leather(3418644) }), R = g.userData.R, br = ccs327Brass();
       for (let k = 0; k < 14; k++) {   // หมุดรอบขอบ
         let a = Math.PI * 0.55 + (k / 13) * Math.PI * 0.9 * 2 - Math.PI * 0.9, r2 = new R_(ccs323Geo("rivet", () => ccs327Sph(1, 8, 6, 0, Math.PI * 2, 0, Math.PI / 2)), br);
         (r2.scale.setScalar(R * 0.035), r2.position.copy(ccs327On(R, a + Math.PI, 1.38, 1.01)), r2.lookAt(r2.position.clone().multiplyScalar(2)), r2.rotateX(Math.PI / 2), g.add(r2));
@@ -381,7 +365,7 @@
       let visor = new R_(ccs323Geo("bikeVi", () => { let q = new re(1, 1, 0.05, 24, 1, !1, -0.8, 1.6); q.scale(1, 1, 0.45); return q; }), ccs327Gloss(1316379));
       (visor.scale.set(R * 0.85, R, R * 0.9), visor.position.set(0, R * 0.04, R * 0.95), (visor.rotation.x = 0.25), g.add(visor));
       g.add(ccs327Strap(R, ccs327M("bikeSt", { color: 1316379, roughness: 0.7 }), 0.02));
-      return ccs327Place(i, n, g, 0.06, -0.02, -0.12);
+      return ccs327Place(i, n, g, 0.06, -0.06, -0.5);
     },
     // แมวดำ: ฮู้ดดำ หูสามเหลี่ยมในหูชมพู ตาเขียว ปากขาวจมูกชมพู หนวด
     Hat_50(i, n) {
@@ -404,7 +388,7 @@
     },
     // กันน็อกดำเปิดหน้า: เปลือกเคลือบเงาดำลงข้างแก้ม ขอบยางดำ ปุ่มแป๊กชิลด์ สายคางหนัง
     Hat_58(i, n) {
-      let g = ccs327Shell(i, ccs327Gloss(1118481), { gap: 1.95, th: Math.PI * 0.6, ew: 0.055, edge: ccs327M("rubber", { color: 2236962, roughness: 0.85 }) }), R = g.userData.R;
+      let g = ccs327Shell(i, ccs327Gloss(1118481), { gap: 1.95, th: Math.PI * 0.8, ew: 0.055, edge: ccs327M("rubber", { color: 2236962, roughness: 0.85 }) }), R = g.userData.R;
       for (let s2 of [-1, 1]) { let sn = new R_(ccs323Geo("snap", () => new re(1, 1, 0.5, 14)), ccs327Steel()); sn.scale.set(R * 0.04, R * 0.04, R * 0.04); sn.position.copy(ccs327On(R, s2 * 1.05, 1.25, 1.03)); sn.lookAt(sn.position.clone().multiplyScalar(2)); sn.rotateX(Math.PI / 2); g.add(sn); }
       g.add(ccs327Strap(R, ccs327Leather(2759441), 0.026));
       return ccs327Place(i, n, g, 0.04, -0.02, -0.3);
@@ -412,7 +396,7 @@
     // วินเทจเปิดหน้า: เปลือกดำเงา แถบขาวกลางหัว ขอบหนังน้ำตาลรอบหน้า หมุดเงิน สายคาง
     Hat_51(i, n) {
       let tex = ccs327Tex("vint", 512, 256, (c, w, h) => { c.fillStyle = "#151515"; c.fillRect(0, 0, w, h); c.fillStyle = "#f2f0ea"; for (let x of [0.64, 0.86]) c.fillRect(w * x, 0, w * 0.045, h); c.fillRect(w * 0.73, 0, w * 0.035, h); }),
-        g = ccs327Shell(i, ccs327M("vintM", { map: tex, roughness: 0.3, clearcoat: 1, clearcoatRoughness: 0.06 }, 1), { gap: 1.95, th: Math.PI * 0.6, ew: 0.06, edge: ccs327Leather(7027242) }), R = g.userData.R;
+        g = ccs327Shell(i, ccs327M("vintM", { map: tex, roughness: 0.3, clearcoat: 1, clearcoatRoughness: 0.06 }, 1), { gap: 1.95, th: Math.PI * 0.8, ew: 0.06, edge: ccs327Leather(7027242) }), R = g.userData.R;
       for (let s2 of [-1, 1]) for (let k = 0; k < 3; k++) { let sn = new R_(ccs323Geo("rivet", () => ccs327Sph(1, 8, 6, 0, Math.PI * 2, 0, Math.PI / 2)), ccs327Steel()); sn.scale.setScalar(R * 0.03); sn.position.copy(ccs327On(R, s2 * (1.02 + k * 0.1), 1.3 - k * 0.1, 1.02)); sn.lookAt(sn.position.clone().multiplyScalar(2)); sn.rotateX(Math.PI / 2); g.add(sn); }
       g.add(ccs327Strap(R, ccs327Leather(4864537), 0.026));
       return ccs327Place(i, n, g, 0.04, -0.02, -0.3);
@@ -438,15 +422,129 @@
       (top.scale.set(R * 0.86, R * 0.36, R * 0.92), (top.position.y = R * 0.52), g.add(top));
       return ccs327Place(i, n, g, 0.04, -0.03, -0.16);
     },
+    // หูฟังไร้สายสีขาว: ก้านคาดหัวโค้งพลาสติกเงา บุฟองนุ่มด้านใน ก้านปรับความยาวโลหะ ครอบหูกลมบุหนังเทียม ไฟ LED เล็ก
+    Headphones_02(i, n) {
+      let R = 0.4 * ccs323Sc(i), g = new J(), lo = ccs323Lo(), wm = ccs327Gloss(15987699, 0.8), pad = ccs327Leather(14540253), dark = ccs327M("hpIn", { color: 3355443, roughness: 0.9 }),
+        Rb = R * 1.1, seg = lo ? 28 : 48;
+      let arc = new R_(ccs323Geo("hpBand" + lo, () => { let q = new vt(1, 0.07, 10, seg, Math.PI); q.scale(1, 1, 1.6); return q; }), wm);
+      (arc.scale.setScalar(Rb), (arc.position.y = R * 0.05), g.add(arc));
+      let cush = new R_(ccs323Geo("hpCush" + lo, () => { let q = new vt(1, 0.05, 8, seg, Math.PI * 0.5); q.rotateZ(Math.PI * 0.25); return q; }), pad);
+      (cush.scale.setScalar(Rb * 0.95), (cush.position.y = R * 0.05), g.add(cush));
+      for (let s2 of [-1, 1]) {
+        let slid = new R_(ccs323Geo("hpSlide", () => new re(1, 1, 1, 10)), ccs327Steel());
+        (slid.scale.set(R * 0.025, R * 0.16, R * 0.025), slid.position.set(s2 * Rb, R * 0.04, 0), g.add(slid));
+        let cup = new J();
+        let shell = new R_(ccs323Geo("hpCup" + lo, () => { let q = new re(1, 0.92, 0.55, lo ? 20 : 32); q.rotateZ(Math.PI / 2); return q; }), wm);
+        shell.scale.setScalar(R * 0.3);
+        let cap = new R_(ccs323Geo("hpCap" + lo, () => { let q = ccs327Sph(1, lo ? 18 : 28, 10, 0, Math.PI * 2, 0, Math.PI * 0.35); q.rotateZ(-Math.PI / 2); return q; }), wm);
+        (cap.scale.set(R * 0.12, R * 0.27, R * 0.27), (cap.position.x = R * 0.08), cup.add(cap));
+        let ring = new R_(ccs323Geo("hpRing" + lo, () => { let q = new vt(1, 0.32, 10, lo ? 20 : 32); q.rotateY(Math.PI / 2); return q; }), pad);
+        (ring.scale.setScalar(R * 0.24), (ring.position.x = -R * 0.09), cup.add(ring));
+        let inner = new R_(ccs323Geo("hpInner", () => { let q = new gt(1, 24); q.rotateY(-Math.PI / 2); return q; }), dark);
+        (inner.scale.setScalar(R * 0.2), (inner.position.x = -R * 0.1), cup.add(inner));
+        let led = new R_(ccs323Geo("hpLed", () => ccs327Sph(1, 8, 6)), ccs327M("hpLed", { color: 6750054, emissive: 6750054, emissiveIntensity: 1.5 }));
+        (led.scale.setScalar(R * 0.016), led.position.set(R * 0.1, -R * 0.15, R * 0.12), cup.add(led));
+        cup.add(shell);
+        (cup.position.set(s2 * R * 1.06, -R * 0.06, R * 0.02), s2 < 0 && (cup.rotation.y = Math.PI), g.add(cup));
+      }
+      return ccs327Place(i, n, g, 0.0, -0.02, -0.12);
+    },
+  };
+  // ---------- พอดีหัวจริง ----------
+  //   วัดผิวหัวจริงของน้อง (poseMesh ท่าปัจจุบันของโมเดล) เป็นแผนที่รัศมีรอบกลางหัวตามทิศ 32×16 ช่อง
+  //   แล้วบีบ/ขยายหมวกตามทิศให้แนบหัว (ไม่ลอย ไม่จม) — ฮู้ดและหมวกกันน็อกแนบทุกด้าน · หมวกบนยอดเลื่อนลงให้ฐานแตะหัว
+  function ccs327HeadMap(i) {
+    let pm = i.poseMesh, P = pm?.geometry?.attributes?.position, t = i.slots?.head, b0 = t?.userData.b0;
+    if (!i.chowF || !P || !b0 || !t.userData.q0 || typeof ccs327Skin != "function") return null;
+    let sc = ccs323Sc(i), C = new H(CCS_HC[0] * sc, CCS_HC[1] * sc, CCS_HC[2] * sc), NA = 32, NT = 16, rad = new Float32Array(NA * NT).fill(-1), v = new H(), lim = 0.55 * sc;
+    for (let k = 0; k < P.count; k++) {
+      ccs327Skin(i, P, k, v).sub(C);
+      let r = v.length();
+      if (r > lim || r < 1e-4) continue;
+      let th = Math.acos(Math.max(-1, Math.min(1, v.y / r))), ph = Math.atan2(v.x, v.z),
+        a = Math.floor(((ph + Math.PI) / (2 * Math.PI)) * NA) % NA, b = Math.min(NT - 1, Math.floor((th / Math.PI) * NT)), j = b * NA + a;
+      r > rad[j] && (rad[j] = r);
+    }
+    for (let pass = 0; pass < 8; pass++) for (let j = 0; j < NA * NT; j++) if (rad[j] < 0) {   // ช่องว่าง (ใต้คาง/คอ) เติมจากเพื่อนบ้าน
+      let a = j % NA, b = (j / NA) | 0, sum = 0, c = 0;
+      for (let [da, db] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { let bb = b + db; if (bb < 0 || bb >= NT) continue; let q = rad[bb * NA + ((a + da + NA) % NA)]; q > 0 && ((sum += q), c++); }
+      c && (rad[j] = sum / c);
+    }
+    let sm = new Float32Array(rad);
+    for (let j = 0; j < NA * NT; j++) {   // เกลี่ยไม่ให้หยักตามรอยพับ (เอาค่ามากไว้ ไม่ยุบเข้าหัว)
+      let a = j % NA, b = (j / NA) | 0, sum = rad[j] * 4, c = 4;
+      for (let [da, db] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { let bb = b + db; if (bb < 0 || bb >= NT) continue; sum += rad[bb * NA + ((a + da + NA) % NA)]; c++; }
+      sm[j] = Math.max(rad[j], sum / c);
+    }
+    let Ms = new Oe().compose(b0, t.userData.q0, new H(1, 1, 1)),
+      at = (d) => {   // รัศมีผิวหัวในทิศ d (พิกัดโมเดล) แบบเกลี่ยสองแกน
+        let r = d.length(), th = Math.acos(Math.max(-1, Math.min(1, d.y / r))), ph = Math.atan2(d.x, d.z),
+          fa = ((ph + Math.PI) / (2 * Math.PI)) * NA - 0.5, fb = Math.min(NT - 1.001, Math.max(0, (th / Math.PI) * NT - 0.5)),
+          a0 = Math.floor(fa), b0_ = Math.floor(fb), ta = fa - a0, tb = fb - b0_, A = (x, y) => sm[Math.min(NT - 1, y) * NA + ((x % NA) + NA) % NA];
+        return (A(a0, b0_) * (1 - ta) + A(a0 + 1, b0_) * ta) * (1 - tb) + (A(a0, b0_ + 1) * (1 - ta) + A(a0 + 1, b0_ + 1) * ta) * tb;
+      };
+    let cap = 0.4 * sc, at2 = (d) => { let r = at(d), th = Math.acos(Math.max(-1, Math.min(1, d.y / d.length()))); return th > Math.PI * 0.5 ? Math.min(r, cap) : r; };
+    return { C, Ms, at: at2, sc };
+  }
+  // บีบหมวกตามผิวหัว: จุดที่ระยะ R (รัศมีออกแบบ) → ผิวหัว + off · จุดไกลกว่า/ใกล้กว่าขยับตามสัดส่วน (ความหนา หู ตา ฟันไปด้วย)
+  function ccs327Conform(g, hm, R, off) {
+    g.updateMatrixWorld(!0);
+    let v = new H(), d = new H(), M = new Oe(), Mi = new Oe();
+    g.traverse((o) => {
+      if (!o.isMesh) return;
+      o.geometry = o.geometry.clone();
+      let P = o.geometry.attributes.position;
+      (M.multiplyMatrices(hm.Ms, o.matrixWorld), Mi.copy(M).invert());
+      for (let k = 0; k < P.count; k++) {
+        v.fromBufferAttribute(P, k).applyMatrix4(M);
+        d.copy(v).sub(hm.C);
+        let r = d.length();
+        if (r < 1e-5) continue;
+        let s2 = (hm.at(d) + off) / R;
+        v.copy(hm.C).addScaledVector(d, s2).applyMatrix4(Mi);
+        P.setXYZ(k, v.x, v.y, v.z);
+      }
+      (o.geometry.computeVertexNormals(), o.geometry.computeBoundingSphere());
+    });
+  }
+  // หมวกบนยอด: เลื่อนลงจนฐานแตะผิวหัวพอดี (วัดจากจุดล่างสุดของตัวหมวกในแนวตั้งเหนือหัว)
+  function ccs327Seat(g, hm, sink) {
+    g.updateMatrixWorld(!0);
+    let v = new H(), d = new H(), gap = 1e9, M = new Oe();
+    g.traverse((o) => {
+      if (!o.isMesh || o.userData.noSeat) return;
+      let P = o.geometry.attributes.position;
+      M.multiplyMatrices(hm.Ms, o.matrixWorld);
+      for (let k = 0; k < P.count; k += 2) {
+        v.fromBufferAttribute(P, k).applyMatrix4(M);
+        d.copy(v).sub(hm.C);
+        let r = d.length(), cosT = d.y / Math.max(r, 1e-5);
+        if (cosT < 0.35) continue;   // เฉพาะส่วนที่อยู่เหนือหัว
+        gap = Math.min(gap, r - hm.at(d));
+      }
+    });
+    if (gap < 1e8) {
+      let up = new H(0, 1, 0).applyQuaternion(new At().setFromRotationMatrix(new Oe().extractRotation(hm.Ms)).invert());
+      g.position.addScaledVector(up, -(gap - (sink ?? 0.0)));
+    }
+  }
+  var CCS_HAT327_FIT = {   // c = แนบหัวทุกด้าน (ระยะเหนือผิวหัว) · s = วางบนยอด (จมลงในขนเท่าไร)
+    Hat_44: ["s", 0.0], Hat_45: ["s", 0.035], Hat_46: ["s", 0.03], Hat_53: ["s", 0.03], Hat_59: ["s", 0.03], 
+    Hat_52: ["c", 0.03], Hat_56: ["c", 0.03], Hat_58: ["c", 0.035], Hat_51: ["c", 0.035], Hat_57: ["c", 0.05],
+    Hat_47: ["c", 0.04], Hat_49: ["c", 0.045], Hat_50: ["c", 0.04], Hat_55: ["c", 0.04], Headphones_02: ["c", -0.005],
   };
   // ฮู้ดสัตว์ → ตัดขนในฮู้ดเว้นหน้า · หมวกอื่นใช้การวัดขอบหมวกอัตโนมัติ (ccsHatSec)
-  var CCS_HAT327_HOOD = { Hat_47: 1, Hat_55: 1, Hat_48: 1, Hat_49: 1, Hat_50: 1 };
+  var CCS_HAT327_HOOD = { Hat_47: 1, Hat_55: 1, Hat_49: 1, Hat_50: 1 };
   function ccsHat327(i, k, n) {
     let f = CCS_HAT327[k];
     if (!f || !i.chowF || !i.slots?.head?.userData?.b0) return null;
-    let g = f(i, n);
+    let g = f(i, n), fit = CCS_HAT327_FIT[k], hm = fit && ccs327HeadMap(i);
+    if (hm) {
+      try { fit[0] === "c" ? ccs327Conform(g, hm, 0.4 * hm.sc, fit[1] * hm.sc) : ccs327Seat(g, hm, fit[1] * hm.sc); } catch (er) { console.error("[ccs hat fit]", er); }
+    }
     g.traverse((o) => o.isMesh && ((o.castShadow = !0), (o.userData.noWL = 1)));
     if (CCS_HAT327_HOOD[k]) ccs327HoodCut(i);
+    else if (k === "Headphones_02") (i.ud?.uHatCut && (i.ud.uHatCut.value.set(0, 1, 0, 2), (i.ud.uHatHole.value = 2)), (i.ccsHatEar = 0.6));   // หูฟังวางบนขนฟู ไม่ตัดขน
     else ccs323HatCut(i, -0.1);
     return g;
   }

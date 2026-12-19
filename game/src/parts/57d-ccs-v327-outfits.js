@@ -56,18 +56,18 @@
     return pts;
   }
   function ccs327HoodGeo(lo, r, gap, th) {
-    return ccs327OvalGeo(lo, [0.6, 0.58, -0.12], th, 0.035);
+    return ccs327OvalGeo(lo, [0.74, 0.74, -0.1], th, 0.035);
   }
   function ccs327Hood(i, n, col, lining, opt = {}) {
     let g = new J(), lo = ccs323Lo(), sc = ccs323Sc(i), R0h = 0.4 * sc,
-      gap = opt.gap ?? 1.55, th = opt.th ?? Math.PI * 0.66,
+      gap = opt.gap ?? 1.55, th = opt.th ?? Math.PI * 0.8,
       m = ccs323Mat("hood" + col, { color: col, roughness: opt.rough ?? 0.88, side: Ke }),
       mi = ccs323Mat("hoodIn" + lining, { color: lining, roughness: 0.95, side: Ke }),
       out = new R(ccs323Geo("hoodO" + lo + gap, () => ccs327HoodGeo(lo, 1, gap, th)), m),
       inn = new R(ccs323Geo("hoodI" + lo + gap, () => ccs327HoodGeo(lo, 0.965, gap, th)), mi);
     (out.scale.setScalar(R0h), inn.scale.setScalar(R0h * 0.955), g.add(out), g.add(inn));
     // ขอบช่องหน้า: ท่อผ้าพับรอบช่องวงรี
-    let pts = ccs327OvalRim([0.6, 0.58, -0.12], th, R0h * 1.0);
+    let pts = ccs327OvalRim([0.74, 0.74, -0.1], th, R0h * 1.0);
     let rim = new R(new Yi(new Xi(pts, !0, "centripetal"), 64, R0h * 0.04, 8, !0), m);
     g.add(rim);
     if (opt.brim) {   // เสื้อกันฝน: ปีกหน้าฮู้ดยื่นกันฝน
@@ -171,7 +171,7 @@
   //   ฮู้ดหัวไดโน: โดมเขียวมีจมูกยื่น ฟันขาวสามเหลี่ยมรอบขอบช่องหน้า ตากลมบนหัว รูจมูก
   function ccs327DinoHood(i, n) {
     let lo = ccs323Lo(), sc = ccs323Sc(i), R0h = 0.4 * sc,
-      g = ccs327Hood(i, n, 3383368, 15132320, { gap: 1.45, th: Math.PI * 0.64, rough: 0.8, tilt: -0.22 }),
+      g = ccs327Hood(i, n, 3383368, 15132320, { gap: 1.45, th: Math.PI * 0.8, rough: 0.8, tilt: -0.22 }),
       gm = ccs323Mat("hood3383368", { color: 3383368, roughness: 0.8, side: Ke }),
       tm = ccs323Mat("dinoTooth", { color: 16316658, roughness: 0.45 }),
       em = ccs323Mat("dinoEyeW", { color: 16645629, roughness: 0.3 }), pm = ccs323Mat("dinoEyeP", { color: 1118481, roughness: 0.2 });
@@ -240,19 +240,20 @@
   function ccsOutfit327(i, a) {
     let { s, e, t, n } = a, k = s?.key;
     if (!k) return;
-    let free = !e.head && t.head;
+    let free = !e.head && t.head,
+      fitH = (h) => { let hm = typeof ccs327HeadMap == "function" && ccs327HeadMap(i); if (hm) try { ccs327Conform(h, hm, 0.4 * hm.sc, 0.04 * hm.sc); } catch (er) {} return h; };   // ฮู้ดแนบหัวจริง
     if (k === "hoodie") {
-      free && (t.head.add(ccs327Hood(i, n, 8378548, 15724527, { ears: !0 })), ccs327HoodCut(i));
+      free && (t.head.add(fitH(ccs327Hood(i, n, 8378548, 15724527, { ears: !0 }))), ccs327HoodCut(i));
       !e.neck && t.neck && n && t.neck.add(ccs327Strings(n, 15724527));
     }
     if (k === "raincoat") {
-      free && (t.head.add(ccs327Hood(i, n, 16107290, 15921906, { brim: !0, rough: 0.35, gap: 1.7 })), ccs327HoodCut(i));
+      free && (t.head.add(fitH(ccs327Hood(i, n, 16107290, 15921906, { brim: !0, rough: 0.35, gap: 1.7 }))), ccs327HoodCut(i));
     }
     if (k === "folk_santa" && !e.neck && t.neck && n) (t.neck.add(ccs327FurRing(n, 16316404, 0.05, 0.034, 190)), ccsColBand(i, 0.05));
     if (k === "folk_viking" && !e.neck && t.neck && n) (t.neck.add(ccs327FurRing(n, 8410176, 0.052, 0.036, 190)), ccsColBand(i, 0.052));
     if (k === "folk_jester" && !e.neck && t.neck && n) (t.neck.add(ccs327Ruff(n)), ccsColBand(i, 0.05));
     if (k === "folk_dino") {
-      free && (t.head.add(ccs327DinoHood(i, n)), ccs327HoodCut(i));
+      free && (t.head.add(fitH(ccs327DinoHood(i, n))), ccs327HoodCut(i));
       if (t.back) (t.back.add(ccs327DinoSpikes(i)), t.back.add(ccs327DinoTail(i)));
     }
   }
