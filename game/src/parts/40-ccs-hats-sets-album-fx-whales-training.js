@@ -268,6 +268,7 @@
     { id: "rain", ic: "☔", n: "ชุดกันฝน", need: ["cc:Hat_04", "dw:raincoat", "dw:shoe_yellow"], st: { stam: 2, heat: 2 }, d: "ฝนตกตัวไม่เลอะเลย · เดินเร็วขึ้น 10% ตอนฝนตก" },
     { id: "jester", ic: "🃏", n: "ชุดตัวตลกราชสำนัก", need: [["cc:Hat_36", "cc:Hat_59"], "dw:folk_jester", "dw:kick_pompom"], st: { charm: 4 }, d: "ทิปจากการโชว์คำสั่ง ×3" },
     { id: "king", ic: "👑", n: "ชุดราชาแห่งเมือง", need: ["cc:Hat_15", "dw:col_crown", "dw:folk_rocker"], st: { charm: 3, luck: 3 }, d: "ทุกร้านอาหารลด 25%" },
+    { id: "gamer", ic: "🎮", n: "ชุดเกมเมอร์ RGB", need: ["cc:Hat_RGB_Gamer", "dw:rgb_gamer"], st: { det: 2, charm: 2 }, d: "ไฟ RGB หมวก หูฟัง และเสื้อซิงก์เป็นเอฟเฟกต์เดียวกันทั้งชุด" },
     { id: "sleuth", ic: "🔎", n: "ชุดนักสืบ", need: ["cc:Hat_27", "dw:col_sniff", "dw:folk_flannel", "dw:kick_work"], st: { det: 3, nose: 3 }, d: "รางวัลคดีและของที่ขุดได้ดีขึ้น (พลังนักสืบ/จมูก +3)" },
   ];
   function ccsSetHas(i) {

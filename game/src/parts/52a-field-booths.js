@@ -61,7 +61,7 @@
     for(let n=0;n<3;n++)box(.6,.097,.52,oak,-1.62,.067+n*.119,-.05);
     for(let n=0;n<5;n++){
       const x=-1.62+(n%2-.5)*.25,y=n===4?.554:.367,z=-.2+Math.floor(n/2)*.24;
-      if(football&&ze("football")){const b=je("football",.255);g.add(b);b.position.set(n===4?-.76:x,n===4?1.035:y,n===4?0:z)}
+      if(football&&ze("football")){if(n===4)continue;const b=je("football",.255);g.add(b);b.position.set(x,y,z)}   // v331: ลบลูกที่ 5 ที่ลอยเหนือเคาน์เตอร์ (จุดกำเนิดโมเดลอยู่ใต้ลูก วางที่ 1.035 จึงลอยสูงกว่าโต๊ะ ~14 ซม.)
       else orb(.127,[gold,red,paint,paper,gold][n],x,y,z);
     }
     }

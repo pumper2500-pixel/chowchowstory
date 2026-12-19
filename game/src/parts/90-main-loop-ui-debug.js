@@ -1988,6 +1988,8 @@
         c1: 8378548,
         c2: 16777215,
       },
+      // v331: ชุดเกมเมอร์ RGB (แถบไฟใน 57k)
+      { key: "rgb_gamer", slot: "body", name: "ชุดเกมเมอร์ RGB", icon: "🎮", price: 320, pat: 1, deco: 3, c1: 1710624, c2: 2105388 },
       // v328: ชุดโจรสลัดลายขวาง (dw:pirate) ถูกเอาออก ซ้ำกับชุดกัปตันโจรสลัด (dw:folk_pirate)
       {
         key: "dots_blue",
@@ -2976,7 +2978,8 @@
       // v327: โบว์ชมพูใต้คางชุดไดโนถูกเอาออก (ชุดไดโนใช้ฮู้ดหัวไดโนแทน)
     }
     s && typeof ccsOutfit323 == "function" && ccsSafe(ccsOutfit323, i, { s, e, t, n, o });   // v323: ของประกอบชุดใหม่ 5 ชุด
-    s && typeof ccsOutfit327 == "function" && ccsSafe(ccsOutfit327, i, { s, e, t, n, o });   // v327: ฮู้ด ขนเฟอร์ ปกระบาย ชุดไดโน
+    s && typeof ccsOutfit327 == "function" && ccsSafe(ccsOutfit327, i, { s, e, t, n, o });
+    s && typeof ccsOutfit331 == "function" && ccsSafe(ccsOutfit331, i, { s, e, t, n, o });   // v331: แถบไฟชุดเกมเมอร์   // v327: ฮู้ด ขนเฟอร์ ปกระบาย ชุดไดโน
     for (let r in t)
       t[r].traverse((a) => {
         a.isMesh && (a.renderOrder = 2);
@@ -5434,7 +5437,7 @@
         foodIcon: RT,
         crowd: Nn,
         SEATS: ua,
-        setPose: Io, prize329: (k) => fairModel(k), poop330: (k) => ccs330PoopModel(k), rgb329: (k, fx, col) => { let f = ((z.fair ??= {})[k] ??= { on: !1 }); fx && (f.fx = fx); col != null && (f.col = col); return f; }, items: () => _n, R0: () => R0, hm327: () => { let m = ccs327HeadMap(Le[0].rig); if (!m) return null; let o = []; for (let t = 0; t <= 6; t++) for (let p = 0; p < 4; p++) { let th = t / 6 * Math.PI * 0.9, ph = p / 4 * Math.PI * 2; o.push([t, p, +m.at(new H(Math.sin(ph) * Math.sin(th), Math.cos(th), Math.cos(ph) * Math.sin(th))).toFixed(3)]); } return o; },
+        setPose: Io, prize329: (k) => fairModel(k), poop330: (k) => ccs330PoopModel(k), fb331: () => (ccsFBMake(), ccsFBBase()), person331: (x, z, sp = 0) => { let r = Zr(); r.root.position.set(x, 0, z); K.add(r.root); let last = performance.now(); setInterval(() => { let n = performance.now(); Qi(r, Math.min(0.1, (n - last) / 1e3), sp, null); last = n; }, 33); return r; }, umb331: () => ({ C: CCS_UMB331, rigs: [...ccsUmbRigs].filter((r) => r.root.parent) }), rgb329: (k, fx, col) => { let f = ((z.fair ??= {})[k] ??= { on: !1 }); fx && (f.fx = fx); col != null && (f.col = col); return f; }, items: () => _n, R0: () => R0, hm327: () => { let m = ccs327HeadMap(Le[0].rig); if (!m) return null; let o = []; for (let t = 0; t <= 6; t++) for (let p = 0; p < 4; p++) { let th = t / 6 * Math.PI * 0.9, ph = p / 4 * Math.PI * 2; o.push([t, p, +m.at(new H(Math.sin(ph) * Math.sin(th), Math.cos(th), Math.cos(ph) * Math.sin(th))).toFixed(3)]); } return o; },
         getPose: gp,
         PR: _p,
         solids: () => pt,

@@ -112,7 +112,13 @@
   function ccsRgbTick(t) {
     for (let m of ccsRgbLive) {
       if (!m.parent) { ccsRgbLive.delete(m); continue; }
-      ccsRgbPaintCollar(m.geometry.attributes.color, t);
+      let G = m.geometry;
+      if (G.userData.rgbFx === "collar") { ccsRgbPaintCollar(G.attributes.color, t); continue; }
+      let U = G.attributes.rgbU, C = G.attributes.color;   // v331: ไฟทั่วไป (ชุดเกมเมอร์) ระบายตามตำแหน่ง u
+      if (!U || !C) continue;
+      let cfg = ccsRgbCfg(G.userData.rgbKey ?? "gamer"), a = C.array, u = U.array;
+      for (let k = 0; k < u.length; k++) { ccsRgbAt(cfg.fx, ((u[k] % 1) + 1) % 1, 12, t, cfg.col, ccsRgbC, 0.5); a[k * 3] = ccsRgbC.r; a[k * 3 + 1] = ccsRgbC.g; a[k * 3 + 2] = ccsRgbC.b; }
+      C.needsUpdate = !0;
     }
   }
   // วัสดุไฟ: สีจาก vertex color เรืองแสงเอง (ใช้กับ MeshStandard → ดัดตามคอน้องได้)
@@ -181,7 +187,8 @@
       html = `<div class="wgrid"><button class="wt w9t${o[tab] ? "" : " on"}" data-w9none="1"><span class="wem">🚫</span><small>ไม่ใส่</small></button>${list.map((k) => ccsW329Tile(k, o[tab] === k)).join("")}</div>
         ${list.length ? "" : '<p class="note">ยังไม่มีของช่องนี้ · ซื้อได้ที่แคตตาล็อกในร้านอาบน้ำตัดขน</p>'}
         ${tab === "head" && ccsIsFull(o.body) ? `<p class="note">ตอนนี้ใส่${_n[o.body].name}อยู่ (มีหมวกในตัว) · เลือกหมวกจะถอดชุดนี้ออก</p>` : ""}
-        ${tab === "neck" && o.neck === "fair:collar" ? ccsW329Rgb("collar", "ปลอกคอ RGB") : ""}`;
+        ${tab === "neck" && o.neck === "fair:collar" ? ccsW329Rgb("collar", "ปลอกคอ RGB") : ""}
+        ${(tab === "head" || tab === "body") && (o.head === "cc:Hat_RGB_Gamer" || o.body === "dw:rgb_gamer") ? ccsW329Rgb("gamer", "ชุดเกมเมอร์") : ""}`;
     }
     let st = Object.entries(cb()).filter(([, s]) => s).map(([s, v]) => `${rl[s].ic}${rl[s].n} +${v}`).join(" · ") || "ยังไม่มี", cl = Math.round(z.clean ?? 100);
     return `${ccsW329Wearing()}<div class="tabs wtabs w9tabs">${CCS_W329_TABS.map(([s, l]) => `<button data-wtab="${s}" class="${s === tab ? "on" : ""}">${l}</button>`).join("")}</div>

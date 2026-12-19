@@ -98,7 +98,8 @@ float ccsWearM(vec3 p, float b) {
       (f !== h.on ? ((h.t += e), h.t > (f ? 0.08 : 0.25) && ((h.on = f), (h.t = 0))) : (h.t = 0),
         a.set(h.on && !c?.on ? "walk" : a.mood, Math.max(t, h.on ? 0.6 : 0)),
         ccsMixLod(i, a, e),
-        c && A7(i, c, e));
+        c && A7(i, c, e),
+        typeof ccsUmbHold == "function" && ccsUmbHold(i, e));   // v331: ฝนตกกางร่ม
       return;
     }
     if (i.quad) {
