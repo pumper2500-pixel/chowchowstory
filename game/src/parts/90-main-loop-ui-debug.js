@@ -2839,6 +2839,10 @@
       if (r && a) {
         for (let c of r) c.clear();
         i.ud?.uShoe3D && (i.ud.uShoe3D.value = o?.shoe && i.chowF ? 1 : 0);
+        if (i.ud?.uShoA) {   // v328: บูตสูง → ขนขาสั้นลงถึงขอบขนบุข้อบูต ไม่ฟูทับ/ทะลุด้านหลังบูต
+          let bt = o && (o.key === "kick_santa" || o.key === "kick_viking"), v4 = bt ? [0.3, 0.46, 0.4, 0.5] : [0.2, 0.34, 0.24, 0.36];
+          ["uShoA", "uShoB", "uShoC", "uShoD"].forEach((k, j) => (i.ud[k].value = v4[j]));
+        }
         o?.shoe &&
           a.forEach((c, l) => {
             let bt = i.chowF && ccs328Boot(o.key, c, i, l);   // v328: บูตซานต้า/ไวกิ้งแบบใหม่

@@ -826,7 +826,7 @@ vObj = position;`,
         uShirt: { value: new ae(14829119) },
         uShirt2: { value: new ae(16777215) },
         uShoeOn: { value: 0 },
-        uShoe3D: { value: 0 }, uGlvA: { value: 0.45 }, uGlvB: { value: 0.66 }, uGlvC: { value: 0.58 }, uGlvD: { value: 0.76 },   // v327: ช่วงขนสั้นลงเหนือนวม
+        uShoe3D: { value: 0 }, uShoA: { value: 0.2 }, uShoB: { value: 0.34 }, uShoC: { value: 0.24 }, uShoD: { value: 0.36 }, uGlvA: { value: 0.45 }, uGlvB: { value: 0.66 }, uGlvC: { value: 0.58 }, uGlvD: { value: 0.76 },   // v327: ช่วงขนสั้นลงเหนือนวม
         uMouthIn: { value: 0.85 },   // v193: หุบปากแล้วดันชิ้นในปากเข้าไป (0-1)   // v191: ใส่รองเท้า 3D → อุ้งเท้าหดอยู่ในรองเท้า ไม่มีขนทะลุ
         uShoeStyle: { value: 0 },
         uShoe: { value: new ae(14829119) },
@@ -1535,7 +1535,7 @@ varying float vFm, vRear;
 #endif
 uniform vec4 uBodyDNA, uChowShape; uniform vec2 uChowEyes;
 uniform float uChow, uPhase, uAmp, uWag, uJaw, uHip, uZF, uZB, uZMid, uTailZ, uTailY, uTailY1, uTailPZ, uNoseY, uNoseZ, uH, uL, uHeadY, uHeadX, uHeadZ, uFrontC, uRearC, uScr, uScrPh, uGal, uFootOn, uPawF, uPuff, uFurLen, uShellK, uFurT, uHX, uTailSep; uniform vec3 uNeck, uFurVel, uTailRoot, uNose3, uEyeL, uEyeR; uniform mat4 uFootM, uArmBones[3]; uniform float uGreeting; uniform vec4 uLegA[4]; uniform float uFlop, uFlopR, uFlopF; uniform vec2 uHeadT; uniform vec4 uFlopP, uGnd, uFlopQ, uPawLift, uHindLift; varying float vGndH; uniform float uShoe3D, uMouthIn; uniform vec4 uHatCut; uniform vec3 uHatC; uniform float uHatHole; uniform float uHatSec[16]; uniform float uGlass, uMuz, uChinF;
-uniform float uGlvA, uGlvB, uGlvC, uGlvD;
+uniform float uGlvA, uGlvB, uGlvC, uGlvD, uShoA, uShoB, uShoC, uShoD;
 uniform float uPat, uBlink; uniform vec4 uEarA; uniform vec3 uEarC0, uEarC1;
 uniform vec3 uBelly;
 ${ccsWearGL}
@@ -1672,7 +1672,7 @@ vec3 ccsFoldN(vec3 n, vec4 f) { float c = cos(f.x), s = sin(f.x); return vec3(n.
             vec4 la = li == 0 ? uLegA[0] : li == 1 ? uLegA[1] : li == 2 ? uLegA[2] : uLegA[3];
             float lf = clamp((position.y - uHip * 0.12) / (uHip * 0.48), -0.3, 1.6);
             vec2 lc = mix(la.xy, la.zw, lf);
-            float gv = step(1.5, uShoe3D), shK = (gv > 0.5 ? float(li < 2) : uShoe3D) * (1.0 - smoothstep(uHip * mix(0.2, uGlvA, gv), uHip * mix(0.34, uGlvB, gv), position.y));   // v327: uShoe3D=2 → เฉพาะขาหน้า (นวมมวย)   // v191: ในรองเท้า — อุ้งเท้าเล็กลงให้อยู่ในรองเท้าทั้งหมด
+            float gv = step(1.5, uShoe3D), shK = (gv > 0.5 ? float(li < 2) : uShoe3D) * (1.0 - smoothstep(uHip * mix(uShoA, uGlvA, gv), uHip * mix(uShoB, uGlvB, gv), position.y));   // v328: ช่วงความสูงตามชนิดรองเท้า (บูตสูงกว่า)   // v327: uShoe3D=2 → เฉพาะขาหน้า (นวมมวย)   // v191: ในรองเท้า — อุ้งเท้าเล็กลงให้อยู่ในรองเท้าทั้งหมด
             off.xz += (position.xz - lc) * mix(0.45 * lT, -0.22, shK) * step(0.001, abs(la.x) + abs(la.y));
             off.y -= shK * max(position.y - uHip * 0.02, 0.0) * 0.25;
           }
@@ -1721,7 +1721,7 @@ vec3 ccsFoldN(vec3 n, vec4 f) { float c = cos(f.x), s = sin(f.x); return vec3(n.
         float fm = min(1.15 + 0.3 * hw * top * (1.0 - front), 0.8 + 0.2 * legM + 0.2 * mane + 0.55 * hw * top * (1.0 - front)) * face;   // v198: กระหม่อมขนฟูขึ้นอีกนิด หัวกลมขึ้น   // v158: ความยาวขนเท่า ๆ กันทั้งตัว (ไม่ยาวพิเศษจนลอย)   // v149: ขาขนแน่นยาวเกือบเท่าตัว   // v144: ขนบนหัวยาวขึ้น
         fm *= 1.0 - 0.45 * aEar;
         fm *= 1.0 - 0.5 * vCav;
-        fm *= 1.0 - (uShoe3D > 1.5 ? step(uZMid, position.z) : uShoe3D) * (1.0 - smoothstep(uHip * (uShoe3D > 1.5 ? uGlvC : 0.24), uHip * (uShoe3D > 1.5 ? uGlvD : 0.36), position.y));   // v327: นวม (=2) ขนสั้นลงถึงเหนือข้อมือนวม   // v191: ไม่มีขนทะลุรองเท้า
+        fm *= 1.0 - (uShoe3D > 1.5 ? step(uZMid, position.z) : uShoe3D) * (1.0 - smoothstep(uHip * (uShoe3D > 1.5 ? uGlvC : uShoC), uHip * (uShoe3D > 1.5 ? uGlvD : uShoD), position.y));   // v327: นวม (=2) ขนสั้นลงถึงเหนือข้อมือนวม   // v191: ไม่มีขนทะลุรองเท้า
         if (uHatCut.w < 1.5 && uHatHole > 1.5) {   // v191: ขนใกล้ขอบหมวกค่อย ๆ สั้นลง (ไม่แทงทะลุปีกหมวกเป็นจุด ๆ)
           vec3 hv = position - uHatC; float hl = length(hv);
           if (hl < 0.36 * uH) { vec3 hd = hv / max(hl, 1e-4); float sf = (atan(hd.z, hd.x) + 3.14159265) / 6.2831853 * 16.0; int s0 = int(floor(sf)) - (int(floor(sf)) / 16) * 16, s1 = s0 + 1 - ((s0 + 1) / 16) * 16;

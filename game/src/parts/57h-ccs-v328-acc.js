@@ -172,25 +172,40 @@
       fur = sant ? ccs328Mat("santaFur", { color: 16777215, roughness: 0.95, sheen: 1, sheenColor: new ae(16777215), emissive: 5263440, emissiveIntensity: 0.6 }, 1) : ccs327Plush(10255701, 13606020);
     let so = new R(new re(1, 1, 1, 28), sole); (so.scale.set(fw * 1.06, 0.02, fd * 1.08), so.position.set(0, 0.01, c.d * 0.04), g.add(so));
     let ft = new R(new we(1, 26, 16, 0, Math.PI * 2, 0, Math.PI / 2), body); (ft.scale.set(fw, 0.062, fd), ft.position.set(0, 0.02, c.d * 0.06), g.add(ft));
-    let rs = c.w * 0.6, sh = new R(new re(rs * 1.04, rs, yTop - 0.035, 26, 1, !0), body);
-    (sh.position.set(ax[0], 0.035 + (yTop - 0.035) / 2, ax[1] - c.d * 0.02), g.add(sh));
-    let cx = ax[0], cz = ax[1] - c.d * 0.02;
-    // ขนบุข้อบูต: วงนุ่มฟูหนา
-    let cuffG = new vt(rs * 1.12, sant ? 0.034 : 0.028, 12, 32);
+    // ข้อบูตเอียงตามแกนขาจริง (ขาหน้า/หลังเฉียง) ไม่ตั้งตรง — ขนขาไม่โผล่ทะลุด้านหลังบูต
+    let rs = c.w * 0.6, A = L ? new H(L.x - c.x, hip * 0.12, L.y - c.z) : new H(0, hip * 0.12, -c.d * 0.1),
+      B = L ? new H(L.z - c.x, hip * 0.6, L.w - c.z) : new H(0, hip * 0.6, -c.d * 0.2),
+      at = (y) => A.clone().lerp(B, (y - A.y) / (B.y - A.y)),
+      y0s = 0.03, P0 = at(y0s), P1 = at(yTop), dir = P1.clone().sub(P0), len = dir.length();
+    dir.normalize();
+    let qB = new At().setFromUnitVectors(new H(0, 1, 0), dir), qz = new At().setFromUnitVectors(new H(0, 0, 1), dir),
+      fwd = new H(1, 0, 0).cross(dir).normalize(), side = new H().crossVectors(dir, fwd).normalize(),
+      ring = (t) => P0.clone().addScaledVector(dir, len * t);
+    P0.x *= 0.5; P0.z = P0.z * 0.5 + c.d * 0.02;   // ฐานข้อบูตอยู่ระหว่างแกนขากับกลางอุ้งเท้า
+    dir.copy(P1).sub(P0); len = dir.length(); dir.normalize();
+    qB.setFromUnitVectors(new H(0, 1, 0), dir); qz.setFromUnitVectors(new H(0, 0, 1), dir);
+    fwd.copy(new H(1, 0, 0).cross(dir).normalize()); side.crossVectors(dir, fwd).normalize();
+    let sh = new R(new re(rs * 1.05, rs * 1.02, len, 26, 1, !0), body);
+    (sh.position.copy(ring(0.5)), sh.quaternion.copy(qB), g.add(sh));
+    let heel = new R(new we(1, 20, 12, 0, Math.PI * 2, 0, Math.PI / 2), body);   // ส้นบูตด้านหลัง ปิดช่องระหว่างตัวรองเท้ากับข้อบูต
+    (heel.scale.set(rs * 1.0, 0.05, rs * 1.0), heel.position.set(P0.x, 0.02, P0.z), g.add(heel));
+    let cuffG = new vt(rs * 1.28, sant ? 0.04 : 0.034, 12, 34);
     typeof ccs323Crumple == "function" && ccs323Crumple(cuffG, 0.005, 9, sant ? 3 : 5);
-    let cf = new R(cuffG, fur); (cf.rotation.x = Math.PI / 2, cf.scale.z = sant ? 1.35 : 1.1, cf.position.set(cx, yTop, cz), g.add(cf));
-    let gold = ccs328Gold();
+    let cf = new R(cuffG, fur); (cf.quaternion.copy(qz), cf.scale.z = sant ? 1.35 : 1.1, cf.position.copy(P1), g.add(cf));
+    let gold = ccs328Gold(), band = (t, h, m) => { let b = new R(new re(rs * 1.07, rs * 1.07, h, 26, 1, !0), m); (b.position.copy(ring(t)), b.quaternion.copy(qB), g.add(b)); return ring(t); };
     if (sant) {   // สายดำคาดข้อเท้า + หัวเข็มขัดทองด้านหน้า
-      let st = new R(new re(rs * 1.07, rs * 1.07, 0.02, 26, 1, !0), ccs328Mat("santaStrap", { color: 1513239, roughness: 0.45 })); (st.position.set(cx, 0.085, cz), g.add(st));
-      let bk = ccs328Buckle(gold, 0.034, 0.03); (bk.position.set(cx, 0.085, cz + rs * 1.09), g.add(bk));
-    } else {   // ไวกิ้ง: สายหนังไขว้ + แถบหมุดเหล็ก
+      let p = band(0.38, 0.02, ccs328Mat("santaStrap", { color: 1513239, roughness: 0.45 }));
+      let bk = ccs328Buckle(gold, 0.034, 0.03); (bk.position.copy(p).addScaledVector(fwd, rs * 1.09), bk.quaternion.setFromRotationMatrix(new Oe().makeBasis(side.clone().negate(), dir, fwd)), g.add(bk));
+    } else {   // ไวกิ้ง: สายหนังติดหมุด 2 เส้น + เชือกไขว้ด้านหน้า
       let strap = ccs328Leath(5122838, 0.55), stud = ccs328Mat("vkStud", { color: 10132122, roughness: 0.3, metalness: 0.6 });
-      for (let y of [0.075, 0.135]) {
-        let st = new R(new re(rs * 1.07, rs * 1.07, 0.014, 26, 1, !0), strap); (st.position.set(cx, y, cz), st.rotation.x = 0.08, g.add(st));
-        for (let k = 0; k < 7; k++) { let a = (k / 7) * Math.PI * 2, s2 = new R(new we(0.0045, 8, 6), stud); (s2.position.set(cx + Math.sin(a) * rs * 1.1, y, cz + Math.cos(a) * rs * 1.1), g.add(s2)); }
+      for (let t of [0.3, 0.68]) {
+        let p = band(t, 0.014, strap);
+        for (let k = 0; k < 7; k++) { let a = (k / 7) * Math.PI * 2, s2 = new R(new we(0.0045, 8, 6), stud); (s2.position.copy(p).addScaledVector(fwd, Math.cos(a) * rs * 1.1).addScaledVector(side, Math.sin(a) * rs * 1.1), g.add(s2)); }
       }
-      for (let s of [-1, 1]) {   // เชือกไขว้ด้านหน้า
-        let lc = new R(new ee(0.006, 0.07, 0.004), strap); (lc.position.set(cx, 0.105, cz + rs * 1.06), lc.rotation.z = s * 0.6, g.add(lc));
+      let mid = ring(0.49).addScaledVector(fwd, rs * 1.06);
+      for (let sgn of [-1, 1]) {
+        let lc = new R(new ee(0.006, len * 0.42, 0.004), strap);
+        (lc.position.copy(mid), lc.quaternion.setFromRotationMatrix(new Oe().makeBasis(side.clone().negate(), dir, fwd)), lc.rotateZ(sgn * 0.6), g.add(lc));
       }
       let tw = new R(new we(1, 20, 12, 0, Math.PI * 2, 0, Math.PI / 2), strap); (tw.scale.set(fw * 0.55, 0.03, fd * 0.4), tw.position.set(0, 0.045, c.d * 0.28), g.add(tw));
     }
