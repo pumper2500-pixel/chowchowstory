@@ -488,6 +488,7 @@
   function manateeDrive(a, want, goal, dt, wy, floor, hold) {
     const p = a.root.position, s = a.pose, k = 1 - Math.exp(-dt * 2.2);
     let delta = 0;
+    if (a.escT > 0) { a.escT -= dt; goal = a.escGoal; want.speed = Math.max(want.speed, .55); }
     if (goal) {
       delta = mnWrap(Math.atan2(goal.x - p.x, goal.z - p.z) - a.yaw);
       const dist = Math.hypot(goal.x - p.x, goal.z - p.z);
@@ -511,7 +512,8 @@
     a.pitch = mnLerp(a.pitch, Math.max(-.5, Math.min(.5, climb + want.pitch)), 1 - Math.exp(-dt * 2.5));
     const bank = -a.turn * .55;
     a.roll = mnLerp(a.roll, want.roll + bank, 1 - Math.exp(-dt * (Math.abs(want.roll) > 2 ? 4 : 2.6)));
-    pierClear(p,a===manatee.mom?1.65:.94);
+    { const pushedM = pierClear(p, a === manatee.mom ? 1.65 : .94);
+      if (a === manatee.mom && typeof ccsSeaUnstick == "function") { const esc = ccsSeaUnstick(a, p, pushedM, dt, goal); esc && (a.escGoal = new H(Math.min(esc.x, -8), 0, esc.z), (a.escT = 6)); } }   // v334: แม่ติดสะพาน → ว่ายออกไปน้ำโล่งก่อน
     a.root.rotation.set(a.pitch, a.yaw, a.roll, "YXZ");
     // ค่าท่าทางค่อย ๆ เปลี่ยน ไม่กระตุก
     for (const key of ["amp", "straight", "walk", "hug", "wave", "tuck", "hp", "hy", "munch", "arch"]) s[key] = mnLerp(s[key], want[key], key === "amp" ? 1 - Math.exp(-dt * 1.6) : k);

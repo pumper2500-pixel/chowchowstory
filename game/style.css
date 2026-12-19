@@ -658,7 +658,8 @@ body.minigame>*:not(#miniGame):not(#app):not(script){visibility:hidden!important
 #fwCd.hny small{display:block;font-size:26px;font-weight:600;opacity:.9}
 @keyframes fwPop{0%{transform:translate(-50%,-50%) scale(1.6);opacity:0}25%{transform:translate(-50%,-50%) scale(1);opacity:1}100%{transform:translate(-50%,-50%) scale(.92);opacity:1}}
 /* v332: ภารกิจหน้าฝน */
-#rainQ{position:fixed;right:14px;top:120px;z-index:40;display:none;flex-direction:column;gap:3px;padding:9px 13px;border-radius:14px;background:rgba(18,40,64,.82);border:2px solid #7cc4ff;color:#eaf6ff;font:600 13px/1.35 Mitr,sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.25);pointer-events:none;max-width:260px}
+#rainQ{position:fixed;right:14px;top:120px;z-index:15;display:none;flex-direction:column;gap:3px;padding:9px 13px;border-radius:14px;background:rgba(18,40,64,.82);border:2px solid #7cc4ff;color:#eaf6ff;font:600 13px/1.35 Mitr,sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.25);pointer-events:none;max-width:260px}
 #rainQ.on{display:flex}
+#panel.on~#rainQ,body.dress #rainQ{display:none!important}   /* v334: เปิดเมนู/ตู้เสื้อผ้าแล้วซ่อนกล่องภารกิจหน้าฝน ไม่ให้บังเมนู */
 #rainQ>b{font-size:14px;color:#bfe3ff}
 #rainQ span b{color:#ffe27a}

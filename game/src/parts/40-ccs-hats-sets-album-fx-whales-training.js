@@ -953,7 +953,8 @@ varying float vJz, vJx;
         o.chomp > 0 && (o.chomp -= dt);
         // ไม่จมลงต่ำกว่าพื้นทะเล (น้ำตื้นจะว่ายเลียดผิวน้ำเห็นครีบหลัง)
         o.y = Math.max(o.y, Lc(o.pos.z) + o.size * 0.15);
-        pierClear(o.pos,Math.max(.4,o.size*.51));
+        { const pushedW = pierClear(o.pos, Math.max(.4, o.size * .51)), escW = typeof ccsSeaUnstick == "function" && ccsSeaUnstick(o, o.pos, pushedW, dt, o === t.m[0] ? t.tgt : null);
+          escW && t.mode !== "hunt" && t.tgt && t.tgt.set(escW.x, t.tgt.y ?? 0, escW.z); }   // v334: ติดสะพาน → ทั้งฝูงเปลี่ยนเป้าไปน้ำโล่ง
         ccsWake(o, dt);
         let d = (o.y - r) / Math.max(1e-4, dt);
         const style = ccsWhNatural[o.k], thrust = Math.min(1.5,o.spd/s.spd);

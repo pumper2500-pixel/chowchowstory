@@ -2227,8 +2227,7 @@
   // คืนฟังก์ชันสร้างโมเดลอาหารจริงของเมนูนี้ (ไม่มี → null)
   function ccsFoodFn(k) {
     if(k==="dk:ribeye"||k==="dk:panbeef"){   // v321: dk:tbone ถูกตัดออกแล้ว · เนื้อย่างกระทะร้อนที่ท่าเรือใช้คีย์ dk:panbeef
-      const model=k==="dk:ribeye"?"Meat_Steak_1":"Meat_Steak_2";
-      return ()=>vp[model]?je(model,.44):ccsMarketFood(k,true);
+      return ()=>ccsGrillBeef(k);   // v334: ริบอาย = เขียงไม้+โรสแมรี่ · กระทะร้อน = กระทะเหล็กบนถาดไม้ (เดิมใช้โมเดลสเต็กสำเร็จรูป 2 แบบที่หน้าตาคล้ายกันมาก)
     }
     if(k==="dk:salmonpk")return ()=>ccsBoardwalkModels.has("salmon-steak")?ccsFitBoardwalkArt(ccsBoardwalkModels.get("salmon-steak"),.42):ccsMarketFood(k,true);   // v323: โมเดลแซลมอนที่ส่งมา (ยังโหลดไม่เสร็จ → เนื้อปลาเดิม)   // v322: แซลมอนสดแพ็ก ตอนคาบ/กิน = เนื้อปลาส้มหนาแบบเดิม ไม่ใช่ถาดแพ็ก (ชั้นวาง/รูปเมนูยังเป็นแพ็ก)
     if (ccsHasMarketFood(k)) return () => ccsMarketFood(k);
