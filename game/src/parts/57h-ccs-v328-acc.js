@@ -170,10 +170,10 @@
       body = sant ? ccs328Mat("bootRed", { color: 13181487, roughness: 0.28, clearcoat: 1, clearcoatRoughness: 0.12 }, 1) : ccs328Leath(8016942, 0.62),
       sole = ccs328Mat(sant ? "soleBk" : "soleDk", { color: sant ? 1973790 : 3352088, roughness: 0.7 }),
       fur = sant ? ccs328Mat("santaFur", { color: 16777215, roughness: 0.95, sheen: 1, sheenColor: new ae(16777215), emissive: 5263440, emissiveIntensity: 0.6 }, 1) : ccs327Plush(10255701, 13606020);
-    let so = new R(new re(1, 1, 1, 28), sole); (so.scale.set(fw * 1.06, 0.02, fd * 1.08), so.position.set(0, 0.01, c.d * 0.04), g.add(so));
-    let ft = new R(new we(1, 26, 16, 0, Math.PI * 2, 0, Math.PI / 2), body); (ft.scale.set(fw, 0.062, fd), ft.position.set(0, 0.02, c.d * 0.06), g.add(ft));
+    let so = new R(new re(1, 1, 1, 28), sole); (so.scale.set(fw * 1.06, 0.02, fd * 1.18), so.position.set(0, 0.01, 0), g.add(so));
+    let ft = new R(new we(1, 26, 16, 0, Math.PI * 2, 0, Math.PI / 2), body); (ft.scale.set(fw, 0.066, fd * 1.12), ft.position.set(0, 0.02, c.d * 0.0), g.add(ft));   // v328: ยาวคลุมถึงส้น ไม่แหว่งด้านหลัง
     // ข้อบูตเอียงตามแกนขาจริง (ขาหน้า/หลังเฉียง) ไม่ตั้งตรง — ขนขาไม่โผล่ทะลุด้านหลังบูต
-    let rs = c.w * 0.6, A = L ? new H(L.x - c.x, hip * 0.12, L.y - c.z) : new H(0, hip * 0.12, -c.d * 0.1),
+    let rs = c.w * 0.74, A = L ? new H(L.x - c.x, hip * 0.12, L.y - c.z) : new H(0, hip * 0.12, -c.d * 0.1),
       B = L ? new H(L.z - c.x, hip * 0.6, L.w - c.z) : new H(0, hip * 0.6, -c.d * 0.2),
       at = (y) => A.clone().lerp(B, (y - A.y) / (B.y - A.y)),
       y0s = 0.03, P0 = at(y0s), P1 = at(yTop), dir = P1.clone().sub(P0), len = dir.length();
@@ -181,17 +181,19 @@
     let qB = new At().setFromUnitVectors(new H(0, 1, 0), dir), qz = new At().setFromUnitVectors(new H(0, 0, 1), dir),
       fwd = new H(1, 0, 0).cross(dir).normalize(), side = new H().crossVectors(dir, fwd).normalize(),
       ring = (t) => P0.clone().addScaledVector(dir, len * t);
-    P0.x *= 0.5; P0.z = P0.z * 0.5 + c.d * 0.02;   // ฐานข้อบูตอยู่ระหว่างแกนขากับกลางอุ้งเท้า
+    P0.x *= 0.8; P0.z *= 0.85;   // ฐานข้อบูตเกือบตรงแกนขา ครอบขาทั้งท่อน
     dir.copy(P1).sub(P0); len = dir.length(); dir.normalize();
     qB.setFromUnitVectors(new H(0, 1, 0), dir); qz.setFromUnitVectors(new H(0, 0, 1), dir);
     fwd.copy(new H(1, 0, 0).cross(dir).normalize()); side.crossVectors(dir, fwd).normalize();
     let sh = new R(new re(rs * 1.05, rs * 1.02, len, 26, 1, !0), body);
     (sh.position.copy(ring(0.5)), sh.quaternion.copy(qB), g.add(sh));
     let heel = new R(new we(1, 20, 12, 0, Math.PI * 2, 0, Math.PI / 2), body);   // ส้นบูตด้านหลัง ปิดช่องระหว่างตัวรองเท้ากับข้อบูต
-    (heel.scale.set(rs * 1.0, 0.05, rs * 1.0), heel.position.set(P0.x, 0.02, P0.z), g.add(heel));
-    let cuffG = new vt(rs * 1.28, sant ? 0.04 : 0.034, 12, 34);
+    (heel.scale.set(rs * 1.1, 0.085, rs * 1.15), heel.position.set(P0.x, 0.02, P0.z - rs * 0.12), g.add(heel));
+    let cuffG = new vt(rs * 1.1, sant ? 0.04 : 0.034, 12, 36);
     typeof ccs323Crumple == "function" && ccs323Crumple(cuffG, 0.005, 9, sant ? 3 : 5);
-    let cf = new R(cuffG, fur); (cf.quaternion.copy(qz), cf.scale.z = sant ? 1.35 : 1.1, cf.position.copy(P1), g.add(cf));
+    let cN = new H(0, 1, 0).lerp(dir, 0.3).normalize(),   // v328: ขนบุข้อเอียงน้อยกว่าแกนขา ขยับมาด้านหน้า → เห็นขนขาวรอบข้อชัด
+      cf = new R(cuffG, fur);
+    (cf.quaternion.setFromUnitVectors(new H(0, 0, 1), cN), cf.scale.z = sant ? 1.35 : 1.1, cf.position.copy(P1).addScaledVector(fwd, rs * 0.3), (cf.position.y -= 0.006), g.add(cf));
     let gold = ccs328Gold(), band = (t, h, m) => { let b = new R(new re(rs * 1.07, rs * 1.07, h, 26, 1, !0), m); (b.position.copy(ring(t)), b.quaternion.copy(qB), g.add(b)); return ring(t); };
     if (sant) {   // สายดำคาดข้อเท้า + หัวเข็มขัดทองด้านหน้า
       let p = band(0.38, 0.02, ccs328Mat("santaStrap", { color: 1513239, roughness: 0.45 }));
