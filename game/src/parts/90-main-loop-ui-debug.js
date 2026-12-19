@@ -5434,7 +5434,7 @@
         foodIcon: RT,
         crowd: Nn,
         SEATS: ua,
-        setPose: Io, prize329: (k) => fairModel(k), rgb329: (k, fx, col) => { let f = ((z.fair ??= {})[k] ??= { on: !1 }); fx && (f.fx = fx); col != null && (f.col = col); return f; }, items: () => _n, R0: () => R0, hm327: () => { let m = ccs327HeadMap(Le[0].rig); if (!m) return null; let o = []; for (let t = 0; t <= 6; t++) for (let p = 0; p < 4; p++) { let th = t / 6 * Math.PI * 0.9, ph = p / 4 * Math.PI * 2; o.push([t, p, +m.at(new H(Math.sin(ph) * Math.sin(th), Math.cos(th), Math.cos(ph) * Math.sin(th))).toFixed(3)]); } return o; },
+        setPose: Io, prize329: (k) => fairModel(k), poop330: (k) => ccs330PoopModel(k), rgb329: (k, fx, col) => { let f = ((z.fair ??= {})[k] ??= { on: !1 }); fx && (f.fx = fx); col != null && (f.col = col); return f; }, items: () => _n, R0: () => R0, hm327: () => { let m = ccs327HeadMap(Le[0].rig); if (!m) return null; let o = []; for (let t = 0; t <= 6; t++) for (let p = 0; p < 4; p++) { let th = t / 6 * Math.PI * 0.9, ph = p / 4 * Math.PI * 2; o.push([t, p, +m.at(new H(Math.sin(ph) * Math.sin(th), Math.cos(th), Math.cos(ph) * Math.sin(th))).toFixed(3)]); } return o; },
         getPose: gp,
         PR: _p,
         solids: () => pt,

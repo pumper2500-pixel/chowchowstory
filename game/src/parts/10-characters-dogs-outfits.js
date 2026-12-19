@@ -6106,6 +6106,7 @@ ${ccsLifeGL}
     return (c3(e, 0.44, 0.055, kt(16446438, 0.5)), (e.position.y = 0.09), i.add(e), i);
   }
   function l3() {
+    if (typeof ccs330PoopModel == "function") return ccs330PoopModel();   // v330: สุ่มวน 4 แบบ (เกลียว · ก้อนยาว · ก้อนกลมเล็ก · กองนุ่ม)
     let i = new J(),
       e = kt(8014374, 0.45);
     for (let t = 0; t < 3; t++)
