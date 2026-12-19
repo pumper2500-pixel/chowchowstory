@@ -125,7 +125,7 @@
     W.shells.push({ i, type, col, col2, t: tUp });
     let cam = Lt; ccsFWSnd("launch", cam ? cam.position.distanceTo(new H(x, h * 0.5, zq)) : 60);
   }
-  function ccsFWTick(dt) {
+  function ccsFWKTick(dt) {
     let W = ccsFWK;
     if (!W) return;
     W.t += dt;
@@ -208,7 +208,7 @@
     ke("pop");
   }
   function ccsFWShowTick(dt) {
-    ccsFWTick(dt);
+    ccsFWKTick(dt);
     let S = ccsFWShow, F = typeof ccsFestNow == "function" ? ccsFestNow() : null, out = !Se;
     if (S.fin) ccsFWFinale(dt);
     // นับถอยหลังจริงตามนาฬิกาเครื่อง: 31 ธ.ค. 23:59:50

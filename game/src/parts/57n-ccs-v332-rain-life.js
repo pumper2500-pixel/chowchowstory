@@ -135,19 +135,8 @@
     g.scale.setScalar(1.6);
     return g;
   }
-  function ccsRLCroak(dist) {
-    let ac = typeof _i == "function" ? _i() : null;
-    if (!ac || dist > 14) return;
-    let t = ac.currentTime, v = 0.06 * Math.max(0.15, 1 - dist / 14);
-    for (let k = 0; k < 2; k++) {
-      let o = ac.createOscillator(), g = ac.createGain(), m = ac.createOscillator(), mg = ac.createGain(), t0 = t + k * 0.22;
-      o.type = "sawtooth"; o.frequency.setValueAtTime(190 - k * 25, t0); o.frequency.exponentialRampToValueAtTime(140, t0 + 0.16);
-      m.frequency.value = 38; mg.gain.value = 0.5; m.connect(mg).connect(g.gain);
-      g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(v, t0 + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.18);
-      let f = ac.createBiquadFilter(); f.type = "lowpass"; f.frequency.value = 900;
-      o.connect(f).connect(g).connect(ac.destination); o.start(t0); o.stop(t0 + 0.2); m.start(t0); m.stop(t0 + 0.2);
-    }
-  }
+  // v334: ตัดเสียงร้องกบที่สังเคราะห์ไว้ออก (ฟังแล้วเป็นเสียง "ปู้ด ๆ" ไม่เหมือนกบ) · เหลือแค่ถุงใต้คางพองเป็นภาพ
+  function ccsRLCroak(dist) {}
   // ---------- หอยทาก: เปลือกเกลียวจริง (ท่อหมุนวนขยายขนาด) ลายทาง · ตัวนิ่มยืดหด · หนวดตา ----------
   function ccsRLShellGeo() {
     if (ccsRLShellGeo.g) return ccsRLShellGeo.g;
