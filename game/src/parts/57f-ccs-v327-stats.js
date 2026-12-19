@@ -161,3 +161,35 @@
     "dw:kick_viking": { speed: 2, stam: 2 },
   };
   for (let k in CCS_STAT327) k.startsWith("cc:Hat_") && typeof ccsHatStat != "undefined" && (ccsHatStat[k.slice(3)] = CCS_STAT327[k]);
+
+  // v328: ไอคอนเมนูใหม่ (ตัดจากแผ่นไอคอนที่ส่งมา) — ใช้ทั้งในตู้เสื้อผ้า (_n[k].img) และแคตตาล็อก (ชื่อสินค้า → รูป)
+  var CCS_ICON327 = {
+    "straw": ["v7_straw", "หมวกฟาง"],
+    "beanie": ["v7_beanie", "หมวกไหมพรม"],
+    "party": ["v7_party", "หมวกปาร์ตี้"],
+    "crown": ["v7_crown", "มงกุฎทอง"],
+    "ribbon": ["v7_ribbon", "โบว์ชมพู"],
+    "cc:Headphones_02": ["v7_headphones_02", "หูฟังสีขาว"],
+    "dw:folk_bee": ["v7_folk_bee", "ชุดผึ้งน้อย"],
+    "cc:Hat_44": ["v7_hat_44", "หมวกกบบักเก็ต"],
+    "cc:Hat_45": ["v7_hat_45", "หมวกขนนกน้ำเงิน"],
+    "cc:Hat_46": ["v7_hat_46", "หมวกแก๊ปต้นอ่อน"],
+    "cc:Hat_47": ["v7_hat_47", "หมวกหมาจิ้งจอก"],
+    "cc:Hat_49": ["v7_hat_49", "หมวกโคอาล่า"],
+    "cc:Hat_50": ["v7_hat_50", "หมวกแมวดำ"],
+    "cc:Hat_51": ["v7_hat_51", "หมวกกันน็อกวินเทจ"],
+    "cc:Hat_52": ["v7_hat_52", "หมวกนักบินโบราณ"],
+    "cc:Hat_53": ["v7_hat_53", "หมวกฟักทอง"],
+    "cc:Hat_54": ["v7_hat_54", "หมวกกล่องกระดาษ"],
+    "cc:Hat_55": ["v7_hat_55", "หมวกฉลาม"],
+    "cc:Hat_56": ["v7_hat_56", "หมวกสตีมพังก์"],
+    "cc:Hat_57": ["v7_hat_57", "หมวกกันน็อกจักรยาน"],
+    "cc:Hat_58": ["v7_hat_58", "หมวกกันน็อกดำ"],
+    "cc:Hat_59": ["v7_hat_59", "หมวกเจสเตอร์"],
+    "dw:folk_jester": ["v7_folk_jester", "ชุดตัวตลกราชสำนัก"],
+    "dw:folk_viking": ["v7_folk_viking", "ชุดนักรบไวกิ้ง"],
+    "dw:folk_pirate": ["v7_folk_pirate", "ชุดกัปตันโจรสลัด"],
+    "dw:folk_dino": ["v7_folk_dino", "ชุดไดโนเสาร์"],
+  };
+  // ชุดผึ้งน้อย (dw:folk_bee) ชื่อซ้ำกับเสื้อลายผึ้ง (dw:bee) ในแคตตาล็อก → ไม่ผูกตามชื่อ ใช้เฉพาะในตู้เสื้อผ้า
+  for (let k in CCS_ICON327) k !== "dw:folk_bee" && typeof CCS_NAME_PIC != "undefined" && (CCS_NAME_PIC[CCS_ICON327[k][1]] = CCS_ICON327[k][0]);

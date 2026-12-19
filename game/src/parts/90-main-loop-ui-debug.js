@@ -2294,6 +2294,7 @@
       },
     ];
   for (let i of R0) _n[`dw:${i.key}`] = { slot: i.slot, name: i.name, icon: i.icon, img: i.img };   // v325: img = ไอคอนรูป (ui/*.webp)
+  if (typeof CCS_ICON327 != "undefined") for (let k in CCS_ICON327) _n[k] && (_n[k].img = CCS_ICON327[k][0]);   // v328: ไอคอนใหม่
   {
     let i = {
       "dw:vest_det": "dw:folk_pirate",
@@ -2354,6 +2355,7 @@
           ? { slot: "face", name: e, icon: t, pos: [0, 0, 0.01] }
           : { slot: "head", name: e, icon: t, pos: [0, -0.14, 0.04], rot: [-0.12, 0, 0] };
   }
+  if (typeof CCS_ICON327 != "undefined") for (let k in CCS_ICON327) _n[k] && (_n[k].img = CCS_ICON327[k][0]);   // v328: ไอคอนใหม่ของหมวก cc
   var Ok = (i) =>
       /^(Glasses|Bandage)/.test(i)
         ? 0.38
