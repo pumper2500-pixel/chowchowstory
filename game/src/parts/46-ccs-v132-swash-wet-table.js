@@ -755,8 +755,17 @@
     ccsFurOff = !1,
     ccsFurV = new H(),
     ccsFurW = new H();
+  var ccsNoTransT = 0;
+  function ccsNoTrans() {
+    K.traverse((o) => {
+      if (!o.isMesh) return;
+      for (let m of Array.isArray(o.material) ? o.material : [o.material])
+        m && m.transmission > 0 && ((m.transmission = 0), (m.transparent = !0), (m.opacity = Math.min(m.opacity ?? 1, 0.45)), (m.depthWrite = !1), (m.needsUpdate = !0));
+    });
+  }
   function ccsFurTick(e) {
-    typeof ccsChunked != "undefined" && !ccsChunked && j.started && (ccsPerfT += e) > 2.5 && ccsChunkInst();   // v182: 2.5 วิหลังเริ่มเดิน (โลกโหลดครบแล้ว)
+    typeof ccsChunked != "undefined" && j.started && (ccsPerfT += e) > ccsChunkNext && ((ccsChunkNext = ccsChunkNext < 40 ? ccsChunkNext * 2 : ccsChunkNext + 60), ccsChunkInst());   // v330: แบ่งก้อนซ้ำที่ 2.5/5/10/20/40 วิ แล้วทุกนาที (ของที่โหลดทีหลัง)
+    j.started && (ccsNoTransT -= e) <= 0 && ((ccsNoTransT = 4), ccsNoTrans());   // v330: วัสดุโปร่งแสงแบบหักเห (transmission) ทำให้ทั้งฉากถูกวาดซ้ำอีกรอบทุกเฟรม → เปลี่ยนเป็นโปร่งใสธรรมดา   // v182: 2.5 วิหลังเริ่มเดิน (โลกโหลดครบแล้ว)
     if (!ccsFurList.length) return;
     let cam = Lt.position;
     for (let f of ccsFurList) try {

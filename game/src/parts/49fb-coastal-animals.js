@@ -247,6 +247,6 @@
         const motion=stroke[(x>0?2:0)+(z>0?1:0)];
         pos.setXYZ(i,x*(1-.075*w*Math.abs(motion.sweep)),Math.max(.008,y+w*motion.lift),z+w*motion.sweep);
       }
-      pos.needsUpdate=true;geo.computeVertexNormals();
+      pos.needsUpdate=true;if(((t.nrmK=(t.nrmK??0)+1)&3)===0)geo.computeVertexNormals();   // v330: คำนวณแสงผิวใหม่ทุก 4 รอบ (เดิมทุกรอบ หนักสุดใน CPU)
     }
   }

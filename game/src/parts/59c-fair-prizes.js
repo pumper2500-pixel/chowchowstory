@@ -318,7 +318,7 @@
       mat.customProgramCacheKey = () => "ringRgb329";
       const extra = new J();
       const halo = new R(fairGeo("ringHalo", () => new vt(.52, .165, 10, 48).rotateX(-Math.PI / 2)), new be({ map: tex, transparent: true, opacity: .2, blending: $i, depthWrite: false }));
-      halo.renderOrder = 3; extra.add(halo);
+      halo.renderOrder = 3; halo.visible = false; extra.add(halo);   // v330: ไม่ใช้วงแสงซ้อน
       const grey = new X({ color: 0xd9dde4, roughness: .35, metalness: .3 }), cap = new X({ color: 0x9aa6b8, roughness: .3, metalness: .5 });
       const a = -.65, vx = Math.cos(a) * .575, vz = Math.sin(a) * .575;
       const v1 = new R(new re(.03, .036, .03, 14), grey); v1.position.set(vx, .105, vz); v1.rotation.set(Math.sin(a) * .7, 0, -Math.cos(a) * .7); extra.add(v1);
@@ -355,10 +355,7 @@
       a[i * 3] = c.r * .62; a[i * 3 + 1] = c.g * .62; a[i * 3 + 2] = c.b * .62;
     }
     g.needsUpdate = true;
-    P.halo.material.map && (P.halo.material.map = null, P.halo.material.needsUpdate = true);
-    ccsRgbAt(cfg.fx, (time * .1) % 1, 8, time, cfg.col, c, .25);
-    P.halo.material.color.copy(c);
-    P.halo.material.opacity = .2;
+    P.halo.visible = false;   // v330: วงแสงรอบนอกดูเป็นขอบซ้อนอีกวง → เอาออก ใช้แสงเรืองจากตัวห่วงอย่างเดียว
   }
   function fairRingDemo() {
     const P = fairRingParts(), g = new J(), m = new R(P.geo, P.mat);

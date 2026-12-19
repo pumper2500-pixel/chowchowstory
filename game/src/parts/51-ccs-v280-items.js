@@ -598,4 +598,5 @@
   }
 
   // v281: เงินแสดงแบบเดียวทุกที่ (มีลูกน้ำ) ไม่สลับ 13020 ↔ 13,020
-  function ccsMoneyTxt() { return Math.floor(Number(z?.money ?? 0)).toLocaleString("en-US"); }
+  var ccsMoneyC = [NaN, ""];
+  function ccsMoneyTxt() { let m = Math.floor(Number(z?.money ?? 0)); return m === ccsMoneyC[0] ? ccsMoneyC[1] : ((ccsMoneyC[0] = m), (ccsMoneyC[1] = m.toLocaleString("en-US"))); }   // v330: จำผลไว้ (เดิมจัดรูปตัวเลขใหม่ทุกเฟรม)

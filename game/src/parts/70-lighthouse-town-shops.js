@@ -3018,7 +3018,7 @@
   }
   // Cull complete rigs for this camera only. Restore before portraits and snapshots.
   const cityFrustum=new sr(),cityVP=new Oe(),cityBounds=new Sn(),cityHidden=[];
-  let cityShadowAt=-Infinity;
+  let cityShadowAt=-Infinity;const cityLastP=new H();
   function cityDraw(){
     if(ccsArcFrame())return;
     const shadow=dn.shadowMap,auto=shadow.autoUpdate;
@@ -3027,7 +3027,10 @@
       return rE?S0.render():dn.render(K,Lt);
     }
     const now=performance.now();
-    const refresh=shadow.needsUpdate||!ii.shadow.map||now-cityShadowAt>=40;
+    // v330: น้องขยับ → อัปเดตเงาทุกเฟรม (เดิมทุก 40 มิลลิวินาที เงาตามน้องไม่ทันตอนวิ่ง เลยกระตุก/กะพริบ) · ยืนนิ่งยังอัปเดตห่าง ๆ เหมือนเดิม
+    const me=Le[0],mv=me&&(Math.abs(me.pos.x-cityLastP.x)+Math.abs(me.pos.z-cityLastP.z)+Math.abs(me.pos.y-cityLastP.y)>.002);
+    me&&cityLastP.copy(me.pos);
+    const refresh=shadow.needsUpdate||!ii.shadow.map||mv||now-cityShadowAt>=40;
     if(refresh)cityShadowAt=now;
     else shadow.autoUpdate=false;
     Lt.updateMatrixWorld();

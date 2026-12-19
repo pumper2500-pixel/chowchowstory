@@ -70,6 +70,12 @@ float ccsWearM(vec3 p, float b) {
     let e = Math.PI * 2;
     return ((((i + Math.PI) % e) + e) % e) - Math.PI;
   }
+  // v330: คนไกลกล้องอัปเดตท่าทางห่างขึ้น (35 ม.+ ทุก 3 เฟรม · 70 ม.+ ทุก 6 เฟรม) ลดงาน CPU ที่หนักสุดอันดับต้น ๆ
+  function ccsMixLod(i, a, e) {
+    let cam = typeof Lt != "undefined" ? Lt.position : null, dc = cam ? i.root.position.distanceToSquared(cam) : 0, sk = dc > 4900 ? 5 : dc > 1225 ? 2 : 0;
+    i.mixAcc = (i.mixAcc ?? 0) + e;
+    if ((i.mixK = (i.mixK ?? 0) + 1) > sk) { a.mixer.update(i.mixAcc); i.mixAcc = 0; i.mixK = 0; }
+  }
   function Qi(i, e, t, n) {
     ((i.t += e), i.face?.update(e), i.life && ccsLifeTick(i, e, t));
     let s = t > 0.3,
@@ -91,7 +97,7 @@ float ccsWearM(vec3 p, float b) {
         f = t > (h.on ? 0.15 : 0.35);
       (f !== h.on ? ((h.t += e), h.t > (f ? 0.08 : 0.25) && ((h.on = f), (h.t = 0))) : (h.t = 0),
         a.set(h.on && !c?.on ? "walk" : a.mood, Math.max(t, h.on ? 0.6 : 0)),
-        a.mixer.update(e),
+        ccsMixLod(i, a, e),
         c && A7(i, c, e));
       return;
     }
@@ -1436,7 +1442,11 @@ vec3 ccsBumpN(vec3 sp, vec3 sn, vec2 dH, float fd) {   // v188: ผิวผ้�
             diffuseColor.rgb = c;
           }
         }
-        if (uChow > 0.5) diffuseColor.rgb *= mix(0.62, 1.0, smoothstep(0.0, 0.09 * uHip, vPosM.y));   // v145: ใต้อุ้งเท้ามืดลง (เงาสัมผัสพื้น ไม่เป็นขอบสว่าง)
+        if (uChow > 0.5) {   // v330: เล็บสีเข้มกลืนกับขนอุ้งเท้า ไม่เห็นชัด
+          float nb = 1.0 - smoothstep(0.02 * uHip, 0.08 * uHip, vPosM.y), lm = dot(diffuseColor.rgb, vec3(0.3, 0.59, 0.11));
+          diffuseColor.rgb = mix(diffuseColor.rgb, min(diffuseColor.rgb * 2.2 + 0.05, vec3(1.0)), nb * (1.0 - smoothstep(0.08, 0.3, lm)) * 0.85);
+        }
+        if (uChow > 0.5) diffuseColor.rgb *= mix(0.8, 1.0, smoothstep(0.0, 0.09 * uHip, vPosM.y));   // v145: ใต้อุ้งเท้ามืดลง (เงาสัมผัสพื้น) · v330: อ่อนลง ไม่ทำให้ปลายเล็บดำเด่น
         // คราบสกปรก: ด่างดำตามขาและท้องก่อน แล้วลามขึ้นตัว
         if (uDirt > 0.01) {
           float n = vnoise(vPosM * 26.0) * 0.6 + vnoise(vPosM * 61.0) * 0.4;
@@ -1675,6 +1685,9 @@ vec3 ccsFoldN(vec3 n, vec4 f) { float c = cos(f.x), s = sin(f.x); return vec3(n.
             float gv = step(1.5, uShoe3D), shK = (gv > 0.5 ? float(li < 2) : uShoe3D) * (1.0 - smoothstep(uHip * mix(uShoA, uGlvA, gv), uHip * mix(uShoB, uGlvB, gv), position.y));   // v328: ช่วงความสูงตามชนิดรองเท้า (บูตสูงกว่า)   // v327: uShoe3D=2 → เฉพาะขาหน้า (นวมมวย)   // v191: ในรองเท้า — อุ้งเท้าเล็กลงให้อยู่ในรองเท้าทั้งหมด
             off.xz += (position.xz - lc) * mix(0.45 * lT, -0.22, shK) * step(0.001, abs(la.x) + abs(la.y));
             off.y -= shK * max(position.y - uHip * 0.02, 0.0) * 0.25;
+            { float nl = (1.0 - smoothstep(0.0, uHip * 0.08, position.y)) * (1.0 - shK) * step(0.001, abs(la.x) + abs(la.y));   // v330: เล็บมน ไม่แหลม ไม่ยื่นออกนอกอุ้งเท้า
+              off.xz -= (position.xz - lc) * 0.55 * nl;
+              off.y += max(uHip * 0.035 - position.y, 0.0) * 0.55 * nl; }
           }
         }
         if (uFlop > 0.0) { // v162: นอนหมอบ — ตัวแผ่กว้างออกด้านข้าง หลังแบนลงนิด ๆ (ไม่รวมหัว)

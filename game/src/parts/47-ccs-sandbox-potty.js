@@ -137,7 +137,7 @@
     ((s.n[o.def.id] = 0), (z.money += coin), ccsMannerAdd(2), ccsBoxPiles(o), ke("pop"), rt(`🧹 สะอาด! +${coin}💰`, o.g.position.clone(), "cool"), De(`🧹 ตักอึทิ้ง ${n} ก้อน กระบะ${o.def.name}สะอาดแล้ว +${coin}💰`, 2400), Ei(), _t(z));
   }
   // ปุ่มบริบทเมื่ออยู่ใกล้กระบะ — คืนค่า true ถ้าตั้งปุ่มแล้ว
-  var ccsPerfT = 0;
+  var ccsPerfT = 0, ccsChunkNext = 2.5, ccsChunkRuns = 0;
   function ccsBoxCtx(p) {
     ccsBoxInit();
     let o = ccsBoxNear(p);
@@ -168,17 +168,17 @@
   //   เดิมทั้งก้อนถูกวาดทุกเฟรม (รวมเงา) แม้อยู่หลังกล้อง → ตอนนี้วาดเฉพาะก้อนที่อยู่ในมุมกล้อง/เงาจริง
   var ccsChunked = !1;
   function ccsChunkInst() {
-    if (ccsChunked) return;
+    // v330: เรียกซ้ำได้ — ต้นไม้/พุ่มไม้ที่โหลดทีหลัง (หลังเริ่มเกม) เดิมไม่ถูกแบ่งก้อนเลย ทั้งเมืองถูกวาดทุกเฟรม (~3 ล้านสามเหลี่ยม)
     ccsChunked = !0;
-    // v187: โมเดลที่โหลดหลังเริ่มเกม (หมา ม้า ฯลฯ) ก็ย่อภาพผิวบนมือถือด้วย
-    try {
+    if (ccsChunkRuns++ === 0) try {   // v187: โมเดลที่โหลดหลังเริ่มเกม (หมา ม้า ฯลฯ) ก็ย่อภาพผิวบนมือถือด้วย
       let n = YC([K, ...(typeof _r != "undefined" ? _r : [])]);
       n && console.log(`[perf] มือถือ: ย่อภาพผิวเพิ่ม ${n} ภาพ`);
     } catch (e) {}
     let list = [], M = new Oe(), P = new H(), cell = 32, made = 0, before = 0;
     K.updateMatrixWorld(!0);
-    K.traverse((o) => o.isInstancedMesh && o.frustumCulled && o.count >= 8 && o.parent && o.instanceMatrix.usage !== 35048 && !o.userData.noChunk && list.push(o));
+    K.traverse((o) => o.isInstancedMesh && o.frustumCulled && o.count >= 8 && o.parent && o.instanceMatrix.usage !== 35048 && !o.userData.noChunk && o.userData.ccsChunkSeen !== o.count && !(o.userData.instRoots ?? []).some((r) => r?.userData?.occProxy) && list.push(o));
     for (let im of list) {
+      im.userData.ccsChunkSeen = im.count;
       let cells = new Map(), mn = [1e9, 1e9], mx = [-1e9, -1e9];
       for (let i = 0; i < im.count; i++) {
         im.getMatrixAt(i, M);
@@ -204,7 +204,7 @@
         ((ch.castShadow = im.castShadow), (ch.receiveShadow = im.receiveShadow), (ch.renderOrder = im.renderOrder), (ch.name = im.name), Object.assign(ch.userData, im.userData), nr && (ch.userData.instRoots = nr));
         (ch.position.copy(im.position), ch.quaternion.copy(im.quaternion), ch.scale.copy(im.scale), (ch.matrixAutoUpdate = im.matrixAutoUpdate), ch.updateMatrix());
         (ch.instanceMatrix.needsUpdate = !0), C && (ch.instanceColor.needsUpdate = !0);
-        (ch.computeBoundingSphere(), ch.computeBoundingBox?.(), im.parent.add(ch), made++);
+        (ch.userData.ccsChunkSeen = ch.count, ch.computeBoundingSphere(), ch.computeBoundingBox?.(), im.parent.add(ch), made++);
       }
       im.parent.remove(im);
     }
