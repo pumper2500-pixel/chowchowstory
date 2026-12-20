@@ -620,6 +620,8 @@ html:has(.gx) .app{background:transparent;border:none;box-shadow:none;max-width:
 .gx-feats{display:grid;gap:10px}
 .gx-feat{display:flex;gap:14px;background:var(--gx-card);border:1px solid var(--gx-line);border-radius:16px;padding:14px 16px}
 .gx-feat i{font-style:normal;font-size:28px;line-height:1;flex:0 0 36px;text-align:center;padding-top:2px}
+.gx-feat .gx-ic{flex:0 0 60px;width:60px;height:60px;object-fit:contain;margin:-2px -2px 0 -4px;filter:drop-shadow(0 3px 6px rgba(0,0,0,.35))}
+.gx-feat .gx-if{color:#E8C877;font-size:13.5px;margin-top:6px}
 .gx-feat h3{font-size:16.5px}
 .gx-feat p{color:#C5CCD8;font-size:14px;margin-top:2px}
 .gx-log{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:14px}
@@ -672,6 +674,7 @@ html:has(.gx) .app{background:transparent;border:none;box-shadow:none;max-width:
   .gx-sec,.gx-ph{padding-left:0;padding-right:0}
   .gx-cards{grid-template-columns:repeat(4,1fr)}
   .gx-feats{grid-template-columns:repeat(3,1fr)}
+  .gx-feat .gx-ic{flex-basis:68px;width:68px;height:68px}
   .gx-gal{grid-template-columns:repeat(3,1fr)}
   .gx-cta{margin:16px 0 30px}
   .gx-foot{padding-left:0;padding-right:0}
