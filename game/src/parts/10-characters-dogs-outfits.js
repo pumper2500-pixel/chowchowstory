@@ -846,6 +846,7 @@ vObj = position;`,
         uFurDen: { value: 150 },
         uFurT: { value: Math.random() * 50 },
         uFurFlat: { value: 0 },
+        uGarm: { value: new Kt(0, 0, 0, 0) }, uGarmB: { value: new Kt(0, 0, 0, 0) }, uGarmC: { value: new Kt(0, 0, 0, 0) },   // v337: ชุด 3D คลุมตัว → ซ่อนชั้นขนใต้ชุด (ไม่ทะลุชุด)
         uFurVel: { value: new H() },
         uColN: { value: new Kt(0, 0, 1, 0) },   // v190: แหวกขนใต้ปลอกคอ/ผ้าพันคอ (แกนคอ xyz · ครึ่งความกว้าง w · 0 = ปิด)
         uColC: { value: new H() },
@@ -899,7 +900,7 @@ vObj = position;`,
 varying float vFm, vRear;
 #endif
 uniform vec3 uMuzzleInk; uniform float uRecolor, uChow, uNoseY, uNoseZ, uH, uL, uHip, uZF, uZB, uZMid, uTailZ, uTailY, uTailY1, uPat, uShoeOn, uShoeStyle, uDirt, uWet, uWetY, uShellK, uFurDen, uFurFlat; uniform vec3 uDark, uLight, uShirt, uShirt2, uShoe, uNose3, uEyeL, uEyeR; varying float vCav; uniform vec3 uWrk; varying vec3 vPosM; varying float vMouth; varying vec4 vFix; varying float vJawS; float browShV = 0.0;
-uniform float uJaw; uniform vec4 uHatCut, uColN, uHbN; uniform vec3 uHatC, uLidC, uColC, uHbC; uniform float uHatHole, uBlink, uChinK, uChinF; uniform float uHatSec[16];
+uniform float uJaw; uniform vec4 uGarm, uGarmB, uGarmC; uniform vec4 uHatCut, uColN, uHbN; uniform vec3 uHatC, uLidC, uColC, uHbC; uniform float uHatHole, uBlink, uChinK, uChinF; uniform float uHatSec[16];
 vec3 ccsLidE = vec3(0.0); float ccsGarW = 0.0, ccsGarR = 0.88; vec2 ccsGarD = vec2(0.0); vec3 ccsGarS = vec3(0.0);
 uniform vec3 uBelly; uniform float uPhase, uAmp; uniform float uDeco; uniform vec4 uDecoR; uniform sampler2D uDecoTx;   // v323: จังหวะก้าว → รอยพับผ้าขยับตามการเดิน
 ${ccsWearGL}
@@ -1463,6 +1464,23 @@ vec3 ccsBumpN(vec3 sp, vec3 sn, vec2 dH, float fd) {   // v188: ผิวผ้�
           float strand = 0.82 + 0.18 * vnoise(vec3(vPosM.x * 90.0, vPosM.y * 14.0, vPosM.z * 90.0));
           diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(0.64, 0.6, 0.56) * strand, wm);   // v182: เปียกเข้มพอดี ไม่ดำ
         }
+        #ifndef CCS_TAIL
+        // v337: ใต้ชุด 3D ไม่วาดทั้งชั้นขนและผิว (ชุดคลุมมิดอยู่แล้ว) → ขน/ผิวที่ป่องตอนขยับไม่โผล่ทะลุชุด
+        //   uGarm: z หลัง, z หน้า, y ขอบปลายขา, เปิด · uGarmB: คลุมขาหลัง, คลุมขาหน้า, y ช่วงขา, z กลาง
+        //   ชั้นขนซ่อนชิดขอบชุด (uGarm) · ผิวด้านในซ่อนห่างขอบเข้ามา (uGarmC: z หลัง, z หน้า, y ขอบขา) → ขอบชุดไม่เป็นรู
+        {
+          #ifdef FUR_SHELL
+          vec3 gb = uShellK > 0.04 ? uGarm.xyz : uGarmC.xyz;
+          #else
+          vec3 gb = uGarmC.xyz;
+          #endif
+          if (uGarm.w > 0.5 && vPosM.y > gb.z) {
+            bool legZ = vPosM.y < uGarmB.z;
+            bool cov = legZ ? (vPosM.z > uGarmB.w ? uGarmB.y > 0.5 : uGarmB.x > 0.5) && abs(vPosM.x) > 0.06 * uH && vPosM.z < uGarm.y + 0.1 * uL && vPosM.z > uGarm.x - 0.1 * uL : (vPosM.z > (vPosM.y > uHip * 1.1 ? gb.x : uGarm.x) && vPosM.z < (vPosM.y > uHip * 1.1 || abs(vPosM.x) < 0.08 * uH ? gb.y : uGarm.y));   // ขอบชุดด้านบน (มองเห็นได้) เว้นผิวไว้กันรู · ช่วงล่างใกล้ขาซ่อนถึงขอบชุด
+            if (cov) discard;
+          }
+        }
+        #endif
         #ifdef FUR_SHELL
         { // ขนฟู: ชั้นเปลือกขน — เส้นขนสุ่มเป็นจุด ๆ ยิ่งชั้นนอกยิ่งเหลือน้อย (ปลายขนเรียว) · ปลายขนสว่าง โคนขนมืด
           // เส้นขนกลม ปลายเรียว: แต่ละช่องมีขน 1 เส้น (ตำแหน่งสุ่ม) รัศมีเล็กลงเรื่อย ๆ ตามชั้น

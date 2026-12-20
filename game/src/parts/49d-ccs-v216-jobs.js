@@ -13,7 +13,8 @@
       ["Soda_Can_2", "r", "กระป๋อง"],
       ["Chips_1", "g", "ซองขนม"],
     ],
-    CCS_BIN = { r: { name: "ถังรีไซเคิล", icon: "♻️", col: 0x2f7fe0, lid: 0x1d5cb0 }, g: { name: "ถังขยะทั่วไป", icon: "🟢", col: 0x3a9d5d, lid: 0x27703f } },
+    // v337: สีถังตามมาตรฐานไทย (กรมควบคุมมลพิษ) — รีไซเคิล = เหลือง · ทั่วไป = น้ำเงิน (เดิมรีไซเคิลฟ้า ทั่วไปเขียว ซึ่งเขียวคือถังขยะอินทรีย์)
+    CCS_BIN = { r: { name: "ถังรีไซเคิล (เหลือง)", icon: "♻️", col: 0xf2c21b, lid: 0xc79a0c }, g: { name: "ถังขยะทั่วไป (น้ำเงิน)", icon: "🔵", col: 0x2563c9, lid: 0x1a4796 } },
     ccsJobOffer = null,
     ccsJobLastT = null;
   function ccsJobRank() {
@@ -34,8 +35,35 @@
       letter: rk >= 2 ? pick(["n", "mystery"]) : "n",
     };
   }
+  // ---------- v337: โมเดลใหม่จากไฟล์ (จดหมาย · พัสดุ · ถังรีไซเคิล) ใช้ทั้งในเมนูบอร์ดงานและตอนทำงานจริง ----------
+  var CCS_JOB_GLB = {};
+  function ccsJobGlbLoad() {
+    for (let n of ["letter", "parcel", "recycle"]) {
+      if (n in CCS_JOB_GLB) continue;
+      CCS_JOB_GLB[n] = null;
+      Po(`/farm/job/${n}.glb`).then((g) => {
+        // meshopt เก็บพิกัดแบบย่อ (Int16) → คืนเป็น Float32 ก่อน (การอบใส่ปากต้องแปลงพิกัด)
+        g.scene.traverse((o) => o.isMesh && typeof ccsWear336Float == "function" && ccsWear336Float(o.geometry));
+        CCS_JOB_GLB[n] = g.scene;
+      }).catch((e) => (console.warn("job glb", n, e), delete CCS_JOB_GLB[n]));
+    }
+  }
+  setTimeout(() => ccsSafe(ccsJobGlbLoad), 4000);
+  // ย่อ/ย้ายจุดกลางให้อยู่กลางกล่อง (โมเดลในไฟล์ฐานอยู่ที่ y = 0)
+  function ccsJobFit(n, size, axis = "x", center = !0) {
+    let T = CCS_JOB_GLB[n];
+    if (!T) return null;
+    let s = T.clone(!0), g = new J(), bb = new mt().setFromObject(s), sz = bb.getSize(new H()), c = bb.getCenter(new H()), k = size / sz[axis];
+    s.position.set(-c.x * k, center ? -c.y * k : -bb.min.y * k, -c.z * k);
+    s.scale.setScalar(k);
+    g.add(s);
+    g.traverse((o) => o.isMesh && ((o.castShadow = !0), (o.receiveShadow = !0)));
+    return g;
+  }
   // ---------- โมเดลของที่คาบ ----------
   function ccsJobBox(fragile) {
+    let m = ccsJobFit("parcel", 0.36);
+    if (m) return m;   // กล่องใหม่มีสติกเกอร์ HANDLE WITH CARE อยู่แล้ว
     let g = new J(),
       b = new R(new ee(0.36, 0.26, 0.28), new X({ color: 0xc8925a, roughness: 0.92 })),
       t = new R(new ee(0.07, 0.265, 0.285), new X({ color: 0xe8d3a8, roughness: 0.6 }));
@@ -47,6 +75,16 @@
     return g;
   }
   function ccsJobEnvelope() {
+    let T = CCS_JOB_GLB.letter;
+    if (T) {   // ซองในไฟล์ตั้งตรง → วางนอนราบ ด้านตราครั่งหงายขึ้น
+      let s = T.clone(!0), w = new J();
+      s.rotation.x = -Math.PI / 2;
+      w.add(s);
+      let bb = new mt().setFromObject(w), sz = bb.getSize(new H()), c = bb.getCenter(new H()), k = 0.3 / sz.x, g = new J();
+      w.scale.setScalar(k); w.position.set(-c.x * k, -c.y * k, -c.z * k); g.add(w);
+      g.traverse((o) => o.isMesh && (o.castShadow = !0));
+      return g;
+    }
     let g = new J(),
       e = new R(new ee(0.3, 0.014, 0.2), new X({ color: 0xfff4dc, roughness: 0.7 })),
       s = new R(new re(0.032, 0.032, 0.016, 16), new X({ color: 0xd8333a, roughness: 0.4 }));
@@ -54,6 +92,46 @@
     return g;
   }
   function ccsJobBin(type, x, zq) {
+    let B0 = CCS_BIN[type];
+    if (CCS_JOB_GLB.recycle) {   // v337: ถังโลหะจากไฟล์ ย้อมสีตามประเภท · ถังทั่วไปไม่มีตรารีไซเคิลและไม่มีขวด/กระป๋องล้น
+      let g = new J(), m = ccsJobFit("recycle", 0.88, "y", !1), tex = ei(`${B0.icon} ${type === "r" ? "รีไซเคิล" : "ทั่วไป"}`, 0xffffff, B0.lid, 256, 96);
+      m.traverse((o) => {
+        if (!o.isMesh) return;
+        let n = (o.material?.name ?? "").toLowerCase();
+        if (n === "9db9ce") ((o.material = o.material.clone()), o.material.color.setHex(B0.col), (o.material.metalness = 0.15), (o.material.roughness = 0.45), (o.userData.binBody = 1));
+        else if (n === "139463") ((o.material = o.material.clone()), o.material.color.setHex(type === "r" ? 0x139463 : B0.lid));
+        else if (type === "g" && ["e96320", "92d8ef", "2485ba", "cb8a4c", "ffffff", "fff1d4", "ffefd2"].includes(n)) o.visible = !1;
+      });
+      g.add(m);
+      if (type === "g") {   // ถังขยะทั่วไป: ฝาปิดสีน้ำเงินที่ขอบถัง · ตัดของรีไซเคิลที่ล้นเหนือขอบออก (ห่วงกระป๋อง/ฝาขวดที่ใช้วัสดุเดียวกับตัวถัง)
+        m.updateMatrixWorld(!0);
+        let rim = -1, v = new H();
+        m.traverse((o) => { if (!o.isMesh || (o.material?.name ?? "").toLowerCase() !== "139463") return; let P = o.geometry.attributes.position; for (let k = 0; k < P.count; k++) rim = Math.max(rim, v.fromBufferAttribute(P, k).applyMatrix4(o.matrixWorld).y); });
+        rim < 0 && (rim = 0.62);
+        m.traverse((o) => {
+          if (!o.isMesh || !o.visible || !o.geometry.index) return;
+          let g2 = o.geometry.clone(), P = g2.attributes.position, I = g2.index, keep = [];
+          for (let k = 0; k < I.count; k += 3) {
+            let lo = 9;
+            for (let q = 0; q < 3; q++) lo = Math.min(lo, v.fromBufferAttribute(P, I.getX(k + q)).applyMatrix4(o.matrixWorld).y);
+            lo <= rim + 0.004 && keep.push(I.getX(k), I.getX(k + 1), I.getX(k + 2));
+          }
+          g2.setIndex(keep);
+          o.geometry = g2;
+        });
+        let lid = new R(new re(0.36, 0.36, 0.045, 28), new X({ color: B0.lid, roughness: 0.45 })), kn = new R(new re(0.07, 0.09, 0.05, 16), new X({ color: 0xdfe7f2, roughness: 0.4 }));
+        lid.position.y = rim + 0.02; kn.position.y = rim + 0.065; lid.castShadow = kn.castShadow = !0;
+        g.add(lid, kn);
+      }
+      for (let s of [1, -1]) {
+        let p = new R(new Te(0.4, 0.15), new be({ map: tex }));
+        (p.position.set(0, 0.3, 0.352 * s), s < 0 && (p.rotation.y = Math.PI), g.add(p));
+      }
+      (g.position.set(x, 0, zq), K.add(g));
+      let sol = { x, z: zq, hw: 0.34, hd: 0.34 };
+      pt.push(sol);
+      return { type, g, sol, p: g.position };
+    }
     let B = CCS_BIN[type],
       g = new J(),
       body = new R(new re(0.3, 0.26, 0.78, 20), new X({ color: B.col, roughness: 0.55 })),
@@ -106,6 +184,7 @@
         lt = O.litter === "rush" ? "แยกขยะให้ถูกถัง ทันเวลาได้โบนัส" : "คาบทีละชิ้น ทิ้งให้ถูกถัง ♻️ / 🟢",
         le = O.letter === "mystery" ? "ไม่มีลูกศร กดดมกลิ่น 👃 ตามหาผู้รับ" : "คาบซองไปยื่นให้ชาวเมือง 3 คน",
         nLit = rk >= 4 ? 8 : rk >= 2 ? 7 : 6;
+      ccsSafe(ccsJobGlbLoad);
       ccsBzNext = {};   // v336: บอร์ดงานเป็นเมนูเต็มจอ
       Gi(
         "บอร์ดงานพิเศษ 💼",

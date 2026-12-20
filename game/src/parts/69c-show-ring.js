@@ -219,6 +219,38 @@
     const p=Le[0]?.pos;
     return !!p&&!Se&&!ho&&!ccsRide&&!ccsCoaster?.riding&&!j.sleeping&&!ccsLookout&&ccsTROpen()&&Math.hypot(p.x+14.2,p.z-16.3)<2.1;
   }
+  // v337: เสียงผู้ชมในงานประกวด — ปรบมือดัง ๆ (ตบมือซ้อนกันหนาแน่น กระจายซ้ายขวา) + เสียงเชียร์ "เย้/วู้"
+  function ringCrowd(sec=2.5,vol=1,cheer=0){
+    const a=_i();if(!a||z.sound===!1)return;
+    const sr=a.sampleRate,len=Math.floor(sr*.04);
+    if(!ringCrowd.buf){
+      ringCrowd.buf=[0,1,2].map(()=>{const bf=a.createBuffer(1,len,sr),d=bf.getChannelData(0);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,6+Math.random()*4);return bf});
+      const nb=a.createBuffer(1,sr*2,sr),nd=nb.getChannelData(0);for(let i=0;i<nd.length;i++)nd[i]=Math.random()*2-1;ringCrowd.noise=nb;
+    }
+    const t0=a.currentTime+.02,out=a.createGain(),comp=a.createDynamicsCompressor();
+    out.gain.value=.55*vol;out.connect(comp);comp.connect(a.destination);
+    const n=Math.floor(sec*150);
+    for(let i=0;i<n;i++){
+      const tt=Math.random()*sec,u=tt/sec,env=Math.min(1,u*6)*Math.pow(1-u,.8),src=a.createBufferSource(),bp=a.createBiquadFilter(),g=a.createGain(),pn=a.createStereoPanner?a.createStereoPanner():null;
+      src.buffer=ringCrowd.buf[i%3];bp.type="bandpass";bp.frequency.value=700+Math.random()*2600;bp.Q.value=.7+Math.random()*.8;
+      g.gain.value=(.3+Math.random()*.7)*env;src.playbackRate.value=.85+Math.random()*.35;
+      src.connect(bp);bp.connect(g);if(pn){pn.pan.value=Math.random()*1.8-.9;g.connect(pn);pn.connect(out)}else g.connect(out);
+      src.start(t0+tt);
+    }
+    const hum=a.createBufferSource(),hf=a.createBiquadFilter(),hg=a.createGain();
+    hum.buffer=ringCrowd.noise;hum.loop=!0;hf.type="bandpass";hf.frequency.value=650;hf.Q.value=.6;
+    hg.gain.setValueAtTime(0,t0);hg.gain.linearRampToValueAtTime(.12*(1+cheer),t0+.25);hg.gain.linearRampToValueAtTime(.0001,t0+sec+.4);
+    hum.connect(hf);hf.connect(hg);hg.connect(out);hum.start(t0);hum.stop(t0+sec+.5);
+    for(let i=0;i<Math.round(cheer*9);i++){
+      const st=t0+Math.random()*Math.min(1.2,sec*.5),d=.5+Math.random()*.6,f0=260+Math.random()*320,o=a.createOscillator(),vib=a.createOscillator(),vg=a.createGain(),f1=a.createBiquadFilter(),f2=a.createBiquadFilter(),g=a.createGain(),pn=a.createStereoPanner?a.createStereoPanner():null;
+      o.type="sawtooth";o.frequency.setValueAtTime(f0,st);o.frequency.linearRampToValueAtTime(f0*1.45,st+d*.35);o.frequency.linearRampToValueAtTime(f0*1.1,st+d);
+      vib.frequency.value=5+Math.random()*2;vg.gain.value=f0*.025;vib.connect(vg);vg.connect(o.frequency);
+      f1.type="bandpass";f1.frequency.value=700+Math.random()*200;f1.Q.value=6;f2.type="bandpass";f2.frequency.value=1150+Math.random()*250;f2.Q.value=7;
+      g.gain.setValueAtTime(0,st);g.gain.linearRampToValueAtTime(.05,st+.06);g.gain.linearRampToValueAtTime(.035,st+d*.7);g.gain.linearRampToValueAtTime(0,st+d);
+      o.connect(f1);o.connect(f2);f1.connect(g);f2.connect(g);if(pn){pn.pan.value=Math.random()*1.6-.8;g.connect(pn);pn.connect(out)}else g.connect(out);
+      o.start(st);vib.start(st);o.stop(st+d+.05);vib.stop(st+d+.05);
+    }
+  }
   function chowShow(){
     const c=chowClub(),locked=c.last===chowDay();
     chowPage("🏆 Chow Chow · Best in Show",
@@ -251,6 +283,7 @@
     root.traverse(m=>{if(m.userData.ccsShell){shellState.push([m,m.visible]);m.visible=true}});
     ringRun={actor,root,parent:root.parent,position:root.position.clone(),rotation:root.rotation.clone(),visible:root.visible,
       yaw:actor.yaw,pose:actor.pose,gait:actor.gait,shellState,overlay,day:chowDay(),round:0,time:0,phase:"walk",elapsed:0,scores:[],held:true};
+    setTimeout(()=>ringRun&&ringCrowd(3,.9,.5),300);   // v337: เดินขึ้นเวที ผู้ชมปรบมือต้อนรับ
     try{
       actor.pose=null;actor.gait=null;actor.yaw=0;
       root.visible=true;root.rotation.set(0,0,0);hall.scene.add(root);
@@ -333,6 +366,7 @@
     const points=fail?0:Math.round(r.sum/r.seq.length);
     r.scores.push(points);ringPhase(r,"pose");
     Io(r.actor,fail?"sad":ringMoves[r.round][0]);
+    fail?ringCrowd(.9,.45,0):ringCrowd(2+points/10,.75+.55*points/10,points>=8?.7:.25);   // v337: ผู้ชมปรบมือตามคะแนนท่านี้
     r.cue.textContent=(fail||ringMoves[r.round][1])+" · "+points+"/10 · รวม "+r.scores.reduce((a,b)=>a+b,0)+"/80";
     ke("pop");
   }
@@ -347,6 +381,7 @@
     c.score=r.total;c.best=Math.max(c.best||0,r.total);if(tier===3)c.cups++;
     z.money+=r.cash;_t(z);Ei();
     ringPhase(r,"result");Io(r.actor,tier?"wave":"sit");ke(tier?"coin":"pop");
+    ringCrowd(tier===3?6.5:tier?5:3,tier?1.6:1,tier===3?1.6:tier?1:.3);   // v337: ประกาศผล ปรบมือกึกก้อง + เชียร์
   }
   function ringFrame(dt){
     const r=ringRun,h=ringHall;

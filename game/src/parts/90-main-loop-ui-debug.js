@@ -1867,13 +1867,6 @@
         pos: [0, 0, 0],
         rot: [-(Math.PI / 2 - 0.35), 0, 0],
       },
-      sunglasses: {
-        slot: "eyes",
-        name: "แว่นกันแดด",
-        icon: "🕶",
-        s: 1.15,
-        pos: [0, 0, 0],
-      },
       heartglasses: {
         slot: "eyes",
         name: "แว่นหัวใจ",
@@ -2291,6 +2284,7 @@
       "dw:boots_paw": "dw:kick_santa",
       "dw:boots_dig": "dw:folk_dino",
       "dw:boots_run": "dw:kick_viking",
+      sunglasses: "cc:Glasses_18",   // v337: แว่นกันแดดเก่าซ้ำกับแว่นกันแดดดำ → ย้ายของที่มีอยู่ไปเป็นชิ้นใหม่
     };
     z.hats && (z.hats = [...new Set(z.hats.map((t) => i[t] ?? t))]);
     let e = z.outfit ?? {};
@@ -2830,10 +2824,12 @@
   function qk(i, e) {
     let t = i.slots;
     if (!t) return;
+    t.back?.children.forEach((c) => c.name === "ccsGarm337" && c.traverse((o) => { o.isMesh && (o.geometry?.dispose(), (Array.isArray(o.material) ? o.material : [o.material]).forEach((m) => m?.dispose?.())); }));   // v337: คืนหน่วยความจำชุด 3D เดิม
     for (let r in t) t[r].clear();
     (i.ud?.uHatCut && (i.ud.uHatCut.value.set(0, 1, 0, 2), (i.ud.uHatHole.value = 2)), (i.ccsHatEar = 0));
     i.ud?.uColN && (i.ud.uColN.value.w = 0);
     i.ud?.uHbN && (i.ud.uHbN.value.w = 0);
+    i.ud?.uGarm && (i.ud.uGarm.value.w = 0);   // v337
     t.neck?.userData.q0 && i.chowF && (t.neck.position.copy(t.neck.userData.b0), t.neck.quaternion.copy(t.neck.userData.q0), t.neck.updateMatrix());   // v190: วัดรอบคอในท่าตั้งต้นเสมอ
     let n = Jg(i),
       s = e.body?.startsWith("dw:") ? R0.find((r) => r.key === e.body.slice(3)) : void 0,
@@ -2948,7 +2944,8 @@
       }),
         t[r].add(l));
     }
-    if (s?.key.startsWith("folk_") && n) {
+    let garm = s && typeof ccsGarm337Dress == "function" && ccsSafe(ccsGarm337Dress, i, { s, e, t, n });   // v337: ชุด 3D ที่ขยับตามตัว (ซานต้า กัปตัน ขนเป็ด ไลฟ์การ์ด ร็อกเกอร์ กะลาสี เกมเมอร์)
+    if (!garm && s?.key.startsWith("folk_") && n) {
       let a = {
         folk_santa: ["Costume_10_02", 0.62, -0.22, -0.2, 0.12, 0.06],
         folk_jester: ["Costume_8_02", 0.64, -0.17, -0.1, 0, 0.05],
@@ -2968,7 +2965,8 @@
       let c = i.backY,
         l = i.M;
       if (c && t.back) {
-        if (s.key === "folk_bee") {
+        if (s.key === "folk_bee" && typeof ccsBeeWings337 == "function" && ccsSafe(ccsBeeWings337, i, t)) {}   // v337: ปีกข้างตัวกระพือขึ้นลง
+        else if (s.key === "folk_bee") {
           let h = r0("Costume_2_04", 0.85, "center"),
             f = l.zMid + 0.1;
           (h.position.set(0, c(f) + 0.1, f), (h.rotation.y = Math.PI), t.back.add(h));
@@ -2978,9 +2976,9 @@
       }
       // v327: โบว์ชมพูใต้คางชุดไดโนถูกเอาออก (ชุดไดโนใช้ฮู้ดหัวไดโนแทน)
     }
-    s && typeof ccsOutfit323 == "function" && ccsSafe(ccsOutfit323, i, { s, e, t, n, o });   // v323: ของประกอบชุดใหม่ 5 ชุด
-    s && typeof ccsOutfit327 == "function" && ccsSafe(ccsOutfit327, i, { s, e, t, n, o });
-    s && typeof ccsOutfit331 == "function" && ccsSafe(ccsOutfit331, i, { s, e, t, n, o });   // v331: แถบไฟชุดเกมเมอร์   // v327: ฮู้ด ขนเฟอร์ ปกระบาย ชุดไดโน
+    !garm && s && typeof ccsOutfit323 == "function" && ccsSafe(ccsOutfit323, i, { s, e, t, n, o });   // v323: ของประกอบชุดใหม่ 5 ชุด
+    !garm && s && typeof ccsOutfit327 == "function" && ccsSafe(ccsOutfit327, i, { s, e, t, n, o });
+    !garm && s && typeof ccsOutfit331 == "function" && ccsSafe(ccsOutfit331, i, { s, e, t, n, o });   // v331: แถบไฟชุดเกมเมอร์   // v327: ฮู้ด ขนเฟอร์ ปกระบาย ชุดไดโน
     for (let r in t)
       t[r].traverse((a) => {
         a.isMesh && (a.renderOrder = 2);
@@ -5293,6 +5291,14 @@
           for (let id of ["grocery", "petshop", "clinic", "groom"]) for (let w of g4(id)) if (!seen.has(w.key) && ccsItemKind(w.key)) (seen.add(w.key), add("pk", w.key, { l: w.label }));
           return L;
         },
+        descScan: () => {   // v337: ไล่หาของที่ไม่มีคำบรรยาย (ร้านทุกร้าน แคตตาล็อก ของสวมใส่ทุกชิ้น)
+          let miss = [], seen = new Set(), chk = (src, k, n) => { if (seen.has(k)) return; seen.add(k); ccsDescOf(k) || miss.push([src, k, n]); };
+          for (let s of zn) { try { for (let w of g4(s.def.id)) chk("shop:" + s.def.id, w.key, w.label); } catch (e) {} }
+          for (let [s, n] of KE) chk("catalog", "cc:" + s, n);
+          for (let r of R0) chk("catalog", "dw:" + r.key, r.name);
+          for (let k in _n) chk("wear", k, _n[k].name);
+          return miss;
+        },
         bz335: (w) => w === "grill" ? dd("ไก่ย่างป้าอู้ด 🍗", Xk, fn.clone().setY(2.2), "sell") : w === "bread" ? dd("ลุงปั้ม Bakery 🥨", DE, ni.clone().setY(2.4), "trade") : w === "sea" ? dd("ปลาสดลุงทะเล 🐟", Yk, od.clone().setY(od.y + 2.4), "beach") : w === "vend" ? ccsDrinkMachineMenu() : w === "cat" ? ccsCatFoodShop(() => gb(zn.find((s) => s.def.id === "petshop"))) : w === "cata" ? OE() : (() => { const s = harbor.stalls[w]; Le[0].pos.set(s.x, Le[0].pos.y, s.z + 1.2); harborMenu(w); })(),
         wrkP: ccsWrkP,
         leaveShop: TT,
@@ -5347,6 +5353,7 @@
         job: () => Ot,
         jobStart: (k) => ccsJobStart(k),
         jobBoard: () => ccsJobBoard(),
+        jobBin337: (t, dx = 0.9, dz = 0) => { ccsJobGlbLoad(); let d = Le[0]; return ccsJobBin(t, d.pos.x + dx, d.pos.z + dz); }, crowd337: (a, b, c) => ringCrowd(a, b, c),
         jobAct: (p) => ccsJobAct(p ?? Le[0].pos),
         doAct: () => Ad?.(),
         actLabel: () => $c?.dataset.label,

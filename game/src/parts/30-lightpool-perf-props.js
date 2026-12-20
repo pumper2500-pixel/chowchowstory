@@ -2151,13 +2151,7 @@ void main(){ float y = vUv.y, x = (vUv.x-0.5)*2.0;
                 price: 110,
                 make: () => Ns("scarf"),
               },
-              {
-                key: "hat:sunglasses",
-                label: "แว่นกันแดด 🕶",
-                price: 150,
-                make: () => Ns("sunglasses"),
-                thumb: () => null,
-              },
+              // v337: ลบแว่นกันแดดแบบเก่า (ซ้ำกับ "แว่นกันแดดดำ" ในแคตตาล็อก)
               {
                 key: "hat:heartglasses",
                 label: "แว่นหัวใจ 💖",

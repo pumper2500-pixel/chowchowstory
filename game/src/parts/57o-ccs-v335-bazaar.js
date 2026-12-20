@@ -9,9 +9,9 @@
   // หมวดของแถว (ใช้แบ่งแท็บในร้านที่ไม่มีลิงก์หมวดของตัวเอง)
   // v335: ไอคอนวาดใหม่ของเมนูร้าน (ui/bzt_*.webp แท็บ · ui/bzi_*.webp ไอคอนเล็ก)
   function ccsBzT(n) { return `<img class="bztimg" src="ui/bzt_${n}.webp" alt="">`; }
-  function ccsBzI(n) { return `<img class="bzi" src="ui/bzi_${n}.webp" alt="">`; }
+  function ccsBzI(n) { return `<img class="bzi" src="ui/${n.includes("/") ? n.slice(1) : "bzi_" + n}.webp" alt="">`; }
   var CCS_BZ_CATPIC = { "*": "all", sell: "sell", mini: "mini", dog: "dog", seed: "seed", tool: "tool", wear: "hat", plush: "plush", toy: "toy", pet: "pet", human: "human", drink: "drink", care: "service", other: "other" };
-  var CCS_BZ_STATPIC = { "🍖": "food", "💧": "water", "💪": "muscle", "⚡": "bolt", "♥": "heart", "❤": "heart", "💖": "heart", "🍀": "luck", "❄": "cold", EXP: "spark", "🎟": "spark" };
+  var CCS_BZ_STATPIC = { "🍖": "food", "💧": "water", "💪": "muscle", "⚡": "bolt", "♥": "heart", "❤": "heart", "💖": "heart", "🍀": "luck", "❄": "cold", "👃": "/ux_sniff", "⛏": "/shop_shovel", EXP: "spark", "🎟": "spark" };
   var CCS_BZ_CAT = [
     ["sell", "ขาย / แลก", "💰"], ["mini", "มินิเกม", "🎮"], ["dog", "รับเลี้ยง", "🐶"], ["seed", "เมล็ดพันธุ์", "🌱"], ["tool", "อุปกรณ์", "🧰"],
     ["wear", "แต่งตัว", "🎩"], ["plush", "ตุ๊กตา", "🧸"], ["toy", "ของเล่น ขนม", "🦴"], ["pet", "อาหารน้อง", "🥣"], ["human", "ของกินคน", "🍱"],
@@ -57,6 +57,8 @@
     "st:กุ้งลวก", "st:ซุปปลา", "market:0:0", "market:0:1", "market:0:2", "market:0:3", "market:0:4", "market:3:0", "market:3:1", "market:3:2", "market:3:3", "market:3:4", "market:3:5",
   ].forEach((k, i) => (CCS_BZ_GLB[k] = "c57/c57_" + String(i + 1).padStart(2, "0")));
   // ของที่ใช้โมเดลชิ้นเดียวกัน
+  Object.assign(CCS_BZ_GLB, { "crs:hurdle": "agility/hurdle", "crs:tire": "agility/tire", "crs:broad": "agility/longjump", "crs:hoops": "agility/triplehoop", "crs:weave": "agility/weave", "crs:tunnel": "agility/tunnel", "crs:beam": "agility/dogwalk", "crs:seesaw": "agility/seesaw", "crs:aframe": "agility/aframe", "crs:steps": "agility/steps", "crs:table": "agility/waittable" });   // v337: อุปกรณ์สนามฝึก 11 ชิ้น
+  Object.assign(CCS_BZ_GLB, { "job:deliver": "job/parcel", "job:litter": "job/recycle", "job:letter": "job/letter" });   // v337: บอร์ดงาน
   Object.assign(CCS_BZ_GLB, { "cab:3": CCS_BZ_GLB["cab:2"], "st:ขนมปังแถว": CCS_BZ_GLB["dk:bread"], "dk:ribeye": CCS_BZ_GLB["market:0:0"] });
   var ccsBzGlbC = new Map();
   function ccsBzGlb(n, dk) {   // n = "m335/m335_01" หรือ "c57/c57_01"
@@ -281,7 +283,7 @@
     ccsBzV && !ccsBzV.raf && (ccsBzV.raf = requestAnimationFrame(ccsBzLoop));
   }
   // ---- แปลงหน้าต่างร้านเป็นแบบเต็มจอ ----
-  var CCS_BZ_WSTAT = [["🍀", "โชคดี"], ["⚡", "ขาไว"], ["💪", "อึดทน"], ["💖", "เสน่ห์"], ["❄", "ทนร้อน"]];
+  var CCS_BZ_WSTAT = [["🍀", "โชคดี"], ["⚡", "ขาไว"], ["💪", "อึดทน"], ["💖", "เสน่ห์"], ["❄", "ทนร้อน"], ["👃", "จมูกไว"], ["⛏", "ขุดเก่ง"], ["🕵", "นักสืบ"]];   // v337: เพิ่ม จมูก/ขุด/นักสืบ (เดิมตกไปอยู่แถวรายละเอียด)
   var CCS_BZ_STAT = [["🍖", "อิ่ม"], ["💧", "น้ำ"], ["💪", "พลัง"], ["⚡", "พลัง"], ["♥", "ใจ"], ["❤", "ใจ"], ["💖", "ใจ"], ["EXP", "EXP"], ["🎟", "ตั๋ว"]];
   function ccsBzWire(root, cfg) {
     let title = yk.textContent.replace(/\s*🛍\s*$/, ""),
@@ -324,6 +326,9 @@
         r.prepend(ic);
       }
     }
+    // v337: ปุ่มที่ไม่ได้อยู่ในแถวสินค้า (ลงทะเบียนประกวด · เลือกระดับ Lv · สั่งน้อง ฯลฯ) → เลื่อนเลือกด้วยจอยได้ด้วย (เดิมจอยไปได้แค่แถว)
+    let nav = [...list.querySelectorAll(".row, button")].filter((b) => b.matches(".row") || !b.closest(".row"));
+    nav.forEach((b) => b.matches("button") && b.classList.add("bzfree"));
     // แท็บ: ลิงก์หน้าของร้าน (ถ้ามี) หรือแบ่งหมวดอัตโนมัติจากสินค้า
     let mode = links.length ? "link" : "cat",
       cats = cfg.nocat ? ["*"] : [...new Set(rows.map((r) => r.dataset.bzcat))],
@@ -338,6 +343,7 @@
     items.length || items.push({ l: "ทั้งหมด", ic: ccsBzT("all"), on: !0 });
     items.some((x) => x.on) || (items[0].on = !0);
     tabs.innerHTML = `<span class="bzkey">LB<i>Q</i></span>${items.map((x, i) => `<div class="bztab${x.on ? " on" : ""}" data-bzt="${i}" title="${x.l}"><span class="bzti">${x.ic}</span><span class="bztl">${x.l}</span></div>`).join("")}<span class="bzkey">RB<i>E</i></span>`;
+    items.length <= 1 && (tabs.style.display = "none");   // v337: มีหมวดเดียว → ไม่ต้องโชว์แถบหมวด
     L.append(tabs, list);
     // ฝั่งขวา
     let Rp = document.createElement("div");
@@ -363,22 +369,22 @@
     yk.after(money);
     ccsIcoDOM(tabs);
     let cur = null,
-      vis = () => rows.filter((r) => r.offsetParent !== null),
+      vis = () => nav.filter((r) => r.offsetParent !== null && !r.disabled),
       sel = (r, keep) => {
         if (!r) return;
         cur = r;
-        rows.forEach((q) => q.classList.toggle("dsel", q === r));
-        let k = r.dataset.dk ?? "",
-          nm = ccsBzTxt(r.querySelector("b")).trim(),
-          sm = ccsBzTxt(r.querySelector("small")),
-          btn = r.querySelector("button"),
-          desc = typeof ccsDescOf == "function" ? ccsDescOf(k) : "",
+        nav.forEach((q) => q.classList.toggle("dsel", q === r));
+        let fr = r.matches("button"), k = fr ? "" : r.dataset.dk ?? "",
+          nm = fr ? (r.dataset.bzn ?? r.querySelector("b,.trch")?.textContent ?? r.textContent).trim().slice(0, 40) : ccsBzTxt(r.querySelector("b")).trim(),
+          sm = fr ? "" : ccsBzTxt(r.querySelector("small")),
+          btn = fr ? r : r.querySelector("button"),
+          desc = fr ? r.dataset.bzd ?? r.title ?? "" : typeof ccsDescOf == "function" ? ccsDescOf(k) : "",
           cnt = typeof ccsDescCount == "function" && k ? ccsDescCount(k) : "",
           stats = [],
           rest = sm;
         // ค่าพลังของกิน: "+40🍖 +20💪" · ค่าสถานะชุดแต่งตัว: "💪+2 ❄️+1" (ไอคอนนำหน้า)
-        /(🍀|⚡|💪|💖|❄)\uFE0F?\+\d/u.test(rest)
-          ? (rest = rest.replace(/(🍀|⚡|💪|💖|❄)\uFE0F?\s?([+\-]\d+)/gu, (all, ic, v) => (stats.push([v, ic, 1]), "")))
+        /(🍀|⚡|💪|💖|❄|👃|⛏|🕵)\uFE0F?\+\d/u.test(rest)
+          ? (rest = rest.replace(/(🍀|⚡|💪|💖|❄|👃|⛏|🕵)\uFE0F?\s?([+\-]\d+)/gu, (all, ic, v) => (stats.push([v, ic, 1]), "")))
           : (rest = rest.replace(/[+\-]\d+\s*(🍖|💧|💪|⚡|♥|❤|💖|EXP|🎟)/gu, (all, ic) => (stats.push([all.match(/[+\-]\d+/)[0], ic]), "")));
         rest = rest.replace(/\(\s*\)/g, "");
         rest = rest.replace(/(\s*\xB7\s*)+/g, " · ").replace(/^\s*·\s*|\s*·\s*$/g, "").trim();
@@ -392,6 +398,7 @@
         stats.length && rowsH.push(`<div><span>${ccsBzI("spark")} ${stats[0][2] ? "ค่าสถานะเมื่อใส่" : "ค่าพลังที่ได้"}</span><b class="bzstats">${stats.map(([v, ic, w]) => `<em>${CCS_BZ_STATPIC[ic] ? ccsBzI(CCS_BZ_STATPIC[ic]) : ic} ${((w ? CCS_BZ_WSTAT : CCS_BZ_STAT).find((s) => s[0] === ic) ?? ["", ""])[1]} ${v}</em>`).join("")}</b></div>`);
         cnt && rowsH.push(`<div><span>${ccsBzI("bag")} มีอยู่</span><b>${cnt.replace(/^🎒\s*/, "")}</b></div>`);
         /มีแล้ว/.test(sm) && !cnt && rowsH.push(`<div><span>${ccsBzI("bag")} มีอยู่</span><b>✅ มีแล้ว</b></div>`);
+        /มีแล้ว/.test(sm) && (rest = rest.replace(/✅?\s*มีแล้ว\s*(·\s*)?/g, "").replace(/^\s*·\s*|\s*·\s*$/g, "").trim());   // v337: "มีแล้ว" อยู่แถว "มีอยู่" แล้ว ไม่ซ้ำในรายละเอียด
         rest && rowsH.push(`<div class="bznote"><span>${ccsBzI("pin")} รายละเอียด</span><b>${rest}</b></div>`);
         let inf = Rp.querySelector(".bzinfo");
         inf.innerHTML = rowsH.join("");
@@ -401,7 +408,7 @@
         ccsIcoDOM(inf);
         let ok = foot.querySelector(".bzok");
         ok.classList.toggle("off", !btn || btn.disabled);
-        foot.querySelector(".bzokt").textContent = btn ? btn.textContent.trim() || "ซื้อ" : "—";
+        foot.querySelector(".bzokt").textContent = fr ? r.dataset.bzok ?? "เลือก" : btn ? btn.textContent.trim() || "ซื้อ" : "—";
         keep || (typeof ccsDescSel != "undefined" && (ccsDescSel[title] = k));
         ccsBzKick();
       },
@@ -413,7 +420,7 @@
         sel(r);
         r.scrollIntoView({ block: "nearest" });
         // กรอบจอยตามแถวที่เลือก
-        let b = r.querySelector("button:not([disabled])"), all = eA();
+        let b = r.matches("button") ? r : r.querySelector("button:not([disabled])"), all = eA();
         if (b && all.includes(b)) {
           gr = all.indexOf(b);
           all.forEach((x, h) => x.classList.toggle("padfocus", h === gr));
@@ -446,7 +453,7 @@
     root.__bzMove = selBy;
     root.__bzRefresh = () => cur && sel(cur, !0);
     root.__bzOk = () => {
-      let b = cur?.querySelector("button");
+      let b = cur?.matches?.("button") ? cur : cur?.querySelector("button");
       b && !b.disabled ? b.click() : ke("nope");
     };
     foot.querySelector(".bzok").addEventListener("click", root.__bzOk);

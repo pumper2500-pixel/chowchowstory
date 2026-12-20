@@ -1222,6 +1222,9 @@ varying float vJz, vJx;
   }
   // v282: รูปวาดใหม่ของคอร์สฝึก
   var CCS_TR_PIC = { hurdle: "tr_fence", tire: "tr_hoop", hoops: "tr_hoop3", broad: "tr_longjump", weave: "tr_slalom", tunnel: "tr_tunnel", beam: "tr_walk", seesaw: "tr_seesaw", aframe: "tr_aframe", steps: "tr_stairs", table: "tr_table" };
+  var ccsTRSkill = "*";   // v337: เลือกทักษะเพื่อดูเฉพาะคอร์สของทักษะนั้น
+  var CCS_TR_SKDESC = { jump: "กระโดดสูง ลูกโด่งแม่น", speed: "เดิน/วิ่งเร็วขึ้น", bal: "โซนกดกว้างขึ้น", stam: "เหนื่อยช้าลง", obey: "ปลดล็อกคำสั่งน้อง" };
+  function ccsTRStars(n, cls = "") { return `<span class="trstars ${cls}">${[0, 1, 2].map((k) => `<img src="ui/ic_star.webp" class="${k < n ? "" : "dim"}" alt="${k < n ? "★" : "☆"}">`).join("")}</span>`; }
   function ccsTRMenu() {
     if (!Cr) return;
     if (!ccsTROpen()) return void De("🔒 สนามฝึกปิดแล้ว เปิด 08:00-19:00 นะ", 2200);
@@ -1239,17 +1242,26 @@ varying float vJz, vJx;
               return `<div class="row${u ? "" : " off"}" data-dk="crs:${a.id}"><div class="ic">${CCS_TR_PIC[a.id] ? `<img class="shoppic" src="ui/${CCS_TR_PIC[a.id]}.webp" alt="${a.icon}">` : a.icon}</div><div class="nm"><b>${a.name}</b><small>${u ? `${"⭐".repeat(h)}${"☆".repeat(3 - h)} · วันนี้เหลือ ${l}/3 · ใช้แรง ${Math.round(a.stamina * (1 - ccsSt("stam") / 200))}` : `🔒 ต้องได้ ⭐⭐ ระดับ${ccsTRLvDef[L - 1].n}ก่อน`}</small></div><button class="buy" data-crs="${a.id}" ${!u || l <= 0 || z.money < c ? "disabled" : ""}>ฝึก ${c}💰</button></div>`;
             })
             .join("");
-          return `<h4 class="qh trh"><img class="trsk" src="ui/tr_${{ bal: "balance" }[n] ?? n}.webp" alt="${s}"> ${o} · ${ccsSt(n).toFixed(1)}/100</h4>${r}`;
+          return ccsTRSkill !== "*" && ccsTRSkill !== n ? "" : `<h4 class="qh trh"><img class="trsk" src="ui/tr_${{ bal: "balance" }[n] ?? n}.webp" alt="${s}"> ${o} · ${ccsSt(n).toFixed(1)}/100</h4>${r}`;
         })
         .join("");
+    // v337: หัวเมนูแบบใหม่ — ชื่อสนาม + ชื่อน้อง/ระดับฝึก · ปุ่มคำสั่งน้อง/ลงประกวด · การ์ดทักษะ 5 ใบ (กดเพื่อดูคอร์สของทักษะนั้น) · ระดับคอร์สเป็นดาว 1–3 ดวง
+    let LD = ccsTRLvDef[L], nCrs = Cr.stations.filter((a) => ccsTRSkill === "*" || ccsCourse[a.id]?.[0] === ccsTRSkill).length,
+      head = `<div class="trhead"><img class="trhic" src="ui/menu_teach.webp" alt="🏅"><div class="trht"><b>สนามฝึกพี่ต้น</b><small>${z.name || z.dogName || "น้อง"} · เลเวลฝึก ${i.lvl}</small></div>
+        <button class="trtop" data-cmdmenu data-bzn="คำสั่งน้อง" data-bzok="เปิดคำสั่ง" data-bzd="สั่งน้องทำท่าที่ปลดล็อกแล้วด้วยค่าเชื่อฟัง เช่น นั่ง หมอบ ขอ โค้ง นอนคางเกย โชว์ให้ชาวเมืองดูได้ทิป"><img src="ui/menu_cmd.webp" alt="">คำสั่งน้อง</button><button class="trtop gold" id="showSignup" data-bzn="ลงประกวดเชาเชา" data-bzok="ลงทะเบียน" data-bzd="ประกวด Best in Show วันละครั้ง กดปุ่มตามจังหวะ 8 ท่า คะแนนจากจังหวะ ความสะอาด ความอิ่มและพลังงาน ได้เหรียญรางวัลตามอันดับ"><img src="ui/fb_cup.webp" alt="">ลงประกวด</button></div>
+      <div class="trsec"><b>ทักษะของน้อง</b><small>เลือกทักษะเพื่อดูคอร์สที่ฝึกทักษะนั้น</small><button class="trall${ccsTRSkill === "*" ? " on" : ""}" data-trsk="*" data-bzn="ทุกคอร์ส" data-bzok="ดูทุกคอร์ส" data-bzd="แสดงคอร์สฝึกครบทั้ง 11 คอร์สของทุกทักษะ">ทุกคอร์ส</button></div>
+      <div class="trcards">${ccsStatDef.map(([n, , o, d]) => { let v = ccsSt(n); return `<button class="trcard${ccsTRSkill === n ? " on" : ""}" data-trsk="${n}" title="${d}" data-bzn="ทักษะ${o} · ${v.toFixed(1)}/100" data-bzok="ดูคอร์ส${o}"><span class="trch"><img src="ui/tr_${{ bal: "balance" }[n] ?? n}.webp" alt="">${o}</span><span class="trcv"><b>${v.toFixed(1)}</b> / 100</span><span class="trbar"><i style="width:${Math.max(1.5, v)}%"></i></span><small>${CCS_TR_SKDESC[n] ?? ""}</small></button>`; }).join("")}</div>
+      <p class="trnote">ฝึกได้คอร์สละ 3 ครั้งต่อวัน · ได้ ${ccsTRStars(1, "s")} +1.5 · ${ccsTRStars(2, "s")} +3 · ${ccsTRStars(3, "s")} +5 (ยิ่งสูงยิ่งขึ้นช้า) · ค่าฝึก ×${LD.mul} · พลังที่ได้ ×${LD.gain}</p>
+      <div class="trsec"><b>คอร์ส${ccsTRSkill === "*" ? "ทั้งหมด" : ""}</b><small>${nCrs} คอร์ส</small><div class="trlv">${ccsTRLvDef.map((d, u) => `<button data-trlv="${u}" class="${u === L ? "on" : ""}" data-bzn="ระดับ${d.n} (${u + 1} ดาว)" data-bzok="เลือกระดับนี้" data-bzd="ค่าฝึก ×${d.mul} · พลังที่ได้ ×${d.gain} · ต้องได้ 2 ดาวในระดับก่อนหน้าก่อนปลดล็อกคอร์ส">${ccsTRStars(u + 1)}<span>${d.n}</span></button>`).join("")}</div></div>`;
     ccsBzNext = {};   // v336: สนามฝึกเป็นเมนูเต็มจอ
     (Gi(
-      "🏅 ครูฝึกพี่ต้น · เลือกคอร์สฝึก",
-      `<button class="bigbtn" id="showSignup">🏆 ลงทะเบียนประกวดเชาเชา</button><p class="note">ฝึกได้คอร์สละ 3 ครั้ง/วัน · ได้ดาวมาก = พลังขึ้นมาก (⭐ +1.5 · ⭐⭐ +3 · ⭐⭐⭐ +5 ยิ่งสูงยิ่งขึ้นช้า) · เลเวลฝึก ${i.lvl}</p><div class="stbars">${ccsStatBars()}</div><div class="trlv">${ccsTRLvDef.map((d, u) => `<button data-trlv="${u}" class="${u === L ? "on" : ""}">Lv.${u + 1} ${d.n}<small>ค่าฝึก ×${d.mul} · พลัง ×${d.gain}</small></button>`).join("")}</div><button class="buy wide" data-cmdmenu>🐾 สั่งน้อง (คำสั่งที่ปลดล็อกแล้ว)</button>${e}`,
+      "ครูฝึกพี่ต้น · เลือกคอร์สฝึก",
+      `${head}${e}`,
     ),
       it("showSignup").onclick=chowShow,
       document.querySelectorAll("[data-crs]").forEach((n) => n.addEventListener("click", () => ccsTRBuy(n.dataset.crs))),
       document.querySelector("[data-cmdmenu]")?.addEventListener("click", ccsCmdMenu),
+      document.querySelectorAll("[data-trsk]").forEach((n) => n.addEventListener("click", () => { ccsTRSkill = n.dataset.trsk; ke("pop"); ccsTRMenu(); })),
       document.querySelectorAll("[data-trlv]").forEach((n) =>
         n.addEventListener("click", () => {
           ((z.trLv = +n.dataset.trlv), ke("pop"), ccsTRMenu());
