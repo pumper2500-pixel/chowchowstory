@@ -1202,6 +1202,7 @@
   };
   function CA(i, e) {
     if(i==="petshop")return;
+    if (i === "groom" && e.decor && typeof ccsGroomDecor == "function") return ccsGroomDecor(e);   // v334: ของร้านอาบน้ำจริงบนหลังตู้แทนแก้ว/ชาม/ขวด
     let t = (F4[i] ?? []).filter((s) => ze(s));
     if (!t.length || !e.decor || (i === "grocery" && ze("dk_chips_0"))) return;
     let n = 0;

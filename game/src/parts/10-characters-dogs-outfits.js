@@ -4874,7 +4874,7 @@ ${ccsLifeGL}
         }
         for (let U of [-q / 2, q / 2]) ccsRoundedMesh(te,.105,2.2,$ ? 1.3 : .7,.051,o ? S : _,U,1.1,0);
         r.add(te);
-        let Y = petshop ? Math.max(10,Math.ceil(retail.length/stockRows.length)) : groomShop ? Math.max(3, Math.ceil(q * retail.length / (stockRows.length * (4.27 + 6.2)) - 1e-6)) : Math.max(1, Math.round(q / (F ? 0.82 : 1.1))),
+        let Y = petshop ? Math.max(10,Math.ceil(retail.length/stockRows.length)) : groomShop ? Math.max(3, Math.round(q / 0.46)) : Math.max(1, Math.round(q / (F ? 0.82 : 1.1))),   // v334: ร้านอาบน้ำตัดขน ช่องวางห่างเท่ากัน ~46 ซม. ทุกชั้น (เดิมคำนวณตามจำนวนสินค้า ชั้นล่างเลยโหรง)
           O = $ ? [L, L + Math.PI] : [L];
         for (let U of O) {
           let W = $ ? 0.35 : 0;
@@ -4915,10 +4915,11 @@ ${ccsLifeGL}
     F && !o && i.id !== "petshop" && i.id !== "groom" && (C(2.4, -0.4, 0, 3.6, !0), P.push({ x: t.x + 2.4, z: t.z - 0.4, hw: 2, hd: 0.8 })); // v112: ร้านสัตว์เลี้ยงไม่ตั้งชั้นกลางร้าน (บังคอกน้องหมา)
     let I = [];
     return (
-      retail.slice(0, T.length).forEach((k, D) => {
+      (groomShop ? ccsGroomStock(retail, T.length) : retail.slice(0, T.length)).forEach((k, D) => {
         let [L, q, $, itemY, pitch] = T[D],
           te = k.make();
-        (te.position.set(L - Math.sin($) * 1, itemY, q - Math.cos($) * 1),
+        groomShop && ccsGroomFit(te, itemY);   // v334: ปรับขนาดสินค้าให้พอดีช่องเท่า ๆ กัน (มงกุฎไม่ใหญ่เกิน โบว์/แว่นไม่เล็กจนหาย) และวางแนบพื้นชั้น
+        (te.position.set(L - Math.sin($) * 1, groomShop ? te.position.y : itemY, q - Math.cos($) * 1),
           (te.rotation.y = $),
           te.traverse((O) => {
             O.castShadow = !0;
