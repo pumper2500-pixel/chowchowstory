@@ -47,14 +47,25 @@
     "st:หมึกยักษ์ (เหยื่อวาฬสเปิร์ม)": 5, "sell:ing:shell": 6, "sell:ing:kelp": 7, "sell:ing:pearl": 8, vaccine: 9, checkup: 10, bath: 11,
     "mini:catch": 12, "mini:sort": 13, "sell:egg": 14, "trade:egg": 15, "market:1:0": 16, "market:1:1": 17, "market:1:2": 18,
   };
+  for (let k in CCS_BZ_GLB) CCS_BZ_GLB[k] = "m335/m335_" + String(CCS_BZ_GLB[k]).padStart(2, "0");
+  // v335: ชุด 57 โมเดลที่ทำใหม่แทนโมเดลที่ปั้นจากโค้ด (ไฟล์ c57/c57_NN.glb เรียงตาม Catalog.csv)
+  [
+    "kibble", "can", "salmon", "chew", "chick", "dk:congee", "toy:squeak", "dk:bento", "dk:ramen", "dk:chips", "dk:bread", "dk:sushi", "dk:icecream", "dk:sandw",
+    "dk:cookie", "dk:seafood", "dk:kitkat", "dk:sausage", "cab:2", "toy:rope", "brush", "hat:straw", "hat:beanie", "hat:party", "hat:crown", "hat:ribbon",
+    "hat:bandana", "hat:bowtie", "hat:scarf", "hat:heartglasses", "dw:col_red", "dw:col_blue", "dw:col_pink", "dw:col_black", "dw:col_green",
+    "st:ตับไก่ย่าง", "st:อกไก่ย่าง", "st:เพรทเซลเนยสด", "st:ชีสเค้กสูตรน้องหมา", "st:วาฟเฟิล", "st:พายไก่", "st:ปลาทูนึ่ง (แกะก้าง)", "st:แซลมอนย่าง", "st:ปลานิลนึ่ง",
+    "st:กุ้งลวก", "st:ซุปปลา", "market:0:0", "market:0:1", "market:0:2", "market:0:3", "market:0:4", "market:3:0", "market:3:1", "market:3:2", "market:3:3", "market:3:4", "market:3:5",
+  ].forEach((k, i) => (CCS_BZ_GLB[k] = "c57/c57_" + String(i + 1).padStart(2, "0")));
+  // ของที่ใช้โมเดลชิ้นเดียวกัน
+  Object.assign(CCS_BZ_GLB, { "cab:3": CCS_BZ_GLB["cab:2"], "st:ขนมปังแถว": CCS_BZ_GLB["dk:bread"], "dk:ribeye": CCS_BZ_GLB["market:0:0"] });
   var ccsBzGlbC = new Map();
-  function ccsBzGlb(n, dk) {
+  function ccsBzGlb(n, dk) {   // n = "m335/m335_01" หรือ "c57/c57_01"
     let c = ccsBzGlbC.get(n);
     if (c?.scene) return c.scene.clone(!0);
     if (!c) {
       c = {};
       ccsBzGlbC.set(n, c);
-      Po(`/farm/m335/m335_${String(n).padStart(2, "0")}.glb`)
+      Po(`/farm/${n}.glb`)
         .then((g) => {
           let s = g.scene;
           s.getObjectByName("Pedestal")?.removeFromParent();
@@ -69,8 +80,8 @@
   // ตัวสร้างโมเดล 3D ของจริงในเกมของคีย์นี้ (ตัวเดียวกับที่น้องคาบ/วาง/สวม)
   function ccsBzMake(dk) {
     if (!dk) return null;
+    if (CCS_BZ_GLB[dk]) return () => ccsBzGlb(CCS_BZ_GLB[dk], dk);   // โมเดลไฟล์ที่ทำใหม่มาก่อนโมเดลจากโค้ด
     if (CCS_BZ_MK[dk]) return CCS_BZ_MK[dk];
-    if (CCS_BZ_GLB[dk]) return () => ccsBzGlb(CCS_BZ_GLB[dk], dk);
     if (dk.startsWith("vm:")) dk = dk.slice(3);   // ตู้กดน้ำ: คีย์เดียวกับของที่น้องคาบ
     try {
       if (dk.startsWith("dog:") || dk.startsWith("pal:")) {
