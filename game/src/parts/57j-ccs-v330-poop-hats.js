@@ -154,9 +154,29 @@
     geo.computeVertexNormals();
     return geo;
   }
+  // v336: โมเดลอึ 4 แบบจากไฟล์ GLB ที่ส่งมา (classic · log · nuggets · mound) โหลดล่วงหน้า · ยังโหลดไม่เสร็จใช้แบบเดิมไปก่อน
+  var ccsPoopGLB = {}, ccsPoopReq = null;
+  function ccsPoopLoad() {
+    if (ccsPoopReq || typeof Po != "function") return;
+    ccsPoopReq = Promise.all(CCS_POOP_KINDS.map((k) => Po(`/farm/poop/poop_${k}.glb`).then((gl) => {
+      let s = gl.scene;
+      s.traverse((m) => m.isMesh && ((m.castShadow = !0), (m.receiveShadow = !0)));
+      s.updateMatrixWorld(!0);
+      let b = new mt().setFromObject(s), sz = b.getSize(new H()), sc = 0.27 / Math.max(0.01, sz.x, sz.z);   // กว้างเท่าอึแบบเดิม ~27 ซม.
+      s.scale.setScalar(sc);
+      s.position.set((-(b.min.x + b.max.x) / 2) * sc, -b.min.y * sc, (-(b.min.z + b.max.z) / 2) * sc);
+      let w = new J();
+      w.add(s);
+      ccsPoopGLB[k] = w;
+    }).catch((e) => console.warn("poop glb", k, e))));
+  }
+  setTimeout(ccsPoopLoad, 3000);
   function ccs330PoopModel(kind) {
     let k = kind != null ? CCS_POOP_KINDS.indexOf(kind) : -1;
     if (k < 0) { do k = Math.floor(Math.random() * 4); while (k === ccsPoopLast); ccsPoopLast = k; }
+    ccsPoopLoad();
+    let G = ccsPoopGLB[CCS_POOP_KINDS[k]];
+    if (G) { let o = G.clone(!0); o.rotation.y = Math.random() * Math.PI * 2; return o; }
     let g = new J(), m = ccs330PoopMat(k), add = (geo, x, y, z, sx, sy, sz, ry = 0, rz = 0) => { let o = new Mp_(geo, m); (o.position.set(x, y, z), o.scale.set(sx, sy, sz), (o.rotation.y = ry), (o.rotation.z = rz), (o.castShadow = !0), g.add(o)); return o; },
       sph = (seed) => ccs323Geo("poopNatS" + seed, () => ccs330Lumpy(ccs327Sph(1, 22, 16), 0.035, seed));
     if (k === 0) {   // เกลียวคลาสสิก: 3 ชั้นกลมซ้อน + ยอดม้วน
