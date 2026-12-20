@@ -227,6 +227,7 @@
     }
   }
   function ccsDrinkMachineMenu(){
+    ccsBzNext={};   // v335: ร้านเต็มจอ
     Gi("ตู้กดน้ำญี่ปุ่น",`<p class="note">💰 ${z.money}</p>${CCS_MACHINE_DRINKS.map((drink,i)=>
       `<div class="row" data-dk="vm:${drink.key}"><span class="ic">${drink.icon}</span><div><b>${drink.name}</b><small>${drink.price} 💰 · ${drink.help}</small></div><button data-vend="${i}" ${z.money<drink.price?"disabled":""}>หยอดเหรียญ</button></div>`).join("")}`);
     document.querySelectorAll("[data-vend]").forEach(button=>button.onclick=()=>{

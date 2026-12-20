@@ -1372,9 +1372,10 @@
     (sb(),
       e.includes("wtabs") || (js.classList.remove("dress"), (uo = !1)),
       (yk.textContent = i), ccsIcoDOM(yk),
+      yk.parentElement.querySelector(".bzmoney")?.remove(), js.classList.remove("bazaar"), (Ea.__bzTab = null),   // v335: ร้านเต็มจอ
       (Ea.innerHTML = e), ccsIcoDOM(Ea), ccsNamePics(Ea),
       js.classList.add("on"),
-      ccsDescWire(Ea), ccsPadRefocus());   // v294: กล่องบรรยายสินค้าล่างเมนู · v297: กรอบจอยตามหน้าต่างใหม่
+      ((b) => ((ccsBzNext = null), b ? ccsBzWire(Ea, b) : ccsDescWire(Ea)))(ccsBzNext), ccsPadRefocus());   // v294: กล่องบรรยายสินค้าล่างเมนู · v297: กรอบจอยตามหน้าต่างใหม่
   }
   var $h;
   function xT() {
@@ -4206,6 +4207,7 @@
         )
         .join(""),
       o = n === "sell" ? _T(i) : n === "trade" ? Kk() : n === "beach" ? ccsBeachSellHTML() : "";
+    ccsBzNext = {};   // v335: ร้านในตลาด/ริมทาง เต็มจอ
     (Gi(i, `<p class="note" ${n==="beach"?"data-sea-shop":e===Xk?"data-grill":e===DE?"data-bread":""}>💰 ${z.money}</p>${n === "beach" ? o + s : s + o}`), // v136: ส่วนขายของเกยตื้นอยู่บนสุด ไม่ต้องเลื่อนหา
       n && ST(t, () => dd(i, e, t, n)),
       n === "beach" && ccsBeachSellBind(() => dd(i, e, t, n), t),
@@ -4571,6 +4573,7 @@
           n.need && !n.need() ? "" :
           `<div class="row" data-dk="dog:${n.key}"><span class="ic">${n.pic ? `<img class="shoppic" src="${ccsUiPic(n.pic)}" alt="">` : ((n.make && ccsThumb("dog:" + n.key, n.make)) || n.icon)}</span><div><b>${n.name}</b><small>${n.price} 💰 \xB7 ${n.note}</small></div><button data-dog="${s}" ${z.money < n.price || e.length >= w1 ? "disabled" : ""}>รับเลี้ยง</button></div>`,
       ).join("");
+    ccsBzNext = { links: ccsBzPetLinks("adopt") };   // v335: ร้านเต็มจอ
     (Gi(
       "ร้านสัตว์เลี้ยง 🐶",
       `<p class="note">💰 ${z.money} \xB7 เพื่อนของน้องตอนนี้ ${e.length}/${w1} ตัว</p>${Pr.map((q, s) => `<div class="row" data-dk="pal:${q.sale?.key ?? ""}"><span class="ic">${q.sale?.icon ?? "🐶"}</span><div><b>${q.sale?.name ?? "เพื่อน"}</b><small>ตอนนี้: ${ccsCompMode(s) === "h" ? "🏠 เฝ้าบ้าน" : "🐾 เดินตาม"}</small></div><button data-cmode="${s}">${ccsCompMode(s) === "h" ? "🐾 ให้เดินตาม" : "🏠 ให้เฝ้าบ้าน"}</button></div>`).join("")}${t}<button class="catbtn" id="toCatFood">🐱 ซื้ออาหารแมว</button><button class="catbtn" id="toToys">🧸 ดูของเล่น ตุ๊กตา ขนม</button>`,
@@ -4623,6 +4626,7 @@
           : "",
       r = i.def.id === "grocery" ? _T("grocery") : "",
       tb = i.def.id === "grocery" ? ccsMiniRowsHTML() + `<p class="note ckhint">กด “ซื้อ” แล้วเลือก 🍽️ กินเลย หรือ 🎒 เก็บเข้าเป้ (ของที่มีป้าย <img class='ckic' src='ui/ck_tomatoegg.webp' alt=''> เอาไปทำอาหารที่ครัวข้างบ้านได้)</p>` : "";
+    ccsBzNext = { links: i.def.id === "petshop" ? ccsBzPetLinks("toys") : i.def.id === "groom" ? ccsBzGroomLinks("shop") : [] };   // v335: ร้านเต็มจอ
     (Gi(`${i.def.name} 🛍`, `<p class="note">💰 ${z.money}</p>${tb}${o}${s}${r}`),
       document.querySelectorAll("[data-mini]").forEach((b) => b.addEventListener("click", () => ccsMiniStart(b.dataset.mini))),
       r && ST(i.inside.keeperSpot, () => v1(i)),
@@ -4679,8 +4683,9 @@
           return `<div class="row" data-dk="${s.k}"><span class="ic">${ic || s.ic}</span><div><b>${s.l}</b><small>${r ? "มีแล้ว \xB7 ใส่ได้ที่ตู้เสื้อผ้า" : s.pr + " 💰"}${A0(s.k) ? " \xB7 " + A0(s.k) : ""}</small></div><button data-cat="${o}">${r ? (pb(s.k) ? "ถอด" : "ใส่") : "ซื้อ"}</button></div>`;
         })
         .join("");
+    ccsBzNext = { links: ccsBzGroomLinks(qc) };   // v335: แคตตาล็อกเป็นแท็บของร้านอาบน้ำตัดขน
     (Gi(
-      "แคตตาล็อกแต่งตัวน่ารัก 📖",
+      "อาบน้ำตัดขน",
       `<div class="tabs wtabs">${i.map(([s, o]) => `<button data-ctab="${s}" class="${s === qc ? "on" : ""}">${o}</button>`).join("")}</div><p class="note">💰 ${z.money} \xB7 ซื้อแล้วไปแต่งที่ตู้เสื้อผ้า (ปุ่ม 👗) ได้ทุกเมื่อ</p>${n}`,
     ),
       document.querySelectorAll("[data-ctab]").forEach((s) =>
@@ -5270,6 +5275,7 @@
         nightS: (v) => (v == null ? ccsNightS : (ccsNightS = v)),
         menuBakery: () => dd("ลุงปั้ม Bakery 🥨", DE, ni.clone().setY(2.4), "trade"),
         shopMenu: (id) => v1(zn.find((s) => s.def.id === id)),
+        bz335: (w) => w === "grill" ? dd("ไก่ย่างป้าอู้ด 🍗", Xk, fn.clone().setY(2.2), "sell") : w === "bread" ? dd("ลุงปั้ม Bakery 🥨", DE, ni.clone().setY(2.4), "trade") : w === "sea" ? dd("ปลาสดลุงทะเล 🐟", Yk, od.clone().setY(od.y + 2.4), "beach") : w === "vend" ? ccsDrinkMachineMenu() : w === "cat" ? ccsCatFoodShop(() => gb(zn.find((s) => s.def.id === "petshop"))) : w === "cata" ? OE() : (() => { const s = harbor.stalls[w]; Le[0].pos.set(s.x, Le[0].pos.y, s.z + 1.2); harborMenu(w); })(),
         wrkP: ccsWrkP,
         leaveShop: TT,
         camGuardState: () => ({ lost: Jh, fixes: l4 }),

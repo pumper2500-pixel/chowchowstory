@@ -441,7 +441,8 @@
     if(i<0||harborNearby(Le[0].pos)!==i)return qs();
     ccsV126Save();
     const stall=harbor.stalls[i],rows=[];
-    function add(pic,name,detail,action,fn,price=0){
+    function add(pic,name,detail,action,fn,price=0,mk=null){
+      mk&&(CCS_BZ_MK[`market:${i}:${rows.length}`]=mk);   // v335: โมเดล 3D ในเมนูเต็มจอ
       if(i!==2) CCS_DESC[`market:${i}:${rows.length}`] = detail.replace(/^.*?💰 · /,"");
       rows.push({pic,name,detail,action,fn,price});
     }
@@ -456,7 +457,7 @@
         mi(food,water);energy&&(z.energy=Math.min(100,(z.energy??0)+energy));
         const p=Le[0];p&&rt("อร่อย! +"+food+"🍖",p.pos.clone().setY(1.4),"big");
         harborCommit();qs();
-      },price);
+      },price,()=>{const f=ccsFoodFn(key);return f?f():null});
     });
     if(i===3)for(const [id,name,price,value,icon,note] of CCS_HARBOR_DRINK){
       add(harborPic("drink-"+id),name,price+" 💰 · "+note+" · +"+value+"💧","ซื้อ",()=>{
@@ -464,7 +465,7 @@
         // v322: ได้เป็นแก้ว/ลูกมะพร้าวเสียบหลอด น้องคาบไปวางแล้วก้มดูด (💧 ขึ้นตอนดูดหมด)
         if(typeof ccsStallBuy=="function"&&ccsStallBuy({name,icon,food:0,drink:value,energy:0})){harborCommit();qs();return;}
         mi(0,value);ke("water");ccsActPose("drink",2.4);harborCommit();qs();De(name+" 💧 +"+value,1600);
-      },price);
+      },price,()=>{const f=ccsFoodFn("st:"+name);return f?f():null});
     }
     if(i===1){
       add(marketIcon("fair",0),"ตักปลา","5 💰 · อ่างปลา 3D · กดค้างจุ่มสวิง ปล่อยยกปลา กระดาษเปื่อยได้ ปลาทองยักษ์ 5 ใบ!","เล่น",()=>harborPlay(false),5);
@@ -481,6 +482,7 @@
         });
       });
     }
+    i!==2&&(ccsBzNext={});   // v335: ร้านในตลาดเต็มจอ (เวทีดนตรีใช้หน้าต่างเดิม)
     Gi(stall.label,'<p class="note" data-night-shop '+(i===2?'data-harbor-music':'')+'>18:00 – 24:00 · '+(i===2?'ฟังเพลงหน้าเวที <span class="padhint">· ↑↓ เลือก · Ⓐ เล่น/หยุด · Ⓑ ปิด</span>':"💰 "+z.money)+'</p>'+rows.map((r,k)=>
       `<div class="row" ${i===2?'data-song="'+k+'"':'data-dk="market:'+i+':'+k+'"'}><span class="ic">`+r.pic+'</span><div><b>'+r.name+'</b><small>'+r.detail+'</small></div><button data-port="'+k+'" '+(r.price>z.money?"disabled":"")+'>'+r.action+'</button></div>').join(""));
     Ea.querySelectorAll("[data-port]").forEach(b=>b.onclick=()=>{

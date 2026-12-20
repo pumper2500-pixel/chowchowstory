@@ -42,6 +42,8 @@
     const price=25, owned=z.catFood??0;
     const item=ccsBoardwalkModels.get("cat-food");
     const preview=item?ccsThumb("cat-food",()=>ccsFitBoardwalkArt(item,.5)):"🐱";
+    ccsBzNext={links:back&&typeof ccsBzPetLinks=="function"?ccsBzPetLinks("cat"):[]};
+    item&&(CCS_BZ_MK.catfood=()=>ccsFitBoardwalkArt(item,.5));   // v335: ร้านเต็มจอ (แท็บของร้านสัตว์เลี้ยง)
     Gi("อาหารแมว",`<p>มี ${owned} ถุง · ${z.money} 💰</p><div class="row" data-dk="catfood"><span class="ic">${preview}</span><div><b>อาหารแมวสูตรปลา</b><small>25 💰 · เพิ่มความรักกับแมวตัวที่ป้อน</small></div><button id="buyCatFood" ${z.money<price?"disabled":""}>ซื้อ</button></div>${owned?'<button id="catCarry">คาบอาหารไปให้แมว</button>':""}<button id="catShopBack">กลับร้านสัตว์เลี้ยง</button>`);
     document.querySelector("#buyCatFood").onclick=()=>{
       if(z.money<price)return;

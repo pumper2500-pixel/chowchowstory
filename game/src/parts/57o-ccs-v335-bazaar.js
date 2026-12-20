@@ -1,0 +1,412 @@
+  // ===== v335: เมนูร้านเต็มจอแบบ Grand Bazaar (ใช้ทุกร้านในเมือง 4 ร้าน + ร้านในตลาดทุกร้าน) =====
+  //   ซ้าย = แถบหมวด (LB/RB · Q/E) + รายการสินค้า (ไอคอน ชื่อ ราคา ปุ่มซื้อ)
+  //   ขวา = โมเดล 3D ของจริงในเกมของชิ้นที่เลือก หมุนได้ + ราคา ค่าพลัง ที่มีอยู่ คำบรรยาย
+  //   วิธีใช้: ตั้ง ccsBzNext = {links:[{l,ic,on,go}]} ก่อนเรียก Gi() · Gi เห็นค่านี้แล้วแปลงหน้าต่างเป็นแบบเต็มจอ
+  //   แถว/ปุ่มเดิมของแต่ละร้านยังอยู่ครบ (ตรรกะการซื้อเดิมไม่เปลี่ยน) แค่จัดหน้าใหม่
+  var ccsBzNext = null,
+    CCS_BZ_MK = {},   // ร้านที่ไม่มีคีย์สินค้ากลาง (ตลาดท่าเรือ) ลงทะเบียนตัวสร้างโมเดลไว้ที่นี่: data-dk → () => Object3D
+    ccsBzTabMem = {};
+  // หมวดของแถว (ใช้แบ่งแท็บในร้านที่ไม่มีลิงก์หมวดของตัวเอง)
+  var CCS_BZ_CAT = [
+    ["sell", "ขาย / แลก", "💰"], ["mini", "มินิเกม", "🎮"], ["dog", "รับเลี้ยง", "🐶"], ["seed", "เมล็ดพันธุ์", "🌱"], ["tool", "อุปกรณ์", "🧰"],
+    ["wear", "แต่งตัว", "🎩"], ["plush", "ตุ๊กตา", "🧸"], ["toy", "ของเล่น ขนม", "🦴"], ["pet", "อาหารน้อง", "🥣"], ["human", "ของกินคน", "🍱"],
+    ["drink", "เครื่องดื่ม", "🥤"], ["care", "บริการ", "✨"], ["other", "อื่น ๆ", "🛒"],
+  ];
+  function ccsBzCatOf(row) {
+    let k = row.dataset.dk ?? "";
+    if (row.querySelector("[data-mini]")) return "mini";
+    if (/^(sell|trade|beach)/.test(k) || row.querySelector("[data-egg],[data-bsell]")) return "sell";
+    if (k.startsWith("dog:") || k.startsWith("pal:")) return "dog";
+    if (k.startsWith("seed:")) return "seed";
+    if (k.startsWith("tool:") || k.startsWith("cab:")) return "tool";
+    if (/^(hat:|cc:|dw:)/.test(k)) return "wear";
+    if (k.startsWith("plush:")) return "plush";
+    if (k.startsWith("toy:") || k === "treat" || k === "chew" || k === "snack") return "toy";
+    if (/^(bath|brush|vaccine|checkup|vitamin)$/.test(k)) return "care";
+    if (typeof s1 != "undefined" && s1[k]) return "human";
+    if (k.startsWith("dk:") || k.startsWith("st:")) return /ชา|กาแฟ|น้ำ|นม|โซดา|โกโก้|ปั่น|มะพร้าว|โคล่า/.test(row.querySelector("b")?.textContent ?? "") ? "drink" : "human";
+    if (k) return "pet";
+    return "other";
+  }
+  // ข้อความในโหนด (ไอคอน 3D ที่แทนอีโมจิไว้ใช้ aria-label กลับเป็นอีโมจิ)
+  function ccsBzTxt(el) {
+    if (!el) return "";
+    let s = "";
+    for (let n of el.childNodes) s += n.nodeType === 3 ? n.data : n.nodeType === 1 ? (n.matches("i.e3w") ? n.getAttribute("aria-label") ?? "" : n.matches("img") ? "" : ccsBzTxt(n)) : "";
+    return s;
+  }
+  // ตัวสร้างโมเดล 3D ของจริงในเกมของคีย์นี้ (ตัวเดียวกับที่น้องคาบ/วาง/สวม)
+  function ccsBzMake(dk) {
+    if (!dk) return null;
+    if (CCS_BZ_MK[dk]) return CCS_BZ_MK[dk];
+    if (dk.startsWith("vm:")) dk = dk.slice(3);   // ตู้กดน้ำ: คีย์เดียวกับของที่น้องคาบ
+    try {
+      if (dk.startsWith("dog:") || dk.startsWith("pal:")) {
+        let d = T1.find((x) => x.key === dk.slice(4));
+        return d?.make ?? null;
+      }
+      let cc = dk.startsWith("hat:cc:") ? dk.slice(7) : dk.startsWith("cc:") ? dk.slice(3) : null;
+      if (cc) return () => r0(cc, Ok(cc), "center");
+      if (dk.startsWith("dw:")) {
+        let w = R0.find((a) => a.key === dk.slice(3));
+        return w?.slot === "neck" ? () => Bk(w) : null;
+      }
+      let f = ccsFoodFn(dk);
+      if (f) return f;
+      let w = ccsPackFind(dk);
+      if (w) return w.thumb || w.make || null;
+      let L = ccsMenuLook(dk, null, !0);
+      if (L?.t === "model") return L.f;
+    } catch (e) {}
+    return null;
+  }
+  // ---- จอ 3D ฝั่งขวา (WebGL แยกตัวเล็ก ๆ หนึ่งตัว ใช้ซ้ำทุกร้าน) ----
+  var ccsBzV = null;
+  function ccsBzView() {
+    if (ccsBzV) return ccsBzV;
+    let cv = document.createElement("canvas");
+    cv.className = "bzcv";
+    let ren = new ih({ canvas: cv, antialias: !0, alpha: !0, powerPreference: "high-performance" });
+    ren.setPixelRatio(Math.min(devicePixelRatio || 1, 1.5));
+    ren.outputColorSpace = Ye;
+    ren.toneMapping = dn.toneMapping;
+    ren.toneMappingExposure = 1.1;
+    ren.setClearColor(0, 0);
+    let sc = new pc(), cam = new Tn(30, 1, 0.01, 60);
+    // แสงสตูดิโอ + ห้องสะท้อนแสงนุ่ม ๆ (โลหะ/มงกุฎไม่ดำ)
+    try {
+      let room = new pc(), box = new R(new ee(10, 6, 10), new be({ color: 0x8a7866, side: 1 }));
+      box.position.y = 2;
+      room.add(box);
+      for (let [x, y, z, w, h, c] of [[0, 4.9, 0, 6, 6, 0xfff4e0], [-4.9, 2, 1, 4, 3, 0xffe2b8], [4.9, 2.4, -1, 4, 3, 0xdcecff], [0, 2, 4.9, 6, 2, 0xffffff]]) {
+        let p = new R(new Te(w, h), new be({ color: c, side: 2 }));
+        p.position.set(x, y, z);
+        p.lookAt(0, 1, 0);
+        p.material.color.multiplyScalar(3.2);
+        room.add(p);
+      }
+      let pm = new Ql(ren);
+      sc.environment = pm.fromScene(room, 0.035).texture;
+      pm.dispose();
+    } catch (e) {}
+    sc.add(new Tc(0xfff8ee, 0x6d5a48, 1.25));
+    let key = new hr(0xffffff, 2.4);
+    key.position.set(2.5, 4.5, 4);
+    sc.add(key);
+    let rim = new hr(0xcfe6ff, 1.2);
+    rim.position.set(-3, 2.5, -3.5);
+    sc.add(rim);
+    // ฐานวางกลม + เงานุ่ม
+    let base = new J(),
+      disc = new R(new re(1.05, 1.12, 0.12, 48), new X({ color: 0xf3dfb8, roughness: 0.75 })),
+      rimM = new R(new vt(1.085, 0.03, 8, 64), new X({ color: 0xc89a5c, roughness: 0.5, metalness: 0.2 }));
+    disc.position.y = -0.06;
+    rimM.rotation.x = Math.PI / 2;
+    rimM.position.y = 0.0;
+    let sh = document.createElement("canvas");
+    sh.width = sh.height = 128;
+    let g = sh.getContext("2d"), gr2 = g.createRadialGradient(64, 64, 4, 64, 64, 62);
+    gr2.addColorStop(0, "rgba(60,38,18,.42)");
+    gr2.addColorStop(1, "rgba(60,38,18,0)");
+    g.fillStyle = gr2;
+    g.fillRect(0, 0, 128, 128);
+    let st = new ut(sh);
+    let shadow = new R(new Te(1.6, 1.6), new be({ map: st, transparent: !0, depthWrite: !1 }));
+    shadow.rotation.x = -Math.PI / 2;
+    shadow.position.y = 0.004;
+    base.add(disc, rimM, shadow);
+    sc.add(base);
+    let piv = new J();
+    sc.add(piv);
+    ccsBzV = { cv, ren, sc, cam, piv, shadow, obj: null, key: null, yaw: 0.5, vy: 0, drag: null, raf: 0, t0: 0, h: 1, w: 0, hh: 0 };
+    // ลากหมุนด้วยเมาส์/นิ้ว
+    cv.addEventListener("pointerdown", (e) => {
+      ccsBzV.drag = { x: e.clientX, y0: ccsBzV.yaw };
+      cv.setPointerCapture?.(e.pointerId);
+    });
+    cv.addEventListener("pointermove", (e) => ccsBzV.drag && (ccsBzV.yaw = ccsBzV.drag.y0 + (e.clientX - ccsBzV.drag.x) * 0.012));
+    let up = () => (ccsBzV.drag = null);
+    cv.addEventListener("pointerup", up);
+    cv.addEventListener("pointercancel", up);
+    return ccsBzV;
+  }
+  // วางโมเดลของคีย์นี้บนฐาน (ปรับขนาดให้พอดีเท่ากันทุกชิ้น) · คืน false ถ้าไม่มีโมเดล
+  function ccsBzShow(dk) {
+    let V = ccsBzView();
+    if (V.key === dk) return !!V.obj;
+    V.key = dk;
+    V.obj && V.piv.remove(V.obj);
+    V.obj = null;
+    let mk = ccsBzMake(dk), o = null;
+    try {
+      o = mk ? mk() : null;
+    } catch (e) {
+      o = null;
+    }
+    o = o?.root ?? o;
+    if (!o || !o.isObject3D) return !1;
+    let holder = new J();
+    holder.add(o);
+    holder.updateMatrixWorld(!0);
+    let b = new mt().setFromObject(holder), s3 = b.getSize(new H()), c = b.getCenter(new H());
+    if (!isFinite(s3.x) || s3.length() < 1e-4) return !1;
+    let s = Math.min(1.5 / Math.max(s3.x, s3.z, 1e-3), 1.3 / Math.max(s3.y, 1e-3));   // กว้างไม่เกินฐาน สูงไม่ล้นจอ
+    o.position.sub(new H(c.x, b.min.y, c.z));
+    holder.scale.setScalar(s);
+    o.traverse((m) => {
+      m.frustumCulled = !1;
+      m.castShadow = m.receiveShadow = !1;
+    });
+    V.piv.add(holder);
+    V.obj = holder;
+    V.h = s3.y * s;
+    V.shadow.scale.setScalar(Math.min(1.3, Math.max(0.55, (Math.max(s3.x, s3.z) * s) / 1.2)));
+    V.yaw = 0.55;
+    V.t0 = performance.now();
+    return !0;
+  }
+  function ccsBzLoop() {
+    let V = ccsBzV;
+    if (!V) return;
+    if (!js.classList.contains("on") || !js.classList.contains("bazaar") || !V.cv.isConnected) return void (V.raf = 0);
+    V.raf = requestAnimationFrame(ccsBzLoop);
+    let box = V.cv.parentElement, w = box.clientWidth, h = box.clientHeight;
+    if (w < 8 || h < 8) return;
+    (w !== V.w || h !== V.hh) && ((V.w = w), (V.hh = h), V.ren.setSize(w, h, !1), (V.cam.aspect = w / h), V.cam.updateProjectionMatrix());
+    let t = performance.now();
+    V.drag || (V.yaw += 0.008);
+    V.piv.rotation.y = V.yaw;
+    // เด้งเข้าเบา ๆ ตอนเปลี่ยนชิ้น
+    let k = Math.min(1, (t - V.t0) / 260), pop = 0.82 + 0.18 * (1 - Math.pow(1 - k, 3));
+    V.piv.scale.setScalar(pop);
+    V.piv.position.y = 0.02 + Math.sin(t * 0.0018) * 0.025;
+    let ty = Math.max(0.35, V.h * 0.5), dist = Math.max(4.1, V.h * 3.1) / Math.min(1, V.cam.aspect * 0.95);
+    V.cam.position.set(0, ty + dist * 0.26, dist);
+    V.cam.lookAt(0, ty * 0.92, 0);
+    V.ren.render(V.sc, V.cam);
+  }
+  function ccsBzKick() {
+    ccsBzV && !ccsBzV.raf && (ccsBzV.raf = requestAnimationFrame(ccsBzLoop));
+  }
+  // ---- แปลงหน้าต่างร้านเป็นแบบเต็มจอ ----
+  var CCS_BZ_WSTAT = [["🍀", "โชคดี"], ["⚡", "ขาไว"], ["💪", "อึดทน"], ["💖", "เสน่ห์"], ["❄", "ทนร้อน"]];
+  var CCS_BZ_STAT = [["🍖", "อิ่ม"], ["💧", "น้ำ"], ["💪", "พลัง"], ["⚡", "พลัง"], ["♥", "ใจ"], ["❤", "ใจ"], ["💖", "ใจ"], ["EXP", "EXP"], ["🎟", "ตั๋ว"]];
+  function ccsBzWire(root, cfg) {
+    let title = yk.textContent.replace(/\s*🛍\s*$/, ""),
+      links = (cfg.links ?? []).filter(Boolean);
+    js.classList.add("bazaar");
+    js.classList.remove("hasdesc");
+    // ปุ่มลิงก์เดิมของร้าน (ไปหน้าอาหารแมว/ของเล่น/แคตตาล็อก) กลายเป็นแท็บด้านบนแทน
+    links.length && (root.querySelectorAll(".catbtn,.wtabs").forEach((b) => b.remove()), root.querySelectorAll("#catShopBack").forEach((b) => (b.style.display = "none")));   // ปุ่มย้อนกลับที่โค้ดร้านผูกไว้ → ซ่อน (ไม่ลบ)
+    let L = document.createElement("div"), list = document.createElement("div"), tabs = document.createElement("div");
+    L.className = "bzleft";
+    list.className = "bzlist";
+    tabs.className = "bztabs";
+    while (root.firstChild) list.appendChild(root.firstChild);
+    // บรรทัดบอกเงินเดิม (ย้ายไปมุมขวาบนแล้ว) → เอาออก · ถ้ามีข้อความอื่นต่อท้ายคงไว้แค่ข้อความนั้น
+    list.querySelectorAll(":scope > p.note").forEach((p) => {
+      let f = p.firstChild;
+      if (f?.nodeType !== 3 || !/💰\s*[\d,]+|[\d,]+\s*💰\s*$/.test(f.data)) return;
+      f.data = f.data.replace(/^\s*💰\s*[\d,]+\s*(\xB7\s*)?/, "").replace(/\s*(\xB7\s*)?💰\s*[\d,]+\s*$/, "").replace(/\s*\xB7\s*[\d,]+\s*💰\s*$/, "");
+      p.textContent.trim() || p.remove();
+    });
+    let rows = [...list.querySelectorAll(".row")];
+    // แถวสินค้า: ราคาย้ายไปเป็นป้ายฝั่งขวาของการ์ด
+    for (let r of rows) {
+      let sm = r.querySelector("small");
+      sm?.normalize();   // ไอคอน 3D แยกข้อความเป็นหลายท่อน → รวมก่อนตัดราคาออก
+      let tx = ccsBzTxt(sm), m = tx.match(/^\s*(\d[\d,]*)\s*💰/), btn = r.querySelector("button");   // ราคา = ตัวเลขแรกของบรรทัด (ไม่ใช่ "ได้สูงสุด 150💰")
+      r.dataset.bzcat = ccsBzCatOf(r);
+      if (m && !r.querySelector(".bzprice")) {
+        let p = document.createElement("span");
+        p.className = "bzprice";
+        p.innerHTML = `${(+m[1].replace(/,/g, "")).toLocaleString("en-US")}<i class="bzcoin">💰</i>`;
+        btn ? r.insertBefore(p, btn) : r.appendChild(p);
+        r.dataset.bzprice = m[1];
+        let f = sm?.firstChild;
+        f?.nodeType === 3 && /^\s*\d[\d,]*\s*💰/.test(f.data) && (f.data = f.data.replace(/^\s*\d[\d,]*\s*💰\s*(\xB7\s*)?/, ""));
+      }
+      if (!r.querySelector(".ic")) {
+        let ic = document.createElement("span");
+        ic.className = "ic";
+        r.prepend(ic);
+      }
+    }
+    // แท็บ: ลิงก์หน้าของร้าน (ถ้ามี) หรือแบ่งหมวดอัตโนมัติจากสินค้า
+    let mode = links.length ? "link" : "cat",
+      cats = [...new Set(rows.map((r) => r.dataset.bzcat))],
+      items = mode === "link" ? links.map((x) => ({ l: x.l, ic: x.ic, on: !!x.on, go: x.go })) : [];
+    if (mode === "cat") {
+      items.push({ l: "ทั้งหมด", ic: "🛍", id: "*" });
+      if (cats.length > 1) for (let [id, l, ic] of CCS_BZ_CAT) cats.includes(id) && items.push({ l, ic, id });
+      if (!items.length) items.push({ l: "ทั้งหมด", ic: "🛍", id: "*" });
+      let mem = ccsBzTabMem[title];
+      (items.find((x) => x.id === mem) ?? items[0]).on = !0;
+    }
+    items.length || items.push({ l: "ทั้งหมด", ic: "🛍", on: !0 });
+    items.some((x) => x.on) || (items[0].on = !0);
+    tabs.innerHTML = `<span class="bzkey">LB<i>Q</i></span>${items.map((x, i) => `<div class="bztab${x.on ? " on" : ""}" data-bzt="${i}" title="${x.l}"><span class="bzti">${x.ic}</span><span class="bztl">${x.l}</span></div>`).join("")}<span class="bzkey">RB<i>E</i></span>`;
+    L.append(tabs, list);
+    // ฝั่งขวา
+    let Rp = document.createElement("div");
+    Rp.className = "bzright";
+    Rp.innerHTML = `<div class="bzname"></div><div class="bzstage"><div class="bzpic"></div><span class="bzdrag">🖱 ลากเพื่อหมุน</span></div><div class="bzinfo"></div><div class="bzdesc"></div>`;
+    let foot = document.createElement("div");
+    foot.className = "bzfoot";
+    foot.innerHTML = `<span class="bzhint"><b>↑↓</b> เลือก · <b>LB RB</b> / <b>Q E</b> เปลี่ยนหมวด</span><div class="bzbtn bzquit"><b>Ⓑ</b> ปิด <small>Esc</small></div><div class="bzbtn bzok"><b>Ⓐ</b> <span class="bzokt">ซื้อ</span> <small>Enter</small></div>`;
+    let wrap = document.createElement("div");
+    wrap.className = "bzwrap";
+    wrap.append(L, Rp);
+    root.append(wrap, foot);
+    let stage = Rp.querySelector(".bzstage"), V = ccsBzView();
+    stage.prepend(V.cv);
+    V.key = null;
+    // ทับเงิน: หัวหน้าต่าง
+    let money = document.createElement("span");
+    money.className = "bzmoney";
+    money.innerHTML = `<i class="bzcoin">💰</i>${ccsMoneyTxt()}`;
+    yk.querySelector(".bzmoney")?.remove();
+    yk.innerHTML = `<span class="bzbag">🛍</span>${title}`;
+    yk.parentElement.querySelector(".bzmoney")?.remove();
+    yk.after(money);
+    ccsIcoDOM(tabs);
+    let cur = null,
+      vis = () => rows.filter((r) => r.offsetParent !== null),
+      sel = (r, keep) => {
+        if (!r) return;
+        cur = r;
+        rows.forEach((q) => q.classList.toggle("dsel", q === r));
+        let k = r.dataset.dk ?? "",
+          nm = ccsBzTxt(r.querySelector("b")).trim(),
+          sm = ccsBzTxt(r.querySelector("small")),
+          btn = r.querySelector("button"),
+          desc = typeof ccsDescOf == "function" ? ccsDescOf(k) : "",
+          cnt = typeof ccsDescCount == "function" && k ? ccsDescCount(k) : "",
+          stats = [],
+          rest = sm;
+        // ค่าพลังของกิน: "+40🍖 +20💪" · ค่าสถานะชุดแต่งตัว: "💪+2 ❄️+1" (ไอคอนนำหน้า)
+        /(🍀|⚡|💪|💖|❄)\uFE0F?\+\d/u.test(rest)
+          ? (rest = rest.replace(/(🍀|⚡|💪|💖|❄)\uFE0F?\s?([+\-]\d+)/gu, (all, ic, v) => (stats.push([v, ic, 1]), "")))
+          : (rest = rest.replace(/[+\-]\d+\s*(🍖|💧|💪|⚡|♥|❤|💖|EXP|🎟)/gu, (all, ic) => (stats.push([all.match(/[+\-]\d+/)[0], ic]), "")));
+        rest = rest.replace(/\(\s*\)/g, "");
+        rest = rest.replace(/(\s*\xB7\s*)+/g, " · ").replace(/^\s*·\s*|\s*·\s*$/g, "").trim();
+        Rp.querySelector(".bzname").textContent = nm;
+        let has = ccsBzShow(k);
+        stage.classList.toggle("nomodel", !has);
+        Rp.querySelector(".bzpic").innerHTML = has ? "" : r.querySelector(".ic")?.innerHTML ?? "";
+        let price = r.dataset.bzprice,
+          rowsH = [];
+        price && rowsH.push(`<div><span>💰 ราคา</span><b>${(+price.replace(/,/g, "")).toLocaleString("en-US")} <i class="bzcoin">💰</i></b></div>`);
+        stats.length && rowsH.push(`<div><span>${stats[0][2] ? "✨ ค่าสถานะเมื่อใส่" : "✨ ค่าพลังที่ได้"}</span><b class="bzstats">${stats.map(([v, ic, w]) => `<em>${ic} ${((w ? CCS_BZ_WSTAT : CCS_BZ_STAT).find((s) => s[0] === ic) ?? ["", ""])[1]} ${v}</em>`).join("")}</b></div>`);
+        cnt && rowsH.push(`<div><span>🎒 มีอยู่</span><b>${cnt.replace(/^🎒\s*/, "")}</b></div>`);
+        /มีแล้ว/.test(sm) && !cnt && rowsH.push(`<div><span>🎒 มีอยู่</span><b>✅ มีแล้ว</b></div>`);
+        rest && rowsH.push(`<div class="bznote"><span>📌 รายละเอียด</span><b>${rest}</b></div>`);
+        let inf = Rp.querySelector(".bzinfo");
+        inf.innerHTML = rowsH.join("");
+        let ds = Rp.querySelector(".bzdesc");
+        ds.textContent = desc || "";
+        ds.style.display = desc ? "" : "none";
+        ccsIcoDOM(inf);
+        let ok = foot.querySelector(".bzok");
+        ok.classList.toggle("off", !btn || btn.disabled);
+        foot.querySelector(".bzokt").textContent = btn ? btn.textContent.trim() || "ซื้อ" : "—";
+        keep || (typeof ccsDescSel != "undefined" && (ccsDescSel[title] = k));
+        ccsBzKick();
+      },
+      selBy = (d) => {
+        let v = vis();
+        if (!v.length) return;
+        let i = v.indexOf(cur);
+        let r = v[i < 0 ? 0 : Math.max(0, Math.min(v.length - 1, i + d))];
+        sel(r);
+        r.scrollIntoView({ block: "nearest" });
+        // กรอบจอยตามแถวที่เลือก
+        let b = r.querySelector("button:not([disabled])"), all = eA();
+        if (b && all.includes(b)) {
+          gr = all.indexOf(b);
+          all.forEach((x, h) => x.classList.toggle("padfocus", h === gr));
+        }
+      },
+      filter = (id) => {
+        rows.forEach((r) => (r.style.display = id === "*" || r.dataset.bzcat === id ? "" : "none"));
+        list.querySelectorAll(":scope > :not(.row)").forEach((el) => (el.style.display = id === "*" || !el.matches(".note,.catbtn,p") ? "" : el.matches(".note") ? "" : "none"));
+        list.scrollTop = 0;
+        let v = vis();
+        v.includes(cur) || sel(v[0], !0);
+        document.querySelectorAll("#panel .padfocus").forEach((b) => b.classList.remove("padfocus"));
+        gr >= 0 && ((gr = -1), ccsPadRefocus());
+      },
+      tabGo = (i) => {
+        let x = items[i];
+        if (!x || x.on) return;
+        ke("pop");
+        if (mode === "link") return void x.go?.();
+        items.forEach((y) => (y.on = y === x));
+        tabs.querySelectorAll(".bztab").forEach((t, k) => t.classList.toggle("on", k === i));
+        ccsBzTabMem[title] = x.id;
+        filter(x.id);
+      };
+    tabs.querySelectorAll("[data-bzt]").forEach((t) => t.addEventListener("click", () => tabGo(+t.dataset.bzt)));
+    root.__bzTab = (d) => {
+      let i = items.findIndex((x) => x.on), n = (i + d + items.length) % items.length;
+      items.length > 1 && tabGo(n);
+    };
+    root.__bzMove = selBy;
+    root.__bzOk = () => {
+      let b = cur?.querySelector("button");
+      b && !b.disabled ? b.click() : ke("nope");
+    };
+    foot.querySelector(".bzok").addEventListener("click", root.__bzOk);
+    foot.querySelector(".bzquit").addEventListener("click", () => (ke("pop"), qs()));
+    root.__descShow = (el) => {
+      let r = el?.closest?.(".row");
+      r && rows.includes(r) && (sel(r), r.scrollIntoView({ block: "nearest" }));
+    };
+    for (let r of rows) {
+      r.addEventListener("click", (e) => e.target.closest("button") || sel(r));
+      r.addEventListener("pointerenter", (e) => e.pointerType === "mouse" && sel(r));
+      r.addEventListener("focusin", () => sel(r));
+    }
+    let active = items.find((x) => x.on);
+    mode === "cat" && active?.id && active.id !== "*" ? filter(active.id) : 0;
+    let mem = typeof ccsDescSel != "undefined" ? ccsDescSel[title] : null,
+      v = vis();
+    sel(v.find((r) => r.dataset.dk && r.dataset.dk === mem) ?? v[0] ?? rows[0], !0);
+    cur?.scrollIntoView({ block: "nearest" });
+    ccsBzKick();
+  }
+  // คีย์บอร์ดตอนเปิดร้านเต็มจอ: ↑↓/W S เลือก · Q E เปลี่ยนหมวด · Enter/Space ซื้อ · Esc ปิด
+  addEventListener("keydown", (e) => {
+    if (!js.classList.contains("on") || !js.classList.contains("bazaar") || !Ea.__bzTab) return;
+    if (e.target?.tagName === "INPUT" || e.target?.tagName === "TEXTAREA" || e.target?.tagName === "SELECT") return;
+    let k = e.key, stop = () => (e.preventDefault(), e.stopImmediatePropagation());
+    if (k === "q" || k === "Q") return stop(), Ea.__bzTab(-1);
+    if (k === "e" || k === "E") return stop(), Ea.__bzTab(1);
+    if (k === "ArrowUp" || k === "w" || k === "W") return stop(), Ea.__bzMove(-1);
+    if (k === "ArrowDown" || k === "s" || k === "S") return stop(), Ea.__bzMove(1);
+    if (k === "Enter" || k === " ") return stop(), Ea.__bzOk();
+    if (k === "Escape") return stop(), ke("pop"), qs();
+  }, !0);
+  // ลิงก์หน้าของร้านสัตว์เลี้ยง / อาบน้ำตัดขน (หน้าเดิมแยกกัน → รวมเป็นแท็บเดียวกันด้านบน)
+  function ccsBzShop(id) {
+    return zn.find((s) => s.def.id === id);
+  }
+  function ccsBzPetLinks(on) {
+    let sh = ccsBzShop("petshop");
+    return sh ? [
+      { l: "รับเลี้ยง", ic: "🐶", on: on === "adopt", go: () => gb(sh) },
+      { l: "ของเล่น ตุ๊กตา ขนม", ic: "🧸", on: on === "toys", go: () => v1(sh, !0) },
+      { l: "อาหารแมว", ic: "🐱", on: on === "cat", go: () => ccsCatFoodShop(() => gb(sh)) },
+    ] : [];
+  }
+  function ccsBzGroomLinks(on) {
+    let sh = ccsBzShop("groom");
+    if (!sh) return [];
+    let L = [{ l: "บริการ & ขายดี", ic: "✂️", on: on === "shop", go: () => v1(sh) }];
+    if (typeof mr == "function" && mr())
+      for (let [c, l] of [["Hat", "🎩 หมวก"], ["Glasses", "👓 แว่น"], ["face", "🥸 หน้า"], ["neck", "🦮 ปลอกคอ"], ["body", "👕 เสื้อ"], ["feet", "👟 รองเท้า"]]) {
+        let [ic, ...t] = l.split(" ");
+        L.push({ l: t.join(" "), ic, on: on === c, go: () => ((qc = c), OE()) });
+      }
+    return L;
+  }

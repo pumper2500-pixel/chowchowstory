@@ -1314,6 +1314,7 @@
         canDown = box && box.scrollTop + box.clientHeight < box.scrollHeight - 4,
         canUp = box && box.scrollTop > 4,
         a = (c) => {
+          if (Ea.__bzTab && C0()) return void Ea.__bzMove(c);   // v335: ร้านเต็มจอ เลื่อนทีละสินค้า (รวมชิ้นที่เงินยังไม่พอ ดูรายละเอียดได้)
           if (!r.length) return;
           let nx = gr + c;
           // สุดปุ่มแล้วแต่ยังมีเนื้อหาข้างล่าง/บน (เช่นแถวที่ปุ่มกดไม่ได้) → เลื่อนหน้าแทนการวนกลับ
@@ -1341,11 +1342,12 @@
       // สติ๊กขวาขึ้น/ลง = เลื่อนหน้าเมนูอิสระ · LB/RB = เลื่อนทีละหน้า
       let ry = t(e.axes[3] ?? 0);
       box && Math.abs(ry) > 0.25 && (box.scrollTop += ry * 14);
+      Ea.__bzTab && C0() ? (s(5) && Ea.__bzTab(1), s(4) && Ea.__bzTab(-1)) :   // v335: ร้านเต็มจอ LB/RB = เปลี่ยนหมวด
       box && (s(5) && box.scrollBy({ top: box.clientHeight * 0.8, behavior: "smooth" }), s(4) && box.scrollBy({ top: -box.clientHeight * 0.8, behavior: "smooth" }));
       (s(13) && a(1),
         s(12) && a(-1),
-        rng ? ((s(15) || lx > 0.6) && nudge(1), (s(14) || lx < -0.6) && nudge(-1)) : (s(15) && a(1), s(14) && a(-1)),
-        s(0) && (()=>{const selected=r[gr];if(selected){selected.click();if(selected.tagName==="SELECT")selected.focus()}else if(r.length)a(1)})(),
+        Ea.__bzTab && C0() ? (s(15) && Ea.__bzTab(1), s(14) && Ea.__bzTab(-1)) : rng ? ((s(15) || lx > 0.6) && nudge(1), (s(14) || lx < -0.6) && nudge(-1)) : (s(15) && a(1), s(14) && a(-1)),
+        s(0) && (Ea.__bzTab && C0() ? Ea.__bzOk() : (()=>{const selected=r[gr];if(selected){selected.click();if(selected.tagName==="SELECT")selected.focus()}else if(r.length)a(1)})()),
         (s(1) || s(9)) && (ccsMoreOpen() && !C0() ? ccsMoreClose() : qs(), (gr = -1), r.forEach((l) => l.classList.remove("padfocus"))),
         s(2),
         s(3),
