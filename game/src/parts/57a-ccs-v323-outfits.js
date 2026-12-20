@@ -55,6 +55,8 @@
         ccs323.sway.delete(o);
         continue;
       }
+      if (s.head === undefined) { s.head = !1; for (let q = o.parent; q; q = q.parent) if (q === s.i.slots?.head) { s.head = !0; break; } }
+      if (s.head) { o.rotation.copy(s.r0); continue; }   // v339: ของบนหมวกนิ่ง ไม่แกว่งตามก้าวเดิน (ผู้เล่นขอให้หมวกเป็นวัตถุนิ่ง)
       let u = s.i.uni, ph = u?.uPhase?.value ?? 0, am = Math.min(1, (u?.uAmp?.value ?? 0) * 2.2),
         w = (Math.sin(ph * 2 * s.k + s.ph) * am + Math.sin(t * 1.7 + s.ph) * 0.35 * (1 - 0.6 * am)) * s.amp;
       o.rotation.copy(s.r0);

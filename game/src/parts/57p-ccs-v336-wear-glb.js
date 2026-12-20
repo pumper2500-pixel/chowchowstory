@@ -11,6 +11,7 @@
         let s = g.scene;
         s.traverse((o) => o.isMesh && ccsWear336Float(o.geometry));
         s.updateMatrixWorld(!0);
+        n === "Hat_RGB_Gamer" && ccs339GamerHat(s);   // v339: ไมค์ลงระดับปาก + ไฟ RGB เปลี่ยนเอฟเฟกต์ได้
         CCS_WEAR336[n] = s;
       }).catch((e) => console.warn("wear336", n, e)),
     )).then(() => {
@@ -49,6 +50,7 @@
         // หมวกนางฟ้า: วัดการวางบนหัวจากก้อนเมฆสีครีม (สายห้อยคาง/ปีกไม่นับ) → เมฆแนบหัว ไม่ลอย
         n === "Hat_Poop_Gold" && m.traverse((o) => o.isMesh && /fff1d4/i.test(o.material?.name ?? "") && (o.userData.seat = 1));
         g.add(m);
+        n === "Hat_RGB_Gamer" && typeof ccs331Live == "function" && ccs331Live(m);   // v339: ไฟบนหมวกวิ่งตามเอฟเฟกต์ที่เลือก
         g.userData.R = R;   // ไม่มี post (สายรัดคาง/หูฟังอยู่ในโมเดลแล้ว)
         return g;
       };
@@ -142,4 +144,47 @@
       hit && i.pawSlots?.[hit[1]] ? i.pawSlots[hit[1]].add(s) : body.add(s);
     });
     return !0;
+  }
+
+  // v339: หมวกเกมเมอร์ RGB (ไฟล์ GLB)
+  //   1) ก้านไมค์ + หัวไมค์: หาชิ้นจากโครงสร้างจริง (ชิ้นสีดำที่อยู่ใต้ระดับหู พุ่งไปข้างหน้า) แล้วงอปลายลงมาระดับปาก
+  //      โคนก้านที่หูฟังไม่ขยับ น้ำหนักการงอเพิ่มตามระยะไปข้างหน้า → ก้านโค้งต่อเนื่อง ไม่ขาด
+  //   2) แถบไฟ 8 สีในไฟล์ (สีตายตัว) → ใช้วัสดุไฟ RGB ตัวเดียวกับชุดเกมเมอร์ เปลี่ยนเอฟเฟกต์ 20 แบบ/สีได้ในตู้เสื้อผ้า
+  var CCS339_LIGHT = ["ff338c", "ff914c", "ffe366", "43ffa3", "39eaff", "588cff", "c76bff", "ff55cf"];
+  function ccs339Parts(g) {
+    let P = g.attributes.position, I = g.index, n = P.count, par = new Int32Array(n).map((_, k) => k), key = new Map();
+    let f = (a) => { while (par[a] !== a) a = par[a] = par[par[a]]; return a; }, un = (a, b) => { a = f(a); b = f(b); a !== b && (par[b] = a); };
+    if (I) for (let k = 0; k < I.count; k += 3) (un(I.getX(k), I.getX(k + 1)), un(I.getX(k), I.getX(k + 2)));
+    for (let k = 0; k < n; k++) { let q = P.getX(k).toFixed(4) + "," + P.getY(k).toFixed(4) + "," + P.getZ(k).toFixed(4), o = key.get(q); o == null ? key.set(q, k) : un(o, k); }
+    let parts = new Map();
+    for (let k = 0; k < n; k++) { let r = f(k), b = parts.get(r); b || parts.set(r, (b = { v: [], lo: new H(1e9, 1e9, 1e9), hi: new H(-1e9, -1e9, -1e9) })); b.v.push(k); b.lo.min(ccs339V.fromBufferAttribute(P, k)); b.hi.max(ccs339V); }
+    return [...parts.values()];
+  }
+  var ccs339V = new H();
+  function ccs339GamerHat(s) {
+    let sm = (a, b, x) => { let t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+    s.traverse((o) => {
+      if (!o.isMesh) return;
+      let nm = (o.material?.name ?? "").toLowerCase(), g = o.geometry, P = g.attributes.position;
+      if (nm === "16172a" || CCS339_LIGHT.includes(nm)) {   // ก้านไมค์ (ใต้ระดับหู ยื่นไปหน้า) + หัวไมค์ + ไฟ LED ที่หัวไมค์
+        let mic = ccs339Parts(g).filter((b) => b.hi.y < (nm === "16172a" ? 0 : -0.25) && b.lo.z > -0.1 && b.hi.z > 0.5);   // ไฟ: เอาเฉพาะ LED หัวไมค์ (ต่ำกว่าปีกหมวกมาก) ไม่แตะแถบไฟขอบปีก
+        for (let b of mic) for (let k of b.v) {
+          let z = P.getZ(k), w = sm(0.08, 0.72, z);
+          P.setY(k, P.getY(k) - 0.3 * w);   // ลงมาระดับปาก
+          P.setZ(k, z + 0.05 * w);          // ยื่นออกหน้านิดนึง ไม่จมขนปาก
+          P.setX(k, P.getX(k) - 0.03 * w);
+        }
+        mic.length && ((P.needsUpdate = !0), g.computeVertexNormals(), g.computeBoundingSphere());
+        if (nm === "16172a") return;
+      }
+      let li = CCS339_LIGHT.indexOf(nm);
+      if (li < 0 || typeof ccsRgbGlowMat != "function") return;
+      let n = P.count, U = new Float32Array(n), C = new Float32Array(n * 3);
+      for (let k = 0; k < n; k++) U[k] = (li + 0.5) / CCS339_LIGHT.length;   // 8 ช่องไฟเรียงตามสีเดิมในไฟล์
+      g.setAttribute("rgbU", new Je(U, 1));
+      g.setAttribute("color", new Je(C, 3));
+      g.userData.rgbFx = "gen";
+      g.userData.rgbKey = "gamer";
+      o.material = ccsRgbGlowMat("hat339", { k: 1.5, dim: 1118481 });
+    });
   }

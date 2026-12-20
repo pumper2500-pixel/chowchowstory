@@ -57,9 +57,12 @@
   }
   var Mh_ = R;
 
-  // ---------- ไฟ RGB 10 แบบ ----------
+  // ---------- ไฟ RGB 20 แบบ (v339 +10) ----------
   var CCS_RGB_FX = [["static", "Static", "นิ่ง"], ["breath", "Breath", "หายใจ"], ["wave", "Wave", "คลื่น"], ["ripple", "Ripple", "ระลอก"], ["gradient", "Gradient", "ไล่สี"],
-    ["rainbow", "Rainbow", "สเปกตรัม"], ["comet", "Comet", "ดาวหาง"], ["sparkle", "Sparkle", "ระยิบ"], ["strobe", "Strobe", "กะพริบ"], ["dual", "Dual", "สลับสองสี"]];
+    ["rainbow", "Rainbow", "สเปกตรัม"], ["comet", "Comet", "ดาวหาง"], ["sparkle", "Sparkle", "ระยิบ"], ["strobe", "Strobe", "กะพริบ"], ["dual", "Dual", "สลับสองสี"],
+    // v339: เพิ่มอีก 10 แบบ รวม 20
+    ["fire", "Fire", "ไฟลุก"], ["ice", "Ice", "น้ำแข็ง"], ["police", "Police", "ไซเรน"], ["heart", "Heartbeat", "ชีพจร"], ["meteor", "Meteor", "ฝนดาวตก"],
+    ["candy", "Candy", "ลูกกวาด"], ["aurora", "Aurora", "แสงเหนือ"], ["neon", "Neon", "นีออนกะพริบ"], ["equal", "Equalizer", "เต้นตามเพลง"], ["chase", "Chase", "ไฟวิ่งไล่"]];
   var CCS_RGB_COL = [16722474, 16747008, 16768e3, 2285642, 58879, 3107839, 10173951, 16727483];
   var ccsRgbLive = new Set(), ccsRgbC = new ae(), ccsRgbC2 = new ae();
   function ccsRgbCfg(k) {
@@ -92,6 +95,20 @@
       }
       case "strobe": return Math.floor(t * 8) % 2 ? out.copy(base) : out.setRGB(0.02, 0.02, 0.02);
       case "dual": { let sw = Math.floor(t * 1.6) % 2; return (si + sw) % 2 ? out.copy(base) : out.setHSL((hsl.h + 0.5) % 1, 0.95, 0.55); }
+      case "fire": { let f = ccsRgbHash(si, Math.floor(t * 12)) * 0.5 + 0.5 * Math.sin(t * 5 + si * 1.7); return out.setHSL(0.015 + 0.09 * f, 1, 0.3 + 0.28 * f); }
+      case "ice": { let g = 0.5 + 0.5 * Math.sin((su * 2 - t * 0.25) * Math.PI * 2), tw = ccsRgbHash(si, Math.floor(t * 5)) > 0.9; return tw ? out.setRGB(1, 1, 1) : out.setHSL(0.52 + 0.08 * g, 0.85, 0.45 + 0.2 * g); }
+      case "police": { let ph = Math.floor(t * 6) % 4, left = su < 0.5; return (ph < 2) === left ? (ph % 2 ? out.setRGB(0.02, 0.02, 0.05) : left ? out.setRGB(1, 0.05, 0.05) : out.setRGB(0.05, 0.2, 1)) : out.setRGB(0.02, 0.02, 0.05); }
+      case "heart": { let c = (t * 1.2) % 1, b = Math.exp(-Math.pow((c - 0.08) / 0.05, 2)) + 0.7 * Math.exp(-Math.pow((c - 0.3) / 0.05, 2)); return out.copy(base).multiplyScalar(0.12 + 0.95 * Math.min(1, b)); }
+      case "meteor": {
+        let k = 0;
+        for (let j = 0; j < 3; j++) { let hd = (t * (0.4 + 0.17 * j) + j * 0.37) % 1, d = (((hd - su) % 1) + 1) % 1; k = Math.max(k, Math.exp(-d * 11)); }
+        return out.setHSL((hsl.h + 0.08 * k) % 1, 0.9 - 0.6 * k * k, 0.03 + 0.7 * k);
+      }
+      case "candy": { let st = Math.floor(su * seg + t * 4) % 2; return st ? out.setRGB(1, 0.95, 0.97) : out.setHSL(hsl.h, 0.95, 0.55); }
+      case "aurora": { let a = Math.sin(su * 6.3 + t * 0.7) + Math.sin(su * 11 - t * 1.1) * 0.5; return out.setHSL(0.33 + 0.18 * (0.5 + 0.35 * a), 0.85, 0.3 + 0.18 * (1 + a * 0.6)); }
+      case "neon": { let fl = ccsRgbHash(Math.floor(t * 9), 3.7) > 0.86 ? 0.25 : 1; return out.copy(base).multiplyScalar(fl); }
+      case "equal": { let lv = 0.5 + 0.5 * Math.sin(t * 7 + ccsRgbHash(si, 1) * 6) * Math.sin(t * 3.1 + si), up = 1 - Math.abs(su - 0.5) * 2; return up < 1 - lv ? out.setRGB(0.03, 0.03, 0.04) : out.setHSL((0.33 - 0.33 * up) % 1, 0.95, 0.5); }
+      case "chase": { let on = (si + Math.floor(t * 10)) % 3 === 0; return on ? out.copy(base) : out.copy(base).multiplyScalar(0.08); }
     }
     return out.copy(base);
   }
@@ -163,7 +180,7 @@
     return `<div class="w9rgb" data-rgbk="${k}"><h4 class="qh">💡 ไฟ RGB · ${title}</h4>
       <div class="w9fx">${CCS_RGB_FX.map(([id, en, th]) => `<button class="${c.fx === id ? "on" : ""}" data-rgbfx="${id}"><b>${en}</b><small>${th}</small></button>`).join("")}</div>
       <div class="w9col">${CCS_RGB_COL.map((h) => `<button class="${c.col === h ? "on" : ""}" data-rgbcol="${h}" style="background:#${h.toString(16).padStart(6, "0")}"></button>`).join("")}</div>
-      <p class="note">สีหลักใช้กับ Static · Breath · Ripple · Gradient · Comet · Sparkle · Strobe · Dual</p></div>`;
+      <p class="note">สีหลักใช้กับ Static · Breath · Ripple · Gradient · Comet · Sparkle · Strobe · Dual · Heartbeat · Meteor · Candy · Neon · Chase</p></div>`;
   }
   function ccsW329Body() {
     let own = ccsOwnWear(), o = Ar(), tab = Kh, html = "";

@@ -746,7 +746,8 @@
           (base(v, r), (v.uniforms.uShellK = { value: k }), (v.vertexShader = df + v.vertexShader), (v.fragmentShader = df + v.fragmentShader));
         }),
         (sm.alphaToCoverage = a2c),
-        a2c && ((sm.blending = 5), (sm.blendSrc = 201), (sm.blendDst = 200), (sm.blendSrcAlpha = 200), (sm.blendDstAlpha = 201)),   // สีทับปกติ แต่ไม่เขียนค่า alpha ลงจอ (ไม่ให้พื้นหลังหน้าเว็บโผล่ทะลุขน)
+        a2c && ((sm.blending = 5), (sm.blendSrc = 201), (sm.blendDst = 200), (sm.blendSrcAlpha = 201), (sm.blendDstAlpha = 205)),   // v339: เขียน alpha ของเส้นขนด้วย — เดิมไม่เขียน บนจอพื้นหลังใส (ตู้เสื้อผ้า/ร้าน) ขนรอบตัวกลายเป็นขอบขาวเรืองแสง
+          // สีทับปกติ แต่ไม่เขียนค่า alpha ลงจอ (ไม่ให้พื้นหลังหน้าเว็บโผล่ทะลุขน)
         (sm.customProgramCacheKey = () => "ccsFur" + (a2c ? "A" : "") + (u.customProgramCacheKey?.() === "ccsTail" ? "T" : "")));
       let m = new R(p.geometry, sm);
       ((m.castShadow = !1), (m.receiveShadow = !0), (m.visible = !0), (m.userData.noOcc = !0), (m.userData.ccsShell = !0), p.add(m), list.push(m));

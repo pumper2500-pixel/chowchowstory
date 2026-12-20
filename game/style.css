@@ -747,6 +747,7 @@ body.minigame>*:not(#miniGame):not(#app):not(script){visibility:hidden!important
 #panel.bazaar .bzlist .w9body>.note,#panel.bazaar .bzlist>.note{font-size:13px}
 #panel.bazaar .bzlist .row.w9won{border-color:#f29bc4;background:linear-gradient(#fff4fa,#fde6f1)}
 #panel.bazaar .bzlist .w9rgb{margin:8px 0;padding:8px;border-radius:14px;background:#fffaf0;border:2px solid #ead8b6}
+#panel.bazaar .bzlist .w9rgb .qh{color:#5a3b1c}#panel.bazaar .bzlist .w9rgb .note{color:#8a6a45}   /* v339: หัวข้อ/คำอธิบายไฟ RGB อ่านออกบนพื้นครีม */
 /* v337: ปุ่มนอกแถวในเมนูเต็มจอ เลือกด้วยจอยได้ */
 #panel.bazaar .bzlist button.bzfree.dsel{outline:4px solid #3aa0ff;outline-offset:2px;box-shadow:0 0 0 7px rgba(58,160,255,.25)}
 /* v337: หัวเมนูสนามฝึกแบบใหม่ */

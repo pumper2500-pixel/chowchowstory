@@ -56,7 +56,7 @@ float wlHt = 0.0, wlCr = 0.0;
     if (!m0?.isMeshStandardMaterial || m0.userData.ccsWL || m0.userData.noWL) return m0;
     if (m0.transparent && m0.opacity < 0.9) return m0;   // แก้วใส (หมวกนักบินอวกาศ) คงเดิม
     let hard = m0.metalness > 0.45 || m0.roughness < 0.3 || slot === "eyes",
-      sway = !lo && !hard && !baked && (slot === "head" || slot === "back" || slot === "face"),
+      sway = !lo && !hard && !baked && (slot === "back" || slot === "face"),   // v339: หมวกไม่พลิ้ว/ไม่แกว่ง (นิ่ง)
       g = o.geometry,
       s = 1;
     if (!baked) {

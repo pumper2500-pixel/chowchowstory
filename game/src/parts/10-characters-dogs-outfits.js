@@ -3964,7 +3964,7 @@ ${ccsLifeGL}
         I.position.copy(k.p).sub(F).applyQuaternion(Vg).add(F),
         s.uHeadT && ((I.position.y += s.uHeadT.value.x * P), (I.position.z += s.uHeadT.value.y * P)),
         I.quaternion.copy(Vg).multiply(k.q));
-      let SF = C === "head" ? 1 : C === "neck" ? 1.5 : 0;
+      let SF = C === "neck" ? 1.5 : 0;   // v339: หมวกไม่เด้งตามแรงเร่งตอนวิ่ง-หยุด (นิ่งไปกับหัว)
       SF && (ccsSprQ.setFromEuler(ccsSprE.set(SQ.oz * SF, 0, SQ.ox * SF)), I.quaternion.multiply(ccsSprQ));
     }
     for (let C in A) {

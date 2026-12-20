@@ -248,7 +248,7 @@
   if (typeof KE != "undefined") KE.push(["Hat_NY_Party", "หมวกปาร์ตี้ปีใหม่", "🎉", 0]);
   var CCS_NOSHOP = new Set(["Hat_NY_Party"]);
   if (typeof CCS_STAT327 != "undefined") CCS_STAT327["cc:Hat_NY_Party"] = { charm: 3, det: 1 };
-  if (typeof CCS_DESC != "undefined") CCS_DESC["cc:Hat_NY_Party"] = "หมวกกรวยปาร์ตี้ลายทางทองกากเพชร ป้ายปีใหม่ ปอมปอมฟู ริบบิ้นม้วน · ได้จากการดูพลุนับถอยหลังปีใหม่ (ไม่มีขายในร้าน)";
+  if (typeof CCS_DESC != "undefined") CCS_DESC["cc:Hat_NY_Party"] = "หมวกกรวยปาร์ตี้ปีใหม่ทองวิบวับ ใส่แล้วนับถอยหลังได้ทุกวัน 3…2…1… กินข้าว! · ได้จากการดูพลุนับถอยหลังปีใหม่ (ไม่มีขายในร้าน)";
   if (typeof CCS_ICON327 != "undefined") CCS_ICON327["cc:Hat_NY_Party"] = ["v7_hat_ny_party", "หมวกปาร์ตี้ปีใหม่"];
   if (typeof CCS_NAME_PIC != "undefined") CCS_NAME_PIC["หมวกปาร์ตี้ปีใหม่"] = "v7_hat_ny_party";
   function ccsNYGive() {

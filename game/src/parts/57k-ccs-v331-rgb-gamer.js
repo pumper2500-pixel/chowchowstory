@@ -5,7 +5,7 @@
   if (typeof CCS_NAME_PIC != "undefined") for (let k in CCS_GAMER331) CCS_NAME_PIC[CCS_GAMER331[k][1]] = CCS_GAMER331[k][0];
   if (typeof CCS_STAT327 != "undefined") Object.assign(CCS_STAT327, { "cc:Hat_RGB_Gamer": { det: 2, charm: 2 }, "dw:rgb_gamer": { det: 2, stam: 1, heat: 1 } });
   if (typeof CCS_DESC != "undefined") Object.assign(CCS_DESC, {
-    "cc:Hat_RGB_Gamer": "หมวกแก๊ปดำหูแมวไฟ RGB โลโก้อุ้งเท้าเรืองแสง พร้อมหูฟังไฟวงแหวนและไมค์ · เลือกเอฟเฟกต์ไฟได้ในตู้เสื้อผ้า",
+    "cc:Hat_RGB_Gamer": "หมวกเกมเมอร์หูแมวไฟวิ้ง ๆ 20 แบบ ไมค์จ่อปากพร้อมพากย์ ‘เฮ้ยยย!’ ทุกครั้งที่ลูกบอลกลิ้งผ่าน · เลือกเอฟเฟกต์ไฟได้ในตู้เสื้อผ้า",
     "dw:rgb_gamer": "ฮู้ดดี้ดำ ฮู้ดพับหลังคอขอบไฟ RGB ปลายแขนไฟ และโลโก้จอยเกมเรืองแสงกลางหลัง · ใส่คู่หมวกเกมเมอร์ไฟซิงก์กันทั้งชุด",
   });
   var Mg_ = R;
@@ -84,12 +84,12 @@
     }
     let by = i.backY, M = i.M;
     if (by && t.back && M) {   // โลโก้จอยเกมกลางหลัง (เส้นไฟรอบรูปจอย + ปุ่ม)
-      let f = M.zMid + 0.06, logo = new J(), pts = [];
+      let f = M.zB + (M.zF - M.zB) * 0.29, logo = new J(), pts = [];   // v339: ย้ายมากลางหลัง ระหว่างหมวกกับหาง (เดิม zMid+0.06 ชิดคอ ไปทับหมวก/ฮู้ด)
       for (let k = 0; k < 64; k++) { let a2 = (k / 64) * Math.PI * 2, x = Math.cos(a2), y = Math.sin(a2), w = 1 + 0.35 * Math.pow(Math.abs(x), 3), yy = y * (y < 0 ? 0.75 + 0.45 * Math.pow(Math.abs(x), 2) : 0.6); pts.push(new H(x * w * 0.12, yy * 0.12, 0)); }
       logo.add(new Mg_(ccs331Tube(pts, 0.007, !0, 80, 6), glow));
       for (let [x, y] of [[-0.075, 0.0], [-0.075, 0.0]]) { let dp = new Mg_(ccs331Rgb(new ee(0.05, 0.014, 0.01), () => 0.2), glow); dp.position.set(x, y, 0); logo.add(dp); let dp2 = dp.clone(); dp2.rotation.z = Math.PI / 2; logo.add(dp2); }
       [[0.07, 0.02], [0.095, -0.005], [0.07, -0.03], [0.045, -0.005]].forEach(([x, y], k) => { let b = new Mg_(ccs331Rgb(ccs327Sph(1, 8, 6), () => 0.25 * k), glow); b.scale.setScalar(0.011); b.position.set(x, y, 0); logo.add(b); });
-      logo.position.set(0, by(f) + 0.17, f); logo.rotation.x = -Math.PI / 2 - 0.12; logo.scale.setScalar(1.25); logo.rotation.z = Math.PI;
+      logo.position.set(0, by(f) + 0.057 * (M.H ?? 1.15), f); logo.rotation.x = -Math.PI / 2; logo.scale.setScalar(1.85 * Math.min(1.2, (M.H ?? 1.15) / 1.15)); logo.rotation.z = Math.PI;   // v339: แนบผิวเสื้อ (เดิม +0.17 ลอยเหนือหลัง) · ใหญ่ขึ้น ~50% เห็นชัด
       t.back.add(ccs331Live(logo));
     }
     let L = i.ud?.uLegA?.value ?? i.uni?.uLegA?.value, hip = i.poseMesh?.userData?.ccsG?.hip ?? 0.41;

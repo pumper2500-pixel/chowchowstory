@@ -4486,6 +4486,7 @@ vec4 ripS(vec2 xz){
     return (zh?.state === "suspended" && zh.resume(), zh);
   }
   function ke(i) {
+    if (i === "coin" && typeof ccsKaSpent == "function" && ccsKaSpent()) return;   // v339: ตอนจ่ายเงินใช้เสียงเครื่องคิดเงินแทน (57s)
     let e = _i();
     if (!e) return;
     let t = {
