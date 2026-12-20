@@ -71,7 +71,7 @@
   function ccsOutfit331(i, a) {
     let { s, t, n } = a;
     if (s?.key !== "rgb_gamer") return;
-    if (typeof ccsWear336Dress == "function") { ccsWear336Load(); if (CCS_WEAR336.rgb_gamer && ccsWear336Dress(i, t)) return; }   // v336: ชุดจากไฟล์ GLB
+    // v338: กลับไปใช้ชุดเกมเมอร์แบบ v335 (ฮู้ดดำ + แถบไฟ) ตามที่ผู้เล่นขอ
     let glow = ccs331Glow(), blk = ccs327M("gamerHood", { color: 1907999, roughness: 0.85, sheen: 0.8, sheenColor: new ae(4473924) }, 1);
     if (n && t.neck) {   // ฮู้ดพับอยู่หลังคอ + ขอบไฟ
       let { n: ax } = Nk(n), up = ax.clone(); up.dot(new H(0, 1, 0.35)) < 0 && up.negate();

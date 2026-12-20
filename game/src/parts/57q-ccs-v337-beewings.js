@@ -40,7 +40,7 @@
     ccsBeeVeinMat ??= new X({ color: 0x2f3550, roughness: 0.5 });
     let top = i.backY(f), grp = new J();
     grp.name = "ccsBeeWings";
-    for (let s2 of [-1, 1]) for (let [len, wid, dz, up, sw, lo] of [[0.52 * H0, 0.25 * H0, 0.03 * G.L, 0.62, 0.7, 0], [0.37 * H0, 0.18 * H0, -0.08 * G.L, 0.42, 1.2, 1]]) {   // ปีกคู่หน้าใหญ่เฉียงไปหลัง · คู่หลังเล็กกว่าเฉียงมากกว่า · เชิดขึ้นเป็นรูปตัว V
+    for (let s2 of [-1, 1]) for (let [len, wid, dz, up, sw, lo] of [[0.5 * H0, 0.24 * H0, 0.03 * G.L, 0.42, 0.7, 0], [0.36 * H0, 0.17 * H0, -0.08 * G.L, 0.24, 1.2, 1]]) {   // ปีกคู่หน้าใหญ่เฉียงไปหลัง · คู่หลังเล็กกว่าเฉียงมากกว่า · เชิดขึ้นเป็นรูปตัว V
       let { g, vg } = ccsBeeWingShape(len, wid, lo), piv = new J(), body = new J(), roll = new J(), w = new R(g, ccsBeeWingMat);
       w.renderOrder = 3; roll.add(w);
       for (let v of vg) roll.add(new R(v, ccsBeeVeinMat));
@@ -49,7 +49,7 @@
       // ปีกกางออกข้าง เฉียงไปข้างหลัง (sw) และเชิดขึ้นเล็กน้อย (up)
       body.rotation.set(0, s2 > 0 ? -sw : Math.PI + sw, 0);
       piv.add(body);
-      piv.position.set(s2 * W * 0.62, top + 0.02 * H0, f + dz);
+      piv.position.set(s2 * W * 0.86, top - 0.13 * H0, f + dz);   // v338: ปีกลงมาติดข้างลำตัว (เดิมอยู่บนแนวหลัง)
       let amp = lo ? 0.5 : 0.62;
       piv.rotation.set(0, 0, s2 * (up - amp * 0.5));   // กระพือรอบมุม up: ลงต่ำกว่าแนวนอนนิด ๆ แล้วตีขึ้น
       piv.userData.ccsFlap = { s: s2, amp, f: lo ? 31 : 29, r0: piv.rotation.clone() };

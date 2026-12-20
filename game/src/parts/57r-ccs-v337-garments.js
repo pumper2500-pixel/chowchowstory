@@ -5,15 +5,8 @@
   //     1) จัดรูปชุดให้แนบตัวน้อง "ท่ายืนตั้งต้น" (ก่อนพองขน): ตัวเสื้อ = ฉายจากแกนลำตัวไปหาผิวทุกทิศ · ขาเสื้อ = หุ้มรอบแกนขาแต่ละข้าง
   //     2) ใช้เชดเดอร์ขยับตัวเดียวกับตัวน้อง (พองขน หันหัว ก้าวขา พับขาตอนหมอบ) → ชุดกับตัวขยับไปด้วยกันทุกท่า
   //     3) ซ่อนชั้นขนที่อยู่ใต้ชุด (uGarm) → ขนไม่ทะลุชุด · ขนนอกชุด (หัว แผงคออก ก้น หาง อุ้งเท้า) ยังฟูเหมือนเดิม
-  var CCS_GARM337 = {
-    rgb_gamer: { f: "wear/rgb_gamer" },
-    folk_santa: { f: "wear337/santa_coat", hat: "Hat_Santa337", beard: "wear337/santa_whiskers" },
-    folk_pirate: { f: "wear337/captain_coat", hat: "Hat_Tricorn337" },
-    folk_puffer: { f: "wear337/glacier_puffer" },
-    lifeguard: { f: "wear337/lifeguard" },
-    folk_rocker: { f: "wear337/rocker_leather" },
-    stripe_navy: { f: "wear337/sailor_stripe" },
-  };
+  // v338: ผู้เล่นขอให้ชุดทั้ง 7 กลับไปเป็นแบบ v335 (ชุดจากไฟล์ยังไม่สวยพอ) → ปิดระบบนี้ไว้ก่อน (ไม่มีชุดในรายการ = ใช้แบบเดิมทุกชุด)
+  var CCS_GARM337 = {};
   var CCS_GARM_T = {};
   function ccsGarmGet(path) {
     if (path in CCS_GARM_T) return CCS_GARM_T[path];
@@ -32,7 +25,7 @@
     }).catch((e) => (console.warn("garm337", path, e), delete CCS_GARM_T[path]));
     return null;
   }
-  setTimeout(() => { for (let k in CCS_GARM337) { ccsGarmGet(CCS_GARM337[k].f); CCS_GARM337[k].beard && ccsGarmGet(CCS_GARM337[k].beard); } ccsGarmGet("wear337/santa_hat"); ccsGarmGet("wear337/captain_tricorn"); }, 5000);
+  setTimeout(() => { for (let k in CCS_GARM337) { ccsGarmGet(CCS_GARM337[k].f); CCS_GARM337[k].beard && ccsGarmGet(CCS_GARM337[k].beard); } }, 5000);
 
   // ---------- 1) โต๊ะรัศมีผิวตัวน้อง (ท่ายืน ก่อนพองขน) ----------
   var CCS_GNZ = 28, CCS_GNA = 40;
