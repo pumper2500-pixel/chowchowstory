@@ -106,6 +106,7 @@
         lt = O.litter === "rush" ? "แยกขยะให้ถูกถัง ทันเวลาได้โบนัส" : "คาบทีละชิ้น ทิ้งให้ถูกถัง ♻️ / 🟢",
         le = O.letter === "mystery" ? "ไม่มีลูกศร กดดมกลิ่น 👃 ตามหาผู้รับ" : "คาบซองไปยื่นให้ชาวเมือง 3 คน",
         nLit = rk >= 4 ? 8 : rk >= 2 ? 7 : 6;
+      ccsBzNext = {};   // v336: บอร์ดงานเป็นเมนูเต็มจอ
       Gi(
         "บอร์ดงานพิเศษ 💼",
         `<div class="jobhead"><img class="jbig" src="ui/job_board.webp" alt="💼"><div><b><img class="jrk" src="ui/job_rank.webp" alt="⭐">${"<img class='jrk s' src='ui/job_rank.webp' alt=''>".repeat(Math.max(0, rk - 1))} ระดับ ${CCS_JOB_RANKS[rk - 1]}</b><small><img class="jsm" src="ui/job_form.webp" alt=""> ทำงานสำเร็จ ${n} ครั้ง${rk < 5 ? ` · อีก ${3 - (n % 3)} งานเลื่อนระดับ` : ""}</small>${z.jobDay !== new Date().toDateString() ? `<small><img class="jsm" src="ui/job_bonus.webp" alt=""> งานแรกของวันได้โบนัส +30<img class="jsm" src="ui/job_pay.webp" alt="💰"></small>` : ""}</div></div>

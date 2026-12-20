@@ -88,6 +88,14 @@
         let d = T1.find((x) => x.key === dk.slice(4));
         return d?.make ?? null;
       }
+      // v336: ของสวมที่ในเกมสร้างบนตัวน้อง → สร้างแบบเดียวกันบนหุ่นน้องที่ซ่อนไว้
+      let cn = dk.startsWith("cc:") ? dk.slice(3) : dk.startsWith("hat:cc:") ? dk.slice(7) : null;
+      if (cn && typeof CCS_HAT327 != "undefined" && CCS_HAT327[cn]) return () => { let r = ccsBzDummy(), g = null; try { g = r && ccsHat327(r, cn, Jg(r)); } catch (e) { console.warn("bz hat", cn, e); } return g || r0(cn, Ok(cn), "center"); };
+      if (dk === "hat:sunglasses" && typeof _n != "undefined" && _n.sunglasses) return () => ccsBzDressed(_n.sunglasses.slot, "sunglasses");   // แว่นใส่บนหน้าน้องแบบในเกม
+      if (dk.startsWith("dw:")) {
+        let w = R0.find((a) => a.key === dk.slice(3));
+        if (w && (w.slot === "body" || w.slot === "feet")) return () => ccsBzDressed(w.slot, dk);   // เสื้อ/รองเท้าเป็นลายบนตัวน้อง → โชว์น้องใส่
+      }
       let cc = dk.startsWith("hat:cc:") ? dk.slice(7) : dk.startsWith("cc:") ? dk.slice(3) : null;
       if (cc) return () => r0(cc, Ok(cc), "center");
       if (dk.startsWith("dw:")) {
@@ -97,11 +105,35 @@
       let f = ccsFoodFn(dk);
       if (f) return f;
       let w = ccsPackFind(dk);
-      if (w) return w.thumb || w.make || null;
+      if (w) return w.thumb && w.make ? () => w.thumb() ?? w.make() : w.thumb || w.make || null;   // thumb ว่าง (เช่นแว่นกันแดด) → ใช้โมเดลจริง
       let L = ccsMenuLook(dk, null, !0);
       if (L?.t === "model") return L.f;
     } catch (e) {}
     return null;
+  }
+  // v336: หุ่นน้องสำหรับสร้างของสวม (ไม่แสดง ใช้วัดหัว/คอ) และน้องใส่เสื้อ/รองเท้าสำหรับโชว์
+  var ccsBzDum = null;
+  function ccsBzDummy() {
+    if (!ccsBzDum) try { ccsBzDum = ui("orange", 0.8); } catch (e) { return null; }
+    ccsBzDum.root?.updateMatrixWorld(!0);
+    return ccsBzDum;
+  }
+  function ccsBzDressed(slot, key) {
+    let r = ui(z?.coat && o0[z.coat] ? z.coat : "orange", 0.8);
+    try { qk(r, { [slot]: key }); } catch (e) { console.warn("bz dress", e); }
+    return r;
+  }
+  // ขนาดน้องตามวัย: ใช้สเกลเดียวกันทุกตัว (ตัวโตเชาเชา = สูง 1.25 บนแท่น) ไม่ขยายให้เท่ากัน
+  var ccsBzDogK = 0;
+  function ccsBzDogScale() {
+    if (ccsBzDogK) return ccsBzDogK;
+    try {
+      let r = ui("orange", 0.8), o = r.root ?? r;
+      o.updateMatrixWorld(!0);
+      let h = new mt().setFromObject(o).getSize(new H()).y;
+      ccsBzDogK = 1.25 / Math.max(0.05, h);
+    } catch (e) { ccsBzDogK = 1; }
+    return ccsBzDogK;
   }
   // ---- จอ 3D ฝั่งขวา (WebGL แยกตัวเล็ก ๆ หนึ่งตัว ใช้ซ้ำทุกร้าน) ----
   var ccsBzV = null;
@@ -194,6 +226,7 @@
     let b = new mt().setFromObject(holder), s3 = b.getSize(new H()), c = b.getCenter(new H());
     if (!isFinite(s3.x) || s3.length() < 1e-4) return !1;
     let s = Math.min(1.5 / Math.max(s3.x, s3.z, 1e-3), 1.3 / Math.max(s3.y, 1e-3));   // กว้างไม่เกินฐาน สูงไม่ล้นจอ
+    if (dk.startsWith("dog:")) s = Math.min(s * 1.15, ccsBzDogScale());   // v336: น้องเล็ก/กลาง/ใหญ่ตามจริง
     o.position.sub(new H(c.x, b.min.y, c.z));
     holder.scale.setScalar(s);
     o.traverse((m) => {
@@ -277,7 +310,7 @@
     }
     // แท็บ: ลิงก์หน้าของร้าน (ถ้ามี) หรือแบ่งหมวดอัตโนมัติจากสินค้า
     let mode = links.length ? "link" : "cat",
-      cats = [...new Set(rows.map((r) => r.dataset.bzcat))],
+      cats = cfg.nocat ? ["*"] : [...new Set(rows.map((r) => r.dataset.bzcat))],
       items = mode === "link" ? links.map((x) => ({ l: x.l, ic: x.ic, on: !!x.on, go: x.go })) : [];
     if (mode === "cat") {
       items.push({ l: "ทั้งหมด", ic: ccsBzT("all"), id: "*" });

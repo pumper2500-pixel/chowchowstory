@@ -51,6 +51,7 @@
       let s = st[v.id] ?? { w: 0, d: 0, l: 0 };
       return `<div class="row"><span class="ic"><img class="shoppic" src="${ccsUiPic("fb_" + v.id)}" alt="${v.ic}"></span><div><b>2 vs 2 · ระดับ${v.n} (${v.en})</b><small>${v.d}</small><small><img class="fbmi" src="${ccsUiPic("fb_bag")}" alt="">ชนะได้ ${v.pay}💰${v.id === "hard" ? ` + <img class="fbmi" src="${ccsUiPic("fb_cup")}" alt="">ฉายา “เจ้าแห่งสนาม”` : ""} · สถิติ ชนะ ${s.w} เสมอ ${s.d} แพ้ ${s.l}</small></div><button data-fbsoc="${k}">แข่ง</button></div>`;
     }).join("");
+    ccsBzNext = { nocat: 1 };   // v336: ซุ้มพี่บอลเป็นเมนูเต็มจอ
     Gi(
       "⚽ ซุ้มพี่บอล",
       `<div class="fbhead"><img src="${ccsUiPic("fb_sign")}" alt=""><img src="${ccsUiPic("fb_ball")}" alt=""></div><p class="note">ทีมเรา 🔵 น้อง (ผู้ใหญ่) + ลูกเชาครีม (เด็กเล็ก) · ใครยิงได้ 3 ลูกก่อน หรือนำตอนหมดเวลา 2 นาทีชนะ${L.soc.king ? `<br><img class="fbmi" src="${ccsUiPic("fb_cup")}" alt="👑">ฉายา: เจ้าแห่งสนาม` : ""}</p>` +

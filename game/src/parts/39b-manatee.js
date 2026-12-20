@@ -4,7 +4,7 @@
   //   กิจกรรมกับผู้เล่น: ให้หญ้าทะเล · เกมดันบอลกลับสะพาน · ท่าโชว์ตามความคุ้นเคย · ลูก Manatee ว่ายตามแม่
   let manatee = null, manateeLoading = false, manateeRetry = 0;
   const manateeDock = new H(-1.45, 0, Rt + 25.8);
-  const MANATEE_ZONE = { x0: -34, x1: -7, z0: Rt + 19, z1: Rt + 38 };
+  const MANATEE_ZONE = { x0: -34, x1: -7, z0: Rt + 24, z1: Rt + 38 };   // v336: เดิม z0 = Rt+19 (เลยปลายสะพานเข้าหาฝั่ง)
   const MANATEE_TRICKS = [
     { k: "wave", need: 2, t: "🖐️ โบกครีบทักทาย" },
     { k: "belly", need: 4, t: "🙃 หงายท้องโชว์" },
@@ -266,7 +266,7 @@
       mnSet("cruise", { tuft: i }); m.goal.set(t.x, 0, t.z); m.next = "graze";
     } else if (r < .62) { mnSet("rest", { dur: mnRand(6, 11) }); }
     else if (r < .74) { mnSet("cruise"); m.goal.set(mnRand(MANATEE_ZONE.x0, MANATEE_ZONE.x1), 0, mnRand(MANATEE_ZONE.z0, MANATEE_ZONE.z1)); m.next = Math.random() < .5 ? "roll" : "belly"; }
-    else if (r < .86) { mnSet("cruise"); m.goal.set(mnRand(-30,-11), 0, mnRand(Rt + 20, Rt + 36)); m.next = "scratch"; }
+    else if (r < .86) { mnSet("cruise"); m.goal.set(mnRand(-30,-11), 0, mnRand(Rt + 24, Rt + 36)); m.next = "scratch"; }
     else { mnSet("cruise"); m.goal.set(mnRand(MANATEE_ZONE.x0, MANATEE_ZONE.x1), 0, mnRand(MANATEE_ZONE.z0, MANATEE_ZONE.z1)); m.next = null; }
     if (Math.hypot(m.goal.x - p.x, m.goal.z - p.z) < 1.2) m.goal.x = Math.max(MANATEE_ZONE.x0, m.goal.x - 3);
   }
@@ -275,7 +275,8 @@
     if (near) manateeLoad();
     const m = manatee; if (!m) return;
     m.mom.root.visible = !!near; if (m.calf) m.calf.root.visible = !!near;
-    if (!near) { if (mnEngaged()) mnSet("cruise"); m.grass.visible = m.ball.visible = false; return; }
+    if (!near) { (m.st === "feed" || m.st === "eat") && (m.grassWait = 1); if (mnEngaged()) mnSet("cruise"); m.grass.visible = m.ball.visible = false; return; }   // v336: หญ้าที่ให้แล้วยังไม่ได้กิน → จำไว้ ไม่หายไปเอง
+    if (m.grassWait && m.st !== "feed" && m.st !== "eat") { m.grassWait = 0; m.grass.visible = true; m.grass.scale.setScalar(.75); mnSet("feed"); }
     dt = Math.min(dt, .05);
     m.t += dt; m.phase += dt; manateeGrassTime.value = m.phase;
     const mom = m.mom, p = mom.root.position, sea = (x, zz) => ccsSeaH(x, zz);
@@ -504,6 +505,7 @@
     a.speed = mnLerp(a.speed, want.speed * (want.amp > .2 ? thrust : 1), 1 - Math.exp(-dt * (want.speed > a.speed ? 1.4 : .6)));
     p.x += Math.sin(a.yaw) * a.speed * dt; p.z += Math.cos(a.yaw) * a.speed * dt;
     p.x = Math.max(-38, Math.min(p.z < Rt+24 ? -3.8 : -.55, p.x));
+    p.z = Math.max(Rt + 23.5, p.z);   // v336: ไม่ว่ายเข้าน้ำตื้นเลยปลายสะพาน
     const targetY = Math.min(wy - .12, Math.max(floor + .42, wy - want.depth));
     a.vy = mnLerp(a.vy, (targetY - p.y) * 1.2, 1 - Math.exp(-dt * 1.8));
     p.y += a.vy * dt;

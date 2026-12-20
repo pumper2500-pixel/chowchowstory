@@ -604,8 +604,9 @@
   function ccsZMin(w) {
     let i = w.k === "sperm" ? 2.6 : 0.24 * w.size,
       e = (-0.085 + Math.sqrt(0.085 * 0.085 + 0.016 * i)) / 0.008;
-    return Rt - 1.35 + e;
+    return Math.max(Rt - 1.35 + e, CCS_PIER_TIP_Z);   // v336: วาฬ/โลมา/ออร์กาเข้ามาได้ลึกสุดแค่ปลายสะพาน ไม่เข้าน้ำตื้นหน้าหาด
   }
+  var CCS_PIER_TIP_Z = Rt + 23.5;
   // ===== v121: ปลาวาฬในทะเล (วาฬสเปิร์ม · วาฬนำร่องฝูง 3 · ออร์กาฝูง 4) + ให้อาหารที่ท่าเรือ + เล่นกับออร์กา =====
   var ccsWhM = {},
     ccsWh = null,
@@ -1009,9 +1010,11 @@ varying float vJz, vJx;
     K.add(n);
     let o = ccsWhFeedPt(),
       r = k === "salmon" && ccsOrcaBeg();
+    (k === "giant" && (o.z += 9));   // v336: หมึกยักษ์ลงไกลกว่า วาฬสเปิร์มตัวใหญ่เข้าใกล้สะพานไม่ได้
     ((o.x = i.pos.x + (Math.random() - 0.5) * 2), (ccsBaitFly = { g: n, t: 0, from: i.pos.clone().setY(1.2), to: o, k, mouth: r ? r.m[0] : null }), ke("pop"), ccsDogSay("bark"), rt(r ? "🐟 ป้อนเข้าปาก!" : `${e.icon} โยน!`, i.pos.clone().setY(1.5)), _t(z));
   }
   function ccsBaitTick(dt) {
+    ccsSeaBaitTick(dt);   // v336: เหยื่อที่ลอยอยู่ในน้ำ
     let i = ccsBaitFly;
     if (!i) return;
     i.t += dt;
@@ -1043,31 +1046,84 @@ varying float vJz, vJx;
       ke("splash");
     }
     const sink = Math.min(1,(i.t-flight)/.63);
-    i.g.position.set(i.to.x,ccsSeaH(i.to.x,i.to.z)-.14-sink*.74,i.to.z);
+    i.g.position.set(i.to.x,ccsSeaH(i.to.x,i.to.z)-.14-sink*.3,i.to.z);
     i.g.rotation.x += dt*.62;
     if (sink < 1) return;
-    K.remove(i.g);
+    // v336: เหยื่อไม่หายเองแล้ว → ลอยอยู่ในน้ำตรงนั้นจนกว่าสัตว์ที่กินเหยื่อชนิดนี้จะว่ายมากินจริง
     ccsBaitFly = null;
-    let t = ccsBaitDef[i.k].who,
-      n = ccsWh.pods.find((a) => a.k === t);
-    if (!n || !n.m[0]) return void De(`${ccsWhInfo[t].n}ยังไม่อยู่แถวนี้ ลองใหม่อีกทีนะ`, 2200);
-    let s = n.m[0];
-    // ถ้าอยู่ไกลมาก ให้ดำน้ำมาโผล่ใกล้ ๆ (ไม่ต้องรอนาน)
-    if (s.pos.distanceTo(i.to) > 45) {
-      let a = i.to.clone().add(new H((Math.random() < 0.5 ? -1 : 1) * 22, 0, 14));
-      n.m.forEach((c, l) => (c.pos.copy(a).add(new H(c.off.x, 0, c.off.z - l)), (c.y = ccsWhInfo[t].y[1]), (c.vis = 1)));
+    let b = { g: i.g, k: i.k, x: i.to.x, z: i.to.z, t: 0, ph: Math.random() * 6, call: 0 };
+    ccsSeaBait.push(b);
+    ccsSeaBaitSave();
+    let t = ccsBaitDef[i.k].who;
+    ccsSeaBaitCall(b, !0) || De(`${ccsBaitDef[i.k].n}ลอยรออยู่ในน้ำ · ${ccsWhInfo[t].n}ยังไม่อยู่แถวนี้ มาเมื่อไหร่จะว่ายมากิน 🌊`, 2600);
+  }
+  // ===== v336: เหยื่อในทะเล ลอย/จมอยู่จริง ไม่หายเอง หายเมื่อสัตว์มากินชิ้นนั้นเท่านั้น (เซฟไว้ด้วย) =====
+  var ccsSeaBait = [], ccsSeaBaitLoaded = !1;
+  // ปลาซาร์ดีน หมึกตัวเล็ก ลอยปริ่มผิวน้ำ · แซลมอนทั้งตัว หมึกยักษ์ จมลงใต้ผิวน้ำนิดหน่อย (ยังมองเห็น)
+  var CCS_BAIT_DEPTH = { smallfish: 0.04, squid: 0.06, salmon: 0.32, giant: 0.42 };
+  function ccsSeaBaitSave() {
+    z.seaBait = ccsSeaBait.map((b) => ({ k: b.k, x: +b.x.toFixed(2), z: +b.z.toFixed(2) }));
+    _t(z);
+  }
+  // เรียกฝูงที่กินเหยื่อชนิดนี้ให้ว่ายมาหาเหยื่อชิ้นนี้ (ถ้าฝูงอยู่และว่าง)
+  function ccsSeaBaitCall(b, first) {
+    let who = ccsBaitDef[b.k]?.who, n = ccsWh?.pods.find((a) => a.k === who), s = n?.m[0];
+    if (!s) return !1;
+    if (n.mode === "come" && n.bait && n.bait !== b && ccsSeaBait.includes(n.bait)) return !0;   // กำลังไปกินชิ้นอื่นอยู่ ค่อยมาต่อ
+    if (n.mode === "hunt" || n.mode === "escort") return !1;
+    if (first && s.pos.distanceTo(new H(b.x, s.pos.y, b.z)) > 45) {   // อยู่ไกลมาก → ดำน้ำมาโผล่ใกล้ ๆ
+      let a = new H(b.x + (Math.random() < 0.5 ? -1 : 1) * 22, 0, b.z + 14);
+      n.m.forEach((c, l) => (c.pos.copy(a).add(new H(c.off.x, 0, c.off.z - l)), (c.y = ccsWhInfo[who].y[1]), (c.vis = 1)));
     }
-    t === "sperm" && (s.br = 0);
-    ((n.mode = "come"), n.tgt.copy(i.to), (n.feeder = 1));
-    let o = (z.whale ??= {});
-    let o0 = o[t] ?? 0;
-    (o[t] = o0 + ((ccsHG("shark") ? 2 : 1) + (ccsSetOn("sailor") ? 1 : 0)) * (ccsBuffOn("whale") ? 2 : 1)), Ai("whalefeed");
-    let r = ccsWhInfo[t].n;
-    (De(`${r}ได้กลิ่น${ccsBaitDef[i.k].n} กำลังว่ายมา! 🌊`, 2200),
-      setTimeout(() => {
-        Math.floor(o[t] / 5) > Math.floor(o0 / 5) && ccsWhGift(t);
-      }, 7000),
-      _t(z));
+    who === "sperm" && (s.br = 0);
+    n.mode = "come";
+    n.tgt.set(b.x, 0, b.z);
+    n.bait = b;
+    n.feeder = 1;
+    first && De(`${ccsWhInfo[who].n}ได้กลิ่น${ccsBaitDef[b.k].n} กำลังว่ายมา! 🌊`, 2200);
+    return !0;
+  }
+  // สัตว์ถึงเหยื่อแล้ว → กินชิ้นนั้นจริง (นับการให้อาหาร + ของขวัญทุก 5 ครั้งเหมือนเดิม)
+  function ccsSeaBaitEat(n, b) {
+    let i = ccsSeaBait.indexOf(b);
+    if (i < 0) return;
+    ccsSeaBait.splice(i, 1);
+    K.remove(b.g);
+    ccsSeaBaitSave();
+    let t = n.k, p = new H(b.x, Ph, b.z);
+    ccsSplashW(p.clone(), Ph, b.k === "giant" ? 0.8 : 0.5);
+    ke("splash");
+    rt("😋 งั่ม!", p.clone().setY(Ph + 1.2), "big");
+    let o = (z.whale ??= {}), o0 = o[t] ?? 0;
+    ((o[t] = o0 + ((ccsHG("shark") ? 2 : 1) + (ccsSetOn("sailor") ? 1 : 0)) * (ccsBuffOn("whale") ? 2 : 1)), Ai("whalefeed"));
+    setTimeout(() => {
+      Math.floor(o[t] / 5) > Math.floor(o0 / 5) && ccsWhGift(t);
+    }, 3000);
+    _t(z);
+  }
+  function ccsSeaBaitTick(dt) {
+    if (!ccsWh) return;
+    if (!ccsSeaBaitLoaded) {   // โหลดเหยื่อที่ค้างอยู่ในน้ำจากเซฟ
+      ccsSeaBaitLoaded = !0;
+      for (let q of z.seaBait ?? []) if (ccsBaitDef[q.k]) {
+        let g = ccsBaitModel(q.k);
+        K.add(g);
+        ccsSeaBait.push({ g, k: q.k, x: q.x, z: q.z, t: 0, ph: Math.random() * 6, call: 2 + Math.random() * 3 });
+      }
+    }
+    for (let b of ccsSeaBait.slice()) {
+      b.t += dt;
+      // ลอยโยกตามคลื่น ค่อย ๆ หมุน ไม่ลอยหนีไปไกล
+      let d = CCS_BAIT_DEPTH[b.k] ?? 0.1, y = ccsSeaH(b.x, b.z) - d + Math.sin(b.t * 1.7 + b.ph) * 0.03;
+      b.g.position.set(b.x + Math.sin(b.t * 0.21 + b.ph) * 0.12, y, b.z + Math.cos(b.t * 0.17 + b.ph) * 0.12);
+      b.g.rotation.set(Math.sin(b.t * 0.9 + b.ph) * 0.18, b.t * 0.15 + b.ph, Math.cos(b.t * 0.8) * 0.12);
+      // ทุกไม่กี่วินาที เรียกเจ้าของเหยื่อมากินอีกครั้ง (ฝูงไม่อยู่/ไปทำอย่างอื่น)
+      let n = ccsWh.pods.find((a) => a.k === ccsBaitDef[b.k]?.who);
+      if (n?.mode === "come" && n.bait === b) {
+        let s = n.m[0];
+        s && Math.hypot(s.pos.x - b.x, s.pos.z - b.z) < 3.2 + (s.size ?? 1) * 0.35 && ccsSeaBaitEat(n, b);   // ปากถึงเหยื่อ (ตัวใหญ่ปากอยู่ไกลจากจุดกลางตัว)
+      } else if ((b.call -= dt) < 0) ((b.call = 6), ccsSeaBaitCall(b, !1));
+    }
   }
   function ccsWhGift(t) {
     let i = Le[0];
@@ -1185,6 +1241,7 @@ varying float vJz, vJx;
           return `<h4 class="qh trh"><img class="trsk" src="ui/tr_${{ bal: "balance" }[n] ?? n}.webp" alt="${s}"> ${o} · ${ccsSt(n).toFixed(1)}/100</h4>${r}`;
         })
         .join("");
+    ccsBzNext = {};   // v336: สนามฝึกเป็นเมนูเต็มจอ
     (Gi(
       "🏅 ครูฝึกพี่ต้น · เลือกคอร์สฝึก",
       `<button class="bigbtn" id="showSignup">🏆 ลงทะเบียนประกวดเชาเชา</button><p class="note">ฝึกได้คอร์สละ 3 ครั้ง/วัน · ได้ดาวมาก = พลังขึ้นมาก (⭐ +1.5 · ⭐⭐ +3 · ⭐⭐⭐ +5 ยิ่งสูงยิ่งขึ้นช้า) · เลเวลฝึก ${i.lvl}</p><div class="stbars">${ccsStatBars()}</div><div class="trlv">${ccsTRLvDef.map((d, u) => `<button data-trlv="${u}" class="${u === L ? "on" : ""}">Lv.${u + 1} ${d.n}<small>ค่าฝึก ×${d.mul} · พลัง ×${d.gain}</small></button>`).join("")}</div><button class="buy wide" data-cmdmenu>🐾 สั่งน้อง (คำสั่งที่ปลดล็อกแล้ว)</button>${e}`,

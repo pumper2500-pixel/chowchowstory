@@ -114,8 +114,12 @@
   function ccsStackName(c) {
     return c.src === "pk" ? ccsItemName(c.it.l) : c.src === "tool" ? CCS_V280_TOOLS[c.k][0] : c.src === "ing" ? ccsLootDef[c.k].n : e4(c.k);
   }
+  // v336: ไอคอนวาดใหม่แทนอีโมจิในเป้/กล่อง
+  var CCS_INV_PIC = { egg: "inv_egg", "crop:tomato": "nx_00", "crop:melon": "shop_melon", "crop:pumpkin": "shop_pumpkin" };
   function ccsStackPic(c) {
     if (c.src === "tool") return ccsShopPic("tool:" + c.k) || "";
+    if (c.src === "ing") return (typeof ccsStallPic == "function" && ccsStallPic("@" + c.k)) || "";
+    if (CCS_INV_PIC[c.k]) return ccsUiPic(CCS_INV_PIC[c.k]);
     return ccsInvPic(c.k, c.it) || "";
   }
   function ccsStackIcon(c) {

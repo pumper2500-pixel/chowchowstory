@@ -133,8 +133,9 @@
     rig.ud.uFurDen.value=126;
     if(coat==="black"){
       const {uDark,uLight}=rig.coatUni;
-      uDark.value.setHex(0x1d1a18).multiplyScalar(.6);
-      uLight.value.setHex(0x83796f).multiplyScalar(.6);
+      // v336: ดำเท่าตัวโต (ค่าเดียวกับขนดำของ ui("black")) · เดิมลูกเชาใช้ค่าสว่างกว่า ปลายขนเลยออกเทา
+      uDark.value.setHex(0x070606);
+      uLight.value.setHex(0x302c2a);
     }
     return rig;
   }

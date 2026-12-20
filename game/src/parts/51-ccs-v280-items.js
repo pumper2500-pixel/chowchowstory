@@ -94,7 +94,7 @@
     "หมึกยักษ์ (เหยื่อวาฬสเปิร์ม)": "sea_giant", "ปลาซาร์ดีนสด (เหยื่อโลมา)": "sea_sardine", "เรือซาชิมิ (ลวกสุกให้น้อง)": "sea_sashimi", "ปลาทูนึ่ง (แกะก้าง)": "sea_mackerel",
     "แซลมอนย่าง": "sea_grillsalmon", "ปลานิลนึ่ง": "sea_tilapia", "กุ้งลวก": "sea_shrimp", "ซุปปลา": "sea_soup",
     // ของเกยตื้นที่ขายให้ลุงทะเล
-    "@shell": "sea_shell", "@kelp": "sea_kelp", "@pearl": "sea_pearl",
+    "@shell": "ing_shell", "@kelp": "ing_kelp", "@pearl": "ing_pearl",   // v336: ไอคอนใหม่ตามโมเดล 3D ชุดใหม่
   };
   function ccsStallPic(name) {
     let n = CCS_STALL_PIC[name];

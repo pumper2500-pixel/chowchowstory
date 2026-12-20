@@ -547,13 +547,20 @@
   }
   // ซุ้มเกมงานวัด (ร้าน i===1) → ปุ่ม "แลก" เปิดหน้านี้ · เมนู ☰ แยกถูกลบแล้ว ไปอยู่แท็บในตู้เสื้อผ้า
   function fairMenu(exchange=false){
-    const actions=fairCatalog.map(([k,name,cost,desc])=>{
-      const owned=z.fair?.[k];
-      const pic='<img class="th" src="'+ccsUiPic("fair_"+k)+'" alt="">';   // v325: ไอคอนตามภาพตัวอย่าง
-      return ['<span class="fairPrize">'+pic+'<span><b>'+name+'</b><small>'+desc+'</small><em>'+fairLabel(k,cost)+'</em></span></span>',
-        owned||exchange&&(z.marketTickets??0)>=cost?()=>fairUse(k,()=>fairMenu(exchange)):null];
+    // v336: หน้าแลกของรางวัลเป็นเมนูร้านเต็มจอ (รูป ชื่อ ราคาเป็นตั๋ว ปุ่มแลก/สวม/เล่น · ขวาโชว์โมเดล 3D ของรางวัล)
+    const T=z.marketTickets??0;
+    const rows=fairCatalog.map(([k,name,cost,desc],i)=>{
+      const owned=z.fair?.[k],can=owned||exchange&&T>=cost;
+      CCS_BZ_MK["fair:"+k]=()=>fairModel(k);
+      CCS_DESC["fair:"+k]=desc;
+      return `<div class="row" data-dk="fair:${k}"><span class="ic"><img class="shoppic" src="${ccsUiPic("fair_"+k)}" alt=""></span><div><b>${name}</b><small>${owned?"✅ แลกแล้ว":cost+" ตั๋ว"} · ${desc}</small></div>${owned?"":`<span class="bzprice bztk">${cost} ตั๋ว</span>`}<button data-fair="${i}" ${can?"":"disabled"}>${owned?fairLabel(k,cost):exchange?"แลก":"ซุ้มเกม"}</button></div>`;
+    }).join("");
+    ccsBzNext={};
+    Gi("ของรางวัลงานวัด",`<p class="note">🎟 สะสม ${T} ใบ · ${exchange?"แลกแล้วกดใช้อีกครั้ง":"แลกที่ซุ้มเกมเวลา 18–24 น."}</p>${rows}`);
+    Ea.querySelectorAll("[data-fair]").forEach(el=>el.onclick=ev=>{
+      ev.stopPropagation();
+      if(!el.disabled)fairUse(fairCatalog[+el.dataset.fair][0],()=>fairMenu(exchange));
     });
-    harborPanel("🎟 ของรางวัลงานวัด","สะสม "+(z.marketTickets??0)+" ใบ · "+(exchange?"แลกแล้วกดใช้อีกครั้ง":"แลกที่ซุ้มเกมเวลา 18–24 น."),actions);
   }
   // v325: แท็บ "ของรางวัลงานวัด" ในตู้เสื้อผ้า (แทนเมนู ☰ แยก)
   function fairWardHtml(){

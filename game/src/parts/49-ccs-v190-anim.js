@@ -644,7 +644,7 @@
     if (!r?.chowF || !pm?.material?.onBeforeCompile || typeof ccsAccMat != "function") return void (fx && ccsItemFxX(k, ex));
     ccsCarryDrop(r, !0);
     let kind = ccsItemKind(k),
-      big = kind === "toy" ? 1.38 : /ขนมปัง/.test(l ?? k) ? 1.6 : 1.3,   // v204: ขนมปังแถวใหญ่ขึ้นให้สมจริง   // v203: ของเล่น/ตุ๊กตาใหญ่ขึ้นอีก 15%   // v195: ของเล่น/ตุ๊กตาใหญ่ขึ้น 20% · v196: อาหารใหญ่ขึ้น 30%
+      big = kind === "toy" ? 1.38 : /ขนมปัง/.test(l ?? k) ? 1.6 : /เรือซาชิมิ/.test(k + (l ?? "")) || k === "dk:sashimi" ? 1.3 * 1.6 : 1.3,   // v336: เรือซาชิมิใหญ่ขึ้น 60% (เดิมคาบแล้วเล็กจิ๋ว)   // v204: ขนมปังแถวใหญ่ขึ้นให้สมจริง   // v203: ของเล่น/ตุ๊กตาใหญ่ขึ้นอีก 15%   // v195: ของเล่น/ตุ๊กตาใหญ่ขึ้น 20% · v196: อาหารใหญ่ขึ้น 30%
       src = ccsItemSrc(k, ex),
       g = ccsBakeMouth(r, src, (src.userData.card ? 0.17 : 0.21) * big);
     ((ccsHold = { k, l, fx, ex, kind, big, src, g, ph: "carry", t: 0, still: 0, pt: 0 }), (r.ccsCarryM = g), (r.ccsCarryT = 1e9), ke("pop"));

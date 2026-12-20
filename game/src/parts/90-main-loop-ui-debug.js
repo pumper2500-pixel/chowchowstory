@@ -5276,6 +5276,22 @@
         menuBakery: () => dd("ลุงปั้ม Bakery 🥨", DE, ni.clone().setY(2.4), "trade"),
         shopMenu: (id) => v1(zn.find((s) => s.def.id === id)),
         bzv: () => ccsBzV,
+        seaBait: () => ccsSeaBait.map((b) => [b.k, +b.x.toFixed(1), +b.z.toFixed(1)]),
+        baitDrop: (k) => { let p = ccsWhFeedPt(); k === "giant" && (p.z += 9); let g = ccsBaitModel(k); K.add(g); let b = { g, k, x: p.x, z: p.z, t: 0, ph: 0, call: 0 }; ccsSeaBait.push(b); ccsSeaBaitSave(); return ccsSeaBaitCall(b, !0); },
+        whPos: () => ccsWh?.pods.map((p) => [p.k, p.mode, +p.m[0].pos.x.toFixed(1), +(p.m[0].pos.z - Rt).toFixed(1)]),
+        iconScan: () => {   // v336: ไล่ไอคอนของทุกชิ้น (เป้/กล่อง/ร้าน) → รูปวาด / รูปเรนเดอร์ / อีโมจิ
+          let L = [], cls = (h) => (/src="ui\//.test(h) ? "pic:" + (h.match(/src="ui\/([^"]+)"/)?.[1] ?? "") : /src="data:/.test(h) ? "render" : "emoji:" + h.replace(/<[^>]+>/g, "").trim());
+          let add = (src, k, it) => { try { let c = { src, k, it, n: 1 }; L.push([src, k, src === "pk" ? ccsItemName(it?.l) : ccsStackName(c), cls(ccsStackIcon(c))]); } catch (e) { L.push([src, k, "?", "err"]); } };
+          IM.forEach((c) => (add("inv", "seed:" + c.id), add("inv", "crop:" + c.id)));
+          T3.forEach((f) => add("inv", "fish:" + f.id));
+          Gc.forEach((b) => add("inv", "bug:" + b.id));
+          add("inv", "egg");
+          Object.keys(ccsLootDef ?? {}).forEach((k) => add("ing", k));
+          Object.keys(CCS_V280_TOOLS ?? {}).forEach((k) => add("tool", k));
+          let seen = new Set();
+          for (let id of ["grocery", "petshop", "clinic", "groom"]) for (let w of g4(id)) if (!seen.has(w.key) && ccsItemKind(w.key)) (seen.add(w.key), add("pk", w.key, { l: w.label }));
+          return L;
+        },
         bz335: (w) => w === "grill" ? dd("ไก่ย่างป้าอู้ด 🍗", Xk, fn.clone().setY(2.2), "sell") : w === "bread" ? dd("ลุงปั้ม Bakery 🥨", DE, ni.clone().setY(2.4), "trade") : w === "sea" ? dd("ปลาสดลุงทะเล 🐟", Yk, od.clone().setY(od.y + 2.4), "beach") : w === "vend" ? ccsDrinkMachineMenu() : w === "cat" ? ccsCatFoodShop(() => gb(zn.find((s) => s.def.id === "petshop"))) : w === "cata" ? OE() : (() => { const s = harbor.stalls[w]; Le[0].pos.set(s.x, Le[0].pos.y, s.z + 1.2); harborMenu(w); })(),
         wrkP: ccsWrkP,
         leaveShop: TT,
