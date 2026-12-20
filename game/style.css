@@ -741,3 +741,9 @@ body.minigame>*:not(#miniGame):not(#app):not(script){visibility:hidden!important
 .bzinfo span .bzi{width:1.45em;height:1.45em;margin-right:4px}
 .bzstats em .bzi{width:1.35em;height:1.35em;vertical-align:-.32em}
 .bzdrag .bzi{width:1.6em;height:1.6em;vertical-align:-.5em}
+/* v336: ตู้เสื้อผ้าแบบเมนูเต็มจอ */
+#panel.bazaar .bzlist .w9wear{margin:0 0 10px;padding:8px 10px;border-radius:16px;background:#fff6e2;border:2px solid #ead8b6}
+#panel.bazaar .bzlist .w9chips{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+#panel.bazaar .bzlist .w9body>.note,#panel.bazaar .bzlist>.note{font-size:13px}
+#panel.bazaar .bzlist .row.w9won{border-color:#f29bc4;background:linear-gradient(#fff4fa,#fde6f1)}
+#panel.bazaar .bzlist .w9rgb{margin:8px 0;padding:8px;border-radius:14px;background:#fffaf0;border:2px solid #ead8b6}

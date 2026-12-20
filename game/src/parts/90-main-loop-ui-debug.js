@@ -5276,6 +5276,7 @@
         menuBakery: () => dd("ลุงปั้ม Bakery 🥨", DE, ni.clone().setY(2.4), "trade"),
         shopMenu: (id) => v1(zn.find((s) => s.def.id === id)),
         bzv: () => ccsBzV,
+        bzDress: (slot, key) => ccsBzDressed(slot, key),
         seaBait: () => ccsSeaBait.map((b) => [b.k, +b.x.toFixed(1), +b.z.toFixed(1)]),
         baitDrop: (k) => { let p = ccsWhFeedPt(); k === "giant" && (p.z += 9); let g = ccsBaitModel(k); K.add(g); let b = { g, k, x: p.x, z: p.z, t: 0, ph: 0, call: 0 }; ccsSeaBait.push(b); ccsSeaBaitSave(); return ccsSeaBaitCall(b, !0); },
         whPos: () => ccsWh?.pods.map((p) => [p.k, p.mode, +p.m[0].pos.x.toFixed(1), +(p.m[0].pos.z - Rt).toFixed(1)]),

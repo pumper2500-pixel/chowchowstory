@@ -446,7 +446,7 @@
     j.sleeping && !ccsLifeAcc.sleep && ccsDailyEv("sleep");
     ccsLifeAcc.sleep = !!j.sleeping;
     // ขี้เซา: หมอบนิ่ง ๆ ได้พลังคืนช้า ๆ
-    L.pers === "sleepy" && !j.sleeping && (d.spd ?? 0) < 0.1 && gp(d.rig) === "lie" && (z.energy = Math.min(100, (z.energy ?? 0) + dt * 0.25));
+    L.pers === "sleepy" && !j.sleeping && (d.spd ?? 0) < 0.1 && (gp(d.rig) === "lie" || gp(d.rig) === "chin") && (z.energy = Math.min(100, (z.energy ?? 0) + dt * 0.25));
     // หมุนตัว
     if (ccsSpinT > 0) {
       let a = Math.min(ccsSpinT, dt);
@@ -510,6 +510,7 @@
       ["tilt", "🤔 เอียงคอ"],
       ["bow", "🙇 โค้ง"],
       ["lie", "🛌 หมอบ"],
+      ["chin", "😪 คางเกย"],
       ["bellyup", "🙃 นอนหงาย"],
       ["howl", "🐺 หอน"],
     ],

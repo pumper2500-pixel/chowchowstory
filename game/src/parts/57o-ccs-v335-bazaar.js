@@ -88,6 +88,7 @@
         let d = T1.find((x) => x.key === dk.slice(4));
         return d?.make ?? null;
       }
+      if (dk.startsWith("wear:") || dk.startsWith("wearset:")) return () => ccsBzOutfit(dk);   // v336: ตู้เสื้อผ้า → น้องใส่ชุดปัจจุบัน + ชิ้นที่เลือก
       // v336: ของสวมที่ในเกมสร้างบนตัวน้อง → สร้างแบบเดียวกันบนหุ่นน้องที่ซ่อนไว้
       let cn = dk.startsWith("cc:") ? dk.slice(3) : dk.startsWith("hat:cc:") ? dk.slice(7) : null;
       if (cn && typeof CCS_HAT327 != "undefined" && CCS_HAT327[cn]) return () => { let r = ccsBzDummy(), g = null; try { g = r && ccsHat327(r, cn, Jg(r)); } catch (e) { console.warn("bz hat", cn, e); } return g || r0(cn, Ok(cn), "center"); };
@@ -121,6 +122,21 @@
   function ccsBzDressed(slot, key) {
     let r = ui(z?.coat && o0[z.coat] ? z.coat : "orange", 0.8);
     try { qk(r, { [slot]: key }); } catch (e) { console.warn("bz dress", e); }
+    return r;
+  }
+  function ccsBzOutfit(dk) {
+    let o = { ...(typeof Ar == "function" ? Ar() : {}) };
+    if (dk.startsWith("wear:none:")) delete o[dk.slice(10)];
+    else if (dk.startsWith("wearset:")) {
+      let e = ccsSets.find((x) => x.id === dk.slice(8)), own = ccsOwnWear();
+      for (let p of e?.need ?? []) { let k = Array.isArray(p) ? p.find((x) => own.includes(x)) ?? p[0] : p; _n[k] && (o[_n[k].slot] = k); }
+    } else {
+      let k = dk.slice(5), sl = _n[k]?.slot;
+      sl && (o[sl] = k);
+      typeof ccsIsFull == "function" && ccsIsFull(k) && o.body === k && delete o.head;
+    }
+    let r = ui(z?.coat && o0[z.coat] ? z.coat : "orange", 0.8);
+    try { qk(r, o); } catch (e) { console.warn("bz outfit", e); }
     return r;
   }
   // ขนาดน้องตามวัย: ใช้สเกลเดียวกันทุกตัว (ตัวโตเชาเชา = สูง 1.25 บนแท่น) ไม่ขยายให้เท่ากัน

@@ -816,6 +816,7 @@ vObj = position;`,
         uFlopP: { value: new Kt(0.5, 0.5, 1, 0) },
         uGnd: { value: new Kt(0, 0, 0, 0) },
         uFlopQ: { value: new Kt(0, 0.08, 0, 0) },
+        uChin: { value: 0 },
         uHeadT: { value: { x: 0, y: 0 } },
         uGreeting: {value:0}, uArmBones:{value:[new Oe(),new Oe(),new Oe()]},
         uPawLift: { value: new Kt(0, 0, 0, 0) },
@@ -1545,7 +1546,7 @@ attribute float aT;
 varying float vFm, vRear;
 #endif
 uniform vec4 uBodyDNA, uChowShape; uniform vec2 uChowEyes;
-uniform float uChow, uPhase, uAmp, uWag, uJaw, uHip, uZF, uZB, uZMid, uTailZ, uTailY, uTailY1, uTailPZ, uNoseY, uNoseZ, uH, uL, uHeadY, uHeadX, uHeadZ, uFrontC, uRearC, uScr, uScrPh, uGal, uFootOn, uPawF, uPuff, uFurLen, uShellK, uFurT, uHX, uTailSep; uniform vec3 uNeck, uFurVel, uTailRoot, uNose3, uEyeL, uEyeR; uniform mat4 uFootM, uArmBones[3]; uniform float uGreeting; uniform vec4 uLegA[4]; uniform float uFlop, uFlopR, uFlopF; uniform vec2 uHeadT; uniform vec4 uFlopP, uGnd, uFlopQ, uPawLift, uHindLift; varying float vGndH; uniform float uShoe3D, uMouthIn; uniform vec4 uHatCut; uniform vec3 uHatC; uniform float uHatHole; uniform float uHatSec[16]; uniform float uGlass, uMuz, uChinF;
+uniform float uChin, uChow, uPhase, uAmp, uWag, uJaw, uHip, uZF, uZB, uZMid, uTailZ, uTailY, uTailY1, uTailPZ, uNoseY, uNoseZ, uH, uL, uHeadY, uHeadX, uHeadZ, uFrontC, uRearC, uScr, uScrPh, uGal, uFootOn, uPawF, uPuff, uFurLen, uShellK, uFurT, uHX, uTailSep; uniform vec3 uNeck, uFurVel, uTailRoot, uNose3, uEyeL, uEyeR; uniform mat4 uFootM, uArmBones[3]; uniform float uGreeting; uniform vec4 uLegA[4]; uniform float uFlop, uFlopR, uFlopF; uniform vec2 uHeadT; uniform vec4 uFlopP, uGnd, uFlopQ, uPawLift, uHindLift; varying float vGndH; uniform float uShoe3D, uMouthIn; uniform vec4 uHatCut; uniform vec3 uHatC; uniform float uHatHole; uniform float uHatSec[16]; uniform float uGlass, uMuz, uChinF;
 uniform float uGlvA, uGlvB, uGlvC, uGlvD, uShoA, uShoB, uShoC, uShoD;
 uniform float uPat, uBlink; uniform vec4 uEarA; uniform vec3 uEarC0, uEarC1;
 uniform vec3 uBelly;
@@ -1980,6 +1981,7 @@ vec3 ccsFoldN(vec3 n, vec4 f) { float c = cos(f.x), s = sin(f.x); return vec3(n.
       }
       if (ccsFq.w > 0.0) { if (ccsWq.w > 0.0) transformed = ccsFoldV(transformed, ccsWq); if (ccsFS < 1.0) transformed = ccsFoldS(transformed, ccsFq); transformed = ccsFoldV(transformed, ccsFq); if (position.z > uZMid) transformed.z += uFlopF * uL * uFlop * ccsFq.w;
         transformed.x += sign(position.x) * (position.z > uZMid ? uFlopP.w : uFlopQ.x) * uL * uFlop * ccsFq.w;
+        if (uChin > 0.001 && position.z > uZMid) transformed.x += sign(position.x) * uChin * uFlop * ccsFq.w * (0.03 * uL + 0.42 * max(transformed.z - ccsFq.z, 0.0));   // v336: นอนคางเกย — ขาหน้ากางเฉียงออกข้าง (ศอกชิดตัว ปลายเท้าห่างออก)
         float gq = dot(uGnd.xyz, uGnd.xyz);   // v167: ขาที่พับวางบนพื้นพอดีเสมอ (ไม่จม ไม่ถูกกดแบน ไม่ลอย) ไม่ว่าตัวจะลดต่ำแค่ไหน
         if (gq > 1e-8) { float hP = dot(uGnd.xyz, vec3(ccsFX, ccsFq.y, ccsFq.z)) + uGnd.w; transformed += uGnd.xyz / gq * (uFlopQ.y - hP) * ccsFq.w * uFlop; }
       }   // v162: พับขาราบ (นอนหมอบ)
@@ -3004,7 +3006,7 @@ vec3 ccsLife(vec3 p){
   }
   // สมองพฤติกรรม (ใช้กับหมา NPC/ในคอก/เพื่อนเดินตาม): สุ่มท่าเมื่อหยุด ตื่นเต้นเมื่อน้องเข้าใกล้
   var ccsLifeAct = [
-    ["look", 3], ["sniff", 3], ["sit", 2.2], ["lie", 1.3], ["bow", 1], ["shake", 0.8], ["bark", 1.1], ["tilt", 1], ["yawn", 0.7], ["scratch", 0.7],
+    ["look", 3], ["sniff", 3], ["sit", 2.2], ["lie", 1.3], ["chin", 0.8], ["bow", 1], ["shake", 0.8], ["bark", 1.1], ["tilt", 1], ["yawn", 0.7], ["scratch", 0.7],
   ];
   function ccsLifeTick(i, e, t) {
     let n = i.life;
@@ -3047,6 +3049,7 @@ vec3 ccsLife(vec3 p){
         ((d.sit = 1), (d.hp = -0.12), (d.hy = c ? f : Math.sin(h * 0.5) * 0.35), (d.wag = c ? 0.5 : 0.1), (d.wagS = 9));
         break;
       case "lie":
+      case "chin":
         ((d.lie = 1), (d.hp = h > 3 ? 0.18 : 0), (d.hy = Math.sin(h * 0.3) * 0.3), (d.wag = 0.05), (d.tu = -0.2));
         break;
       case "bow":
@@ -3087,7 +3090,7 @@ vec3 ccsLife(vec3 p){
     } else if (i.uni && i.M) {
       // หมาที่มีระบบท่าทางอยู่แล้ว (เชาเชา/พุดเดิ้ล): ส่งชื่อท่าให้ระบบเดิม
       let p = i.pose ?? (i.pose = Gy()),
-        m = { look: "look", sniff: "sniff", sit: "sit", lie: "lie", bow: "bow", shake: "shake", bark: "alert", tilt: "tilt", yawn: "yawn", scratch: "scratch", happy: "happy" }[l] ?? "none";
+        m = { look: "look", sniff: "sniff", sit: "sit", lie: "lie", chin: "chin", bow: "bow", shake: "shake", bark: "alert", tilt: "tilt", yawn: "yawn", scratch: "scratch", happy: "happy" }[l] ?? "none";
       s || (p.want !== m && ((p.want = m), (p.t = 0), (p.side = n.side ?? 1)));
       l === "bark" && i.uni.uJaw && (i.uni.uJaw.value = Math.abs(Math.sin(h * 11)) * 1.1);
     }
@@ -3564,9 +3567,12 @@ ${ccsLifeGL}
       hl: 0,
       hr: 0,
       nk: 0,
-      balance: 0, salute:0, sway:0,
+      balance: 0, salute:0, sway:0, chin: 0,
     };
     switch (i) {
+      case "chin":   // v336: นอนคางเกย (หมอบราบ ขาหน้ากาง คางวางพื้น ง่วงตาปรือ)
+        ((n.lie = 1), (n.chin = 1), (n.wag = 0.4), (n.jaw = 0));
+        break;
       case "sit":
         ((n.sit = 1), (n.hx = -0.08), (n.hy = Math.sin(e * 0.7) * 0.25), (n.wag = 4));
         break;
@@ -3800,6 +3806,10 @@ ${ccsLifeGL}
     if(n.chowF)ccsGreetingPose(c,a.want,a.t,a.side);
     ccsAnimPre(n, a, c, e, t);   // v190: หอบ เลียปาก มองกล้อง กระโดด ว่ายน้ำ
     FC && c.lie > 0 && ((c.flop = c.lie), (c.lie = 0), (c.hx = CCS_FLOP.hx + Math.sin(a.t * 0.35) * 0.03), (c.hy = Math.sin(a.t * 0.21) * 0.12 * Math.max(0, Math.sin(a.t * 0.09))));
+    if (FC && a.want === "chin") {   // v336: คางเกย — ค่อย ๆ ง่วง หัวลดต่ำวางคางกับพื้น แล้วเอียงไปข้างหนึ่งช้า ๆ เหมือนกำลังจะหลับ (มีเงยนิด ๆ เป็นพัก)
+      let dz = chowEase(0.6, 5.5, a.t), cy = Math.sin(a.t * 0.23), nod = Math.max(0, Math.sin(a.t * 0.61 + 1.3)) ** 6;
+      ((c.hx = CCS_FLOP.hx + 0.1 * dz + 0.03 * cy - 0.06 * nod * dz), (c.hz = a.side * (0.05 + 0.17 * dz + 0.05 * cy)), (c.hy = a.side * (0.04 + 0.1 * dz) + 0.03 * Math.sin(a.t * 0.17)));
+    }
     for (let C of [
       "flop",
       "sit",
@@ -3824,7 +3834,7 @@ ${ccsLifeGL}
       "hl",
       "hr",
       "balance", "salute", "sway",
-      "nk",
+      "nk", "chin",
     ]) {
       let P = c[C],
         I = C === "shake" || C === "tremble" || C === "pl" || C === "pr" ? Math.min(1, e * 12) : C === "tng" ? Math.min(1, e * 10) : C === "roll" ? Math.min(1, e * 2.2) : C === "flop" ? Math.min(1, e * (P > (l[C] ?? 0) ? 2.4 : 4)) : h;
@@ -3885,8 +3895,9 @@ ${ccsLifeGL}
       ccsTongue(n,amount*opening,yawn?c.tdroop:(n.ccsA?.td??.3),n.ccsA?.ts??0,c.tcurl??0,undefined,yawn?chowEase(.03,.64,c.tng)*opening:0);
     }
     let w = Math.min(1, l.sit + l.lie + l.bow + l.crouch + Math.abs(l.raise) + l.shake + l.tremble + l.bounce + l.roll + (n.chowF ? Math.max(l.hl??0,l.hr??0,l.pl??0,l.pr??0,Math.abs(l.balance??0),Math.abs(l.salute??0)) : 0));
-    s.uHeadT && ((s.uHeadT.value.x = CCS_FLOP.dy * (l.flop ?? 0) - 0.05 * (l.nk ?? 0)), (s.uHeadT.value.y = CCS_FLOP.dz * (l.flop ?? 0) + 0.07 * (l.nk ?? 0)));   // v194: ยืดคอยื่นหัวลงไปกิน/ดื่ม
+    s.uHeadT && ((s.uHeadT.value.x = CCS_FLOP.dy * (l.flop ?? 0) - 0.05 * (l.nk ?? 0) - 0.035 * (l.chin ?? 0) * (l.flop ?? 0)), (s.uHeadT.value.y = CCS_FLOP.dz * (l.flop ?? 0) + 0.07 * (l.nk ?? 0)));   // v194: ยืดคอยื่นหัวลงไปกิน/ดื่ม
     s.uGnd && (i.body.updateMatrix(), r.updateMatrix(), ccsGM.multiplyMatrices(i.body.matrix, r.matrix), s.uGnd.value.set(ccsGM.elements[1], ccsGM.elements[5], ccsGM.elements[9], ccsGM.elements[13]));   // v165: พื้นในพิกัดตัวหมา
+    s.uChin && (s.uChin.value = (l.chin ?? 0) * (l.flop ?? 0));
     s.uFlop && ((s.uFlop.value = l.flop), (s.uFlopR.value = CCS_FLOP.rr), (s.uFlopF.value = CCS_FLOP.pf), s.uFlopP.value.set(CCS_FLOP.yF, CCS_FLOP.yR, CCS_FLOP.sR, CCS_FLOP.sp), ((i.ccsLF = ccsLieFloor(i, l.flop)), s.uFlopQ.value.set(CCS_FLOP.rs, CCS_FLOP.lt + i.ccsLF - 0.012, i.ccsLF, CCS_FLOP.ps)), l.flop > 0.01 && (i.body.position.y += Math.sin(i.t * 1.7) * 0.003 * l.flop));   // หายใจช้า ๆ
     ((s.uFootOn.value = w > 0.002 ? (1 - Math.min(1, l.roll * 1.6)) * (1 - l.flop) : 0),
       (s.uPawF.value = 0.2 * l.lie + 0.09 * l.bow + 0.05 * l.crouch + 0.16 * (l.reach ?? 0)),

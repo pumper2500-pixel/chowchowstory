@@ -106,7 +106,7 @@
         else if (a.k === "food") (ccsCompPose(t.rig, "eat", 3.4), (a.dur = 3.4));
         else if (a.k === "toy" && a.y.ball) (ccsCompPose(t.rig, Math.random() < 0.5 ? "bow" : "search", 0.7), (a.dur = 0.55));   // ลูกบอล: เอาจมูกดุน/ตะปบให้กลิ้งแล้ววิ่งไล่
         else if (a.k === "toy") (ccsCompPose(t.rig, "chewtoy", 2.6), (a.dur = 2.6), (a.n = 1 + Math.floor(Math.random() * 2)), ke("pop"));
-        else if(a.k==="nap")ccsCompPose(t.rig,"sleep",a.dur);
+        else if(a.k==="nap")ccsCompPose(t.rig,Math.random()<.5?"chin":"sleep",a.dur);
         else if (a.k === "greet") (ccsCompPose(t.rig, t.rig.chowMood?.hello??(Math.random() < 0.5 ? "bow" : "happy"), 2), (a.dur = 2), rt("💕", t.pos.clone().setY(1.05), "cool"), ccsDogSay?.("happy"));
       }
     } else if (a.ph === "do") {

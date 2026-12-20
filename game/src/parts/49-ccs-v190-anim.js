@@ -241,7 +241,7 @@
       w = a.want,
       g = i.gait,
       P = Le[0]?.rig === i,
-      calm = !t && (w === "none" || w === "sit" || w === "lie" || w === "look" || w === "wary" || w === "alert");
+      calm = !t && (w === "none" || w === "sit" || w === "lie" || w === "chin" || w === "look" || w === "wary" || w === "alert");
     ((c.tdroop = c.tdroop ?? 1), (c.tside = 0));
     // หอบ: วิ่งมานาน ๆ แล้วหยุด → อ้าปากหอบ แลบลิ้นม่วง (ค่อย ๆ หายเหนื่อย)
     t && g && (g.gal ?? 0) > 0.25 ? (S.pant = Math.min(1, S.pant + e * 0.07 * g.gal)) : (S.pant = Math.max(0, S.pant - e * (t ? 0.02 : 0.04)));   // v193: หอบเฉพาะหลังวิ่งเร็ว · เดิน/ยืนเฉย ๆ ปากปิด ไม่แลบลิ้น
