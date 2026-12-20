@@ -341,7 +341,8 @@
       let k = S.sw;
       let dr = a.want === "drink";   // v202: กดดื่มน้ำตอนลอยน้ำ → ก้มหน้าแตะผิวน้ำ เอาลิ้นตวัดน้ำ (ไม่ถูกท่าว่ายทับ)
       for (let C of ["sit", "lie", "bow", "crouch", "roll", "raise", "pl", "pr", "reach", "hl", "hr", "balance", "salute"]) c[C] *= 1 - k;
-      dr ? ((c.hx = c.hx * (1 - k) + 0.3 * k), (c.nk = 0.6)) : ((c.hx = c.hx * (1 - k) - 0.34 * k), (c.jaw = 0), (c.tng *= 1 - k));   // v202: ว่ายน้ำหุบปาก (หัวพ้นน้ำแบบหมาจริง)
+      let surf = P && typeof ccsTool == "function" && ccsTool("surf") && ccsV280?.surf?.visible;   // v338: ยืนบนกระดาน → หัวตรงปกติ (ไม่เชิดหัวพ้นน้ำแบบตอนว่าย)
+      surf ? 0 : dr ? ((c.hx = c.hx * (1 - k) + 0.3 * k), (c.nk = 0.6)) : ((c.hx = c.hx * (1 - k) - 0.34 * k), (c.jaw = 0), (c.tng *= 1 - k));   // v202: ว่ายน้ำหุบปาก (หัวพ้นน้ำแบบหมาจริง)
       c.wag = 1.5;
     }
     void P;
@@ -376,8 +377,12 @@
         b.position.y += (waterline-Ph)*k/rs;
       }
       let qz = Math.max(0.4, rs / 0.8);
-      ((b.position.y += (Math.min(1.5, Math.max(0, d - 0.42 * qz) / rs) - (sf * qz * Math.min(1, Math.max(0, (d - 0.42 * qz) / (0.14 * qz)))) / rs) * k + Math.sin(i.t * 2.2) * 0.012 * k), (b.rotation.x -= 0.16 * k), (S.swP += e * (t ? 7.5 : 4)));
-      (s.uGal && (s.uGal.value *= 1 - k), k > 0.5 && (s.uPhase.value = S.swP), (s.uAmp.value = s.uAmp.value * (1 - k) + (t ? 0.55 : 0.32) * k));
+      // v338: ยืนบนกระดานโต้คลื่น — ยกตัวจากพื้นทะเลขึ้นมาให้อุ้งเท้าแตะผิวบนของกระดานพอดี
+      //   (เดิมใช้สูตรว่ายน้ำ: ตัวจมใต้ผิวน้ำ 0.42 แล้วยกเพิ่มแค่ 0.15 → ขาจมทะลุกระดาน และน้ำตื้นยิ่งจมลึก)
+      let surfOn = sea && P && ccsTool("surf") && ccsV280?.surf?.visible;
+      if (surfOn) ((b.position.y += ((d + 0.06) / rs) * k + Math.sin(i.t * 2.2) * 0.004 * k), (b.rotation.x += 0.16 * k));
+      ((b.position.y += surfOn ? 0 : (Math.min(1.5, Math.max(0, d - 0.42 * qz) / rs) - (sf * qz * Math.min(1, Math.max(0, (d - 0.42 * qz) / (0.14 * qz)))) / rs) * k + Math.sin(i.t * 2.2) * 0.012 * k), (b.rotation.x -= 0.16 * k), (S.swP += e * (t ? 7.5 : 4)));
+      (s.uGal && (s.uGal.value *= 1 - k), k > 0.5 && (s.uPhase.value = S.swP), (s.uAmp.value = s.uAmp.value * (1 - k) + (surfOn ? 0.04 : t ? 0.55 : 0.32) * k));   // บนกระดานไม่ตะกุยขาว่ายน้ำ
     }
     if (S.air > 0.3 && S.sw < 0.5) {
       let k = Math.max(-1, Math.min(1, (i.ccsJv ?? 0) / 5)),

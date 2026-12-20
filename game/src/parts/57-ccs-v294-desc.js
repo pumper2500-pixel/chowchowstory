@@ -369,6 +369,16 @@
   function ccsDescOf(k) {
     if (!k) return "";
     if (k.startsWith("wear:")) k = k.slice(5);   // v337: ตู้เสื้อผ้า (wear:dw:xxx) ใช้คำบรรยายเดียวกับร้าน
+    if (k.startsWith("fair:") && CCS_DESC[k] == null) try { let f = fairCatalog.find((x) => x[0] === k.slice(5)); if (f) return f[3]; } catch (e) {}   // v338: ของรางวัลงานวัดในทุกแท็บ
+    if (k.startsWith("none:")) return "ถอดของในช่องนี้ออก ให้น้องโชว์ขนฟูธรรมชาติ";
+    if (k.startsWith("wearset:") && typeof ccsSets != "undefined") {   // v338: ชุดเซ็ตในตู้เสื้อผ้า → บอกชิ้นที่ต้องใส่ครบ + โบนัส
+      let e = ccsSets.find((x) => x.id === k.slice(8));
+      if (e) {
+        let nm = (p) => (Array.isArray(p) ? p : [p]).map((q) => (typeof _n != "undefined" && _n[q]?.name) || q).join(" หรือ "),
+          st = Object.entries(e.st ?? {}).map(([a, v]) => (typeof rl != "undefined" && rl[a] ? `${rl[a].n} +${v}` : "")).filter(Boolean).join(" · ");
+        return `${e.n}: ใส่ ${e.need.map(nm).join(" + ")} ครบเซ็ต ได้โบนัส${st ? " " + st : ""} · ${e.d}`;
+      }
+    }
     if (k.startsWith("hat:") && !k.startsWith("hat:cc:") && CCS_DESC[k] == null && CCS_DESC[k.slice(4)] != null) k = k.slice(4);
     if (CCS_DESC[k] == null && CCS_DESC["hat:" + k] != null) k = "hat:" + k;   // ของสวมใส่ชุดแรก (straw, crown, …) ในตู้เสื้อผ้า
     return CCS_DESC[k] ?? (k.startsWith("hat:cc:") ? CCS_DESC[k.slice(4)] : null) ?? (k.startsWith("food:") ? CCS_DESC[k.slice(5)] : null) ?? (k.startsWith("pal:") ? CCS_DESC["dog:" + k.slice(4)] : null) ?? "";

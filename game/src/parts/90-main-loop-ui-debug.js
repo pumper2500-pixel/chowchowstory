@@ -5291,6 +5291,7 @@
           for (let id of ["grocery", "petshop", "clinic", "groom"]) for (let w of g4(id)) if (!seen.has(w.key) && ccsItemKind(w.key)) (seen.add(w.key), add("pk", w.key, { l: w.label }));
           return L;
         },
+        descOf: (k) => ccsDescOf(k),
         descScan: () => {   // v337: ไล่หาของที่ไม่มีคำบรรยาย (ร้านทุกร้าน แคตตาล็อก ของสวมใส่ทุกชิ้น)
           let miss = [], seen = new Set(), chk = (src, k, n) => { if (seen.has(k)) return; seen.add(k); ccsDescOf(k) || miss.push([src, k, n]); };
           for (let s of zn) { try { for (let w of g4(s.def.id)) chk("shop:" + s.def.id, w.key, w.label); } catch (e) {} }

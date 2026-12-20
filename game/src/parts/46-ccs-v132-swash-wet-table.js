@@ -776,6 +776,7 @@
       let top = f.p;
       while (top.parent) top = top.parent;
       if (!top.isScene) continue;
+      if (top !== K) { if (f.vis !== true) { for (const shell of f.list) shell.visible = !0; f.vis = !0; } continue; }   // v338: หุ่นในหน้าร้าน/ตู้เสื้อผ้า (ฉากแยก) ขนฟูเต็มเสมอ · เดิมวัดระยะจากกล้องเกม → ไกลมาก → ปิดชั้นขน หัวเลยเล็กลีบ หมวกดูลอย
       f.p.getWorldPosition(ccsFurW);
       let vis = !ccsFurOff;
       for (let o = f.p; o && vis; o = o.parent) o.visible || (vis = !1);
