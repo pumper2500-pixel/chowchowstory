@@ -7,6 +7,11 @@
     CCS_BZ_MK = {},   // ร้านที่ไม่มีคีย์สินค้ากลาง (ตลาดท่าเรือ) ลงทะเบียนตัวสร้างโมเดลไว้ที่นี่: data-dk → () => Object3D
     ccsBzTabMem = {};
   // หมวดของแถว (ใช้แบ่งแท็บในร้านที่ไม่มีลิงก์หมวดของตัวเอง)
+  // v335: ไอคอนวาดใหม่ของเมนูร้าน (ui/bzt_*.webp แท็บ · ui/bzi_*.webp ไอคอนเล็ก)
+  function ccsBzT(n) { return `<img class="bztimg" src="ui/bzt_${n}.webp" alt="">`; }
+  function ccsBzI(n) { return `<img class="bzi" src="ui/bzi_${n}.webp" alt="">`; }
+  var CCS_BZ_CATPIC = { "*": "all", sell: "sell", mini: "mini", dog: "dog", seed: "seed", tool: "tool", wear: "hat", plush: "plush", toy: "toy", pet: "pet", human: "human", drink: "drink", care: "service", other: "other" };
+  var CCS_BZ_STATPIC = { "🍖": "food", "💧": "water", "💪": "muscle", "⚡": "bolt", "♥": "heart", "❤": "heart", "💖": "heart", "🍀": "luck", "❄": "cold", EXP: "spark", "🎟": "spark" };
   var CCS_BZ_CAT = [
     ["sell", "ขาย / แลก", "💰"], ["mini", "มินิเกม", "🎮"], ["dog", "รับเลี้ยง", "🐶"], ["seed", "เมล็ดพันธุ์", "🌱"], ["tool", "อุปกรณ์", "🧰"],
     ["wear", "แต่งตัว", "🎩"], ["plush", "ตุ๊กตา", "🧸"], ["toy", "ของเล่น ขนม", "🦴"], ["pet", "อาหารน้อง", "🥣"], ["human", "ของกินคน", "🍱"],
@@ -220,7 +225,7 @@
       if (m && !r.querySelector(".bzprice")) {
         let p = document.createElement("span");
         p.className = "bzprice";
-        p.innerHTML = `${(+m[1].replace(/,/g, "")).toLocaleString("en-US")}<i class="bzcoin">💰</i>`;
+        p.innerHTML = `${(+m[1].replace(/,/g, "")).toLocaleString("en-US")}${ccsBzI("coin")}`;
         btn ? r.insertBefore(p, btn) : r.appendChild(p);
         r.dataset.bzprice = m[1];
         let f = sm?.firstChild;
@@ -237,20 +242,20 @@
       cats = [...new Set(rows.map((r) => r.dataset.bzcat))],
       items = mode === "link" ? links.map((x) => ({ l: x.l, ic: x.ic, on: !!x.on, go: x.go })) : [];
     if (mode === "cat") {
-      items.push({ l: "ทั้งหมด", ic: "🛍", id: "*" });
-      if (cats.length > 1) for (let [id, l, ic] of CCS_BZ_CAT) cats.includes(id) && items.push({ l, ic, id });
-      if (!items.length) items.push({ l: "ทั้งหมด", ic: "🛍", id: "*" });
+      items.push({ l: "ทั้งหมด", ic: ccsBzT("all"), id: "*" });
+      if (cats.length > 1) for (let [id, l] of CCS_BZ_CAT) cats.includes(id) && items.push({ l, ic: ccsBzT(CCS_BZ_CATPIC[id] ?? "other"), id });
+      if (!items.length) items.push({ l: "ทั้งหมด", ic: ccsBzT("all"), id: "*" });
       let mem = ccsBzTabMem[title];
       (items.find((x) => x.id === mem) ?? items[0]).on = !0;
     }
-    items.length || items.push({ l: "ทั้งหมด", ic: "🛍", on: !0 });
+    items.length || items.push({ l: "ทั้งหมด", ic: ccsBzT("all"), on: !0 });
     items.some((x) => x.on) || (items[0].on = !0);
     tabs.innerHTML = `<span class="bzkey">LB<i>Q</i></span>${items.map((x, i) => `<div class="bztab${x.on ? " on" : ""}" data-bzt="${i}" title="${x.l}"><span class="bzti">${x.ic}</span><span class="bztl">${x.l}</span></div>`).join("")}<span class="bzkey">RB<i>E</i></span>`;
     L.append(tabs, list);
     // ฝั่งขวา
     let Rp = document.createElement("div");
     Rp.className = "bzright";
-    Rp.innerHTML = `<div class="bzname"></div><div class="bzstage"><div class="bzpic"></div><span class="bzdrag">🖱 ลากเพื่อหมุน</span></div><div class="bzinfo"></div><div class="bzdesc"></div>`;
+    Rp.innerHTML = `<div class="bzname"></div><div class="bzstage"><div class="bzpic"></div><span class="bzdrag">${ccsBzI("rotate")} ลากเพื่อหมุน</span></div><div class="bzinfo"></div><div class="bzdesc"></div>`;
     let foot = document.createElement("div");
     foot.className = "bzfoot";
     foot.innerHTML = `<span class="bzhint"><b>↑↓</b> เลือก · <b>LB RB</b> / <b>Q E</b> เปลี่ยนหมวด</span><div class="bzbtn bzquit"><b>Ⓑ</b> ปิด <small>Esc</small></div><div class="bzbtn bzok"><b>Ⓐ</b> <span class="bzokt">ซื้อ</span> <small>Enter</small></div>`;
@@ -264,9 +269,9 @@
     // ทับเงิน: หัวหน้าต่าง
     let money = document.createElement("span");
     money.className = "bzmoney";
-    money.innerHTML = `<i class="bzcoin">💰</i>${ccsMoneyTxt()}`;
+    money.innerHTML = `${ccsBzI("coin")}${ccsMoneyTxt()}`;
     yk.querySelector(".bzmoney")?.remove();
-    yk.innerHTML = `<span class="bzbag">🛍</span>${title}`;
+    yk.innerHTML = `<span class="bzbag">${ccsBzI("sign")}</span>${title}`;
     yk.parentElement.querySelector(".bzmoney")?.remove();
     yk.after(money);
     ccsIcoDOM(tabs);
@@ -296,11 +301,11 @@
         Rp.querySelector(".bzpic").innerHTML = has ? "" : r.querySelector(".ic")?.innerHTML ?? "";
         let price = r.dataset.bzprice,
           rowsH = [];
-        price && rowsH.push(`<div><span>💰 ราคา</span><b>${(+price.replace(/,/g, "")).toLocaleString("en-US")} <i class="bzcoin">💰</i></b></div>`);
-        stats.length && rowsH.push(`<div><span>${stats[0][2] ? "✨ ค่าสถานะเมื่อใส่" : "✨ ค่าพลังที่ได้"}</span><b class="bzstats">${stats.map(([v, ic, w]) => `<em>${ic} ${((w ? CCS_BZ_WSTAT : CCS_BZ_STAT).find((s) => s[0] === ic) ?? ["", ""])[1]} ${v}</em>`).join("")}</b></div>`);
-        cnt && rowsH.push(`<div><span>🎒 มีอยู่</span><b>${cnt.replace(/^🎒\s*/, "")}</b></div>`);
-        /มีแล้ว/.test(sm) && !cnt && rowsH.push(`<div><span>🎒 มีอยู่</span><b>✅ มีแล้ว</b></div>`);
-        rest && rowsH.push(`<div class="bznote"><span>📌 รายละเอียด</span><b>${rest}</b></div>`);
+        price && rowsH.push(`<div><span>${ccsBzI("coin")} ราคา</span><b>${(+price.replace(/,/g, "")).toLocaleString("en-US")} ${ccsBzI("coin")}</b></div>`);
+        stats.length && rowsH.push(`<div><span>${ccsBzI("spark")} ${stats[0][2] ? "ค่าสถานะเมื่อใส่" : "ค่าพลังที่ได้"}</span><b class="bzstats">${stats.map(([v, ic, w]) => `<em>${CCS_BZ_STATPIC[ic] ? ccsBzI(CCS_BZ_STATPIC[ic]) : ic} ${((w ? CCS_BZ_WSTAT : CCS_BZ_STAT).find((s) => s[0] === ic) ?? ["", ""])[1]} ${v}</em>`).join("")}</b></div>`);
+        cnt && rowsH.push(`<div><span>${ccsBzI("bag")} มีอยู่</span><b>${cnt.replace(/^🎒\s*/, "")}</b></div>`);
+        /มีแล้ว/.test(sm) && !cnt && rowsH.push(`<div><span>${ccsBzI("bag")} มีอยู่</span><b>✅ มีแล้ว</b></div>`);
+        rest && rowsH.push(`<div class="bznote"><span>${ccsBzI("pin")} รายละเอียด</span><b>${rest}</b></div>`);
         let inf = Rp.querySelector(".bzinfo");
         inf.innerHTML = rowsH.join("");
         let ds = Rp.querySelector(".bzdesc");
@@ -394,19 +399,17 @@
   function ccsBzPetLinks(on) {
     let sh = ccsBzShop("petshop");
     return sh ? [
-      { l: "รับเลี้ยง", ic: "🐶", on: on === "adopt", go: () => gb(sh) },
-      { l: "ของเล่น ตุ๊กตา ขนม", ic: "🧸", on: on === "toys", go: () => v1(sh, !0) },
-      { l: "อาหารแมว", ic: "🐱", on: on === "cat", go: () => ccsCatFoodShop(() => gb(sh)) },
+      { l: "รับเลี้ยง", ic: ccsBzT("dog"), on: on === "adopt", go: () => gb(sh) },
+      { l: "ของเล่น ตุ๊กตา ขนม", ic: ccsBzT("plushtoy"), on: on === "toys", go: () => v1(sh, !0) },
+      { l: "อาหารแมว", ic: ccsBzT("cat"), on: on === "cat", go: () => ccsCatFoodShop(() => gb(sh)) },
     ] : [];
   }
   function ccsBzGroomLinks(on) {
     let sh = ccsBzShop("groom");
     if (!sh) return [];
-    let L = [{ l: "บริการ & ขายดี", ic: "✂️", on: on === "shop", go: () => v1(sh) }];
+    let L = [{ l: "บริการ & ขายดี", ic: ccsBzT("care"), on: on === "shop", go: () => v1(sh) }];
     if (typeof mr == "function" && mr())
-      for (let [c, l] of [["Hat", "🎩 หมวก"], ["Glasses", "👓 แว่น"], ["face", "🥸 หน้า"], ["neck", "🦮 ปลอกคอ"], ["body", "👕 เสื้อ"], ["feet", "👟 รองเท้า"]]) {
-        let [ic, ...t] = l.split(" ");
-        L.push({ l: t.join(" "), ic, on: on === c, go: () => ((qc = c), OE()) });
-      }
+      for (let [c, l, p] of [["Hat", "หมวก", "hat"], ["Glasses", "แว่น", "glasses"], ["face", "หน้า", "face"], ["neck", "ปลอกคอ", "neck"], ["body", "เสื้อ", "body"], ["feet", "รองเท้า", "feet"]])
+        L.push({ l, ic: ccsBzT(p), on: on === c, go: () => ((qc = c), OE()) });
     return L;
   }

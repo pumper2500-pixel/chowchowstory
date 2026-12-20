@@ -228,7 +228,8 @@
   function ccsMiniRowsHTML() {
     let r = (id, ic, n, d) => {
       let left = Math.max(0, CCS_MINI_PAY_PER_DAY - ccsMiniPlays(id)), best = z.miniBest?.[id] ?? 0;
-      return `<div class="row"><span class="ic"><span class="emo">${ic}</span></span><div><b>${n}</b><small>${d} · สถิติ ${best} · วันนี้ได้เงินอีก ${left} รอบ</small></div><button data-mini="${id}">เล่น</button></div>`;
+      let pic = { catch: "bz_mini_fruit", sort: "bz_mini_shelf" }[id];   // v335: ไอคอนวาดใหม่
+      return `<div class="row"><span class="ic">${pic ? `<img class="shoppic" src="ui/${pic}.webp" alt="">` : `<span class="emo">${ic}</span>`}</span><div><b>${n}</b><small>${d} · สถิติ ${best} · วันนี้ได้เงินอีก ${left} รอบ</small></div><button data-mini="${id}">เล่น</button></div>`;
     };
     return (
       r("catch", "🧺", "มินิเกม: รับผักผลไม้ให้น้อง", "45 วิ · รับของที่น้องกินได้ หลบองุ่น หัวหอม ช็อกโกแลต · ได้สูงสุด 150💰") +
