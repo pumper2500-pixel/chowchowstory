@@ -1303,7 +1303,7 @@
         r[gr].scrollIntoView({block:"nearest"});
       }
       // v286: กล่องที่เลื่อนได้ของเมนู (แผงร้าน/กิจกรรม/เมนู ☰) — ให้จอยเลื่อนลงได้สุดทุกเมนู
-      let box = (() => {
+      let box = (Ea.__bzTab && C0() && Ea.querySelector(".bzlist")) || (() => {   // v335: ร้านเต็มจอ สติ๊กขวาเลื่อนรายการสินค้า
           let el = (gr >= 0 && r[gr]) || (C0() ? document.getElementById("pbody") : document.getElementById("more"));
           for (; el && el !== document.body; el = el.parentElement) {
             let cs = getComputedStyle(el);
@@ -1342,6 +1342,7 @@
       // สติ๊กขวาขึ้น/ลง = เลื่อนหน้าเมนูอิสระ · LB/RB = เลื่อนทีละหน้า
       let ry = t(e.axes[3] ?? 0);
       box && Math.abs(ry) > 0.25 && (box.scrollTop += ry * 14);
+      Ea.__bzTab && C0() && typeof ccsBzV != "undefined" && ccsBzV && Math.abs(t(e.axes[2] ?? 0)) > 0.25 && (ccsBzV.yaw += t(e.axes[2] ?? 0) * 0.06);   // v335: สติ๊กขวาซ้าย-ขวา หมุนโมเดล 3D
       Ea.__bzTab && C0() ? (s(5) && Ea.__bzTab(1), s(4) && Ea.__bzTab(-1)) :   // v335: ร้านเต็มจอ LB/RB = เปลี่ยนหมวด
       box && (s(5) && box.scrollBy({ top: box.clientHeight * 0.8, behavior: "smooth" }), s(4) && box.scrollBy({ top: -box.clientHeight * 0.8, behavior: "smooth" }));
       (s(13) && a(1),
@@ -1372,7 +1373,8 @@
       !(C0() || ccsMoreOpen()) && s(5) && it("zin").click(),
       (xE = (e.buttons[7]?.value ?? 0) > 0.35),
       s(10) && O4(!A1),
-      (C0() && Ea.querySelector("[data-harbor-music]")) ? {lx:0,ly:0,rx:0,ry:0} : { lx: t(e.axes[0] ?? 0), ly: t(e.axes[1] ?? 0), rx: t(e.axes[2] ?? 0), ry: t(e.axes[3] ?? 0) }
+      // v335: เปิดเมนู/ร้านอยู่ → สติ๊กใช้กับเมนูอย่างเดียว ไม่ส่งไปหมุนกล้อง/เดิน (เดิมสติ๊กขวาเลื่อนรายการแล้วกล้องหมุนตาม) · ตู้เสื้อผ้ายังหมุนกล้องรอบน้องได้
+      ((C0() && !js.classList.contains("dress")) || ccsMoreOpen()) ? {lx:0,ly:0,rx:0,ry:0} : { lx: t(e.axes[0] ?? 0), ly: t(e.axes[1] ?? 0), rx: t(e.axes[2] ?? 0), ry: t(e.axes[3] ?? 0) }
     );
   }
   function qs() {

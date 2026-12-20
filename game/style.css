@@ -720,7 +720,8 @@ body.minigame>*:not(#miniGame):not(#app):not(script){visibility:hidden!important
 .bzinfo .bzcoin{font-style:normal}
 .bzinfo .bznote b{font-weight:500;font-size:clamp(12.5px,1.05vw,15px);text-align:left;justify-content:flex-start}
 .bzstats em{font-style:normal;padding:2px 10px;border-radius:99px;background:#e4f5dc;border:2px solid #9fd38a;color:#2e6a1c;font-size:.92em}
-.bzdesc{flex:none;margin-top:10px;padding:10px 14px;border-radius:14px;background:#fff6e2;border:2px dashed #e2c38f;font:400 clamp(13.5px,1.15vw,16.5px)/1.6 Mitr,sans-serif;color:#4b2c10}
+.bzdesc{position:relative;flex:none;margin-top:16px;padding:16px 18px 12px;border-radius:16px;background:linear-gradient(135deg,#fff3a6,#ffd45c);border:3px solid #f08a24;box-shadow:0 4px 0 #c9651a,0 0 0 4px #fff7d6 inset;font:600 clamp(14.5px,1.25vw,18px)/1.6 Mitr,sans-serif;color:#4a2200}
+.bzdesc::before{content:"💬 คำบรรยาย";position:absolute;left:14px;top:-13px;padding:2px 12px;border-radius:99px;background:#f0592a;border:2px solid #fff;color:#fff;font:700 12.5px/1.5 Mitr,sans-serif;box-shadow:0 2px 0 #b2391a}
 .bzfoot{flex:none;display:flex;align-items:center;justify-content:flex-end;gap:12px;padding:10px 4px 0}
 .bzhint{margin-right:auto;font:500 13px Mitr,sans-serif;color:#7a5428}
 .bzhint b{padding:1px 7px;border-radius:7px;background:#fff6e2;border:1.5px solid #d8bd8a}
