@@ -468,8 +468,8 @@
       },price,()=>{const f=ccsFoodFn("st:"+name);return f?f():null});
     }
     if(i===1){
-      add(marketIcon("fair",0),"ตักปลา","5 💰 · อ่างปลา 3D · กดค้างจุ่มสวิง ปล่อยยกปลา กระดาษเปื่อยได้ ปลาทองยักษ์ 5 ใบ!","เล่น",()=>harborPlay(false),5);
-      add(marketIcon("fair",1),"ปาลูกโป่ง","5 💰 · ซุ้ม 3D · 6 ดอก · กดค้างชาร์จแรง เล็งเผื่อลม ลูกทอง 3 ใบ ระวังลูกดำ","เล่น",()=>harborPlay(true),5);
+      add('<img class="shoppic" src="ui/bz_fair_scoop.webp" alt="">',"ตักปลา","5 💰 · อ่างปลา 3D · กดค้างจุ่มสวิง ปล่อยยกปลา กระดาษเปื่อยได้ ปลาทองยักษ์ 5 ใบ!","เล่น",()=>harborPlay(false),5);
+      add('<img class="shoppic" src="ui/bz_fair_dart.webp" alt="">',"ปาลูกโป่ง","5 💰 · ซุ้ม 3D · 6 ดอก · กดค้างชาร์จแรง เล็งเผื่อลม ลูกทอง 3 ใบ ระวังลูกดำ","เล่น",()=>harborPlay(true),5);
       add('<img class="shoppic" src="ui/menu_plushbook.webp" alt="">',"ของรางวัลงานวัด","มี "+(z.marketTickets??0)+" ใบ · สะสมตั๋วจากทั้งสองเกมเพื่อแลกของรางวัลพิเศษ","แลก",()=>fairMenu(true));
     }
     if(i===2){
