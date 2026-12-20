@@ -40,10 +40,37 @@
     for (let n of el.childNodes) s += n.nodeType === 3 ? n.data : n.nodeType === 1 ? (n.matches("i.e3w") ? n.getAttribute("aria-label") ?? "" : n.matches("img") ? "" : ccsBzTxt(n)) : "";
     return s;
   }
+  // v335: โมเดล GLB ชุด m335 ที่พี่ปั๊มส่งมา (18 ชิ้นที่เดิมไม่มีโมเดล) · โหลดตอนเลือกครั้งแรก แล้วเก็บไว้ใช้ซ้ำ
+  //   ในไฟล์มีฐานกลมของตัวเอง (โหนด Pedestal) → เอาออก ใช้ฐานของหน้าร้านแทน
+  var CCS_BZ_GLB = {
+    "st:หญ้าทะเลสด": 1, "st:แซลมอนทั้งตัว (เหยื่อออร์กา)": 2, "st:ปลาหมึกสด (เหยื่อวาฬนำร่อง)": 3, "st:ปลาซาร์ดีนสด (เหยื่อโลมา)": 4,
+    "st:หมึกยักษ์ (เหยื่อวาฬสเปิร์ม)": 5, "sell:ing:shell": 6, "sell:ing:kelp": 7, "sell:ing:pearl": 8, vaccine: 9, checkup: 10, bath: 11,
+    "mini:catch": 12, "mini:sort": 13, "sell:egg": 14, "trade:egg": 15, "market:1:0": 16, "market:1:1": 17, "market:1:2": 18,
+  };
+  var ccsBzGlbC = new Map();
+  function ccsBzGlb(n, dk) {
+    let c = ccsBzGlbC.get(n);
+    if (c?.scene) return c.scene.clone(!0);
+    if (!c) {
+      c = {};
+      ccsBzGlbC.set(n, c);
+      Po(`/farm/m335/m335_${String(n).padStart(2, "0")}.glb`)
+        .then((g) => {
+          let s = g.scene;
+          s.getObjectByName("Pedestal")?.removeFromParent();
+          c.scene = s;
+          // ยังเลือกชิ้นนี้อยู่ → วาดใหม่ด้วยโมเดลจริง
+          ccsBzV && ccsBzV.key === dk && ((ccsBzV.key = null), Ea.__bzRefresh?.());
+        })
+        .catch((e) => (console.warn("m335", n, e), ccsBzGlbC.delete(n)));
+    }
+    return null;   // ระหว่างโหลดแสดงรูปไอคอนไปก่อน
+  }
   // ตัวสร้างโมเดล 3D ของจริงในเกมของคีย์นี้ (ตัวเดียวกับที่น้องคาบ/วาง/สวม)
   function ccsBzMake(dk) {
     if (!dk) return null;
     if (CCS_BZ_MK[dk]) return CCS_BZ_MK[dk];
+    if (CCS_BZ_GLB[dk]) return () => ccsBzGlb(CCS_BZ_GLB[dk], dk);
     if (dk.startsWith("vm:")) dk = dk.slice(3);   // ตู้กดน้ำ: คีย์เดียวกับของที่น้องคาบ
     try {
       if (dk.startsWith("dog:") || dk.startsWith("pal:")) {
@@ -357,6 +384,7 @@
       items.length > 1 && tabGo(n);
     };
     root.__bzMove = selBy;
+    root.__bzRefresh = () => cur && sel(cur, !0);
     root.__bzOk = () => {
       let b = cur?.querySelector("button");
       b && !b.disabled ? b.click() : ke("nope");
