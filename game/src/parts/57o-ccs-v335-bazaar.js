@@ -90,7 +90,7 @@
         let d = T1.find((x) => x.key === dk.slice(4));
         return d?.make ?? null;
       }
-      if (dk.startsWith("wear:") || dk.startsWith("wearset:")) return () => ccsBzOutfit(dk);   // v336: ตู้เสื้อผ้า → น้องใส่ชุดปัจจุบัน + ชิ้นที่เลือก
+      if (dk.startsWith("wear:") || dk.startsWith("wearset:") || dk.startsWith("wearrgb:")) return () => ccsBzOutfit(dk);   // v336: ตู้เสื้อผ้า → น้องใส่ชุดปัจจุบัน + ชิ้นที่เลือก
       // v336: ของสวมที่ในเกมสร้างบนตัวน้อง → สร้างแบบเดียวกันบนหุ่นน้องที่ซ่อนไว้
       let cn = dk.startsWith("cc:") ? dk.slice(3) : dk.startsWith("hat:cc:") ? dk.slice(7) : null;
       if (cn && typeof CCS_HAT327 != "undefined" && CCS_HAT327[cn]) return () => { let r = ccsBzDummy(), g = null; try { g = r && ccsHat327(r, cn, Jg(r)); } catch (e) { console.warn("bz hat", cn, e); } return g || r0(cn, Ok(cn), "center"); };
@@ -128,7 +128,12 @@
   }
   function ccsBzOutfit(dk) {
     let o = { ...(typeof Ar == "function" ? Ar() : {}) };
-    if (dk.startsWith("wear:none:")) delete o[dk.slice(10)];
+    if (dk === "wearrgb:gamer") {   // v340: แท็บไฟ RGB → ใส่หมวก+เสื้อเกมเมอร์ที่มี ทับชุดปัจจุบัน
+      let own = typeof ccsOwnWear == "function" ? ccsOwnWear() : [];
+      own.includes("cc:Hat_RGB_Gamer") && (o.head = "cc:Hat_RGB_Gamer");
+      own.includes("dw:rgb_gamer") && (o.body = "dw:rgb_gamer");
+    } else if (dk === "wearrgb:collar") o.neck = "fair:collar";
+    else if (dk.startsWith("wear:none:")) delete o[dk.slice(10)];
     else if (dk.startsWith("wearset:")) {
       let e = ccsSets.find((x) => x.id === dk.slice(8)), own = ccsOwnWear();
       for (let p of e?.need ?? []) { let k = Array.isArray(p) ? p.find((x) => own.includes(x)) ?? p[0] : p; _n[k] && (o[_n[k].slot] = k); }
@@ -374,10 +379,11 @@
         if (!r) return;
         cur = r;
         nav.forEach((q) => q.classList.toggle("dsel", q === r));
-        let fr = r.matches("button"), k = fr ? "" : r.dataset.dk ?? "",
-          nm = fr ? (r.dataset.bzn ?? r.querySelector("b,.trch")?.textContent ?? r.textContent).trim().slice(0, 40) : ccsBzTxt(r.querySelector("b")).trim(),
-          sm = fr ? "" : ccsBzTxt(r.querySelector("small")),
-          btn = fr ? r : r.querySelector("button"),
+        let rg = r.matches("button") && r.closest("[data-rgbprev]"),   // v340: ปุ่มไฟ RGB → จอขวาค้างที่กลุ่มไฟนั้น
+          fr = r.matches("button") && !rg, k = rg ? rg.dataset.rgbprev : fr ? "" : r.dataset.dk ?? "",
+          nm = rg ? "💡 " + (rg.dataset.rgbname ?? "") : fr ? (r.dataset.bzn ?? r.querySelector("b,.trch")?.textContent ?? r.textContent).trim().slice(0, 40) : ccsBzTxt(r.querySelector("b")).trim(),
+          sm = fr || rg ? "" : ccsBzTxt(r.querySelector("small")),
+          btn = fr || rg ? r : r.querySelector("button"),
           desc = fr ? r.dataset.bzd ?? r.title ?? "" : typeof ccsDescOf == "function" ? ccsDescOf(k) : "",
           cnt = typeof ccsDescCount == "function" && k ? ccsDescCount(k) : "",
           stats = [],
@@ -408,7 +414,7 @@
         ccsIcoDOM(inf);
         let ok = foot.querySelector(".bzok");
         ok.classList.toggle("off", !btn || btn.disabled);
-        foot.querySelector(".bzokt").textContent = fr ? r.dataset.bzok ?? "เลือก" : btn ? btn.textContent.trim() || "ซื้อ" : "—";
+        foot.querySelector(".bzokt").textContent = fr || rg ? r.dataset.bzok ?? "เลือก" : btn ? btn.textContent.trim() || "ซื้อ" : "—";
         keep || (typeof ccsDescSel != "undefined" && (ccsDescSel[title] = k));
         ccsBzKick();
       },
@@ -467,11 +473,13 @@
       r.addEventListener("pointerenter", (e) => e.pointerType === "mouse" && sel(r));
       r.addEventListener("focusin", () => sel(r));
     }
+    // v340: ปุ่มไฟ RGB (แท็บไฟ RGB ในตู้เสื้อผ้า) → กด/ชี้แล้วจอขวาโชว์น้องใส่ชุดไฟกลุ่มนั้น
+    nav.forEach((b) => b.matches("button") && b.closest("[data-rgbprev]") && (b.addEventListener("click", () => sel(b, !0)), b.addEventListener("pointerenter", (e) => e.pointerType === "mouse" && cur !== b && sel(b, !0))));
     let active = items.find((x) => x.on);
     mode === "cat" && active?.id && active.id !== "*" ? filter(active.id) : 0;
     let mem = typeof ccsDescSel != "undefined" ? ccsDescSel[title] : null,
       v = vis();
-    sel(v.find((r) => r.dataset.dk && r.dataset.dk === mem) ?? v[0] ?? rows[0], !0);
+    sel(v.find((r) => r.dataset.dk && r.dataset.dk === mem) ?? v.find((r) => r.matches(".row")) ?? v[0] ?? rows[0], !0);   // v340: เปิดหน้า → เลือกแถวแรก (ไม่ใช่ปุ่ม "ถอดทั้งหมด")
     cur?.scrollIntoView({ block: "nearest" });
     ccsBzKick();
   }

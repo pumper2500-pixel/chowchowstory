@@ -370,6 +370,7 @@
     if (!k) return "";
     if (k.startsWith("wear:")) k = k.slice(5);   // v337: ตู้เสื้อผ้า (wear:dw:xxx) ใช้คำบรรยายเดียวกับร้าน
     if (k.startsWith("fair:") && CCS_DESC[k] == null) try { let f = fairCatalog.find((x) => x[0] === k.slice(5)); if (f) return f[3]; } catch (e) {}   // v338: ของรางวัลงานวัดในทุกแท็บ
+    if (k.startsWith("wearrgb:")) return "เลือกเอฟเฟกต์ไฟ 20 แบบและสีหลักได้ทางซ้าย น้องใส่ให้ดูตรงนี้ ไฟเปลี่ยนทันทีทั้งในจอนี้และในเกม";   // v340: แท็บไฟ RGB
     if (k.startsWith("none:")) return "ถอดของในช่องนี้ออก ให้น้องโชว์ขนฟูธรรมชาติ";
     if (k.startsWith("wearset:") && typeof ccsSets != "undefined") {   // v338: ชุดเซ็ตในตู้เสื้อผ้า → บอกชิ้นที่ต้องใส่ครบ + โบนัส
       let e = ccsSets.find((x) => x.id === k.slice(8));

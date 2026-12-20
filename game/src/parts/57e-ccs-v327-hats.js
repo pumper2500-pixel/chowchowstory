@@ -87,8 +87,9 @@
     g.add(edge);
     return ((g.userData.R = R), g);
   }
-  function ccs327Strap(R, mat, w) {   // สายรัดคาง
-    let pts = [ccs327On(R, -1.45, 1.75), new H(-R * 0.45, -R * 0.62, R * 0.25), new H(0, -R * 0.72, R * 0.32), new H(R * 0.45, -R * 0.62, R * 0.25), ccs327On(R, 1.45, 1.75)];
+  function ccs327Strap(R, mat, w, low) {   // สายรัดคาง · low = [ข้าง, ใต้คาง] ในกรอบของหมวก (v340: หมวกที่เอียงมาก ส่งจุดใต้คางเอง)
+    let [a, b] = low ?? [[0.45, -0.62, 0.25], [0, -0.72, 0.32]],
+      pts = [ccs327On(R, -1.45, 1.75), new H(-R * a[0], R * a[1], R * a[2]), new H(R * b[0], R * b[1], R * b[2]), new H(R * a[0], R * a[1], R * a[2]), ccs327On(R, 1.45, 1.75)];
     return new R_(new Yi(new Xi(pts), 24, R * (w ?? 0.025), 6, !1), mat);
   }
   // แว่นนักบิน: กรอบทองเหลือง 2 เลนส์ สะพานหนัง สายรัดรอบหัว

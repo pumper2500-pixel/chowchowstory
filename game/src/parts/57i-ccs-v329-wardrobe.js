@@ -175,9 +175,27 @@
     let ring = z.fair?.ring?.on ? `<div class="w9chip has" data-w9go="fair"><span class="w9ci"><img class="w9img" src="${ccsUiPic("fair_ring")}" alt=""></span><span class="w9cl"><b>ห่วงยาง</b><small>ห่วงยางเรืองแสง</small></span><button class="w9x" data-w9ring="1" title="ถอด">✕</button></div>` : "";
     return `<div class="w9wear"><div class="w9wh"><b>กำลังใส่</b><button class="w9all" data-w9clear="1">ถอดทั้งหมด</button></div><div class="w9chips">${chips}${ring}</div></div>`;
   }
-  function ccsW329Rgb(k, title) {
+  // v340: ปรับไฟ RGB แยกเป็นแท็บของตัวเอง (เดิมแผงไฟต่อท้ายรายการหมวก/เสื้อ/ปลอกคอ → เลื่อนลงมาแล้วซ้อนกับรายการ
+  //   และพอกดเลือกไฟ จอขวาไปโชว์หมวก/เสื้อตัวอื่นแทน) · แต่ละกลุ่มไฟมีแถวพรีวิวของตัวเอง กดปุ่มไฟแล้วจอขวาค้างที่กลุ่มนั้น
+  function ccsW329RgbGroups() {
+    let own = typeof ccsOwnWear == "function" ? ccsOwnWear() : [], has = (k) => (typeof WA != "undefined" && WA) || z.fair?.[k], g = [];
+    (own.includes("cc:Hat_RGB_Gamer") || own.includes("dw:rgb_gamer")) && g.push(["gamer", "ชุดเกมเมอร์ RGB", "หมวก + เสื้อเกมเมอร์ ใช้ไฟชุดเดียวกัน", "wearrgb:gamer", ccsWearPic(own.includes("cc:Hat_RGB_Gamer") ? "cc:Hat_RGB_Gamer" : "dw:rgb_gamer")]);
+    has("collar") && g.push(["collar", "ปลอกคอ RGB", "ปลอกคอไฟจากงานวัด", "wearrgb:collar", ccsUiPic("fair_collar")]);
+    has("ring") && g.push(["ring", "ห่วงยางเรืองแสง", "ห่วงยางไฟจากงานวัด", "fair:ring", ccsUiPic("fair_ring")]);
+    return g;
+  }
+  function ccsW329Tabs() { return ccsW329RgbGroups().length ? [...CCS_W329_TABS, ["rgb", "💡 ไฟ RGB"]] : CCS_W329_TABS; }
+  function ccsW329RgbTab() {
+    let gs = ccsW329RgbGroups(), nm = (id) => CCS_RGB_FX.find((f) => f[0] === id)?.[2] ?? id;
+    typeof fairModel == "function" && typeof CCS_BZ_MK != "undefined" && (CCS_BZ_MK["fair:ring"] = () => fairModel("ring"));
+    return gs.map(([k, title, sub, dk, pic]) => {
+      let c = ccsRgbCfg(k);
+      return `<div class="row" data-dk="${dk}"><span class="ic">${pic ? `<img class="shoppic" src="${pic}" alt="">` : "💡"}</span><div><b>💡 ${title}</b><small>${sub} · ตอนนี้: ${nm(c.fx)}</small></div></div>${ccsW329Rgb(k, title, dk)}`;
+    }).join("") || '<p class="note">ยังไม่มีของที่มีไฟ RGB</p>';
+  }
+  function ccsW329Rgb(k, title, prev) {
     let c = ccsRgbCfg(k);
-    return `<div class="w9rgb" data-rgbk="${k}"><h4 class="qh">💡 ไฟ RGB · ${title}</h4>
+    return `<div class="w9rgb" data-rgbk="${k}"${prev ? ` data-rgbprev="${prev}" data-rgbname="${title}"` : ""}><h4 class="qh">💡 ไฟ RGB · ${title}</h4>
       <div class="w9fx">${CCS_RGB_FX.map(([id, en, th]) => `<button class="${c.fx === id ? "on" : ""}" data-rgbfx="${id}"><b>${en}</b><small>${th}</small></button>`).join("")}</div>
       <div class="w9col">${CCS_RGB_COL.map((h) => `<button class="${c.col === h ? "on" : ""}" data-rgbcol="${h}" style="background:#${h.toString(16).padStart(6, "0")}"></button>`).join("")}</div>
       <p class="note">สีหลักใช้กับ Static · Breath · Ripple · Gradient · Comet · Sparkle · Strobe · Dual · Heartbeat · Meteor · Candy · Neon · Chase</p></div>`;
@@ -195,6 +213,8 @@
           return `<button class="w9set${ok ? " ok" : ""}" data-w9set="${e.id}"><span class="w9sp">${pcs.map((p) => `<span class="${own.includes(p) || Object.entries(CCS_FULL_HEAD329).some(([b, h]) => h === p && own.includes(b)) ? "" : "miss"}">${_n[p] ? ccsW329Pic(p, "w9img") : ""}</span>`).join("")}</span>
             <span class="w9sl"><b>${e.ic} ${e.n} ${ok ? "✅" : `(${hv}/${e.need.length})`}</b><small>${e.d}</small></span></button>`;
         }).join("")}`;
+    } else if (tab === "rgb") {
+      html = ccsW329RgbTab();
     } else if (tab === "fair") {
       let has = (k) => WA || z.fair?.[k];
       html = `${fairCatalog.map(([k, name, cost, desc]) => {
@@ -205,15 +225,14 @@
         return `<div class="row${on ? " w9won" : ""}" data-dk="${k === "hat" || k === "collar" ? "wear:fair:" + k : "fair:" + k}"><span class="ic"><img class="shoppic" src="${ccsUiPic("fair_" + k)}" alt=""></span><div><b>${name}</b><small>${on ? "✅ ใส่อยู่ · " : owned ? "" : "ยังไม่มี · "}${desc}</small></div><button data-fair="${k}" ${owned ? "" : "disabled"}>${sub}</button></div>`;
       }).join("")}
       <p class="note">🎟 สะสม ${z.marketTickets ?? 0} ใบ · ของที่ยังไม่มีแลกได้ที่ซุ้มเกมงานวัด 18–24 น. · หมวกปลาทองใส่แทนหมวก ปลอกคอ RGB ใส่แทนปลอกคอ</p>
-      ${has("collar") ? ccsW329Rgb("collar", "ปลอกคอ RGB") : ""}${has("ring") ? ccsW329Rgb("ring", "ห่วงยางเรืองแสง") : ""}
+      ${has("collar") || has("ring") ? '<p class="note">💡 ปรับเอฟเฟกต์ไฟปลอกคอ/ห่วงยางได้ที่แท็บ "ไฟ RGB"</p>' : ""}
       ${fairCatalog.filter((c) => has(c[0])).map((c) => `<p class="note">${c[1]}: ${c[3]}</p>`).join("")}`;
     } else {
       let list = own.filter((k) => _n[k].slot === tab && !(tab === "body" && ccsIsFull(k)));
       html = `<div class="row${o[tab] ? "" : " w9won"}" data-dk="wear:none:${tab}"><span class="ic"><span class="emo">🚫</span></span><div><b>ไม่ใส่</b><small>${o[tab] ? "ถอดของช่องนี้" : "✅ ตอนนี้ว่างอยู่"}</small></div><button data-w9none="1" ${o[tab] ? "" : "disabled"}>ถอด</button></div>${list.map((k) => ccsW329Row(k, o[tab] === k)).join("")}
         ${list.length ? "" : '<p class="note">ยังไม่มีของช่องนี้ · ซื้อได้ที่แคตตาล็อกในร้านอาบน้ำตัดขน</p>'}
         ${tab === "head" && ccsIsFull(o.body) ? `<p class="note">ตอนนี้ใส่${_n[o.body].name}อยู่ (มีหมวกในตัว) · เลือกหมวกจะถอดชุดนี้ออก</p>` : ""}
-        ${tab === "neck" && o.neck === "fair:collar" ? ccsW329Rgb("collar", "ปลอกคอ RGB") : ""}
-        ${(tab === "head" || tab === "body") && (o.head === "cc:Hat_RGB_Gamer" || o.body === "dw:rgb_gamer") ? ccsW329Rgb("gamer", "ชุดเกมเมอร์") : ""}`;
+`;
     }
     let st = Object.entries(cb()).filter(([, s]) => s).map(([s, v]) => `${rl[s].ic}${rl[s].n} +${v}`).join(" · ") || "ยังไม่มี", cl = Math.round(z.clean ?? 100);
     return `${ccsW329Wearing()}
@@ -223,11 +242,12 @@
   function ccsW329Open() {
     ccsFairMigrate();
     x1();
-    CCS_W329_TABS.some(([s]) => s === Kh) || (Kh = "head");
+    let tabs9 = ccsW329Tabs();
+    tabs9.some(([s]) => s === Kh) || (Kh = "head");
     let ls = Ea.querySelector?.(".bzlist")?.scrollTop ?? 0, same = js.classList.contains("on") && yk.textContent.includes("ตู้เสื้อผ้า");
     // v336: แท็บช่องแต่งตัวเป็นแถบหมวดด้านบนของเมนูเต็มจอ (LB/RB · Q/E)
-    let pic = { set: "care", head: "hat", eyes: "glasses", face: "face", neck: "neck", body: "body", feet: "feet", fair: null };
-    ccsBzNext = { links: CCS_W329_TABS.map(([s, l]) => { let [ic, ...t] = l.split(" "); return { l: t.join(" "), ic: pic[s] ? ccsBzT(pic[s]) : `<img class="bztimg" src="${ccsUiPic("fair_hat")}" alt="">`, on: s === Kh, go: () => ((Kh = s), ke("pop"), ccsW329Open()) }; }) };
+    let pic = { set: "care", head: "hat", eyes: "glasses", face: "face", neck: "neck", body: "body", feet: "feet", fair: null }, rgbPic = ccsW329RgbGroups()[0]?.[4];
+    ccsBzNext = { links: tabs9.map(([s, l]) => { let [ic, ...t] = l.split(" "); return { l: t.join(" "), ic: pic[s] ? ccsBzT(pic[s]) : `<img class="bztimg" src="${s === "rgb" && rgbPic ? rgbPic : ccsUiPic("fair_hat")}" alt="">`, on: s === Kh, go: () => ((Kh = s), ke("pop"), ccsW329Open()) }; }) };
     Gi("ตู้เสื้อผ้าน้องเชา", ccsW329Body());
     uo = !0;
     let bl = Ea.querySelector(".bzlist");
@@ -255,6 +275,14 @@
       ke("heart"); redo();
     }));
     q("[data-fair]").forEach((b) => b.addEventListener("click", (ev) => { ev.stopPropagation(); ke("pop"); fairUse(b.dataset.fair, redo); }));
-    q("[data-rgbfx]").forEach((b) => b.addEventListener("click", () => { let k = b.closest("[data-rgbk]").dataset.rgbk; ((z.fair ??= {})[k] ??= { on: !1 }).fx = b.dataset.rgbfx; _t(z); ke("pop"); redo(); }));
-    q("[data-rgbcol]").forEach((b) => b.addEventListener("click", () => { let k = b.closest("[data-rgbk]").dataset.rgbk; ((z.fair ??= {})[k] ??= { on: !1 }).col = +b.dataset.rgbcol; _t(z); ke("pop"); redo(); }));
+    // v340: กดไฟ/สี → เปลี่ยนในที่เดิม ไม่วาดรายการใหม่ (จอขวาค้างที่น้องใส่ชุดไฟ · ตำแหน่งเลื่อนไม่เด้ง)
+    let rgbSet = (b, key, val, attr) => {
+      let box = b.closest("[data-rgbk]"), k = box.dataset.rgbk;
+      ((z.fair ??= {})[k] ??= { on: !1 })[key] = val; _t(z); ke("pop");
+      box.querySelectorAll(`[${attr}]`).forEach((x) => x.classList.toggle("on", x === b));
+      let row = box.previousElementSibling, sm = row?.matches?.(".row") && row.querySelector("small"), fx = CCS_RGB_FX.find((f) => f[0] === ccsRgbCfg(k).fx);
+      sm && fx && (sm.textContent = sm.textContent.replace(/ตอนนี้: .*$/, "ตอนนี้: " + fx[2]));
+    };
+    q("[data-rgbfx]").forEach((b) => b.addEventListener("click", () => rgbSet(b, "fx", b.dataset.rgbfx, "data-rgbfx")));
+    q("[data-rgbcol]").forEach((b) => b.addEventListener("click", () => rgbSet(b, "col", +b.dataset.rgbcol, "data-rgbcol")));
   }

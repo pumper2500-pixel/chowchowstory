@@ -149,10 +149,12 @@
       }
       g.add(new R_(new Yi(new Xi([new H(-R * 0.24, R * 0.38, R * 0.74), new H(0, R * 0.29, R * 0.82), new H(R * 0.24, R * 0.38, R * 0.74)]), 16, R * 0.014, 6), ccs327M("frogMo", { color: 2763306, roughness: 0.7 })));
       let cm = ccs327M("frogCord", { color: 5733413, roughness: 0.85 });   // เชือกคล้องคาง + โบว์
-      for (let s2 of [-1, 1]) g.add(new R_(new Yi(new Xi([new H(s2 * R * 0.86, -R * 0.06, R * 0.05), new H(s2 * R * 0.7, -R * 0.55, R * 0.3), new H(s2 * R * 0.12, -R * 0.86, R * 0.5)]), 16, R * 0.02, 6, !1), cm));
+      // v340: เชือกลงมาผูกใต้คาง (เดิมปลายเชือก+โบว์อยู่ระดับจมูก เพราะหมวกเอียงไปข้างหลัง จุดที่ตั้งไว้ในกรอบหมวกเลยถูกหมุนขึ้นมาข้างหน้า)
+      //   จุดใหม่คิดย้อนมุมเอียงของหมวกแล้ว → ข้างแก้ม แล้วโค้งลงใต้ปาก
+      for (let s2 of [-1, 1]) g.add(new R_(new Yi(new Xi([new H(s2 * R * 0.86, -R * 0.06, R * 0.05), new H(s2 * R * 0.84, -R * 0.8, R * 0.075), new H(s2 * R * 0.14, -R * 1.345, R * 0.165)]), 16, R * 0.02, 6, !1), cm));
       let bw = new J();
       for (let s2 of [-1, 1]) { let l = new R_(ccs323Geo("frogBw", () => { let q = ccs327Sph(1, 12, 8); q.scale(1, 0.55, 0.3); q.translate(0.9, 0, 0); return q; }), cm); l.scale.setScalar(R * 0.09); l.rotation.y = s2 > 0 ? 0 : Math.PI; bw.add(l); }
-      (bw.position.set(0, -R * 0.88, R * 0.52), g.add(bw));
+      (bw.position.set(0, -R * 1.37, R * 0.18), g.add(bw));
       return ccs327Place(i, n, g, 0.2, -0.07, -0.5);
     },
     // ขนนกน้ำเงิน: ที่คาดผมผ้าน้ำเงินลายฟันปลาสีฟ้า ขนนกน้ำเงินไล่สีเป็นพัดสองข้าง โบว์ริบบิ้นห้อยสองข้าง
@@ -319,7 +321,7 @@
     for (let t = 0; t < P.count; t += 3) {
       v.set(0, 0, 0);
       for (let j = 0; j < 3; j++) v.x += P.getX(t + j) / 3, v.y += P.getY(t + j) / 3, v.z += P.getZ(t + j) / 3;
-      (test(v) ? A : B).push(t);
+      (test(v, t / 3) ? A : B).push(t);
     }
     let mk = (L) => {
       if (!L.length) return null;
@@ -339,7 +341,16 @@
     fit.traverse((o) => o.isMesh && !mesh && (mesh = o));
     if (!mesh) return;
     mesh.geometry.computeBoundingBox();
-    let bb = mesh.geometry.boundingBox, cut = bb.max.y - (bb.max.y - bb.min.y) * 0.16, [top, rest] = ccs328Split(mesh, (v) => v.y > cut);
+    // v339: แยกใบพัดตามชิ้นจริงในโมเดล (ใบซ้าย ใบขวา ดุมกลาง = ชิ้นที่ไม่ต่อกับตัวหมวก และอยู่สูงทั้งชิ้น)
+    //   เดิมตัดเอา 16% บนสุดของความสูง → ได้แผ่นผ้ายอดหมวกสี่เหลี่ยมไปหมุนแทน ส่วนใบพัดสีน้ำเงินที่วางต่ำกว่าเส้นตัดไม่หมุน
+    let bb = mesh.geometry.boundingBox, g0 = mesh.geometry, P0 = g0.attributes.position, I0 = g0.index, n0 = P0.count, par = new Int32Array(n0).map((_, k) => k);
+    let fd = (a) => { while (par[a] !== a) a = par[a] = par[par[a]]; return a; }, un = (a, b) => { a = fd(a); b = fd(b); a !== b && (par[b] = a); };
+    let tri = (t, j) => (I0 ? I0.getX(t * 3 + j) : t * 3 + j), nt = I0 ? I0.count / 3 : n0 / 3;
+    for (let t = 0; t < nt; t++) (un(tri(t, 0), tri(t, 1)), un(tri(t, 0), tri(t, 2)));
+    let lo = new Map(), cutY = bb.min.y + (bb.max.y - bb.min.y) * 0.6;
+    for (let k = 0; k < n0; k++) { let r = fd(k), y = P0.getY(k); lo.set(r, Math.min(lo.get(r) ?? 1e9, y)); }
+    let isTop = (t) => lo.get(fd(tri(t, 0))) > cutY,
+      [top, rest] = ccs328Split(mesh, (v, t) => isTop(t));
     if (!top || !rest) return;
     let pm = new R(top, mesh.material);
     (pm.position.copy(mesh.position), pm.quaternion.copy(mesh.quaternion), pm.scale.copy(mesh.scale), (mesh.geometry = rest), mesh.parent.add(pm));
