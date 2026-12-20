@@ -5275,6 +5275,7 @@
         nightS: (v) => (v == null ? ccsNightS : (ccsNightS = v)),
         menuBakery: () => dd("ลุงปั้ม Bakery 🥨", DE, ni.clone().setY(2.4), "trade"),
         shopMenu: (id) => v1(zn.find((s) => s.def.id === id)),
+        bzv: () => ccsBzV,
         bz335: (w) => w === "grill" ? dd("ไก่ย่างป้าอู้ด 🍗", Xk, fn.clone().setY(2.2), "sell") : w === "bread" ? dd("ลุงปั้ม Bakery 🥨", DE, ni.clone().setY(2.4), "trade") : w === "sea" ? dd("ปลาสดลุงทะเล 🐟", Yk, od.clone().setY(od.y + 2.4), "beach") : w === "vend" ? ccsDrinkMachineMenu() : w === "cat" ? ccsCatFoodShop(() => gb(zn.find((s) => s.def.id === "petshop"))) : w === "cata" ? OE() : (() => { const s = harbor.stalls[w]; Le[0].pos.set(s.x, Le[0].pos.y, s.z + 1.2); harborMenu(w); })(),
         wrkP: ccsWrkP,
         leaveShop: TT,
