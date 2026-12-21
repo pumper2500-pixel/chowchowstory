@@ -1,7 +1,13 @@
-  function ccsCabinLightTick(led,dt,night){
+  // v341: ไฟในกระเช้า 3 ดวงต้องมีอยู่ก่อนคอมไพล์ shader ตอนโหลด (ccsCabinPoolInit ใน 90)
+  //   เดิมสร้างตอนเฟรมแรกของเกม → จำนวนไฟในฉากเปลี่ยน 9→12 ดวง → shader ทุกตัวคอมไพล์ใหม่ทั้งเกม = กระตุกหนักหลังกดออกเดิน
+  function ccsCabinPool(led){
     if(!led.pool){
       led.pool=Array.from({length:3},()=>{const lamp=new En(0xffdfad,0,2.6,1.7);K.add(lamp);return lamp;});
     }
+  }
+  function ccsCabinPoolInit(){ccsFW?.led&&ccsCabinPool(ccsFW.led);}
+  function ccsCabinLightTick(led,dt,night){
+    ccsCabinPool(led);
     led.check=(led.check??0)-dt;
     if(!led.nearest||led.check<=0){
       led.check=.22;

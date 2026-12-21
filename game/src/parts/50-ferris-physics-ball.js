@@ -3330,20 +3330,34 @@
       (o.push([xt.x + f + 2, xt.z - s, 4, 0, 0]), Math.abs(f + 2) > 3.2 && o.push([xt.x + f + 2, xt.z + s, 4, 0, 1]));
     for (let f = -s; f < s - 0.1; f += 4)
       (o.push([xt.x - n, xt.z + f + 2, 4, 1, 2]), o.push([xt.x + n, xt.z + f + 2, 4, 1, 3]));
+    // v341: ป้ายโฆษณาข้างสนาม 34 แผ่น — ภาพเหมือนเดิมทุกอย่าง แต่
+    //   • ลายป้ายมีแค่ 4 แบบ → ใช้ภาพ 4 ภาพร่วมกัน (เดิมวาดภาพใหม่ 68 ภาพ)
+    //   • ด้านข้าง 4 ด้านสีเดียวกัน → รวมเป็นกลุ่มเดียว + ใช้วัสดุร่วม: วาด 3 ครั้งต่อแผ่น (เดิม 6 ครั้ง ทั้งภาพหลักและเงา)
+    const adTex = [],
+      adT = (k) => adTex[k % 4] ?? (adTex[k % 4] = t(k % 4)),
+      adSide = new X({ color: 546 }),
+      adMat = [0, 1, 2, 3].map((k) => new be({ map: adT(k) })),
+      adGeo = [0, 1].map((q) => {
+        let G = new ee(q ? 0.12 : 4 - 0.06, 0.7, q ? 4 - 0.06 : 0.12);
+        return (G.clearGroups(), q ? (G.addGroup(0, 6, 0), G.addGroup(6, 6, 1), G.addGroup(12, 24, 2)) : (G.addGroup(0, 24, 0), G.addGroup(24, 6, 4), G.addGroup(30, 6, 5)), G);
+      });
     o.forEach(([f, d, u, p, m], E) => {
-      let g = new R(new ee(p ? 0.12 : u - 0.06, 0.7, p ? u - 0.06 : 0.12), [
-        new X({ color: 546 }),
-        new X({ color: 546 }),
-        new X({ color: 546 }),
-        new X({ color: 546 }),
-        new be({ map: t(E + m) }),
-        new be({ map: t(E + m + 1) }),
+      let g = new R(u === 4 ? adGeo[p] : new ee(p ? 0.12 : u - 0.06, 0.7, p ? u - 0.06 : 0.12), [
+        adSide,
+        adSide,
+        adSide,
+        adSide,
+        adMat[(E + m) % 4],
+        adMat[(E + m + 1) % 4],
       ]);
       (p &&
         (g.material = [
-          new be({ map: t(E) }),
-          new be({ map: t(E + 1) }),
-          ...[0, 1, 2, 3].map(() => new X({ color: 546 })),
+          adMat[E % 4],
+          adMat[(E + 1) % 4],
+          adSide,
+          adSide,
+          adSide,
+          adSide,
         ]),
         g.position.set(f, 0.35, d),
         (g.castShadow = !0),

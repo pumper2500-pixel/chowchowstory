@@ -2765,6 +2765,7 @@ function ccsFirstFrameRendered(){
      if(count!==dn.info.programs.length){ccsFirstFramePending=true;return}
      it('scenePercent').previousSibling.textContent='พร้อมเล่น ';
      ccsLoading(100);it('start').disabled=false;document.body.classList.add('ready');
+     setTimeout(()=>ccsSafe(ccsWarmSnapProgs),0);   // v341: shader ภาพหน้าร้าน คอมไพล์เบื้องหลังระหว่างหน้าเริ่มเกม
    }catch(err){
      console.error(err);
      it('scenePercent').previousSibling.textContent='GPU ไม่พร้อม กรุณาโหลดใหม่ ';

@@ -141,13 +141,7 @@
     P.card ??= document.getElementById("needsCard");
     P.el ??= document.getElementById("nFace");
     if (!r?.root || !P.card || !P.el) return void (P.ok = !1);
-    if (!P.cam) {
-      P.cam = new Tn(28, 1, 0.05, 8);
-      P.cam.layers.set(CCS_FACE_LAYER);
-      const hemi = new Tc(16777215, 9070160, 1.5), key = new hr(16775388, 2.1), fill = new hr(13427967, .7);
-      for (const l of [hemi, key, fill]) { l.layers.set(CCS_FACE_LAYER); K.add(l); }
-      P.lights = { hemi, key, fill };
-    }
+    ccsFaceLights();
     // ทุกชิ้นของตัวน้อง (รวมหมวก/ชุดที่เพิ่งใส่) ให้กล้องหน้าน้องเห็นด้วย
     r.root.traverse((o) => o.layers.enable(CCS_FACE_LAYER));
     const cr = P.card.getBoundingClientRect(), fr = P.el.getBoundingClientRect(), cv = dn.domElement.getBoundingClientRect();
@@ -158,6 +152,16 @@
     const cx = fr.left + fr.width / 2 - cr.left, cy = fr.top + fr.height / 2 - cr.top, rad = fr.width / 2;
     const m = `radial-gradient(circle at ${cx.toFixed(1)}px ${cy.toFixed(1)}px, transparent ${(rad - .5).toFixed(1)}px, #000 ${(rad + .5).toFixed(1)}px)`;
     if (P.card.dataset.m !== m) { P.card.dataset.m = m; P.card.style.webkitMaskImage = P.card.style.maskImage = m; }
+  }
+  // v341: แยกการสร้างกล้อง/ไฟหน้าน้องออกมา ให้เตรียม shader ภาพหน้าร้านเรียกใช้ก่อนได้ (ccsWarmSnapProgs ใน 70)
+  function ccsFaceLights() {
+    const P = ccsFaceP;
+    if (P.cam) return;
+    P.cam = new Tn(28, 1, 0.05, 8);
+    P.cam.layers.set(CCS_FACE_LAYER);
+    const hemi = new Tc(16777215, 9070160, 1.5), key = new hr(16775388, 2.1), fill = new hr(13427967, .7);
+    for (const l of [hemi, key, fill]) { l.layers.set(CCS_FACE_LAYER); K.add(l); }
+    P.lights = { hemi, key, fill };
   }
   function ccsFaceRT() {
     if (ccsArc) return;
@@ -179,10 +183,32 @@
     dn.setScissorTest(!0); dn.setScissor(x, y, w, h); dn.setViewport(x, y, w, h);
     dn.setClearColor(16443848, 1); dn.clear(!0, !0, !1);
     const bg = K.background, fog = K.fog; K.background = null; K.fog = null;
-    dn.render(K, P.cam);
+    // v341: กล้องหน้าน้องเห็นแค่เลเยอร์ CCS_FACE_LAYER (ตัวน้อง + ไฟ 3 ดวง) แต่เดิม three.js ยังไล่ทั้งเมือง ~13,000 ชิ้น
+    //   และคำนวณตำแหน่งทุกชิ้นซ้ำอีกรอบทุกเฟรม (~8 ms) → ซ่อนกลุ่มบนสุดที่ไม่มีตัวน้องชั่วคราว + ใช้ตำแหน่งที่ภาพหลักเพิ่งคำนวณ
+    //   ภาพเหมือนเดิมทุกพิกเซล (ของที่ซ่อนอยู่นอกเลเยอร์หน้าน้องอยู่แล้ว)
+    let top = r.root;
+    while (top.parent && top.parent !== K) top = top.parent;
+    const hid = ccsFaceHid, kids = K.children, mau = K.matrixWorldAutoUpdate;
+    for (let k = 0; k < kids.length; k++) {
+      const c = kids[k];
+      c.visible && c !== top && c !== L.hemi && c !== L.key && c !== L.fill && (hid.push(c), (c.visible = !1));
+    }
+    try {
+      if (top.parent === K) {
+        r.root.updateMatrixWorld();
+        L.hemi.updateMatrixWorld(); L.key.updateMatrixWorld(); L.fill.updateMatrixWorld();
+        K.matrixWorldAutoUpdate = !1;
+      }
+      dn.render(K, P.cam);
+    } finally {
+      K.matrixWorldAutoUpdate = mau;
+      for (let k = 0; k < hid.length; k++) hid[k].visible = !0;
+      hid.length = 0;
+    }
     K.background = bg; K.fog = fog;
     dn.setScissorTest(!1);
     const sz = dn.getSize(ccsFaceS); dn.setViewport(0, 0, sz.x, sz.y);
     dn.setClearColor(cc, ca); dn.shadowMap.autoUpdate = au;
   }
+  var ccsFaceHid = [];
   var ccsFaceV1 = new H(), ccsFaceV2 = new H(), ccsFaceV3 = new H(), ccsFaceC = new ae(), ccsFaceS = new me();

@@ -5584,6 +5584,7 @@
       ZC(),
 
       ccsSafe(ccsWInit),   // v183: สร้างระบบหยดน้ำก่อนคอมไพล์ shader ล่วงหน้า → กระโดดลงน้ำครั้งแรกไม่กระตุก
+      ccsSafe(ccsCabinPoolInit),   // v341: ไฟกระเช้าชิงช้าสวรรค์เข้าฉากก่อนคอมไพล์ shader → จำนวนไฟคงที่ตั้งแต่โหลด ไม่ต้องคอมไพล์ใหม่ตอนเล่น
       ccsLoading(95),
       await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))),
       await ek().catch(error => {

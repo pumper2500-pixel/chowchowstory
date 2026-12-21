@@ -1319,6 +1319,7 @@
   // v79: เดินเข้าใกล้ประตูร้าน (<14 ม.) → ทยอยส่งโมเดล/ภาพในร้านขึ้นการ์ดจอทีละ 40 ชิ้นต่อเฟรม
   // เข้าร้านแล้วจะไม่ค้าง (เดิมถูกจังมาร์ทต้องอัปโหลด ~400 เมช + 50 ภาพในเฟรมเดียวตอนเข้าประตู)
   var cW = { shop: null, list: null, k: 0, rt: null, cam: null, done: new Set() };
+  const CCS_WARM_LAYER = 7;   // v341: เลเยอร์ชั่วคราวตอนเตรียมร้าน (ไม่มีระบบอื่นใช้)
   function ccsWarmShop() {
     let i = Le[0];
     if (Se || !j.started || !i || (si==="auto" && TE%3!==0)) return;
@@ -1342,24 +1343,56 @@
       n = cW.list.slice(cW.k, cW.k + 40),
       s = new Set(n),
       o = [],
-      r = dn.shadowMap.autoUpdate;
+      r = dn.shadowMap.autoUpdate,
+      // v341: (1) วาดเฉพาะ 40 ชิ้นที่กำลังเตรียม + ไฟทุกดวงที่กล้องหลักเห็น (ผ่านเลเยอร์ CCS_WARM_LAYER)
+      //        เดิมวาดทั้งเมืองจากกล้องในร้านทุกขั้น (~350 draw call/ครั้ง) ทั้งที่ต้องการแค่ 40 ชิ้น
+      //   (2) ภาพไม่ใช่ "สูง" = เกมวาดลงจอตรง → เตรียมแบบวาดลงจอ 1 พิกเซล (shader ชุดเดียวกับตอนเข้าร้านจริง)
+      //        เดิมวาดลง render target → ได้ shader อีกชุด (สีเชิงเส้น/ไม่มี tone mapping) → พอเข้าร้านจริงยังต้องคอมไพล์ใหม่ = กระตุก
+      //        เฟรมนี้วาดภาพหลักทับทั้งจอทีหลังอยู่แล้ว พิกเซลนั้นจึงไม่โผล่ให้เห็น
+      scr = !rE,
+      lm = [],
+      vp = scr ? dn.getViewport(cW.vp ?? (cW.vp = new Kt())) : null,
+      sc = scr ? dn.getScissor(cW.sc ?? (cW.sc = new Kt())) : null,
+      st = scr ? dn.getScissorTest() : !1;
     cW.k += 40;
     try {
       t && K.add(e);
       for (let a of cW.list) (o.push([a, a.visible, a.frustumCulled]), s.has(a) ? (a.frustumCulled = !1) : (a.visible = !1));
+      for (let a of n) (lm.push([a, a.layers.mask]), a.layers.enable(CCS_WARM_LAYER));
+      K.traverse((a) => { a.isLight && a.layers.test(Lt.layers) && (lm.push([a, a.layers.mask]), a.layers.enable(CCS_WARM_LAYER)); });
+      cW.cam.layers.set(CCS_WARM_LAYER);
       (cW.cam.position.copy(e.position).add(new H(0, 3, 0)),
         cW.cam.updateMatrixWorld(),
         (dn.shadowMap.autoUpdate = !1),
-        dn.setRenderTarget(cW.rt),
+        scr ? (dn.setRenderTarget(null), dn.setViewport(0, 0, 1, 1), dn.setScissor(0, 0, 1, 1), dn.setScissorTest(!0)) : dn.setRenderTarget(cW.rt),
         dn.render(K, cW.cam));
     } catch (a) {
       (console.warn("warm shop", a), (cW.k = cW.list.length));
     } finally {
       (dn.setRenderTarget(null), (dn.shadowMap.autoUpdate = r));
+      scr && (dn.setViewport(vp), dn.setScissor(sc), dn.setScissorTest(st));
+      for (let [a, m] of lm) a.layers.mask = m;
       for (let [a, c, l] of o) ((a.visible = c), (a.frustumCulled = l));
       t && K.remove(e);
     }
     cW.k >= cW.list.length && (cW.done.add(cW.shop), (cW.list = null), console.log(`[perf] เตรียมร้าน ${cW.shop.def.name} ล่วงหน้าแล้ว`));
+  }
+  // v341: ภาพหน้าร้าน (x6) วาดลง render target ด้วยกล้อง yr ที่เห็นทุกเลเยอร์ → ใช้ shader คนละชุดกับภาพหลัก
+  //   เดิมคอมไพล์ตอนเดินเข้าใกล้ร้านครั้งแรก (~80 ตัวในเฟรมเดียว = ค้างตอนเข้าเขตร้านค้า)
+  //   → สั่งคอมไพล์ล่วงหน้าตอนโหลดเสร็จ (ไม่รอผล การ์ดจอคอมไพล์เบื้องหลังระหว่างหน้าเริ่มเกม) ภาพเหมือนเดิมทุกอย่าง
+  function ccsWarmSnapProgs() {
+    if (!Zc.some((s) => !s.done)) return;
+    ccsFaceLights();
+    const tg = dn.getRenderTarget(), fog = K.fog;
+    try {
+      dn.setRenderTarget(VE);
+      K.fog = null;
+      dn.compile(K, yr);
+      for (const s of Zc) if (!s.done && s.ins?.group && !s.ins.group.parent) dn.compile(s.ins.group, yr, K);
+    } finally {
+      K.fog = fog;
+      dn.setRenderTarget(tg);
+    }
   }
   function PA(i) {
     if (!Zc.length) return;
