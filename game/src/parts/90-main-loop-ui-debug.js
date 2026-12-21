@@ -753,6 +753,7 @@
     return e < 0 || t < 0 || e >= Gt.cols || t >= Gt.rows ? -1 : t * Gt.cols + e;
   }
   function Tk(i) {
+    if(j.restOutside343)return nt("☀️ ตื่นนอน",y4);
     const booth=harborAt(i.pos);
     if(booth>=0&&!harborOpen())return nt("🔒 เปิด 18:00–24:00",null,true);
     if(booth>=0)return nt("🏮 "+harbor.stalls[booth].label,()=>harborMenu(booth));

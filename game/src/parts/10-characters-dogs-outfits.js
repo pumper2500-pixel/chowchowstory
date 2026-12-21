@@ -816,7 +816,7 @@ vObj = position;`,
         uFlopP: { value: new Kt(0.5, 0.5, 1, 0) },
         uGnd: { value: new Kt(0, 0, 0, 0) },
         uFlopQ: { value: new Kt(0, 0.08, 0, 0) },
-        uRestMix:{value:0},uRestTime:{value:0},uChin: { value: 0 },
+        uDeck343:{value:new me(0,0)},uRestMix:{value:0},uRestTime:{value:0},uChin: { value: 0 },
         uHeadT: { value: { x: 0, y: 0 } },
         uGreeting: {value:0}, uArmBones:{value:[new Oe(),new Oe(),new Oe()]},
         uPawLift: { value: new Kt(0, 0, 0, 0) },
@@ -1564,7 +1564,7 @@ attribute float aT;
 varying float vFm, vRear;
 #endif
 uniform vec4 uBodyDNA, uChowShape; uniform vec2 uChowEyes;
-attribute vec4 napQuat; attribute vec3 napPoint,napNormal; uniform float uRestMix,uRestTime;
+attribute vec4 napQuat; attribute vec3 napPoint,napNormal; uniform vec2 uDeck343; uniform float uRestMix,uRestTime;
 uniform float uChin, uChow, uPhase, uAmp, uWag, uJaw, uHip, uZF, uZB, uZMid, uTailZ, uTailY, uTailY1, uTailPZ, uNoseY, uNoseZ, uH, uL, uHeadY, uHeadX, uHeadZ, uFrontC, uRearC, uScr, uScrPh, uGal, uFootOn, uPawF, uPuff, uFurLen, uShellK, uFurT, uHX, uTailSep; uniform vec3 uNeck, uFurVel, uTailRoot, uNose3, uEyeL, uEyeR; uniform mat4 uFootM, uArmBones[3]; uniform float uGreeting; uniform vec4 uLegA[4]; uniform float uFlop, uFlopR, uFlopF; uniform vec2 uHeadT; uniform vec4 uFlopP, uGnd, uFlopQ, uPawLift, uHindLift; varying float vGndH; uniform float uShoe3D, uMouthIn; uniform vec4 uHatCut; uniform vec3 uHatC; uniform float uHatHole; uniform float uHatSec[16]; uniform float uGlass, uMuz, uChinF;
 uniform float uGlvA, uGlvB, uGlvC, uGlvD, uShoA, uShoB, uShoC, uShoD;
 uniform float uPat, uBlink; uniform vec4 uEarA; uniform vec3 uEarC0, uEarC1;
@@ -2109,7 +2109,13 @@ vec3 ccsFoldN(vec3 n, vec4 f) { float c = cos(f.x), s = sin(f.x); return vec3(n.
         vNormal=mix(vNormal,normalize(normalMatrix*napNormal),uRestMix);
       #endif
       }
-if (uChow > 0.5) { float gl3 = dot(uGnd.xyz, uGnd.xyz); if (gl3 > 1e-8) vGndH = dot(uGnd.xyz, transformed) + uGnd.w; }   // v180: ความสูงจากพื้นทุกท่า (ซ่อนเงาเอ็กซเรย์ตรงที่แตะพื้น)`,
+if(uDeck343.y>0.){
+        float upper343=smoothstep(.12,.65,position.y);
+        transformed.x+=upper343*.104*uDeck343.x;
+        transformed.y-=upper343*uDeck343.y;
+        transformed.y=max(0.,transformed.y);
+      }
+      if (uChow > 0.5) { float gl3 = dot(uGnd.xyz, uGnd.xyz); if (gl3 > 1e-8) vGndH = dot(uGnd.xyz, transformed) + uGnd.w; }   // v180: ความสูงจากพื้นทุกท่า (ซ่อนเงาเอ็กซเรย์ตรงที่แตะพื้น)`,
             )));
       }));
     let p = new R(s.geo, u);
@@ -3826,11 +3832,13 @@ ${ccsLifeGL}
     // v342. Each rig owns its resting buffers. Shared dog geometry stays unchanged.
   function ccsRestBegin(dog,pose,goal,dt){
     const active=pose.want==="sleep" && dog.chowF;
-    if(!active&&!dog.rest342)return;
+    if(!active&&!dog.rest342?.amount)return;
     const r=dog.rest342??(dog.rest342={amount:0,clock:0,parts:[],hidden:new Map()});
     if(active){
       for(const key of ["roll","hx","hy","hz","pl","pr","curl","hl","hr","wag","jaw","tng"])goal[key]=0;
-      if(!r.amount){
+      const selected=dog.restChoice343??-1;
+      if(!r.amount||(selected>=0&&r.index!==selected)){
+        if(r.pad)dog.root.remove(...r.pad);
         const mesh=dog.poseMesh;
         if(!r.parts.length){
           const copies=new Map();
@@ -3842,7 +3850,7 @@ ${ccsLifeGL}
             r.parts.push({o,geo,copy:copies.get(geo)});
           });
         }
-        r.index=r.index==null?Math.floor(Math.random()*5):(r.index+1)%5;
+        r.index=selected>=0?selected:r.index==null?Math.floor(Math.random()*5):(r.index+1)%5;
         const id=[6,0,1,4,5][r.index], done=new Set();
         for(const {o,copy} of r.parts){
           o.geometry=copy;
@@ -4009,7 +4017,7 @@ function L7(i, e, t) {
     if(n.chowF)ccsGreetingPose(c,a.want,a.t,a.side);
     ccsAnimPre(n, a, c, e, t);ccsRestBegin(n,a,c,e);   // v190: หอบ เลียปาก มองกล้อง กระโดด ว่ายน้ำ
     FC && c.lie > 0 && ((c.flop = c.lie), (c.lie = 0), (c.hx = CCS_FLOP.hx + Math.sin(a.t * 0.35) * 0.03), (c.hy = Math.sin(a.t * 0.21) * 0.12 * Math.max(0, Math.sin(a.t * 0.09))));
-    if (FC && a.want === "chin") {   // v336: คางเกย — ค่อย ๆ ง่วง หัวลดต่ำวางคางกับพื้น แล้วเอียงไปข้างหนึ่งช้า ๆ เหมือนกำลังจะหลับ (มีเงยนิด ๆ เป็นพัก)
+    if (FC && a.want === "chin" && !j?.restOutside343) {   // v336: คางเกย — ค่อย ๆ ง่วง หัวลดต่ำวางคางกับพื้น แล้วเอียงไปข้างหนึ่งช้า ๆ เหมือนกำลังจะหลับ (มีเงยนิด ๆ เป็นพัก)
       let dz = chowEase(0.6, 5.5, a.t), cy = Math.sin(a.t * 0.23), nod = Math.max(0, Math.sin(a.t * 0.61 + 1.3)) ** 6;
       ((c.hx = CCS_FLOP.hx + 0.1 * dz + 0.03 * cy - 0.06 * nod * dz), (c.hz = a.side * (0.05 + 0.17 * dz + 0.05 * cy)), (c.hy = a.side * (0.04 + 0.1 * dz) + 0.03 * Math.sin(a.t * 0.17)));
     }
@@ -4127,6 +4135,10 @@ function L7(i, e, t) {
     // v93: สปริงตามแรงเร่ง — ของบนหัว/ผ้าพันคอ/หางเด้งตามตอนวิ่ง-หยุด-เลี้ยว
     let SQ = ccsSpring(i, e);
     s.uWag.value += SQ.flick * e;ccsRestSettle(n);
+    if(j?.restOutside343&&Le?.[0]?.rig===n){
+      n.ud.uBlink.value=1;n.ud.uEarA.value.set(0,0,0,0);
+      if(a.want==="chin"||a.want==="lie"){s.uHeadX.value=.12;s.uHeadY.value=s.uHeadZ.value=s.uWag.value=0}
+    }
     let A = n.slots;
     if (!A) return;
     a.base ?? (a.base = new Map());

@@ -3,7 +3,7 @@
   //   รูปในเมนูเรนเดอร์จากโมเดลที่มีในเกมทุกชิ้น
   var CCS_V280_TOOLS = {
       ring: ["ห่วงยางวิเศษ", "🛟", "ว่ายได้ไกลถึงเกาะประภาคาร · เหนื่อยช้าลงตอนว่าย", 1200, "k_ring", 0.42],
-      surf: ["กระดานโต้คลื่น", "🏄", "ในน้ำเร็วขึ้น 2 เท่า", 900, "k_surf", 0.5],
+      surf: ["กระดานโต้คลื่น", "🏄", "เลี้ยวตามคลื่น · กระโดดบนสันคลื่นเพื่อหมุนตัว", 900, "k_surf", 0.5],
       umbrella: ["ร่มกันฝน", "☂️", "ฝนตก/พายุ น้องไม่เปียก ขนไม่สกปรก", 300, "k_umbrella", 0.5],
       towel: ["ผ้าขนหนู", "🧺", "ขึ้นจากน้ำแล้วเช็ดตัวแห้งทันที", 120, "b_towel", 0.4],
       torch: ["คบไฟพกพา", "🔥", "กลางคืนมีแสงส่องรอบตัวน้อง", 250, "b_torch", 0.5],
@@ -264,6 +264,103 @@
     ring.visible=true;
   }
   ba = (x, zz) => ccsIsleY(x, zz);
+  // Deck at local y=0. Feet share the board's coordinate system, even during a cutback.
+  function surfDeck343(board){
+    const canvas=document.createElement("canvas");canvas.width=512;canvas.height=1024;
+    const c=canvas.getContext("2d");
+    c.fillStyle="#fff2cf";c.fillRect(0,0,512,1024);
+    for(const x of [65,415,250]){
+      c.fillStyle=x===250?"#cf8842":"#0ba7aa";c.fillRect(x,0,x===250?12:32,1024);
+    }
+    for(const y of [0,790]){
+      c.fillStyle="#fe6545";c.beginPath();c.moveTo(0,y);c.lineTo(256,y+116);c.lineTo(512,y);
+      c.lineTo(512,y+57);c.lineTo(256,y+173);c.lineTo(0,y+57);c.fill();
+    }
+    for(const y of [341,677])for(const x of [149,363]){
+      c.fillStyle="#145063";c.beginPath();c.roundRect(x-74,y-104,148,208,42);c.fill();
+      c.fillStyle="#23747b";for(let i=-8;i<=8;i++)c.fillRect(x-57,y+i*10,114,4);
+    }
+    const tex=new ut(canvas);tex.colorSpace=Ye;
+    const geo=new we(1,72,48),pos=geo.attributes.position,uv=geo.attributes.uv;
+    for(let i=0;i<pos.count;i++){
+      const z=pos.getZ(i),x=pos.getX(i)*.48*(1-.11*z),v=pos.getY(i);
+      pos.setXYZ(i,x,(Math.sign(v)*Math.pow(Math.abs(v),.18)-1)*.057+.14*Math.pow(Math.max(0,z-.56)/.44,2),z*1.14);
+      uv.setXY(i,x+.5,(1-z)/2);
+    }
+    geo.computeVertexNormals();
+    const deck=new R(geo,new X({map:tex,roughness:.43}));deck.receiveShadow=true;board.add(deck);
+    for(const x of [-.16,.16]){
+      const fin=new R(new we(1,16,10),new X({color:0x15506a}));
+      fin.scale.set(.016,.15,.13);fin.position.set(x,-.115,-.74);fin.rotation.x=.56;board.add(fin);
+    }
+    board.traverse(o=>o.userData.noOcc=true);board.visible=false;K.add(board);
+  }
+  function surfReady343(p){
+    return j.started&&!Se&&!ho&&!ccsRide&&!ccsCoaster?.riding&&!j.sleeping&&j.wade>.30&&
+      ccsTool("surf")&&pierFloor(p.x,p.z)===null&&p.z>Rt-1.4;
+  }
+  const surf343={speed:0,turn:0,air:0,trail:0,active:false,load:0};
+  function surfDrive343(d,dt,input,vel,target,jump){
+    const p=d.pos,r=surf343;
+    if(!surfReady343(p)){
+      r.speed=r.turn=r.air=r.load=0;r.active=false;return false;
+    }
+    if(!r.active){
+      r.active=true;r.yaw=d.rig.yaw;r.speed=Math.min(6,vel.length());
+      De("🏄 บังคับทิศเพื่อเลี้ยว · กดกระโดดตอนขึ้นคลื่นเพื่อเล่นท่า",3300);
+    }
+    const sin=Math.sin(r.yaw),cos=Math.cos(r.yaw),h=ccsFloatHeight;
+    const back=h(p.x-.8*sin,p.z-.8*cos),front=h(p.x+.8*sin,p.z+.8*cos),mid=h(p.x,p.z);
+    const slope=(back-front)/1.6,crest=mid-(front+back)*.5;
+    const delta=input?ccsWrapA(Math.atan2(target.x,target.z)-r.yaw):0;
+    const rate=Math.max(-1,Math.min(1,delta*1.6));
+    r.turn+=(rate-r.turn)*(1-Math.exp(-dt*9));
+    r.yaw+=Math.sign(delta)*Math.min(Math.abs(delta),dt*(3.35-.11*r.speed));
+    const drive=input?Math.min(9.5,Math.max(3,target.length())+Math.max(0,slope)*5):0;
+    r.speed+=(drive-r.speed)*(1-Math.exp(-dt*(input?3.2:1.85)));
+    r.speed=Math.max(0,Math.min(11,r.speed+dt*(slope*8-Math.abs(r.turn)*.8)));
+    vel.set(Math.sin(r.yaw)*r.speed,0,Math.cos(r.yaw)*r.speed);
+    if(jump&&!r.air&&r.speed>1.5){
+      r.trick=crest>.035||Math.abs(slope)>.12;
+      r.sign=r.turn<0?-1:1;r.duration=r.trick?.82:.57;r.air=r.duration;
+      ke("pop");if(r.trick)rt("🏄 หมุนบนยอดคลื่น",p.clone().setY(mid+1.45),"cool");
+    }
+    if(r.air>0){
+      r.air=Math.max(0,r.air-dt);
+      if(!r.air){tl.burst(p.clone(),mid,.85);r.load=1}
+    }
+    r.load*=Math.exp(-dt*7);
+    return true;
+  }
+  function surfPlace343(d,board,dt){
+    const r=surf343,dog=d.rig,p=d.pos;
+    if(!r.active||!surfReady343(p)){board.visible=false;return}
+    const sin=Math.sin(r.yaw),cos=Math.cos(r.yaw);
+    const h=(z,x)=>ccsFloatHeight(p.x+sin*z+cos*x,p.z+cos*z-sin*x);
+    const a=h(.86,0),b=h(-.86,0),l=h(0,-.36),m=h(0,.36),y=h(0,0);
+    const k=board.visible?1-Math.exp(-12*dt):1;
+    const u=r.air?1-r.air/r.duration:0,arc=4*u*(1-u);
+    const spin=r.trick?r.sign*Math.PI*2*u*u*(3-2*u):0;
+    const pitch=Math.atan2(b-a,1.72)-.032-.28*Math.sin(u*2*Math.PI);
+    const roll=Math.atan2(m-l,.72)-.25*r.turn;
+    board.rotation.order="YXZ";board.rotation.y=r.yaw+spin;
+    board.rotation.x+=(Math.max(-.53,Math.min(.53,pitch))-board.rotation.x)*k;
+    board.rotation.z+=(Math.max(-.52,Math.min(.52,roll))-board.rotation.z)*k;
+    const deckY=Math.max(y,(a+b)*.5,(m+l)*.5)+.09+arc*(r.trick?.85:.43);
+    board.position.set(p.x,deckY,p.z);board.visible=true;
+    dog.root.position.copy(board.position);dog.root.quaternion.copy(board.quaternion);
+    dog.surfing343=true;dog.yaw=d.dir=r.yaw;
+    dog.body.position.set(0,0,0);dog.body.rotation.set(0,0,0);dog.body.scale.set(1,1,1);
+    const v=dog.uni;
+    for(const key of ["uAmp","uFootOn","uGal","uFlop","uPawF","uGreeting"])if(v[key])v[key].value=0;
+    v.uPawLift.value.set(0,0,0,0);v.uHindLift.value.set(0,0,0,0);
+    v.uGnd.value.set(0,dog.poseMesh.scale.y,0,0);
+    v.uHeadX.value=-.06-.46*board.rotation.x;v.uHeadZ.value=-.55*board.rotation.z;v.uHeadY.value=.38*r.turn;
+    v.uDeck343.value.set(r.turn,.03+.08*r.load+.05*Math.abs(r.turn)+.045*arc);
+    if(!r.air&&r.speed>3&&(r.trail-=dt)<=0){
+      r.trail=.17;tl.burst(new H(p.x-sin*.93,0,p.z-cos*.93),b,.16+Math.abs(r.turn)*.14);
+    }
+  }
   function ccsV280Init() {
     if (ccsV280.init) return;
     ccsV280.init = !0;
@@ -292,9 +389,7 @@
       return ((o.visible = !1), o.traverse((q) => q.isMesh && ((q.castShadow = !1), (q.userData.noOcc = !0))), (o.userData.noCull = !0), K.add(o), o);
     };
     ((ccsV280.umb = mk("k_umbrella", 1.5)), (ccsV280.ring = ccsSwimTube()), (ccsV280.surf = new J()));
-    // กระดานในโมเดลตั้งตรง → นอนราบ ปลายชี้ไปทางหน้าน้อง
-    let sb = je("k_surf", 1.9);
-    ((sb.rotation.x = Math.PI / 2), (sb.position.z = -0.95), sb.traverse((q) => q.isMesh && (q.castShadow = !1)), ccsV280.surf.add(sb), (ccsV280.surf.visible = !1), K.add(ccsV280.surf));
+    surfDeck343(ccsV280.surf);
   }
   function ccsV280Pack() {
     let m = z.tools?.bigpack ? 12 : 8;
@@ -337,19 +432,7 @@
     ((ccsV280.umb.visible = !!rain), rain && ccsV280.umb.position.set(p.x, (d.rig?.root.position.y ?? 0) + 0.55, p.z));
     // 🛟 / 🏄 ในน้ำลึก
     const deep=out && pierFloor(p.x,p.z)===null && j.wade>.3, board=ccsV280.surf;
-    if(deep && T.surf){
-      const sea=dE(p)<0, sin=Math.sin(yaw), cos=Math.cos(yaw);
-      const sample=(along,across)=>sea?ccsFloatHeight(p.x+sin*along+cos*across,p.z+cos*along-sin*across):dE(p);
-      const pitch=Math.atan2(sample(-.9,0)-sample(.9,0),1.8);
-      const roll=Math.atan2(sample(0,.34)-sample(0,-.34),.68);
-      const blend=board.visible?-Math.expm1(-7*dt):1;
-      board.rotation.order="YXZ";
-      board.rotation.y=yaw;
-      board.rotation.x+=blend*(Math.max(-.35,Math.min(.35,pitch))-board.rotation.x);
-      board.rotation.z+=blend*(Math.max(-.3,Math.min(.3,roll))-board.rotation.z);
-      board.position.set(p.x,sample(0,0)+.14,p.z);
-      board.visible=true;
-    }else board.visible=false;
+    surfPlace343(d,board,dt);
     if(deep && T.ring && !T.surf && go(p.x,p.z)>.3) ccsFloatTube(ccsV280.ring,p,dt);
     else ccsV280.ring.visible=false;
     // v293: 🧺 ผ้าขนหนูกด "เช็ดตัว" เองในเป้ (ccsGearUse)

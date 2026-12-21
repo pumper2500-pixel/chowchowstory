@@ -296,13 +296,20 @@
     // v191: ขึ้น/ลงเนิน ก้มหัวสู้เนินตอนขึ้น · สะดุด → หัวทิ่มแล้วทรงตัว · คาบของ → ปากงับไว้
     ((c.hx += Math.max(-0.4, Math.min(0.4, i.ccsSlope ?? 0)) * 0.35), (S.stum ?? 0) > 0 && (c.hx += 0.3 * Math.sin((S.stum / 0.45) * Math.PI)));
     i.ccsCarryM && ((c.jaw = i.ccsCarryJ ?? 0.5), (c.tng = 0), (S.lkT = 0));
-    if (i.ccsSleepSide && a.want === "sleep") {   // v202: นอนในบ้าน — นอนตะแคงขดตัวในเบาะ หันหัวออกทางประตู กอดตุ๊กตา
+    if (i.ccsSleepSide && a.want === "sleep" && !i.chowF) {   // v202: นอนในบ้าน — นอนตะแคงขดตัวในเบาะ หันหัวออกทางประตู กอดตุ๊กตา
       a.side = -1;
       for (let C of ["sit", "lie", "bow", "crouch", "raise", "reach", "paddle"]) c[C] = 0;
       ((c.roll = 1), (c.rollA = 1.45), (c.hx = 0.3 + Math.sin(i.t * 0.9) * 0.015), (c.hy = 0), (c.hz = -0.12), (c.jaw = 0), (c.tng = 0), (c.wag = 0), (c.curl = 0.9), (c.pl = i.ccsHugOn ? 0.55 : 0.3), (c.pr = 0.32), (c.hl = 0.25), (c.hr = 0.2));
     }
     let PL = i.ccsPlayFx;   // v198: เล่นของเล่น — สะบัดหัวแรง ๆ / สะบัดโยน / มองตามของที่ลอย / นอนเคี้ยว
     if (PL) {
+      if(ccsPlay?.ph==="biteSwing"){
+        const t=ccsPlay.pt,dir=PL.swingSide;
+        const q=chowEase(.27,.43,t)*(1-chowEase(.99,1.16,t));
+        const load=chowEase(.98,1.18,t),snap=chowEase(1.18,1.43,t);
+        c.hy=dir*(q*.8*Math.sin(19*(t-.27))-.78*load+1.8*snap);
+        c.hz=-c.hy*.32;c.hx=.24*(1-snap)-.54*snap;c.wag=12;c.crouch=.16*(1-snap);
+      }
       if (PL.shake > 0) {
         PL.shake -= e;
         let k = Math.min(1, PL.shake * 4, (1.3 - PL.shake) * 6);
@@ -336,7 +343,7 @@
     let d = i.ccsSwimD ?? 0,
       qz = Math.max(0.4, (i.root.scale.y || 0.8) / 0.8),   // v214: ตัวเล็กลอยตัวว่ายน้ำเร็วกว่า (น้ำตื้นกว่าก็ท่วมหัวแล้ว)
       sw = Math.min(1, Math.max(0, (d - 0.3 * qz) / (0.16 * qz)));
-    S.sw += (sw - S.sw) * Math.min(1, e * 4);
+    if(P&&surf343.active)S.sw=0;else S.sw += (sw - S.sw) * Math.min(1, e * 4);
     if (S.sw > 0.02) {
       let k = S.sw;
       let dr = a.want === "drink";   // v202: กดดื่มน้ำตอนลอยน้ำ → ก้มหน้าแตะผิวน้ำ เอาลิ้นตวัดน้ำ (ไม่ถูกท่าว่ายทับ)
@@ -689,7 +696,7 @@
       const cat=ccsNearbyFeedCat(d.pos);
       return cat ? [`🐱 ป้อนอาหารให้${cat.n}`,()=>ccsDeliverCatFood(cat)] : null;
     }
-    if (h && h.ph === "carry" && h.kind === "toy" && h.free) return [`🎾 โยน${ccsItemName(h.l)}เล่น (วิ่งไปเก็บ/สะบัด/กัด)`, () => ccsHoldToss()];   // v205: คาบอยู่ → โยนเล่นได้ทุกที่
+    if (h && h.ph === "carry" && h.kind === "toy" && h.free) return [`🎾 กัดสะบัดแล้วเหวี่ยง ${ccsItemName(h.l)}`, () => ccsHoldToss()];   // v205: คาบอยู่ → โยนเล่นได้ทุกที่
     if (h && h.ph === "carry" && h.kind === "toy" && (!Se || ccsAtHome())) return [`🐾 วาง${ccsItemName(h.l)}ตรงนี้ ให้น้องกัดเล่น`, () => ccsHoldPlace()];
     if (ccsPlay) return null;
     if (!h && ccsAtHome() && ccsHomeToys) {
@@ -930,7 +937,7 @@
     ((h.w = w), (h.ws = w.scale.x), (h.wy = w.position.y), (h.wr = w.rotation.y), (h.home = ccsAtHome()));
     if (!ccsPlayStart({ w, k: h.k, l: h.l, ex: h.ex, hold: h })) return void ((w.visible = !0), ccsHoldEnd());
     let o = ccsPlay;
-    ((h.ph = "play"), (h.g = null), (o.inM = !0), (o.first = !1), (o.force = "toss"), (o.n += 1), ccsPlayNext(r, o));
+    ((h.ph = "play"), (h.g = null), (o.inM = !0), (o.first = !1), (o.force = "biteSwing"), (o.n += 1), ccsPlayNext(r, o));
     ke("pop");
   }
   function ccsHomeToyPlay(t) {
@@ -1049,15 +1056,19 @@
     o.pt = 0;
     if (o.abort || o.n <= 0) return void ((o.ph = "settle"), ccsPlayRelease(r, o, 0.35, 0.6));
     o.n--;
-    let a = o.force ?? (o.first ? "shake" : null);
+    let a = o.force ?? (o.first ? "biteSwing" : null);
     o.force = null;
     if (!a) {
-      let L = ["shake", "toss", "toss", "tossup", "chew", "pounce"].filter((q) => q !== o.last);
+      let L = ["shake", "toss", "biteSwing", "tossup", "chew", "pounce"].filter((q) => q !== o.last);
       a = L[Math.floor(Math.random() * L.length)];
     }
     ((o.first = !1), (o.last = a), (o.ph = a));
-    typeof ccsToySfx == "function" && ccsToySfx(o.k, a);   // v288: ของเล่นมีเสียง/ยางกัดแทะ
-    if (a === "shake") ((PL.shake = 1.3), ccsActPose("none", 1.3), ccsDogSay?.("happy"), ke("pop"));
+    typeof ccsToySfx == "function" && ccsToySfx(o.k, a==="biteSwing"?"shake":a);   // v288: ของเล่นมีเสียง/ยางกัดแทะ
+    if(a==="biteSwing"){
+      PL.chomp=.39;PL.look=null;PL.swingSide=Math.random()<.5?-1:1;
+      ccsActPose("none",1.65);ccsDogSay?.("chomp");
+    }
+    else if (a === "shake") ((PL.shake = 1.3), ccsActPose("none", 1.3), ccsDogSay?.("happy"), ke("pop"));
     else if (a === "toss" || a === "tossup") ((PL.flick = PL.fd = a === "toss" ? 0.42 : 0.36), ccsActPose("none", 0.5));
     else if (a === "chew") ((PL.chomp = 3.2), ccsActPose("lie", 3.4));
     else if (a === "pounce") ccsPlayRelease(r, o, 1.3, 1.1, (Math.random() - 0.5) * 0.6);
@@ -1086,6 +1097,14 @@
       case "pick":
         o.pt > 0.3 && !o.inM && ccsPlayGrab(r, o);
         o.pt > 0.66 && ccsPlayNext(r, o);
+        break;
+      case "biteSwing":
+        if(o.abort&&o.inM){ccsPlayRelease(r,o,.25,.3);o.ph="settle";break}
+        if(o.pt>=1.395&&o.inM){
+          ccsPlayRelease(r,o,2.95,2.65,PL.swingSide*2.35);
+          o.spin.y=PL.swingSide*12;o.spin.z=7;
+          PL.chomp=0;PL.look=w;o.ph="fly";o.pt=0;ke("pop");
+        }
         break;
       case "shake":
       case "chew":

@@ -2673,6 +2673,7 @@
       Se && ((x0.intensity = Math.max(x0.intensity, 1.45)), x0.color.setHex(14478591), x0.groundColor.setHex(8034908), (ii.intensity = Math.max(ii.intensity, 0.9))));
     let n = Le[0];
     if (n) {
+      restTick343(n,e);
       (_6.set(-Math.sin(j.yaw), 0, -Math.cos(j.yaw)), S6.set(Math.cos(j.yaw), 0, -Math.sin(j.yaw)));
       let s = On.x,
         o = On.y;
@@ -2703,7 +2704,7 @@
         ((s = 0), (o = 0));
       }
       (ts.has("q") && (j.yaw += e * 1.8), ts.has("e") && (j.yaw -= e * 1.8));
-      if (typeof ccsAutoMove == "function") {   // v198: น้องวิ่งไปเก็บของเล่นเอง
+      if (!j.sleeping && typeof ccsAutoMove == "function") {   // v198: น้องวิ่งไปเก็บของเล่นเอง
         let am = ccsAutoMove(n, s, o);
         am && ((s = am[0]), (o = am[1]));
       }
@@ -2739,6 +2740,7 @@
         p = j.jy > 0.42;
       (u ? O3.copy(S6).multiplyScalar(s).addScaledVector(_6, -o).normalize().multiplyScalar(d) : O3.set(0, 0, 0),
         ho || !j.started ? c0.set(0, 0, 0) : c0.lerp(O3, 1 - Math.exp(-e * (u ? 9 : 11))));
+      if(surfDrive343(n,e,u,c0,O3,Ed))Ed=false;
       let m = c0.length();
       if (m > 0.06) {
         Xt.copy(c0).divideScalar(m);
@@ -2786,7 +2788,7 @@
       else if (((n.spd = m > 0.06 ? m : 0), ccsRide)) ccsRideStep(n, e);
       else if (ho) ccsTRTick(n, e);
       else
-        (Ed && j.jy <= 0.001 && j.started && !Se && ((j.vy = 7.4 * (1 + ccsSt("jump") * 0.003) * (ccsHG("prop") ? 1.25 : 1)), (j.jt = 0), ke("pop")),
+        (Ed && !j.sleeping && j.jy <= 0.001 && j.started && !Se && ((j.vy = 7.4 * (1 + ccsSt("jump") * 0.003) * (ccsHG("prop") ? 1.25 : 1)), (j.jt = 0), ke("pop")),
           (j.jy > 0 || j.vy > 0) &&
             ((j.vy -= (ccsHG("prop") && j.vy < 0 ? 13 : 24) * e), (j.jy = Math.max(0, j.jy + j.vy * e)), (j.jt += e), j.jy === 0 && (j.vy = 0)));
       ((Ed = !1), (n.rig.ccsJy = j.jy), (n.rig.ccsJv = j.vy));   // v190: กระโดด/ลงพื้น
@@ -2839,8 +2841,7 @@
         j.sleeping && (n.spd = 0),
         Qp(n, e),
         (n.rig.root.position.y = ccsCoaster?.riding ? ccsCoaster.rider.y : j.gy + j.jy - j.wade),
-        j.sleeping &&
-          ((n.rig.body.scale.y = 0.82 + Math.sin(i / 600) * 0.03), (n.rig.body.position.y = Se === Rn ? 0 : -0.12)),
+        j.sleeping && (n.rig.body.scale.y=1),
         JH(e, n),
         ccsWetTick(e, n),
         w4(e, n),
@@ -2864,6 +2865,7 @@
             (z.clean ?? 100) - e * 0.035 * b * (co.cur.r > 0.3 && !Se ? (ccsSetOn("rain") || ccsTool("umbrella") ? 0 : ccsHG("rain") ? 0.5 : 2.2) : ccsHG("rain") ? 0.5 : 1) * (j.sleeping ? 0.2 : 1) * (ccsFresh() ? 0.15 : 1),
           )),
           (j.needT -= e),
+          (z.energy<=0&&restTick343(n,e)),
           j.needT < 0 && !j.sleeping)
         ) {
           let v = z.hunger ?? 100,

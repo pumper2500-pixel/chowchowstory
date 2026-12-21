@@ -2143,6 +2143,11 @@
       dn.setRenderTarget(null));
   }
   function Qp(i, e) {
+    if(i.rig.surfing343){
+      i.rig.surfing343=false;
+      i.rig.root.rotation.set(0,i.rig.yaw,0);
+      i.rig.uni.uDeck343.value.set(0,0);
+    }
     (i.rig.root.position.copy(i.pos),
       i === Le[0] && !ccsCoaster?.riding && hT(i.rig, e, i.spd > 0.3 || (j.jy > 0.01 && !ho?.tr?.tbOn && !(typeof ccsExam != "undefined" && ccsExam) && !(typeof ccsBath != "undefined" && ccsBath)), !!j.sleeping, uo), // v132: ตอนฝึกนั่งบนโต๊ะ (ตัวลอย) ไม่ล้างท่านั่ง
       Qi(i.rig, e, i.spd, i.dir));
@@ -2174,6 +2179,15 @@
     ccsW3x = null,
     lT = !1;
   function hT(i, e, t, n, s) {
+    if(i===Le[0]?.rig){
+      if(surf343.active){i.restCmd343=null;Io(i,"none");return}
+      if(j.restOutside343){restPose343(i,j.restOutside343);return}
+      if(i.restCmd343){
+        if(!t&&!n&&!s&&(i.restCmd343.left-=e)>0){restPose343(i,i.restCmd343.key);return}
+        restEnd343(i);
+      }
+      if(n)i.restChoice343=-1;
+    }
     if (lT) return;
     let o = B6.get(i);
     if ((o || ((o = { it: 0, end: 0, next: 2.5 + Math.random() * 2 }), B6.set(i, o)), s)) {

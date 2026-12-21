@@ -59,7 +59,7 @@
     ((w.msgT -= e), (w.hopT -= e), (w.shakeT -= e));
     if (j.started) {
       // 1) คลื่นซัดหาด (เฉพาะบนทรายริมทะเล ไม่ใช่บนท่าเรือ)
-      if (!Se && n.pos.z > Rt - 9 && n.pos.z < Rt + 2 && ba(n.pos.x, n.pos.z) === null && Rd(n.pos.x, n.pos.z) === null && j.jy < 0.15) {
+      if (!j.sleeping && !Se && n.pos.z > Rt - 9 && n.pos.z < Rt + 2 && ba(n.pos.x, n.pos.z) === null && Rd(n.pos.x, n.pos.z) === null && j.jy < 0.15) {
         sw = ccsSwashAt(n.pos.x, n.pos.z);
         if (sw.in > 0) {
           lvl = 0.16 + 0.18 * sw.in * Math.min(1.3, sw.big);
