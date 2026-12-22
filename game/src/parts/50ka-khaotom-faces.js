@@ -47,8 +47,8 @@
   }
   // One independent portrait rig, rendered on demand only. Never move the player.
   let chowStudio;
-  function chowPortrait(canvas,id,pose=-1){
-    if(!canvas.isConnected || !Fc())return;
+  function chowStudioGet(){
+    if(!Fc())return null;
     if(!chowStudio){
       const scene=new pc(),camera=new Tn(30,1,.05,30);
       const count=ccsFurList.length;
@@ -65,6 +65,10 @@
       const target=new qn(size,size,{colorSpace:Ye,samples:Math.min(4,dn.capabilities.maxSamples)});
       chowStudio={scene,camera,rig,target,size,pixels:new Uint8Array(size*size*4)};
     }
+    return chowStudio;
+  }
+  function chowPortrait(canvas,id,pose=-1){
+    if(!canvas.isConnected || !chowStudioGet())return;
     const {scene,camera,rig,target,size,pixels}=chowStudio;
     rig.setCoat(z.coat??"orange");chowApply(rig,id);chowInkApply(rig);
     if(pose>=0){

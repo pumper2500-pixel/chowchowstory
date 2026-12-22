@@ -770,7 +770,7 @@
       return nt("🔭 เข้าประภาคารชมวิว",ccsLookoutEnter);
     if(!Se&&!j.sleeping&&!ho&&Math.abs(i.pos.x-CCS_ISLE.x)<.97&&Math.abs(i.pos.z-CCS_ISLE.z+7.68)<.45)
       return nt("🎣 ตกปลาที่เกาะ",clubFishing);
-    if(keeperAction(i.pos))return;
+    if(keeperAction(i.pos)||bayAction(i.pos))return;
     if(!Se && !j.sleeping && !ho && !ccsRide && !ccsCoaster?.riding &&
       ((i.pos.x < -1.9 && pierFloor(i.pos.x,i.pos.z)!==null) ||
        (Math.abs(i.pos.x-kn.x)<9 && Math.hypot(i.pos.x-kn.x,i.pos.z-kn.z)>=8.4 && clubSpot()==="ริมบ่อ")))
@@ -5018,7 +5018,8 @@
   var e1 = null,
     NE = 0;
   function Ln(i, e) {
-    ((e1 = i), (NE = performance.now()+readingMs347(e)), (cd.innerHTML = emoHTML(emoMood(e))), cd.classList.add("on"));
+    ((e1 = i), (NE = performance.now()+readingMs348(e)), (cd.innerHTML = emoHTML(emoMood(e))), cd.classList.add("on"));
+    floatSize348(cd);
     ccsCloudBubble(cd);   // v294: กรอบก้อนเมฆการ์ตูนตามขนาดข้อความ
     let t = [
         ...y0.map((o) => o.rig).filter((o) => !!o),
@@ -5060,8 +5061,9 @@
         ((s.className = "fbub"), document.body.appendChild(s), (n = { el: s, who: null, t: 0 }), f0.push(n));
       }
     ((n.who = i),
-      (n.t = t),
+      (n.t = Math.min(t, readingMs348(e) / 1000)),
       (n.el.innerHTML = emoHTML(emoMood(e))),
+      floatSize348(n.el),
       n.el.classList.add("on"),
       Zg(i.rig, Math.min(4, 0.9 + e.length * 0.06)));
   }
@@ -5622,6 +5624,8 @@
         it("scenePercent").previousSibling.textContent = "เตรียมภาพไม่สำเร็จ กรุณาโหลดใหม่ ";
         throw error;
       }),
+      ccsSafe(bayRack),   // v349: ราวกระดานโต้คลื่นบนหาด
+      ccsSafe(dogEmojiWarm),   // v348: คอมไพล์ shader + เรนเดอร์หน้าอีโมจิชุดแรกตั้งแต่หน้าโหลด
       ccsLoading(98));
     {
       let n = setInterval(() => {

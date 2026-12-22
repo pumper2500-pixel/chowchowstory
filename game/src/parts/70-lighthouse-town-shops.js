@@ -2064,37 +2064,50 @@
     cd = it("bubble"),
     D3 = it("toast"),
     B4 = it("mini"),
-    Vt = B4.getContext("2d"),
-    toastQueue347 = new Map();
-  function readingMs347(text){
-    return Math.min(10500,5000+Math.max(0,Array.from(String(text)).length-15)*85);
+    Vt = B4.getContext("2d");
+  // v348: เวลาอ่านสั้นลงราวครึ่ง (เดิมขั้นต่ำ 5 วิ สูงสุด 10.5 วิ)
+  function readingMs348(text){
+    return Math.min(5200,2000+Math.max(0,Array.from(String(text)).length-12)*48);
   }
+  // แจ้งเตือนล่างจอ: ขึ้นทีละข้อความ ถ้ามีข้อความรออยู่ ข้อความปัจจุบันจะจบเร็วขึ้น
+  const toastQ348=[];
+  let toastNow348=null;
   function De(i, e = 2600) {
-    const key=String(i);
-    if(toastQueue347.has(key))return;
-    toastQueue347.set(key,()=> {
-      const row=document.createElement("div");
-      row.textContent=key;
-      ccsIcoDOM(row);
-      D3.appendChild(row);
-      D3.classList.add("on");
-      setTimeout(()=>{
-        row.style.opacity="0";
-        setTimeout(()=>{
-          row.remove();
-          toastQueue347.delete(key);
-          if(!toastQueue347.size)D3.classList.remove("on");
-          else showToast347();
-        },500);
-      },Math.max(readingMs347(key),e));
-    });
-    showToast347();
-  }
-  function showToast347(){
-    for(const [key,show] of toastQueue347){
-      if(D3.childElementCount>=2)break;
-      if(show){toastQueue347.set(key,null);show()}
+    const text=String(i);
+    if(e<=1000){   // นับถอยหลัง/สั้นพิเศษ: แทนที่ข้อความปัจจุบันทันที ไม่เข้าคิว
+      if(toastNow348){
+        if(!toastNow348.flash)toastQ348.unshift({text:toastNow348.text,ms:toastNow348.ms});
+        clearTimeout(toastNow348.timer);toastNow348.row.remove();toastNow348=null;
+      }
+      return showToast348({text,ms:e,flash:!0});
     }
+    if(toastNow348?.text===text||toastQ348.some(t=>t.text===text))return;
+    toastQ348.push({text,ms:Math.max(readingMs348(text),Math.min(e,4200))});
+    if(toastQ348.length>5)toastQ348.shift();
+    if(!toastNow348)return showToast348(toastQ348.shift());
+    if(!toastNow348.flash)armToast348(Math.max(1400,toastNow348.ms*.6));
+  }
+  function showToast348(t){
+    const row=document.createElement("div");
+    row.textContent=t.text;
+    ccsIcoDOM(row);
+    D3.replaceChildren(row);
+    D3.classList.add("on");
+    toastNow348={...t,row,start:performance.now(),end:1/0};
+    toastNow348.rect=row.getBoundingClientRect();
+    armToast348(toastQ348.length&&!t.flash?Math.max(1400,t.ms*.6):t.ms);
+  }
+  function armToast348(ms){
+    const t=toastNow348,end=t.start+ms;
+    if(end>=t.end)return;
+    t.end=end;clearTimeout(t.timer);
+    t.timer=setTimeout(()=>{
+      t.row.style.opacity="0";
+      t.timer=setTimeout(()=>{
+        t.row.remove();toastNow348=null;
+        toastQ348.length?showToast348(toastQ348.shift()):D3.classList.remove("on");
+      },180);
+    },Math.max(0,end-performance.now()));
   }
   // v82: อีโมจิ 3D (จาก emojis_pack.glb เรนเดอร์เป็นแผ่นภาพ emoji3d.png 8×6 ช่อง) แทนอีโมจิตัวอักษรในกรอบคำพูด/ป้ายลอย
   var ccsE3 = (() => {
@@ -2158,54 +2171,135 @@
     for (let [t, n] of e) if (t.test(i)) return `${n} ${i}`;
     return Math.random() < 0.5 ? `${["😊", "🙂", "😄", "😉", "😌"][Math.floor(Math.random() * 5)]} ${i}` : i;
   }
-  let dogMoodT=7,thought346=null,lastAction346="";
+  let dogMoodT=7,thought346=null,moodNext348=null,lastAction346="";
+  const MOOD_LIFE348=2.6;
   function think346(icon){
     if(!Le[0])return;
     const old=thought346;
-    if(old?.icon===icon&&performance.now()-old.start<3500)return;
     if(old){
-      old.el.animate([{opacity:getComputedStyle(old.el).opacity},{opacity:0}],{duration:180,fill:"forwards"}).onfinish=()=>old.el.remove();
+      const age=performance.now()-old.start;
+      if(old.icon===icon&&age<3500)return;
+      if(age<900){moodNext348=icon;return}   // ให้หน้าเดิมอ่านทันก่อน แล้วค่อยสลับ (เก็บเฉพาะอันล่าสุด)
+      old.el.remove();   // สลับทันที ไม่ปล่อยให้สองหน้าเฟดทับกัน
     }
-    const el=document.createElement("span");
+    moodNext348=null;
+    const el=document.createElement("span"),face=dogEmojiEl(icon);
     el.className="dogMood347";
-    el.setAttribute("role","img");
-    el.setAttribute("aria-label",icon);
-    el.innerHTML=emoHTML(icon);
+    if(face)el.append(face);
+    else{el.setAttribute("role","img");el.setAttribute("aria-label",icon);el.innerHTML=emoHTML(icon)}
     document.body.appendChild(el);
-    thought346={el,icon,start:performance.now(),width:el.offsetWidth};
+    thought346={el,icon,start:performance.now(),width:el.offsetWidth,op:0,slot:0,held:0};
   }
   function ccsDogMood(i){
     const e=Le[0],q=thought346;
     if(q){
       const age=(performance.now()-q.start)/1000;
-      if(age>=4.6||!e||!j.started){q.el.remove();thought346=null}
-      else{
+      if(age>=MOOD_LIFE348||!e||!j.started||(moodNext348&&age>=.9)){
+        q.el.remove();thought346=null;
+        const next=moodNext348;moodNext348=null;
+        if(next&&e&&j.started)think346(next);
+      }else{
         const rig=e.rig,low=Math.max(rig.uni?.uRestMix?.value||0,j.sleeping?1:0);
         const point=rig.root.position.clone();
         point.y+=(1.13-.35*low)*(rig.root.scale.x/.8);
+        const dist=Math.max(.5,point.distanceTo(Lt.position));
         point.project(Lt);
-        const pad=q.width/2+6;
-        q.el.style.left=Math.min(innerWidth-pad,Math.max(pad,(point.x*.5+.5)*innerWidth))+"px";
-        q.el.style.top=Math.max(q.width+6,(.5-.5*point.y)*innerHeight-7)+"px";
-        q.el.style.opacity=point.z>1||point.z< -1?0:Math.min(1,age/.38,(4.6-age)/.65);
+        // ตำแหน่งจริงเลือกใน layoutFloats348 หลังรู้ว่ากรอบคำพูดอื่นอยู่ตรงไหนแล้ว
+        q.px=(point.x*.5+.5)*innerWidth;q.py=(.5-.5*point.y)*innerHeight-7;
+        q.head=.34*(rig.root.scale.x/.8)*innerHeight/(2*Math.tan(Lt.fov*Math.PI/360)*dist);
+        q.seen=point.z<1&&point.z>-1;
+        q.fade=Math.min(1,age/.16,(MOOD_LIFE348-age)/.22);
       }
     }
     if(!e||!j.started||j.sleeping)return;
     const act=gp(e.rig),changed=act!==lastAction346;
     lastAction346=act;
     const event=changed&&({
-      eat:["😋","🤤"],eatfloor:["😋"],drink:["💧","😌"],
-      sniff:["🤔","😌","🤤"],tilt:["🤔","🤨","😕"],happy:["🥳","😁","🥰"],
-      yawn:["😴"],chewtoy:["😆","😜"],bow:["🤪","😛"],shake:["😵"],alert:["😮","😳"]
+      eat:["😋","🤤"],eatfloor:["😋"],drink:["😋","😌"],
+      sniff:["🤔","😌","🤤"],tilt:["🤔","🤨","🫣"],happy:["🤩","😁","🥰","🤗"],
+      yawn:["😪","😴"],chewtoy:["😆","😜"],bow:["😜","🤗"],shake:["😵‍💫"],alert:["🤨","🤯"]
     })[act];
     if(!event&&((dogMoodT-=i)>0||thought346))return;
     dogMoodT=13+Math.random()*12;
     const r=event||((z.potty??0)>75?["💩"]:
-      z.thirst<25?["💧","🥵"]:z.hunger<30?["🥺","🤤"]:
-      z.energy<25?["😴"]:z.clean<30?["😬","🤢"]:
-      inGarden(e.pos)?["😌","💕"]:z.energy>60?
-      ["🤪","😁","😆","🥰","😜","🥳"]:["🤔","💕","😌","😉","🙂"]);
+      z.thirst<25?["💧"]:z.hunger<30?["🥺","🤤"]:
+      z.energy<25?["😴","😪","😮‍💨"]:z.clean<30?["😬","😒"]:
+      inGarden(e.pos)?["😌","🥰"]:z.energy>60?
+      ["😜","😁","😆","🥰","😀","🤩","😉"]:["🤔","🥰","😌","😉","😐"]);
     think346(r[Math.floor(Math.random()*r.length)]);
+  }
+  // ===== v348: จัดของลอยบนจอไม่ให้ทับกัน =====
+  // เดิมกรอบคำพูด / กรอบเพื่อน / ป้ายลอย / อีโมจิ ต่างคนต่างคำนวณตำแหน่งเหนือหัว ไม่มีตัวไหนรู้ว่าอีกตัวอยู่ตรงไหน
+  // ลำดับที่ได้ที่ก่อน: การ์ดสถานะ+แจ้งเตือน → กรอบคนที่คุยด้วย → กรอบเพื่อน → ป้ายลอย → อีโมจิน้อง
+  const popsNow348=[],popQ348=[];
+  let cardRect348=null,cardAt348=-1e9;
+  function floatSize348(el){el.w348=el.offsetWidth;el.h348=el.offsetHeight}
+  function layoutFloats348(dt){
+    const placed=[],W=innerWidth,H=innerHeight,now=performance.now();
+    const add=(l,t,r,b)=>placed.push([l,t,r,b]);
+    const hit=(l,t,r,b)=>placed.find(p=>l<p[2]+4&&r>p[0]-4&&t<p[3]+4&&b>p[1]-4);
+    if(now-cardAt348>1000){cardAt348=now;const c=document.getElementById("needsCard");cardRect348=c?.getBoundingClientRect()}
+    if(cardRect348?.width)add(cardRect348.left,cardRect348.top,cardRect348.right,cardRect348.bottom);
+    if(toastNow348){const t=toastNow348.rect;add(t.left,t.top-22,t.right,t.bottom)}
+    if(e1&&cd.w348){
+      // ก้อนเมฆวาดเกินกรอบข้อความออกไปทุกด้าน
+      const x=parseFloat(cd.style.left),y=parseFloat(cd.style.top),w=cd.w348/2+22;
+      add(x-w,y-46-cd.h348-20,x+w,y-4);
+    }
+    for(const f of f0){
+      if(f.t<=0||!f.el.classList.contains("on"))continue;
+      const el=f.el,x=parseFloat(el.style.left),b0=parseFloat(el.style.top)-10,w=el.w348/2,h=el.h348;
+      let b=b0,p;
+      for(let k=0;k<6&&(p=hit(x-w,b-h,x+w,b+8));k++)b=p[1]-14;
+      const ok=!p&&b-h>4;
+      el.style.marginTop=(ok?b-b0:0)+"px";
+      el.style.visibility=ok?"":"hidden";
+      ok&&add(x-w,b-h,x+w,b+8);
+    }
+    for(let k=popsNow348.length;k--;)if(now>=popsNow348[k].end){popsNow348[k].el.remove();popsNow348.splice(k,1)}
+    while(popsNow348.length<3&&popQ348.length)popShow348(popQ348.shift());
+    for(const q of popsNow348){
+      const w=q.w/2,h=q.h/2,x=Math.max(w+8,Math.min(W-w-8,q.x)),y0=Math.max(h+10,Math.min(H-h-10,q.y));
+      // หาที่ว่างใกล้จุดเดิมที่สุด ขึ้นก่อนแล้วค่อยลง
+      let y=null;
+      for(let k=0;k<=26&&y===null;k++)for(const s of k?[-1,1]:[1]){
+        const t=y0+s*k*12;
+        if(t-h<6||t+h>H-6||hit(x-w,t-h,x+w,t+h))continue;
+        y=t;break;
+      }
+      q.el.style.visibility=y===null?"hidden":"";
+      if(y===null)continue;
+      q.el.style.left=x+"px";q.el.style.top=y+"px";
+      add(x-w,y-h,x+w,y+h);
+    }
+    const q=thought346;
+    if(q&&q.px!==void 0){
+      // เหนือหัว → ข้างหัวขวา/ซ้าย → ต่ำลงมา → เยื้องออกไป
+      const s=q.width,side=q.head+s/2+6,at=[[0,0],[side,.72],[-side,.72],[side,1.2],[-side,1.2],[side+s*.8,.9],[-side-s*.8,.9]].map(([x,y])=>[q.px+x,q.py+y*s]);
+      const spot=k=>{
+        const x=Math.max(s/2+6,Math.min(W-s/2-6,at[k][0])),b=Math.max(s+6,Math.min(H-6,at[k][1]));
+        return hit(x-s/2,b-s,x+s/2,b)?null:[x,b];
+      };
+      let p=spot(q.slot);
+      if(!p)for(let k=0;k<at.length;k++)if(k!==q.slot&&(p=spot(k))){q.slot=k;break}
+      if(p){
+        q.el.style.left=p[0]+"px";q.el.style.top=p[1]+"px";
+        q.el.style.opacity=q.seen?Math.max(0,q.fade):0;
+      }else{
+        // ไม่มีที่ว่างจริง ๆ: ซ่อนรอ (เวลาไม่เดิน) เกิน 2.5 วิ ก็ทิ้งไป
+        q.el.style.opacity=0;q.start+=dt*1000;q.held+=dt;
+        if(q.held>2.5){q.el.remove();thought346=null}
+      }
+    }
+  }
+  function popShow348(p){
+    const s=document.createElement("span");
+    s.className=`pop ${p.cls}`;
+    s.innerHTML=emoHTML(p.text);
+    s.style.animationDuration=p.ms+"ms";
+    s.style.visibility="hidden";
+    document.body.appendChild(s);
+    popsNow348.push({el:s,x:p.x,y:p.y,w:s.offsetWidth,h:s.offsetHeight,text:p.text,end:performance.now()+p.ms});
   }
   function rt(i, e, t = "") {
     if(t==="zz")return think346("😴");
@@ -2213,27 +2307,10 @@
       const reaction={"😋 อร่อย!":"😋","🥤 ชื่นใจ!":"😌","🐾 สนุกจัง!":"😆","🐾 งับได้!":"😁","💕":"💕"}[i];
       if(reaction)return think346(reaction);
     }
-    let n = e.clone().setY(2.2).project(Lt),
-      s = document.createElement("span");
-    s.className=`pop ${t}`;
-    s.innerHTML=emoHTML(i);
-    s.style.animationDuration=readingMs347(i)+"ms";
-    document.body.appendChild(s);
-    const half=s.offsetWidth/2+9,h=s.offsetHeight/2+10;
-    const x=Math.max(half,Math.min(innerWidth-half,(n.x*.5+.5)*innerWidth));
-    const y=Math.max(h+12,Math.min(innerHeight-h,(.5-n.y*.5)*innerHeight));
-    s.style.left=x+"px";
-    s.style.top=y+"px";
-    // Avoid overprinting rewards and dialogue issued in the same frame.
-    const busy=Array.from(document.querySelectorAll(".pop")).filter(el=>el!==s).map(el=>el.getBoundingClientRect());
-    for(let k=0;k<=busy.length*2;k++){
-      const cy=y+(k%2?1:-1)*Math.ceil(k/2)*(h*2+4);
-      if(cy<h+10||cy>innerHeight-h)continue;
-      if(busy.every(b=>b.right<x-half||b.left>x+half||b.bottom<cy-h||b.top>cy+h)){
-        s.style.top=cy+"px";break;
-      }
-    }
-    s.addEventListener("animationend",()=>s.remove(),{once:true});
+    const n=e.clone().setY(2.2).project(Lt),text=String(i);
+    if(popsNow348.some(p=>p.text===text&&p.end-performance.now()>600)||popQ348.some(p=>p.text===text))return;
+    popQ348.push({text,cls:t,x:(n.x*.5+.5)*innerWidth,y:(.5-n.y*.5)*innerHeight,ms:Math.min(3200,1300+Array.from(text).length*45)});
+    if(popQ348.length>4)popQ348.shift();
   }
   var z = LM(),
     WA = (() => {
@@ -3122,7 +3199,7 @@
         r4();
       }
     }
-    if ((Se && (qE -= e) < 0 && UC(), PA(e), ccsWarmShop(), ccsLighthouseTick(e), ccsDogMood(e), ccsHeldTick(), HH(e, Le[0]?.pos), eC(Math.min(0.1, e)), nP(Math.min(0.1, e)), Le[0])) {
+    if ((Se && (qE -= e) < 0 && UC(), PA(e), ccsWarmShop(), ccsLighthouseTick(e), ccsDogMood(e), ccsHeldTick(), HH(e, Le[0]?.pos), eC(Math.min(0.1, e)), nP(Math.min(0.1, e)), layoutFloats348(Math.min(0.1, e)), Le[0])) {
       let s = Math.min(0.1, e);
       (lC(s, Le[0]), pC(s, Le[0]), Q4(s, Le[0]), sT(s, Le[0]), FC(s, Le[0]), BC(s, Le[0]), oC(s), j.started && p0());
     }
