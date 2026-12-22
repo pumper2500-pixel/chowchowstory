@@ -1467,7 +1467,7 @@
       [4, Mt + 0.5, Math.PI],
       [40, Mt + 0.5, Math.PI],
       [-49.2, 28.1, Math.PI / 2],
-      [-40.1, 34.3, -Math.PI / 2],
+      // Keep the NE fountain rim clear of seats, NPC targets and colliders.
       [-46, 49.6, Math.PI],
     ]) {
       let o = new J(),

@@ -55,7 +55,26 @@
     return !0;
   }
   // เสียงของเล่น: บีบปี๊บ (ของเล่นมีเสียง/ตุ๊กตา) · กึก ๆ (ยางกัดแทะ)
+  var squeak344, squeakAt344=-1;
+  function biteSound344(k){
+    if(k!=="toy:spike"&&k!=="plush:plush_police")return false;
+    const c=_i();if(!c||c.currentTime-squeakAt344<.31)return true;
+    const at=squeakAt344=c.currentTime;
+    (squeak344??=fetch("squeak344.mp3").then(r=>r.arrayBuffer()).then(b=>c.decodeAudioData(b)))
+      .then(buffer=>{
+        if(at!==squeakAt344||c.currentTime-at>.6||document.hidden)return;
+        const node=c.createBufferSource(),g=c.createGain();
+        node.buffer=buffer;g.gain.value=.44;node.connect(g);g.connect(c.destination);
+        const [start,len]=[[.17,.22],[.76,.24],[1.46,.45],[2.42,.25],[2.95,.52],[3.76,.58]][Math.floor(Math.random()*6)];
+        node.start(0,start,len);
+      }).catch(()=>{squeak344=null});
+    return true;
+  }
   function ccsToySfx(k, a) {
+    if(k==="toy:spike"||k==="plush:plush_police"){
+      if(a==="shake"||a==="chew")biteSound344(k);
+      return;
+    }
     let d = CCS_TOYS2[(k ?? "").replace(/^toy:/, "")] ?? (k === "toy:squeak" ? { kind: "squeak" } : null);
     if (!d || (a !== "shake" && a !== "chew" && a !== "pounce")) return;
     let c = _i();

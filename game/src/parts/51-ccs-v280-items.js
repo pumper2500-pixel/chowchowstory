@@ -307,7 +307,7 @@
     }
     if(!r.active){
       r.active=true;r.yaw=d.rig.yaw;r.speed=Math.min(6,vel.length());
-      De("🏄 บังคับทิศเพื่อเลี้ยว · กดกระโดดตอนขึ้นคลื่นเพื่อเล่นท่า",3300);
+      De("🏄 บังคับทิศเพื่อเลี้ยว · กระโดดบนคลื่นสูง · เลี้ยวพร้อมกระโดดเพื่อปัดท้าย",3300);
     }
     const sin=Math.sin(r.yaw),cos=Math.cos(r.yaw),h=ccsFloatHeight;
     const back=h(p.x-.8*sin,p.z-.8*cos),front=h(p.x+.8*sin,p.z+.8*cos),mid=h(p.x,p.z);
@@ -320,10 +320,17 @@
     r.speed+=(drive-r.speed)*(1-Math.exp(-dt*(input?3.2:1.85)));
     r.speed=Math.max(0,Math.min(11,r.speed+dt*(slope*8-Math.abs(r.turn)*.8)));
     vel.set(Math.sin(r.yaw)*r.speed,0,Math.cos(r.yaw)*r.speed);
+    // Sample across the crest even when travelling parallel to shore.
+    let rise=0;
     if(jump&&!r.air&&r.speed>1.5){
-      r.trick=crest>.035||Math.abs(slope)>.12;
-      r.sign=r.turn<0?-1:1;r.duration=r.trick?.82:.57;r.air=r.duration;
-      ke("pop");if(r.trick)rt("🏄 หมุนบนยอดคลื่น",p.clone().setY(mid+1.45),"cool");
+      rise=mid-Math.min(h(p.x,p.z-3.6),h(p.x,p.z+3.6),h(p.x-2.6,p.z),h(p.x+2.6,p.z));
+      r.big=rise>.51&&r.speed>3.1;
+      r.cut=r.big&&Math.abs(r.turn)>.39;
+      r.launchY=mid;
+      r.pop=r.big?Math.min(1.86,1.05+rise*.49):0;
+      r.trick=r.big||crest>.035||Math.abs(slope)>.12;
+      r.sign=r.turn<0?-1:1;r.duration=r.big?1.07:r.trick?.82:.57;r.air=r.duration;
+      ke("pop");if(r.trick)rt(r.big?(r.cut?"🏄 หมุนปัดท้าย · Air Reverse":"🏄 ยกหัวกระดาน · Aerial 360"):"🏄 หมุนบนยอดคลื่น",p.clone().setY(mid+1.45),"cool");
     }
     if(r.air>0){
       r.air=Math.max(0,r.air-dt);
@@ -341,12 +348,14 @@
     const k=board.visible?1-Math.exp(-12*dt):1;
     const u=r.air?1-r.air/r.duration:0,arc=4*u*(1-u);
     const spin=r.trick?r.sign*Math.PI*2*u*u*(3-2*u):0;
-    const pitch=Math.atan2(b-a,1.72)-.032-.28*Math.sin(u*2*Math.PI);
-    const roll=Math.atan2(m-l,.72)-.25*r.turn;
+    const flight=r.big?arc:0;
+    const pitch=(Math.atan2(b-a,1.72)-.032)*(1-flight)-(.28+.24*flight)*Math.sin(u*2*Math.PI);
+    const roll=(Math.atan2(m-l,.72)-.25*r.turn)*(1-flight)+flight*r.sign*(r.cut?.78:.32);
     board.rotation.order="YXZ";board.rotation.y=r.yaw+spin;
     board.rotation.x+=(Math.max(-.53,Math.min(.53,pitch))-board.rotation.x)*k;
-    board.rotation.z+=(Math.max(-.52,Math.min(.52,roll))-board.rotation.z)*k;
-    const deckY=Math.max(y,(a+b)*.5,(m+l)*.5)+.09+arc*(r.trick?.85:.43);
+    board.rotation.z+=(Math.max(-.84,Math.min(.84,roll))-board.rotation.z)*k;
+    const surface=Math.max(y,(a+b)*.5,(m+l)*.5);
+    const deckY=surface+.09+arc*(r.big?r.pop+Math.max(0,r.launchY-surface)*(1-u):r.trick?.85:.43);
     board.position.set(p.x,deckY,p.z);board.visible=true;
     dog.root.position.copy(board.position);dog.root.quaternion.copy(board.quaternion);
     dog.surfing343=true;dog.yaw=d.dir=r.yaw;
@@ -356,7 +365,7 @@
     v.uPawLift.value.set(0,0,0,0);v.uHindLift.value.set(0,0,0,0);
     v.uGnd.value.set(0,dog.poseMesh.scale.y,0,0);
     v.uHeadX.value=-.06-.46*board.rotation.x;v.uHeadZ.value=-.55*board.rotation.z;v.uHeadY.value=.38*r.turn;
-    v.uDeck343.value.set(r.turn,.03+.08*r.load+.05*Math.abs(r.turn)+.045*arc);
+    v.uDeck343.value.set(r.turn-flight*r.sign*.65,.03+.07*flight+.08*r.load+.05*Math.abs(r.turn)+.045*arc);
     if(!r.air&&r.speed>3&&(r.trail-=dt)<=0){
       r.trail=.17;tl.burst(new H(p.x-sin*.93,0,p.z-cos*.93),b,.16+Math.abs(r.turn)*.14);
     }

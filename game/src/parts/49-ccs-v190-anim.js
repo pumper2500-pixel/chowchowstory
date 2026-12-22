@@ -1017,6 +1017,7 @@
   function ccsPlayGrab(r, o) {
     let src = ccsItemSrc(o.k, o.ex ?? o),
       g = ccsBakeMouth(r, src, (src.userData.card ? 0.17 : 0.21) * 1.38);
+    biteSound344(o.k);
     ((r.ccsCarryM = g), (r.ccsCarryT = 1e9), (o.w.visible = !1), (o.inM = !0), (r.ccsPlayFx.look = null), (o.roll = !1), o.vel.set(0, 0, 0));
   }
   function ccsPlayRelease(r, o, fwd, vy, side = 0) {
@@ -1108,7 +1109,7 @@
         break;
       case "shake":
       case "chew":
-        o.ph === "chew" && o.pt > 0.5 && (o.ct = (o.ct ?? 0) - e) < 0 && ((o.ct = 0.74), ccsDogSay?.("chomp"));   // เสียงงับ ๆ
+        o.ph === "chew" && o.pt > 0.5 && (o.ct = (o.ct ?? 0) - e) < 0 && ((o.ct = 0.74), biteSound344(o.k), ccsDogSay?.("chomp"));   // เสียงงับ ๆ
         o.pt > (o.ph === "chew" ? 3.4 : 1.3) && ccsPlayNext(r, o);
         break;
       case "toss":

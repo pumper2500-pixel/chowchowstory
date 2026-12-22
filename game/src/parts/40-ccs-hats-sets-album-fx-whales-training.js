@@ -1207,16 +1207,15 @@ varying float vJz, vJx;
     ["loaf343","🍞 นอนเก็บขา",25,12],
     ["side343","💤 นอนตะแคง",35,12],
     ["donut343","🍩 นอนขดตัว",45,12],
-    ["pillow343","☁️ นอนหนุนหมอน",55,12],
     ["up343","🐾 นอนหงายพุง",65,12]
   ];
-  function restAllowed343(row){return !!row && (ccsSt("obey")>=row[2] || (WA && restCommands343.includes(row)))}
+  function restAllowed343(row){return !!row && (ccsSt("obey")>=row[2] || WA===true)}
   function restPick343(){
     const pool=restCommands343.filter(restAllowed343);
     return pool.length?pool[Math.floor(Math.random()*pool.length)][0]:"lie";
   }
   function restPose343(dog,key){
-    const index=["loaf343","up343","donut343","side343","pillow343"].indexOf(key);
+    const index=["loaf343","up343","donut343","side343",null,"chin"].indexOf(key);
     dog.restChoice343=index;
     Io(dog,index<0?key:"sleep");
   }
@@ -1333,7 +1332,7 @@ varying float vJz, vJx;
     (Gi(
       "🐾 สั่งน้อง",
       `<p class="note">พลังเชื่อฟัง ${i.toFixed(1)}/100 · โชว์ใกล้ชาวเมือง (ไม่เกิน 4 ม.) ได้ทิปคนละครั้งต่อวัน · ฝึกเพิ่มที่ "โต๊ะหยุด" กับครูฝึก</p>${ccsCmds
-        .map(row=>{const [e,t,n]=row,ok=restAllowed343(row);return `${e==="chin"?'<h4 class="qh">💤 ท่านอน · ปลดล็อกด้วยพลังเชื่อฟัง</h4>':""}<div class="row" data-dk="cmd:${e}"><div class="ic">${e.endsWith("343")?t.split(" ")[0]:`<img class="shoppic" src="ui/cmd_${e}.webp" alt="${t.split(" ")[0]}">`}</div><div class="nm"><b>${t.split(" ")[1]}</b><small>${ok ? "ใช้ได้แล้ว" : `🔒 ต้องเชื่อฟัง ${n}`}</small></div><button class="buy" data-cmd="${e}" ${ok ? "" : "disabled"}>สั่ง!</button></div>`})
+        .map(row=>{const [e,t,n]=row,ok=restAllowed343(row);return `${e==="chin"?'<h4 class="qh">💤 ท่านอน · ปลดล็อกด้วยพลังเชื่อฟัง</h4>':""}<div class="row" data-dk="cmd:${e}"><div class="ic"><img class="shoppic" style="object-fit:contain" src="ui/cmd_${e}.webp" alt="${t.split(" ")[1]}"></div><div class="nm"><b>${t.split(" ")[1]}</b><small>${ok ? "ใช้ได้แล้ว" : `🔒 ต้องเชื่อฟัง ${n}`}</small></div><button class="buy" data-cmd="${e}" ${ok ? "" : "disabled"}>สั่ง!</button></div>`})
         .join("")}${typeof ccsTrickHtml == "function" ? ccsTrickHtml() : ""}`,
     ),
       typeof ccsTrickWire == "function" && ccsTrickWire(),   // v217: ท่าพิเศษที่สอนแล้ว

@@ -398,10 +398,10 @@ vec4 ripS(vec2 xz){
     float env=smoothstep(.18,.56,u)*(1.-smoothstep(.865,1.,u));
     float power=env*clamp(.32+.53*size,.45,1.17)*clamp(.55+.45*uSea,.68,1.25)
                *mix(.21,1.,smoothstep(2.,7.,abs(x)))*(.91+.09*sin(.52*x+floor(ph)));
-    float front=q/mix(mix(1.65,.78,fold),2.4,smoothstep(-.15,1.45,q));
+    float front=q/mix(mix(1.65,.72,fold),2.4,smoothstep(-.15,1.45,q));
     float body=exp(-front*front), lip=exp(-2.15*q*q);
-    float h=power*(body*(.58+.32*fold-.39*crash)-.21*exp(-1.4*(q+1.15)*(q+1.15))-.28*lip*crash*fold);
-    float push=-power*(.34*body+1.19*fold*lip);
+    float h=power*(body*(.59+.43*fold-.47*crash)-.21*exp(-1.4*(q+1.15)*(q+1.15))-.28*lip*crash*fold);
+    float push=-power*(.36*body+1.28*fold*lip);
     float froth=smoothstep(.735,.906,u)*(1.-smoothstep(.94,1.,u))*exp(-q*q/(.34+2.9*crash));
     return vec4(h,push,froth,body*power);
   }
@@ -417,7 +417,7 @@ vec4 ripS(vec2 xz){
   vec3 oceanWave(vec2 p) {
     vec3 wave = vec3(0.0);
     float size = 1.0;
-      float sharp=mix(.12,.21,smoothstep(.4,1.75,uWindSea))*smoothstep(0.,9.,p.y-${Rt.toFixed(1)});
+      float sharp=mix(.14,.29,smoothstep(.4,1.75,uWindSea))*smoothstep(0.,9.,p.y-${Rt.toFixed(1)});
       sharp=mix(.19,sharp,smoothstep(3.,12.,p.y-${Rt.toFixed(1)}));
     vec2 sizeGradient = vec2(0.0);
     ${ccsOceanWaves.map(([x, z, omega, amplitude, offset], index) => `{
@@ -430,6 +430,9 @@ vec4 ripS(vec2 xz){
       sizeGradient = -(right-left)*6.0*f*(1.0-f)*k/6.283185307;` : ""}
       float s = sin(phase), c = cos(phase), a = ${amplitude.toFixed(3)};
       float response=uBandGain[${index}];
+      ${index===0?`// Asymmetric leading face, with the same phase in the buoyancy sampler.
+      float steep=.14*smoothstep(4.,19.,p.y-${Rt.toFixed(1)})*smoothstep(.6,1.6,uSea);
+      wave+=a*response*steep*vec3(2.*s*c,k*(2.*(c*c-s*s)));`:""}
       wave += a * response * vec3(s + sharp*(s*s - 0.5), k * c*(1.0 + 2.*sharp*s));
     }`).join("\n")}
     float offshore=smoothstep(6.,26.,p.y-${Rt.toFixed(1)});
@@ -457,12 +460,13 @@ vec4 ripS(vec2 xz){
     const pier = 1 - 0.53 * (1 - smooth(1.9, 6.8, Math.abs(x))) * (1 - smooth(23, 29, d));
     const depthLimit = .26 + .74 * smooth(.4,10,d);
     const scale = depthLimit * (shoal + 0.23 * breakZone) * groups * pier * Math.max(0.45, Math.min(1.85, uniforms.uSea.value));
-    const sharp=.19+((.12+.09*smooth(.4,1.75,uniforms.uWindSea.value))*smooth(0,9,d)-.19)*smooth(3,12,d);
+    const sharp=.19+((.14+.15*smooth(.4,1.75,uniforms.uWindSea.value))*smooth(0,9,d)-.19)*smooth(3,12,d);
     let height = 0;
     for(let n=0;n<ccsOceanWaves.length;n++){
       const [kx,kz,omega,amplitude,offset]=ccsOceanWaves[n];
       const crest = Math.sin(kx * x + kz * z - omega * time + offset);
       const response=ccsBandGain[n];
+      if(n===0)height+=amplitude*response*.14*smooth(4,19,d)*smooth(.6,1.6,uniforms.uSea.value)*Math.sin(2*(kx*x+kz*z-omega*time+offset));
       height += amplitude * response * (crest + sharp * (crest * crest - 0.5));
     }
     const [kx,kz,omega,,offset]=ccsOceanWaves[0];
@@ -477,8 +481,8 @@ vec4 ripS(vec2 xz){
       const fold=smooth(.58,.79,u)*(1-smooth(.84,.955,u)),crash=smooth(.782,.893,u);
       const power=smooth(.18,.56,u)*(1-smooth(.865,1,u))*Math.min(1.17,Math.max(.45,.32+.53*next))*
         Math.min(1.25,Math.max(.68,.55+.45*uniforms.uSea.value))*(.21+.79*smooth(2,7,Math.abs(x)))*(.91+.09*Math.sin(.52*x+k));
-      const width=1.65-.87*fold,front=q/(width+(2.4-width)*smooth(-.15,1.45,q));
-      lift=power*(Math.exp(-front*front)*(.58+.32*fold-.39*crash)-.21*Math.exp(-1.4*(q+1.15)*(q+1.15))-.28*Math.exp(-2.15*q*q)*crash*fold);
+      const width=1.65-.93*fold,front=q/(width+(2.4-width)*smooth(-.15,1.45,q));
+      lift=power*(Math.exp(-front*front)*(.59+.43*fold-.47*crash)-.21*Math.exp(-1.4*(q+1.15)*(q+1.15))-.28*Math.exp(-2.15*q*q)*crash*fold);
     }
     return Ph + lift + height * scale * (1+(size-1)*(1-.62*smooth(6,26,d)));
   }
@@ -783,6 +787,14 @@ vec4 ripS(vec2 xz){
                      *smoothstep(.02,.58,vRoll.x);
           }
           foam=max(foam,aerated*(.78+.2*detail));
+          // Wind tears the spilling lip into streaks that disperse down the face.
+          float spill344=smoothstep(.17,.86,vRoll.x+.54*vRoll.y+.35*breaker);
+          float reach344=smoothstep(.05,.39,vRoll.y)*(1.-smoothstep(.5,.97,vRoll.y));
+          float web344=vn(vBase*vec2(1.8,4.4)+vec2(.24*uT,1.62*uT)+2.4*foamNoise);
+          float veins344=1.-smoothstep(.015,.105,abs(web344*.57+foamNoise*.43-.54));
+          float streak344=(.52*veins344+.45*broken+.19*detail)*(spill344+.38*reach344);
+          foam=max(foam,clamp(streak344+.36*vRoll.x,0.,.98)*(1.-smoothstep(35.,100.,distanceToEye)));
+          color+=vec3(.016,.23,.195)*vRoll.y*(1.-fresnel)*(1.-uNight)*(1.-.68*storm);
           color=mix(color,vec3(.032,.49,.42)*mix(1.,.18,uNight),.4*vRoll.y*(1.-foam));
           float path = depth / max(.48,abs(V.y));
           float body = 1.0 - exp(-path * mix(.34,.85,uNight));

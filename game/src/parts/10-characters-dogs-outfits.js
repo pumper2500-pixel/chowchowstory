@@ -816,7 +816,7 @@ vObj = position;`,
         uFlopP: { value: new Kt(0.5, 0.5, 1, 0) },
         uGnd: { value: new Kt(0, 0, 0, 0) },
         uFlopQ: { value: new Kt(0, 0.08, 0, 0) },
-        uDeck343:{value:new me(0,0)},uRestMix:{value:0},uRestTime:{value:0},uChin: { value: 0 },
+        uDeck343:{value:new me(0,0)},uNasal344:{value:0},uDoze344:{value:new Kt()},uGround344:{value:new Kt(0,0,0,0)},uNap344:{value:0},uRestMix:{value:0},uRestTime:{value:0},uChin: { value: 0 },
         uHeadT: { value: { x: 0, y: 0 } },
         uGreeting: {value:0}, uArmBones:{value:[new Oe(),new Oe(),new Oe()]},
         uPawLift: { value: new Kt(0, 0, 0, 0) },
@@ -1564,7 +1564,8 @@ attribute float aT;
 varying float vFm, vRear;
 #endif
 uniform vec4 uBodyDNA, uChowShape; uniform vec2 uChowEyes;
-attribute vec4 napQuat; attribute vec3 napPoint,napNormal; uniform vec2 uDeck343; uniform float uRestMix,uRestTime;
+mat2 napRot(float a){float s=sin(a),c=cos(a);return mat2(c,s,-s,c);}
+uniform vec2 uDeck343; uniform float uNasal344; uniform vec4 uDoze344,uGround344; uniform float uNap344,uRestMix,uRestTime;
 uniform float uChin, uChow, uPhase, uAmp, uWag, uJaw, uHip, uZF, uZB, uZMid, uTailZ, uTailY, uTailY1, uTailPZ, uNoseY, uNoseZ, uH, uL, uHeadY, uHeadX, uHeadZ, uFrontC, uRearC, uScr, uScrPh, uGal, uFootOn, uPawF, uPuff, uFurLen, uShellK, uFurT, uHX, uTailSep; uniform vec3 uNeck, uFurVel, uTailRoot, uNose3, uEyeL, uEyeR; uniform mat4 uFootM, uArmBones[3]; uniform float uGreeting; uniform vec4 uLegA[4]; uniform float uFlop, uFlopR, uFlopF; uniform vec2 uHeadT; uniform vec4 uFlopP, uGnd, uFlopQ, uPawLift, uHindLift; varying float vGndH; uniform float uShoe3D, uMouthIn; uniform vec4 uHatCut; uniform vec3 uHatC; uniform float uHatHole; uniform float uHatSec[16]; uniform float uGlass, uMuz, uChinF;
 uniform float uGlvA, uGlvB, uGlvC, uGlvD, uShoA, uShoB, uShoC, uShoD;
 uniform float uPat, uBlink; uniform vec4 uEarA; uniform vec3 uEarC0, uEarC1;
@@ -1713,8 +1714,8 @@ vec3 ccsFoldN(vec3 n, vec4 f) { float c = cos(f.x), s = sin(f.x); return vec3(n.
         }
         if (uFlop > 0.0) { // v162: นอนหมอบ — ตัวแผ่กว้างออกด้านข้าง หลังแบนลงนิด ๆ (ไม่รวมหัว)
           float lowB = 1.0 - smoothstep(uHip * 0.45, uHip * 1.4, position.y);
-          off.x += position.x * 0.2 * uFlop * lowB * (1.0 - hw);
-          off.y -= max(position.y - uHip * 0.5, 0.0) * 0.07 * uFlop * (1.0 - hw);
+          off.x += position.x * 0.2 * max(0.,uFlop-sqrt(max(0.,uChin))) * lowB * (1.0 - hw);
+          off.y -= max(position.y - uHip * 0.5, 0.0) * 0.07 * max(0.,uFlop-sqrt(max(0.,uChin))) * (1.0 - hw);
         }
         // Raise the torso gradually from a fixed paw plane. Keep head proportions.
         off.y += uBodyDNA.z * smoothstep(.045*uH,.43*uH,position.y);
@@ -1735,6 +1736,11 @@ vec3 ccsFoldN(vec3 n, vec4 f) { float c = cos(f.x), s = sin(f.x); return vec3(n.
           }
         }
         transformed += off * uChow;
+        // Move only the nose and blend into the muzzle before head rotation.
+        vec3 nd344=position-uNose3;
+        vec3 noseLocal344=nd344/vec3(.079*uL,.076*uH,.083*uL);
+        float inhale344=uNasal344*uChow*(1.-smoothstep(.20,1.,dot(noseLocal344,noseLocal344)));
+        transformed+=inhale344*vec3(.034*nd344.x,.004*uH,.003*uL);
         if (uPat > 0.5) transformed += normalize(normal) * (0.014 * uH) * ccsWearM(position, 0.02);   // v188: เสื้อหนาคลุมทับขน (ไม่แปะติดผิวเหมือนทาสี)   // v145: ฟูถึงฝ่าเท้า (เดิมขอบล่างไม่ฟู → เห็นเป็นขอบสีส้มสว่างใต้เท้า)
         if (uPat > 0.5) {   // v325: ทุกชุด   // v323: ชุดใหม่ผ้าพลิ้ว — ชายผ้าโบกเข้าออกตามจังหวะก้าว กระเพื่อมขึ้นลง ลู่ไปหลังตามความเร็ว และไหวเบา ๆ ตอนยืน (เฉพาะช่วงใกล้ชายเสื้อ)
           float v3W = ccsWearM(position, 0.02);
@@ -1807,7 +1813,7 @@ vec3 ccsFoldN(vec3 n, vec4 f) { float c = cos(f.x), s = sin(f.x); return vec3(n.
       if (aEar > 0.01 && uEarC0.y > -5.0 && uChow > 0.5) {   // v188: กระดิกหูแบบเชาเชา — หมุนรอบโคนหู (ลู่ไปหลัง/ตั้งชี้หน้า + สะบัดออกข้าง)
         bool lf = position.x < uHX;
         vec3 ec = lf ? uEarC0 : uEarC1;
-        vec2 ea = lf ? uEarA.xy : uEarA.zw;
+        vec2 ea = (lf ? uEarA.xy : uEarA.zw)+vec2(1.,.48)*(lf?uDoze344.x:uDoze344.y);
         vec3 hc2 = vec3(uHX, uNeck.y + 0.19 * uH, uNeck.z + 0.07 * uL);
         vec3 piv = ec + (hc2 - ec) * 0.32;
         vec3 q = position - piv;
@@ -2094,20 +2100,142 @@ vec3 ccsFoldN(vec3 n, vec4 f) { float c = cos(f.x), s = sin(f.x); return vec3(n.
           transformed += uGnd.xyz / gl2 * (hn - hg) * uFlop;
         }
       }
-      if(uRestMix>0.){vec3 beforeNap=transformed;
-      vec3 dNap=transformed-position;
-      vec3 turned=dNap+2.*cross(napQuat.xyz,cross(napQuat.xyz,dNap)+napQuat.w*dNap);
-      transformed=napPoint+turned;
-      #ifndef CCS_TAIL
-      float rib=smoothstep(-.41,-.12,position.z)*(1.-smoothstep(.02,.21,position.z))*smoothstep(.30,.54,position.y)*smoothstep(.04,.29,napPoint.y);
-      float breath=(.5-.5*cos(uRestTime))*.013*rib;
-      transformed.y+=breath;
-      transformed.x+=breath*.46*clamp(position.x*4.,-1.,1.);
-      #endif
-      transformed.y=max(.0001,transformed.y); transformed=mix(beforeNap,transformed,uRestMix);
-      #ifndef FLAT_SHADED
-        vNormal=mix(vNormal,normalize(normalMatrix*napNormal),uRestMix);
-      #endif
+      if(uRestMix>0.){
+        // Articulate in the scaled mesh frame. Angles, not endpoint vertices, are blended.
+        float t=uRestMix, id=uNap344;
+        bool up=id==1., side=id==3., ring=id==2., loaf=id==0.;
+        float down=smoothstep(0.,up?.41:side?.58:.81,t);
+        float lean=smoothstep(.25,up?.7:1.,t);
+        float back=up?smoothstep(.685,1.,t):0.;
+        float roll=(side||up)?1.49*lean+1.43*back:0.;
+        float bend=(ring?2.69:0.)*smoothstep(.18,1.,t);
+        vec3 sc=vec3(1.24,1.02,1.08);
+        vec3 q=transformed*sc;
+        vec3 nr=objectNormal/sc;
+        float spine=clamp(position.z,-.54,.32);
+        float head=0.;
+        #ifdef CCS_TAIL
+          spine=-.54;
+          vec3 anchor=uTailRoot*sc;
+          q-=anchor;
+          mat2 swing=napRot(-(up||side?1.60:ring?.63:.29)*down);
+          q.yz=swing*q.yz; nr.yz=swing*nr.yz;
+          swing=napRot((ring?-.92:-.57)*down-roll+uDoze344.z);
+          q.xy=swing*q.xy;nr.xy=swing*nr.xy;
+          q+=anchor;
+        #else
+          // The full face shares one skull frame. Only the ruff blends at the neck.
+          head=smoothstep(.48,.78,position.y*.74+position.z*.81)*smoothstep(.32,.53,position.y);
+          head=max(head,smoothstep(.38,.51,position.z)*smoothstep(.31,.43,position.y));
+          spine=mix(spine,.32,head);
+          bool front=position.z>-.08;
+          float leg=(1.-smoothstep(.245,.48,position.y))*smoothstep(.025,.166,abs(position.z+.07))*(1.-head);
+          if(leg>.0){
+            float signX=position.x>0.?1.:-1.;
+            float z0=front?(signX>0.?.308:.268):(signX>0.?-.399:-.456);
+            float hip=front?.343:.382;
+            float fold=smoothstep(.0,.84,down);
+            float upper=(front?(loaf?1.04:-1.12):1.08)*fold;
+            float lower=(front?(loaf?1.68:-1.38):1.48)*fold;
+            if(side||up){
+              upper=mix(upper,front?-.46+.14*signX:.79+.12*signX,lean);
+              lower=mix(lower,front?-.76:-.36,lean);
+              upper=mix(upper,front?-.73+.09*signX:.66-.11*signX,back);
+              lower=mix(lower,front?.48+.18*signX:-.28+.24*signX,back);
+            }
+            if(!up){
+              // Turn the sole outward around its own ankle as the chest descends.
+              float plant=smoothstep(0.,.68,t);
+              upper=front?(loaf?1.37:-1.59)*plant:1.55*plant;
+              lower=front?(loaf?1.9:-.32)*plant:1.84*plant;
+              if(side){
+                upper=mix(upper,front?-.46+.14*signX:.79+.12*signX,lean);
+                lower=mix(lower,front?-.76:-.36,lean);
+              }
+            }
+            // Round the toes in ankle space before the leg rotates.
+            float padBlend=fold*leg*(1.-smoothstep(.072,.16,position.y));
+            vec3 padCenter=vec3(signX*.17,.054,z0+.035)*sc;
+            vec3 delta=q-padCenter;
+            if(!front)q.y+=padBlend*.012*exp(-95.*dot(delta.xz,delta.xz));
+            q+=padBlend*delta*vec3(front?.115:.19,front?.32:.61,front?.09:.16);
+            q.y+=padBlend*.018*exp(-dot(delta.xz,delta.xz)*105.);
+            if(up&&!front){
+              q.y+=back*padBlend*(.46*delta.y+.018*exp(-120.*delta.z*delta.z));
+              lower+=(signX<0.?.19:-.19)*back;
+            }
+            if(id==5.&&front)lower=.035*fold;
+            vec2 pivot=vec2(.118,z0)*sc.yz;
+            mat2 wrist=napRot((lower-upper)*leg*(1.-smoothstep(.078,.17,position.y)));
+            q.yz=pivot+wrist*(q.yz-pivot);nr.yz=wrist*nr.yz;
+            pivot.x=hip*sc.y;
+            mat2 shoulder=napRot(upper*leg);
+            q.yz=pivot+shoulder*(q.yz-pivot);nr.yz=shoulder*nr.yz;
+            mat2 splay=napRot(leg*signX*(front?(id==5.?0.:.12):.21)*fold);
+            vec2 socket=vec2(signX*.17,hip*sc.y);
+            q.xy=socket+splay*(q.xy-socket);nr.xy=splay*nr.xy;
+            if(!up){
+              float contact=1.-smoothstep(.11,.36,position.y);
+              float rise=front?(loaf?.077:.114):(signX>0.?.102:.044);
+              if(side)rise=mix(rise,signX<0.?(front?.151:.08):0.,lean);
+              q.xy+=napRot(-roll)*vec2(0.,(rise*down+(front?(signX<0.?uGround344.x:uGround344.y):(signX<0.?uGround344.z:uGround344.w)))*contact);
+              if(!side){
+                if(ring&&!front)q.z-=.057*down*contact;
+                if(loaf&&front){
+                  float tuck=down*leg*(1.-smoothstep(.14,.36,position.y));
+                  q.x=mix(q.x,signX*.083,tuck);
+                  q.y+=.116*tuck;
+                  q.z+=.094*tuck;
+                }
+                float reach=front?(loaf?0.:id==5.?.055:.046):.047;
+                q.x+=signX*reach*contact*down; if(front&&id==5.)q.z+=.115*contact*down;
+              }
+            }
+            spine=mix(spine,z0,leg);
+          }
+          float rib=smoothstep(-.43,-.21,position.z)*(1.-smoothstep(.0,.17,position.z))*smoothstep(.29,.61,position.y);
+          q.y+=.006*(1.-cos(uRestTime))*rib*down;
+        #endif
+        vec3 skull=vec3(-.03,.796,.403)*sc;
+        vec3 localHead=q-skull,headN=nr;
+        mat2 barrel=napRot(roll);
+        vec2 center=vec2(0.,.578);
+        q.xy=center+barrel*(q.xy-center);nr.xy=barrel*nr.xy;
+        // Drape the lower coat over both folded forelegs.
+        if(loaf){
+          float coat=smoothstep(.24,.96,down)*(1.-smoothstep(.095,.32,abs(q.z-.04)))
+            *smoothstep(.14,.27,position.y)*(1.-smoothstep(.40,.65,q.y));
+          q.y-=.17*coat;
+          q.x*=1.+.15*coat;
+        }
+        q.y-=.284*down-.043*lean*float(side||up)+.023*back;
+        if(bend>.00001){
+          float a=bend*spine;
+          mat2 arc=napRot(-a);
+          q.xz=arc*(q.xz-vec2(0.,spine*sc.z))+vec2(1.-cos(a),sin(a))*sc.z/bend;
+          q.x-=.111*bend; nr.xz=arc*nr.xz;
+        }
+        #ifndef CCS_TAIL
+        if(head>0.){
+          float settle=smoothstep(.12,.94,down);
+          float cheek=(side||up)?lean:0.;
+          float pitch=(loaf?.26:id==5.?.36:ring?.52:.32)*settle-.30*cheek-.18*back;
+          float yaw=(ring?1.08:loaf?.28:id==5.?0.:.08)*settle+.53*cheek+.16*back;
+          mat2 tilt=napRot(.97*cheek+.62*back+(loaf?.07:id==5.?0.:.025)*settle);
+          localHead.xy=tilt*localHead.xy;headN.xy=tilt*headN.xy;
+          tilt=napRot(pitch);localHead.yz=tilt*localHead.yz;headN.yz=tilt*headN.yz;
+          tilt=napRot(-yaw);localHead.xz=tilt*localHead.xz;headN.xz=tilt*headN.xz;
+          vec3 neck=skull+vec3((ring?.19:id==5.?.037:.025)*settle-.117*cheek+.07*back,
+            -(loaf?.412:id==5.?.613:ring?.493:.45)*settle+.023*cheek,
+            (ring?.105:id==5.?.218:.086)*settle+.033*cheek);
+          q=mix(q,neck+localHead,head);nr=mix(nr,headN,head);
+        }
+        #endif
+        q.y=max(.001,q.y);
+        transformed=q/sc;
+        #ifndef FLAT_SHADED
+          vNormal=mix(vNormal,normalize(normalMatrix*(nr*sc)),smoothstep(0.,.35,t));
+        #endif
       }
 if(uDeck343.y>0.){
         float upper343=smoothstep(.12,.65,position.y);
@@ -3830,66 +3958,49 @@ ${ccsLifeGL}
   }
   var CCS_FLOP = { ps: 0.7, f: 1.05, r: 0.85, hx: 0.12, rr: -1.45, dy: -0.04, dz: 0.04, pf: 0.24, yF: 0.52, yR: 0.55, sR: 1, sp: -0.01, rs: 0.07, lt: 0.08, gf: 0.045 };   // v190: แขนเหยียดไปข้างหน้า อุ้งเท้าวางข้างปากกระบอก (เดิมกางออกข้างแก้มเป็นก้อน)
     // v342. Each rig owns its resting buffers. Shared dog geometry stays unchanged.
+  // Contact samples in 1/1024 model units, measured on the skinned soles at 5% intervals.
+  function ccsSoles344(dog,id,f){
+    const curves=ccsSoles344.curves??={"5": [[0, 0, 0, 0], [-3, -4, -1, 0], [2, 0, 9, 13], [7, 5, 25, 34], [10, 7, 40, 54], [9, 6, 48, 67], [4, 0, 48, 70], [-7, -12, 40, 64], [-21, -27, 21, 44], [-37, -44, -3, 15], [-52, -60, -29, -18], [-65, -73, -52, -48], [-72, -81, -66, -68], [-73, -82, -69, -76], [-66, -75, -59, -70], [-60, -69, -51, -63], [-58, -67, -47, -61], [-58, -67, -47, -60], [-58, -67, -47, -60], [-58, -67, -47, -60], [-58, -67, -47, -60]], "0": [[0, 0, 0, 0], [-1, -3, -1, 0], [9, 7, 9, 13], [25, 24, 25, 34], [40, 40, 40, 54], [50, 52, 48, 67], [55, 58, 48, 70], [52, 56, 40, 64], [40, 46, 21, 44], [21, 29, -3, 15], [1, 12, -29, -18], [-15, -2, -52, -48], [-24, -10, -66, -68], [-25, -11, -69, -76], [-17, -3, -59, -70], [-10, 4, -51, -63], [-7, 7, -47, -61], [-7, 8, -47, -60], [-7, 8, -47, -60], [-7, 8, -47, -60], [-7, 8, -47, -60]], "3": [[0, 0, 0, 0], [-1, 0, 2, 2], [8, 7, 18, 20], [20, 19, 43, 47], [32, 32, 68, 75], [41, 43, 87, 96], [50, 46, 100, 97], [64, 42, 113, 73], [82, 34, 125, 36], [105, 20, 137, 0], [129, 1, 147, 0], [151, 0, 165, 0], [166, 0, 173, 0], [171, 0, 176, 0], [165, 0, 180, 0], [144, 0, 169, 0], [114, 0, 145, 0], [79, 0, 114, 0], [46, 0, 84, 0], [23, 0, 62, 0], [14, 0, 54, 0]], "2": [[0, 0, 0, 0], [-3, -4, -1, 0], [2, 0, 9, 13], [7, 6, 25, 34], [11, 10, 40, 54], [12, 11, 48, 67], [8, 8, 48, 70], [0, 1, 40, 64], [-12, -10, 21, 44], [-25, -22, -3, 15], [-37, -33, -29, -18], [-47, -43, -52, -48], [-52, -48, -66, -68], [-51, -47, -69, -76], [-44, -40, -59, -70], [-39, -34, -51, -63], [-36, -31, -47, -61], [-36, -31, -47, -60], [-36, -31, -47, -60], [-36, -31, -47, -60], [-36, -31, -47, -60]], "4": [[0, 0, 0, 0], [-3, -4, -1, 0], [2, 0, 9, 13], [7, 6, 25, 34], [11, 10, 40, 53], [12, 11, 48, 66], [8, 8, 47, 68], [0, 1, 38, 59], [-12, -9, 19, 39], [-24, -21, -6, 9], [-37, -33, -33, -25], [-47, -42, -57, -56], [-52, -47, -72, -76], [-51, -47, -75, -84], [-44, -40, -66, -78], [-38, -34, -57, -71], [-36, -31, -54, -69], [-36, -31, -54, -68], [-36, -31, -54, -68], [-36, -31, -54, -68], [-36, -31, -54, -68]]};
+    const rows=curves[id], v=dog.uni.uGround344.value;
+    if(!rows)return v.set(0,0,0,0);
+    const t=f*20,i=Math.min(19,Math.floor(t)),a=rows[i],b=rows[i+1];
+    for(let j=0;j<4;j++)v.setComponent(j,(a[j]+(b[j]-a[j])*(t-i))*1.02/1024);
+  }
   function ccsRestBegin(dog,pose,goal,dt){
-    const active=pose.want==="sleep" && dog.chowF;
+    const switching=dog.rest342?.amount>0 && dog.restChoice343>=0 && dog.restChoice343!==dog.rest342.index;
+    const active=pose.want==="sleep" && dog.chowF && !switching;
+    if(switching)goal.roll=goal.wag=0;
     if(!active&&!dog.rest342?.amount)return;
-    const r=dog.rest342??(dog.rest342={amount:0,clock:0,parts:[],hidden:new Map()});
+    const r=dog.rest342??(dog.rest342={amount:0,clock:0,hidden:new Map()});
     if(active){
       for(const key of ["roll","hx","hy","hz","pl","pr","curl","hl","hr","wag","jaw","tng"])goal[key]=0;
       const selected=dog.restChoice343??-1;
       if(!r.amount||(selected>=0&&r.index!==selected)){
-        if(r.pad)dog.root.remove(...r.pad);
-        const mesh=dog.poseMesh;
-        if(!r.parts.length){
-          const copies=new Map();
-          mesh.traverse(o=>{
-            if(!o.isMesh)return;
-            const geo=o.geometry;
-            if(geo!==mesh.geometry&&!geo.attributes.aT)return;
-            if(!copies.has(geo)) copies.set(geo,geo.clone());
-            r.parts.push({o,geo,copy:copies.get(geo)});
-          });
-        }
-        r.index=selected>=0?selected:r.index==null?Math.floor(Math.random()*5):(r.index+1)%5;
-        const id=[6,0,1,4,5][r.index], done=new Set();
-        for(const {o,copy} of r.parts){
-          o.geometry=copy;
-          if(done.has(copy))continue;
-          done.add(copy);
-          const p=copy.attributes.position,q=new Float32Array(p.count*4);
-          const xyz=ccsRestPoints(p.array,id,!!copy.attributes.aT,q);
-          for(const [name,array,size] of [["napPoint",xyz,3],["napQuat",q,4]]){
-            const attr=copy.attributes[name];
-            if(attr){attr.array.set(array);attr.needsUpdate=true}
-            else copy.setAttribute(name,new Je(array,size));
-          }
-          const normal=copy.attributes.normal;
-          copy.setAttribute("position",copy.attributes.napPoint);
-          copy.deleteAttribute("normal");copy.computeVertexNormals();
-          const nn=copy.attributes.normal,old=copy.attributes.napNormal;
-          if(old){old.array.set(nn.array);old.needsUpdate=true}
-          else copy.setAttribute("napNormal",nn);
-          copy.setAttribute("normal",normal);copy.setAttribute("position",p);
-        }
-        if(id===5&&!r.pad){
-          for(const [w,h,d,col,power] of [[.43,.079,.414,0x85b7ac,.49],[.434,.016,.419,0xffe0b8,.45]]){
-            const g=new we(1,52,32),v=g.attributes.position,F=x=>Math.sign(x)*Math.pow(Math.abs(x),power);
-            for(let j=0;j<v.count;j++)v.setXYZ(j,w*F(v.getX(j)),h*F(v.getY(j)),d*F(v.getZ(j)));
-            g.computeVertexNormals();
-            const obj=new R(g,new X({color:col,roughness:.96}));
-            obj.position.set(.31,.079,.54);obj.rotation.y=.27;obj.receiveShadow=true;
-            if(!r.pad)r.pad=[];r.pad.push(obj);
-          }
-        }
-        if(id===5)dog.root.add(...r.pad);
+        const options=[0,1,2,3,5];
+        r.index=options.includes(selected)?selected:r.index==null?options[Math.floor(Math.random()*5)]:options[(options.indexOf(r.index)+1)%5];
+        dog.uni.uNap344.value=r.index;
+        r.seed=Math.random()*100;
         r.clock=0;
       }
     }
-    r.amount=Math.max(0,Math.min(1,r.amount+dt*(active?1.32:-2.2)));
+    r.amount=Math.max(0,Math.min(1,r.amount+dt*(active?1:-1.19)/(r.index===1?1.86:r.index===3?1.44:1.22)));
     r.clock+=Math.min(dt,.09)*1.52;
-    const f=r.amount*r.amount*(3-2*r.amount);
+    const f=r.amount;
+    // Independent seeded pulses with quiet gaps. Zero velocity at either end.
+    const twitch=dog.uni.uDoze344.value;
+    twitch.set(0,0,0,0);
+    if(f>.93){
+      const pulse=(phase,period,width)=>{
+        const t=r.clock/1.52+phase, n=Math.floor(t/period);
+        const h=Math.sin((r.seed+phase+n)*83.41)*3743.87;
+        const u=(t-n*period-(h-Math.floor(h))*(period-width))/width;
+        return u>0&&u<1?Math.sin(Math.PI*u)**2*Math.sin(6.283185*u):0;
+      };
+      const g=chowEase(.93,1,f);
+      twitch.set(.22*g*pulse(.23,3.1,.42),.21*g*pulse(1.3,3.7,.46),.105*g*pulse(.64,3.45,.92),0);
+    }
+    ccsSoles344(dog,r.index,f);
     dog.uni.uRestMix.value=f;dog.uni.uRestTime.value=r.clock;
-    if(r.pad)for(const p of r.pad){p.scale.setScalar(f);p.position.y=.079*f}
     if(f>.025){
       for(const obj of Object.values(dog.slots||{})){
         if(!obj||!obj.isObject3D)continue;
@@ -3900,10 +4011,7 @@ ${ccsLifeGL}
       for(const [obj,vis] of r.hidden)obj.visible=vis;
       r.hidden.clear();
     }
-    if(!f){
-      for(const {o,geo} of r.parts)o.geometry=geo;
-      if(r.pad)dog.root.remove(...r.pad);
-    }
+
   }
   function ccsRestSettle(dog){
     const u=dog.uni,f=u.uRestMix.value;
@@ -3912,94 +4020,19 @@ ${ccsLifeGL}
     body.position.multiplyScalar(1-f);
     body.rotation.set(body.rotation.x*(1-f),body.rotation.y*(1-f),body.rotation.z*(1-f));
     u.uGnd.value.set(0,dog.poseMesh.scale.y,0,body.position.y);
-    for(const name of ["uHeadX","uHeadY","uHeadZ","uWag","uJaw","uAmp","uFootOn"])u[name].value*=1-f;
+    for(const name of ["uHeadX","uHeadY","uHeadZ","uJaw","uAmp","uFootOn"])u[name].value*=1-f;
     if(dog.ud?.uBlink)dog.ud.uBlink.value=Math.max(f,dog.ud.uBlink.value);
     dog.ud?.uEarA?.value.multiplyScalar(1-f);
   }
-function ccsRestPoints(data,k,tail,rot){
- const pose=k;k=[0,1,2,5,4,5,3,3][pose];
- const out=new Float32Array(data.length),{sin,cos}=Math;
- function ease(a,b,x){let t=Math.max(0,Math.min(1,(x-a)/(b-a)));return t*t*(3-2*t)}
- for(let i=0;i<data.length;i+=3){
- let x=data[i],y=data[i+1],z=data[i+2];
- let A=0,B=0,C=0,D=1;
- function turn(a,i,j,k){let h=sin(a/2),w=cos(a/2),r=i*h,s=j*h,t=k*h;
- [A,B,C,D]=[w*A+r*D+s*C-t*B,w*B+s*D+t*A-r*C,w*C+t*D+r*B-s*A,w*D-r*A-s*B]}
- const front=z>-.08,side=Math.sign(x),head=tail?0:ease(.01,.34,z)*ease(.41,.67,y),foot=tail?0:1-ease(.15,.49,y);
- const rx=(a,b,c)=>{turn(a,1,0,0);let Y=y-b,Z=z-c;y=b+Y*cos(a)-Z*sin(a);z=c+Y*sin(a)+Z*cos(a)};
- const ry=(a,b,c)=>{turn(a,0,1,0);let X=x-b,Z=z-c;x=b+X*cos(a)+Z*sin(a);z=c-X*sin(a)+Z*cos(a)};
- const rz=(a,b,c)=>{turn(a,0,0,1);let X=x-b,Y=y-c;x=b+X*cos(a)-Y*sin(a);y=c+X*sin(a)+Y*cos(a)};
-
- const h=y,fr=front,near=side>0;
- const hip=fr?.343:.382, wrist=.118, anchor=fr?(near?.308:.268):(near?-.399:-.456);
- // two rotations about separate joints, rigid pads
- function limb(upper,lower,spread){
-  const w=(1-ease(.245,.496,h))*ease(.025,.164,Math.abs(z+.07));
-  rx((lower-upper)*(1-ease(.078,.163,h)),wrist,anchor);
-  rx(upper*w,hip,anchor);
-  x+=side*spread*(1-ease(.105,.373,h));
- }
- if(k===0||k===4){
-  if(!tail){
-   if(k===0){
-    if(fr)limb(near?-.84:-.68,near?.43:.66,-.035);
-    else limb(near?.86:.65,near?.19:.32,.052)
-   }else{
-    if(fr)limb(near?-.42:-.21,near?-.82:-.48,-.038);
-    else limb(near?.65:.94,near?.24:.52,-.034);
-   }
-   y-=.135*head;
-   rz((k===0?2.83:1.49)-(k===0?1.03:.21)*head,0,.58);
-   y-=k===0?.314:.336;
-   if(k===4)y-=.079*foot*side;
-   ry((k===0?.69:.84)*head,0,.34)
+function ccsNasal344(dog,action,dt){
+    const clock=dog.breath344=(dog.breath344||0)+dt;
+    const strength=action==="sniff"?1:action==="eatfloor"||action==="eat"?.78:0;
+    const k=dog.scent344=(dog.scent344||0)+(strength-(dog.scent344||0))*(1-Math.exp(-10*dt));
+    const b=clock*2.53+.16*Math.sin(clock*1.13);
+    const cycle=clock%1.42;
+    const draw=x=>Math.exp(-x*x);
+    dog.uni.uNasal344.value=.49*Math.sin(b)+k*2.18*(draw((cycle-.21)/.087)+.84*draw((cycle-.49)/.092));
   }
- }else{
-  const curled=k===1||k===5;
-  if(!tail){
-   if(fr)limb(pose===6?.79:pose===5?-.88:-.42,pose===6?1.71:pose===5?-1.32:-.97,-.025);
-   else limb(-.91,-1.44,-.046);
-   y-=.281;
-   y+=foot*(pose===6?.095:.114);
-  }
-  if(k!==2){
-   rx((pose===6?.30:.41)*head,.45,.31);
-   y-=(k===5?.215:.196)*head;
-  }else {rx(.42*head,.45,.31);y-=.205*head;}
-  if(curled){
-   const bend=k===1?2.72:pose===3?1.99:1.42;
-   let spine=Math.max(-.58,Math.min(.48,z)),a=spine*bend;turn(a,0,1,0);
-   const rad=1/bend,off=x*(1-.22*ease(0,.32,x)),along=z-spine;
-   x=rad-(rad-off)*cos(a)+along*sin(a);
-   z=(rad-off)*sin(a)+along*cos(a);
-   if(k===5){ry(.53*head,.28,.44);}
-   x-=k===1?.34:.17;
-  }else ry(.38*head,0,.34);
- }
-
- if(tail){
-   A=B=C=0;D=1;
-   x=data[i];y=data[i+1]-.74;z=data[i+2]+.55;
-   if(k===0){rx(-1.38,0,0);ry(-.61,0,0);x+=.015;y+=.16;z-=.555}
-   if(k===4){rx(-1.34,0,0);ry(-.74,0,0);x-=.13;y+=.24;z-=.537}
-   if(k===1){rz(-1.14,0,0);ry(-.42,0,0);x+=.065;y+=.324;z-=.34}
-   if(k===5){rz(-.93,0,0);ry(.28,0,0);x+=.077;y+=.32;z-=.496}
-   if(k===3){rx(-.31,0,0);rz(-.42,0,0);y+=.374;z-=.542}
- }
- if(pose===6&&!tail){y-=.027*head+.022;}
- if(pose===5||pose===3)y+=(pose===5?.102:.082)*head;
- if(pose===7)x*=1-.17*foot;
- if(pose===4)y+=.022*foot;
- 
- rot.set([A,B,C,D],i/3*4);
- if(!tail)y-=[.026,.058,0,0,.032,.033,.066][pose];
- if(pose===5&&!tail)y+=.014*head;
- 
- out[i]=x;out[i+1]=y;out[i+2]=z
- }
- return out
-}
-
 function L7(i, e, t) {
     let n = i,
       s = n.uni,
@@ -4015,7 +4048,7 @@ function L7(i, e, t) {
     c.flop = 0;
     // v162 เชาเชา: ท่าหมอบ = นอนแผ่ราบแบบแพนเค้ก (ขาหน้าเหยียดไปหน้า คางวางบนพื้น ตัวแบนกว้าง)
     if(n.chowF)ccsGreetingPose(c,a.want,a.t,a.side);
-    ccsAnimPre(n, a, c, e, t);ccsRestBegin(n,a,c,e);   // v190: หอบ เลียปาก มองกล้อง กระโดด ว่ายน้ำ
+    ccsAnimPre(n, a, c, e, t);ccsRestBegin(n,a,c,e);ccsNasal344(n,a.want,e);   // v190: หอบ เลียปาก มองกล้อง กระโดด ว่ายน้ำ
     FC && c.lie > 0 && ((c.flop = c.lie), (c.lie = 0), (c.hx = CCS_FLOP.hx + Math.sin(a.t * 0.35) * 0.03), (c.hy = Math.sin(a.t * 0.21) * 0.12 * Math.max(0, Math.sin(a.t * 0.09))));
     if (FC && a.want === "chin" && !j?.restOutside343) {   // v336: คางเกย — ค่อย ๆ ง่วง หัวลดต่ำวางคางกับพื้น แล้วเอียงไปข้างหนึ่งช้า ๆ เหมือนกำลังจะหลับ (มีเงยนิด ๆ เป็นพัก)
       let dz = chowEase(0.6, 5.5, a.t), cy = Math.sin(a.t * 0.23), nod = Math.max(0, Math.sin(a.t * 0.61 + 1.3)) ** 6;
@@ -4134,10 +4167,13 @@ function L7(i, e, t) {
     n.chowF && n.ud && ccsFaceTick(n, a, e);   // v188: กะพริบตา/หลับตา/กระดิกหู
     // v93: สปริงตามแรงเร่ง — ของบนหัว/ผ้าพันคอ/หางเด้งตามตอนวิ่ง-หยุด-เลี้ยว
     let SQ = ccsSpring(i, e);
-    s.uWag.value += SQ.flick * e;ccsRestSettle(n);
+    // Fade displacement, never multiply the accumulated wag phase by a transition.
+    const mute344=Math.max(s.uRestMix.value,l.chin||0,j?.restOutside343&&Le?.[0]?.rig===n?(l.flop||0):0);
+    s.uWag.value=Math.asin(Math.sin(s.uWag.value+SQ.flick*e)*(1-Math.min(1,mute344)));
+    ccsRestSettle(n);
     if(j?.restOutside343&&Le?.[0]?.rig===n){
       n.ud.uBlink.value=1;n.ud.uEarA.value.set(0,0,0,0);
-      if(a.want==="chin"||a.want==="lie"){s.uHeadX.value=.12;s.uHeadY.value=s.uHeadZ.value=s.uWag.value=0}
+      if(!s.uRestMix.value&&(a.want==="chin"||a.want==="lie")){s.uHeadX.value=.12;s.uHeadY.value=s.uHeadZ.value=0}
     }
     let A = n.slots;
     if (!A) return;
