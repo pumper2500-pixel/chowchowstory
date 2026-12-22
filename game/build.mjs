@@ -9,7 +9,7 @@ import { transform } from "esbuild";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const out = join(here, "..", "public", "farm", "index.html");
-const version = readFileSync(join(here, "..", "public", "farm", "sw.js"), "utf8").match(/Farm-v(\d+)/)?.[1];
+const version = readFileSync(join(here, "..", "public", "farm", "sw.js"), "utf8").match(/Farm-v(\d+[a-z]?)/)?.[1];
 if (!version) throw new Error("Missing game version in public/farm/sw.js");
 const dev = process.argv.includes("--dev");
 
