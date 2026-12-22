@@ -160,16 +160,6 @@
     sofa(-.15,-5.13,0,3);sofa(-2.55,-4.39,.71,1);sofa(2.2,-4.51,-.60,1);
     const rug=new R(new gt(1,50),new X({map:linenMap,color:0xae8b77,roughness:.92}));
     rug.rotation.x=-Math.PI/2;rug.scale.set(2.86,1.49,1);rug.position.set(-.18,.019,-4.03);group.add(rug);
-    const table=new R(new re(1,1,.074,44),oak);
-    table.scale.set(.96,1,.49);table.position.set(-.15,.448,-3.60);group.add(table);
-    for(const [x,z] of [[-.76,-3.76],[.48,-3.77],[-.13,-3.35]]){
-      const leg=new R(new re(.063,.086,.425,11),oak);
-      leg.position.set(x,.228,z);group.add(leg);
-    }
-    ccsRoundedMesh(group,.34,.049,.25,.022,rust,-.44,.51,-3.60).rotation.y=.36;
-    ccsRoundedMesh(group,.30,.03,.25,.014,cream,-.39,.553,-3.59).rotation.y=-.11;
-    const tray=new R(new re(.18,.164,.034,25),brass);tray.position.set(.28,.51,-3.60);group.add(tray);
-    rect(-.15,-3.60,.96,.49);
     const curtain=Ae(0xe4c9a9,.91);
     for(const x of [-.07,2.87]){
       for(let i=0;i<6;i++){

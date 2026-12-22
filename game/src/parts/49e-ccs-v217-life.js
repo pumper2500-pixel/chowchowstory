@@ -344,17 +344,20 @@
   }
   // ---------- ท่าพิเศษในเมนูสั่งน้อง ----------
   function ccsTrickHtml() {
-    let L = ccsLife(), got = CCS_TRICKS.filter((t) => (L.tricks[t.id] ?? 0) > 0);
-    return got.length
-      ? `<h4 class="qh">🎓 ท่าพิเศษที่สอนแล้ว</h4>${got.map((t) => `<div class="row"><div class="ic"><img class="shoppic" src="ui/trick_${t.id}.webp" alt="${t.ic}"></div><div class="nm"><b>${t.n} ${"⭐".repeat(L.tricks[t.id])}</b><small>${CCS_TRICK_LV[L.tricks[t.id]]}</small></div><button data-trick="${t.id}">สั่ง</button></div>`).join("")}`
-      : `<p class="note">🎓 สอนท่าพิเศษ (โบกมือ ไฮไฟว์ เต้น หมุนตัว) ได้ที่ปุ่ม 🎓 ในเมนู ☰</p>`;
+    const L=ccsLife();
+    return CCS_TRICKS.map(t=>{
+      const level=L.tricks[t.id]??0,ok=WA===true||level>0;
+      const hint=level?CCS_TRICK_LV[level]:ok?"แอดมิน · สั่งได้ทันที":"🔒 สอนที่เมนูฝึกท่าพิเศษ · ผูกพัน "+t.lv;
+      return `<div class="row"><div class="ic"><img class="shoppic" src="ui/trick_${t.id}.webp" alt="${t.ic}"></div><div class="nm"><b>${t.n} ${"⭐".repeat(level)}</b><small>${hint}</small></div><button class="buy" data-trick="${t.id}" ${ok?"":"disabled"}>สั่ง!</button></div>`;
+    }).join("");
   }
   function ccsTrickWire() {
     document.querySelectorAll("[data-trick]").forEach((e) => e.addEventListener("click", () => ccsDoTrick(e.dataset.trick)));
   }
   function ccsDoTrick(id) {
     let T = CCS_TRICKS.find((t) => t.id === id), L = ccsLife(), m = L.tricks[id] ?? 0, d = Le[0];
-    if (!T || !m) return;
+    if (!T || (!m && WA!==true) || !d || j.sleeping) return;
+    d.rig.restCmd343=null;
     (qs(), ccsActPose(T.pose, T.dur), T.spin && (ccsSpinT = 1.1), rt(`${T.ic} ${T.n}!`, d.pos.clone().setY(1.6), "big"), ke("pop"), ccsDailyEv("trick"));
     let s = null, o = 4;
     for (let r of y0) {
@@ -416,8 +419,8 @@
       C.ph = "wait";
       let yw = Math.atan2(Lt.position.x - d.pos.x, Lt.position.z - d.pos.z);
       ((d.dir = yw), (d.rig.yaw = yw));
-      let L = ccsLife(), got = CCS_TRICKS.filter((t) => (L.tricks[t.id] ?? 0) > 0 && !t.spin), T = got[Math.floor(Math.random() * got.length)],
-        p = T && Math.random() < 0.6 ? T.pose : ["beg", "happy", "tilt", "sit"][Math.floor(Math.random() * 4)];
+      const choices=["beg","happy","tilt","sit","sitrest"].filter(autoAllowed345);
+      const p=choices[Math.floor(Math.random()*choices.length)];
       (ccsActPose(p, 4.5, "sit", 6), rt(Math.random() < 0.5 ? "💕" : P.say[Math.floor(Math.random() * P.say.length)], d.pos.clone().setY(1.5), "cool"), ccsDogSay?.("happy"));
       ccsComeReady = 9;
       C.t = 0;
@@ -534,7 +537,7 @@
   function ccsStudioOpts() {
     let L = ccsLife(), fest = typeof ccsFestList == "function" ? ccsFestList() : [],
       backs = [...CCS_BACKS], frames = CCS_FRAMES.filter((f) => !f.bond || ccsBondLv() >= f.bond),
-      poses = [...CCS_POSES, ...CCS_TRICKS.filter((t) => (L.tricks[t.id] ?? 0) > 0 && !t.spin).map((t) => [t.pose, `${t.ic} ${t.n}`])];
+      poses = [...CCS_POSES.filter(([key])=>autoAllowed345(key)), ...CCS_TRICKS.filter((t) => (WA===true||(L.tricks[t.id] ?? 0)>0) && !t.spin).map((t) => [t.pose, `${t.ic} ${t.n}`])];
     for (let F of fest) (F.now || L.fest[F.id]?.done) && (backs.push({ id: "f_" + F.id, ic: F.ic, n: F.n, g: F.g, deco: F.deco, fest: F.id }), frames.push({ id: "f_" + F.id, ic: F.ic, n: `กรอบ${F.n}`, fest: F.id, deco: F.deco }));
     return { poses, backs, frames };
   }

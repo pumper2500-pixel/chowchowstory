@@ -243,7 +243,7 @@
       Math.abs(dd) > 0.01 && ((d.pos.x += Math.sin(yw) * dd * Math.min(1, e * 8)), (d.pos.z += Math.cos(yw) * dd * Math.min(1, e * 8)));
     }
     if (!P.t) (ccsCompPose(t.rig, "petted", 2.9), (t.dir = yw + Math.PI), (t.spd = 0), ke("heart"));
-    P.t < 2.6 && gp(d.rig) !== "wave" && ccsActPose("wave", 2.8 - P.t);   // ยืนยันท่า (เฟรมแรกยังมีแรงเดินค้าง)
+    P.t < 2.6 && gp(d.rig) !== "tilt" && ccsActPose("tilt", 2.8 - P.t);   // ยืนยันท่า (เฟรมแรกยังมีแรงเดินค้าง)
     P.t += e;
     (P.ht = (P.ht ?? 0) - e) < 0 && ((P.ht = 0.7), rt("💕", t.pos.clone().setY(1.05), "cool"));
     if (P.t > 2.8) {

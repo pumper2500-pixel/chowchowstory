@@ -2178,19 +2178,37 @@
     B6 = new WeakMap(),
     ccsW3x = null,
     lT = !1;
+  function idleDelay345(){return 4+Math.random()*4}
+  function idlePool345(rig,last){
+    const base=[...W3,["sitrest",12,6,11],...restCommands343.map(([k,,,d])=>[k,3,d*.7,d])];
+    const low=(z.energy??100)<35;
+    // No separate happiness meter. Use current care and energy, without altering saves.
+    const lively=Math.min(z.hunger??100,z.thirst??100,z.clean??100,z.energy??100)>=70;
+    const dry=j.wade<=.04&&!ho&&!ccsRide&&!ccsCoaster?.riding&&!ccsPlay&&!ccsHold&&j.jy<=.01;
+    return ccsPersIdle(rig,base,1).filter(([k])=>k!==last&&autoAllowed345(k)&&
+      (dry||!restCommands343.some(row=>row[0]===k))).map(([k,w,lo,hi])=>{
+      const rest=["lie","sit","sitrest","yawn"].includes(k)||restCommands343.some(row=>row[0]===k);
+      const play=["happy","tilt","beg","bow","roll","bellyup"].includes(k);
+      return [k,w*(low&&rest?3:low&&play ? .35:lively&&play?1.7:1),lo,hi];
+    });
+  }
   function hT(i, e, t, n, s) {
-    if(i===Le[0]?.rig){
-      if(surf343.active){i.restCmd343=null;Io(i,"none");return}
-      if(j.restOutside343){restPose343(i,j.restOutside343);return}
+    const main345=i===Le[0]?.rig;
+    if(main345){
+      if(surf343.active){B6.delete(i);i.restCmd343=null;Io(i,"none");return}
+      if(j.restOutside343||n){B6.delete(i);restPose343(i,j.restOutside343??(j.bedPose345??=restPick343()));return}
       if(i.restCmd343){
         if(!t&&!n&&!s&&(i.restCmd343.left-=e)>0){restPose343(i,i.restCmd343.key);return}
-        restEnd343(i);
+        restEnd343(i);B6.delete(i);
       }
-      if(n)i.restChoice343=-1;
+      if(s||t){
+        const st=B6.get(i);if(st)st.nap345=false;
+      }
+
     }
     if (lT) return;
     let o = B6.get(i);
-    if ((o || ((o = { it: 0, end: 0, next: 2.5 + Math.random() * 2 }), B6.set(i, o)), s)) {
+    if ((o || ((o = { it: 0, end: 0, next: main345?idleDelay345():2.5 + Math.random() * 2 }), B6.set(i, o)), s)) {
       (Io(i, "none"), (o.it = 0));
       return;
     }
@@ -2198,16 +2216,21 @@
       (Io(i, "sleep"), (o.it = 0));
       return;
     }
-    if ((gp(i) === "sleep" && (Io(i, "stretch"), (o.it = 0), (o.end = 2.7), (o.next = 3 + Math.random() * 3)), t)) {   // v190: ตื่นแล้วบิดขี้เกียจ
-      (gp(i) !== "none" && Io(i, "none"), (o.it = 0), (o.next = 2.5 + Math.random() * 2.5));
+    if ((gp(i) === "sleep" && !(main345&&o.nap345) && (Io(i, "stretch"), (o.it = 0), (o.end = 2.7), (o.next = main345?idleDelay345():3 + Math.random() * 3)), t)) {   // v190: ตื่นแล้วบิดขี้เกียจ
+      (gp(i) !== "none" && Io(i, "none"), (o.it = 0), (o.next = main345?idleDelay345():2.5 + Math.random() * 2.5));
       return;
     }
+    if(main345&&(gp(i)!=="sleep"||n))o.nap345=false;
     o.it += e;
     let r = gp(i);
     if (r !== "none") {
       if (o.it > o.end) {
         let nx = i.ccsNext;   // v190: ท่าต่อเนื่อง (กินข้าว → ดื่มน้ำ)
         if (nx && r === nx[2]) return void ((i.ccsNext = null), Io(i, nx[0]), (o.it = 0), (o.end = nx[1]));
+        if(main345){
+          o.nap345=false;i.restChoice343=-1;Io(i,"none");
+          o.it=0;o.next=idleDelay345();return;
+        }
         let a =
           r === "sit" && Math.random() < 0.35
             ? "lie"
@@ -2221,7 +2244,7 @@
       return;
     }
     if (o.it > o.next) {
-      let L3 = i === Le[0]?.rig ? ccsPersIdle(i, W3, 1) : ccsPersIdle(i, (ccsW3x ??= [...W3, ["dig", 4, 2.6, 3.4], ["search", 5, 2, 3]]), 0),   // v217: นิสัยมีผลกับท่าตอนว่าง   // v204: เพื่อน/ลูกหมามีท่าเพิ่ม (ขุดดิน ดมหาของ)
+      let L3 = main345 ? idlePool345(i,o.last345) : ccsPersIdle(i, (ccsW3x ??= [...W3, ["dig", 4, 2.6, 3.4], ["search", 5, 2, 3]]), 0),   // v217: นิสัยมีผลกับท่าตอนว่าง   // v204: เพื่อน/ลูกหมามีท่าเพิ่ม (ขุดดิน ดมหาของ)
         a = L3.reduce((h, f) => h + f[1], 0),
         c = Math.random() * a,
         l = L3[0];
@@ -2230,7 +2253,11 @@
           l = h;
           break;
         }
-      (Io(i, l[0]), (o.it = 0), (o.end = l[2] + Math.random() * (l[3] - l[2])));
+      if(main345){
+        o.last345=l[0];o.nap345=restCommands343.some(row=>row[0]===l[0]);
+        restPose343(i,l[0]);
+      }else Io(i,l[0]);
+      ((o.it = 0), (o.end = l[2] + Math.random() * (l[3] - l[2])));
       (l[0] === "bark" || l[0] === "howl") && i !== Le[0]?.rig && i.root?.visible && typeof ccsBarkAt == "function" && ccsBarkAt(i.root.getWorldPosition(new H()).setY(0.5), (i.height ?? 0.6) * (i.root.scale.y || 1), 1 + (Math.random() < 0.5 ? 1 : 0));   // v204: เพื่อน/ลูกหมาเห่ามีเสียงเหมือนตัวหลัก
     }
   }

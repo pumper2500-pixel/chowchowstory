@@ -1188,6 +1188,7 @@ varying float vJz, vJx;
     },
     ccsCmds = [
       ["sit", "🐕 นั่ง", 0, 8],
+      ["sitrest", "🐾 นั่งพัก", 0, 8],
       ["bark", "📢 เห่า", 5, 1.8],
       ["tilt", "🤔 เอียงคอ", 8, 3],
       ["yawn", "🥱 หาว", 8, 2.8],
@@ -1210,6 +1211,28 @@ varying float vJz, vJx;
     ["up343","🐾 นอนหงายพุง",65,12]
   ];
   function restAllowed343(row){return !!row && (ccsSt("obey")>=row[2] || WA===true)}
+  // Natural behaviour and direct command access are distinct.
+  function poseGroup345(key){
+    if(["paw","wave","highfive","dance","spin"].includes(key))return 2;
+    if(["beg","howl","bow","roll","bellyup"].includes(key)||restCommands343.some(row=>row[0]===key))return 1;
+    return 0;
+  }
+  function autoAllowed345(key){
+    const group=poseGroup345(key);
+    return group===0||(group===1&&restAllowed343(ccsCmds.find(row=>row[0]===key)));
+  }
+  function commandGroups345(){
+    const titles=["🌱 ทำเองได้ตั้งแต่เริ่ม","⭐ ฝึกแล้วทำเองได้","🎓 สั่งเท่านั้น"];
+    const notes=["น้องทำเองได้ตามธรรมชาติ ส่วนการกดสั่งใช้ค่าเชื่อฟังตามแต่ละท่า","เมื่อปลดล็อก น้องจะทำเองได้และเราก็กดสั่งได้","น้องจะแสดงเมื่อเราสั่งหรือฝึกด้วยกัน"];
+    return titles.map((title,g)=>{
+      const rows=ccsCmds.filter(row=>poseGroup345(row[0])===g).sort((a,b)=>a[2]-b[2]);
+      const count=rows.filter(restAllowed343).length;
+      return `<h4 class="qh">${title}</h4><p class="note">${notes[g]}${g===1?" · ปลดล็อก "+count+"/"+rows.length:""}</p>`+rows.map(row=>{
+        const [e,t,n]=row,ok=restAllowed343(row);
+        return `<div class="row" data-dk="cmd:${e}"><div class="ic"><img class="shoppic" style="object-fit:contain" src="ui/cmd_${e}.webp" alt="${t.split(" ")[1]}"></div><div class="nm"><b>${t.split(" ")[1]}</b><small>${ok?"สั่งได้แล้ว":`🔒 สั่งได้เมื่อเชื่อฟัง ${n}`}</small></div><button class="buy" data-cmd="${e}" ${ok?"":"disabled"}>สั่ง!</button></div>`;
+      }).join("");
+    }).join("");
+  }
   function restPick343(){
     const pool=restCommands343.filter(restAllowed343);
     return pool.length?pool[Math.floor(Math.random()*pool.length)][0]:"lie";
@@ -1331,9 +1354,7 @@ varying float vJz, vJx;
     let i = ccsSt("obey");
     (Gi(
       "🐾 สั่งน้อง",
-      `<p class="note">พลังเชื่อฟัง ${i.toFixed(1)}/100 · โชว์ใกล้ชาวเมือง (ไม่เกิน 4 ม.) ได้ทิปคนละครั้งต่อวัน · ฝึกเพิ่มที่ "โต๊ะหยุด" กับครูฝึก</p>${ccsCmds
-        .map(row=>{const [e,t,n]=row,ok=restAllowed343(row);return `${e==="chin"?'<h4 class="qh">💤 ท่านอน · ปลดล็อกด้วยพลังเชื่อฟัง</h4>':""}<div class="row" data-dk="cmd:${e}"><div class="ic"><img class="shoppic" style="object-fit:contain" src="ui/cmd_${e}.webp" alt="${t.split(" ")[1]}"></div><div class="nm"><b>${t.split(" ")[1]}</b><small>${ok ? "ใช้ได้แล้ว" : `🔒 ต้องเชื่อฟัง ${n}`}</small></div><button class="buy" data-cmd="${e}" ${ok ? "" : "disabled"}>สั่ง!</button></div>`})
-        .join("")}${typeof ccsTrickHtml == "function" ? ccsTrickHtml() : ""}`,
+      `<p class="note">พลังเชื่อฟัง ${i.toFixed(1)}/100 · โชว์ใกล้ชาวเมือง (ไม่เกิน 4 ม.) ได้ทิปคนละครั้งต่อวัน · ฝึกเพิ่มที่ "โต๊ะหยุด" กับครูฝึก</p>${commandGroups345()}${typeof ccsTrickHtml == "function" ? ccsTrickHtml() : ""}`,
     ),
       typeof ccsTrickWire == "function" && ccsTrickWire(),   // v217: ท่าพิเศษที่สอนแล้ว
       document.querySelectorAll("[data-cmd]").forEach((e) => e.addEventListener("click", () => ccsDoCmd(e.dataset.cmd))));
@@ -1344,13 +1365,14 @@ varying float vJz, vJx;
     if(j.sleeping||!restAllowed343(e))return;
     if(restCommands343.includes(e)){
       if(j.wade>.1||ho||ccsRide||ccsCoaster?.riding||ccsPlay||ccsHold||j.jy>.01)return De("หาที่แห้งแล้วหยุดเล่นก่อนนอน",1800);
-      qs();c0.set(0,0,0);t.spd=0;
+      t.rig.ccsNext=null;qs();c0.set(0,0,0);t.spd=0;
       t.rig.restCmd343={key:i,left:e[3]};
       restPose343(t.rig,i);rt(e[1],t.pos,"big");ke("pop");return;
     }
-    t.rig.restCmd343=null;
+    t.rig.restCmd343=null;t.rig.ccsNext=null;
     (qs(), Io(t.rig, i));
     let n = B6.get(t.rig);
+    if(!n)B6.set(t.rig,n={next:idleDelay345()});
     (n && ((n.it = 0), (n.end = e[3] + 2)), rt(e[1], t.pos, "big"), ke("pop"));
     // โชว์ให้ชาวเมืองใกล้ ๆ ดู → ได้ทิป (คนละครั้ง/วัน)
     let s = null,
@@ -1869,14 +1891,14 @@ varying float vJz, vJx;
       De("🏠 กลับถึงบ้านแล้ว", 1600));
   }
   function WH() {
-    (Sd(null), (j.sleeping = 0));
+    (Sd(null), (j.sleeping = 0), (j.bedPose345=null));
     let i = Le[0],
       e = ze("beach_house");
     (i.pos.copy(mo).add(new H(0, 0, e ? 0.9 : -1.6)), (i.dir = e ? 0 : Math.PI), (j.yaw = e ? 0 : Math.PI), ke("pop"));
   }
   function qH() {
     Rn &&
-      ((j.sleeping = 1),
+      ((j.sleeping = 1), (j.bedPose345=restPick343()),restEnd343(Le[0].rig),restPose343(Le[0].rig,j.bedPose345),
       (j.napT = 0),
       (j.zzT = 0),
       Le[0].pos.copy(Rn.bed),
@@ -1917,6 +1939,7 @@ varying float vJz, vJx;
     return !!e && Math.abs(i.x - e.x) < e.hw - 0.1 && Math.abs(i.z - e.z) < e.hd - 0.1;
   }
   function y4() {
+    j.bedPose345=null;B6.delete(Le[0].rig);
     if(j.restOutside343){j.restOutside343=null;z.energy=Math.max(.1,z.energy??0)}
     restEnd343(Le[0].rig);
     ((j.sleeping = 0),

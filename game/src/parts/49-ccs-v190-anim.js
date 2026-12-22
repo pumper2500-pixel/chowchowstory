@@ -73,8 +73,10 @@
   function ccsActPose(p, d, p2, d2) {
     let r = Le[0]?.rig;
     if (!r) return;
+    if(poseGroup345(p)===1&&!autoAllowed345(p))p="happy";
     (Io(r, p), (r.ccsNext = p2 ? [p2, d2, p] : null));
     let o = B6.get(r);
+    if(!o)B6.set(r,o={next:idleDelay345()});
     o && ((o.it = 0), (o.end = d));
   }
   // v191: คาบของ (กระดูก) — ชิ้นกระดูกงับไว้ในปาก ขยับตามหัว/ขากรรไกร แล้ววางลงพื้นเมื่อครบเวลา
@@ -241,7 +243,7 @@
       w = a.want,
       g = i.gait,
       P = Le[0]?.rig === i,
-      calm = !t && (w === "none" || w === "sit" || w === "lie" || w === "chin" || w === "look" || w === "wary" || w === "alert");
+      calm = !t && (w === "none" || w === "sit" || w === "sitrest" || w === "lie" || w === "chin" || w === "look" || w === "wary" || w === "alert");
     ((c.tdroop = c.tdroop ?? 1), (c.tside = 0));
     // หอบ: วิ่งมานาน ๆ แล้วหยุด → อ้าปากหอบ แลบลิ้นม่วง (ค่อย ๆ หายเหนื่อย)
     t && g && (g.gal ?? 0) > 0.25 ? (S.pant = Math.min(1, S.pant + e * 0.07 * g.gal)) : (S.pant = Math.max(0, S.pant - e * (t ? 0.02 : 0.04)));   // v193: หอบเฉพาะหลังวิ่งเร็ว · เดิน/ยืนเฉย ๆ ปากปิด ไม่แลบลิ้น
@@ -1282,7 +1284,7 @@
         let bb = new mt().setFromObject(r.root, !0), c2 = bb.getCenter(new H());
         (d.pos.x += br.x - c2.x, d.pos.z += br.z - c2.z, (r.ccsSleepFix = 1));
       }
-      typeof gp == "function" && gp(r) !== "sleep" && (Io(r, "sleep"), (r.ccsSleep = 1));
+      restPose343(r,j.bedPose345??=restPick343());r.ccsSleep=1;
       if (!ccsHug && ccsHomeToys?.length) {
         let t = ccsHomeToys.find((q) => /^plush:/.test(q.k)) ?? ccsHomeToys.find((q) => /^toy:/.test(q.k) || q.k === "chew");
         t && t.w && (ccsHug = { t, p0: t.w.position.clone(), r0: t.w.rotation.y, s0: t.w.scale.x });

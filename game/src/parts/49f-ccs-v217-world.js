@@ -681,7 +681,7 @@
     king && ((L.soc.king = 1), setTimeout(() => (ke("heart"), De("👑 ได้ฉายา “เจ้าแห่งสนาม”! ชนะทีมเด็กเสี่ยวครั้งแรก", 5200)), 4600));
     (w ? L.soc.w++ : dr ? L.soc.d++ : L.soc.l++), (z.money += m), Ei(), Rs(w ? 30 : 15, Le[0]);
     ccsDailyEv("soccer");
-    (ccsWhistle?.("end"), ke(w ? "heart" : "coin"), ccsActPose(w ? "dance" : dr ? "happy" : "tilt", 3));
+    (ccsWhistle?.("end"), ke(w ? "heart" : "coin"), ccsActPose(w || dr ? "happy" : "tilt", 3));
     w && (ccsSparkle(Le[0].pos, 24), typeof ccsSnapSoon == "function" && ccsSnapSoon(`⚽ ชนะฟุตบอล 2v2 ${a}:${b}`, 1));
     De(`⚽ จบเกมระดับ${LV.n} ${a} : ${b} · ${w ? "🏆 ทีมเชาเชาชนะ!" : dr ? "🤝 เสมอ!" : "😅 แพ้ไปนิดเดียว"} ได้ ${m}💰 · เข้าแถวทำความเคารพกันกลางสนาม 🤝`, 4200);
     _t(z);

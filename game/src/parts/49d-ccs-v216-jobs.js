@@ -331,7 +331,7 @@
       return (
         nt(`✉️ ${s.label}`, () => {
           let at = s.at().clone();
-          (money(Ot.per, at, `+${Ot.per}💰 ${["ขอบใจนะเจ้าตูบ!", "รอฉบับนี้อยู่พอดีเลย", "ส่งไวมาก เก่งที่สุด!", "จดหมายจากหลาน ดีใจจัง"][Math.floor(Math.random() * 4)]}`), ke("coin"), ccsActPose?.("paw", 0.9));
+          (money(Ot.per, at, `+${Ot.per}💰 ${["ขอบใจนะเจ้าตูบ!", "รอฉบับนี้อยู่พอดีเลย", "ส่งไวมาก เก่งที่สุด!", "จดหมายจากหลาน ดีใจจัง"][Math.floor(Math.random() * 4)]}`), ke("coin"), ccsActPose?.("happy", 0.9));
           Ot.step++;
           if (Ot.step >= Ot.stops.length) return void ccsJobDone(Ot.reward, 15, "ส่งจดหมายครบทุกฉบับ", p);
           (De(`👍 ฉบับต่อไป: ${Ot.stops[Ot.step].label}`, 2000), _t(z), c1());
