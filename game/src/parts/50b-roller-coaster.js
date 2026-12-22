@@ -69,7 +69,8 @@
       pt.push({x:root.position.x,z:root.position.z+3.3,hw:3.65,hd:24.8});
       K.add(root);
       mixer.setTime(0);
-      const course=ccsCoasterCourse(clip,scale);
+      const axle=pivot.worldToLocal(vehicle.getWorldPosition(new H()));
+      const course=ccsCoasterCourse(clip,scale,axle);
       ccsCoaster={root,model,mixer,clip,vehicle,gate,seat,rider,railClock,railPower,railFx,exit,course,riding:false,elapsed:0};
     }catch(error){console.warn("Coaster asset",error);}
   }
@@ -106,7 +107,7 @@
       ccsGuestSeat(guest.rig,dt,yaw,.34);
       ride.vehicle.getWorldQuaternion(guest.attitude??(guest.attitude=new At()));
       guest.rig.root.quaternion.copy(guest.attitude).multiply(ccsCoasterForward);
-      if(ride.elapsed>115&&!ride.cheered){ride.cheered=true;ccsCoasterCheer(ride.root.position);}
+      if(ride.distance>ride.course.drop&&!ride.cheered){ride.cheered=true;ccsCoasterCheer(ride.root.position);}
     }
     if(!finished)return;
     if(ride.audio){
@@ -119,6 +120,7 @@
     if(ride.auto){ride.auto=false;return;}
     ride.riding=false;
     const dog=Le[0];dog.pos.copy(ride.exit);
+    dog.rig.root.rotation.set(0,dog.rig.yaw,0);
     ccsActPose("none",0);
     j.jy=0;j.gy=b4(dog.pos.x,dog.pos.z);j.vy=0;
     for(const pet of Le.slice(1))if(pet.rideHide){pet.rideHide=false;pet.rig.root.visible=true;pet.pos.copy(ride.exit).add(new H(.55,0,-.7));}
@@ -141,36 +143,57 @@
   }
 
   const ccsCoasterForward=new At().setFromAxisAngle(new H(0,1,0),Math.PI);
-  function ccsCoasterCourse(clip,scale){
+  function ccsCoasterCourse(clip,scale,axle){
     const key=clip.tracks.find(t=>t.name.endsWith(".position"));
-    const length=key.times.length, distances=new Float32Array(length);
+    const spin=clip.tracks.find(t=>t.name.endsWith(".quaternion")).createInterpolant();
+    // The vehicle runs around a moving pivot. Measure arc length at the axle.
+    const count=key.times.length,distances=new Float64Array(count),heights=new Float64Array(count);
+    const prev=new H(),pos=new H(),turn=new At(),offset=new H();
     let summit=0;
-    for(let i=1;i<length;i++){
-      const n=i*3, p=n-3, v=key.values;
-      distances[i]=distances[i-1]+Math.hypot(v[n]-v[p],v[n+1]-v[p+1],v[n+2]-v[p+2])*scale;
-      if(v[n+1]>v[summit*3+1])summit=i;
+    for(let i=0;i<count;i++){
+      turn.fromArray(spin.evaluate(key.times[i])).normalize();
+      pos.fromArray(key.values,3*i).add(offset.copy(axle).applyQuaternion(turn)).multiplyScalar(scale);
+      heights[i]=pos.y;
+      if(i)distances[i]=distances[i-1]+prev.distanceTo(pos);
+      if(pos.y>heights[summit])summit=i;
+      prev.copy(pos);
     }
-    return {key,distances,total:distances[length-1],lift:distances[summit],scale};
+    let crest=summit,lip=summit;
+    while(crest>0&&heights[crest-1]>=heights[summit]-.005)crest--;
+    while(lip<count-1&&heights[lip+1]>=heights[summit]-.005)lip++;
+    return {key,distances,heights,total:distances[count-1],lift:distances[crest],drop:distances[lip]};
   }
   function ccsResetCoasterMotion(ride){
     ride.distance=0;ride.speed=.4;ride.sample=0;ride.elapsed=0;
+    // One draw at boarding, shared by the passenger and car until the station.
+    ride.thrill=Math.floor(Math.random()*3);
   }
   function ccsAdvanceCoaster(ride,dt){
-    const {key,distances,total,lift}=ride.course;
+    const {key,distances,total,lift,drop,heights}=ride.course;
     let i=ride.sample;
-    const meters=Math.max(.001,distances[i+1]-distances[i]);
-    const grade=(key.values[(i+1)*3+1]-key.values[i*3+1])*ride.course.scale/meters;
-    const remaining=total-ride.distance;
-    const brakeSpeed=Math.sqrt(.9+2*3.1*remaining);
-    if(ride.distance<lift){
-      const chainSpeed=ride.distance<2?1.85:2.7;
-      ride.speed+=(chainSpeed-ride.speed)*Math.min(1,dt*2.4);
-    }else{
-      ride.speed=Math.max(1.35,Math.min(23,ride.speed+dt*(-9.81*grade-.15-.009*ride.speed**2)));
+    // Smooth, medium, intense: vary only downhill braking, never add thrust.
+    const trim=[.022,.011,0][ride.thrill];
+    while(dt>0&&ride.distance<total){
+      const h=Math.min(dt,1/120);dt-=h;
+      const meters=Math.max(.00001,distances[i+1]-distances[i]);
+      const grade=(heights[i+1]-heights[i])/meters;
+      const remaining=total-ride.distance;
+      let v=ride.speed;
+      if(ride.distance<lift){
+        const chainSpeed=ride.distance<2?1.85:2.7;
+        v+=(chainSpeed-v)*Math.min(1,h*2.4);
+      }else{
+        const downhill=ride.distance>=drop?Math.max(0,-grade):0;
+        const drag=.002+trim*downhill;
+        const gravity=ride.distance<drop?0:-9.81*grade;
+        v=Math.max(1.35,v+h*(gravity-.13-drag*v*v));
+      }
+      const brakeSpeed=Math.sqrt(.04+2*4.2*remaining);
+      if(v>brakeSpeed)v=Math.max(brakeSpeed,ride.speed-h*5.6);
+      ride.distance=Math.min(total,ride.distance+(ride.speed+v)*.5*h);
+      ride.speed=v;
+      while(i<distances.length-2&&distances[i+1]<=ride.distance)i++;
     }
-    if(brakeSpeed<ride.speed)ride.speed=Math.max(brakeSpeed,ride.speed-dt*5.6);
-    ride.distance=Math.min(total,ride.distance+ride.speed*dt);
-    while(i<distances.length-2&&distances[i+1]<ride.distance)i++;
     ride.sample=i;
     const blend=Math.min(1,(ride.distance-distances[i])/Math.max(.00001,distances[i+1]-distances[i]));
     ride.elapsed=key.times[i]+(key.times[i+1]-key.times[i])*blend;

@@ -2065,12 +2065,36 @@
     D3 = it("toast"),
     B4 = it("mini"),
     Vt = B4.getContext("2d"),
-    w6;
+    toastQueue347 = new Map();
+  function readingMs347(text){
+    return Math.min(10500,5000+Math.max(0,Array.from(String(text)).length-15)*85);
+  }
   function De(i, e = 2600) {
-    ((D3.textContent = i), ccsIcoDOM(D3),
-      D3.classList.add("on"),
-      clearTimeout(w6),
-      (w6 = setTimeout(() => D3.classList.remove("on"), e)));
+    const key=String(i);
+    if(toastQueue347.has(key))return;
+    toastQueue347.set(key,()=> {
+      const row=document.createElement("div");
+      row.textContent=key;
+      ccsIcoDOM(row);
+      D3.appendChild(row);
+      D3.classList.add("on");
+      setTimeout(()=>{
+        row.style.opacity="0";
+        setTimeout(()=>{
+          row.remove();
+          toastQueue347.delete(key);
+          if(!toastQueue347.size)D3.classList.remove("on");
+          else showToast347();
+        },500);
+      },Math.max(readingMs347(key),e));
+    });
+    showToast347();
+  }
+  function showToast347(){
+    for(const [key,show] of toastQueue347){
+      if(D3.childElementCount>=2)break;
+      if(show){toastQueue347.set(key,null);show()}
+    }
   }
   // v82: อีโมจิ 3D (จาก emojis_pack.glb เรนเดอร์เป็นแผ่นภาพ emoji3d.png 8×6 ช่อง) แทนอีโมจิตัวอักษรในกรอบคำพูด/ป้ายลอย
   var ccsE3 = (() => {
@@ -2135,13 +2159,20 @@
     return Math.random() < 0.5 ? `${["😊", "🙂", "😄", "😉", "😌"][Math.floor(Math.random() * 5)]} ${i}` : i;
   }
   let dogMoodT=7,thought346=null,lastAction346="";
-  function think346(text){
+  function think346(icon){
     if(!Le[0])return;
-    const el=thought346?.el||document.createElement("span");
-    el.style.cssText="position:fixed;pointer-events:none;z-index:35;width:max-content;max-width:80vw;text-align:center;padding:5px 12px;border-radius:22px;background:#fffaf1f5;color:#45291f;font:bold clamp(15px,2vw,20px) system-ui;box-shadow:0 2px 9px #35190933;transform:translate(-50%,-100%);opacity:0";
-    el.innerHTML=emoHTML(text);
+    const old=thought346;
+    if(old?.icon===icon&&performance.now()-old.start<3500)return;
+    if(old){
+      old.el.animate([{opacity:getComputedStyle(old.el).opacity},{opacity:0}],{duration:180,fill:"forwards"}).onfinish=()=>old.el.remove();
+    }
+    const el=document.createElement("span");
+    el.className="dogMood347";
+    el.setAttribute("role","img");
+    el.setAttribute("aria-label",icon);
+    el.innerHTML=emoHTML(icon);
     document.body.appendChild(el);
-    thought346={el,start:performance.now(),width:el.offsetWidth};
+    thought346={el,icon,start:performance.now(),width:el.offsetWidth};
   }
   function ccsDogMood(i){
     const e=Le[0],q=thought346;
@@ -2155,37 +2186,54 @@
         point.project(Lt);
         const pad=q.width/2+6;
         q.el.style.left=Math.min(innerWidth-pad,Math.max(pad,(point.x*.5+.5)*innerWidth))+"px";
-        q.el.style.top=Math.max(52,(.5-.5*point.y)*innerHeight-7)+"px";
-        q.el.style.opacity=point.z>1||point.z< -1?0:Math.min(1,age*6,(4.6-age)*2);
+        q.el.style.top=Math.max(q.width+6,(.5-.5*point.y)*innerHeight-7)+"px";
+        q.el.style.opacity=point.z>1||point.z< -1?0:Math.min(1,age/.38,(4.6-age)/.65);
       }
     }
     if(!e||!j.started||j.sleeping)return;
     const act=gp(e.rig),changed=act!==lastAction346;
     lastAction346=act;
     const event=changed&&({
-      eat:["😋 อร่อยจัง","🤤 ขออีกคำ"],eatfloor:["😋 ง่ำ ๆ"],drink:["💧 สดชื่นจัง"],
-      sniff:["👃 หอมจัง","🤔 กลิ่นอะไรนะ"],tilt:["🤔 เอ๊ะ งงเลย"],happy:["🥳 สนุกจัง","😁 เย้ ๆ"],
-      yawn:["😴 ง่วงแล้ว"],chewtoy:["😆 เล่นอีก ๆ"],bow:["🎾 เล่นกันไหม"]
+      eat:["😋","🤤"],eatfloor:["😋"],drink:["💧","😌"],
+      sniff:["🤔","😌","🤤"],tilt:["🤔","🤨","😕"],happy:["🥳","😁","🥰"],
+      yawn:["😴"],chewtoy:["😆","😜"],bow:["🤪","😛"],shake:["😵"],alert:["😮","😳"]
     })[act];
     if(!event&&((dogMoodT-=i)>0||thought346))return;
     dogMoodT=13+Math.random()*12;
-    const r=event||((z.potty??0)>75?["💩 ปวดอึแล้ว","💩 ไปกระบะกัน"]:
-      z.thirst<25?["💧 หิวน้ำจัง"]:z.hunger<30?["🥺 หิวแล้ว","🍖 ขอข้าวหน่อย"]:
-      z.energy<25?["😴 ง่วงจัง","💤 ขอนอนนะ"]:z.clean<30?["🫧 อาบน้ำกันไหม"]:
-      inGarden(e.pos)?["🌼 หอมจัง","💕 ชอบที่นี่จัง"]:z.energy>60?
-      ["🎾 อยากเล่น","😁 วันนี้สดใส","😆 สนุกจัง","🥰 มาเล่นกัน"]:["🤔 เอ๊ะ ไปไหนต่อ","💕 ลูบหัวหน่อย","😌 สบายจัง"]);
+    const r=event||((z.potty??0)>75?["💩"]:
+      z.thirst<25?["💧","🥵"]:z.hunger<30?["🥺","🤤"]:
+      z.energy<25?["😴"]:z.clean<30?["😬","🤢"]:
+      inGarden(e.pos)?["😌","💕"]:z.energy>60?
+      ["🤪","😁","😆","🥰","😜","🥳"]:["🤔","💕","😌","😉","🙂"]);
     think346(r[Math.floor(Math.random()*r.length)]);
   }
   function rt(i, e, t = "") {
-    if(t==="zz"||((!t||t==="cool")&&Le[0]&&Math.hypot(e.x-Le[0].pos.x,e.z-Le[0].pos.z)<.06))return think346(i);
+    if(t==="zz")return think346("😴");
+    if(Le[0]&&Math.hypot(e.x-Le[0].pos.x,e.z-Le[0].pos.z)<.06){
+      const reaction={"😋 อร่อย!":"😋","🥤 ชื่นใจ!":"😌","🐾 สนุกจัง!":"😆","🐾 งับได้!":"😁","💕":"💕"}[i];
+      if(reaction)return think346(reaction);
+    }
     let n = e.clone().setY(2.2).project(Lt),
       s = document.createElement("span");
-    ((s.className = `pop ${t}`),
-      (s.innerHTML = emoHTML(i)),
-      (s.style.left = `${(n.x * 0.5 + 0.5) * innerWidth}px`),
-      (s.style.top = `${(-n.y * 0.5 + 0.5) * innerHeight}px`),
-      document.body.appendChild(s),
-      s.addEventListener("animationend", () => s.remove()));
+    s.className=`pop ${t}`;
+    s.innerHTML=emoHTML(i);
+    s.style.animationDuration=readingMs347(i)+"ms";
+    document.body.appendChild(s);
+    const half=s.offsetWidth/2+9,h=s.offsetHeight/2+10;
+    const x=Math.max(half,Math.min(innerWidth-half,(n.x*.5+.5)*innerWidth));
+    const y=Math.max(h+12,Math.min(innerHeight-h,(.5-n.y*.5)*innerHeight));
+    s.style.left=x+"px";
+    s.style.top=y+"px";
+    // Avoid overprinting rewards and dialogue issued in the same frame.
+    const busy=Array.from(document.querySelectorAll(".pop")).filter(el=>el!==s).map(el=>el.getBoundingClientRect());
+    for(let k=0;k<=busy.length*2;k++){
+      const cy=y+(k%2?1:-1)*Math.ceil(k/2)*(h*2+4);
+      if(cy<h+10||cy>innerHeight-h)continue;
+      if(busy.every(b=>b.right<x-half||b.left>x+half||b.bottom<cy-h||b.top>cy+h)){
+        s.style.top=cy+"px";break;
+      }
+    }
+    s.addEventListener("animationend",()=>s.remove(),{once:true});
   }
   var z = LM(),
     WA = (() => {
@@ -2868,6 +2916,7 @@
         j.sleeping && (n.spd = 0),
         Qp(n, e),
         (n.rig.root.position.y = ccsCoaster?.riding ? ccsCoaster.rider.y : j.gy + j.jy - j.wade),
+        ccsCoaster?.riding && ccsCoaster.vehicle.getWorldQuaternion(n.rig.root.quaternion).multiply(ccsCoasterForward),
         j.sleeping && (n.rig.body.scale.y=1),
         JH(e, n),
         ccsWetTick(e, n),

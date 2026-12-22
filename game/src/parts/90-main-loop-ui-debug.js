@@ -5018,7 +5018,7 @@
   var e1 = null,
     NE = 0;
   function Ln(i, e) {
-    ((e1 = i), (NE = 3), (cd.innerHTML = emoHTML(emoMood(e))), cd.classList.add("on"));
+    ((e1 = i), (NE = performance.now()+readingMs347(e)), (cd.innerHTML = emoHTML(emoMood(e))), cd.classList.add("on"));
     ccsCloudBubble(cd);   // v294: กรอบก้อนเมฆการ์ตูนตามขนาดข้อความ
     let t = [
         ...y0.map((o) => o.rig).filter((o) => !!o),
@@ -5081,7 +5081,7 @@
   }
   function r4() {
     if (!e1) return;
-    if (((NE -= 1 / 60), NE <= 0)) {
+    if (performance.now() >= NE) {
       (cd.classList.remove("on"), (e1 = null));
       return;
     }

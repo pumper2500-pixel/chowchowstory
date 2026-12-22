@@ -421,7 +421,7 @@
       ((d.dir = yw), (d.rig.yaw = yw));
       const choices=["beg","happy","tilt","sit","sitrest"].filter(autoAllowed345);
       const p=choices[Math.floor(Math.random()*choices.length)];
-      (ccsActPose(p, 4.5, "sit", 6), rt(Math.random() < 0.5 ? "💕" : P.say[Math.floor(Math.random() * P.say.length)], d.pos.clone().setY(1.5), "cool"), ccsDogSay?.("happy"));
+      (ccsActPose(p, 4.5, "sit", 6), think346(Math.random()<.5?"💕":"🥰"), ccsDogSay?.("happy"));
       ccsComeReady = 9;
       C.t = 0;
       return;
@@ -462,7 +462,7 @@
     if ((d.spd ?? 0) < 0.1 && !ccsLes && !j.sleeping && (ccsLifeAcc.say -= dt) < 0) {
       ccsLifeAcc.say = 50 + Math.random() * 40;
       let P = ccsPers();
-      rt(P.say[Math.floor(Math.random() * P.say.length)], d.pos.clone().setY(1.5), "cool");
+      if(!thought346)think346(({"⚡":"🤪","🍖":"🤤","🔍":"🤔"})[P.ic]||P.ic);
     }
     // ระดับ 3+: คาบของขวัญมาให้วันละครั้ง
     if (ccsBondLv() >= 3 && L.gift !== ccsDayKey() && !Se && (ccsLifeAcc.gift += dt) > 70 && (d.spd ?? 0) < 0.1 && !ccsLesBusy()) {
