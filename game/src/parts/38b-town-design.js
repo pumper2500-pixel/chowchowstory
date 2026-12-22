@@ -247,14 +247,38 @@
     }
   }
   function ccsPenFurniture(group,x,z,index){
-    const wood=Ae(0xaa7752,.66), metal=Ae(0x40626b,.53);
-    const cloth=Ae([0xddaa87,0x9abfb2,0xe6c46f][index],.85);
-    ccsRoundedMesh(group,1.1,.09,.49,.042,wood,x-.65,.049,z-.935);
-    ccsRoundedMesh(group,1.05,.07,.45,.032,cloth,x-.65,.122,z-.935);
-    const bed=new R(new vt(.34,.062,10,25),cloth);
-    bed.rotation.x=-Math.PI/2;bed.scale.set(1.21,.565,1);bed.position.set(x-.65,.155,z-.935);group.add(bed);
-    const bowl=new R(new ks([[0,.014],[.115,.014],[.136,.033],[.157,.106],[.141,.109],[.121,.053],[0,.053]].map(v=>new me(...v)),22),metal);
-    bowl.position.set(x+1.11,0,z-.99);group.add(bowl);
+    const material=(color,roughness=.54)=>new X({color,roughness});
+    const clay=material([0xed8857,0x3ca9be,0x387d70][index]),ivory=material(0xfff4d6);
+    const local=new J();local.position.set(x,.017,z);group.add(local);
+    const mesh=(geo,m,y)=>{const obj=new R(geo,m);obj.position.y=y;local.add(obj);return obj};
+    if(index===2){
+      ccsRoundedMesh(local,1.42,.095,1.03,.045,clay,0,.05,0);
+      ccsRoundedMesh(local,1.29,.055,.90,.02,material(0xe2bb83),0,.103,0);
+      for(const side of [-1,1]){
+        ccsRoundedMesh(local,1.41,.12,.077,.035,clay,0,.111,.478*side);
+        ccsRoundedMesh(local,.078,.12,.92,.035,clay,.666*side,.111,0);
+      }
+    }else{
+      const profile=[[0,0],[.39,0],[.417,.025],[.385,.15],[.373,.175],[.333,.175],[.30,.06],[0,.06]];
+      mesh(new ks(profile.map(a=>new me(...a)),48),clay,0);
+      mesh(new vt(.354,.02,10,48),ivory,.172).rotation.x=Math.PI/2;
+      mesh(new re(.324,.301,.08,48),index?material(0x6acfe5,.13):material(0x854022),.098);
+      if(index){
+        for(let r of [.132,.208]){
+          const arc=mesh(new vt(r,.005,5,28,1.62),ivory,.14);
+          arc.rotation.x=-Math.PI/2;arc.rotation.z=.3;
+        }
+        return;
+      }
+    }
+    const count=index?140:96,grain=new di(new we(1,7,5),material(0xffffff),count),pose=new J();
+    for(let k=0;k<count;k++){
+      const r=Math.sqrt((k+.5)/count),a=k*2.39996,b=index?.012:.032;
+      pose.position.set(index?1.19*((k*.618)%1-.5):.30*r*Math.cos(a),index?.133:.155+.058*(1-r*r)+.008*Math.sin(a),index?.81*((k+.5)/count-.5):.30*r*Math.sin(a));
+      pose.rotation.set(a,.1*k,.27*k);pose.scale.set(b,.75*b,b);pose.updateMatrix();
+      grain.setMatrixAt(k,pose.matrix);grain.setColorAt(k,new ae((index?[0xc89458,0xffe5b8,0xd0aa72]:[0x7f391c,0xc67436,0xa15221])[k%3]));
+    }
+    local.add(grain);
   }
   function ccsBakerySideRack(){
     const g=new J(), wood=Ae(0x916244,.73), edge=Ae(0x5e422e,.64);

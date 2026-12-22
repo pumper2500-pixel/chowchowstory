@@ -3115,10 +3115,11 @@
       for(let j=1;j<18;j++)post(side*halfW,-halfD+j*depth/18);
     }
     const fixtures=[];
-    const fz=-halfD+1.52; // ที่นอน/ชามชิดรั้วด้านหลังเหมือนเดิม
-    for(const [index,x] of [-3.6,0,3.6].entries()){
+    const fz=-halfD+.71;
+    for(const [index,x] of [-3.6,-.76,3.55].entries()){
       ccsPenFurniture(enclosure,x,fz,index);
-      fixtures.push({x:shop.origin.x+x-.65,z:shop.origin.z+centerZ+fz-.935,r:.57},{x:shop.origin.x+x+1.11,z:shop.origin.z+centerZ+fz-.99,r:.16});
+      fixtures.push({x:shop.origin.x+x,z:shop.origin.z+centerZ+fz,r:index===2?.63:.40,
+        act:["eat","drink","potty"][index],cool:1+index*4});
       vT.push(new H(shop.origin.x+x,0,shop.origin.z+centerZ+halfD+.45));
     }
     // v321: เอาสะพานแผ่นไม้กลางคอกออก (เกะกะ) · ลูกบอล 3 ลูกกลิ้งได้จริง น้องในคอกวิ่งไล่ดันบอล
@@ -3154,11 +3155,38 @@
   }
   function ccsPenTick(i) {
     let e = Le[0]?.pos, penBalls = null;
+    let activePen=null;
     for (let t of wT) {
       if (!t.pen) continue;
       let n = t.pen,
         s = t.rig;
-      if (((t.tt -= i), t.st === 0)) {
+      if(activePen!==n){
+        activePen=n;
+        for(const f of n.fixtures)f.cool-=i;
+      }
+      if(!t.station && !t.st && t.tt<=i){
+        const f=n.fixtures.find(f=>f.cool<=0&&!f.busy);
+        if(f){
+          f.busy=true;t.station=f;t.ball=null;t.hop=0;
+          t.tgt.set(f.x,0,f.z+(f.act==="potty"?.16:.27+t.r*.88));
+          t.st=1;t.want=1.04;t.tt=14;
+        }
+      }
+      t.tt-=i;
+      if(t.station){
+        const f=t.station,dx=t.tgt.x-t.pos.x,dz=t.tgt.z-t.pos.z,dist=Math.hypot(dx,dz);
+        if(t.tt<=0){
+          f.busy=false;f.cool=t.st?1:f.act==="potty"?32:7+Math.random()*5;
+          t.station=null;s.penAction=null;t.tt=3;t.st=1;t.want=.96;
+          t.tgt.set(f.x,0,n.z+.4);t.yawT=0;
+        }else if(dist<.10||!t.st){
+          if(t.st)t.tt=f.act==="potty"?3.1:4.8;
+          t.st=0;t.sp=0;t.yawT=f.act==="potty"?0:Math.PI;
+          s.penAction=f.act;
+        }else{
+          t.yawT=Math.atan2(dx,dz);t.sp=Math.min(t.want,dist*4);
+        }
+      }else if (t.st === 0) {
         // ยืนดู/ดมพื้น แล้วสุ่มเป้าหมายใหม่ในคอก
         if (((t.sp += (0 - t.sp) * Math.min(1, i * 6)), t.tt <= 0) && n.balls && Math.random() < 0.35) {
           // v321: บางทีวิ่งไล่ลูกบอล
@@ -3193,6 +3221,7 @@
           h < f && h > 1e-3 && ((o += (c / h) * (f - h) * 0.5), (r += (l / h) * (f - h) * 0.5));
         }
       for(const fixture of n.fixtures){
+        if(t.station===fixture)continue;
         const dx=t.pos.x-fixture.x,dz=t.pos.z-fixture.z;
         const distance=Math.hypot(dx,dz), clearance=t.r+fixture.r;
         if(distance>1e-3&&distance<clearance){
@@ -3200,15 +3229,16 @@
           o+=dx*push;r+=dz*push;
         }
       }
+      if(s.penAction){o=(t.tgt.x-t.pos.x)*Math.min(1,i*7);r=(t.tgt.z-t.pos.z)*Math.min(1,i*7)}
       ((t.pos.x = Math.max(n.x - n.hw, Math.min(n.x + n.hw, t.pos.x + o))), (t.pos.z = Math.max(n.z - n.hd, Math.min(n.z + n.hd, t.pos.z + r))));
       // กระโดดดีใจเบา ๆ ตอนหยุด
       let c = 0;
       t.hop > 0 && ((t.hop -= i), (c = Math.max(0, Math.sin((0.6 - t.hop) * Math.PI * 3.3)) * 0.12));
-      s.root.position.set(t.pos.x, c, t.pos.z);
+      s.root.position.set(t.pos.x, c+(s.penAction==="potty"?.148:.016), t.pos.z);
       // ยืนเฉย ๆ หันมองน้องเชาที่มาดูคอก
-      let a = t.st === 1 ? (t.yawT ?? null) : e && e.distanceTo(t.pos) < 3.5 ? Math.atan2(e.x - t.pos.x, e.z - t.pos.z) : null;
+      let a = t.st === 1 || s.penAction ? (t.yawT ?? null) : e && e.distanceTo(t.pos) < 3.5 ? Math.atan2(e.x - t.pos.x, e.z - t.pos.z) : null;
       penBalls = n.balls ? n : penBalls;
-      (Number.isFinite(s.yaw) || (s.yaw = 0), hT(s, i, t.st === 1 || t.sp > 0.15, !1, !1), Qi(s, i, t.sp * 2.2, a)); // v203: ลูกหมาในร้านทำท่าทาง/อารมณ์ได้ครบเหมือนตัวใหญ่ · v113: กันมุม NaN (เดิมทำให้น้องหมาในคอกหายทั้งคอก)
+      (Number.isFinite(s.yaw) || (s.yaw = 0), s.penAction?Io(s,s.penAction):hT(s, i, t.st === 1 || t.sp > 0.15, !1, !1), Qi(s, i, t.sp * 2.2, a)); // v203: ลูกหมาในร้านทำท่าทาง/อารมณ์ได้ครบเหมือนตัวใหญ่ · v113: กันมุม NaN (เดิมทำให้น้องหมาในคอกหายทั้งคอก)
     }
     penBalls && ccsPenBalls(penBalls, Math.min(i, 0.05));
   }

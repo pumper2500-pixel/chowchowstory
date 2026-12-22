@@ -337,9 +337,9 @@ vec4 ripS(vec2 xz){
         float k = floor(ph); u = fract(ph);
         big = uSwellSizes[int(mod(k,64.0))];
         float lobe = .84 + .22*sin(x*.54+k*1.3) + .13*sin(x*.91-k*.7);
-        float R = (2.8+1.3*storm)*big*big*lobe;
+        float R = (3.18+1.25*storm)*big*mix(1.,big,.52)*lobe;
         // ซัดขึ้นเร็ว (เบรกด้วยแรงเสียดทาน/แรงโน้มถ่วง) แล้วไหลลงช้า ๆ
-        float run = u < 0.32 ? 1.0 - pow(1.0 - u/0.32, 2.2) : 1.0 - pow((u - 0.32)/0.68, 1.6);
+        float run = u < 0.32 ? 1.0 - pow(1.0 - u/0.32, 2.05) : 1.0 - smoothstep(.32,1.,u);
         return R * max(run, 0.0);
       }
       vec3 oceanSwash(vec2 p, float line) {
@@ -349,7 +349,9 @@ vec4 ripS(vec2 xz){
         float behind = p.y-front;
         float inWater = smoothstep(-.11,.21,behind);
         float ebb = smoothstep(.32,.64,u);
-        vec2 flow = p*vec2(1.55,2.5)+vec2(uT*.23,uT*.21 - run*.82);
+        // Foam travels inland with the bore and drains back more slowly.
+        vec2 flow = vec2(p.x*1.52+.18*sin(p.y*3.+uT*.6),2.25*(p.y+run*.78))+vec2(uT*.12,-uT*.19);
+        float wash = smoothstep(.04,.27,u)*(1.-smoothstep(.42,.99,u));
         float lumps = fbm(flow + vec2(vn(flow*.48),vn(flow*.34+11.0))*1.7);
         float fizz = vn(flow*2.9);
         float cycleFade = smoothstep(0.0,.07,u)*(1.0-smoothstep(.89,1.0,u));
@@ -357,10 +359,15 @@ vec4 ripS(vec2 xz){
         float lip = inWater*exp(-max(0.0,behind)*mix(2.6,4.5,ebb));
         float trailing = inWater*(1.0-smoothstep(.28,2.0+big,behind));
         float bubbles = smoothstep(.35,.67,lumps+.16*fizz);
-        float foam = porous*(lip*1.04 + trailing*.59*bubbles);
-        float wet = (1.0-inWater)*smoothstep(front-1.5,front-.12,p.y)*ebb;
+        float lace = 1.-smoothstep(.045,.155,abs(lumps+.12*fizz-.52));
+        float fingers = vn2(vec2(p.x*3.1,behind*.63-uT*.28));
+        float foam = lip*(.43+.61*porous)*mix(1.,.46,ebb)
+          + trailing*(.37*bubbles+.41*lace)*(.36+.64*fingers)*(1.-.68*ebb);
+        float wet = smoothstep(front-2.7-.85*fingers,front+.42,p.y)*ebb;
+        foam+=.23*lace*inWater*exp(-abs(behind-.25)*1.55)*fingers;
         float spill=exp(-behind*behind*.48)*inWater*porous;
-        return vec3(inWater,foam*cycleFade+spill*.74*max(1.-smoothstep(.0,.23,u),smoothstep(.90,1.,u)),wet*cycleFade);
+        float remnant=spill*.78*max(1.-smoothstep(.0,.23,u),smoothstep(.90,1.,u));
+        return vec3(inWater,foam*cycleFade+remnant,wet*cycleFade+wash*.15*(1.-inWater)*exp(-abs(behind)*3.));
       }`;
   // Gravity waves travel towards the coast at dispersion-dependent speeds.
   // The same terms drive the GPU surface and the CPU buoyancy samples.
@@ -812,7 +819,7 @@ vec4 ripS(vec2 xz){
           color = mix(color,uFog,smoothstep(132.0,420.0,distanceToEye)*.68);
           color+=glitter*(1.-foam)*(1.-.58*smoothstep(130.,420.,distanceToEye));
           float damp = sheet.z*swashWeight*(1.0-coverage);
-          color = mix(color,vec3(.23,.19,.14)*mix(1.0,.45,uNight),damp);
+          color = mix(color,vec3(.41,.34,.24)*mix(1.0,.45,uNight),damp);
           if(uStrike.z>.001){
             vec2 ray=uStrike.xy-world.xz;
             vec2 viewAxis=V.xz/max(.001,length(V.xz));
@@ -820,7 +827,7 @@ vec4 ripS(vec2 xz){
             color+=vec3(.52,.69,1.)*uStrike.z*(.09+.24*foam+
               smoothstep(.92,1.,-stripe)*(.32+1.25*fresnel));
           }
-          gl_FragColor = vec4(color, max(opacity*coverage,damp*.38));
+          gl_FragColor = vec4(color, max(opacity*coverage,damp*.23));
           #include <tonemapping_fragment>
           #include <colorspace_fragment>
         }`,
@@ -858,16 +865,19 @@ vec4 ripS(vec2 xz){
     const dry = new ae(15785130), shallow = new ae(15062696), offshore = new ae(10655080);
     for (let index = 0; index < sand.count; index++) {
       const fraction = (sand.getZ(index) + 42.5) / 85;
-      const shore = Math.min(Ap(sand.getX(index)), Rt - 3.25);
+      // Join the lawn on a single level row. The grass texture owns the winding edge.
+      const shore = Rt - 3.25;
       const z = shore + fraction * (Rt + 73.5 - shore);
       sand.setZ(index, z);
-      sand.setY(index, Lc(z) + 0.035 * (1 - ccsOceanSmooth(Rt - 3, Rt - 0.9, z)));
+      sand.setY(index, Lc(z) + (.010+.025*ccsOceanSmooth(Rt-3.25,Rt-2.3,z)) * (1 - ccsOceanSmooth(Rt - 3, Rt - 0.9, z)));
       const color = lM(sand.getX(index), z, dry, shallow, offshore);
-      const variation = 0.98 + 0.018 * Math.sin(sand.getX(index) * 0.19 + Math.sin(z * 0.21)) * Math.cos(z * 0.35);
+      const variation = 1+ccsOceanSmooth(Rt-3.25,Rt-.8,z)*(-.02 + 0.018 * Math.sin(sand.getX(index) * 0.19 + Math.sin(z * 0.21)) * Math.cos(z * 0.35));
       colors.push(color.r * variation, color.g * variation, color.b * variation);
     }
     floor.setAttribute("color",new Fe(colors,3));
     floor.computeVertexNormals();
+    const normals346=floor.getAttribute("normal");
+    for(let k=0;k<sand.count;k++)if(sand.getZ(k)<=Rt-3.25)normals346.setXYZ(k,0,1,0);
     const bedMat = new bt({ vertexColors: true });
     // v271: ปื้นหญ้าทะเล/หินและแสงระยิบ (caustics) วาดบนพื้นทรายจริงใต้น้ำ — อยู่บนพื้น ไม่ลอยเป็นคราบบนผิวน้ำ
     bedMat.onBeforeCompile = (shader) => {

@@ -1953,15 +1953,15 @@ varying float vJz, vJx;
       (j.napT += i),
       (j.zzT -= i),
       j.zzT < 0 &&
-        ((j.zzT = 2.4),
+        ((j.zzT = 5.2),
         rt(
           ["💤 Zzz", "Zzz…", "ครอก…", "ฟี้…"][
-            Math.floor(j.napT / 2.4) % 4
+            Math.floor(j.napT / 5.2) % 4
           ],
           e.pos.clone().setY(1.4),
           "zz",
         ),
-        Math.floor(j.napT / 2.4) % 2 === 0 && Oh(1, 0.35)),
+        Math.floor(j.napT / 5.2) % 2 === 0 && Oh(1, 0.35)),
       !j.restOutside343 && (z.energy ?? 100) >= 100 &&
         (y4(),
         De(

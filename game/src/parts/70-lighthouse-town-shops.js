@@ -2134,27 +2134,50 @@
     for (let [t, n] of e) if (t.test(i)) return `${n} ${i}`;
     return Math.random() < 0.5 ? `${["😊", "🙂", "😄", "😉", "😌"][Math.floor(Math.random() * 5)]} ${i}` : i;
   }
-  // v82: น้องหมาแสดงอารมณ์เป็นอีโมจิ 3D เหนือหัว ตามค่าสถานะ (ทุก ~20–35 วิ)
-  var dogMoodT = 12;
-  function ccsDogMood(i) {
-    let e = Le[0];
-    if (!e || !j.started || j.sleeping || (dogMoodT -= i) > 0) return;
-    dogMoodT = 20 + Math.random() * 15;
-    let t = z.hunger ?? 100,
-      n = z.thirst ?? 100,
-      s = z.energy ?? 100,
-      o = z.clean ?? 100,
-      r =
-        t < 25 ? ["🥺", "🤤", "😋"] :
-        n < 25 ? ["🥵", "😰"] :
-        s < 20 ? ["😴", "🥴", "💤"] :
-        o < 30 ? ["😬", "🙄", "😒"] :
-        inGarden(e.pos) ? ["😌", "🥰", "💕"] :
-        t > 70 && s > 60 ? ["😊", "😍", "😄", "😁", "😆", "😛", "😎", "🥳"] :
-        ["🙂", "🤔", "😗", "😉"];   // v186: ใช้หน้าที่มีในชุดอีโมจิ 3D ทั้งหมด (สไตล์เดียวกัน)
-    rt(r[Math.floor(Math.random() * r.length)], e.pos.clone().setY(1.5));
+  let dogMoodT=7,thought346=null,lastAction346="";
+  function think346(text){
+    if(!Le[0])return;
+    const el=thought346?.el||document.createElement("span");
+    el.style.cssText="position:fixed;pointer-events:none;z-index:35;width:max-content;max-width:80vw;text-align:center;padding:5px 12px;border-radius:22px;background:#fffaf1f5;color:#45291f;font:bold clamp(15px,2vw,20px) system-ui;box-shadow:0 2px 9px #35190933;transform:translate(-50%,-100%);opacity:0";
+    el.innerHTML=emoHTML(text);
+    document.body.appendChild(el);
+    thought346={el,start:performance.now(),width:el.offsetWidth};
+  }
+  function ccsDogMood(i){
+    const e=Le[0],q=thought346;
+    if(q){
+      const age=(performance.now()-q.start)/1000;
+      if(age>=4.6||!e||!j.started){q.el.remove();thought346=null}
+      else{
+        const rig=e.rig,low=Math.max(rig.uni?.uRestMix?.value||0,j.sleeping?1:0);
+        const point=rig.root.position.clone();
+        point.y+=(1.13-.35*low)*(rig.root.scale.x/.8);
+        point.project(Lt);
+        const pad=q.width/2+6;
+        q.el.style.left=Math.min(innerWidth-pad,Math.max(pad,(point.x*.5+.5)*innerWidth))+"px";
+        q.el.style.top=Math.max(52,(.5-.5*point.y)*innerHeight-7)+"px";
+        q.el.style.opacity=point.z>1||point.z< -1?0:Math.min(1,age*6,(4.6-age)*2);
+      }
+    }
+    if(!e||!j.started||j.sleeping)return;
+    const act=gp(e.rig),changed=act!==lastAction346;
+    lastAction346=act;
+    const event=changed&&({
+      eat:["😋 อร่อยจัง","🤤 ขออีกคำ"],eatfloor:["😋 ง่ำ ๆ"],drink:["💧 สดชื่นจัง"],
+      sniff:["👃 หอมจัง","🤔 กลิ่นอะไรนะ"],tilt:["🤔 เอ๊ะ งงเลย"],happy:["🥳 สนุกจัง","😁 เย้ ๆ"],
+      yawn:["😴 ง่วงแล้ว"],chewtoy:["😆 เล่นอีก ๆ"],bow:["🎾 เล่นกันไหม"]
+    })[act];
+    if(!event&&((dogMoodT-=i)>0||thought346))return;
+    dogMoodT=13+Math.random()*12;
+    const r=event||((z.potty??0)>75?["💩 ปวดอึแล้ว","💩 ไปกระบะกัน"]:
+      z.thirst<25?["💧 หิวน้ำจัง"]:z.hunger<30?["🥺 หิวแล้ว","🍖 ขอข้าวหน่อย"]:
+      z.energy<25?["😴 ง่วงจัง","💤 ขอนอนนะ"]:z.clean<30?["🫧 อาบน้ำกันไหม"]:
+      inGarden(e.pos)?["🌼 หอมจัง","💕 ชอบที่นี่จัง"]:z.energy>60?
+      ["🎾 อยากเล่น","😁 วันนี้สดใส","😆 สนุกจัง","🥰 มาเล่นกัน"]:["🤔 เอ๊ะ ไปไหนต่อ","💕 ลูบหัวหน่อย","😌 สบายจัง"]);
+    think346(r[Math.floor(Math.random()*r.length)]);
   }
   function rt(i, e, t = "") {
+    if(t==="zz"||((!t||t==="cool")&&Le[0]&&Math.hypot(e.x-Le[0].pos.x,e.z-Le[0].pos.z)<.06))return think346(i);
     let n = e.clone().setY(2.2).project(Lt),
       s = document.createElement("span");
     ((s.className = `pop ${t}`),
@@ -2793,6 +2816,10 @@
             ((j.vy -= (ccsHG("prop") && j.vy < 0 ? 13 : 24) * e), (j.jy = Math.max(0, j.jy + j.vy * e)), (j.jt += e), j.jy === 0 && (j.vy = 0)));
       ((Ed = !1), (n.rig.ccsJy = j.jy), (n.rig.ccsJv = j.vy));   // v190: กระโดด/ลงพื้น
       let E = Se ? (Rn && Se === Rn && (j.sleeping || $H(n.pos)) ? Rn.bedY + ccsBedLift(n) : 0) : ho ? (j.jy > 0.001 ? ((j.gy = 0), 0) : b4(n.pos.x, n.pos.z)) : x4(n.pos, n.rig.yaw, b4); // v133: ตอนฝึก บนอุปกรณ์ใช้ความสูงจากเส้นทางของด่านอย่างเดียว (เดิมบวกความสูงอุปกรณ์ซ้ำ → ตัวลอยเหนือสะพาน/โต๊ะ/บันได) · ตอนเดินบนพื้นใช้พื้นจริง
+      if(Se&&ccsInClinic()&&!ccsExam){
+        const q=ccsClinic,edge=Math.min(.89-Math.abs(n.pos.x-q.scale.x),.675-Math.abs(n.pos.z-q.scale.z));
+        E=Math.max(E,(.235-q.load)*ccsOceanSmooth(0,.19,edge));
+      }
       (E - j.gy > 0.05 && j.jy <= 0.001 && !Se && (n.rig.ccsStepT = 0.3));   // v191: ก้าวขึ้นขั้น
       E >= j.gy ? (j.gy = E) : (j.gy = Math.max(E, j.gy - e * 5));
       {   // v191: ความชันของพื้นตามทิศที่น้องหัน (ขึ้นเนิน/ลงเนิน)

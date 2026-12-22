@@ -1,6 +1,6 @@
 // เก็บเกมไว้ในเครื่อง เล่นได้แม้ไม่มีเน็ต (ยกเว้นฟอนต์) — เปลี่ยน VERSION เมื่ออัปเดตเกม
-const VERSION = "Farm-v345-surf-and-relaxed-poses";
-const FILES = ["./squeak344.mp3","./ui/cmd_loaf343.webp","./ui/cmd_side343.webp","./ui/cmd_donut343.webp","./ui/cmd_up343.webp","./", "./manifest.webmanifest", "./credits/", "./icon-192.png", "./icon-512.png", "./sea_turtle_low_poly.glb", "./the-fall.glb.gz", "./cat-food.glb.gz", "./sashimi-plate.glb.gz", "./winter-props.glb.gz", "./salmon-steak.glb.gz", "./coastal/meadow-flowers.glb", "./coastal/harbor-porpoise.glb", "./coastal/manatee.glb", "./island/limestone.bin", "./toys/spikeball.glb", "./toys/croc.glb", "./toys/kong.glb", "./toys/pizzaset.glb"];
+const VERSION = "Farm-v346-chow-care-and-shore";
+const FILES = ["./ui/cmd_sitrest.webp","./squeak344.mp3","./ui/cmd_loaf343.webp","./ui/cmd_side343.webp","./ui/cmd_donut343.webp","./ui/cmd_up343.webp","./", "./manifest.webmanifest", "./credits/", "./icon-192.png", "./icon-512.png", "./sea_turtle_low_poly.glb", "./the-fall.glb.gz", "./cat-food.glb.gz", "./sashimi-plate.glb.gz", "./winter-props.glb.gz", "./salmon-steak.glb.gz", "./coastal/meadow-flowers.glb", "./coastal/harbor-porpoise.glb", "./coastal/manatee.glb", "./island/limestone.bin", "./toys/spikeball.glb", "./toys/croc.glb", "./toys/kong.glb", "./toys/pizzaset.glb"];
 self.addEventListener("install", (e) => { e.waitUntil(caches.open(VERSION).then((c) => c.addAll(FILES)).then(() => self.skipWaiting())); });
 self.addEventListener("activate", (e) => { e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== VERSION && k !== "ccs-cdn").map((k) => caches.delete(k)))).then(() => self.clients.claim())); });
 self.addEventListener("fetch", (e) => {

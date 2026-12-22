@@ -33,8 +33,8 @@
       k = Math.floor(ph), u = ph-k,
       big = ccsSwellBank.values[((k%64)+64)%64],
       lobe = .84+.22*Math.sin(x*.54+k*1.3)+.13*Math.sin(x*.91-k*.7),
-      run = u < 0.32 ? 1 - Math.pow(1 - u / 0.32, 2.2) : 1 - Math.pow((u - 0.32) / 0.68, 1.6);
-    return { R: (2.8 + 1.3 * st) * big * big * lobe * Math.max(run, 0), u, big, k };
+      run = u < 0.32 ? 1 - Math.pow(1 - u / 0.32, 2.05) : 1 - ccsOceanSmooth(.32,1,u);
+    return { R: (3.18 + 1.25 * st) * big * (.48+.52*big) * lobe * Math.max(run, 0), u, big, k };
   }
   // คืนค่าว่าจุด (x,z) อยู่ใต้แผ่นน้ำคลื่นซัดไหม: in=0..1 (ลึกแค่ไหนจากหัวน้ำ), up=กำลังซัดขึ้น, big=ขนาดลูก, k=ลำดับลูก
   function ccsSwashAt(x, z) {

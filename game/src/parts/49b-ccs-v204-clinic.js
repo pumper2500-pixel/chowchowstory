@@ -161,19 +161,34 @@
     // ---- เครื่องชั่งน้ำหนักหมา (ยืนบนแท่นแล้วตัวเลขขึ้นจอ) ----
     let sx = 4.2,
       sz = -1.4;
-    // v205: แท่นชั่งใหญ่ขึ้นแบบเครื่องชั่งสัตว์จริง (แท่นกว้าง มีขอบยาง เสาจอสูง จอใหญ่)
-    box(1.55, 0.05, 1.1, mt2(6976146, 0.45, { metalness: 0.5 }), sx, 0.025, sz);
-    box(1.47, 0.01, 1.02, mt2(2763306, 0.9), sx, 0.053, sz);
-    for (let [dx, dz, w, d2] of [[0, 0.53, 1.55, 0.06], [0, -0.53, 1.55, 0.06], [0.76, 0, 0.06, 1.1], [-0.76, 0, 0.06, 1.1]]) box(w, 0.025, d2, mt2(1710618, 0.8), sx + dx, 0.062, sz + dz);
-    plane(0.75, 0.75, bm(ccsCvTex(128, 128, (g) => ccsPawDraw(g, 64, 64, 90, "rgba(255,255,255,.55)"))), sx, 0.06, sz).rotation.set(-Math.PI / 2, 0, 0);
-    cyl(0.055, 1.45, steel, sx, 0.8, sz - 0.62);
-    box(0.82, 0.42, 0.14, mt2(15263976, 0.4), sx, 1.62, sz - 0.62);
-    let scT = ccsScaleTex(),
-      scD = plane(0.7, 0.27, new be({ map: scT }), sx, 1.6, sz - 0.545);
-    let lab = ccsCvTex(256, 64, (g) => {
-      ((g.fillStyle = "#e3262f"), g.fillRect(0, 0, 256, 64), (g.fillStyle = "#fff"), (g.font = "bold 34px sans-serif"), (g.textAlign = "center"), (g.textBaseline = "middle"), g.fillText("⚖️ ชั่งน้ำหนัก", 128, 34));
+    const teal=mt2(0x146563), mint=mt2(0x64cbb7,.72), shell=mt2(0xfff6dc,.32);
+    const deck=new J();
+    G.add(deck);
+    box(1.68,.078,1.23,teal,sx,.039,sz);
+    box(1.47,.09,1.02,steel,sx,.105,sz);
+    deck.add(box(1.64,.082,1.19,shell,sx,.176,sz),
+             box(1.55,.024,1.1,mint,sx,.223,sz));
+    const pad=ccsCvTex(512,356,g=>{
+      g.fillStyle="rgba(22,94,94,.23)";
+      for(let y=12;y<350;y+=16)for(let x=14;x<504;x+=16){
+        if(Math.hypot(x-256,y-178)<97)continue;
+        g.beginPath();g.arc(x,y,2.4,0,Math.PI*2);g.fill();
+      }
+      ccsPawDraw(g,256,178,150,"#fff9e4");
     });
-    plane(0.82, 0.2, bm(lab), sx, 1.94, sz - 0.545);
+    const print=plane(1.51,1.055,bm(pad),sx,.237,sz);
+    print.rotation.x=-Math.PI/2;deck.add(print);
+    box(.36,.09,.19,teal,sx,.05,sz-.68);
+    cyl(.055,1.36,steel,sx,.74,sz-.69);
+    cyl(.073,.21,mint,sx,.19,sz-.69);
+    box(.97,.54,.16,teal,sx,1.56,sz-.69);
+    box(.92,.5,.08,shell,sx,1.56,sz-.625);
+    let scT=ccsScaleTex(),scD=plane(.76,.285,new be({map:scT}),sx,1.49,sz-.581);
+    let lab=ccsCvTex(512,84,g=>{
+      g.fillStyle="#146563";g.font="bold 56px sans-serif";
+      g.textAlign="center";g.textBaseline="middle";g.fillText("ชั่งน้ำหนัก",256,44);
+    });
+    plane(.76,.125,bm(lab),sx,1.712,sz-.58);
     // ---- v205: แท่นวางสมุดวัคซีน (ข้างเคาน์เตอร์) ----
     box(0.5, 0.9, 0.4, mt2(12884085, 0.6), -1.9, 0.45, -2.5);
     let bk = box(0.42, 0.04, 0.32, mt2(14829119, 0.5), -1.9, 0.93, -2.5);
@@ -193,7 +208,7 @@
       mon,
       monT,
       scD,
-      scT,
+      scT,deck,load:0,
       table: new H(O.x + tx, th + 0.045, O.z + tz),
       tableFront: new H(O.x + tx + 0.35, 0, O.z + tz + 1.05),
       scale: new H(O.x + sx, 0, O.z + sz),
@@ -242,11 +257,19 @@
     let inC = ccsInClinic(),
       d = Le[0];
     // เครื่องวัดชีพจร: กราฟหัวใจวิ่ง (เร็วขึ้นตอนตรวจ)
+    const dx=d?Math.abs(d.pos.x-C.scale.x):99,dz=d?Math.abs(d.pos.z-C.scale.z):99;
+    const contact=inC&&!ccsExam&&j.jy<.02?Math.max(0,Math.min(1,(.86-dx)/.21,(.64-dz)/.2)):0;
+    const target=contact?contact*Math.min(.068,.00195*ccsDogKg()):0;
+    C.load+=(target-C.load)*(1-Math.exp(-e*(contact?14:9)));
+    C.deck.position.y=-C.load;
+    if (!inC && C.on) {
+      C.on=C.shown=0;ccsScaleDraw(C.scT.userData.g,"-- kg");C.scT.needsUpdate=true;
+    }
     if (inC) {
       ((C.ph = (C.ph ?? 0) + e * (ccsExam ? 150 : 90)), (C.mt = (C.mt ?? 0) - e));
       C.mt < 0 && ((C.mt = 0.08), ccsMonDraw(C.monT.userData.g, C.ph, ccsExam ? 118 : 92), (C.monT.needsUpdate = !0));
       // เครื่องชั่ง: ยืนนิ่งบนแท่น ~0.6 วิ → ตัวเลขขึ้นจอ + บอกผล
-      let on = d && !ccsExam && Math.abs(d.pos.x - C.scale.x) < 0.72 && Math.abs(d.pos.z - C.scale.z) < 0.5;
+      let on = contact>.65;
       if (on) {
         C.on += e;
         let kg = ccsDogKg(),

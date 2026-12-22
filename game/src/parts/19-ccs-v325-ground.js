@@ -49,6 +49,10 @@
       float gShore(float x){
         return min(${Rt.toFixed(1)}-7.0-2.0*sin(x*.07)-1.2*sin(x*.19+1.7)-.7*sin(x*.53+.4)-.35*sin(x*1.3), ${(Rt - 3.25).toFixed(2)});
       }
+      float shoreMoisture346(vec2 gp){
+        float wl = ${(Rt - 4.3).toFixed(2)} + (gVn(vec2(gp.x*.23,3.1))-.5)*1.6 + (gVn(gp*.9)-.5)*.6;
+        return smoothstep(wl,wl+2.6,gp.y);
+      }
       vec3 gSandCol(vec2 wp, float k){ return gTex(gSandC, wp/3.1, k) / ${CCS_SAND_AVG}; }
     `;
   }
@@ -82,12 +86,12 @@
           float gBl = clamp(lumN*.5, 0.0, 1.0)*.7 + gVn(gp*7.0)*.3;
           gSandy = smoothstep(gBl-.09, gBl+.09, gSandy*1.2 - .1);
           gSandy = max(gSandy, 1.0 - smoothstep(.05, .45, dz));
-          vec3 sc = gSandCol(gp, gk) * gSandTint;
+          vec3 sc = gSandCol(gp, gk) * gSandTint * mix(vec3(1.), vec3(.70,.69,.72),shoreMoisture346(gp));
           diffuseColor.rgb *= mix(gc, sc, gSandy);`)
         .replace("#include <normal_fragment_maps>", `#include <normal_fragment_maps>
           {
             vec2 gp = gWP.xz; float gk = gMix(gp);
-            vec2 n2 = mix(gNrm(gGrassN, gp/3.6, gk)*.9, gNrm(gSandN, gp/3.1, gk)*.5, gSandy);
+            vec2 n2 = mix(gNrm(gGrassN, gp/3.6, gk)*.9, gNrm(gSandN, gp/3.1, gk)*.5*(1.-.55*shoreMoisture346(gp)), gSandy);
             normal = normalize(normal + (viewMatrix*vec4(n2.x, 0.0, -n2.y, 0.0)).xyz);
           }`);
     };
@@ -107,8 +111,7 @@
           gDeep = smoothstep(${(Rt + 1).toFixed(1)}, ${(Rt + 9).toFixed(1)}, gp.y);
           diffuseColor.rgb *= mix(gSandCol(gp, gk), vec3(1.0), gDeep*.7);
           // ทรายเปียก: เข้มและฉ่ำขึ้นเป็นแถบใกล้แนวน้ำ ขอบไม่เรียบ
-          float wl = ${(Rt - 4.3).toFixed(2)} + (gVn(vec2(gp.x*.23, 3.1))-.5)*1.6 + (gVn(gp*.9)-.5)*.6;
-          gDamp = smoothstep(wl, wl + 2.6, gp.y);
+          gDamp = shoreMoisture346(gp);
           diffuseColor.rgb *= mix(vec3(1.0), vec3(.70,.69,.72), gDamp);
         }`)
       .replace("#include <normal_fragment_maps>", `#include <normal_fragment_maps>

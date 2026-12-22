@@ -1740,7 +1740,9 @@ vec3 ccsFoldN(vec3 n, vec4 f) { float c = cos(f.x), s = sin(f.x); return vec3(n.
         vec3 nd344=position-uNose3;
         vec3 noseLocal344=nd344/vec3(.103*uL,.093*uH,.112*uL);
         float inhale344=uNasal344*uChow*(1.-smoothstep(.20,1.,dot(noseLocal344,noseLocal344)));
-        transformed+=inhale344*vec3(.064*nd344.x,.012*uH,.009*uL);
+        // Limit the forward stretch on quiet breaths, preserve active sniff pulses.
+        float nasalReach346=mix(.0065,.009,smoothstep(.88,1.48,uNasal344));
+        transformed+=inhale344*vec3(.054*nd344.x,.010*uH,nasalReach346*uL);
         if (uPat > 0.5) transformed += normalize(normal) * (0.014 * uH) * ccsWearM(position, 0.02);   // v188: เสื้อหนาคลุมทับขน (ไม่แปะติดผิวเหมือนทาสี)   // v145: ฟูถึงฝ่าเท้า (เดิมขอบล่างไม่ฟู → เห็นเป็นขอบสีส้มสว่างใต้เท้า)
         if (uPat > 0.5) {   // v325: ทุกชุด   // v323: ชุดใหม่ผ้าพลิ้ว — ชายผ้าโบกเข้าออกตามจังหวะก้าว กระเพื่อมขึ้นลง ลู่ไปหลังตามความเร็ว และไหวเบา ๆ ตอนยืน (เฉพาะช่วงใกล้ชายเสื้อ)
           float v3W = ccsWearM(position, 0.02);
@@ -2120,11 +2122,11 @@ vec3 ccsFoldN(vec3 n, vec4 f) { float c = cos(f.x), s = sin(f.x); return vec3(n.
         float pad345=1.-smoothstep(.075,.175,h345);
         float shaft345=.116+.85*(position.z+.419)+.08*(h345-.15);
         float lift345=mix(shaft345,h345*1.39,pad345);
-        float heel345=.085-1.13*(h345-.10)+.29*(position.z+.42);
-        float reach345=mix(heel345,position.z+.546,pad345);
+        float heel345=.019-1.13*(h345-.10)+.29*(position.z+.42);
+        float reach345=mix(heel345,position.z+.443,pad345);
         transformed.y+=seat*mix(-.273*hip345,lift345-h345,leg345);
         transformed.z+=seat*mix(.145*hip345,reach345-position.z,leg345);
-        transformed.x+=seat*sign(position.x)*leg345*(.16-.095*smoothstep(.1,.31,h345));
+        transformed.x+=seat*sign(position.x)*leg345*(.118-.072*smoothstep(.065,.27,h345));
         // Carry the ruff into the seated shoulders, fading before the tail.
         float shoulder345=smoothstep(-.40,-.005,position.z)*(1.-smoothstep(.015,.28,position.z));
         float crest345=seat*shoulder345*smoothstep(.49,.91,h345);
@@ -2138,6 +2140,8 @@ vec3 ccsFoldN(vec3 n, vec4 f) { float c = cos(f.x), s = sin(f.x); return vec3(n.
         float heelPad345=seat*hip345*(1.-smoothstep(.055,.13,h345))*(1.-smoothstep(-.46,-.31,position.z));
         transformed.z-=.064*heelPad345;
         transformed.y-=.027*heelPad345;
+        float dome346=clamp((abs(position.x)-.163)/.14,-1.,1.);
+        transformed.y+=seat*leg345*smoothstep(.012,.075,h345)*(.027-.046*dome346*dome346);
         transformed.y=max(.001,transformed.y);
       }
       if(uRestMix>0.){
@@ -3231,7 +3235,8 @@ vec3 ccsLife(vec3 p){
       a = r ? Math.hypot(r.x - o.x, r.z - o.z) : 99,
       c = a < 3.2;
     n.t -= e;
-    if (s) (n.act !== "walk" && ((n.act = "walk"), (n.t = 0)));
+    if(i.penAction)n.t=0;
+    else if (s) (n.act !== "walk" && ((n.act = "walk"), (n.t = 0)));
     else if (n.t <= 0 || n.act === "walk") {
       // เลือกท่าใหม่: ถ้าน้องอยู่ใกล้ มักจะหันมามอง กระดิกหางแรง โค้งชวนเล่น หรือเห่าทัก
       let l = c ? [["happy", 5], ["bow", 2], ["bark", 1.6], ["sit", 1.5], ["tilt", 1.5]] : ccsLifeAct,
@@ -3245,8 +3250,8 @@ vec3 ccsLife(vec3 p){
       f === "bark" && setTimeout(() => ccsBarkAt(i.root.getWorldPosition(new H()).setY(0.5), i.height * i.root.scale.y, 1 + (Math.random() < 0.5 ? 1 : 0)), 120);
     }
     n.at = (n.at ?? 0) + e;
-    let l = n.act,
-      h = n.at,
+    let l = i.penAction||n.act,
+      h = i.penAction?i.t:n.at,
       f = c && r ? ccsWrapA(Math.atan2(r.x - o.x, r.z - o.z) - i.yaw) : 0,
       d = { hy: 0, hp: 0, hr: 0, wag: 0.25, wagS: 5, tu: 0.1, sit: 0, lie: 0, bow: 0, sh: 0 };
     switch (l) {
@@ -3256,6 +3261,11 @@ vec3 ccsLife(vec3 p){
       case "look":
         d.hy = (Math.sin(h * 0.9) > 0 ? 0.75 : -0.7) * n.side;
         break;
+      case "eat":
+      case "drink":
+        d.hp=.91+.093*Math.sin(h*(l==="drink"?9:6));d.bow=.37;d.wag=.13;break;
+      case "potty":
+        d.sit=.84;d.hp=.23;d.wag=.035;break;
       case "sniff":
         ((d.hp = 0.8), (d.hy = Math.sin(h * 1.7) * 0.3), (d.wag = 0.15));
         break;
@@ -3305,7 +3315,7 @@ vec3 ccsLife(vec3 p){
     } else if (i.uni && i.M) {
       // หมาที่มีระบบท่าทางอยู่แล้ว (เชาเชา/พุดเดิ้ล): ส่งชื่อท่าให้ระบบเดิม
       let p = i.pose ?? (i.pose = Gy()),
-        m = { look: "look", sniff: "sniff", sit: "sit", lie: "lie", chin: "chin", bow: "bow", shake: "shake", bark: "alert", tilt: "tilt", yawn: "yawn", scratch: "scratch", happy: "happy" }[l] ?? "none";
+        m = { eat:"eat",drink:"drink",potty:"potty",look: "look", sniff: "sniff", sit: "sit", lie: "lie", chin: "chin", bow: "bow", shake: "shake", bark: "alert", tilt: "tilt", yawn: "yawn", scratch: "scratch", happy: "happy" }[l] ?? "none";
       s || (p.want !== m && ((p.want = m), (p.t = 0), (p.side = n.side ?? 1)));
       l === "bark" && i.uni.uJaw && (i.uni.uJaw.value = Math.abs(Math.sin(h * 11)) * 1.1);
     }
