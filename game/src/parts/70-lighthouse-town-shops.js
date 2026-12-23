@@ -1291,6 +1291,7 @@
       yr.lookAt(i.look));
     let e = !i.ins.group.parent;
     e && K.add(i.ins.group);
+    for (const m of i.ins.martHide ?? []) m.visible = !1;   // v355: ของชิดผนังหน้าร้านจะหันหลังให้กระจก ไม่ต้องวาดลงภาพในกระจก
     let t = x0.intensity,
       n = ii.intensity;
     ((x0.intensity = Math.max(t, 1.25)), (ii.intensity = Math.max(n, 0.5)));
@@ -1306,6 +1307,7 @@
       (x0.intensity = t),
       (ii.intensity = n),
       e && K.remove(i.ins.group));
+    for (const m of i.ins.martHide ?? []) m.visible = !0;
   }
   // v79: เดินเข้าใกล้ประตูร้าน (<14 ม.) → ทยอยส่งโมเดล/ภาพในร้านขึ้นการ์ดจอทีละ 40 ชิ้นต่อเฟรม
   // เข้าร้านแล้วจะไม่ค้าง (เดิมถูกจังมาร์ทต้องอัปโหลด ~400 เมช + 50 ภาพในเฟรมเดียวตอนเข้าประตู)
@@ -1447,7 +1449,8 @@
       );
       let a = Xy(t, K, new H(400 + n * 40, 0, 760), g4(t.id), VE.texture, o);
       WE.set(a, iE(new H(t.x,0,t.z),1,a.W,4.6,1.45));
-      if ((OH(t.id, a), CA(t.id, a), o && fA(a), t.id === "groom")) {
+      const mart = t.id === "grocery" && a.W > 15;   // v355: ร้านถูกจังโฉมใหม่ สร้างของข้างในเองทั้งหมด
+      if ((mart || (OH(t.id, a), CA(t.id, a), o && fA(a)), t.id === "groom")) {
         let f = ccsGroomTub();
         (f.position.set(-4.7, 0, 3.7),
           (f.userData.noMerge = !0),
@@ -1456,7 +1459,7 @@
           a.solids.push({ x: a.origin.x - 4.7, z: a.origin.z + 3.7, hw: 1.1, hd: 0.65 }));
       }
       t.id === "clinic" && typeof ccsClinicDecor == "function" && ccsSafe(ccsClinicDecor, a);   // v204: ของในคลินิก
-      ccsTownInterior(a);
+      mart ? ccsSafe(martInterior, a) : ccsTownInterior(a);
       t.id === "groom" && ccsSafe(ccsDogSpaInterior, a);   // v321: ของตกแต่ง Dog Spa
       if(t.id==="petshop")ccsStockPetShop(a);
       if(t.id==="grocery"){

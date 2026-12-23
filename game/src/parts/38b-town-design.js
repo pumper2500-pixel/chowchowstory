@@ -28,6 +28,7 @@
     mesh.position.set(0,y,z);group.add(mesh);return mesh;
   }
   function ccsShopStreetDesign(g,def,nightM){
+    if(def.id==="grocery")return martStreet(g,def,nightM);   // v355: หน้าร้านถูกจังโฉมใหม่
     const w=def.w,d=def.d;
     const metal=Ae(0x425360,.39,{metalness:.4}), cream=Ae(0xf3e4cc,.52), timber=Ae(0xa07353,.71);
     const add=(w,h,d,r,mat,x,y,z)=>ccsRoundedMesh(g,w,h,d,r,mat,x,y,z);
