@@ -164,7 +164,7 @@
     P.lights = { hemi, key, fill };
   }
   function ccsFaceRT() {
-    if (ccsArc) return;
+    if (ccsArc || ccsBzCover()) return;
     const P = ccsFaceP, d = Le?.[0], r = d?.rig, f = r?.slots?.face;
     if (!P.ok || !P.rect || !f) return;
     const sc = (r.root.scale.x || 0.8) / 0.8, yaw = r.yaw ?? 0;

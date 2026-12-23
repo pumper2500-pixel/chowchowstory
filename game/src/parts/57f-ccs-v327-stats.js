@@ -76,6 +76,7 @@
     bowtie: { charm: 2, det: 1 },
     scarf: { stam: 2, heat: 1 },
     "dw:col_red": { charm: 1, speed: 1 },
+    "dw:bib_khaotom": { charm: 2, stam: 1 },
     "dw:col_blue": { charm: 1, luck: 1 },
     "dw:col_pink": { charm: 2, luck: 1 },
     "dw:col_black": { det: 1, stam: 1 },

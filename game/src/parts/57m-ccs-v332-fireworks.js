@@ -262,7 +262,7 @@
     let g = c.getContext("2d"); g.fillStyle = "#1b2a6b"; g.fillRect(0, 0, 512, 256);
     for (let k = -8; k < 16; k++) { g.save(); g.translate(k * 64, 0); g.transform(1, 0, 0.6, 1, 0, 0); let gr = g.createLinearGradient(0, 0, 30, 0); gr.addColorStop(0, "#f7d36a"); gr.addColorStop(0.5, "#fff2b0"); gr.addColorStop(1, "#d9a531"); g.fillStyle = gr; g.fillRect(0, 0, 30, 256); g.restore(); }
     for (let k = 0; k < 260; k++) { g.fillStyle = Math.random() < 0.5 ? "rgba(255,255,255,.85)" : "rgba(255,220,120,.9)"; g.fillRect(Math.random() * 512, Math.random() * 256, 1.6, 1.6); }   // กากเพชร
-    g.fillStyle = "#fff"; for (let k = 0; k < 14; k++) { let x = (k * 97) % 512, y = 30 + ((k * 53) % 190); g.font = "18px sans-serif"; g.fillText("★", x, y); }
+    g.fillStyle = "#fff"; for (let k = 0; k < 14; k++) { let x = (k * 97) % 512, y = 30 + ((k * 53) % 190); g.font = "18px Mitr,sans-serif"; g.fillText("★", x, y); }
     let t = new ut(c); t.colorSpace = Ye; t.wrapS = t.wrapT = 1000; t.anisotropy = 4;
     return (ccsNYTex.t = t);
   }

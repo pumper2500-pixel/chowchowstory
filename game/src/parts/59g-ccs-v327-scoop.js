@@ -176,7 +176,7 @@
         g.strokeStyle = "rgba(255,255,255," + a + ")"; g.lineWidth = 3; g.beginPath(); g.arc(w / 2, h / 2, rr * w / 2, 0, 7); g.stroke();
         g.strokeStyle = "rgba(0,30,70," + a + ")"; g.beginPath(); g.arc(w / 2, h / 2, rr * w / 2 + 3, 0, 7); g.stroke();
       }
-      g.font = "bold 22px sans-serif"; g.textAlign = "center"; g.fillStyle = "rgba(255,255,255,.12)"; g.fillText("CHOW CHOW FAIR", w / 2, h / 2 + 8);
+      g.font = "bold 22px Mitr,sans-serif"; g.textAlign = "center"; g.fillStyle = "rgba(255,255,255,.12)"; g.fillText("CHOW CHOW FAIR", w / 2, h / 2 + 8);
       for (let i = 0; i < 140; i++) {                         // รอยขีดข่วนบาง ๆ
         const x = Math.random() * w, y = Math.random() * h, a = Math.random() * 6.28, l = 4 + Math.random() * 18;
         g.strokeStyle = "rgba(220,240,255,.12)"; g.lineWidth = .7; g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.cos(a) * l, y + Math.sin(a) * l); g.stroke();

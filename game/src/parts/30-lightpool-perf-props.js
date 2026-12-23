@@ -487,6 +487,7 @@
       );
   });
   dn.setPixelRatio(Math.min(2, window.devicePixelRatio));
+  dn.debug.checkShaderErrors = !1;   // v350: ไม่ต้องหยุดรอผลตรวจ shader ทีละตัว (หน้าโหลดตรวจรวมให้แล้วใน gpuCheck)
   dn.outputColorSpace = Ye;
   dn.shadowMap.enabled = !0;
   dn.shadowMap.type = Nu;
@@ -500,6 +501,7 @@
     ccsHomeView = new qn(GE ? 1024 : 1792, GE ? 270 : 470, { type: Zi }),
     ha = new Tn(40, 1024 / 314, 0.3, 320);
   ha.layers.enableAll();
+  ha.layers.disable(5);   // v350: ไม่เห็นไฟสตูดิโอถ่ายหน้าน้อง (CCS_FACE_LAYER) — เดิมไฟเพิ่มเป็นสองเท่า ต้องคอมไพล์ shader ใหม่ ~65 ตัวตอนก้าวเข้าร้านครั้งแรก
   var WE = new Map(),
     iE = (i, e, t, n, s) => ({
       pos: new H(i.x, n / 2, i.z - e * 5),
@@ -521,7 +523,8 @@
   K.add(ii, ii.target);
   var sd = new H(0.5, 1, 0.3),
     h0 = UM(K).u;
-  ccsMakeCloudModels(K, h0);
+  ccsMakeCloudModels(K, h0);   // ใช้ระหว่างรอภาพวิวใหม่โหลด
+  ccsTownHorizon(K, h0);
   hM(
     K,
     v3() !== "low" && innerWidth >= 900 && !/Android|iPhone|iPad|Mobi/i.test(navigator.userAgent),
@@ -659,16 +662,19 @@
   sl.userData.noCull = u0.userData.noCull = !0;   // v272: ดวงจันทร์อยู่ไกล 360 ม. ห้ามถูก distance-cull (เดิมโดนซ่อนจนมองไม่เห็นดวงจันทร์)
   K.add(sl, u0);
   var Gh = (() => {
-      let e = new Float32Array(2700),
-        t = new Float32Array(900 * 3);
-      for (let o = 0; o < 900; o++) {
+      const NS = 1500;   // v350: ดาวสว่างไม่เท่ากัน + แถบทางช้างเผือกจาง ๆ
+      let e = new Float32Array(NS * 3),
+        t = new Float32Array(NS * 3);
+      for (let o = 0; o < NS; o++) {
         let r = Math.random(),
           a = Math.random() * 0.9 + 0.08,
           c = r * Math.PI * 2,
           l = Math.acos(a);
-        e.set([Math.sin(l) * Math.cos(c) * 370, Math.cos(l) * 370, Math.sin(l) * Math.sin(c) * 370], o * 3);
-        let h = 0.7 + Math.random() * 0.3;
-        t.set([h, h, h * (0.9 + Math.random() * 0.15)], o * 3);
+        let v = [Math.sin(l) * Math.cos(c), Math.cos(l), Math.sin(l) * Math.sin(c)], band = o >= 800;
+        if (band) { const q = Math.random() * Math.PI, w = (Math.random() + Math.random() + Math.random() - 1.5) * .26; v = [Math.cos(q) * .8 + w * .6, Math.sin(q) * .85 + .05, Math.cos(q) * .55 - w]; const n = Math.hypot(...v); v = v.map((a) => a / n); }
+        e.set(v.map((a) => a * 370), o * 3);
+        let h = band ? .12 + .30 * Math.random() ** 2 : .26 + .74 * Math.random() ** 2.6, tint = Math.random();
+        t.set(tint < .2 ? [h, h * .86, h * .70] : tint > .72 ? [h * .78, h * .88, h] : [h, h, h], o * 3);
       }
       let n = new qe();
       (n.setAttribute("position", new Je(e, 3)), n.setAttribute("color", new Je(t, 3)));
@@ -684,6 +690,7 @@
           depthWrite: !1,
         }),
       );
+      s.material.onBeforeCompile = (sh) => { sh.vertexShader = sh.vertexShader.replace("gl_PointSize = size;", "gl_PointSize = size * (.55 + 1.15 * max(color.r, color.b));"); };
       return ((s.renderOrder = -9), K.add(s), s);
     })(),
     Dp = new H(),

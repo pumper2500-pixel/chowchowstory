@@ -631,7 +631,7 @@
     ((o.position.y = 0.72), i.add(o));
     let r = new R(new vt(0.06, 0.012, 6, 12, Math.PI), new X({ color: 13421772, roughness: 0.4, metalness: 0.5 }));
     ((r.position.y = 0.745), i.add(r));
-    let a = new R(new Te(0.16, 0.16), new be({ map: ss(64, 64, (c) => ((c.fillStyle = "#fff"), (c.font = "48px sans-serif"), (c.textAlign = "center"), c.fillText("♻", 32, 48))), transparent: !0 }));
+    let a = new R(new Te(0.16, 0.16), new be({ map: ss(64, 64, (c) => ((c.fillStyle = "#fff"), (c.font = "48px Mitr,sans-serif"), (c.textAlign = "center"), c.fillText("♻", 32, 48))), transparent: !0 }));
     return ((a.position.set(0, 0.42, 0.214), (a.rotation.x = -0.04)), i.add(a), { g: i, r: 0.22, lr: 0.235, h: 0.75, snd: "pop", bin: !0 });
   }
   function ccsMkCrate() {
@@ -3532,7 +3532,7 @@
         for (let u = 0; u < 768; u += 48) (f.beginPath(), f.moveTo(u, 14), f.lineTo(u + 24, 146), f.stroke());
         ((f.fillStyle = "#fff"), (f.textAlign = "center"), (f.textBaseline = "middle"), (f.font = "700 64px Mitr, sans-serif"), f.fillText("สนามฟุตบอล", 384, 66));
         ((f.font = "600 30px Mitr, sans-serif"), (f.fillStyle = "#ffe100"), f.fillText("ChowChowStory FC", 384, 122));
-        ((f.font = "64px sans-serif"), f.fillText("⚽", 66, 82), f.fillText("⚽", 702, 82));
+        ((f.font = "64px Mitr,sans-serif"), f.fillText("⚽", 66, 82), f.fillText("⚽", 702, 82));
       }),
       h = new R(new ee(3.9, 0.82, 0.08), [c, c, c, c, new be({ map: l }), new be({ map: l })]);
     (h.position.set(xt.x, 3.0, t - 1.2), (h.userData.noOcc = !0), K.add(h));

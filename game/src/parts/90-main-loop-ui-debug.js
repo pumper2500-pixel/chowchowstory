@@ -1369,6 +1369,14 @@
       Ei(),
       _t(z));
   }
+  // v350: ปุ่มทุกปุ่มที่ไม่มีแบบของตัวเอง → แคปซูลเหลืองแบบเดียวกัน · ปุ่มกลับ/ออก → ปุ่มรองสีขาว
+  function ccsBtnTemplate350(root) {
+    for (const b of root.querySelectorAll("button")) {
+      const own = [...b.classList].filter((c) => c !== "bzfree");
+      if (!own.length && b.classList.contains("bzfree") && !b.id) b.classList.add("buy");
+      if (/^[^\p{L}\d]*(กลับ|ออก|ยกเลิก|ปิด|ไว้ก่อน|ไม่เอา)/u.test(b.textContent) && (!own.length || own.join() === "buy") && !b.closest(".row")) b.classList.add("buy", "alt");
+    }
+  }
   function Gi(i, e) {
     (sb(),
       e.includes("wtabs") || (js.classList.remove("dress"), (uo = !1)),
@@ -1376,7 +1384,7 @@
       yk.parentElement.querySelector(".bzmoney")?.remove(), js.classList.remove("bazaar"), (Ea.__bzTab = null),   // v335: ร้านเต็มจอ
       (Ea.innerHTML = e), ccsIcoDOM(Ea), ccsNamePics(Ea),
       js.classList.add("on"),
-      ((b) => ((ccsBzNext = null), b ? ccsBzWire(Ea, b) : ccsDescWire(Ea)))(ccsBzNext), ccsPadRefocus());   // v294: กล่องบรรยายสินค้าล่างเมนู · v297: กรอบจอยตามหน้าต่างใหม่
+      ((b) => ((ccsBzNext = null), b ? ccsBzWire(Ea, b) : ccsDescWire(Ea)))(ccsBzNext), ccsBtnTemplate350(Ea), ccsPadRefocus());   // v294: กล่องบรรยายสินค้าล่างเมนู · v297: กรอบจอยตามหน้าต่างใหม่
   }
   var $h;
   function xT() {
@@ -1886,6 +1894,7 @@
         c1: 14829119,
         tag: "tag",
       },
+      { key: "bib_khaotom", img: "dw-bib-khaotom", slot: "neck", name: "ผ้ากันเปื้อนหน้าข้าวต้ม", icon: "🍽️", price: 160, c1: 1714780, bib: 1 },   // v350
       {
         key: "col_blue",
         slot: "neck",
@@ -2295,6 +2304,7 @@
     }
   }
   function Bk(i) {
+    if (i.bib) return bibFlat350();
     let e = new J(),
       t = new R(new vt(0.2, 0.032, 10, 28), new X({ color: i.c1, roughness: 0.5 }));
     e.add(t);
@@ -2516,8 +2526,36 @@
     }
     return t;
   }
+  // v350: ผ้ากันเปื้อนลายหน้าน้องข้าวต้ม (ลายทำจากหน้าน้องในเกมจริง)
+  var bibTex350 = null;
+  function bibMat350() {
+    if (!bibTex350) { const im = new Image(), t = bibTex350 = new ut(im); t.colorSpace = Ye; t.anisotropy = 8; im.onload = () => { t.needsUpdate = !0; }; im.src = "tex/bib_khaotom.webp"; }
+    const m = new X({ map: bibTex350, roughness: .88, side: Ke, alphaTest: .5 });
+    m.userData.bib350 = !0;
+    return m;
+  }
+  function bibWear350(e) {
+    const g = new J(), b = e.bib350, n = new qe();
+    n.setAttribute("position", new Je(b.pos, 3)); n.setAttribute("uv", new Je(b.uv, 2)); n.setIndex(b.idx); n.computeVertexNormals();
+    // ผ้าและสายคล้องขยับตาม "แกนคอ" ข้างในตัว ไม่ใช่ตามผิวคาง/แก้ม → ขอบผ้าไม่หยัก สายไม่หลุดจากผ้า
+    const c = b.strap.reduce((a, p) => a.add(p), new H()).divideScalar(b.strap.length), mid = b.edge[b.edge.length >> 1];
+    // ยืนสองขา: ชายผ้าห้อยลงตามแรงโน้มถ่วง หมุนรอบขอบบน (hinge) เท่ามุมที่ตัวตั้งขึ้น
+    const at = { c: new H(c.x, mid.y, c.z), hinge: mid.clone(), low: new H().fromArray(b.pos, b.pos.length - 3) };
+    const cloth = bibMat350(), navy = new X({ color: 1714780, roughness: .85 });
+    cloth.userData.bib350 = navy.userData.bib350 = at;
+    g.add(new R(n, cloth), new R(new Yi(new Xi(b.strap, !1, "centripetal"), 80, .017, 8, !1), navy), new R(new Yi(new Xi(b.edge, !1, "centripetal"), 32, .010, 8, !1), navy));
+    return g;
+  }
+  function bibFlat350() {   // แบบวางโชว์ในร้าน
+    const g = new J(), n = new Te(.62, .56, 14, 10), p = n.attributes.position;
+    for (let i = 0; i < p.count; i++) p.setZ(i, -.35 * p.getX(i) ** 2 + .02 * Math.sin(p.getX(i) * 14) * (.28 - p.getY(i)));
+    n.computeVertexNormals(); const m = new R(n, bibMat350()); m.position.y = -.26; g.add(m);
+    const s = new R(new vt(.25, .024, 10, 40, Math.PI), new X({ color: 1714780, roughness: .85 })); s.scale.x = 1.12; s.position.z = -.02; g.add(s);
+    return g;
+  }
   function Uk(i, e) {
     let t = new J();
+    if (i.bib && e.bib350) return bibWear350(e);
     {
       let o = Gk(i, e);
       if (o) return o;
@@ -2724,6 +2762,22 @@
   // v190: ของที่คอ (ปลอกคอ ผ้าพันคอ บันดานา โบว์) ผ่าน vertex shader ชุดเดียวกับตัวน้อง → พองฟูและขยับตามทุกท่า
   //   (หมอบ นอน กลิ้ง หันหัว) เหมือนเป็นผิวเดียวกัน ไม่ลอย/ไม่จม · วางของบนผิวโมเดลดิบ แล้วให้ shader ดัดเหมือนผิวตัว
   var ccsAccMats = new Map();
+  function ccsBibVert350(vs, k0) {
+    const v3 = (p) => `vec3(${p.toArray().map((x) => x.toFixed(5)).join(",")})`, k = { c: v3(k0.c), hinge: v3(k0.hinge) };
+    vs = vs.replace(/\bposition\b/g, "pos350").replace("#include <begin_vertex>", "vec3 transformed = pos350;");
+    return vs.replace(/void\s+main\s*\(\s*\)\s*\{/, `vec3 pos350;\nvoid main(){\n pos350 = mix(position, ${k.c}, .62 * max(smoothstep(${k.c}.z, ${k.hinge}.z - .06, position.z), smoothstep(-.02, -.09, position.y - ${k.hinge}.y))); vec3 off350 = position - pos350;`)
+      .replace("#include <project_vertex>", `{
+        transformed += off350;
+        if (uStand350 > .02) {   // ห้อยโค้งทาบอก ยิ่งใกล้ชายล่างยิ่งทิ้งตัว
+          vec3 q = position - ${k.hinge}; float s = clamp(-q.y / ${k0.len.toFixed(5)}, 0., 1.), a = uStand350 * smoothstep(0., .12, s) * (.09 + .25 * s), ca = cos(a), sa = sin(a);
+          transformed += vec3(0., q.y * (ca - 1.) - q.z * sa, q.z * (ca - 1.) + q.y * sa) * step(.0001, s);
+          transformed.z += uStand350 * .19 * smoothstep(0., .7, s) * ${k0.len.toFixed(5)};
+        }
+        float gl = dot(uGnd.xyz, uGnd.xyz);
+        if (uFlop > .001 && gl > 1e-8) { float hg = dot(uGnd.xyz, transformed) + uGnd.w; transformed += uGnd.xyz / gl * max(0., uFlopQ.z + .014 - hg) * uFlop; }   // นอนหมอบ: ผ้าแผ่บนพื้น ไม่จม
+      }
+      #include <project_vertex>`);
+  }
   function ccsAccMat(m0, pm, sp) {
     let k = m0.uuid + pm.material.uuid,
       c = sp ? null : ccsAccMats.get(k);
@@ -2736,13 +2790,14 @@
       own && own.call(m0, sh, r);
       let fs = sh.fragmentShader;
       hook.call(dm, sh, r);
+      if (m0.userData.bib350?.done) sh.vertexShader = ccsBibVert350(sh.vertexShader, m0.userData.bib350);
       sh.fragmentShader = fs;   // สี/ลายของเครื่องประดับเดิม · ใช้เฉพาะการดัดรูปทรงของตัวน้อง
       if (sp) {   // v328: ใบพัดหมุน/ปีกกระพือ ก่อนดัดตามหัว
         Object.assign(sh.uniforms, { uSpP: { value: sp.p }, uSpK: { value: sp.a }, uSpW: { value: sp.w }, uSpA: { value: sp.amp }, uSpF: { value: sp.f }, uSpT: ccsWL.uT });
         sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nuniform vec3 uSpP, uSpK; uniform float uSpW, uSpA, uSpF, uSpT;").replace("#include <begin_vertex>", "#include <begin_vertex>\n" + CCS_SPIN_GLSL);
       }
     };
-    c.customProgramCacheKey = () => "ccsAcc" + (sp ? "sp" : "") + (dm.customProgramCacheKey?.() ?? "") + (m0.customProgramCacheKey?.() ?? "") + (own ? "o" : "");
+    c.customProgramCacheKey = () => "ccsAcc" + (sp ? "sp" : "") + (dm.customProgramCacheKey?.() ?? "") + (m0.customProgramCacheKey?.() ?? "") + (own ? "o" : "") + (m0.userData.bib350?.c ? "bib350" : "");
     sp || ccsAccMats.set(k, c);
     return c;
   }
@@ -2751,6 +2806,7 @@
     if (!i.chowF || !pm?.material?.onBeforeCompile || !slot.userData.q0) return;
     let hold = pm.getObjectByName(nm);
     hold || ((hold = new J()), (hold.name = nm), pm.add(hold));
+    hold.children.forEach((m) => m.geometry?.dispose());   // v350: คืนหน่วยความจำของชิ้นเก่าตอนเปลี่ยนชุด
     hold.clear();
     if (!slot.children.length) return;
     let Ms = new Oe().compose(slot.userData.b0, slot.userData.q0, new H(1, 1, 1)),
@@ -2780,6 +2836,8 @@
         sp = { p: S.p.clone().applyMatrix4(M), a: S.a.clone().transformDirection(M), w: S.w, amp: S.amp, f: S.f };
         if (unS) { let pa = new Je(new Float32Array(sp.p.toArray()), 3), Q = ccs328Unskin(i, pa); sp.p.set(Q[0], Q[1], Q[2]); }
       }
+      const bk = o.material.userData.bib350;   // จุดหมุนของผ้ากันเปื้อน → พิกัดตัวน้อง
+      if (bk?.c && !bk.done) { const M = new Oe().multiplyMatrices(Ms, o.matrixWorld); o.material.userData.bib350 = { c: bk.c.clone().applyMatrix4(M), hinge: bk.hinge.clone().applyMatrix4(M), len: Math.abs(bk.hinge.clone().applyMatrix4(M).y - bk.low.clone().applyMatrix4(M).y), done: !0 }; }
       let m = new R(g, ccsAccMat(o.material, pm, sp));
       g.userData?.rgbFx && typeof ccsRgbLive != "undefined" && ccsRgbLive.add(m);   // v329: ไฟ RGB วิ่งบนชิ้นที่ดัดแล้ว
       ((m.frustumCulled = !1), (m.castShadow = !1), (m.renderOrder = o.renderOrder), hold.add(m));
@@ -3002,7 +3060,7 @@
       ["head", "🎩 หมวก"],
       ["eyes", "👓 แว่น"],
       ["face", "🥸 หน้า"],
-      ["neck", "🦮 ปลอกคอ"],
+      ["neck", "🦮 ปลอกคอ/ผ้ากันเปื้อน"],
       ["body", "👕 เสื้อ"],
       ["feet", "👟 รองเท้า"],
       ["fair", "🎟 ของรางวัลงานวัด"],   // v325: ย้ายมาจากเมนู ☰ แยก
@@ -4684,7 +4742,7 @@
         ["Hat", "🎩 หมวก"],
         ["Glasses", "👓 แว่น"],
         ["face", "🥸 หน้า"],
-        ["neck", "🦮 ปลอกคอ"],
+        ["neck", "🦮 ปลอกคอ/ผ้ากันเปื้อน"],
         ["body", "👕 เสื้อ"],
         ["feet", "👟 รองเท้า"],
       ],
@@ -4707,7 +4765,7 @@
           let r = WA || e.includes(s.k);
           let ic = s.k.startsWith("cc:")
             ? ccsThumb(s.k, () => r0(s.n, Ok(s.n), ub(s.n) === "head" ? "bottom" : "center"))
-            : s.k.startsWith("dw:") && R0.find((a) => a.key === s.n)?.slot === "neck"
+            : s.k.startsWith("dw:") && R0.find((a) => a.key === s.n)?.slot === "neck" && !R0.find((a) => a.key === s.n).img
               ? ccsThumb(s.k, () => Bk(R0.find((a) => a.key === s.n)))
               : "";
           return `<div class="row" data-dk="${s.k}"><span class="ic">${ic || s.ic}</span><div><b>${s.l}</b><small>${r ? "มีแล้ว \xB7 ใส่ได้ที่ตู้เสื้อผ้า" : s.pr + " 💰"}${A0(s.k) ? " \xB7 " + A0(s.k) : ""}</small></div><button data-cat="${o}">${r ? (pb(s.k) ? "ถอด" : "ใส่") : "ซื้อ"}</button></div>`;
@@ -5132,7 +5190,7 @@
         Vt.stroke(),
         n.found ||
           ((Vt.fillStyle = "#241C15"),
-          (Vt.font = "bold 7px sans-serif"),
+          (Vt.font = "bold 7px Mitr,sans-serif"),
           Vt.fillText("?", n.pos.x * t - 2, n.pos.z * t + 2.5)));
     (Vt.translate(i.pos.x * t, i.pos.z * t),
       Vt.rotate(-j.yaw),

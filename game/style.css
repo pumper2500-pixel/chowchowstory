@@ -1,7 +1,7 @@
 
 :root{--ink:#241C15}
 html{--sal:env(safe-area-inset-left,0px);--sar:env(safe-area-inset-right,0px);--sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px)}
-html,body{margin:0;height:100%;overflow:hidden;background:#BDEBFF;touch-action:none;-webkit-user-select:none;user-select:none;font-family:"IBM Plex Sans Thai Looped",sans-serif;color:var(--ink)}
+html,body{margin:0;height:100%;overflow:hidden;background:#BDEBFF;touch-action:none;-webkit-user-select:none;user-select:none;font-family:Mitr,"Noto Sans Thai",sans-serif;color:var(--ink)}
 #app canvas{display:block;position:fixed;inset:0}
 .hud{position:fixed;left:8px;right:8px;top:8px;display:flex;gap:6px;align-items:center;flex-wrap:wrap;font-family:Mitr,sans-serif;pointer-events:none;z-index:5}
 .chip{background:#fff;border:2.5px solid var(--ink);border-radius:99px;box-shadow:0 3px 0 var(--ink);height:30px;padding:0 10px;display:flex;align-items:center;gap:4px;font-weight:700;font-size:15px}
@@ -28,6 +28,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#BDEBFF;touch-action:n
 .dogFace348{position:relative;display:block;width:1em;height:1em}.dogFace348 canvas{position:static;display:block;width:100%;height:100%}
 .dogFace348 b{position:absolute;right:-.02em;bottom:0;font-size:.32em;line-height:1}
 .dogMood347 .e3d,.dogMood347 .e3w{margin:0}
+.dogMood347>*{opacity:.7}
 #toast{width:max-content;max-width:86vw;overflow-wrap:anywhere;background:none;padding:0;display:grid;gap:5px;justify-items:center;transition:opacity .16s,translate .18s}
 #toast>div{background:var(--ink);border-radius:16px;padding:8px 16px;max-width:100%;box-sizing:border-box;transition:opacity .18s}
 #menu{position:fixed;inset:0;display:grid;place-items:center;background:rgba(36,28,21,.35);z-index:10;padding:16px;transition:opacity .4s}
@@ -797,3 +798,32 @@ body.minigame>*:not(#miniGame):not(#app):not(script){visibility:hidden!important
 #miniGame .bayPop.big{color:#ffe45c;font-size:clamp(24px,3.8vw,38px)}
 @keyframes bayPop{0%{opacity:0;scale:.6}12%{opacity:1;scale:1.08}20%{scale:1}72%{opacity:1}100%{opacity:0;translate:0 -26px}}
 #miniGame.bay .mgS{white-space:nowrap}@media(max-width:600px){#miniGame.bay .mgT{display:none}#miniGame.bay .mgS{margin:0;font-size:14px}}
+
+/* ===== v350: ฟอนต์ Mitr ทั้งเกม + แม่แบบเมนูเดียว (หน้าต่าง · หัวเรื่อง · รายการ · ปุ่ม) ตามแบบร้านเต็มจอ ===== */
+*,*::before,*::after{font-family:Mitr,"Noto Sans Thai",sans-serif!important}
+#panel{line-height:1.5}
+#panel .pcard{width:min(540px,100%);padding:16px 18px 18px;border:3px solid var(--ink);border-radius:24px;box-shadow:0 7px 0 var(--ink);background:radial-gradient(120% 90% at 50% 0,#fff8e8,#f6e7c9);font-size:14.5px;font-weight:400;color:#3f2a17}
+#panel .phead{gap:12px;margin-bottom:12px;align-items:center}
+#panel .phead h2,#panel #ptitle{display:inline-flex;align-items:center;gap:8px;min-width:0;padding:5px 20px 5px 14px;background:linear-gradient(#e9d6ef,#d6bde2);border:3px solid #b99ac8;border-radius:22px;box-shadow:inset 0 2px 0 #fff8,0 3px 0 #a586b5;font-weight:700;font-size:18px;line-height:1.35;color:#4a2a5c}
+#panel #pclose{flex:none;width:38px;height:38px;margin-left:auto;display:grid;place-items:center;font-size:16px;box-shadow:0 3px 0 var(--ink)}
+#panel p{margin:0 0 9px;line-height:1.6}
+#panel .note{font-size:13px;font-weight:400;line-height:1.55;opacity:.8}
+#panel .qh,#panel h3,#panel h4{font-weight:700;font-size:15px;line-height:1.4;color:#7B4FD1;margin:12px 0 7px}
+#panel .row{gap:12px;margin-bottom:9px;padding:8px 12px;background:linear-gradient(#fffdf7,#fbf1dc);border:2.5px solid #e5d1ad;border-radius:17px;box-shadow:0 3px 0 #dcc59c}
+#panel .row b{font-weight:600;font-size:15px;color:#4a2e12}#panel .row small{font-size:12.5px;font-weight:400;line-height:1.45;opacity:.78}
+/* ปุ่มหลัก: แคปซูลเหลืองขอบเข้ม · ปุ่มรอง: ขาว */
+#panel :is(.row button,button.buy,.harbor button,button:not([class]):not([id])),#panel .pcard .btn1{border:2.5px solid var(--ink);background:#FFD23F;color:#3a2410;border-radius:99px;padding:7px 18px;font-weight:700;font-size:14px;line-height:1.35;cursor:pointer;box-shadow:0 3px 0 var(--ink);transition:translate .08s}
+#panel .row button{padding:5px 14px;flex:none}
+#panel :is(button.buy,.harbor button,button:not([class]):not([id])):active{translate:0 2px;box-shadow:0 1px 0 var(--ink)}
+#panel button.buy.alt{background:#fff}
+#panel :is(.row button,button.buy,.harbor button,button:not([class]):not([id])):disabled{background:#ece5d8;color:#a3947f;border-color:#b8a88f;box-shadow:none;cursor:not-allowed}
+#panel .tabs button{border-width:2.5px;border-radius:14px;padding:7px 8px;font-weight:600;font-size:13.5px;box-shadow:0 2px 0 #dcc59c}#panel .tabs button.on{border-color:var(--ink);box-shadow:0 2px 0 var(--ink)}
+#panel .catbtn{border-color:var(--ink);border-radius:99px;font-weight:700;box-shadow:0 3px 0 var(--ink)}
+#panel .chowActs{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+/* การ์ด/ช่องสะสม/ปฏิทินรางวัล: ใช้การ์ดครีมขอบทองแบบเดียวกับรายการสินค้า */
+#panel :is(.qcard,.rcell,.sday,.empty){background:linear-gradient(#fffdf7,#fbf1dc);border:2.5px solid #e5d1ad;border-radius:15px;box-shadow:0 3px 0 #dcc59c;color:#4a2e12}
+#panel .qcard{margin-bottom:8px;padding:9px 13px}#panel .qcard b{font-weight:600}#panel .qcard.ok{background:linear-gradient(#fbfff2,#e6f6d2);border-color:#b9d995;box-shadow:0 3px 0 #a5c880}
+#panel .rgrid{gap:9px}#panel .rcell{background:linear-gradient(#fbf5e8,#f1e6cf)}#panel .rcell.on,#panel .rcell.got{background:linear-gradient(#fffdf7,#fbf1dc)}
+#panel .sday.now{border-color:#f08a24;box-shadow:0 3px 0 #c96a10;background:linear-gradient(#fffdf2,#ffe9b8)}
+#panel .empty{animation:none;opacity:1;font-size:12.5px;padding:8px 13px;margin:8px 0}
+#panel .bztab .bztl{white-space:normal;max-width:92px;line-height:1.2}#panel .bztabs{align-items:flex-start}

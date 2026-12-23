@@ -16,7 +16,7 @@
     CCS_BOND_CAP = 150,
     CCS_TRICKS = [
       { id: "wave", ic: "👋", n: "โบกมือ", pose: "wave", lv: 1, dur: 3.2 },
-      { id: "highfive", ic: "✋", n: "ไฮไฟว์", pose: "highfive", lv: 2, dur: 2.6 },
+      { id: "stand", ic: "🧍", n: "ยืนสองขา", pose: "stand", lv: 2, dur: 4.2 },
       { id: "dance", ic: "💃", n: "เต้นรำ", pose: "dance", lv: 3, dur: 4 },
       { id: "spin", ic: "🌀", n: "หมุนตัว", pose: "happy", lv: 4, dur: 1.6, spin: 1 },
     ],
@@ -49,7 +49,7 @@
       { id: "fest", ev: "fest", n: 3, t: "เก็บของเทศกาล", ic: "🎁", m: 70, fest: 1 },
     ],
     CCS_STREAK = [30, 50, 80, 100, 150, 200, 500],
-    CCS_DLY_PIC = { tag: "dly_tag", sniff: "dly_tag", fest: "dly_fest", trick: "trick_wave", lesson: "trick_highfive" },   // v298: รูปวาดภารกิจรายวัน
+    CCS_DLY_PIC = { tag: "dly_tag", sniff: "dly_tag", fest: "dly_fest", trick: "trick_wave", lesson: "trick_stand" },   // v298: รูปวาดภารกิจรายวัน
     ccsLes = null,
     ccsCome = null,
     ccsIdleT = 0,
@@ -63,7 +63,7 @@
   // ---------- ข้อมูลเซฟ ----------
   function ccsLife() {
     let L = z.life ?? (z.life = {});
-    (L.bond ??= 0), (L.tricks ??= {}), (L.rare ??= {}), (L.fest ??= {}), (L.soc ??= { w: 0, l: 0, d: 0 });
+    (L.bond ??= 0), (L.tricks ??= {}), L.tricks.highfive && ((L.tricks.stand = Math.max(L.tricks.stand ?? 0, L.tricks.highfive)), delete L.tricks.highfive), (L.rare ??= {}), (L.fest ??= {}), (L.soc ??= { w: 0, l: 0, d: 0 });
     if (!L.pers) {
       let k = Object.keys(CCS_PERS);
       ((L.pers = k[Math.floor(Math.random() * k.length)]), (L.persPick = 0));
@@ -237,7 +237,7 @@
     }
     let unl = [
         [1, "🎓 บทเรียน 👋 โบกมือ"],
-        [2, "🎓 บทเรียน ✋ ไฮไฟว์ · 🤗 น้องเดินมาอ้อนเองตอนว่าง"],
+        [2, "🎓 บทเรียน 🧍 ยืนสองขา · 🤗 น้องเดินมาอ้อนเองตอนว่าง"],
         [3, "🎓 บทเรียน 💃 เต้นรำ · 🎁 คาบของขวัญมาให้วันละครั้ง"],
         [4, "🎓 บทเรียน 🌀 หมุนตัว"],
         [5, "🖼 กรอบรูปหัวใจทอง + 1000💰"],
@@ -575,7 +575,7 @@
       (s.addColorStop(0, "rgba(255,250,200,1)"), s.addColorStop(1, "rgba(255,200,120,0)"), (g.fillStyle = s), g.fillRect(0, 0, 512, 384));
     }
     if (B.deco) {
-      ((g.font = "34px sans-serif"), (g.globalAlpha = 0.55), (g.textAlign = "center"));
+      ((g.font = "34px Mitr,sans-serif"), (g.globalAlpha = 0.55), (g.textAlign = "center"));
       let r = ccsHash(B.id);
       for (let k = 0; k < 22; k++) ((r = Math.imul(r ^ (r >>> 13), 1274126177) >>> 0), g.fillText(B.deco, 20 + (r % 472), 30 + ((r >>> 9) % 330)));
       g.globalAlpha = 1;
@@ -661,15 +661,15 @@
       g.drawImage(src, (src.width - cw) / 2, (src.height - ch) / 2, cw, ch, pad, pad, iw, ih);
       let deco = { hearts: "💗", stars: "⭐", paw: "🐾", gold: "💛" }[F.id] ?? F.deco;
       if (deco) {
-        ((g.font = "50px sans-serif"), (g.textAlign = "center"), (g.textBaseline = "middle"));
+        ((g.font = "50px Mitr,sans-serif"), (g.textAlign = "center"), (g.textBaseline = "middle"));
         for (let x = pad / 2; x < W; x += 92) (g.fillText(deco, x, pad / 2), g.fillText(deco, x, Hh - bot / 2 - (F.id === "polaroid" ? 0 : 0)));
         for (let y = pad / 2 + 92; y < Hh - bot; y += 92) (g.fillText(deco, pad / 2, y), g.fillText(deco, W - pad / 2, y));
       }
       if (F.id === "gold") ((g.lineWidth = 10), (g.strokeStyle = "#fff"), g.strokeRect(pad - 5, pad - 5, iw + 10, ih + 10));
       let nm = `${pl?.[0]?.name ?? "น้องเชา"}${S.friends.length ? ` & เพื่อน ๆ` : ""}`, dt = new Date().toLocaleDateString("th-TH", { day: "numeric", month: "short", year: "numeric" });
       g.textAlign = "center";
-      if (F.id === "polaroid") ((g.fillStyle = "#3a2a1a"), (g.font = "bold 58px 'Mali','Sarabun',sans-serif"), g.fillText(nm, W / 2, Hh - bot / 2 - 18), (g.font = "34px 'Mali','Sarabun',sans-serif"), (g.fillStyle = "#8a6f55"), g.fillText(dt, W / 2, Hh - bot / 2 + 46));
-      ((g.font = "bold 30px sans-serif"), (g.textAlign = "right"), (g.fillStyle = "rgba(0,0,0,.35)"), g.fillText("🐾 ChowChowStory", W - pad - 16 + 2, Hh - bot - 18 + 2), (g.fillStyle = "#fff"), g.fillText("🐾 ChowChowStory", W - pad - 16, Hh - bot - 18));
+      if (F.id === "polaroid") ((g.fillStyle = "#3a2a1a"), (g.font = "bold 58px 'Mali','Sarabun',Mitr,sans-serif"), g.fillText(nm, W / 2, Hh - bot / 2 - 18), (g.font = "34px 'Mali','Sarabun',Mitr,sans-serif"), (g.fillStyle = "#8a6f55"), g.fillText(dt, W / 2, Hh - bot / 2 + 46));
+      ((g.font = "bold 30px Mitr,sans-serif"), (g.textAlign = "right"), (g.fillStyle = "rgba(0,0,0,.35)"), g.fillText("🐾 ChowChowStory", W - pad - 16 + 2, Hh - bot - 18 + 2), (g.fillStyle = "#fff"), g.fillText("🐾 ChowChowStory", W - pad - 16, Hh - bot - 18));
       let url = c.toDataURL("image/jpeg", 0.9), sm = document.createElement("canvas");
       ((sm.width = 480), (sm.height = 600), sm.getContext("2d").drawImage(c, 0, 0, 480, 600));
       let r = ccsPhotos(), cap = `📷 สตูดิโอ · ${nm}`;

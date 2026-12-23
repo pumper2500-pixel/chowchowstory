@@ -30,7 +30,7 @@
       ccsRedCross(g, 256, 214, 230);
       ccsPawDraw(g, 256, 214, 76, "#ffffff");
       ((g.fillStyle = "#1a6fa6"), (g.font = "bold 50px 'Mitr','Kanit',sans-serif"), (g.textAlign = "center"), (g.textBaseline = "middle"), g.fillText("คลินิกหมอหมา", 256, 384));
-      ((g.fillStyle = "#e3262f"), (g.font = "bold 30px sans-serif"), g.fillText("PET CLINIC", 256, 428));
+      ((g.fillStyle = "#e3262f"), (g.font = "bold 30px Mitr,sans-serif"), g.fillText("PET CLINIC", 256, 428));
     }));
   }
   function ccsXrayTex() {
@@ -52,13 +52,13 @@
       for (let [x0, x1] of [[318, 330], [296, 288], [150, 140], [126, 118]]) (g.beginPath(), g.moveTo(x0, 172), g.lineTo((x0 + x1) / 2 + 6, 232), g.lineTo(x1, 286), g.lineTo(x1 + 18, 290), g.stroke());
       // หางม้วน (ของเชาเชา)
       ((g.lineWidth = 8), g.beginPath(), g.arc(100, 104, 30, 0.4, 4.2), g.stroke());
-      ((g.fillStyle = "rgba(255,255,255,.7)"), (g.font = "bold 22px sans-serif"), g.fillText("CHOW CHOW · OK ✓", 20, 300));
+      ((g.fillStyle = "rgba(255,255,255,.7)"), (g.font = "bold 22px Mitr,sans-serif"), g.fillText("CHOW CHOW · OK ✓", 20, 300));
     }));
   }
   function ccsEyeChartTex() {
     return ((ccsClinTex ||= {}).eye ??= ccsCvTex(256, 384, (g, w, h) => {
       ((g.fillStyle = "#fbfbf6"), g.fillRect(0, 0, w, h), (g.strokeStyle = "#1a6fa6"), (g.lineWidth = 8), g.strokeRect(4, 4, w - 8, h - 8));
-      ((g.fillStyle = "#1a6fa6"), (g.font = "bold 26px sans-serif"), (g.textAlign = "center"), g.fillText("วัดสายตาน้องหมา", 128, 40));
+      ((g.fillStyle = "#1a6fa6"), (g.font = "bold 26px Mitr,sans-serif"), (g.textAlign = "center"), g.fillText("วัดสายตาน้องหมา", 128, 40));
       let rows = [[1, 70], [2, 46], [3, 32], [4, 24], [5, 18], [6, 13]],
         y = 70;
       for (let [n, s] of rows) {
@@ -87,13 +87,13 @@
       x ? g.lineTo(x, y) : g.moveTo(x, y);
     }
     g.stroke();
-    ((g.fillStyle = "#3dff9b"), (g.font = "bold 22px monospace"), g.fillText("♥ " + bpm, 176, 26));
+    ((g.fillStyle = "#3dff9b"), (g.font = "bold 22px Mitr,sans-serif"), g.fillText("♥ " + bpm, 176, 26));
   }
   function ccsScaleTex() {
     return ((ccsClinTex ||= {}).scale ??= ccsCvTex(256, 96, (g) => ccsScaleDraw(g, "-- kg")));
   }
   function ccsScaleDraw(g, txt) {
-    ((g.fillStyle = "#0b1d12"), g.fillRect(0, 0, 256, 96), (g.fillStyle = "#7dffb0"), (g.font = "bold 54px monospace"), (g.textAlign = "center"), (g.textBaseline = "middle"), g.fillText(txt, 128, 50));
+    ((g.fillStyle = "#0b1d12"), g.fillRect(0, 0, 256, 96), (g.fillStyle = "#7dffb0"), (g.font = "bold 54px Mitr,sans-serif"), (g.textAlign = "center"), (g.textBaseline = "middle"), g.fillText(txt, 128, 50));
   }
   function ccsClinicDecor(a) {
     if (!a?.group || ccsClinic) return;
@@ -185,7 +185,7 @@
     box(.92,.5,.08,shell,sx,1.56,sz-.625);
     let scT=ccsScaleTex(),scD=plane(.76,.285,new be({map:scT}),sx,1.49,sz-.581);
     let lab=ccsCvTex(512,84,g=>{
-      g.fillStyle="#146563";g.font="bold 56px sans-serif";
+      g.fillStyle="#146563";g.font="bold 56px Mitr,sans-serif";
       g.textAlign="center";g.textBaseline="middle";g.fillText("ชั่งน้ำหนัก",256,44);
     });
     plane(.76,.125,bm(lab),sx,1.712,sz-.58);
@@ -193,7 +193,7 @@
     box(0.5, 0.9, 0.4, mt2(12884085, 0.6), -1.9, 0.45, -2.5);
     let bk = box(0.42, 0.04, 0.32, mt2(14829119, 0.5), -1.9, 0.93, -2.5);
     bk.rotation.x = -0.25;
-    plane(0.34, 0.24, bm(ccsCvTex(128, 96, (g) => { (g.fillStyle = "#fff"), g.fillRect(0, 0, 128, 96), (g.fillStyle = "#e3262f"), (g.font = "bold 20px sans-serif"), (g.textAlign = "center"), g.fillText("สมุดวัคซีน", 64, 34), (g.font = "40px sans-serif"), g.fillText("💉📒", 64, 78); })), -1.9, 0.96, -2.5).rotation.set(-Math.PI / 2 - 0.25, 0, 0);
+    plane(0.34, 0.24, bm(ccsCvTex(128, 96, (g) => { (g.fillStyle = "#fff"), g.fillRect(0, 0, 128, 96), (g.fillStyle = "#e3262f"), (g.font = "bold 20px Mitr,sans-serif"), (g.textAlign = "center"), g.fillText("สมุดวัคซีน", 64, 34), (g.font = "40px Mitr,sans-serif"), g.fillText("💉📒", 64, 78); })), -1.9, 0.96, -2.5).rotation.set(-Math.PI / 2 - 0.25, 0, 0);
     // ---- ป้ายกาชาดบนพื้นหน้าประตู ----
     G.traverse((o) => ((o.userData.noMerge = !0), o.isMesh && (o.userData.noOcc = !0)));
     a.group.add(G);
@@ -399,11 +399,11 @@
   }
   function ccsQueueDrawG(g, q) {
     ((g.fillStyle = "#0e2236"), g.fillRect(0, 0, 512, 256), (g.fillStyle = "#e3262f"), g.fillRect(0, 0, 512, 56));
-    ((g.fillStyle = "#fff"), (g.font = "bold 34px sans-serif"), (g.textAlign = "center"), (g.textBaseline = "middle"), g.fillText("🏥 เรียกคิวห้องตรวจ", 256, 30));
-    ((g.fillStyle = "#ffd54a"), (g.font = "bold 92px monospace"), g.fillText(String(q).padStart(2, "0"), 150, 150));
-    ((g.fillStyle = "#9fe7ff"), (g.font = "bold 26px sans-serif"), g.fillText("กำลังตรวจ", 150, 222));
-    ((g.fillStyle = "#cfe3f2"), (g.font = "bold 24px sans-serif"), g.fillText("รอคิวถัดไป", 390, 86));
-    for (let k = 1; k <= 3; k++) ((g.fillStyle = k === 1 ? "#ffffff" : "#8fb3cf"), (g.font = "bold 40px monospace"), g.fillText(String(q + k).padStart(2, "0"), 390, 92 + k * 46));
+    ((g.fillStyle = "#fff"), (g.font = "bold 34px Mitr,sans-serif"), (g.textAlign = "center"), (g.textBaseline = "middle"), g.fillText("🏥 เรียกคิวห้องตรวจ", 256, 30));
+    ((g.fillStyle = "#ffd54a"), (g.font = "bold 92px Mitr,sans-serif"), g.fillText(String(q).padStart(2, "0"), 150, 150));
+    ((g.fillStyle = "#9fe7ff"), (g.font = "bold 26px Mitr,sans-serif"), g.fillText("กำลังตรวจ", 150, 222));
+    ((g.fillStyle = "#cfe3f2"), (g.font = "bold 24px Mitr,sans-serif"), g.fillText("รอคิวถัดไป", 390, 86));
+    for (let k = 1; k <= 3; k++) ((g.fillStyle = k === 1 ? "#ffffff" : "#8fb3cf"), (g.font = "bold 40px Mitr,sans-serif"), g.fillText(String(q + k).padStart(2, "0"), 390, 92 + k * 46));
   }
   function ccsQueueDraw() {
     let t = ccsQueueTex();
@@ -426,7 +426,7 @@
     let at = (o, x, y, zz) => (o.position.set(x, y, zz), o);
     (car.add(new R(new Dc(.46,.34,.36,2,.085), cm)), car.add(at(new R(new Dc(.48,.05,.38,2,.022), new X({ color: 15724527, roughness: 0.5 })), 0, 0.19, 0)));
     for (let k = -2; k <= 2; k++) car.add(at(new R(new re(0.008, 0.008, 0.26, 4), steel), -0.235, 0, k * 0.06));
-    let face = new R(new Te(0.22, 0.2), new be({ map: ccsCvTex(128, 128, (g) => { (g.fillStyle = "#2b2219"), g.fillRect(0, 0, 128, 128), (g.font = "84px sans-serif"), (g.textAlign = "center"), (g.textBaseline = "middle"), g.fillText("🐱", 64, 70); }) }));
+    let face = new R(new Te(0.22, 0.2), new be({ map: ccsCvTex(128, 128, (g) => { (g.fillStyle = "#2b2219"), g.fillRect(0, 0, 128, 128), (g.font = "84px Mitr,sans-serif"), (g.textAlign = "center"), (g.textBaseline = "middle"), g.fillText("🐱", 64, 70); }) }));
     ((face.position.set(-0.226, -0.01, 0)), (face.rotation.y = -Math.PI / 2), car.add(face));
     add(car, bx - 0.02, 0.7, bz0 + 2.75);
     // จอเรียกคิวบนผนังขวา
@@ -435,7 +435,7 @@
     add(new R(new ee(0.06, 0.66, 1.28), new X({ color: 2236962, roughness: 0.4 })), W - 0.06, 3.15, 3.1);
     // ตู้กดบัตรคิว
     add(new R(new ee(0.4, 1.1, 0.35), new X({ color: 15263976, roughness: 0.4 })), W - 1.0, 0.55, bz0 - 0.55);
-    add(new R(new Te(0.28, 0.2), new be({ map: ccsCvTex(128, 96, (g) => { (g.fillStyle = "#1a6fa6"), g.fillRect(0, 0, 128, 96), (g.fillStyle = "#fff"), (g.font = "bold 22px sans-serif"), (g.textAlign = "center"), g.fillText("กดบัตรคิว", 64, 40), g.fillText("🎫", 64, 76); }) })), W - 1.0, 0.85, bz0 - 0.37);
+    add(new R(new Te(0.28, 0.2), new be({ map: ccsCvTex(128, 96, (g) => { (g.fillStyle = "#1a6fa6"), g.fillRect(0, 0, 128, 96), (g.fillStyle = "#fff"), (g.font = "bold 22px Mitr,sans-serif"), (g.textAlign = "center"), g.fillText("กดบัตรคิว", 64, 40), g.fillText("🎫", 64, 76); }) })), W - 1.0, 0.85, bz0 - 0.37);
     G.traverse((o) => ((o.userData.noMerge = !0), o.isMesh && (o.userData.noOcc = !0)));
     a.solids.push({ x: O.x + bx, z: O.z + bz0 + bL / 2, hw: 0.36, hd: bL / 2 }, { x: O.x + W - 1.0, z: O.z + bz0 - 0.55, hw: 0.22, hd: 0.2 });
     C.bench = { x: bx, z0: bz0, y: 0.53 };

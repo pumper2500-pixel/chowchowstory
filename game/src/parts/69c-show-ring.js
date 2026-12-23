@@ -320,7 +320,7 @@
     ccsGreetingBones(r.actor,0);
     ts.clear();a6[0]=a6[1]=true;
   }
-  const ringMoves=[["sit","นั่งโชว์"],["paw","ยกอุ้งเท้า"],["bow","โค้งคำนับ"],["look","มองกรรมการ"],["beg","ยืนขอขนม"],["shake","สะบัดขน"],["roll","กลิ้งตัว"],["dance","เต้นปิดเวที"]];
+  const ringMoves=[["sit","นั่งโชว์"],["paw","ยกอุ้งเท้า"],["bow","โค้งคำนับ"],["look","มองกรรมการ"],["stand","ยืนสองขา"],["shake","สะบัดขน"],["roll","กลิ้งตัว"],["dance","เต้นปิดเวที"]];
   function ringPhase(r,phase){
     r.phase=phase;r.elapsed=0;
     r.meter.hidden=r.keys.hidden=phase!=="aim";r.hit.hidden=phase!=="result";
@@ -430,7 +430,7 @@
       if(scored&&card.userData.score!==mark){
         card.userData.score=mark;
         const map=card.material.map,c=map.userData.g;
-        c.fillStyle="#ffedbc";c.fillRect(0,0,768,192);c.fillStyle="#6d143e";c.font="bold 160px sans-serif";
+        c.fillStyle="#ffedbc";c.fillRect(0,0,768,192);c.fillStyle="#6d143e";c.font="bold 160px Mitr,sans-serif";
         c.save();c.translate(384,100);c.scale(2.3,1);c.fillText(String(mark),0,0,275);c.restore();map.needsUpdate=true;
       }
     });

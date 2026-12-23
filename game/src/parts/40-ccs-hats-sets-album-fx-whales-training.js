@@ -684,7 +684,7 @@ varying float vJz, vJx;
           (n.customProgramCacheKey = () => "spermbend"),
           (t.material = n));
       });
-    return (K.add(a.root), a);
+    return (ccsAddReady(a.root), a);
   }
   function ccsWhRand(w) {
     // สุ่มจุดหมาย: บางครั้งเข้าน้ำตื้นใกล้ฝั่ง บางครั้งออกทะเลลึกไกล ๆ
@@ -1213,7 +1213,7 @@ varying float vJz, vJx;
   function restAllowed343(row){return !!row && (ccsSt("obey")>=row[2] || WA===true)}
   // Natural behaviour and direct command access are distinct.
   function poseGroup345(key){
-    if(["paw","wave","highfive","dance","spin"].includes(key))return 2;
+    if(["paw","wave","stand","dance","spin"].includes(key))return 2;
     if(["beg","howl","bow","roll","bellyup"].includes(key)||restCommands343.some(row=>row[0]===key))return 1;
     return 0;
   }

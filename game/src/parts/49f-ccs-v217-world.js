@@ -801,7 +801,7 @@
       }
       if (!p) continue;
       let g = new J(), c = document.createElement("canvas");
-      ((c.width = c.height = 128), (c.getContext("2d").font = "100px sans-serif"), (c.getContext("2d").textAlign = "center"), c.getContext("2d").fillText(F.tok, 64, 104));
+      ((c.width = c.height = 128), (c.getContext("2d").font = "100px Mitr,sans-serif"), (c.getContext("2d").textAlign = "center"), c.getContext("2d").fillText(F.tok, 64, 104));
       let tx = new ut(c);
       tx.colorSpace = Ye;
       let sp = new R(new Te(0.8, 0.8), new be({ map: tx, transparent: !0, side: Ke, depthWrite: !1 }));

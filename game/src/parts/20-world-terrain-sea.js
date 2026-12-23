@@ -117,6 +117,7 @@ vec4 ripS(vec2 xz){
   const clubTide={value:0};
   function clubTideHeight(time){return -.115*Math.cos(4*Math.PI*time)}
   function aM(i, e, t, n, s, o) {
+    if (ccsOceanOrder) { const O = ccsOceanOrder, ix = e.z > Rt + 7 ? O.sea : O.shore; O.surface.index !== ix && O.surface.setIndex(ix); }
     clubTide.value=clubTideHeight(j.time);
     Ph=-.12+clubTide.value;
     // v183: เฟสคลื่นซัดหาดสะสมทีละเฟรม (คาบ 10 วิ ตอนทะเลสงบ → 7.5 วิ ตอนคลื่นลมแรง แบบหาดจริง)
@@ -129,6 +130,7 @@ vec4 ripS(vec2 xz){
     // Include the entire mesh offshore and both ends of the beach.
     const newest = Math.ceil((lead[2]*i-lead[4]-lead[1]*(Rt+408)+Math.abs(lead[0])*450)/(2*Math.PI))+2;
     ccsFillWaveBank(ccsSwellBank,newest,waveWeather);
+    if (ccsBzCover()) return;   // v350: หน้าร้านเต็มจอ ไม่ต้องคำนวณผิวน้ำบนการ์ดจอ
     ccsNightS += (o - ccsNightS) * Math.min(1, dt * 0.6);   // v183: กลางวัน↔กลางคืนของผิวน้ำเปลี่ยนนุ่ม ๆ ไม่กระพริบ
     for (let r of rM) ((r.uWindSea.value = ccsWindSea), (r.uSea.value = ss), (r.uSwPh.value = ccsSwPh));
     ccsWindWaves(dt);
@@ -403,12 +405,13 @@ vec4 ripS(vec2 xz){
     float fold=smoothstep(.58,.79,u)*(1.-smoothstep(.84,.955,u));
     float crash=smoothstep(.782,.893,u);
     float env=smoothstep(.18,.56,u)*(1.-smoothstep(.865,1.,u));
-    float power=env*clamp(.32+.53*size,.45,1.17)*clamp(.55+.45*uSea,.68,1.25)
+    float power=env*clamp(.32+.53*size,.45,1.30)*clamp(.38+.66*uSea,.60,1.95)   // v350: วันลมแรง/พายุ คลื่นริมหาดสูงขึ้นชัด วันสงบยังเตี้ย
                *mix(.21,1.,smoothstep(2.,7.,abs(x)))*(.91+.09*sin(.52*x+floor(ph)));
+    power=min(power,2.1);
     float front=q/mix(mix(1.65,.72,fold),2.4,smoothstep(-.15,1.45,q));
     float body=exp(-front*front), lip=exp(-2.15*q*q);
     float h=power*(body*(.59+.43*fold-.47*crash)-.21*exp(-1.4*(q+1.15)*(q+1.15))-.28*lip*crash*fold);
-    float push=-power*(.36*body+1.28*fold*lip);
+    float push=-min(power,1.55)*(.36*body+1.28*fold*lip);
     float froth=smoothstep(.735,.906,u)*(1.-smoothstep(.94,1.,u))*exp(-q*q/(.34+2.9*crash));
     return vec4(h,push,froth,body*power);
   }
@@ -456,6 +459,12 @@ vec4 ripS(vec2 xz){
     return oceanBed(z) + 0.035*(1.0 - smoothstep(${(Rt - 3).toFixed(1)}, ${(Rt - 0.9).toFixed(1)}, z));
   }`;
 
+  // v350: ความแรงคลื่นม้วนริมหาด (สูตรเดียวกับ shoreRoll ใน shader) — ใช้ทั้งของลอยน้ำและละอองคลื่น
+  function ccsRollPower(x,u,k,next,sea) {
+    const smooth=ccsOceanSmooth;
+    return Math.min(2.1,smooth(.18,.56,u)*(1-smooth(.865,1,u))*Math.min(1.30,Math.max(.45,.32+.53*next))*
+      Math.min(1.95,Math.max(.60,.38+.66*sea))*(.21+.79*smooth(2,7,Math.abs(x)))*(.91+.09*Math.sin(.52*x+k)));
+  }
   function ccsSeaH(x, z) {
     const uniforms = rM[0];
     if (!uniforms) return Ph;
@@ -486,8 +495,7 @@ vec4 ripS(vec2 xz){
       const {u,k}=ccsReach(x,ccsSwPh),next=sizes[((k+1)%64+64)%64];
       const q=d-.85+9*clubTide.value-15*(1-u);
       const fold=smooth(.58,.79,u)*(1-smooth(.84,.955,u)),crash=smooth(.782,.893,u);
-      const power=smooth(.18,.56,u)*(1-smooth(.865,1,u))*Math.min(1.17,Math.max(.45,.32+.53*next))*
-        Math.min(1.25,Math.max(.68,.55+.45*uniforms.uSea.value))*(.21+.79*smooth(2,7,Math.abs(x)))*(.91+.09*Math.sin(.52*x+k));
+      const power=ccsRollPower(x,u,k,next,uniforms.uSea.value);
       const width=1.65-.93*fold,front=q/(width+(2.4-width)*smooth(-.15,1.45,q));
       lift=power*(Math.exp(-front*front)*(.59+.43*fold-.47*crash)-.21*Math.exp(-1.4*(q+1.15)*(q+1.15))-.28*Math.exp(-2.15*q*q)*crash*fold);
     }
@@ -527,7 +535,7 @@ vec4 ripS(vec2 xz){
     if(z>=Rt+4)return y;
     return y*ccsOceanSmooth(1,4,z-Rt)+ccsSeaH(x,z)*(1-ccsOceanSmooth(1,4,z-Rt));
   }
-  var ccsBedCaustK = { value: 1 };
+  var ccsBedCaustK = { value: 1 }, ccsOceanOrder = null;
   function hM(scene, highQuality) {
     const uniforms = cM();
     for(const key of ["cloudDensity","cloudOffset","sunCol","storm","rain","daylight","cloudCover"])
@@ -585,6 +593,17 @@ vec4 ripS(vec2 xz){
         uniform float uNight, storm, rain, daylight, cloudCover;
         uniform sampler2D cloudDensity;
         uniform vec3 cloudOffset,sunCol;
+        uniform sampler2D uCl,uCs,uFo; uniform float uV350,uClk;
+        // v350: เงาสะท้อนเมฆก้อนชุดเดียวกับบนฟ้า (แสงเช้า/เที่ยง/เย็นตรงกัน)
+        vec3 cloudMirror(vec3 d,vec3 sky,vec3 sun,float soft){
+          float drift=uClk*.00022,el=max(d.y,.004);
+          vec2 uv=vec2(atan(d.z,d.x)/6.2831853+.5+drift+.30,pow(clamp(degrees(asin(min(el,1.)))/75.,0.,1.),.8));
+          vec4 s=textureLod(uCs,uv,0.); vec3 l=textureLod(uCl,uv,0.).rgb; l=l*l*2.6;
+          float wA=.5+.5*cos(atan(sun.z,sun.x)+(drift+.30)*6.2831853+1.5708);
+          float L=mix(mix(l.b,l.r,wA),l.g,smoothstep(.12,.62,sun.y));
+          vec3 lit=mix(vec3(.86,.90,.97)*(.50+.52*L),sunCol*(.35+.75*L),1.-smoothstep(.06,.34,sun.y))*mix(.10,1.,daylight);
+          return mix(sky,lit,s.r*(1.-storm)*(1.-.7*rain)*soft*smoothstep(-.10,.06,sun.y));
+        }
         float seaCloud(vec3 dir){
           // v262: ไม่มีชั้นเมฆปื้นแล้ว เหลือเฉพาะฟ้าครึ้มทั้งผืนตอนพายุ
           return clamp(storm*1.1,0.,1.)*smoothstep(.006,.095,dir.y);
@@ -698,9 +717,13 @@ vec4 ripS(vec2 xz){
           float rim=smoothstep(.04,.52,dot(N.xz,-uSun.xz)+.22*lean);
           sea+=vec3(.004,.29,.18)*sunCol*sunVis*toward*translucent*nearF*(.25+.92*rim);
           vec3 reflected = reflect(-V,N);
+          // ผิวน้ำไกล ๆ คือคลื่นเล็กนับพันเอียงคละกัน จึงสะท้อนฟ้าช่วงที่สูงกว่าขอบฟ้า → ทะเลไกลเป็นน้ำเงิน ไม่ซีดขาว
+          float rough350=smoothstep(12.,170.,distanceToEye);
+          reflected=normalize(vec3(reflected.x,max(reflected.y,0.)+.05+.24*rough350,reflected.z));
           float elevation=pow(clamp(reflected.y,0.,1.),.58);
           float clearDay=smoothstep(.09,.50,uSun.y)*daylight*(1.-storm)*(1.-rain);
-          vec3 sky=mix(mix(uFog,uSky,elevation),mix(vec3(.70,.81,.92),vec3(.07,.26,.66),elevation),.95*clearDay);
+          vec3 sky=mix(mix(uFog,uSky,elevation),mix(vec3(.50,.70,.90),vec3(.035,.20,.60),elevation),.95*clearDay);
+          if(uV350>.5)sky=cloudMirror(reflected,sky,uSun,mix(.52,.26,rough350));
           sky=mix(sky,mix(vec3(.085,.11,.16),vec3(.87,.9,.95),daylight),seaCloud(reflected)*.72);
           vec3 color=mix(sea,sky,fresnel);
           // GGX sun glitter. Unresolved wave normals broaden the highlight at the horizon.
@@ -794,6 +817,23 @@ vec4 ripS(vec2 xz){
                      *smoothstep(.02,.58,vRoll.x);
           }
           foam=max(foam,aerated*(.78+.2*detail));
+          // v350: คลื่นแตกเป็นแนวขาววิ่งเข้าหาด ทิ้งลายฟองร่างแหไว้ข้างหลัง แล้วค่อยละลาย (จังหวะเดียวกับคลื่นที่ซัดขึ้นทราย)
+          if(uV350>.5 && d>-1. && d<46.){
+            float ph=uSwPh-p.x*uShoreK+.042*sin(p.x*.143)+.012*sin(p.x*.39+.8),u=fract(ph);
+            float k0=uSwellSizes[int(mod(floor(ph)+1.,64.))],k1=uSwellSizes[int(mod(floor(ph)+2.,64.))],kp=uSwellSizes[int(mod(floor(ph),64.))];
+            float wob=(texture2D(uFo,vec2(p.x/31.,.37)).b-.4)*2.4+(texture2D(uFo,vec2(p.x/9.3,.71)).b-.4)*.8;
+            float A=texture2D(uFo,p/5.3+vec2(.004*uT,.0)).b,B=texture2D(uFo,p.yx/2.05+.21).b,C=texture2D(uFo,vec2(p.x/2.6,(p.y+uT*.9)/9.)).b;
+            float web=smoothstep(.30,.80,A*.62+B*.50), knot=smoothstep(.55,.95,A*.55+B*.35+C*.35);
+            float q=d-.85+9.*uTide-15.*(1.-u)+wob, q2=q-15.;            // ลูกใกล้หาด และลูกถัดไปที่กำลังเข้ามา
+            float n0=smoothstep(.30,.62,u)*clamp(.35+.62*k0,.35,1.1), n1=smoothstep(.62,1.,u)*clamp(.10+.62*k1,.1,.85);
+            float b0=n0*(1.-smoothstep(.93,1.,u))*smoothstep(-.75,-.10,q)*exp(-max(q,0.)*mix(1.5,.75,u)), t0=n0*smoothstep(0.,.9,q)*exp(-max(q,0.)*.24);
+            float b1=n1*smoothstep(-.8,-.10,q2)*exp(-max(q2,0.)*1.5), t1=n1*smoothstep(0.,.9,q2)*exp(-max(q2,0.)*.30);
+            float old=clamp(.3+.6*kp,.3,1.)*pow(1.-u,1.4)*exp(-abs(d-3.6)*.26)*smoothstep(.6,2.4,d);   // ฟองค้างของลูกก่อน
+            float pier=mix(.35,1.,smoothstep(1.5,6.,abs(p.x)));
+            float white=(b0+b1)*(.30+.55*C+.42*web)+max(t0,t1)*(web*.80+knot*.42)*(.55+.45*C)+old*web*.66;
+            foam=max(foam,clamp(white*pier*mix(1.,.62,smoothstep(40.,130.,distanceToEye)),0.,.97));
+            color+=vec3(.02,.20,.17)*(b0+b1)*.35*(1.-uNight)*(1.-.6*storm);
+          }
           // Wind tears the spilling lip into streaks that disperse down the face.
           float spill344=smoothstep(.17,.86,vRoll.x+.54*vRoll.y+.35*breaker);
           float reach344=smoothstep(.05,.39,vRoll.y)*(1.-smoothstep(.5,.97,vRoll.y));
@@ -802,7 +842,7 @@ vec4 ripS(vec2 xz){
           float streak344=(.52*veins344+.45*broken+.19*detail)*(spill344+.38*reach344);
           foam=max(foam,clamp(streak344+.36*vRoll.x,0.,.98)*(1.-smoothstep(35.,100.,distanceToEye)));
           color+=vec3(.016,.23,.195)*vRoll.y*(1.-fresnel)*(1.-uNight)*(1.-.68*storm);
-          color=mix(color,vec3(.032,.49,.42)*mix(1.,.18,uNight),.4*vRoll.y*(1.-foam));
+          color=mix(color,vec3(.032,.49,.42)*mix(1.,.10,uNight),.4*vRoll.y*(1.-foam));
           float path = depth / max(.48,abs(V.y));
           float body = 1.0 - exp(-path * mix(.34,.85,uNight));
           float opacity = mix(.09,.65,body);
@@ -811,8 +851,17 @@ vec4 ripS(vec2 xz){
           opacity = max(opacity, sheet.x*swashWeight*.29);
           opacity = max(opacity,foam*.97);
           opacity=max(opacity,.89*smoothstep(.03,.55,vRoll.y));
-          color=mix(color,vec3(.012,.24,.205)*mix(1.,.19,uNight),.54*vRoll.y*(1.-foam));
-          color = mix(color,vec3(.89,.93,.89)*mix(1.0,.3,uNight)*mix(1.0,.8,storm),foam*.91);
+          {   // v350: น้ำตื้นใสอมเขียวฟ้า ไล่เป็นเทอร์ควอยซ์ก่อนถึงน้ำลึก (เดิมเป็นเทาอมทราย)
+            float aqua=smoothstep(1.2,9.,d)*(1.-smoothstep(26.,60.,d))*(1.-.40*graze)*sunVis;
+            color=mix(color,vec3(.055,.50,.47)*(.55+.55*down),aqua*.46);
+            opacity=max(opacity,aqua*.52);
+          }
+          color=mix(color,vec3(.012,.24,.205)*mix(1.,.11,uNight),.54*vRoll.y*(1.-foam));
+          // v350: ฟองรับแสงจริง — เย็นอมส้มชมพู กลางคืนสว่างตามข้างขึ้นข้างแรม มีเนื้อฟองหนาบาง
+          vec3 foamC=vec3(.89,.93,.91)*(uV350>.5?.74+.34*texture2D(uFo,vBase/1.7+.13).b+.10*N.z:1.);
+          foamC*=mix(vec3(1.),clamp(skyAmb*.95+sunCol*.62,0.,1.05),(1.-smoothstep(.05,.40,uSun.y))*(1.-uNight));
+          foamC*=mix(vec3(1.),vec3(.62,.78,1.)*(.20+.55*uMoonK),uNight);
+          color = mix(color,foamC*mix(1.0,.8,storm),foam*.91);
           // Sky fill keeps the water contour readable after sunset.
           color = color*mix(1.0,.44,uNight) + uNight*vec3(.012,.023,.041)
             *(.45+.55*clamp(N.y,0.0,1.0));
@@ -835,6 +884,7 @@ vec4 ripS(vec2 xz){
     ccsFFT = ccsFFTInit(dn, highQuality ? 128 : 64);
     ccsCoastBuild(null);
     Object.assign(uniforms, {
+      ...ccsHor.sea, uClk: h0.clock,
       uLowQ: { value: highQuality ? 0 : 1 }, uMoon: ccsMoonU.dir, uMoonK: ccsMoonU.k, uFFTon: { value: ccsFFT ? 1 : 0 }, uFL: { value: ccsFFT ? ccsFFT.L : new H(1, 1, 1) },
       uFd0: { value: ccsFFT?.disp[0] ?? null }, uFd1: { value: ccsFFT?.disp[1] ?? null }, uFd2: { value: ccsFFT?.disp[2] ?? null },
       uFs0: { value: ccsFFT?.slope[0] ?? null }, uFs1: { value: ccsFFT?.slope[1] ?? null }, uFs2: { value: ccsFFT?.slope[2] ?? null },
@@ -852,6 +902,11 @@ vec4 ripS(vec2 xz){
     }
     ccsSurfaceGrid={positions:vertices,cols:surface.parameters.widthSegments,rows:surface.parameters.heightSegments};
     surface.computeBoundingSphere();
+    {   // v350: วาดผืนน้ำจากไกลมาใกล้เสมอ (น้ำโปร่งใสไม่เขียนความลึก) คลื่นที่สูงกว่าระดับสายตาจึงบังทะเลข้างหลังถูกต้อง
+      const near = surface.index, A = near.array, per = surface.parameters.widthSegments * 6, rows = surface.parameters.heightSegments, B = new A.constructor(A.length);
+      for (let row = 0; row < rows; row++) B.set(A.subarray(row * per, (row + 1) * per), (rows - 1 - row) * per);
+      ccsOceanOrder = { surface, sea: near, shore: new Je(B, 1) };
+    }
     const ocean = new R(surface, material);
     ocean.name = "Coastal ocean surface";
     ocean.position.y = -.12;
@@ -974,7 +1029,7 @@ vec4 ripS(vec2 xz){
       h0.windHeading.value.set(Math.cos(heading),0,Math.sin(heading));
       h0.cloudOffset.value.addScaledVector(h0.windHeading.value,speed*dt);
       h0.clock.value += dt;
-      ccsCloudModelsTick(Lt.position, h0.cloudOffset.value);
+      ccsHor.ready ? ccsTownHorizonTick(dt) : ccsCloudModelsTick(Lt.position, h0.cloudOffset.value);
     };
   }
   function fM(i) {
@@ -4889,7 +4944,7 @@ vec4 ripS(vec2 xz){
       "น้องเป็นคนดังของเมืองเลยนะ",
       "ใคร ๆ ก็รู้จักน้อง",
       "เด็ก ๆ ชอบน้องมากเลย",
-      "ขอไฮไฟว์หน่อย ✋",
+      "ยืนสองขาให้ดูหน่อยสิ 🧍",
       "นั่ง! เก่งมาก 👏",
       "ยื่นมือ! โอ้ เก่งที่สุด",
       "หมุนตัวให้ดูหน่อยสิ",

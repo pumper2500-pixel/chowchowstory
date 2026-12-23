@@ -11,14 +11,14 @@
     if (k === 1) {   // เลขเสื้อกีฬา: ตัวเลขขาวขอบน้ำเงินเข้ม + แถบดาวเล็กด้านบน
       ((cv.width = 256), (cv.height = 256));
       g.textAlign = "center"; g.textBaseline = "middle";
-      g.font = "900 200px 'Arial Black', Impact, sans-serif";
+      g.font = "900 200px 'Arial Black', Impact, Mitr,sans-serif";
       g.lineJoin = "round"; g.lineWidth = 26; g.strokeStyle = "#14204a"; g.strokeText("7", 128, 140);
       g.fillStyle = "#fbfaf4"; g.fillText("7", 128, 140);
-      g.font = "900 34px sans-serif"; g.fillStyle = "#fbfaf4"; g.fillText("★ ★ ★", 128, 22);
+      g.font = "900 34px Mitr,sans-serif"; g.fillStyle = "#fbfaf4"; g.fillText("★ ★ ★", 128, 22);
     } else if (k === 4) {   // ตัวหนังสือ "มวยไทย" สีทอง ขอบแดงเข้ม แบบกางเกงมวยจริง
       ((cv.width = 512), (cv.height = 204));
       g.textAlign = "center"; g.textBaseline = "middle";
-      g.font = "800 150px 'Kanit', 'Prompt', 'Sarabun', 'Leelawadee UI', Tahoma, sans-serif";
+      g.font = "800 150px 'Kanit', 'Prompt', 'Sarabun', 'Leelawadee UI', Tahoma, Mitr,sans-serif";
       g.lineJoin = "round"; g.lineWidth = 22; g.strokeStyle = "#5a0710"; g.strokeText("มวยไทย", 256, 112);
       let gr = g.createLinearGradient(0, 40, 0, 180);
       (gr.addColorStop(0, "#fff1a8"), gr.addColorStop(0.5, "#f3c33f"), gr.addColorStop(1, "#b9831c"));

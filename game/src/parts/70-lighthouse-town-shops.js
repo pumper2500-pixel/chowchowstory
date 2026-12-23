@@ -1235,6 +1235,7 @@
     b6 = 0,
     z3 = 0;
   yr.layers.enableAll();
+  yr.layers.disable(5);   // v350: เหมือนกล้อง ha
   function kA(i, e) {
     let t = i,
       n = t.fz ?? i.z,
@@ -1305,13 +1306,15 @@
     let t = x0.intensity,
       n = ii.intensity;
     ((x0.intensity = Math.max(t, 1.25)), (ii.intensity = Math.max(n, 0.5)));
-    let s = K.fog;
-    ((K.fog = null),
+    let s = K.fog, au = dn.shadowMap.autoUpdate;
+    (((dn.shadowMap.autoUpdate = !1), (K.fog = null)),   // v350: ภาพในกระจกไม่ต้องคำนวณเงาเมืองใหม่
       dn.setRenderTarget(i.rt),
       dn.render(K, yr),
       dn.setRenderTarget(null),
+      (dn.shadowMap.autoUpdate = au),
       (K.fog = s),
       (i.done = !0),
+      (i.at0 = performance.now()),
       (x0.intensity = t),
       (ii.intensity = n),
       e && K.remove(i.ins.group));
@@ -1394,6 +1397,35 @@
       dn.setRenderTarget(tg);
     }
   }
+  // v350: โมเดลที่โหลดทีหลัง (วาฬ โลมา) → คอมไพล์ shader เบื้องหลังให้เสร็จก่อนค่อยใส่ในฉาก เดินมาถึงทะเลครั้งแรกจึงไม่ค้าง
+  function ccsAddReady(root) {
+    const put = () => K.add(root);
+    try { dn.compileAsync(root, Lt, K).then(put, put); } catch (e) { put(); }
+  }
+  // v350: ตอนหน้าโหลดเกม ส่งภาพ+โมเดลในร้านทุกร้านขึ้นการ์ดจอทีละนิด แล้ววาดภาพกระจกหน้าร้านให้เสร็จ
+  //   เดิมร้านของชำ (386 ภาพ 650 ชิ้น) ถูกส่งขึ้นในเฟรมเดียวตอนเดินเข้ามาในระยะ 35 ม. = ค้างครั้งแรกที่เข้าใกล้ร้าน
+  async function ccsWarmShops350(label, frame) {
+    label && (label.textContent = "เตรียมร้านค้า ");
+    const done = new Set(); let t = performance.now();
+    const breathe = async () => { if (performance.now() - t > 24) { await frame(); t = performance.now(); } };
+    for (const s of zn) {
+      const texs = [];
+      s.inside.group.traverse((m) => { for (const M of [].concat(m.material ?? [])) for (const k in M) { const T = M[k]; T?.isTexture && T.image && !done.has(T) && (done.add(T), texs.push(T)); } });
+      for (const T of texs) { try { dn.initTexture(T); } catch (e) {} await breathe(); }
+      const z0 = Zc.find((q) => q.ins === s.inside);
+      if (z0 && !z0.done) { try { x6(z0); } catch (e) { console.warn("warm shop", e); } await frame(); }
+    }
+    // มองจากกลางห้องหนึ่งครั้ง + วิวนอกหน้าต่างหนึ่งครั้ง ให้ทุกอย่างอยู่บนการ์ดจอครบก่อนเริ่มเล่น (หน้าโหลดบังภาพอยู่)
+    const cam = Lt.clone(), room = (g, at, look) => {
+      const add = !g.parent, au = dn.shadowMap.autoUpdate;
+      add && K.add(g); cam.position.copy(at); cam.lookAt(look); cam.updateMatrixWorld();
+      try { dn.shadowMap.autoUpdate = !1; dn.setRenderTarget(null); dn.render(K, cam); } finally { dn.shadowMap.autoUpdate = au; add && K.remove(g); }
+    };
+    for (const s of zn) if (s.inside.exit) { const e = s.inside.exit; room(s.inside.group, new H(e.x, 3.2, e.z), new H(e.x, 1, e.z - 8)); await frame(); }
+    for (const [r] of WE) { try { ccsStreetView(r); } catch (e) {} await frame(); }
+    label && (label.textContent = "เตรียมตู้เสื้อผ้า ");
+    try { await ccsBzWarm(frame); } catch (e) { console.warn("warm wardrobe", e); }
+  }
   function PA(i) {
     if (!Zc.length) return;
     if(Se||!Le[0])return;
@@ -1408,7 +1440,8 @@
     let t = Le[0];
     z3 = (z3 + 1) % Zc.length;
     let n = Zc[z3];
-    t && Math.hypot(t.pos.x - n.at.x, t.pos.z - n.at.z) < 40 && x6(n);
+    // v350: เดิมวาดทั้งร้านซ้ำทุก 1.2 วิ (ร้านของชำ 650 ชิ้น) = กระตุกเป็นจังหวะตอนเดินผ่านหน้าร้าน → เหลือรอบละ 45 วิ
+    t && performance.now() - (n.at0 ?? 0) > 45e3 && Math.hypot(t.pos.x - n.at.x, t.pos.z - n.at.z) < 40 && x6(n);
   }
   function IA() {
     Wy.forEach((t, n) => {
@@ -2601,6 +2634,7 @@
         (Gh.material.opacity = Math.max(0, Math.min(1, (0.55 - l) / 0.3)) * (1 - 0.9 * r)),
         (Gh.visible = Gh.material.opacity > 0.01),
         (Gh.rotation.y = i * 0.6));
+      ccsSkyLight350(l, ccsMoonLit(mph), x, r, a);
     }
     if (
       (!Vc &&
@@ -2753,6 +2787,7 @@
       ccsTreeWind(t),
       ccsVolcanoTick(Math.min(0.05, e), t),
       ccsSeaRocksTick(Math.min(0.05, e), t),
+      ccsShoreSprayTick(Math.min(0.05, e)),
       tl.update(e),
       ccsWTick(e),
       ccsSafe(ccsRipFeed, Math.min(0.05, e), t),
@@ -3210,6 +3245,7 @@
   let cityShadowAt=-Infinity;const cityLastP=new H();
   function cityDraw(){
     if(ccsArcFrame())return;
+    if(ccsBzCover())return;   // v350: หน้าร้าน/ตู้เสื้อผ้าเต็มจอบังเมืองหมด → ไม่วาดเมืองซ้อนข้างใต้ การ์ดจอเหลือไปวาดโมเดลที่ดูอยู่
     const shadow=dn.shadowMap,auto=shadow.autoUpdate;
     if(!j.started||Se||ccsLookout||Lt.parent){
       cityShadowAt=-Infinity;
@@ -3650,7 +3686,7 @@
                 S > 0.5 &&
                 ((t.globalCompositeOperation = "source-over"),
                 (t.globalAlpha = 0.95),
-                (t.font = `${Math.round(Math.max(16, Math.min(30, 260 / _)))}px sans-serif`),
+                (t.font = `${Math.round(Math.max(16, Math.min(30, 260 / _)))}px Mitr,sans-serif`),
                 (t.textAlign = "center"),
                 t.fillText(St.icon, v[0], v[1] - 10),
                 (t.globalCompositeOperation = "lighter")));

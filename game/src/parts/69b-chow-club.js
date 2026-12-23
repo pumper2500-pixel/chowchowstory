@@ -31,7 +31,7 @@
     .ccAlbum button{width:100%;padding:0;aspect-ratio:300/294;border:0;border-radius:12px;position:relative;cursor:pointer;overflow:hidden;background:#fcf4e7}
     .ccAlbum button:focus-visible,.ccAlbum button[aria-pressed=true]{outline:3px solid #bd6a19;outline-offset:0}
     .ccAlbum i{display:block;position:absolute;inset:0;background-image:url(${chowSheet});background-size:341.33333% auto}
-    .ccAlbum span{position:absolute;inset:0;display:grid;place-content:center;background:#22143c55;color:white;font:bold 20px sans-serif;text-shadow:0 1px 4px black}
+    .ccAlbum span{position:absolute;inset:0;display:grid;place-content:center;background:#22143c55;color:white;font:bold 20px Mitr,sans-serif;text-shadow:0 1px 4px black}
     .genePane .buy{font-size:15px;white-space:normal;height:auto}
     </style>${chowButton("home","ชมรม")}${chowButton("family","ครอบครัว")}<br><b>สะสมแล้ว ${count} / 9</b> <progress max="9" value="${count}"></progress><div class="ccAlbum">`;
     keys.forEach((k,i)=>{
@@ -335,7 +335,7 @@
   }
   function chowChart(a,b){
     const odds=chowOdds(a,b),txt=(x,y,t,n=21,c="#442c32")=>`<text x="${x}" y="${y}" font-size="${n}" font-weight="bold" fill="${c}" text-anchor="middle">${t}</text>`;
-    let svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 408" style="display:block;width:100%;font-family:Noto Sans Thai,Tahoma,sans-serif" role="img" aria-label="โอกาสสีขนลูกเชาเชา"><rect width="560" height="408" rx="24" fill="#fff2da"/>';
+    let svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 408" style="display:block;width:100%;font-family:Mitr,sans-serif" role="img" aria-label="โอกาสสีขนลูกเชาเชา"><rect width="560" height="408" rx="24" fill="#fff2da"/>';
     for(const [d,x] of [[a,146],[b,414]]){
       svg+=chowGeneIcon(d,x-48,4,96)+txt(x,119,(d.sex?"แม่ · ":"พ่อ · ")+chowName(d))+txt(x,145,chowColors[d.color]+" · "+d.dark+" "+d.coat,18,"#795341");
     }
@@ -557,13 +557,13 @@
   .kennel .kBanner{position:relative;border-radius:22px;overflow:hidden;background:linear-gradient(118deg,#193e44,#176b66);color:#fff6e1;padding:19px 13px 17px 17px;isolation:isolate}
   .kBanner>svg{position:absolute;bottom:-2px;right:0;width:43%;max-width:200px;z-index:-1}
   .kBanner .kCopy{width:59%}.kBanner b{font-size:clamp(18px,4vw,23px);display:block;line-height:1.4;margin:7px 0}
-  .kBanner .eyebrow{font:bold 11px system-ui;color:#ffdb88;letter-spacing:1.8px}
+  .kBanner .eyebrow{font:bold 11px Mitr,sans-serif;color:#ffdb88;letter-spacing:1.8px}
   .kGrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
   .kennel .kTile,.kennel .kPaper{padding:13px;border-radius:17px;border:1px solid #e6d5be;background:#fffefa;box-shadow:0 3px 0 #ddc6a9}
   .kennel .kTile{display:flex;gap:9px;align-items:center;width:100%}
   .kTile>span{flex:1}.kTile b,.kPaper b{font-size:16px;display:block}.kTile small,.kPaper small{color:#665463}
-  .kTile>i{font:24px system-ui;font-style:normal;line-height:1.1}
-  .kTile>svg{flex:none}.kTile:after{content:"›";font:bold 20px system-ui;color:#885839}
+  .kTile>i{font:24px Mitr,sans-serif;font-style:normal;line-height:1.1}
+  .kTile>svg{flex:none}.kTile:after{content:"›";font:bold 20px Mitr,sans-serif;color:#885839}
   .kennel .kGrid .kTile{display:grid;grid-template-columns:1fr auto;align-content:start;gap:6px}
   .kGrid .kTile>span{grid-column:1/-1;grid-row:2}.kGrid .kTile:after{grid-column:2;grid-row:1}
   .kGrid .kTile:nth-child(1){background:#ffebcc}.kGrid .kTile:nth-child(2){background:#eae3fc}
@@ -571,7 +571,7 @@
   .kNote{border-radius:15px;padding:12px;background:#e4f3ec;color:#225449;line-height:1.6}
   .kTag{display:inline-block;background:#ffedc8;border-radius:9px;padding:3px 9px;font-size:13px;color:#794822}
   .kLab{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}
-  .kLab div{background:#e9f5f2;padding:10px;border-radius:13px}.kLab code{display:block;font:bold 26px monospace;color:#156559}
+  .kLab div{background:#e9f5f2;padding:10px;border-radius:13px}.kLab code{display:block;font:bold 26px Mitr,sans-serif;color:#156559}
   .kennel .kPrimary{background:#19655f;border:0;color:white;text-align:center;border-radius:16px;padding:13px;width:100%}
   .kennel .kBack{border:0;background:transparent;padding:6px;color:#75432f;text-align:center}
   .kPair{display:flex;justify-content:space-evenly;align-items:center;gap:5px}.kPair>div{flex:1}

@@ -53,7 +53,7 @@
       t.fill(),
       t.stroke(),
       (t.fillStyle = "#5a3200"),
-      (t.font = "bold 78px sans-serif"),
+      (t.font = "bold 78px Mitr,sans-serif"),
       (t.textAlign = "center"),
       (t.textBaseline = "middle"),
       t.fillText(i, 64, 70),
@@ -135,7 +135,7 @@
             h > 0.6 &&
             ((i.globalCompositeOperation = "source-over"),
             (i.globalAlpha = 0.95),
-            (i.font = `${Math.round(Math.max(14, Math.min(28, 240 / l)))}px sans-serif`),
+            (i.font = `${Math.round(Math.max(14, Math.min(28, 240 / l)))}px Mitr,sans-serif`),
             (i.textAlign = "center"),
             i.fillText("🍞", c[0], c[1] - 8),
             (i.globalCompositeOperation = "lighter")));
@@ -696,6 +696,7 @@
     },
     wC = {
       "dw:col_red": { charm: 1 },
+      "dw:bib_khaotom": { charm: 2, stam: 1 },
       "dw:col_blue": { charm: 1, luck: 1 },
       "dw:col_pink": { charm: 2 },
       "dw:col_black": { det: 1 },
@@ -1213,7 +1214,7 @@
       for (let h of l) c && t.measureText(c + h).width > 200 ? (a.push(c.trim()), (c = h.trimStart())) : (c += h);
       (c && a.push(c.trim()),
         a.slice(0, 3).forEach((h, f) => t.fillText(h, 128, 210 + f * 24, 210)),
-        (t.font = "16px sans-serif"),
+        (t.font = "16px Mitr,sans-serif"),
         t.fillText("🌈", 128, 290));
     }
     let o = new ut(e);
@@ -1505,39 +1506,55 @@
   }
   // v83: ไอคอนเมนูเรนเดอร์จากโมเดลจริงของแต่ละรายการ (ไม่มีไอคอนซ้ำกัน)
   var ccsTh = { c: new Map(), rt: null, sc: null, cam: null, cv: null, buf: null };
+  // v350: ไอคอนโมเดล 3D วาดทีละชิ้นเบื้องหลัง (เดิมวาดทุกแถวแล้วหยุดรออ่านภาพกลับจากการ์ดจอก่อนเปิดหน้าต่าง = ค้าง 1–2 วิ ครั้งแรกที่เปิดร้าน)
+  const CCS_TH_BLANK = "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7";
   function ccsThumb(i, e) {
     if (ccsTh.c.has(i)) return ccsTh.c.get(i);
-    let t = "";
-    try {
-      let n = ccsTh;
-      if (!n.rt) {
-        ((n.rt = new qn(128, 128)), (n.rt.texture.colorSpace = Ye), (n.sc = new pc()), (n.cam = new Tn(28, 1, 0.01, 100)));
-        n.sc.add(new Tc(16777215, 7829367, 2.2));
-        let c = new hr(16777215, 2.4);
-        (c.position.set(2, 4, 5), n.sc.add(c));
-        ((n.cv = document.createElement("canvas")), (n.cv.width = n.cv.height = 128), (n.buf = new Uint8Array(128 * 128 * 4)));
-      }
-      let s = e();
-      if (!s) return "";
-      let o = s.root ?? s;
-      (n.sc.add(o), o.updateMatrixWorld(!0));
-      let r = new mt().setFromObject(o),
-        a = r.getCenter(new H()),
-        l = r.getSize(new H()),
-        h = Math.max(l.x, l.y, l.z) || 1;
-      (n.cam.position.copy(a).add(new H(0.55, 0.42, 0.95).normalize().multiplyScalar(h * 2.3)), n.cam.lookAt(a), (n.cam.near = h / 50), (n.cam.far = h * 20), n.cam.updateProjectionMatrix());
-      let f = new ae(),
-        d = dn.getClearAlpha(),
-        u = dn.shadowMap.autoUpdate;
-      (dn.getClearColor(f), dn.setClearColor(0, 0), (dn.shadowMap.autoUpdate = !1), dn.setRenderTarget(n.rt), dn.clear(), dn.render(n.sc, n.cam), dn.readRenderTargetPixels(n.rt, 0, 0, 128, 128, n.buf), dn.setRenderTarget(null), dn.setClearColor(f, d), (dn.shadowMap.autoUpdate = u), n.sc.remove(o));
-      let p = n.cv.getContext("2d"),
-        m = p.createImageData(128, 128);
-      for (let E = 0; E < 128; E++) m.data.set(n.buf.subarray((127 - E) * 512, (128 - E) * 512), E * 512);
-      (p.putImageData(m, 0, 0), (t = `<img class="th" src="${n.cv.toDataURL("image/png")}" alt="">`));
-    } catch (n) {
-      console.warn("thumb", i, n);
+    let s = null;
+    try { s = e(); } catch (n) { console.warn("thumb", i, n); }
+    if (!s) return "";
+    const id = "t" + (ccsTh.n = (ccsTh.n ?? 0) + 1), t = `<img class="th" data-thq="${id}" src="${CCS_TH_BLANK}" alt="">`;
+    ccsTh.c.set(i, t);
+    (ccsTh.q ??= []).push({ i, id, o: s.root ?? s });
+    ccsTh.busy || ccsThumbRun();
+    return t;
+  }
+  async function ccsThumbRun() {
+    const n = ccsTh; n.busy = !0;
+    await new Promise((f) => requestAnimationFrame(f));
+    if (!n.rt) {
+      ((n.rt = new qn(128, 128)), (n.rt.texture.colorSpace = Ye), (n.sc = new pc()), (n.cam = new Tn(28, 1, 0.01, 100)));
+      n.sc.add(new Tc(16777215, 7829367, 2.2));
+      let c = new hr(16777215, 2.4);
+      (c.position.set(2, 4, 5), n.sc.add(c));
+      ((n.cv = document.createElement("canvas")), (n.cv.width = n.cv.height = 128), (n.buf = new Uint8Array(128 * 128 * 4)));
     }
-    return (ccsTh.c.set(i, t), t);
+    for (let job; (job = n.q.shift()); ) {
+      const o = job.o;
+      try {
+        (o.removeFromParent(), n.sc.add(o), o.updateMatrixWorld(!0));
+        let r = new mt().setFromObject(o),
+          a = r.getCenter(new H()),
+          l = r.getSize(new H()),
+          h = Math.max(l.x, l.y, l.z) || 1;
+        (n.cam.position.copy(a).add(new H(0.55, 0.42, 0.95).normalize().multiplyScalar(h * 2.3)), n.cam.lookAt(a), (n.cam.near = h / 50), (n.cam.far = h * 20), n.cam.updateProjectionMatrix());
+        let f = new ae(),
+          d = dn.getClearAlpha(),
+          u = dn.shadowMap.autoUpdate, rt0 = dn.getRenderTarget();
+        (dn.getClearColor(f), dn.setClearColor(0, 0), (dn.shadowMap.autoUpdate = !1), dn.setRenderTarget(n.rt), dn.clear(), dn.render(n.sc, n.cam), dn.setRenderTarget(rt0), dn.setClearColor(f, d), (dn.shadowMap.autoUpdate = u));
+        n.sc.remove(o);
+        await dn.readRenderTargetPixelsAsync(n.rt, 0, 0, 128, 128, n.buf);
+        let p = n.cv.getContext("2d"),
+          m = p.createImageData(128, 128);
+        for (let E = 0; E < 128; E++) m.data.set(n.buf.subarray((127 - E) * 512, (128 - E) * 512), E * 512);
+        p.putImageData(m, 0, 0);
+        const url = n.cv.toDataURL("image/png");
+        n.c.set(job.i, `<img class="th" src="${url}" alt="">`);
+        document.querySelectorAll(`[data-thq="${job.id}"]`).forEach((im) => { im.src = url; im.removeAttribute("data-thq"); });
+      } catch (x) { console.warn("thumb", job.i, x); n.sc.remove(o); n.c.delete(job.i); }
+      await new Promise((f) => requestAnimationFrame(f));
+    }
+    n.busy = !1;
   }
   // v83: แผงลุงทะเล: คบเพลิง 2 ต้นหน้าแผง (ไฟติดตอนกลางคืน) + โต๊ะไม้วางเรือซาชิมิ
   function coastTorch(x,y,z,lit){
@@ -1625,7 +1642,7 @@
         }
       })();
     for (let c of a) r && t.measureText(r + c).width > 420 ? (o.push(r.trim()), (r = c.trimStart())) : (r += c);
-    (r && o.push(r.trim()), o.slice(0, 2).forEach((c, l) => t.fillText(c, 256, 214 + l * 36, 440)), (t.font = "26px sans-serif"), t.fillText("🌈", 256, 290));
+    (r && o.push(r.trim()), o.slice(0, 2).forEach((c, l) => t.fillText(c, 256, 214 + l * 36, 440)), (t.font = "26px Mitr,sans-serif"), t.fillText("🌈", 256, 290));
     let c = new ut(e);
     return ((c.colorSpace = Ye), (c.anisotropy = 4), c);
   }
@@ -2128,19 +2145,25 @@
   }
   IC();
   function UC() {
-    let i = Se ? WE.get(Se) : null;
-    i &&
-      ((qE = GE ? 6 : 1), // v79: มือถือวาดวิวนอกหน้าต่างร้านทุก 6 วิ (เดิม 0.3–0.8 วิ = วาดทั้งเมืองซ้ำในร้าน กระตุก)
-      ha.position.copy(i.pos),
+    // v350: วิวนอกหน้าต่าง = วาดเมืองทั้งเมืองอีกรอบ เดิมทุก 1 วิ (กระตุกเป็นจังหวะตลอดเวลาที่อยู่ในร้าน/บ้าน) → เหลือทุก 20 วิ พอให้แสงตามเวลา
+    qE = 20;
+    ccsStreetView(Se);
+  }
+  function ccsStreetView(room) {
+    const i = room ? WE.get(room) : null, au = dn.shadowMap.autoUpdate;
+    if (!i) return;
+    (ha.position.copy(i.pos),
       (ha.fov = i.fov),
       (ha.aspect = i.aspect),
       (ha.near = i.near),
-      (ha.far = i.far ?? (GE ? 32 : 60)), // v79: วิวนอกหน้าต่างเห็นแค่ถนนหน้าร้าน ไม่ต้องวาดทั้งเมือง (เดิม ~2,100 draw call ต่อครั้ง)
+      (ha.far = i.far ?? 60),
       ha.updateProjectionMatrix(),
       ha.lookAt(i.look),
+      (dn.shadowMap.autoUpdate = !1),
       dn.setRenderTarget(i.target ?? VE),
       dn.render(K, ha),
-      dn.setRenderTarget(null));
+      dn.setRenderTarget(null),
+      (dn.shadowMap.autoUpdate = au));
   }
   function Qp(i, e) {
     if(i.rig.surfing343){
@@ -2765,6 +2788,7 @@ async function ek(){
    }
    if(index%3===0)await gpuFrame();
  }
+ await ccsWarmShops350(label,gpuFrame);
  ccsLoading(96);
  await gpuCheck();
  label.textContent='เตรียมฉากและแสงเงา ';

@@ -1223,8 +1223,11 @@
     for (let k = ccsPrints.length - 1; k >= 0; k--) {
       let p = ccsPrints[k];
       p.t += e;
-      let a = p.t < 0.25 ? p.t / 0.25 : p.t < 6 ? 1 : Math.max(0, 1 - (p.t - 6) / 3.5);   // อยู่ ~6 วิ แล้วค่อย ๆ จาง
-      p.m.material.opacity = 0.42 * a;
+      const keep = p.sand ? 55 : 6;   // v350: บนทรายอยู่นานจนกว่าคลื่นจะซัดมาลบ
+      let a = p.t < 0.25 ? p.t / 0.25 : p.t < keep ? 1 : Math.max(0, 1 - (p.t - keep) / (p.sand ? 9 : 3.5));
+      if (p.sand && !p.wash && ccsSwashAt(p.m.position.x, p.m.position.z).in > .6) p.wash = 1e-3;
+      if (p.wash) { p.wash += e; a *= Math.max(0, 1 - p.wash / .7); const w = 1 + .35 * Math.min(1, p.wash / .7); p.m.scale.set(p.s0 * w, p.s0, p.s0 * w); }   // น้ำพาทรายมากลบ รอยเลือนแล้วหาย
+      p.m.material.opacity = (p.sand ? 0.55 : 0.42) * a;
       a <= 0 && (K.remove(p.m), p.m.material.dispose(), ccsPrints.splice(k, 1));
     }
     let d = Le[0];
@@ -1255,10 +1258,16 @@
       let lat = 0.1 * sc * ccsPrintSide,
         m = new R(ccsPrintGeo, new X({ color: Se ? 5913898 : 4734764, map: ccsPrintTexture(), transparent: !0, opacity: 0, depthWrite: !1, roughness: 1, polygonOffset: !0, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }));
       (m.scale.setScalar(0.16 * sc), m.position.set(px + fx * 0.18 * sc + fz * lat, (j.gy ?? 0) + 0.004, pz + fz * 0.18 * sc - fx * lat), (m.rotation.y = yw + Math.PI), (m.renderOrder = 1), (m.userData.noOcc = !0), K.add(m));
-      ccsPrints.push({ m, t: 0 });
+      const sand = !Se && pz > Rt - 6.5 && (j.gy ?? 0) < .12;
+      if (sand) {   // v350: วางบนผิวทรายจริง (ทรายนูนกว่าพื้นหญ้าและลาดลงทะเล) รอยไม่จมหาย
+        const q = m.position.z, S = ccsOceanSmooth;
+        m.position.y = Lc(q) + (.010 + .025 * S(Rt - 3.25, Rt - 2.3, q)) * (1 - S(Rt - 3, Rt - .9, q)) + .012;
+        m.rotation.set(Math.atan((Lc(q - .1) - Lc(q + .1)) / .2), yw + Math.PI, 0);
+      }
+      ccsPrints.push({ m, t: 0, s0: m.scale.x, sand });
     }
     ccsPrintAcc = (ccsPrintAcc + mv) % st;
-    for (; ccsPrints.length > 160; ) {
+    for (; ccsPrints.length > 420; ) {
       let p = ccsPrints.shift();
       (K.remove(p.m), p.m.material.dispose());
     }

@@ -64,6 +64,7 @@
   function ccsBzGlb(n, dk) {   // n = "m335/m335_01" หรือ "c57/c57_01"
     let c = ccsBzGlbC.get(n);
     if (c?.scene) return c.scene.clone(!0);
+    if (c) c.wait = () => ccsBzV && ccsBzV.key === dk && ((ccsBzV.key = null), Ea.__bzRefresh?.());   // กำลังโหลดล่วงหน้าอยู่ → เสร็จแล้ววาดใหม่
     if (!c) {
       c = {};
       ccsBzGlbC.set(n, c);
@@ -103,7 +104,7 @@
       if (cc) return () => r0(cc, Ok(cc), "center");
       if (dk.startsWith("dw:")) {
         let w = R0.find((a) => a.key === dk.slice(3));
-        return w?.slot === "neck" ? () => Bk(w) : null;
+        return w?.bib ? () => ccsBzDressed("neck", dk) : w?.slot === "neck" ? () => Bk(w) : null;
       }
       let f = ccsFoodFn(dk);
       if (f) return f;
@@ -121,8 +122,16 @@
     ccsBzDum.root?.updateMatrixWorld(!0);
     return ccsBzDum;
   }
+  // v350: หุ่นน้องตัวเดียวใช้ซ้ำ แค่เปลี่ยนชุด (เดิมสร้างน้องใหม่ทั้งตัวทุกครั้งที่กดเลือก แล้วทิ้งของเก่าค้างในการ์ดจอ)
+  var ccsBzMan = null, ccsBzManCoat = "";
+  function ccsBzMannequin() {
+    const coat = z?.coat && o0[z.coat] ? z.coat : "orange";
+    if (!ccsBzMan || ccsBzManCoat !== coat) { ccsBzMan = ui(coat, 0.8); ccsBzManCoat = coat; }
+    const o = ccsBzMan.root; o.removeFromParent(); o.position.set(0, 0, 0); o.updateMatrixWorld(!0);
+    return ccsBzMan;
+  }
   function ccsBzDressed(slot, key) {
-    let r = ui(z?.coat && o0[z.coat] ? z.coat : "orange", 0.8);
+    let r = ccsBzMannequin();
     try { qk(r, { [slot]: key }); } catch (e) { console.warn("bz dress", e); }
     return r;
   }
@@ -142,7 +151,7 @@
       sl && (o[sl] = k);
       typeof ccsIsFull == "function" && ccsIsFull(k) && o.body === k && delete o.head;
     }
-    let r = ui(z?.coat && o0[z.coat] ? z.coat : "orange", 0.8);
+    let r = ccsBzMannequin();
     try { qk(r, o); } catch (e) { console.warn("bz outfit", e); }
     return r;
   }
@@ -167,6 +176,7 @@
     let ren = new ih({ canvas: cv, antialias: !0, alpha: !0, powerPreference: "high-performance" });
     ren.setPixelRatio(Math.min(devicePixelRatio || 1, 1.5));
     ren.outputColorSpace = Ye;
+    ren.debug.checkShaderErrors = !1;
     ren.toneMapping = dn.toneMapping;
     ren.toneMappingExposure = 1.1;
     ren.setClearColor(0, 0);
@@ -264,9 +274,55 @@
     V.t0 = performance.now();
     return !0;
   }
+  var ccsBzWant = null;
+  function ccsBzAsk(k, cb) {
+    ccsBzWant = { k, cb, t: performance.now() };
+    if (ccsBzV?.key === k) (cb(!!ccsBzV.obj), (ccsBzWant = null));
+  }
+  // หน้าร้าน/ตู้เสื้อผ้าเต็มจอกำลังบังฉากอยู่
+  function ccsBzCover() { return !!ccsBzV?.raf && js.classList.contains("bazaar") && js.classList.contains("on"); }
+  // โหลดไฟล์โมเดลของสินค้าในหน้านี้ไว้ก่อนทีละชิ้นตอนเครื่องว่าง → กดดูแล้วขึ้นเลย
+  function ccsBzPrefetch(keys) {
+    const q = [...new Set(keys.map((k) => CCS_BZ_GLB[k]).filter((n) => n && !ccsBzGlbC.has(n)))], id = (ccsBzPrefetch.id = (ccsBzPrefetch.id ?? 0) + 1);
+    const next = () => {
+      const n = q.shift();
+      if (!n || id !== ccsBzPrefetch.id || !js.classList.contains("on")) return;
+      if (ccsBzGlbC.has(n)) return next();
+      const c = {}; ccsBzGlbC.set(n, c);
+      Po(`/farm/${n}.glb`).then(async (g) => {
+        const s = g.scene; s.getObjectByName("Pedestal")?.removeFromParent(); c.scene = s;
+        await ccsBzReady(s);
+        c.wait?.(); (window.requestIdleCallback ?? setTimeout)(next, { timeout: 400 });
+      }).catch(() => { ccsBzGlbC.delete(n); next(); });
+    };
+    setTimeout(next, 350);
+  }
+  // เตรียม shader + ภาพของโมเดลให้จอเล็กทีละนิด ก่อนโชว์จริง
+  async function ccsBzReady(root) {
+    const V = ccsBzV; if (!V) return;
+    root.traverse((m) => { for (const M of [].concat(m.material ?? [])) for (const k in M) M[k]?.isTexture && M[k].image && V.ren.initTexture(M[k]); });
+    try { await V.ren.compileAsync(root, V.cam, V.sc); } catch (e) {}
+  }
+  // ตอนหน้าโหลดเกม: เปิดจอโมเดลและคอมไพล์ชุดทุกแบบไว้ก่อน เปิดตู้เสื้อผ้า/ร้านครั้งแรกจึงไม่ค้าง
+  async function ccsBzWarm(frame) {
+    const V = ccsBzView(), seen = {};
+    V.ren.setSize(64, 64, !1); V.w = 0;
+    const list = [null];
+    for (const w of R0) { const g = w.slot + "|" + (w.slot === "body" ? w.deco ?? w.pat ?? "" : w.slot === "feet" ? (w.shoe ? "s" + w.key : w.pat ?? "") : w.bib ? "bib" : "c"); seen[g] || ((seen[g] = 1), list.push(["body", "feet", "neck"].includes(w.slot) ? [w.slot, "dw:" + w.key] : null)); }
+    for (const it of list) {
+      const r = it ? ccsBzDressed(it[0], it[1]) : ccsBzDressed("neck", undefined);
+      V.piv.add(r.root);
+      try { V.ren.compile(V.sc, V.cam); } catch (e) {}
+      if (it === null || it[0] === "neck") { r.root.traverse((m) => (m.frustumCulled = !1)); V.cam.position.set(0, 1, 5); V.cam.lookAt(0, .6, 0); V.ren.render(V.sc, V.cam); }
+      V.piv.remove(r.root);
+      await frame();
+    }
+    V.key = null; V.obj = null;
+  }
   function ccsBzLoop() {
     let V = ccsBzV;
     if (!V) return;
+    if (ccsBzWant && (performance.now() - ccsBzWant.t > 45 || !V.obj)) { const w = ccsBzWant; ccsBzWant = null; w.cb(ccsBzShow(w.k)); }
     if (!js.classList.contains("on") || !js.classList.contains("bazaar") || !V.cv.isConnected) return void (V.raf = 0);
     V.raf = requestAnimationFrame(ccsBzLoop);
     let box = V.cv.parentElement, w = box.clientWidth, h = box.clientHeight;
@@ -347,7 +403,7 @@
     }
     items.length || items.push({ l: "ทั้งหมด", ic: ccsBzT("all"), on: !0 });
     items.some((x) => x.on) || (items[0].on = !0);
-    tabs.innerHTML = `<span class="bzkey">LB<i>Q</i></span>${items.map((x, i) => `<div class="bztab${x.on ? " on" : ""}" data-bzt="${i}" title="${x.l}"><span class="bzti">${x.ic}</span><span class="bztl">${x.l}</span></div>`).join("")}<span class="bzkey">RB<i>E</i></span>`;
+    tabs.innerHTML = `<span class="bzkey">LB<i>Q</i></span>${items.map((x, i) => `<div class="bztab${x.on ? " on" : ""}" data-bzt="${i}" title="${x.l}"><span class="bzti">${x.ic}</span><span class="bztl">${x.l.replace(" · ผ้า","<br>ผ้า")}</span></div>`).join("")}<span class="bzkey">RB<i>E</i></span>`;
     items.length <= 1 && (tabs.style.display = "none");   // v337: มีหมวดเดียว → ไม่ต้องโชว์แถบหมวด
     L.append(tabs, list);
     // ฝั่งขวา
@@ -395,9 +451,11 @@
         rest = rest.replace(/\(\s*\)/g, "");
         rest = rest.replace(/(\s*\xB7\s*)+/g, " · ").replace(/^\s*·\s*|\s*·\s*$/g, "").trim();
         Rp.querySelector(".bzname").textContent = nm;
-        let has = ccsBzShow(k);
-        stage.classList.toggle("nomodel", !has);
-        Rp.querySelector(".bzpic").innerHTML = has ? "" : r.querySelector(".ic")?.innerHTML ?? "";
+        ccsBzAsk(k, (has) => {   // v350: ข้อความขึ้นทันที โมเดลตามมาในเฟรมถัดไป · กดเลื่อนรัว ๆ จะสร้างเฉพาะชิ้นสุดท้าย
+          if (!stage.isConnected) return;
+          stage.classList.toggle("nomodel", !has);
+          Rp.querySelector(".bzpic").innerHTML = has ? "" : r.querySelector(".ic")?.innerHTML ?? "";
+        });
         let price = r.dataset.bzprice,
           rowsH = [];
         price && rowsH.push(`<div><span>${ccsBzI("coin")} ราคา</span><b>${(+price.replace(/,/g, "")).toLocaleString("en-US")} ${ccsBzI("coin")}</b></div>`);
@@ -458,6 +516,7 @@
     };
     root.__bzMove = selBy;
     root.__bzRefresh = () => cur && sel(cur, !0);
+    ccsBzPrefetch(rows.map((r) => r.dataset.dk));
     root.__bzOk = () => {
       let b = cur?.matches?.("button") ? cur : cur?.querySelector("button");
       b && !b.disabled ? b.click() : ke("nope");
@@ -512,7 +571,7 @@
     if (!sh) return [];
     let L = [{ l: "บริการ & ขายดี", ic: ccsBzT("care"), on: on === "shop", go: () => v1(sh) }];
     if (typeof mr == "function" && mr())
-      for (let [c, l, p] of [["Hat", "หมวก", "hat"], ["Glasses", "แว่น", "glasses"], ["face", "หน้า", "face"], ["neck", "ปลอกคอ", "neck"], ["body", "เสื้อ", "body"], ["feet", "รองเท้า", "feet"]])
+      for (let [c, l, p] of [["Hat", "หมวก", "hat"], ["Glasses", "แว่น", "glasses"], ["face", "หน้า", "face"], ["neck", "ปลอกคอ · ผ้ากันเปื้อน", "neck"], ["body", "เสื้อ", "body"], ["feet", "รองเท้า", "feet"]])
         L.push({ l, ic: ccsBzT(p), on: on === c, go: () => ((qc = c), OE()) });
     return L;
   }
