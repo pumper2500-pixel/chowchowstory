@@ -3,16 +3,21 @@
     ccsUmbCols = [[0xd8433b, 0xf4efe6], [0x2f6fd0, 0x2f6fd0], [0xf2c230, 0xf2c230], [0x3b9a5a, 0xf4efe6], [0x8a4fc4, 0x8a4fc4], [0x222428, 0x222428], [0xf07aa8, 0xffffff], [0x18a7b5, 0xf6e7b0]],
     ccsUmbRigs = new Set();
   function ccsUmbMake(k) {
-    let c = ccsUmbCols[k % ccsUmbCols.length], g = new J(), R0 = 0.56, h = 0.26;
+    let c = ccsUmbCols[k % ccsUmbCols.length], g = new J(), R0 = 0.98, h = 0.39;   // v352: ร่มคันใหญ่ คลุมทั้งหัวและไหล่
     let { geo } = ccsUmbrellaCanopyGeo(R0, h, 8, c[0], c[1]);
     let can = new R(geo, ccsUmbMake.mat || (ccsUmbMake.mat = new X({ vertexColors: !0, side: Ke, roughness: 0.75 })));
     can.castShadow = !0;
     let top = new J(); top.position.y = 0.92; g.add(top); can.position.y = -h + 0.02; top.add(can);
     let metal = ccsUmbMake.mm || (ccsUmbMake.mm = new X({ color: 0x3a3a3e, metalness: 0.5, roughness: 0.4 }));
-    let shaft = new R(ccsUmbMake.sg || (ccsUmbMake.sg = new re(0.009, 0.009, 1.0, 6)), metal); shaft.position.y = 0.46; g.add(shaft);
-    let tip = new R(ccsUmbMake.tg || (ccsUmbMake.tg = new yt(0.014, 0.09, 6)), metal); tip.position.y = 0.97; g.add(tip);
-    let hdl = new R(ccsUmbMake.hg || (ccsUmbMake.hg = new vt(0.035, 0.011, 6, 12, Math.PI)), new X({ color: c[0] === 0x222428 ? 0x7a4a2a : 0x5a3420, roughness: 0.6 }));
-    hdl.position.set(0.035, -0.04, 0); hdl.rotation.z = Math.PI; g.add(hdl);
+    let shaft = new R(ccsUmbMake.sg || (ccsUmbMake.sg = new re(0.013, 0.013, 1.0, 10)), metal); shaft.position.y = 0.46; g.add(shaft);
+    let tip = new R(ccsUmbMake.tg || (ccsUmbMake.tg = new yt(0.018, 0.10, 10)), metal); tip.position.y = 0.97; g.add(tip);
+    let hdl = new R(ccsUmbMake.hg || (ccsUmbMake.hg = new vt(0.045, 0.017, 10, 18, Math.PI)), new X({ color: c[0] === 0x222428 ? 0x7a4a2a : 0x5a3420, roughness: 0.6 }));
+    hdl.position.set(0.045, -0.05, 0); hdl.rotation.z = Math.PI; g.add(hdl);
+    // ซี่ร่มและก้านค้ำใต้ผ้า (เห็นตอนมองจากข้างล่าง)
+    const rb = ccsUmbMake.rb ??= (() => { const P = [], N = [], I = [], add = (a, b, r) => { const g0 = new re(r, r, a.distanceTo(b), 5, 1), q = new At().setFromUnitVectors(new H(0, 1, 0), b.clone().sub(a).normalize()), m = a.clone().add(b).multiplyScalar(.5), p = g0.attributes.position, n = g0.attributes.normal, o = P.length / 3, v = new H(); for (let e = 0; e < p.count; e++) { v.fromBufferAttribute(p, e).applyQuaternion(q).add(m); P.push(v.x, v.y, v.z); v.fromBufferAttribute(n, e).applyQuaternion(q); N.push(v.x, v.y, v.z); } for (let e = 0; e < g0.index.count; e++) I.push(o + g0.index.getX(e)); };
+      const S = (r, a) => new H(Math.cos(a) * r, h * (1 - Math.pow(r / R0, 1.45)) - (r / R0) ** 2 * .05 - .012, Math.sin(a) * r); for (let e = 0; e < 8; e++) { const a = e / 8 * Math.PI * 2; for (let q = 0; q < 5; q++) add(S(R0 * q / 5 + .001, a), S(R0 * (q + 1) / 5, a), .0055); add(new H(0, h - .34, 0), S(R0 * .5, a), .005); }
+      const ge = new qe(); ge.setAttribute("position", new Fe(P, 3)); ge.setAttribute("normal", new Fe(N, 3)); ge.setIndex(I); return ge; })();
+    const ribs = new R(rb, metal); ribs.position.copy(can.position); top.add(ribs);
     g.userData.top = top; g.userData.shaft = shaft; g.userData.tip = tip;
     g.traverse((o) => o.isMesh && (o.raycast = ccsUmbNoHit));   // ร่มไม่นับเป็นหลังคาของคนอื่น
     return g;
@@ -48,7 +53,7 @@
     let O = CCS_UMB331.off, sc = i.height / 1.5 / (i.root.scale.x || 1), Hh = i.height / (i.root.scale.x || 1);
     u.m.position.set(ccsUmbV.x + O[0], ccsUmbV.y + O[1], ccsUmbV.z + O[2]);
     // ก้านร่มจากมือชี้ขึ้นไปเหนือหัว (เอียงเข้าหากลางหัวนิดหน่อย) ผ้าร่มอยู่สูงกว่าหัว/หมวก
-    let tx = u.m.position.x * 1.3, ty = ccsUmbTop(i) + 0.14 * sc, tz = u.m.position.z * 1.2 + Math.sin(i.t * 0.7 + u.id) * 0.02;   // ก้านตั้งเกือบตรง อยู่หน้า-ข้างหัว ไม่ทะลุหัว
+    let hr = Math.max(.001, Math.hypot(u.m.position.x, u.m.position.z)), of = .76, tx = u.m.position.x * of, ty = ccsUmbTop(i) + 0.36 * sc, tz = u.m.position.z * of + Math.sin(i.t * 0.7 + u.id) * 0.02;   // ก้านตั้งเกือบตรง อยู่หน้า-ข้างหัว ไม่ทะลุหัว
     ccsUmbQ ??= new H();
     ccsUmbQ.set(tx - u.m.position.x, ty - u.m.position.y, tz - u.m.position.z);
     let L = Math.max(0.3, ccsUmbQ.length());

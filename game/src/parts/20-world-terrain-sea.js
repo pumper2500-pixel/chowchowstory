@@ -356,43 +356,45 @@ vec4 ripS(vec2 xz){
         return vec2(f,clamp(.30+.75*smoothstep(th,th+.55,a.r)+.30*(a.g-.5),0.,1.));
       }
       float swThick;
+      float swEdge(float x,float n){ return (vn2(vec2(x*.64,n))-.5)*.78+(vn2(vec2(x*1.7,n+7.))-.5)*.26+(vn2(vec2(x*3.9,n+19.))-.5)*.09; }
       // คืนค่า: x=อยู่ใต้แผ่นน้ำ y=ฟองบนน้ำ z=ทรายเปียกเงา w=คราบฟองค้างบนทราย
       vec4 oceanSwash(vec2 p, float line) {
         float u, big;
         float run = reach(p.x, uSwPh, u, big);
         float px=max(length(dFdx(p)),length(dFdy(p)));
-        float jag=(texture2D(uFm,vec2(p.x/7.3,.13)).b-.5)*.34+(texture2D(uFm,vec2(p.x/3.4,.61+.004*uT)).b-.5)*.13;
-        float front = line-run + (vn2(vec2(p.x*.64,uT*.26))-.5)*.78 + jag*smoothstep(.0,.15,u);
+        // v352: รูปขอบน้ำของลูกหนึ่งนิ่งตลอดขาถอย แล้วค่อยเปลี่ยนเป็นของลูกถัดไปตอนซัดขึ้น (เดิมขอบกระโดดตอนเปลี่ยนลูก และลายละเอียดเกินจนเป็นซี่หวี)
+        float k=floor(uSwPh - p.x*uShoreK + .042*sin(p.x*.143)+.012*sin(p.x*.39+.8)), storm=clamp((uSea-.75)/1.1,0.,1.);
+        float front = line-run + swEdge(p.x, k+smoothstep(0.,.32,u));
         float behind = p.y-front;
-        float inWater = smoothstep(-.03,.05,behind);
-        float ebb = smoothstep(.30,.52,u), fade=smoothstep(0.,.05,u)*(1.-smoothstep(.93,1.,u));
-        // แผ่นฟองไหลขึ้นไปกับหัวน้ำ แล้วถูกดึงยืดกลับลงทะเล
-        vec2 q=vec2(p.x+.10*sin(p.y*1.7+uT*.5),(p.y+run*.86)*mix(1.,.72,ebb));
+        float ebb = smoothstep(.30,.52,u), fade=smoothstep(0.,.05,u)*(1.-smoothstep(.86,1.,u));
+        float inWater = smoothstep(-.03-px,mix(.05,.34,ebb)+px,behind);   // ขาถอย: แผ่นน้ำบางลงจนกลืนกับทราย ไม่มีขอบคม
+        // แผ่นฟองไหลขึ้นไปกับหัวน้ำ แล้วถูกดึงยืดกลับลงทะเล (วัดจากแนวน้ำ ลายจึงไหลไปกับน้ำจริง ไม่วิ่งเลื่อน)
+        vec2 q=vec2(p.x+.10*sin(p.y*1.7+uT*.5),(p.y-line+run*.80)*mix(1.,.86,ebb)+k*3.7);
         float rush=1.-smoothstep(.16,.46,u);
         float back=max(behind,0.);
-        float dens=.92*exp(-back*mix(1.15,3.4,ebb))*(.55+.45*rush)
+        float dens=.92*exp(-back*mix(1.15,2.6,ebb))*(.42+.58*rush)
           +(.52*rush+.30*(1.-rush))*exp(-back*mix(.36,.30,ebb))*(1.-.75*smoothstep(.55,.98,u))
           +.30*exp(-pow((behind-1.7-.5*big)*1.1,2.))*(1.-smoothstep(.5,.9,u));
         dens*=mix(.72,1.12,clamp(big,.3,1.3)-.3);
+        dens*=smoothstep(0.,mix(.01,.30,ebb),back);
         vec2 f=foamTex(q,dens*fade+.0001,px);
-        // ขอบหน้าน้ำ: เส้นฟองหนาเป็นเม็ด ๆ บางลงตอนน้ำถอย
-        float beadN=texture2D(uFm,vec2(p.x/1.7,p.y/5.+.3)).g;
-        float bw=mix(.13,.045,ebb)*(.55+.9*beadN);
-        float bead=smoothstep(bw+px,bw*.25,abs(behind-bw*.7))*mix(1.,.62*smoothstep(.34,.60,beadN),ebb)*fade;
+        // ขอบหน้าน้ำ: เส้นฟองหนาเป็นเม็ด ๆ ตอนซัดขึ้น · ขาถอยเหลือขอบนุ่มจาง ๆ ต่อเนื่อง
+        float beadN=texture2D(uFm,q/1.9).g;
+        float bw=mix(.13,.10,ebb)*(.6+.8*beadN);
+        float bead=smoothstep(bw+px,bw*.25,abs(behind-bw*.7))*bw/(bw+px*.6)*mix(1.,.26*(.5+.5*beadN),ebb)*fade;
         float foam=max(f.x*inWater,bead); swThick=mix(f.y,.95,bead);
-        // คราบบนทรายหลังน้ำถอย: ของลูกนี้ และของลูกก่อนที่ค่อย ๆ แห้ง
-        float k=floor(uSwPh - p.x*uShoreK + .042*sin(p.x*.143)+.012*sin(p.x*.39+.8)), storm=clamp((uSea-.75)/1.1,0.,1.);
+        // คราบบนทรายหลังน้ำถอย: ของลูกนี้ และของลูกก่อนที่ค่อย ๆ แห้งจนหมดก่อนถูกลบ
         float wet=0., res=0.;
         for(int n=0;n<2;n++){
           float kk=k-float(n),bg=uSwellSizes[int(mod(kk,64.))],age=u+float(n)-.32;
           if(age<0.)continue;
           float lobe=.84+.22*sin(p.x*.54+kk*1.3)+.13*sin(p.x*.91-kk*.7);
-          float top=line-(3.18+1.25*storm)*bg*mix(1.,bg,.52)*lobe+jag+.25*(vn2(vec2(p.x*.64,kk*3.1))-.5);
-          float ins=p.y-top;
-          wet=max(wet,smoothstep(-.05,.10,ins)*exp(-age*.85));
-          float d1=.34*exp(-age*2.7)*smoothstep(0.,.5,ins)*(1.-smoothstep(1.2,3.8,ins)), ln=smoothstep(.055+px,.012,abs(ins-.05))*smoothstep(.42,.62,texture2D(uFm,vec2(p.x/1.1,kk*.37)).r)*exp(-age*1.5);
+          float top=line-(3.18+1.25*storm)*bg*mix(1.,bg,.52)*lobe+swEdge(p.x,kk+1.);   // จุดสูงสุดที่น้ำขึ้นถึงจริง ๆ
+          float ins=p.y-top, dry=1.-smoothstep(1.0,1.66,age);
+          wet=max(wet,smoothstep(-.06-px,.42+px,ins)*exp(-age*.85)*dry);
+          float d1=(.30*smoothstep(0.,.5,ins)*(1.-smoothstep(1.2,3.8,ins))*exp(-age*2.7)+.34*exp(-pow((ins-.16)/.14,2.))*exp(-age*2.))*dry;
           vec2 g=foamTex(p+vec2(kk*3.7,kk*1.9),d1,px);
-          res=max(res,max(g.x,ln*.85)*(1.-smoothstep(.9,1.6,age)));
+          res=max(res,g.x*(1.-smoothstep(.8,1.5,age))*.8);
         }
         return vec4(inWater,foam,wet,res*(1.-inWater));
       }`;
@@ -768,6 +770,7 @@ vec4 ripS(vec2 xz){
           float nh=clamp(dot(N,halfVector),0.,1.);
           float nv=max(viewCos,.035),nl=max(dot(N,uSun),0.);
           float alpha=clamp(.045+.027*uWindSea+.32*length(fwidth(N)),.055,.28);
+          alpha=max(alpha,mix(.055,.34,smoothstep(.02,.30,vRoll.y)));   // v352: หน้าคลื่นที่กำลังม้วนเป็นผิวหยาบมีฟอง — แสงจันทร์/แดดกระจายนุ่ม ไม่วาบเป็นแผ่นขาว
           float a2=alpha*alpha, denom=(1.-nh*nh)+nh*nh*a2;
           float distribution=a2/(3.14159*denom*denom);
           float fh=.022+.978*pow(1.-clamp(dot(V,halfVector),0.,1.),5.);
@@ -860,16 +863,16 @@ vec4 ripS(vec2 xz){
             float k0=uSwellSizes[int(mod(floor(ph)+1.,64.))],k1=uSwellSizes[int(mod(floor(ph)+2.,64.))],kp=uSwellSizes[int(mod(floor(ph),64.))];
             float wob=(texture2D(uFo,vec2(p.x/31.,.37)).b-.4)*2.4+(texture2D(uFo,vec2(p.x/9.3,.71)).b-.4)*.8;
             float q=d-.85+9.*uTide-15.*(1.-u)+wob, q2=q-15.;            // ลูกใกล้หาด และลูกถัดไปที่กำลังเข้ามา
-            float n0=smoothstep(.30,.62,u)*clamp(.35+.62*k0,.35,1.1), n1=smoothstep(.62,1.,u)*clamp(.10+.62*k1,.1,.85);
+            float n0=smoothstep(.30,.62,u)*clamp(.35+.62*k0,.35,1.1), n1=smoothstep(.55,.76,u)*(1.-smoothstep(.80,1.,u))*clamp(.10+.62*k1,.1,.85);   // v352: จางหายก่อนเปลี่ยนลูก (เดิมดับทันที = กระพริบ)
             float b0=n0*(1.-smoothstep(.93,1.,u))*smoothstep(-.75,-.10,q)*exp(-max(q,0.)*mix(1.5,.75,u)), t0=n0*smoothstep(0.,.9,q)*exp(-max(q,0.)*.24);
             float b1=n1*smoothstep(-.8,-.10,q2)*exp(-max(q2,0.)*1.5), t1=n1*smoothstep(0.,.9,q2)*exp(-max(q2,0.)*.30);
-            float old=clamp(.3+.6*kp,.3,1.)*pow(1.-u,1.4)*exp(-abs(d-3.6)*.26)*smoothstep(.6,2.4,d);   // ฟองค้างของลูกก่อน
+            float qe=d-.85+9.*uTide+wob, old=clamp(.35+.62*kp,.35,1.1)*pow(1.-u,1.4)*smoothstep(0.,.9,qe)*exp(-max(qe,0.)*.24);   // ฟองค้างของลูกก่อน
             float pier=mix(.35,1.,smoothstep(1.5,6.,abs(p.x)));
             // v351: หัวคลื่นเป็นแพฟองหนา ไหลเป็นริ้วลงหน้าคลื่น ด้านหลังแตกเป็นร่างแหแล้วค่อยละลาย
             float px=max(length(dFdx(p)),length(dFdy(p)));
             vec2 pf=vec2(p.x+.25*sin(p.y*.6+uT*.35),p.y*.80+uT*.10+max(0.,world.y)*1.55*(1.+vRoll.y));   // หน้าคลื่นตั้งชัน: ลายฟองวัดตามผิวจริง ไม่ยืดเป็นแถบ
             float str=texture2D(uFm,vec2(p.x/2.6+.12*sin(p.y+world.y*2.),(p.y+world.y*2.4+uT*1.7)/5.2)).r;
-            float dens=clamp((b0+b1)*(.80+.42*str)+max(t0,t1)*.60+old*.44,0.,1.);
+            float dens=clamp((b0+b1)*(.80+.42*str)+max(t0,t1)*.60+old*.60,0.,1.);
             vec2 fm=foamTex(pf,dens,px);
             float white=fm.x;foamH=max(foamH,mix(fm.y,.55+.5*str,clamp((b0+b1)*1.2,0.,1.))*step(.02,white));
             foam=max(foam,clamp(white*pier*mix(1.,.62,smoothstep(40.,130.,distanceToEye)),0.,.97));
@@ -914,6 +917,7 @@ vec4 ripS(vec2 xz){
           color = color*mix(1.0,.44,uNight) + uNight*vec3(.012,.023,.041)
             *(.45+.55*clamp(N.y,0.0,1.0));
           color = mix(color,uFog,smoothstep(132.0,420.0,distanceToEye)*.68);
+          glitter*=mix(1.,.07,smoothstep(.01,.22,vRoll.y));
           color+=glitter*(1.-foam)*(1.-.58*smoothstep(130.,420.,distanceToEye));
           // v351: ทรายที่น้ำเพิ่งถอย = เข้มฉ่ำและสะท้อนฟ้าเหมือนกระจก ค่อย ๆ แห้ง + คราบฟองค้าง
           float damp = sheet.z*swashWeight*(1.0-coverage), stain=sheet.w*swashWeight*(1.-coverage);

@@ -310,9 +310,9 @@
       const extra = new J();
       // แสงฟุ้งรอบห่วง (จางเป็นศูนย์ที่ขอบ จึงไม่เห็นเป็นวงซ้อน)
       const hg = new vt(.52, .30, 20, 96).rotateX(-Math.PI / 2); hg.setAttribute("rgbGlow", new Je(new Float32Array(hg.attributes.uv.count * 3), 3));
-      const gm = (fs, vs = "") => new Qt({ transparent: true, depthWrite: false, blending: $i, side: Ke, uniforms: { uLit: lit, uT: { value: 0 } },
+      const gm = (fs, vs = "") => new Qt({ transparent: true, depthWrite: false, blending: $i, side: Ke, uniforms: { uLit: lit, uT: { value: 0 }, uFade: { value: 1 } },
         vertexShader: "attribute vec3 rgbGlow;varying vec3 c;varying vec2 p;varying float f;void main(){c=rgbGlow;p=position.xz;vec4 e=modelViewMatrix*vec4(position,1.);f=clamp(dot(normalize(normalMatrix*normal),normalize(-e.xyz)),0.,1.);gl_Position=projectionMatrix*e;}",
-        fragmentShader: "uniform float uLit,uT;varying vec3 c;varying vec2 p;varying float f;void main(){" + fs + "\n#include <colorspace_fragment>\n}" });
+        fragmentShader: "uniform float uLit,uT,uFade;varying vec3 c;varying vec2 p;varying float f;void main(){" + fs + "\ngl_FragColor.rgb*=uFade;\n#include <colorspace_fragment>\n}" });
       const halo = new R(hg, gm("gl_FragColor=vec4(c*uLit*pow(f,4.2)*.13,1.);")); halo.renderOrder = 6; extra.add(halo);
       const wg = new qe(), wp = [], wu = [], wi3 = [];
       for (let r = 0; r <= 14; r++) for (let q = 0; q <= 96; q++) { const an = q / 96 * Math.PI * 2, R1 = .02 + 1.73 * r / 14; wp.push(Math.cos(an) * R1, 0, Math.sin(an) * R1); wu.push(q / 96, r / 14); if (r && q) { const e = r * 97 + q; wi3.push(e - 98, e - 1, e - 97, e - 97, e - 1, e); } }

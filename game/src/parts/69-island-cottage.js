@@ -92,30 +92,9 @@
     part(tube,brass,3.85,2.78,-4.55,.10,1.12,.115,1.72);
     part(tube,ridge,3.85,2.86,-5.08,.135,.18,.155,1.72);
     for(let k=0;k<4;k++)box(plank,1.35+k*.37,1.58,-3.52,.34,.13,.71);
-    // Taper the skiff at both ends and raise its bow.
-    const skiff=new J();
+    // v352: เรือพายปั้นใหม่ (69c)
+    const skiff=boatSkiff();
     group.add(skiff);
-    const hull=new re(.78,.53,.56,48);
-    const boat=new R(hull,oak);
-    boat.scale.z=2.18;
-    skiff.add(boat);
-    const inner=new R(new re(.684,.684,.02,48),beam);
-    inner.scale.z=2.17;
-    inner.position.y=.29;
-    skiff.add(inner);
-    for(const z of [-.85,0,.85]){
-      const seat=new R(new ee(z?1.15:1.4,.075,.22),plank);
-      seat.position.set(0,.36,z);
-      skiff.add(seat);
-    }
-    const paddle=new R(new re(.04,.04,2.5,10),oak);
-    paddle.rotation.z=1.31;
-    paddle.position.set(-.55,.44,0);
-    skiff.add(paddle);
-    const blade=new R(new ee(.66,.075,.21),oak);
-    blade.position.set(-1.83,.78,0);
-    blade.rotation.z=-.26;
-    skiff.add(blade);
     skiff.position.set(-2.24,0,-11.82);
     for(const [shape,materials] of batches)for(const [mat,poses] of materials){
       const mesh=new di(shape,mat,poses.length);
@@ -139,8 +118,7 @@
     };
     ccsLH.houseTick=dt=>{
       elapsed+=dt;
-      skiff.position.y=ccsFloatHeight(CCS_ISLE.x-2.24,CCS_ISLE.z-11.82)+.07;
-      skiff.rotation.set(.044*Math.sin(elapsed*2),.09,.057*Math.sin(elapsed*1.6));
+      boatFloat(skiff,CCS_ISLE.x-2.24,CCS_ISLE.z-11.82,Math.PI+.09,dt,elapsed,1.3,.55,.03);
       glass.emissiveIntensity=lit?.05+2.1*(1-h0.daylight.value):0;
       smoke.visible=lit;
       if(!lit)return;

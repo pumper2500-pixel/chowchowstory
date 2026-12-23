@@ -3235,7 +3235,7 @@
   let cityShadowAt=-Infinity;const cityLastP=new H();
   function cityDraw(){
     if(ccsArcFrame())return;
-    ccsSafe(folGroveTick);ccsSafe(grTick);ccsSafe(homeTick);
+    ccsSafe(folGroveTick);ccsSafe(grTick);ccsSafe(homeTick);ccsSafe(arPrepTick);
     if(ccsBzCover())return;   // v350: หน้าร้าน/ตู้เสื้อผ้าเต็มจอบังเมืองหมด → ไม่วาดเมืองซ้อนข้างใต้ การ์ดจอเหลือไปวาดโมเดลที่ดูอยู่
     const shadow=dn.shadowMap,auto=shadow.autoUpdate;
     if(!j.started||Se||ccsLookout||Lt.parent){

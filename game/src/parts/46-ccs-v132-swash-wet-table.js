@@ -21,6 +21,7 @@
       d = ccsHs2(i + 1, j + 1);
     return a + (b - a) * u + (c + (d - c) * u - (a + (b - a) * u)) * v;
   }
+  function ccsSwEdge(x, n) { return (ccsVn2(x*.64,n)-.5)*.78+(ccsVn2(x*1.7,n+7)-.5)*.26+(ccsVn2(x*3.9,n+19)-.5)*.09; }   // รูปขอบน้ำ (สูตรเดียวกับ swEdge ใน shader)
   function ccsFb2(x, y) {
     let a = 0.5,
       s = 0;
@@ -39,7 +40,7 @@
   // คืนค่าว่าจุด (x,z) อยู่ใต้แผ่นน้ำคลื่นซัดไหม: in=0..1 (ลึกแค่ไหนจากหัวน้ำ), up=กำลังซัดขึ้น, big=ขนาดลูก, k=ลำดับลูก
   function ccsSwashAt(x, z) {
     const wave = ccsReach(x,ccsSwPh);
-    const dz = z-(Rt+.85-9*clubTide.value-wave.R+(ccsVn2(x*.64,ccsSeaT*.26)-.5)*.78);
+    const dz = z-(Rt+.85-9*clubTide.value-wave.R+ccsSwEdge(x,wave.k+ccsOceanSmooth(0,.32,wave.u)));
     return {in:ccsOceanSmooth(-.11,.21,dz),up:wave.u<.32,big:wave.big,k:wave.k,dz};
   }
   var ccsWet = { flat: 0, v: 0, y: 0, src: 0, prevIn: 0, k: -1, msgT: 0, hopT: 0, outT: 0, shakes: 0, shakeT: 0, applied: -1, appliedY: -1 },

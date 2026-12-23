@@ -199,20 +199,7 @@
     pack(lamps);
     lamps.children[0].material=paint.clone();
     lamps.children[0].material.emissive.setHex(0x572610);
-    const boat=new J();boat.position.x=12;root.add(boat);
-    piece(boat,ball,blue,0,.05,0,1.63,.41,.67);
-    piece(boat,ball,ivory,0,.22,0,1.62,.27,.67);
-    piece(boat,ball,oak,0,.32,0,1.54,.2,.61);
-    piece(boat,pole,dark,0,1.59,0,.039,2.66,.039);
-    for(let k=0;k<20;k++){
-      const width=1.18-.053*k;
-      for(const side of [-1,1]){
-        const span=side===1?width:width*.71;
-        piece(boat,cube,side===1?(k%10<3?0xee5738:ivory):0x27bdbc,side*(.06+span/2),.66+.107*k,.15*Math.sin(k*.16),span,.113,.044);
-      }
-    }
-    piece(boat,ball,gold,0,2.95,0,.11,.11,.11).material.emissive.setHex(0xffab22);
-    pack(boat);
+    const boat=boatSail();boat.position.x=12;root.add(boat);   // v352: เรือใบปั้นใหม่ (69c)
     const gauge=new J();root.add(gauge);gauge.position.set(.87,2.22,-10.94);
     piece(gauge,cube,dark,0,0,0,1.78,.22,.09);
     piece(gauge,cube,0x32ffa7,0,0,0,.44,.23,.11).material.emissive.setHex(0x029642);
@@ -246,11 +233,10 @@
     }
     gauge.visible=!!trail.run;
     trail.docked=Math.max(0,trail.docked-dt);
-    const target=trail.docked?2.72:12-3*(trail.run?.hits||0)+.53*Math.sin(t*.52);
+    const target=trail.docked?4.65:Math.max(4.65,12-3*(trail.run?.hits||0))+.53*Math.sin(t*.52);
     boat.position.x+=(target-boat.position.x)*(1-Math.exp(-dt*1.5));
     boat.position.z=-10.94;
-    boat.position.y=ccsFloatHeight(CCS_ISLE.x+boat.position.x,CCS_ISLE.z-10.94)+.035;
-    boat.rotation.x=.075*Math.sin(t*1.8);boat.rotation.z=.045*Math.cos(t*1.24);
+    boatFloat(boat,CCS_ISLE.x+boat.position.x,CCS_ISLE.z-10.94,-Math.PI/2+.05*Math.sin(t*.31),dt,t,1.7,.6,.02);
     lid.rotation.x+=((state.chest?-1.7:0)-lid.rotation.x)*a;
     shells.forEach((m,k)=>{
       m.visible=!(state.mask&(1<<k));m.rotation.y=t*1.4+k;

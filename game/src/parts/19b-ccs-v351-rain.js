@@ -2,7 +2,7 @@
   //   เม็ดฝนใสหักเหแสง (ไม่ใช่เส้นขาว) · ถ่ายแผนที่ความสูงจากด้านบน → ฝนไม่ทะลุหลังคา น้ำกระเซ็นบนหลังคา/รถ/พื้น หยดน้ำไหลจากชายคา
   //   ทุกผิวเปียกจริง: พื้นมีวงน้ำ หลังคาน้ำไหลเป็นแผ่น ผนังมีหยดไหลเป็นทาง · ทะเลเป็นวงน้ำและเม็ดกระเด้ง
   var ccsWx = { x: 0, y: 0, z: 0, w: 0 }, ccsWc = { x: .6, y: .68, z: .76 }, ccsHb = { x: 0, y: 0, z: 64, w: 0 };   // วัตถุธรรมดา → ทุกวัสดุใช้ตัวเดียวกัน (three ไม่โคลน)
-  var ccsRainMap = { rt: null, cam: null, mat: null, at: 0, px: 1e9, pz: 1e9, on: 0, u: { value: null } };
+  var ccsRainMap = { rt: null, cam: null, mat: null, at: 0, px: 1e9, pz: 1e9, on: 0, u: { value: null }, s: { value: null }, seen: new WeakMap() };
   var RAIN_RINGS = `
     float wzH(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
     float wzN(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(wzH(i),wzH(i+vec2(1,0)),f.x),mix(wzH(i+vec2(0,1)),wzH(i+1.),f.x),f.y);}
@@ -22,36 +22,72 @@
     const im = new Image(), wt = new ut(im); wt.flipY = !1; wt.generateMipmaps = !1; wt.minFilter = 1006; wt.premultiplyAlpha = !1;
     wt.clone = () => wt;   // three โคลนค่า uniform ให้ทุกวัสดุ → ให้ใช้ภาพเดียวกันทั้งหมด
     im.onload = () => { wt.needsUpdate = !0; ccsRainMap.ok = 1; }; im.src = "/farm/tex/wet351.webp";
+    // v352: หยดน้ำเกาะผิว — เม็ดนูนขนาดต่างกัน (RG = ความเอียง · B = ความนูน · A = เลขประจำเม็ด)
+    const DN = 512, dd = new Uint8Array(DN * DN * 4); { let sd = 7; const rd = () => (sd = (sd * 16807) % 2147483647) / 2147483647, L = []; for (let i = 0; i < dd.length; i += 4) { dd[i] = dd[i + 1] = 128; }
+      for (let k = 0, g = 0; k < 330 && g < 9000; g++) { const R0 = 2.6 + 13 * Math.pow(rd(), 3.2), x = rd() * DN, y = rd() * DN; let ok = 1; for (const q of L) { let dx = Math.abs(q[0] - x), dy = Math.abs(q[1] - y); dx = Math.min(dx, DN - dx); dy = Math.min(dy, DN - dy); if (Math.hypot(dx, dy) < (q[2] + R0) * 1.28) { ok = 0; break; } } if (!ok) continue; L.push([x, y, R0]); k++;
+        const id = 20 + Math.floor(rd() * 235), p1 = rd() * 6.28, p2 = rd() * 6.28, m = Math.ceil(R0 * 1.3) + 1; for (let j = -m; j <= m; j++) for (let i = -m; i <= m; i++) { const px = Math.floor(x) + i, py = Math.floor(y) + j, dx = px + .5 - x, dy = py + .5 - y, an = Math.atan2(dy, dx), rr = Math.hypot(dx, dy) / (R0 * (1 + .10 * Math.sin(2 * an + p1) + .06 * Math.sin(3 * an + p2))); if (rr > 1.25) continue; const o = (((py % DN + DN) % DN) * DN + (px % DN + DN) % DN) * 4; dd[o + 3] = id; if (rr < 1) { dd[o] = 128 + 127 * Math.cos(an) * rr; dd[o + 1] = 128 + 127 * Math.sin(an) * rr; dd[o + 2] = 255 * Math.sqrt(1 - rr * rr); } } } }
+    const wd2 = new Hs(dd, DN, DN); wd2.wrapS = wd2.wrapT = gn; wd2.magFilter = 1006; wd2.minFilter = 1008; wd2.generateMipmaps = !0; wd2.needsUpdate = !0; wd2.clone = () => wd2;
     const pars = `
-      uniform vec4 ccsWx,ccsHb;uniform vec3 ccsWc;uniform sampler2D ccsWt;
+      uniform vec4 ccsWx,ccsHb;uniform vec3 ccsWc;uniform sampler2D ccsWt,ccsWd;
       #ifdef WETH
-      uniform sampler2D ccsHt;
+      uniform sampler2D ccsHt;varying vec4 wzL;
       #endif
+      float wzQ(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
       vec4 wzT(vec2 u,float k){u=fract(u);return textureLod(ccsWt,vec2((k+.002+u.x*.996)/3.,u.y),0.);}`;
     const body = `
       #if !defined(FUR_SHELL) && !defined(CCS_NOWET)
       if(ccsWx.x>.004){
         mat3 wI=transpose(mat3(viewMatrix));vec3 wP=wI*(-vViewPosition)+cameraPosition,wN=normalize(wI*normal),nn=wN;float wd=length(vViewPosition),wt=ccsWx.z,wex=1.;
         #ifdef WETH
-        {vec2 wq=(wP.xz+wN.xz*.42-ccsHb.xy)/ccsHb.z;if(ccsHb.w>.5&&max(abs(wq.x),abs(wq.y))<.49)wex=1.-smoothstep(.35,.9,textureLod(ccsHt,vec2(wq.x,-wq.y)+.5,0.).r-wP.y);}
+        { // v352: แผนที่บังฝนแบบเกลี่ย (ค่าเฉลี่ย+ความแปรปรวนของความสูง) → ขอบเปียก/แห้งไล่นุ่มและไม่เป็นเส้นตรง
+          vec2 wq=(wP.xz+wN.xz*.42-ccsHb.xy)/ccsHb.z;float we=max(abs(wq.x),abs(wq.y));
+          if(ccsHb.w>.5&&we<.49){vec2 m=textureLod(ccsHt,vec2(wq.x,-wq.y)+.5,0.).rg;float dy=max(0.,m.x-wP.y/16.-.022),va=max(m.y-m.x*m.x,.00012);
+            float pe=va/(va+dy*dy)+(wzT(wP.xz*.21,2.).a-.5)*.22*step(.0001,dy);wex=mix(smoothstep(.12,.88,pe),1.,smoothstep(.42,.49,we));}
+        }
         #endif
-        float leafy=smoothstep(.015,.07,diffuseColor.g-max(diffuseColor.r,diffuseColor.b));   // หญ้า/ใบไม้ฉ่ำน้ำ แต่ไม่สะท้อนเป็นกระจก
-        float w=ccsWx.x*mix(.12,1.,wex),rr=ccsWx.y*wex,up=smoothstep(.15,.9,wN.y),gl=.2*up,hi=0.;
+        float leafy=smoothstep(1.04,1.28,diffuseColor.g/(max(diffuseColor.r,diffuseColor.b)+.002));   // หญ้า/ใบไม้ฉ่ำน้ำ แต่ไม่สะท้อนเป็นกระจก
+        #ifdef WETH
+        wex*=1.-.75*step(.5,wzL.w);   // ชาวเมืองกางร่ม/อยู่ในที่ร่ม → แค่ชื้น ไม่มีหยดเกาะหน้า
+        #endif
+        float w=ccsWx.x*mix(.30,1.,wex),rr=ccsWx.y*wex,up=smoothstep(.15,.9,wN.y),gl=.2*up,hi=0.;
         diffuseColor.rgb*=mix(1.,mix(.80,mix(.86,.66,smoothstep(.05,.45,diffuseColor.g)),up),w);
-        if(wN.y>.93){                                          // พื้นราบ: แผ่นน้ำบาง + วงน้ำ
-          float pud=smoothstep(.42,.62,wzT(wP.xz*.105,2.).a),nr=1.-smoothstep(5.,17.,wd);
+        #ifdef WETPHYS
+        float rgh=roughnessFactor;
+        #else
+        float rgh=.74;
+        #endif
+        if(wN.y>.93&&rgh>.45){                                 // พื้นราบ: แผ่นน้ำบาง + วงน้ำ
+          float pud=smoothstep(.40,.66,wzT(wP.xz*.105,2.).a)*(1.-leafy)*wex,nr=1.-smoothstep(5.,17.,wd);
           vec4 a=wzT(wP.xz*.40,0.),b=wzT(wP.zx*.61+.37,0.);vec2 ph=fract(wt*vec2(1.15,1.4)+vec2(a.a,b.a));
           vec2 on=step(fract(vec2(a.a,b.a)*7.3+floor(wt*vec2(1.15,1.4)+vec2(a.a,b.a))*.37),vec2(rr*.62)),rg=sin(clamp((vec2(a.r,b.r)-ph)*9.+1.5,0.,3.)*6.2832)*(1.-ph)*(1.-ph)*on;
           vec2 o=((a.gb*2.-1.)*rg.x+(b.bg*2.-1.)*rg.y)*nr;
           nn=normalize(mix(wN,vec3(0.,1.,0.),pud*.8)+vec3(o.x,0.,o.y)*.42);gl=.35+.65*pud;
-        }else if(wN.y>.22){                                    // หลังคา/ทางลาด: น้ำไหลเป็นริ้วลงตามลาด
-          vec2 dh=abs(wN.x)>abs(wN.z)?vec2(sign(wN.x),0.):vec2(0.,sign(wN.z)),pp=vec2(-dh.y,dh.x),uv=vec2(dot(wP.xz,pp)*.55,dot(wP.xz,dh)*.42);
-          vec4 a=wzT(uv-vec2(0.,wt*.62),2.),b=wzT(uv*1.7+.4-vec2(0.,wt*.95),2.);float fr=(1.-smoothstep(16.,46.,wd))*rr;vec2 o=(a.rg+b.rg-1.)*fr;
-          fr*=1.-.7*smoothstep(4.,16.,wd);nn=normalize(wN+vec3(pp.x,0.,pp.y)*o.x*.26*(1.-smoothstep(5.,26.,wd))+vec3(dh.x,0.,dh.y)*o.y*.16);gl=.62;hi=a.b*b.b*.42*fr;
-        }else if(abs(wN.y)<=.6&&wd<24.){                        // ผนัง/ของตั้ง: หยดน้ำไหลเป็นทาง
-          vec3 tg=abs(wN.x)>abs(wN.z)?vec3(0.,0.,-sign(wN.x)):vec3(sign(wN.z),0.,0.);float u=dot(wP,tg),nr=(1.-smoothstep(9.,24.,wd))*w;
-          vec4 a=wzT(vec2(u*.62,-wP.y*.5),1.);float ph=fract(wP.y*(.55+.5*a.a)+wt*(.10+.32*a.b)*(.35+.65*ccsWx.y)+a.b*7.),hd=smoothstep(.0,.012,ph)*smoothstep(.05,.02,ph),tr=smoothstep(.012,.03,ph)*(1.-smoothstep(.07,.40,ph));
-          float m=a.g*step(.02,a.g)*(hd*1.2+tr*smoothstep(.55,.9,a.g)*.8)*nr*step(a.a,.22+.5*rr);nn=normalize(wN+tg*(a.r*2.-1.)*m*1.4);gl=max(.16,m);hi=m*.10*(.4+a.r);
+        }else{                                                 // v352: วัตถุ — ผิวเรียบ (รถ กระจก โลหะ) มีหยดน้ำเกาะเป็นเม็ด บางเม็ดไหล · ผิวหยาบ (ไม้ อิฐ) แค่ฉ่ำน้ำ
+          float sm=(1.-smoothstep(.42,.70,rgh))*w*smoothstep(.2,.7,wex)*smoothstep(-.7,-.35,wN.y),nr=1.-smoothstep(7.,22.,wd);gl=mix(.16,.34,up);
+          #ifdef WETH
+          vec3 oP=wzL.xyz;
+          #else
+          vec3 oP=wP;
+          #endif
+          vec3 T=vec3(1.,0.,0.),B=vec3(0.,-1.,0.);vec2 uv=vec2(oP.x,-oP.y);
+          if(wN.y>.60){uv=oP.xz;B=vec3(0.,0.,1.);}else if(abs(wN.x)>abs(wN.z)){uv=vec2(oP.z,-oP.y);T=vec3(0.,0.,1.);}
+          if(sm*nr>.01){
+            vec4 d=textureLod(ccsWd,uv*1.55,clamp(log2(wd*.60),0.,6.));float gr=fract(wt*(.022+.035*fract(d.a*5.3))+d.a*7.),th=mix(.92,.10,smoothstep(0.,.45,gr));
+            float m=smoothstep(th,th+.22,d.b)*(1.-smoothstep(.94,1.,gr));vec2 n=(d.rg*2.-1.)*m;
+            if(wN.y<.80){                                      // เม็ดที่หนักพอจะไหลลงแบบหยุด ๆ ไหล ๆ ทิ้งเม็ดเล็กไว้ตามทาง
+              for(int k=0;k<2;k++){
+                float cw=k==0?6.5:10.5,q=float(k)*31.;vec2 g=vec2(uv.x*cw+q*.37,uv.y*.95);float c=floor(g.x),h=wzQ(vec2(c,q+3.)),tt=wt*(.05+.11*h)*(.4+.6*ccsWx.y)+h*19.;
+                float yy=g.y+h*7.-(tt+.12*sin(tt*6.2832)),ce=floor(yy),f=fract(yy),id=wzQ(vec2(c,ce+q));if(id>.30+.35*rr)continue;
+                float cx=.5+(id-.5)*.6+.10*sin(uv.y*19.+id*40.)+.05*sin(uv.y*47.+h*9.),dx=(fract(g.x)-cx)/cw,dy=(f-.82)/.95,R=.0060+.0045*h;
+                vec2 e=vec2(dx,dy*(dy<0.?.62:1.))/R;float hd=smoothstep(1.,.55,length(e)),be=smoothstep(.30,.62,textureLod(ccsWd,vec2(uv.x*.7+h,uv.y*3.1),1.).b);
+                float tr=step(f,.82)*smoothstep(.1,.78,f),wp=tr*smoothstep(R*1.5,R*.9,abs(dx));m*=1.-wp;n*=1.-wp;
+                float tl=smoothstep(R*.55,R*.2,abs(dx))*tr*be*.8;n+=e*hd+vec2(dx/(R*.55),0.)*tl;m=max(m,max(hd,tl));
+              }
+            }
+            m*=sm*nr;n*=sm*nr;nn=normalize(wN+(T*n.x+B*n.y)*1.05);gl=mix(gl,.95,m);
+            // หยดน้ำทำหน้าที่เหมือนเลนส์: ขอบบนเข้ม ด้านล่างสว่าง มีประกายจุดเล็ก
+            diffuseColor.rgb*=1.-.30*m*smoothstep(-.1,.8,-n.y);hi=m*(.13*smoothstep(-.1,.9,n.y)+.34*smoothstep(.80,.95,dot(n,vec2(-.45,-.75))+.12));
+          }else if(wN.y>.22){vec4 a=wzT(uv*.55-vec2(0.,wt*.10),2.);nn=normalize(wN+(T*(a.r-.5)+B*(a.g-.5))*.16*rr*(1.-smoothstep(5.,18.,wd)));}
         }
         gl*=1.-.82*leafy;hi*=1.-.8*leafy;nn=normalize(mix(nn,wN,leafy*.7));
         #ifdef WETPHYS
@@ -67,9 +103,10 @@
     Ft.lights_lambert_pars_fragment = pars + Ft.lights_lambert_pars_fragment;
     Ft.lights_physical_fragment = "#define WETPHYS\n" + body + Ft.lights_physical_fragment;
     Ft.lights_lambert_fragment = body + Ft.lights_lambert_fragment;
-    for (const k of ["lambert", "standard", "physical"]) Object.assign(Js[k].uniforms, { ccsWx: { value: ccsWx }, ccsWc: { value: ccsWc }, ccsHb: { value: ccsHb }, ccsWt: { value: wt } });
+    for (const k of ["lambert", "standard", "physical"]) Object.assign(Js[k].uniforms, { ccsWx: { value: ccsWx }, ccsWc: { value: ccsWc }, ccsHb: { value: ccsHb }, ccsWt: { value: wt }, ccsWd: { value: wd2 } });
     // วัสดุทั่วไปที่ไม่ได้แก้ shader เอง → รู้ว่าอยู่ใต้หลังคาไหม
-    const hook = function (sh) { if (sh.uniforms.ccsWx) { sh.uniforms.ccsHt = ccsRainMap.u; sh.fragmentShader = "#define WETH\n" + sh.fragmentShader; } };
+    const hook = function (sh) { if (sh.uniforms.ccsWx) { sh.uniforms.ccsHt = ccsRainMap.s; sh.fragmentShader = "#define WETH\n" + sh.fragmentShader;
+      sh.vertexShader = "varying vec4 wzL;\n" + sh.vertexShader.replace("#include <project_vertex>", "#include <project_vertex>\n{mat4 wzM=modelMatrix;\n#ifdef USE_INSTANCING\nwzM=modelMatrix*instanceMatrix;\n#endif\nwzL=vec4(mat3(wzM)*transformed,0.);\n#ifdef USE_SKINNING\nwzL.w=1.;\n#endif\n}"); } };
     X.prototype.onBeforeCompile = hook; bt.prototype.onBeforeCompile = hook;
   }
   // แผนที่ความสูงจากด้านบน 64×64 ม. รอบกล้อง (ถ่ายใหม่เมื่อเดินไกล ไม่ใช่ทุกเฟรม)
@@ -84,18 +121,27 @@
       M.cam = new Ro(-32, 32, 32, -32, 1, 90); M.cam.layers.set(7); M.cam.up.set(0, 0, 1);
       M.mat = new Qt({ side: Ke, vertexShader: "varying float y;void main(){vec4 p=vec4(position,1.);\n#ifdef USE_INSTANCING\np=instanceMatrix*p;\n#endif\np=modelMatrix*p;y=p.y;gl_Position=projectionMatrix*viewMatrix*p;}", fragmentShader: "varying float y;void main(){gl_FragColor=vec4(y,0.,0.,1.);}" });
       M.u.value = M.rt.texture;
+      // เกลี่ยแผนที่สองทิศ (รัศมีราว 0.8 ม.) เก็บค่าเฉลี่ยและค่าเฉลี่ยกำลังสอง
+      const o2 = { type: 1016, minFilter: 1006, magFilter: 1006, depthBuffer: !1 }; M.b1 = new qn(512, 512, o2); M.b2 = new qn(512, 512, o2); M.s.value = M.b2.texture;
+      M.bm = new Qt({ depthTest: !1, depthWrite: !1, uniforms: { t: { value: null }, d: { value: new me() }, f: { value: 1 } }, vertexShader: "varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}",
+        fragmentShader: "uniform sampler2D t;uniform vec2 d;uniform float f;varying vec2 v;void main(){vec2 s=vec2(0.);float w=0.;for(int i=-7;i<=7;i++){float k=exp(-float(i*i)/22.);vec2 q=textureLod(t,v+d*float(i),0.).rg;if(f>.5){float h=clamp(q.r,-1.,40.)/16.;q=vec2(h,h*h);}s+=q*k;w+=k;}gl_FragColor=vec4(s/w,0.,1.);}" });
+      M.bs = new pc(); M.bq = new R(new Te(2, 2), M.bm); M.bq.frustumCulled = !1; M.bs.add(M.bq); M.bc = new Ro(-1, 1, 1, -1, 0, 1);
     }
     const skip = new Set(); for (const p of Le) p.rig?.root && skip.add(p.rig.root); for (const p of wi) p.rig?.root && skip.add(p.rig.root);
+    // v352: ของที่เคลื่อนที่ (รถ คน ลูกโป่ง กระเช้า) ไม่นับเป็นหลังคา — เดิมทิ้งรอยแห้งเหลี่ยม ๆ ค้างไว้บนพื้นหลังผ่านไปแล้ว
+    let fresh = 0; const still = (o) => { const e = o.matrixWorld.elements, v = o.isInstancedMesh ? o.instanceMatrix.version : 0, p = M.seen.get(o); if (!p) { M.seen.set(o, [e[12], e[13], e[14], e[0], v, 0]); fresh++; return !0; } if (!p[5] && (Math.abs(p[0] - e[12]) + Math.abs(p[1] - e[13]) + Math.abs(p[2] - e[14]) > .03 || Math.abs(p[3] - e[0]) > .01 || p[4] !== v)) p[5] = 1; return !p[5]; };
     const walk = (o) => {
       if (!o.visible || skip.has(o)) return;
-      if (o.isMesh) { const m = Array.isArray(o.material) ? o.material[0] : o.material, ok = m && (m.isMeshStandardMaterial || m.isMeshLambertMaterial) && !m.transparent && !o.isSkinnedMesh && !o.userData.ccsShell && !o.userData.grass; ok ? o.layers.enable(7) : o.layers.disable(7); }
+      if (o.isMesh) { const m = Array.isArray(o.material) ? o.material[0] : o.material, ok = m && (m.isMeshStandardMaterial || m.isMeshLambertMaterial) && !m.transparent && !o.isSkinnedMesh && !o.userData.ccsShell && !o.userData.grass && still(o); ok ? o.layers.enable(7) : o.layers.disable(7); }
       for (const c of o.children) walk(c);
     };
     walk(K);
     M.cam.position.set(M.px, 60, M.pz); M.cam.lookAt(M.px, 0, M.pz); M.cam.updateMatrixWorld();
     const ov = K.overrideMaterial, bg = K.background, rt = dn.getRenderTarget(), au = dn.shadowMap.autoUpdate, cc = dn.getClearColor(new ae()), ca = dn.getClearAlpha(), fog = K.fog;
     K.overrideMaterial = M.mat; K.background = null; dn.shadowMap.autoUpdate = !1; ccsRainMap.on = 1;
-    dn.setRenderTarget(M.rt); dn.setClearColor(0, 1); dn.clear(); dn.render(K, M.cam); dn.setRenderTarget(rt);
+    dn.setRenderTarget(M.rt); dn.setClearColor(0, 1); dn.clear(); dn.render(K, M.cam);
+    { const u = M.bm.uniforms, ac = dn.autoClear; u.t.value = M.rt.texture; u.f.value = 1; u.d.value.set(1 / 512, 0); dn.setRenderTarget(M.b1); K.overrideMaterial = null; dn.render(M.bs, M.bc); u.t.value = M.b1.texture; u.f.value = 0; u.d.value.set(0, 1 / 512); dn.setRenderTarget(M.b2); dn.render(M.bs, M.bc); dn.autoClear = ac; }
+    fresh > 40 && (M.at = 1); dn.setRenderTarget(rt);
     K.overrideMaterial = ov; K.background = bg; dn.shadowMap.autoUpdate = au; dn.setClearColor(cc, ca); ccsRainMap.on = 0;
     ccsHb.x = M.px; ccsHb.y = M.pz; ccsHb.w = 1;
   }

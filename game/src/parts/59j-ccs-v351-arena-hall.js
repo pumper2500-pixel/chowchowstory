@@ -137,8 +137,11 @@
   }
 
   // ---------- ตัวฮอลล์ ----------
-  function arenaHall(kind) {
-    if (arHalls[kind]) return arHalls[kind];
+  // v352: สร้างฮอลล์เป็นชิ้นเล็ก ๆ (yield คั่น) → เตรียมไว้เบื้องหลังตอนเดินในเมืองได้โดยไม่กระตุก กดแข่งแล้วเข้าได้ทันที
+  const arGen = {}, arFolk = {};
+  function arHallStep(kind, ms) { if (arHalls[kind]) return !0; const g = arGen[kind] ??= arHallMake(kind), t = performance.now(); do { if (g.next().done) return !0; } while (performance.now() - t < ms); return !1; }
+  function arenaHall(kind) { while (!arHallStep(kind, 1e9)); return arHalls[kind]; }
+  function* arHallMake(kind) {
     const g = new J(), kit = arKit(g), G = arG, S = { g, kind, U: { value: new Kt(0, 0, 0, 0) }, clapT: 0, clapL: 0, hop: 0, live: {} }, rn = arRnd(kind === "ag" ? 911 : 4177);
     const flat = arMat(0xffffff, .78), gloss = arMat(0xffffff, .34, .1), metal = arMat(0xffffff, .32, .85), glow = new be({ color: 0xffffff, toneMapped: !1 });
     const box = (c, x, y, z, w, h, d, o = {}) => kit.put(G("box"), o.m ?? flat, c, x, y, z, w, h, d, o.rx ?? 0, o.ry ?? 0, o.rz ?? 0);
@@ -170,6 +173,7 @@
     };
     side(AR_X, -AR_Z, 0, 10, 4.2); side(AR_X, AR_Z, 0, 10, 4.2); side(AR_Z, AR_X, 1, 6, 4.2); side(AR_Z, -AR_X, 1, 6, 4.2, 2.2, -2.2);
     const bm = new R(arMerge(brand), new X({ map: arBrandTex(), roughness: .42, emissive: 0xffffff, emissiveMap: arBrandTex(), emissiveIntensity: .16 })); bm.receiveShadow = !0; g.add(bm);
+    yield;
     // ----- อัฒจันทร์ -----
     const seats = [], RISE = .47, DEEP = .96, aisle = (c, w) => { const m = ((c + 500 * w) % w + w) % w; return m < .62 || m > w - .62; };
     const stand = (axis, sign, half, rows, z0) => {
@@ -190,29 +194,33 @@
       axis ? box(0xe8c26a, sign * f, 1.12, 0, .11, .05, half * 2, { m: metal }) : box(0xe8c26a, 0, 1.12, sign * f, half * 2, .05, .11, { m: metal });
     };
     const Z0 = AR_Z + 1.7, X0 = AR_X + 1.7; stand(0, -1, AR_X + .3, 10, Z0); stand(0, 1, AR_X + .3, 10, Z0); stand(1, 1, AR_Z - .3, 9, X0);
+    yield;
     // ผู้ชมเต็มอัฒจันทร์
     if (mr()) {
       const V = 14, by = Array.from({ length: V * 2 }, () => []); seats.forEach((s) => by[Math.floor(rn() * V) + (s[4] > 3 ? V : 0)].push(s));
       const d = new J(); let mat = null;
       for (let v = 0; v < V; v++) {
-        const P = arBakePerson(733 + v * 17); mat ??= arCrowdMat(P.map, S.U);
-        for (const [geo, list] of [[P.hi, by[v]], [P.lo, by[v + V]]]) {
-          if (!list.length) continue; const im = new di(geo, mat, list.length), a = new Float32Array(list.length * 4);
+        yield; const P = arFolk[v] ??= arBakePerson(733 + v * 17); mat ??= arCrowdMat(P.map, S.U);   // คนชุดเดียวกันใช้ได้ทั้งสองสนาม
+        for (const [geo0, list] of [[P.hi, by[v]], [P.lo, by[v + V]]]) {
+          if (!list.length) continue; const geo = new qe(); for (const q in geo0.attributes) geo.setAttribute(q, geo0.attributes[q]); geo.setIndex(geo0.index); geo.boundingSphere = geo0.boundingSphere; const im = new di(geo, mat, list.length), a = new Float32Array(list.length * 4);
           list.forEach((s, i) => { d.position.set(s[0], s[1], s[2]); d.rotation.set(0, s[3], 0); d.scale.setScalar(.94 + rn() * .12); d.updateMatrix(); im.setMatrixAt(i, d.matrix); a.set([rn(), 2.7 + rn() * 1.7, .08 + rn() * .86, rn()], i * 4); });
           geo.setAttribute("aI", new eo(a, 4)); im.frustumCulled = !1; im.receiveShadow = !1; g.add(im);
         }
       }
       S.people = seats.length;
+    yield;
       // ป้ายเชียร์ชูในแถวหน้า ๆ
       const tx = ccsArcTex(1024, 512, (q) => [["ข้าวต้มสู้ ๆ", "#fff", "#e0356b"], ["GO! KHAOTOM", "#ffd23f", "#3a1d57"], ["เชาเชา No.1", "#7fe0ff", "#143a63"], ["❤ น้องเก่งมาก", "#ffd9e6", "#b3154f"]].forEach(([t, bg, fg], i) => { const x = (i % 2) * 512, y = (i >> 1) * 256; q.fillStyle = bg; q.fillRect(x + 6, y + 6, 500, 244); q.strokeStyle = fg; q.lineWidth = 10; q.strokeRect(x + 14, y + 14, 484, 228); q.fillStyle = fg; q.textAlign = "center"; q.textBaseline = "middle"; q.font = "800 74px Mitr,sans-serif"; q.fillText(t, x + 256, y + 134, 440); }));
       S.signs = []; const sm = new X({ map: tx, roughness: .8 }), fr = seats.filter((s) => s[4] > 0 && s[4] < 5);
       for (let i = 0; i < 26; i++) { const s = fr[Math.floor(rn() * fr.length)], ge = new Te(.92, .46), uv = ge.attributes.uv, k = i % 4; for (let a = 0; a < 4; a++) uv.setXY(a, (k % 2) * .5 + uv.getX(a) * .5, (k > 1 ? 0 : .5) + uv.getY(a) * .5); const h = new J(), m = new R(ge, sm), st = new R(G("cyl"), flat); m.position.y = .28; st.scale.set(.012, .5, .012); st.position.set(0, -.1, -.01); h.add(m, st); h.position.set(s[0] + Math.sin(s[3]) * .32, s[1] + 1.30, s[2] + Math.cos(s[3]) * .32); h.rotation.y = s[3]; h.userData = { y: h.position.y, p: rn() * 6 }; g.add(h); S.signs.push(h); }
+    yield;
       // แฟลชกล้องจากผู้ชม
       const N = 90, fp = new Float32Array(N * 3), fa = new Float32Array(N); for (let i = 0; i < N; i++) { const s = seats[Math.floor(rn() * seats.length)]; fp.set([s[0] + Math.sin(s[3]) * .4, s[1] + 1.05, s[2] + Math.cos(s[3]) * .4], i * 3); fa[i] = rn() * 60; }
       const fg = new qe(); fg.setAttribute("position", new Fe(fp, 3)); fg.setAttribute("aP", new Fe(fa, 1));
       const fm = new Qt({ uniforms: { uCr: S.U }, transparent: !0, depthWrite: !1, blending: $i, vertexShader: "attribute float aP;uniform vec4 uCr;varying float vA;void main(){float t=uCr.x*(.5+uCr.y*1.6)+aP;float c=fract(t*.21+aP*.37);vA=smoothstep(.985,.992,c)*(.35+uCr.y);vec4 m=modelViewMatrix*vec4(position,1.);gl_Position=projectionMatrix*m;gl_PointSize=vA>.0?min(90.,900./-m.z):0.;}", fragmentShader: "varying float vA;void main(){vec2 q=gl_PointCoord-.5;float r=length(q);float s=exp(-r*r*60.)+.5*exp(-abs(q.x)*38.)*exp(-abs(q.y)*7.)+.5*exp(-abs(q.y)*38.)*exp(-abs(q.x)*7.);gl_FragColor=vec4(vec3(1.,.97,.9)*s*vA*smoothstep(.5,.3,r),1.);}" });
       const fl = new bs(fg, fm); fl.frustumCulled = !1; g.add(fl);
     }
+    yield;
     // ----- ผนังหลัง ม่าน และประตูทางเข้า -----
     const WZ = Z0 + 10 * DEEP + 1.2, WX = X0 + 9 * DEEP + 1.2;
     for (const s of [-1, 1]) { box(0x1d1230, 0, 6.5, s * WZ, 70, 13, .3); for (let i = -9; i <= 9; i++) { box(0x3a2358, i * 3.4, 7, s * (WZ - .22), .5, 12, .14); box(i % 2 ? 0x8a4bff : 0xffb84d, i * 3.4, 7.2, s * (WZ - .32), .07, 9, .03, { m: glow }); } }
@@ -221,33 +229,40 @@
     const vel = arMat(0xffffff, .9); for (let i = 0; i < 74; i++) { const z = -14.8 + i * .4054, on = Math.abs(z) < 1.75; if (on) continue; kit.put(G("cyl"), vel, i % 2 ? 0x5a2488 : 0x431a69, EX, 2.6, z, .26, 5.2, .30); }
     for (let i = 0; i < 12; i++) for (const s of [-1, 1]) kit.put(G("cyl"), vel, i % 2 ? 0x8c1f3d : 0x6e1530, EX + .12 + .05 * (i % 2), 1.75, s * (1.0 + i * .085), .085, 3.5, .11, 0, 0, 0);
     box(AR_COL.gold, EX + .25, 3.62, 0, .3, .26, 4.1, { m: metal }); for (const s of [-1, 1]) box(AR_COL.gold, EX + .25, 1.8, s * 2.02, .3, 3.6, .2, { m: metal }); box(0x0c0812, EX - .1, 1.7, 0, .1, 3.4, 3.4);
+    yield;
     // จอ LED ใหญ่หลังประตู
     S.bigCv = ccsArcTex(1536, 640, () => { }); S.big = S.bigCv.image.getContext("2d"); const bs2 = new R(new Te(14.4, 6), new be({ map: S.bigCv, toneMapped: !1, color: 0xd8d8d8 })); bs2.rotation.y = Math.PI / 2; bs2.position.set(EX + .34, 7.3, 0); g.add(bs2);
     box(0x0f0b16, EX + .1, 7.3, 0, .4, 6.4, 14.8); for (const s of [-1, 1]) { box(AR_COL.gold, EX + .32, 7.3 + s * 3.14, 0, .1, .1, 14.7, { m: metal }); box(AR_COL.gold, EX + .32, 7.3, s * 7.32, .1, 6.4, .1, { m: metal }); }
+    yield;
     // ----- เพดาน โครงเหล็ก โคมไฟกลม -----
     const CY = 13.2; box(0x120c1c, 0, CY + .5, 0, 80, .3, 60); const tr = 0x6e7684;
     for (let i = -4; i <= 4; i++) { const x = i * 6; for (const [dy, dz] of [[0, -.3], [0, .3], [.5, 0]]) kit.put(G("cyl"), metal, tr, x + dz, CY - .9 + dy, 0, .045, 46, .045, Math.PI / 2, 0, 0); for (let k = -22; k < 22; k++) kit.beam(G("cyl"), metal, tr, [x + (k % 2 ? .3 : -.3), CY - .9, k], [x, CY - .4, k + .5], .02); }
     for (const z of [-11, 0, 11]) for (const [dy, dx] of [[0, -.3], [0, .3], [.5, 0]]) kit.put(G("cyl"), metal, tr, 0, CY - .9 + dy, z + dx, .045, 54, .045, 0, 0, Math.PI / 2);
     const halo = []; for (let i = -4; i <= 4; i++) for (const z of [-16.5, -8.2, 0, 8.2, 16.5]) { if (!z && Math.abs(i) < 1) continue; const x = i * 6; kit.put(G("ball"), glow, 0xfff3d8, x, CY - 2.0, z, .42, .42, .42); kit.put(G("cyl"), metal, 0x2a2533, x, CY - 1.55, z, .16, .22, .16); kit.put(G("cyl"), metal, 0x2a2533, x, CY - 1.2, z, .012, .6, .012); halo.push(x, CY - 2.0, z); }
     const hg = new qe(); hg.setAttribute("position", new Fe(halo, 3)); const hp = new bs(hg, new ls({ map: CC, size: 4.6, transparent: !0, depthWrite: !1, blending: $i, color: 0x6b5a3a, sizeAttenuation: !0 })); hp.frustumCulled = !1; g.add(hp); S.lamps = halo;
+    yield;
     // สปอตไลต์ + ลำแสงนุ่ม
     const shaft = ccsArcTex(64, 256, (q, w, h) => { for (let y = 0; y < h; y++) { const l = q.createLinearGradient(0, 0, w, 0), a = .20 * (1 - y / h) ** 1.4; l.addColorStop(0, "rgba(255,240,205,0)"); l.addColorStop(.5, `rgba(255,240,205,${a})`); l.addColorStop(1, "rgba(255,240,205,0)"); q.fillStyle = l; q.fillRect(0, y, w, 1); } });
     const smt = new be({ map: shaft, transparent: !0, depthWrite: !1, blending: $i, side: Ke, toneMapped: !1 }); S.shafts = [];
     for (const [x, z, c] of [[-15, -11, 1], [-5, -11, 0], [5, -11, 1], [15, -11, 0], [-15, 11, 0], [-5, 11, 1], [5, 11, 0], [15, 11, 1]]) { kit.put(G("rbox"), metal, 0x1c1923, x, CY - 1.25, z, .5, .62, .5, z > 0 ? -.5 : .5, 0, 0); const m = new R(new Te(4.4, 12), smt); m.position.set(x, CY - 7, z * .78); m.userData = { x, z }; g.add(m); S.shafts.push(m); void c; }
+    yield;
     // ธงผ้าแขวน
     const ft = ccsArcTex(512, 1024, (q, w, h) => { const l = q.createLinearGradient(0, 0, 0, h); l.addColorStop(0, "#6a2fa2"); l.addColorStop(1, "#371559"); q.fillStyle = l; q.fillRect(0, 0, w, h); q.strokeStyle = "#f3bd4f"; q.lineWidth = 16; q.strokeRect(22, 22, w - 44, h - 44); arRosette(q, w / 2, 330, 150, "#f3bd4f", "#8c1f3d"); q.fillStyle = "#ffe9b4"; q.textAlign = "center"; q.font = "800 84px Mitr,sans-serif"; q.fillText("CHOWCHOW", w / 2, 740, 430); q.font = "700 62px Mitr,sans-serif"; q.fillText("GRAND DOG SHOW", w / 2, 830, 430); });
     const fgE = new Te(2.2, 4.4, 10, 10), fpz = fgE.attributes.position; for (let i = 0; i < fpz.count; i++) fpz.setZ(i, .09 * Math.sin(fpz.getX(i) * 4 + fpz.getY(i) * .5) * (1 - (fpz.getY(i) + 2.2) / 5)); fgE.computeVertexNormals();
     const flags = new di(fgE, new X({ map: ft, side: Ke, roughness: .85, emissive: 0xffffff, emissiveMap: ft, emissiveIntensity: .10 }), 16), fd = new J(); let fi = 0;
     for (const s of [-1, 1]) for (let i = 0; i < 8; i++) { fd.position.set(-21 + i * 6, 9.4, s * (Z0 + 3.0)); fd.rotation.set(0, s > 0 ? Math.PI : 0, 0); fd.updateMatrix(); flags.setMatrixAt(fi++, fd.matrix); } flags.frustumCulled = !1; g.add(flags);
+    yield;
     // จอคะแนนกลางเพดาน 4 ด้าน
     S.jumCv = ccsArcTex(1024, 512, () => { }); S.jum = S.jumCv.image.getContext("2d"); const jm = new be({ map: S.jumCv, toneMapped: !1, color: 0xe6e6e6 }), JY = 9.1;
     box(0x14101c, 0, JY, 0, 6.3, 3.4, 6.3); for (let i = 0; i < 4; i++) { const m = new R(new Te(5.9, 2.95), jm), a = i * Math.PI / 2; m.position.set(Math.sin(a) * 3.17, JY, Math.cos(a) * 3.17); m.rotation.y = a; g.add(m); }
     for (const dy of [-1.78, 1.78]) { box(AR_COL.gold, 0, JY + dy, 0, 6.6, .14, 6.6, { m: metal }); const t = new R(new vt(3.9, .09, 10, 72), glow.clone()); t.material.color.setHex(dy < 0 ? 0xffc66b : 0xa46bff); t.rotation.x = Math.PI / 2; t.position.set(0, JY + dy * 1.12, 0); g.add(t); }
     for (const [x, z] of [[-2.6, -2.6], [2.6, -2.6], [-2.6, 2.6], [2.6, 2.6]]) kit.put(G("cyl"), metal, 0x3a3644, x, CY - 1.4, z, .03, 3, .03);
     kit.flush();
+    yield;
     // ----- แสง -----
     const he = new Tc(0xfff4e6, 0x3f5a48, 1.25), key = new hr(0xfff2dc, 2.5), fil = new hr(0xcfd8ff, .75); S.key = key; key.position.set(7, 24, 8); fil.position.set(-9, 9, -7);
     key.castShadow = !0; key.shadow.mapSize.set(4096, 4096); const sc = key.shadow.camera; sc.left = -23; sc.right = 23; sc.bottom = -17; sc.top = 17; sc.near = 4; sc.far = 46; key.shadow.bias = -.0005; key.shadow.normalBias = .025; key.shadow.radius = 3; g.add(he, key, key.target, fil, fil.target);
+    yield;
     // ห้องสะท้อนแสง (โลหะ ถ้วย น้ำ)
     try {
       const rm = new pc(), wl = new R(new ee(40, 13, 28), new be({ color: 0x43305c, side: 1 })); wl.position.y = 6; rm.add(wl); const fl = new R(new Te(40, 28), new be({ color: kind === "ag" ? 0x8d927f : 0xb4bcbc })); fl.rotation.x = -Math.PI / 2; fl.position.y = -.4; rm.add(fl);
@@ -311,13 +326,30 @@
     dog.yaw = h.yaw; dog.pose = h.pose; dog.gait = h.gait; dog.ccsJy = h.jy; dog.ccsJv = h.jv; dog.ccsSwimD = h.sw; if (dog.ccsA) { dog.ccsA.sw = 0; dog.ccsA.air = 0; dog.ccsA.pk = 0; dog.ccsA.land = 0; } dog.setWet?.(h.wet ?? 0, h.wy ?? 1.2); for (const [m, v] of h.sh) m.visible = v;
     ts.clear();
   }
+  // เตรียมสนามเบื้องหลัง: สร้างฮอลล์ทีละชิ้น → ส่งภาพขึ้นการ์ดจอ → คอมไพล์ shader ทีละวัสดุ (ไม่รอผล การ์ดจอทำขนานไปเอง)
+  const arPre = { q: ["ag", "sw"], t0: 0, jobs: null, cam: null };
+  function arScene(sc) { sc.background = new ae(0x0e0918); sc.fog = new uc(0x140c22, 46, 120); return sc; }
+  function arPrepTick() {
+    if (!arPre.q.length || !j.started || ccsArc || Se && !arPre.go) return; const now = performance.now(); arPre.t0 ||= now; if (!arPre.go && now - arPre.t0 < 9000) return; if (!arPre.go && (arPre.n = (arPre.n ?? 0) + 1) % 2) return;
+    const kind = arPre.q[0], end = now + (arPre.go ? 9 : 3);
+    if (!arHalls[kind]) return void arHallStep(kind, arPre.go ? 9 : 2);
+    if (!arPre.jobs) {
+      const S = arHalls[kind], sc = arPre.sc = arScene(new pc()), J2 = arPre.jobs = [], tx = new Set(), mt2 = new Set(); if (S.g.parent) return void (arPre.jobs = null); sc.add(S.g); if (S.env) { sc.environment = S.env; sc.environmentIntensity = .55; } arPre.cam ??= new Tn(50, 1.7, .1, 140);
+      const scan = (root) => root.traverse((o) => { if (!o.material) return; const k = [].concat(o.material).map((m) => m.uuid).join() + (o.isInstancedMesh ? "i" + !!o.instanceColor : "") + (o.isSkinnedMesh ? "s" : "") + o.receiveShadow; if (mt2.has(k)) return; mt2.add(k); for (const m of [].concat(o.material)) for (const q of ["map", "emissiveMap", "bumpMap", "normalMap", "roughnessMap"]) { const t = m[q]; if (t?.isTexture && !tx.has(t)) { tx.add(t); J2.push(() => dn.initTexture(t)); } } J2.push(() => { const p = o.parent, ch = o.children; o.children = []; try { dn.compile(o, arPre.cam, arPre.sc); } finally { o.children = ch; void p; } }); });
+      scan(S.g); Le[0]?.rig && scan(Le[0].rig.root); return;
+    }
+    const rt = dn.getRenderTarget(); dn.setRenderTarget(null); try { do { const f = arPre.jobs.shift(); if (!f) break; ccsSafe(f); } while (performance.now() < end); } finally { dn.setRenderTarget(rt); }
+    if (!arPre.jobs.length) { arPre.sc.remove(arHalls[kind].g); arPre.jobs = null; arPre.q.shift(); if (!arPre.q.length) arPre.go = 0; }
+  }
+  async function arShaders(ms) { const gl = dn.getContext(), ex = gl.getExtension("KHR_parallel_shader_compile"), t = performance.now(); if (!ex) return; for (const p of [...dn.info.programs]) while (p.program && !gl.isContextLost() && !gl.getProgramParameter(p.program, ex.COMPLETION_STATUS_KHR)) { if (performance.now() - t > ms) return; await arNext(); } }
+  const arNext = () => new Promise((ok) => requestAnimationFrame(ok));
   // เปิดฉากแข่ง: โหลดฮอลล์หลังจอบังขึ้นแล้ว ไม่ให้หน้าจอค้างเฉย ๆ
   function arenaStart(kind, title, load, build, step) {
     ccsArcStart({
       title, fov: 50, aimSpeed: 0, help: "",
       init(A) {
         A.solo = !0; A.cam.near = .1; A.cam.far = 140; A.cam.position.set(0, 5, 14); A.aim.style.display = "none"; A.wrap.style.cursor = "default"; A.wrap.classList.add("bay", "arena");
-        A.scene.background = new ae(0x0e0918); A.scene.fog = new uc(0x140c22, 46, 120); A.status.textContent = load;
+        arScene(A.scene); A.status.textContent = load;
         A.wrap.insertAdjacentHTML("beforeend", '<div class="bayFade arFade"><b>' + (kind === "ag" ? "🏆" : "🏊") + "</b><span>" + load + '</span></div><div class="bayPops"></div><div class="arHud"></div>');
         const cb = document.createElement("button"); cb.className = "mgX bayCam"; cb.textContent = "📷"; cb.setAttribute("aria-label", "สลับมุมกล้อง"); cb.onclick = () => A.flip(); A.wrap.querySelector(".mgX").before(cb); A.flip = () => { A.front = !A.front; A.cut = !0; ke("pop"); };
         A.press = {};   // ปุ่มที่เพิ่งกดในเฟรมนี้
@@ -327,7 +359,9 @@
           else if (e.code === "KeyC") { e.preventDefault(); e.stopImmediatePropagation(); e.type === "keydown" && !e.repeat && A.flip(); }
         };
         addEventListener("keydown", A.onC, !0); addEventListener("keyup", A.onC, !0); A.ready = !1; A.clock = 0; A.cut = !0;
-        setTimeout(() => { if (ccsArc !== A) return; try { const S = A.S = arenaHall(kind); A.scene.add(S.g); if (S.env) { A.scene.environment = S.env; A.scene.environmentIntensity = .55; } S.clapT = 0; arBorrow(A); build(A); arSettle(A.own ?? new J()); const ac = _i(); ac && z.sound !== !1 && ringClapInit(ac); arMurmur(A, !0); A.ready = !0; A.warm = 3; } catch (err) { console.error("[arena]", err); window.__ccsLastErr = String(err?.stack || err); ccsArcEnd(); De("🏟️ เปิดสนามไม่สำเร็จ ลองใหม่อีกครั้งนะ", 2600); } }, 60);
+        setTimeout(async () => { if (ccsArc !== A) return; try { while (!arHallStep(kind, 22)) { await arNext(); if (ccsArc !== A) return; } arPre.sc?.remove(arHalls[kind].g); arPre.jobs = null; const S = A.S = arenaHall(kind); A.scene.add(S.g); if (S.env) { A.scene.environment = S.env; A.scene.environmentIntensity = .55; } S.clapT = 0; arBorrow(A); build(A); arSettle(A.own ?? new J()); const ac = _i(); ac && z.sound !== !1 && ringClapInit(ac); arMurmur(A, !0);
+          dn.compile(A.scene, A.cam); await arShaders(6000); if (ccsArc !== A) return;   // รอ shader ที่เหลือแบบไม่ค้างจอ
+          A.ready = !0; A.warm = 2; } catch (err) { console.error("[arena]", err); window.__ccsLastErr = String(err?.stack || err); ccsArcEnd(); De("🏟️ เปิดสนามไม่สำเร็จ ลองใหม่อีกครั้งนะ", 2600); } }, 60);
       },
       step(A, dt) {
         if (!A.ready) return; if (A.warm > 0 && --A.warm === 0) A.wrap.querySelector(".bayFade")?.classList.add("off");

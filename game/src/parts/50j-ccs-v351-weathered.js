@@ -29,7 +29,7 @@
         vec3 hs=abs(position)*s;                                       // ครึ่งขนาดจริงของชิ้น (มุมกล่องอยู่ขอบสุดพอดี)
         wL=position*s;wN0=normal;wM=mat3(W[0].xyz/s.x,W[1].xyz/s.y,W[2].xyz/s.z);wHf=hs;wWP=(W*vec4(position,1.)).xyz;
         wR=fract(sin(dot(W[3].xyz,vec3(12.98,78.23,37.72)))*4375.85);}`);
-      if (lc0) sh.vertexShader = sh.vertexShader.replace("wWP=(W*vec4(position,1.)).xyz;", "wWP=position+vec3(0.,2.5,0.);");   // ของที่เคลื่อนที่: ลายติดตัวชิ้นงาน
+      if (lc0) sh.vertexShader = sh.vertexShader.replace("wWP=(W*vec4(position,1.)).xyz;", "wWP=position+vec3(0.,2.5,0.);").replace("wR=fract(sin(dot(W[3].xyz,vec3(12.98,78.23,37.72)))*4375.85);", "\n#ifdef USE_INSTANCING\nwR=fract(sin(dot(instanceMatrix[3].xyz,vec3(12.98,78.23,37.72)))*4375.85);\n#else\nwR=.5;\n#endif\n");   // ของที่เคลื่อนที่: ลายติดตัวชิ้นงาน
       sh.fragmentShader = `#define WX ${K0}\n#define WXPAINT ${paint}\n` + sh.fragmentShader.replace("#include <common>", "#include <common>\n" + WX_GL)
         .replace("#include <color_fragment>", `#include <color_fragment>
           float dst=length(vViewPosition),nr=1.-smoothstep(5.,26.,dst);vec3 base=diffuseColor.rgb;wxH=0.;

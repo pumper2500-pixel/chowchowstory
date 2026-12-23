@@ -28,8 +28,7 @@
     fest.artReady=true;
     const c=fest.artCenter;
     for(const [part,size,x,z,turn] of [
-      ["WBA_Character_Snowman",1.35,2.10,.66,-.3],["WBA_Prop_GiftBox_01",.42,-1.45,.86,.32],
-      ["WBA_Prop_GiftBox_03",.34,-1.76,1.19,-.6],["WBA_Prop_GiftBox_04",.44,-1.22,1.34,.65]
+      ["WBA_Character_Snowman",1.35,3.05,1.25,-.3]   // v352: ของขวัญปั้นใหม่อยู่กับต้นไม้แล้ว (49fc)
     ]){
       const source=model.getObjectByName(part);
       if(!source)continue;

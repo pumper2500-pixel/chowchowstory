@@ -350,10 +350,13 @@
     obj.traverse(mesh=>{
       if(!mesh.isMesh)return;
       const mat=mesh.material;
-      if(mat.transparent!==(t<1)){
-        mat.transparent=t<1;mat.depthWrite=t===1;mat.needsUpdate=true;
-      }
-      mat.opacity=alpha;
+      // v352: จำค่าเดิมของแต่ละวัสดุ — เดิมบังคับทุกชิ้นให้ทึบตอนโผล่เต็ม แผ่นแสงโปร่งของห่วงยาง RGB เลยกลายเป็นแผ่นทึบบังผิวน้ำ
+      const base=mat.userData.fade345??={transparent:mat.transparent,depth:mat.depthWrite,opacity:mat.opacity};
+      const see=base.transparent||t<1;
+      if(mat.transparent!==see){mat.transparent=see;mat.needsUpdate=true}
+      mat.depthWrite=base.depth&&t===1;
+      mat.opacity=base.opacity*alpha;
+      if(mat.uniforms?.uFade)mat.uniforms.uFade.value=alpha;
     });
   }
   function surfPlace343(d,board,dt){
