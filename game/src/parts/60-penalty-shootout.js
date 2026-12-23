@@ -347,7 +347,7 @@
       ccsBallRules(t, n, e, i));
   }
   var pE = -0.75,
-    ao = 0.93 + pE,
+    ao = 0.36,   // v351: พื้นระเบียงบ้านไม้หลังใหม่
     Bo = Ut.x + 6.2;
   function mE(i, e) {
     if (!ze("beach_house")) return 0;
@@ -366,60 +366,8 @@
   function yA() {
     let i = Ut.x,
       e = Ut.z,
-      t = je("beach_house");
-    (t.position.set(i, pE, e),
-      K.add(t),
-      t.traverse((d) => {
-        let u = d;
-        u.isMesh && ((u.castShadow = !0), (u.receiveShadow = !0));
-      }),
-      t.updateMatrixWorld(!0),
-      t.traverse((d) => {
-        let u = d;
-        if (!u.isMesh) return;
-        let p = u.geometry,
-          m = p.attributes.position,
-          E = new Oe().copy(t.matrixWorld).invert().multiply(u.matrixWorld),
-          g = p.index ? Array.from(p.index.array) : Array.from({ length: m.count }, (w, v) => v),
-          y = [],
-          x = new H(),
-          b = (w) => (
-            x.fromBufferAttribute(m, w).applyMatrix4(E),
-            x.x > -4.7 && x.x < 2.55 && x.z > 3.3 && x.z < 3.85 && x.y > 0.96 && x.y < 2.15
-          );
-        for (let w = 0; w < g.length; w += 3)
-          (b(g[w]) && b(g[w + 1]) && b(g[w + 2])) || y.push(g[w], g[w + 1], g[w + 2]);
-        if (y.length !== g.length) {
-          let w = p.clone();
-          (w.setIndex(y), (u.geometry = w));
-        }
-      }));
-    {
-      let d = new X({ color: 11833186, roughness: 0.85 }),
-        u = ao;
-      for (let p = -4.32; p <= -0.3; p += 1) {
-        let m = new R(new ee(0.1, 0.9, 0.1), d);
-        (m.position.set(i + p, u + 0.45, e + 3.56), (m.castShadow = !0), K.add(m));
-      }
-      {
-        let p = new R(new ee(0.1, 0.9, 0.1), d);
-        (p.position.set(i - 0.32, u + 0.45, e + 3.56), K.add(p));
-      }
-      for (let p of [0.42, 0.84]) {
-        let m = new R(new ee(4.06, 0.08, 0.06), d);
-        (m.position.set(i - 2.33, u + p, e + 3.56), (m.castShadow = !0), K.add(m));
-      }
-    }
-    {
-      let d = new X({ map: Cn(13213802, "#8a6238"), roughness: 0.85 });
-      for (let [u, p, m] of [
-        [3.86, ao * 0.66, 0.5],
-        [4.3, ao * 0.33, 0.45],
-      ]) {
-        let E = new R(new ee(2.8, p, m), d);
-        (E.position.set(i + 1.1, p / 2, e + u), (E.receiveShadow = !0), (E.castShadow = !0), K.add(E));
-      }
-    }
+      t = null;
+    homeBuild();   // v351: บ้านไม้ชายทะเลปั้นใหม่ (60a)
     pt.push({ x: i - 0.955, z: e - 1.4, hw: 3.26, hd: 2.52 });
     for (let [d, u, p, m] of [
       [-2.33, 3.56, 2.03, 0.06],
@@ -430,19 +378,6 @@
     ])
       pt.push({ x: i + d, z: e + u, hw: p, hd: m });
     mo.set(i + 0.38, 0, e + 2.15);
-    let n = new R(
-      new Te(1.5, 0.34),
-      new be({
-        map: ei(
-          "🏖️ บ้านข้าวต้ม",
-          16774885,
-          1736614,
-          512,
-          110,
-        ),
-      }),
-    );
-    (n.position.set(i + 0.38, pE + 3.12, e + 1.16), K.add(n));
     let s = new X({ map: Cn(14266490, "#9a6a3a"), roughness: 0.85 }),
       o = e + 4.9;
     for (let d = Mt + 0.6, u = 0; d < o + 0.4; d += 0.62, u++) {
@@ -516,7 +451,7 @@
       l("b_towel", 2.2, 0.01, 11, 0),
       l("b_flipflops", 2.2, 0, 12.6, 0),
       l("b_campfire", 6.4, 0, 10.4, 0, void 0, [0.34, 0.34]),
-      l("b_cabin", -9.2, 0, 7.5, Math.PI, void 0, [1.6, 1.55]),
+      l("b_cabin", -15.5, 0, 6.6, Math.PI, void 0, [1.6, 1.55]),
       l("b_bike", -5.3, 0, -2.4, Math.PI / 2));
     let f = p3("บ้านข้าวต้ม 🐾");
     (f.position.set(i + 6.2, 0, e + 7.2), (f.rotation.y = Math.PI), K.add(f));

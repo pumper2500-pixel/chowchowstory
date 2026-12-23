@@ -60,6 +60,7 @@
   Object.assign(CCS_BZ_GLB, { "crs:hurdle": "agility/hurdle", "crs:tire": "agility/tire", "crs:broad": "agility/longjump", "crs:hoops": "agility/triplehoop", "crs:weave": "agility/weave", "crs:tunnel": "agility/tunnel", "crs:beam": "agility/dogwalk", "crs:seesaw": "agility/seesaw", "crs:aframe": "agility/aframe", "crs:steps": "agility/steps", "crs:table": "agility/waittable" });   // v337: อุปกรณ์สนามฝึก 11 ชิ้น
   Object.assign(CCS_BZ_GLB, { "job:deliver": "job/parcel", "job:litter": "job/recycle", "job:letter": "job/letter" });   // v337: บอร์ดงาน
   Object.assign(CCS_BZ_GLB, { "cab:3": CCS_BZ_GLB["cab:2"], "st:ขนมปังแถว": CCS_BZ_GLB["dk:bread"], "dk:ribeye": CCS_BZ_GLB["market:0:0"] });
+  delete CCS_BZ_GLB["st:ปลานิลนึ่ง"];   // v351: เดิมใช้ปลาตัวเดียวกับปลาทู
   var ccsBzGlbC = new Map();
   function ccsBzGlb(n, dk) {   // n = "m335/m335_01" หรือ "c57/c57_01"
     let c = ccsBzGlbC.get(n);
@@ -83,6 +84,7 @@
   // ตัวสร้างโมเดล 3D ของจริงในเกมของคีย์นี้ (ตัวเดียวกับที่น้องคาบ/วาง/สวม)
   function ccsBzMake(dk) {
     if (!dk) return null;
+    if (CCS_FRESH351[dk]) return () => ccsFresh351(dk);   // v351: ของสดปั้นใหม่
     if (CCS_BZ_GLB[dk]) return () => ccsBzGlb(CCS_BZ_GLB[dk], dk);   // โมเดลไฟล์ที่ทำใหม่มาก่อนโมเดลจากโค้ด
     if (CCS_BZ_MK[dk]) return CCS_BZ_MK[dk];
     if (dk.startsWith("vm:")) dk = dk.slice(3);   // ตู้กดน้ำ: คีย์เดียวกับของที่น้องคาบ

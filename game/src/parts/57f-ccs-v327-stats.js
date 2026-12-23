@@ -83,6 +83,9 @@
     "dw:col_green": { nose: 1, dig: 1 },
     "dw:col_sniff": { nose: 3 },
     "dw:col_gold": { luck: 2, charm: 2 },
+    "win:rosette": { charm: 4, luck: 1 },
+    "win:medal": { speed: 3, stam: 3, charm: 2 },
+    "win:collar": { speed: 3, stam: 3, charm: 3, luck: 3 },
     "dw:col_crown": { nose: 1, dig: 1, det: 1, luck: 1, speed: 1, stam: 1, charm: 1, heat: 1 },
     // ---------- ตา ----------
     sunglasses: { heat: 2, charm: 1 },

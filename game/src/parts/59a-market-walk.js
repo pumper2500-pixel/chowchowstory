@@ -30,11 +30,7 @@
       solid(x,z,.15,.15);
     }
     function flowers(x,z){
-      for(let k=0;k<8;k++){
-        const a=k*2.4,xx=x+.37*Math.cos(a),zz=z+.42*Math.sin(a),h=.16+.08*Math.cos(k);
-        leaf(k%2?sage:0x779942,xx,h,zz,.28,.23,.26);
-        leaf([0xffa441,ivory,0xff829a][k%3],xx,h+.22,zz,.08,.065,.078);
-      }
+      const n=folBushN;folBushAt(g,x,0,z,.50+.07*Math.sin(n*1.7),[["f_orange","f_ivory"],["f_pink","f_white"],["f_yellow","f_orange"],["f_lilac","f_white"]][n%4]);   // v351: พุ่มใบจริงมีดอก (แทนลูกกลม)
     }
     const stones=[0xd5b48d,0xe3c9a5,0xdabe9d,0xcba880];
     const path=new Xi([10.12,15,23,30,34,38,42,46,50,54,57,61.8].map(z=>new H(marketX(z),0,z)));

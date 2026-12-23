@@ -268,10 +268,7 @@
       if (A > 0) continue;
       let F = new R(new re(0.55, 0.45, 0.55, 16), s(11699253, 0.8));
       (F.position.set(r + A, 0.275, f - 0.3), n.add(F));
-      for (let C = 0; C < 9; C++) {
-        let P = new R(new we(0.13, 8, 6), s(b[C % b.length], 0.6));
-        (P.position.set(r + A + Math.cos(C * 0.7) * 0.32, 0.62 + (C % 3) * 0.06, f - 0.3 + Math.sin(C * 0.7) * 0.32), n.add(P));
-      }
+      folBushAt(n, r + A, 0.48, f - 0.3, 0.62, [["f_orange", "f_yellow"], ["f_pink", "f_white"], ["f_lilac", "f_white"]][Math.abs(Math.round(A)) % 3]);
       pt.push({ x: r + A, z: f - 0.3, hw: 0.55, hd: 0.55 });
     }
     for (let A of [-1.6, 1.6])
@@ -416,120 +413,15 @@
     ccsLoadLimestone().catch(error=>console.error("Coastal island",error));
   }
   async function ccsLoadLimestone() {
-    const response=await fetch("/farm/island/limestone.bin");
-    if(!response.ok)throw Error("Island mesh HTTP "+response.status);
-    const data=new DataView(await response.arrayBuffer());
     const g = new J();
     g.position.set(-60,Ph,Rt+242);
     g.userData.noCull=true;
     K.add(g);
-    // Bottle Sea source coordinates face +Z. Rotate the coast toward our beach.
-    const scale=.34, count=data.getUint32(0,true), indexCount=data.getUint32(4,true);
-    const pos=new Float32Array(count*3), norm=new Float32Array(count*3), colors=new Float32Array(count*3);
-    const indices=new Uint32Array(indexCount), plants=[], stone=new ae();
-    for(let i=0;i<count;i++){
-      const p=8+i*12, j=i*3;
-      for(let k=0;k<3;k++){
-        const axis=k===1?1:-1;
-        pos[j+k]=data.getInt16(p+2*k,true)*axis*scale/48;
-        norm[j+k]=data.getInt8(p+9+k)*axis/127;
-      }
-      stone.setRGB(data.getUint8(p+6)/255,data.getUint8(p+7)/255,data.getUint8(p+8)/255).convertSRGBToLinear();
-      stone.toArray(colors,j);
-      if(norm[j+1]>.76 && pos[j+1]>1.5 && (Math.imul(i,2654435761)>>>0)%(GE?23:12)===0)
-        plants.push([pos[j],pos[j+1],pos[j+2]]);
-    }
-    for(let i=0;i<indexCount;i++)indices[i]=data.getUint32(8+12*count+i*4,true);
-    const geo=new qe();
-    geo.setAttribute("position",new Fe(pos,3));geo.setAttribute("normal",new Fe(norm,3));geo.setAttribute("color",new Fe(colors,3));
-    geo.setIndex(Array.from(indices));
-    const limestone=new bt({vertexColors:true,fog:false});
-    // Modulate the baked rock colour in object space so detail also wraps the stacks.
-    limestone.onBeforeCompile=shader=>{
-      shader.vertexShader="varying vec3 coastPoint;\nvarying vec3 coastNormal;\n"+shader.vertexShader.replace("#include <begin_vertex>","#include <begin_vertex>\ncoastPoint=position;coastNormal=normal;");
-      shader.fragmentShader=`varying vec3 coastPoint;
-        varying vec3 coastNormal;
-        float coastHash(vec3 p){p=fract(p*.1031);p+=dot(p,p.yzx+33.33);return fract((p.x+p.y)*p.z);}
-        float coastNoise(vec3 p){
-          vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
-          return mix(mix(mix(coastHash(i),coastHash(i+vec3(1,0,0)),f.x),mix(coastHash(i+vec3(0,1,0)),coastHash(i+vec3(1,1,0)),f.x),f.y),
-                     mix(mix(coastHash(i+vec3(0,0,1)),coastHash(i+vec3(1,0,1)),f.x),mix(coastHash(i+vec3(0,1,1)),coastHash(i+vec3(1,1,1)),f.x),f.y),f.z);}
-        `+shader.fragmentShader.replace("#include <color_fragment>",`#include <color_fragment>
-          float weathering=coastNoise(coastPoint*vec3(1.8,.6,1.8));
-          float fissure=coastNoise(coastPoint*vec3(.57,2.7,.57)+weathering);
-          float fade=1.-smoothstep(.2,1.4,length(fwidth(coastPoint)));
-          float damp=(1.-smoothstep(1.4,4.2,abs(coastPoint.x+50.66)+weathering*.6))*(1.-smoothstep(17.,22.,coastPoint.y))*(1.-smoothstep(5.,13.,abs(coastPoint.z+10.)));
-          diffuseColor.rgb*=mix(vec3(1.),vec3(.50,.60,.62),damp);
-          diffuseColor.rgb*=mix(1.,(.76+.46*weathering)*(.77+.30*smoothstep(.18,.54,fissure)),fade);
-          // v267: ชั้นหินทรายเรียงเป็นแนวนอน สีครีมสลับส้ม + ขอบชั้นเป็นร่องเงา
-          vec3 cn=normalize(coastNormal);
-          float warp=coastNoise(coastPoint*vec3(.09,.05,.09))*2.6+coastNoise(coastPoint*vec3(.45,.2,.45))*.5;
-          float layer=coastPoint.y*(.85+.35*coastNoise(coastPoint*vec3(.03,.0,.03)))+warp;
-          float lid=floor(layer), lf=fract(layer);
-          float tone=coastNoise(vec3(lid*7.3,lid*1.7,lid*3.1));
-          float groove=smoothstep(.0,.09,lf)*smoothstep(1.,.9,lf);
-          float vertical=1.-smoothstep(.55,.85,abs(cn.y));
-          float gdepth=.78+.22*coastNoise(coastPoint*vec3(.6,.1,.6));
-          diffuseColor.rgb*=mix(vec3(1.),mix(vec3(1.08,.97,.83),vec3(.97,.76,.55),tone)*mix(gdepth,1.,groove),vertical*fade+vertical*(1.-fade)*.6);
-          // ใต้ชะง่อนหินมืด (แทน AO) และเส้นน้ำทะเลกัดเซาะเป็นแถบเปียกมีตะไคร่ที่ฐาน
-          diffuseColor.rgb*=mix(1.,.55,smoothstep(-.05,-.6,cn.y));
-          float wetBand=1.-smoothstep(.3,1.9,coastPoint.y+weathering*.7);
-          diffuseColor.rgb*=mix(vec3(1.),vec3(.36,.38,.3),wetBand*step(-1.5,coastPoint.y));
-          diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.09,.12,.06),wetBand*smoothstep(.45,.75,fissure)*.6);`);
-    };
-    g.add(new R(geo,limestone));
-    const canopy=new di(ccsCanopyGeo(),new bt({vertexColors:true,fog:false}),plants.length), transform=new J();
-    plants.forEach(([x,y,z],i)=>{
-      const size=.42+.62*Math.sin(i*27.3)**2;
-      transform.position.set(x,y+size*.33,z);transform.scale.set(size,size*(.6+.32*Math.cos(i)),size*.84);
-      transform.rotation.set(.15*Math.sin(i),i*2.4,.17*Math.cos(i));transform.updateMatrix();canopy.setMatrixAt(i,transform.matrix);
-      canopy.setColorAt(i,stone.setHSL(.24+.05*Math.sin(i),.48,.21+.08*Math.cos(i*1.7)));
-    });
-    canopy.computeBoundingSphere();g.add(canopy);
+    const scale=.34, pos=await isleBuildFalls(g);   // v351: หน้าผา/ป่าแบบสมจริง (ไฟล์ 50i)
     const rocks=[[-103.02, -73.78, 1.87], [-80.24, -63.92, 1.22], [-88.4, -47.6, 2.89], [-70.72, -52.36, 1.16], [-96.22, -57.12, 0.88], [-117.3, -81.6, 1.5], [-47.6, -34, 1.87], [-42.16, -38.08, 1.02], [-121.04, -31.28, 4.08], [-127.84, -38.08, 1.7], [-19.72, -38.08, 2.21], [-25.16, -42.16, 1.09], [23.8, -51.0, 1.43], [135.32, -29.92, 2.72], [144.16, -22.44, 1.7], [-149.6, -6.8, 3.06], [159.8, 3.4, 2.38]];
-    const path=[30.7, 31.9, 32.5, 33.1, 33.203, 33.352, 33.539, 33.753, 33.983, 34.22, 34.457, 34.694, 34.921, 35.138, 35.347, 35.549, 35.744, 35.933, 36.117, 36.295, 36.469, 36.639, 36.804, 36.966, 37.125, 37.28, 37.432, 37.581, 37.728, 37.871, 38.013, 38.152, 38.289, 38.423, 38.556, 38.687, 38.816, 38.943, 39.068, 39.192, 39.314, 39.435, 39.554, 39.672, 39.788, 39.904, 40.017, 40.13, 40.241, 40.352, 40.461, 40.569, 40.676, 40.782, 40.887, 40.991, 41.094, 41.196, 41.298, 41.398, 41.498];
-    const lip=new H(-149*scale,59*scale,-path[0]*scale);
-    const curtain=new Te(1,1,12,60),verts=curtain.getAttribute("position"),uv=curtain.getAttribute("uv");
-    for(let i=0;i<verts.count;i++){
-      const u=uv.getX(i),v=uv.getY(i),h=(1-v)*59;
-      const width=(2.2+4.6*(1-v)**1.1)*2*scale;
-      verts.setXYZ(i,lip.x+(u-.5)*width,lip.y*v,-scale*path[Math.round(h)]-.1*Math.sin(u*21));
-    }
-    curtain.computeBoundingSphere();
     const clock={value:0}, light={value:1};
-    const falling=new R(curtain,new Qt({side:Ke,transparent:true,depthWrite:false,uniforms:{clock,light},
-      vertexShader:"varying vec2 v; void main(){v=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}",
-      fragmentShader:`uniform float clock,light;
-        varying vec2 v;
-        float hash(vec2 p){return fract(sin(dot(mod(p,251.),vec2(127.1,311.7)))*4375.5453);}
-        float grain(vec2 p){
-          vec2 cell=floor(p),f=fract(p);f=f*f*(3.-2.*f);
-          return mix(mix(hash(cell),hash(cell+vec2(1,0)),f.x),mix(hash(cell+vec2(0,1)),hash(cell+1.),f.x),f.y);
-        }
-        void main(){
-          float drop=1.-v.y, transit=sqrt(max(.001,drop));
-          float travel=transit*3.5-clock;
-          float x=v.x+.06*drop*(grain(vec2(v.x*4.,travel*2.))-.5);
-          float folds=grain(vec2(x*6.,travel*1.5));
-          vec2 fineUV=vec2(x*27.+folds,travel*4.);
-          float fine=mix(grain(fineUV),.5,smoothstep(.25,1.,fwidth(fineUV.x)));
-          float plume=smoothstep(.15,.78,drop)*grain(vec2(x*9.,travel*3.5));
-          float foam=smoothstep(.25,.82,.48*folds+.32*fine+.45*plume+.15*drop);
-          float spread=.06+.08*drop;
-          float edge=smoothstep(.015,.015+max(fwidth(x),.035),min(x,1.-x)-spread*grain(vec2(x*4.,travel*3.)));
-          vec3 water=mix(vec3(.32,.62,.64),vec3(.7,.84,.88),transit);
-          float streak=smoothstep(.35,.9,grain(vec2(x*18.,travel*.9)));
-          gl_FragColor=vec4(mix(water,vec3(.98,.99,1.),clamp(foam+streak*.35,0.,1.))*light,edge*(.34+.62*foam+.12*streak+.05*folds));
-        }`}));
-    falling.renderOrder=4;g.add(falling);
-    // v271: สายน้ำเส้นเล็กสองข้าง (ไหลจากร่องหินต่ำลงมา) ใช้ shader เดียวกันแต่แคบและบางกว่า
-    for(const [dx,top,wide] of [[-2.3*scale*2.2,.82,.42],[2.6*scale*2.2,.68,.32]]){
-      const side=new R(curtain.clone(),falling.material);
-      side.scale.set(wide,top,1);side.position.set(lip.x*(1-wide)+dx,0,-.25);
-      side.renderOrder=4;g.add(side);
-    }
+    const lip={x:-149*scale}, foot=isleFalls(g,pos,clock,light);   // v351: น้ำตกหลายชั้นไหลตามผิวผาจริง
     const sprayMap=ccsSoftTex(),breakers=[];
-    const foot=verts.getZ(verts.count-1);
     for(const [x,z,r,permanent] of [[lip.x,foot,3.8,true],...rocks.map(([x,z,r])=>[x,z-r*.78,r,false])]){
       const foam=new R(new Te(1,1),new be({map:sprayMap,color:0xf2fff9,transparent:true,depthWrite:false,fog:false}));
       if(permanent){
@@ -582,6 +474,7 @@
       b.bank=Math.sign(b.w)*.75;
       ccsGullPose(b,dt,time,0);
     }
+    ccsIslesTick(time);
     clock.value=time;light.value=.1+.9*h0.daylight.value;   // v273: กลางคืนน้ำตก/ละอองมืดลง ไม่เรืองขาว
     for(const b of breakers){
       const y=ccsSeaH(g.position.x+b.x,g.position.z+b.z)-Ph;
@@ -1650,25 +1543,7 @@
     Cr = null,
     S4 = { coconut_palm: 1, lptree_1: 1, lptree_2: 1 };
   function Zp(i, e) {
-    const crown=je(i,e*(S4[i]??1)), t=new J();
-    t.add(crown);
-    const palm=i==="coconut_palm";
-    ccsCrowns.push({root:t,height:e,palm,autumn:/^tree_r/.test(i)});
-    crown.traverse(mesh=>{
-      if(!mesh.isMesh)return;
-      ccsLeafMask(mesh);
-      mesh.material=Array.isArray(mesh.material)?mesh.material.map(m=>ccsTreeFinish(m,palm)):ccsTreeFinish(mesh.material,palm);
-    });
-    // v82: ใบไม้ร่วงใต้ต้นไม้จริง (Autumn Leaves)
-    if (/^tree_r/.test(i) && ze("leaf_set")) {
-      let n = t.scale.x || 1;
-      for (let s = 0; s < 3; s++) {
-        let o = je("leaf_set", 1.1 + s * 0.35),
-          r = s * 2.1 + e;
-        (o.scale.multiplyScalar(1 / n), o.position.set((Math.cos(r) * (0.7 + s * 0.55)) / n, 0.03 / n, (Math.sin(r) * (0.7 + s * 0.55)) / n), (o.rotation.y = r * 1.7), (o.userData.noOcc = !0), t.add(o));
-      }
-    }
-    return ((t.userData.tree = !0), /fabulous_tree/.test(i) && H4(t), t);
+    return folMake(i, e);   // v351: ต้นไม้ปั้นใหม่ทุกต้น (19c)
   }
   function Si(i, e, t, n = 0, s, o) {
     if (!ze(i)) return null;

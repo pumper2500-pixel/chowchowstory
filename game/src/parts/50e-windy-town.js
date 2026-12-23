@@ -90,7 +90,7 @@
     const force=Math.max(.2,Math.min(2.6,ccsWindSea+.36*h0.storm.value));
     ccsTreeGust.value=.32+force;
     if(!leafFall){
-      const mesh=new di(new we(1,6,4),Ae(0xffffff,.9),64);
+      const mesh=new di(folFallGeo(),new bt({color:0xffffff,side:Ke}),64);
       mesh.count=0;mesh.frustumCulled=false;K.add(mesh);
       leafFall={mesh,near:[],active:[],cursor:new J(),scan:0,next:0,last:time};
     }
@@ -108,10 +108,10 @@
     }
     if(near.length&&time>state.next&&active.length<64){
       state.next=time+(.55+Math.random())/(.45+force*force*2);
-      const {height,palm,at,autumn}=near[Math.floor(Math.random()*near.length)];
+      const {height,palm,at,autumn,leaf:LF}=near[Math.floor(Math.random()*near.length)];
       const angle=Math.random()*6.28,r=height*.14;
       const pos=at.clone().add(new H(Math.cos(angle)*r,height*(.57+.23*Math.random()+(palm?.12:0)),Math.sin(angle)*r));
-      active.push({pos,angle,base:at.y,color:new ae(autumn?0xd28a36:palm?0x9eab47:0x809738)});
+      active.push({pos,angle,base:at.y,color:LF?new ae(LF[1]).lerp(new ae(LF[0]),Math.random()*.35):new ae(autumn?0xd28a36:palm?0x9eab47:0x809738)});
     }
     let count=0;
     for(let k=active.length-1;k>=0;k--){
@@ -122,7 +122,7 @@
       p.y-=dt*(.82+.16*force+.25*Math.cos(leaf.angle));
       if(p.y<=leaf.base){active.splice(k,1);continue}
       cursor.position.copy(p);cursor.rotation.set(leaf.angle,leaf.angle*.7,.63);
-      cursor.scale.set(.087,.009,.043).multiplyScalar(Math.min(1,(p.y-leaf.base)*2));
+      cursor.scale.set(.19,.19,.19).multiplyScalar(Math.min(1,(p.y-leaf.base)*2));
       cursor.updateMatrix();mesh.setMatrixAt(count,cursor.matrix);mesh.setColorAt(count++,leaf.color);
     }
     mesh.count=count;

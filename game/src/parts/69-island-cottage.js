@@ -6,11 +6,11 @@
   }
 
   function buildKeeperHouse(group){
-    const paint=color=>new X({color,roughness:.82});
-    const oak=paint(0x915334), beam=paint(0x533121), cream=paint(0xffdfa1);
-    const slate=paint(0x455e70), roof=paint(0x34485a), copper=paint(0xbd5834), rope=paint(0xdcb987);
-    const glass=new X({color:0x57929c,emissive:0xffb33e,emissiveIntensity:0});
-    const cube=new ee(1,1,1), tube=new re(1,1,1,12), sphere=new we(1,10,7);
+    const paint=color=>new X({color,roughness:.82});   // v351: วัสดุจริงผ่านแดดลมทะเล
+    const oak=wxMat("wood",0x9a7450), beam=wxMat("wood",0x5a4230), cream=wxMat("clap",0xe8e0cd,{box:false});
+    const slate=wxMat("slate",0xffffff), roof=slate, copper=paint(0xc4552c), brick=wxMat("brick",0xffffff,{box:false}), rope=wxMat("rope",0xcdb187), plank=wxMat("wood",0xa98a66), doorM=wxMat("wood",0x3f666a,{paint:1}), ridge=wxMat("metal",0x4b5a58), brass=new X({color:0xb8914c,metalness:.85,roughness:.32}), petal=paint(0xffe9c9), trimS=wxMat("stone",0xa79c8c);
+    const glass=new X({color:0x1c2a2f,emissive:0xffb33e,emissiveIntensity:0,roughness:.07,metalness:.45});
+    const cube=new ee(1,1,1), tube=new re(1,1,1,28), sphere=new we(1,18,12);
     const batches=new Map();
     function part(shape,mat,x,y,z,w,h,d,tilt=0){
       const pose=new J();
@@ -27,38 +27,40 @@
     const post=(mat,x,y,z,r,h)=>part(tube,mat,x,y,z,r,h,r);
     // Raised veranda and exposed timber frame.
     box(beam,-3.8,1.36,-.87,3.6,.56,4.46);
-    for(let k=0;k<18;k++)box(k%2?oak:rope,-3.8,1.67,-2.98+k*.247,3.6,.1,.24);
+    for(let k=0;k<18;k++)box(k%2?oak:plank,-3.8,1.67,-2.98+k*.247,3.6,.1,.24);
     box(cream,-3.86,2.95,-.26,3.32,2.48,3);
     pt.push({x:CCS_ISLE.x-3.86,z:CCS_ISLE.z-.26,hw:1.66,hd:1.5});
     for(const x of [-5.5,-2.22]){
       box(beam,x,2.94,-1.8,.16,2.52,.18);
-      for(let k=0;k<10;k++)box(cream,x,4.2+k*.1,-.26,.14,.11,3-k*.29);
+      for(let k=0;k<20;k++)box(cream,x,4.18+k*.05,-.26,.14,.052,3-k*.145);
     }
     for(const side of [-1,1]){
-      for(let row=0;row<6;row++){
-        const reach=.17+row*.31;
-        box(row%2?roof:slate,-3.86,5.36-reach*.65,-.26+side*reach,3.95,.14,.41,side*.58);
+      for(let row=0;row<11;row++){
+        const reach=.10+row*.172;
+        box(slate,-3.86+.04*(row%2),5.40-reach*.65+.012*(row%3),-.26+side*reach,3.95,.05,.27,side*.545);
       }
+      for(const x of [-5.86,-1.87])box(beam,x,4.80,-.26+side*.93,.07,.16,2.26,side*.577);
     }
-    box(copper,-3.86,5.4,-.26,4.06,.18,.23);
-    box(copper,-4.86,5.28,.26,.49,1.62,.46);
-    box(beam,-4.86,6.1,.26,.62,.16,.6);
+    box(ridge,-3.86,5.42,-.26,4.06,.10,.20);
+    box(brick,-4.86,5.28,.26,.49,1.62,.46);
+    box(trimS,-4.86,6.02,.26,.56,.07,.54);
+    post(brick,-4.86,6.16,.26,.13,.24);
     box(beam,-4.72,2.69,-1.81,1.02,1.96,.16);
-    box(oak,-4.72,2.65,-1.91,.82,1.84,.08);
-    part(sphere,rope,-4.43,2.63,-1.99,.066,.066,.066);
+    for(let k=0;k<6;k++)box(doorM,-5.06+k*.136,2.65,-1.91,.132,1.84,.08);
+    for(const y of [2.05,3.2])box(ridge,-4.80,y,-1.96,.6,.05,.02);
+    part(sphere,brass,-4.43,2.63,-1.99,.066,.066,.066);
     box(beam,-3.19,3.05,-1.82,1.27,1.31,.14);
     box(glass,-3.19,3.05,-1.91,1.08,1.11,.06);
     box(beam,-3.19,3.05,-1.96,.065,1.12,.06);
     box(beam,-3.19,3.05,-1.96,1.12,.065,.06);
     box(oak,-3.19,2.39,-2.03,1.35,.22,.34);
-    const flowers=[paint(0xff7381),paint(0xffcd36),cream],leaf=paint(0x528039);
+    const flowers=[paint(0xff7381),paint(0xffcd36),petal],leaf=paint(0x46682f);
     for(let k=0;k<15;k++){
       const x=-3.78+k*.084;
-      part(sphere,leaf,x,2.54,-2.04,.12,.12,.11);
-      part(sphere,flowers[k%3],x,2.62+.07*Math.sin(k),-2.13,.065,.065,.065);
+      for(let q=0;q<3;q++)part(sphere,flowers[(k+q)%3],x+.03*(q-1),2.58+.05*Math.sin(k*2.1+q*3),-2.16+.05*q,.026,.022,.026);
     }
     for(let k=0;k<3;k++)box(oak,-4.72,1.52-k*.23,-3.28-k*.3,1.23,.24,.32);
-    for(let k=0;k<22;k++)box(k%3?oak:rope,0,.4,-7.36-k*.308,2.32,.16,.301);
+    for(let k=0;k<22;k++)box(k%3?oak:plank,0,.4,-7.36-k*.308,2.32,.16,.301);
     for(const side of [-1,1]){
       const x=side*1.06;
       for(let k=0;k<4;k++){
@@ -87,22 +89,22 @@
     for(let k=0;k<10;k++)box(k%2?oak:beam,3.7,1.61,-3.26-k*.225,2.6,.16,.224);
     for(const x of [2.55,4.84])for(const z of [-3.4,-5.24])post(beam,x,1,z,.109,2.18);
     post(beam,3.85,2.19,-4.55,.073,1.05);
-    part(tube,rope,3.85,2.78,-4.55,.115,1.12,.115,1.72);
-    part(tube,beam,3.85,2.86,-5.08,.155,.18,.155,1.72);
-    for(let k=0;k<4;k++)box(rope,1.35+k*.37,1.58,-3.52,.34,.13,.71);
+    part(tube,brass,3.85,2.78,-4.55,.10,1.12,.115,1.72);
+    part(tube,ridge,3.85,2.86,-5.08,.135,.18,.155,1.72);
+    for(let k=0;k<4;k++)box(plank,1.35+k*.37,1.58,-3.52,.34,.13,.71);
     // Taper the skiff at both ends and raise its bow.
     const skiff=new J();
     group.add(skiff);
-    const hull=new re(.78,.53,.56,12);
+    const hull=new re(.78,.53,.56,48);
     const boat=new R(hull,oak);
     boat.scale.z=2.18;
     skiff.add(boat);
-    const inner=new R(new re(.684,.684,.02,12),beam);
+    const inner=new R(new re(.684,.684,.02,48),beam);
     inner.scale.z=2.17;
     inner.position.y=.29;
     skiff.add(inner);
     for(const z of [-.85,0,.85]){
-      const seat=new R(new ee(z?1.15:1.4,.075,.22),rope);
+      const seat=new R(new ee(z?1.15:1.4,.075,.22),plank);
       seat.position.set(0,.36,z);
       skiff.add(seat);
     }
@@ -121,6 +123,11 @@
       mesh.receiveShadow=true;
       group.add(mesh);
     }
+    { // พุ่มดอกไม้ในกระบะหน้าต่าง
+      const lf=new di(isleCrown(77,26,"bush"),isleLeafMat(!1,.3),7),q=new J();
+      for(let k=0;k<7;k++){q.position.set(-3.74+k*.183,2.46,-2.06);q.rotation.y=k*2.1;q.scale.setScalar(.15);q.updateMatrix();lf.setMatrixAt(k,q.matrix);}
+      group.add(lf);
+    }
     const smoke=new di(sphere,new be({color:0xfff7e4,transparent:true,opacity:.23,depthWrite:false}),7);
     smoke.frustumCulled=false;
     group.add(smoke);
@@ -134,7 +141,7 @@
       elapsed+=dt;
       skiff.position.y=ccsFloatHeight(CCS_ISLE.x-2.24,CCS_ISLE.z-11.82)+.07;
       skiff.rotation.set(.044*Math.sin(elapsed*2),.09,.057*Math.sin(elapsed*1.6));
-      glass.emissiveIntensity=lit?.46+1.7*(1-h0.daylight.value):0;
+      glass.emissiveIntensity=lit?.05+2.1*(1-h0.daylight.value):0;
       smoke.visible=lit;
       if(!lit)return;
       for(let k=0;k<7;k++){

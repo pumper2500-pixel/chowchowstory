@@ -89,6 +89,7 @@ float ccsWearM(vec3 p, float b) {
       bk || (i.yaw += h * (1 - Math.exp(-e * 9)));
     } else i.ccsBack = !1;
     i.root.rotation.y = i.yaw;
+    i.bib351 && bibTick351(i, e);   // v351: ผ้ากันเปื้อนพลิ้วจริง
     let r = s ? Math.min(1, t / 4) : 0,
       a = i.person,
       c = i.sit;
@@ -795,7 +796,7 @@ vObj = position;`,
         uPhase: { value: 0 },
         uAmp: { value: 0 },
         uWag: { value: 0 },
-        uJaw: { value: 1 },
+        uJaw: { value: 1 }, uBite: { value: new Kt(0, 0, 0, 0) },
         uBodyDNA: {value:new Kt(0,0,0,0)}, uChowShape: { value: new Kt(0,0,0,0) }, uChowEyes: { value: new me(0,0) },
         uHeadY: { value: 0 },
         uHeadX: { value: 0 },
@@ -861,6 +862,7 @@ vObj = position;`,
         uChinF: { value: o ? 1 : 0 },   // v206: ท่าปกติหุบปาก → คางล่างเป็นขน (ไม่เห็นริมปากล่างม่วง)     // v205: ท่าปกติ → ขยายโครงจมูก-ปาก (เฉพาะตอนหุบปาก)
         uHatSec: { value: new Array(16).fill(2) },   // v191: ขอบล่างของหมวกจริงรอบหัว 16 ทิศ (ตัดขนเฉพาะใต้ตัวหมวก)
         uBlink: { value: 0 },                     // v188: เปลือกตา 0 = ลืม · 1 = หลับ
+        uEyeDrop: { value: new Kt(0, 0, 0, 0) },   // v351: หยดน้ำฝนไหลผ่านตา (ข้าง, ความคืบหน้า, เปิด, เวลา)
         uLidC: { value: new ae(13140540) },
         uMuzzleInk: { value: new H() },
         uChinK: { value: 1 },
@@ -897,10 +899,11 @@ vObj = position;`,
           uTailRoot: { value: new H(...(s.tail?.root ?? [0, 0, 0])) },
         }),
           (v.fragmentShader =
-            `#ifdef FUR_SHELL
+            `#define CCS_NOWET
+#ifdef FUR_SHELL
 varying float vFm, vRear;
 #endif
-uniform vec3 uMuzzleInk; uniform float uRecolor, uChow, uNoseY, uNoseZ, uH, uL, uHip, uZF, uZB, uZMid, uTailZ, uTailY, uTailY1, uPat, uShoeOn, uShoeStyle, uDirt, uWet, uWetY, uShellK, uFurDen, uFurFlat; uniform vec3 uDark, uLight, uShirt, uShirt2, uShoe, uNose3, uEyeL, uEyeR; varying float vCav; uniform vec3 uWrk; varying vec3 vPosM; varying float vMouth; varying vec4 vFix; varying float vJawS; float browShV = 0.0;
+uniform vec4 uEyeDrop; uniform vec3 uMuzzleInk; uniform float uRecolor, uChow, uNoseY, uNoseZ, uH, uL, uHip, uZF, uZB, uZMid, uTailZ, uTailY, uTailY1, uPat, uShoeOn, uShoeStyle, uDirt, uWet, uWetY, uShellK, uFurDen, uFurFlat; uniform vec3 uDark, uLight, uShirt, uShirt2, uShoe, uNose3, uEyeL, uEyeR; varying float vCav; uniform vec3 uWrk; varying vec3 vPosM; varying float vMouth; varying vec4 vFix; varying float vJawS; float browShV = 0.0;
 uniform float uJaw; uniform vec4 uGarm, uGarmB, uGarmC; uniform vec4 uHatCut, uColN, uHbN; uniform vec3 uHatC, uLidC, uColC, uHbC; uniform float uHatHole, uBlink, uChinK, uChinF; uniform float uHatSec[16];
 vec3 ccsLidE = vec3(0.0); float ccsGarW = 0.0, ccsGarR = 0.88; vec2 ccsGarD = vec2(0.0); vec3 ccsGarS = vec3(0.0);
 uniform vec3 uBelly; uniform float uPhase, uAmp; uniform float uDeco; uniform vec4 uDecoR; uniform sampler2D uDecoTx;   // v323: จังหวะก้าว → รอยพับผ้าขยับตามการเดิน
@@ -1288,6 +1291,18 @@ vec3 ccsBumpN(vec3 sp, vec3 sn, vec2 dH, float fd) {   // v188: ผิวผ้�
             diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.045, 0.032, 0.028), lash * 0.55);
           }
         }
+        if (uEyeDrop.z > 0.5 && uChow > 0.5 && uEyeL.y > -5.0) {   // v351: หยดน้ำใสไหลจากคิ้ว ผ่านตา ลงแก้ม ทิ้งรอยเปียก
+          vec3 ey = uEyeDrop.x < 0.5 ? uEyeL : uEyeR; float sg = sign(ey.x), tt = uEyeDrop.y;
+          float yy = tt < 0.24 ? mix(0.085, 0.030, tt / 0.24) : tt < 0.46 ? mix(0.030, -0.012, (tt - 0.24) / 0.22) : mix(-0.012, -0.20, pow((tt - 0.46) / 0.69, 1.3));
+          float xx = (0.010 + 0.05 * smoothstep(0.0, -0.2, yy) + 0.004 * sin(vPosM.y * 90.0)) * sg;
+          vec2 q = (vPosM.xy - ey.xy) / uH - vec2(xx, yy);
+          float front = smoothstep(ey.z - 0.09 * uH, ey.z - 0.05 * uH, vPosM.z), rr = 0.0125 * (1.0 - 0.25 * tt);
+          float dr = length(q * vec2(1.0, q.y > 0.0 ? 0.55 : 1.0)), m = smoothstep(rr, rr * 0.72, dr) * front * smoothstep(1.15, 0.95, tt);
+          float tr = smoothstep(rr * 0.6, rr * 0.15, abs(q.x)) * step(0.0, q.y) * step(vPosM.y, ey.y + 0.085 * uH) * front;
+          diffuseColor.rgb *= 1.0 - 0.38 * tr * (1.0 - m);
+          float rim = smoothstep(0.35, 1.0, dr / rr), sp = smoothstep(0.38, 0.12, length(q / rr - vec2(-0.32, 0.36)));
+          diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * 0.62 + vec3(0.17, 0.21, 0.25) * (0.35 + rim) + sp * 0.95 + vec3(0.12, 0.14, 0.16) * smoothstep(0.2, -0.9, q.y / rr), m);
+        }
         float shade = 0.78 + 0.3 * smoothstep(0.03, 0.55, l);
         // เสื้อ: คลุมลำตัว + ต้นขาหน้า (แขนเสื้อ) ไม่ทับหัวและหาง \xB7 ลวดลายฉายจาก 3 แกนตามทิศผิว (ไม่ยืดเป็นเส้นตรงกลางตัว)
         vec3 nM = normalize(cross(dFdx(vPosM), dFdy(vPosM)));
@@ -1557,7 +1572,7 @@ vec3 ccsBumpN(vec3 sp, vec3 sn, vec2 dH, float fd) {   // v188: ผิวผ้�
             )),
           (v.vertexShader =
             `varying vec3 vPosM;
-attribute float aEar, aMouth, aFixW; attribute vec3 aFixC; varying float vMouth; varying vec4 vFix; varying float vJawS;
+attribute float aEar, aMouth, aFixW, aLip; attribute vec3 aFixC; varying float vMouth; varying vec4 vFix; varying float vJawS;
 #ifdef CCS_TAIL
 attribute float aT;
 #endif
@@ -1567,7 +1582,7 @@ varying float vFm, vRear;
 uniform vec4 uBodyDNA, uChowShape; uniform vec2 uChowEyes;
 mat2 napRot(float a){float s=sin(a),c=cos(a);return mat2(c,s,-s,c);}
 uniform float uStand350; uniform vec2 uDeck343; uniform float uSeat345,uPair345,uNasal344; uniform vec4 uDoze344,uGround344; uniform float uNap344,uRestMix,uRestTime;
-uniform float uChin, uChow, uPhase, uAmp, uWag, uJaw, uHip, uZF, uZB, uZMid, uTailZ, uTailY, uTailY1, uTailPZ, uNoseY, uNoseZ, uH, uL, uHeadY, uHeadX, uHeadZ, uFrontC, uRearC, uScr, uScrPh, uGal, uFootOn, uPawF, uPuff, uFurLen, uShellK, uFurT, uHX, uTailSep; uniform vec3 uNeck, uFurVel, uTailRoot, uNose3, uEyeL, uEyeR; uniform mat4 uFootM, uArmBones[3]; uniform float uGreeting; uniform vec4 uLegA[4]; uniform float uFlop, uFlopR, uFlopF; uniform vec2 uHeadT; uniform vec4 uFlopP, uGnd, uFlopQ, uPawLift, uHindLift; varying float vGndH; uniform float uShoe3D, uMouthIn; uniform vec4 uHatCut; uniform vec3 uHatC; uniform float uHatHole; uniform float uHatSec[16]; uniform float uGlass, uMuz, uChinF;
+uniform vec4 uBite; uniform float uChin, uChow, uPhase, uAmp, uWag, uJaw, uHip, uZF, uZB, uZMid, uTailZ, uTailY, uTailY1, uTailPZ, uNoseY, uNoseZ, uH, uL, uHeadY, uHeadX, uHeadZ, uFrontC, uRearC, uScr, uScrPh, uGal, uFootOn, uPawF, uPuff, uFurLen, uShellK, uFurT, uHX, uTailSep; uniform vec3 uNeck, uFurVel, uTailRoot, uNose3, uEyeL, uEyeR; uniform mat4 uFootM, uArmBones[3]; uniform float uGreeting; uniform vec4 uLegA[4]; uniform float uFlop, uFlopR, uFlopF; uniform vec2 uHeadT; uniform vec4 uFlopP, uGnd, uFlopQ, uPawLift, uHindLift; varying float vGndH; uniform float uShoe3D, uMouthIn; uniform vec4 uHatCut; uniform vec3 uHatC; uniform float uHatHole; uniform float uHatSec[16]; uniform float uGlass, uMuz, uChinF;
 uniform float uGlvA, uGlvB, uGlvC, uGlvD, uShoA, uShoB, uShoC, uShoD;
 uniform float uPat, uBlink; uniform vec4 uEarA; uniform vec3 uEarC0, uEarC1;
 uniform vec3 uBelly;
@@ -1875,6 +1890,9 @@ vec3 ccsFoldN(vec3 n, vec4 f) { float c = cos(f.x), s = sin(f.x); return vec3(n.
           jw = (.81 - .29*smoothstep(1.0,1.65,uJaw)) * uChow;
         #endif
         #ifndef CCS_CARRY
+        if (uBite.z > .001) jw = aMouth > .5 ? 1.0 - aLip : jw * (1.0 - aLip);   // v351: คาบของ — ริมฝีปากบนอยู่กับหัว อ้าแต่คางล่าง
+        #endif
+        #ifndef CCS_CARRY
         if (uChow > 0.5) {   // v202: ปากหุบสนิท — ริมฝีปากล่าง (แถบม่วงดำใต้ริมฝีปากบน) หดเข้าไปหลังขนคาง
           vec3 mqV = position - uNose3;
           float lb = (1.0 - smoothstep(0.05 * uL, 0.085 * uL, abs(mqV.x))) * (1.0-smoothstep(-0.13*uH,-0.105*uH,mqV.y)) * smoothstep(-0.26 * uH, -0.2 * uH, mqV.y) * smoothstep(-0.26 * uL, -0.18 * uL, mqV.z);
@@ -1931,6 +1949,17 @@ vec3 ccsFoldN(vec3 n, vec4 f) { float c = cos(f.x), s = sin(f.x); return vec3(n.
           vNormal = normalize(normalMatrix * ccsNO);
           #endif
         }
+        #ifndef CCS_CARRY
+        if (uBite.z > .001 && uChow > .5) {   // v351: คาบของจริง — แก้มย้อย/ริมฝีปากบนวางทับผิวบนของชิ้นที่คาบ
+          float up = aLip * (1.0 - smoothstep(uNoseY - .06*uH, uNoseY - .015*uH, position.y)) * smoothstep(uNoseZ - .26*uL, uNoseZ - .17*uL, position.z);
+          float ix = 1.0 - smoothstep(uBite.z, uBite.z + .045*uH, abs(transformed.x - uHX));
+          float iz = smoothstep(uBite.w - .05*uL, uBite.w, transformed.z);
+          float yt = uBite.x + uBite.y*(transformed.z - uBite.w), k = .020*uH, d = transformed.y - yt;
+          float ny = yt + (d < k ? k*exp((d - k)/k) : d), w = up*ix*iz;
+          transformed.z += .22*max(0., ny - transformed.y)*w;
+          transformed.y = mix(transformed.y, ny, w);
+        }
+        #endif
       }
       float legW = 1.0 - smoothstep(uHip * 0.45, uHip, position.y);   // v143: ใช้ตำแหน่งเดิม (ไม่ให้ท้องที่พองลงมาถูกนับเป็นขา)
       if (legW > 0.0) {
@@ -2970,6 +2999,7 @@ if(uDeck343.y>0.){
           M !== _.cur && ((_.cur = M), v(M)));
       },
     };
+    b.root && (b.root.userData.ccsPeople = 1);   // v351: ชาวเมืองทุกคนใช้รูปทรง/วัสดุชุดเดียวกัน ห้ามทิ้งตามฉากมินิเกม
     return ((b.face = _), b);
   }
   function Zg(i, e = 2.4) {
@@ -3510,11 +3540,11 @@ ${ccsLifeGL}
     // v350: ผ้ากันเปื้อน — คล้องคอด้านหลัง ผืนผ้าวางบนขนอกใต้คาง ชายล่างอยู่เหนือขาหน้า (ขยับขาแล้วผ้าไม่ยับ)
     let bib350 = null;
     if (i.chowF) {
-      const cols = 17, rows = 13, uvs = [], ids = [], zz = [], pos = [], cx = c(f, p[36]).x, half = .205, y1 = .64, y0 = .295, fur = .056;
+      const cols = 21, rows = 17, uvs = [], ids = [], zz = [], pos = [], cx = c(f, p[36]).x, half = .205, y1 = .64, y0 = .285, fur = .058;
       for (let P = 0; P < rows; P++) for (let I = 0; I < cols; I++) {
-        const k = P / (rows - 1), side = I / (cols - 1) * 2 - 1, D = new H(cx + side * half * (.94 + .08 * k), y1 + .030 * side * side * (1 - k) + (y0 - y1) * k, 0);
+        const k = P / (rows - 1), side = I / (cols - 1) * 2 - 1, D = new H(cx + side * half * bibHW351(k), y1 + .030 * side * side * (1 - k) + (y0 - y1) * k, 0);
         const q = a(new H(D.x, D.y, D.z + 1.6), new H(0, 0, -1)), up = P ? zz[(P - 1) * cols + I] : null, hit = q && q.z > .1 ? q.z + fur : null;
-        D.z = up === null ? hit ?? .55 : Math.max(hit ?? -9, up - .021);   // ผ้าทิ้งตัวจากอก ไม่ยุบตามช่องระหว่างขา
+        D.z = up === null ? hit ?? .55 : Math.max(hit ?? -9, up - .016);   // ผ้าทิ้งตัวจากอก ไม่ยุบตามช่องระหว่างขา
         zz.push(D.z); pos.push(D);
       }
       for (let n0 = 0; n0 < 4; n0++) { const g0 = (yy0, x0) => pos[Math.max(0, Math.min(rows - 1, yy0)) * cols + Math.max(0, Math.min(cols - 1, x0))].z, nz = pos.map((_v, n1) => { const P = Math.floor(n1 / cols), I = n1 % cols; return (g0(P, I) * 2 + g0(P - 1, I) + g0(P + 1, I) + g0(P, I - 1) + g0(P, I + 1)) / 6; }); pos.forEach((v0, n1) => (v0.z = nz[n1])); }
@@ -3523,7 +3553,14 @@ ${ccsLifeGL}
       for (let P = 0; P < rows - 1; P++) for (let I = 0; I < cols - 1; I++) { const k = P * cols + I; ids.push(k, k + cols, k + 1, k + 1, k + cols, k + cols + 1); }
       const edge = pos.slice(0, cols).map((v0) => l(f, v0)), back = [];
       for (let I = 46; I <= 74; I += 2) { const r0 = p[I % 48]; back.push(r0.clone().setLength(r0.length() - .012)); }
-      bib350 = { pos: new Float32Array(out), uv: new Float32Array(uvs), idx: ids, edge, strap: [edge[cols - 1], ...back, edge[0]] };
+      bib350 = { cols, rows, pos: new Float32Array(out), uv: new Float32Array(uvs), idx: ids, edge, strap: null };
+      // v351: สายผ่านรอบคอโดยวางบนผิวขนจริง (ยิงหาผิวตัวน้องทุกช่วง) ไม่จมหายในขน
+      const T0 = c(f, edge[0]).clone ? pos[0].clone() : null, T1 = pos[cols - 1].clone(), bk = back.map((v0) => c(f, v0)), way = [T1, ...bk, T0], ax = bk.reduce((s0, v0) => s0.add(v0), new H()).add(T0).add(T1).divideScalar(bk.length + 2), st = [];
+      for (let I = 0; I < way.length - 1; I++) { const m0 = I === 0 || I === way.length - 2 ? 7 : 1; for (let q = 0; q < m0; q++) st.push(way[I].clone().lerp(way[I + 1], q / m0)); } st.push(way[way.length - 1]);
+      let R1 = st.map((v0, I) => { if (!I || I === st.length - 1) return null; const o0 = v0.clone().sub(ax), up0 = new H(0, .0, 0), d0 = o0.normalize(), h0q = a(ax.clone().addScaledVector(d0, 1.6), d0.clone().negate()); return h0q ? [d0, h0q.distanceTo(ax)] : [d0, v0.distanceTo(ax)]; });
+      const d00 = [T1, T0].map((v0) => v0.distanceTo(ax)); R1[0] = [T1.clone().sub(ax).normalize(), d00[0] - .036]; R1[st.length - 1] = [T0.clone().sub(ax).normalize(), d00[1] - .036];
+      for (let q = 0; q < 2; q++) R1 = R1.map((v0, I) => I && I < R1.length - 1 ? [v0[0], Math.max(v0[1], (R1[I - 1][1] + v0[1] * 2 + R1[I + 1][1]) / 4)] : v0);
+      bib350.strap = R1.map(([d0, r0], I) => l(f, ax.clone().addScaledVector(d0, r0 + .036)));
     }
     let _ = e.eyes,
       S = -9;

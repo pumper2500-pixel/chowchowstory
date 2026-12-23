@@ -1,0 +1,3 @@
+rock023_c/n.webp, ground037_c/n.webp — "Rock023" and "Ground037" by ambientCG (https://ambientcg.com), licensed CC0 1.0 Universal (public domain).
+isle.bin — derived from limestone.bin (see LICENSE.txt, MIT) with added strata, baked ambient occlusion and sun visibility.
+leaf.webp — generated for ChowChowStory.

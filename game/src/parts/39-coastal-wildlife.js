@@ -124,10 +124,10 @@
   }
   function ccsLighthouseTower() {
     const tower = new J();
-    const stone = new X({color:0xb9ada0,roughness:.94});
-    const white = new X({color:0xe9ded0,roughness:.84});
-    const red = new X({color:0x853f39,roughness:.88});
-    const dark = new X({color:0x29343b,roughness:.62,metalness:.27});
+    const stone = wxMat("stone",0xa89d8e,{paint:1,box:false}), trim = wxMat("stone",0xb5aa9a);   // v351: ผิวจริงผ่านแดดลมทะเล
+    const white = wxMat("plaster",0xe4dccd);
+    const red = wxMat("plaster",0x8c3a31);
+    const dark = wxMat("metal",0x2b3438,{box:false}), door = wxMat("wood",0x3a5c60,{paint:1});
     const brass = new X({color:0xa88b59,roughness:.45,metalness:.38});
     const lamp = new X({color:0xffd99a,emissive:0xffbe7c,emissiveIntensity:0,roughness:.33});
     const glass = new X({color:0xa7cbd3,roughness:.17,metalness:.11,transparent:true,opacity:.22,depthWrite:false,side:Ke});
@@ -137,7 +137,7 @@
       tower.add(object);
       return object;
     };
-    const cylinder = (top,bottom,h,y,mat,segments=32) => mesh(new re(top,bottom,h,segments),mat,0,y,0);
+    const cylinder = (top,bottom,h,y,mat,segments=96) => mesh(new re(top,bottom,h,segments),mat,0,y,0);
     cylinder(2.28,2.7,.58,.29,stone);
     cylinder(2.12,2.28,.28,.72,stone);
     const bands = 7, H = 10.35 / bands;
@@ -149,7 +149,7 @@
     cylinder(1.48,1.31,.28,11.22,stone);
     cylinder(2.02,1.48,.32,11.5,red);
     cylinder(2.10,2.02,.18,11.74,dark);
-    const upright = new ee(.061,1,.065), rail = new vt(2.01,.039,6,44);
+    const upright = new ee(.061,1,.065), rail = new vt(2.01,.032,10,120);
     for(const y of [12.00,12.38,12.78])mesh(rail,dark,0,y,0).rotation.x=Math.PI/2;
     for(let i=0;i<16;i++){
       const a=i/16*Math.PI*2;
@@ -174,18 +174,19 @@
       mesh(new vt(r,.026,7,22),brass,0,y,0).rotation.x=Math.PI/2;
     }
     const window = new ee(.54,.84,.20), windowGlass = new ee(.38,.65,.217);
-    const windowMat = new X({color:0x73939a,emissive:0xffb063,emissiveIntensity:0,roughness:.36});
+    const windowMat = new X({color:0x1d2b31,emissive:0xffb063,emissiveIntensity:0,roughness:.08,metalness:.4});
     for(let i=0;i<4;i++){
       const a=i*Math.PI*.91+.38,y=3.23+i*2.02,r=1.94-.071*(y-.85);
       const x=Math.sin(a)*r,z=Math.cos(a)*r;
-      mesh(window,stone,x,y,z).rotation.y=a;
+      mesh(window,trim,x,y,z).rotation.y=a;
       mesh(windowGlass,windowMat,x,y,z).rotation.y=a;
-      mesh(new ee(.64,.08,.36),white,x,y-.40,z).rotation.y=a;
+      mesh(new ee(.64,.08,.36),trim,x,y-.40,z).rotation.y=a;
     }
-    mesh(new ee(.98,1.68,.35),stone,0,1.75,1.87);
-    mesh(new ee(.76,1.48,.42),dark,0,1.65,1.92);
+    mesh(new ee(.98,1.68,.35),trim,0,1.75,1.87);
+    for(let i=0;i<5;i++)mesh(new ee(.148,1.48,.42),door,-.304+i*.152,1.65,1.92);
+    for(const y of [1.12,2.12]){mesh(new ee(.56,.055,.44),dark,-.08,y,1.92);}
     mesh(new we(.055,8,6),brass,.22,1.56,2.16);
     for(let i=0;i<4;i++)
-      mesh(new ee(1.27,.13,.52),stone,0,.47-i*.12,2.11+i*.29);
+      mesh(new ee(1.27,.13,.52),trim,0,.47-i*.12,2.11+i*.29);
     return {tower,lamp,windowMat,focalHeight:13.17};
   }

@@ -98,7 +98,10 @@
     if (A.cam.aspect !== w / h) { A.cam.aspect = w / h; A.cam.updateProjectionMatrix(); }
     A.aim.style.left = (A.cur.x + 1) / 2 * 100 + "%"; A.aim.style.top = (1 - A.cur.y) / 2 * 100 + "%";
     dn.setRenderTarget(null);
+    const wx = ccsWx.x, wy = ccsWx.y; ccsWx.x = ccsWx.y = 0;   // v351: ในร่ม ฝนข้างนอกไม่ทำให้ฉากมินิเกมเปียก
+    if (A.solo) dn.shadowMap.needsUpdate = !0;
     dn.render(A.scene, A.cam);
+    ccsWx.x = wx; ccsWx.y = wy;
     return !0;
   }
   function ccsArcBurst(A, pos, color, n = 12, speed = 3, life = .7, size = .06, g = 6) {
@@ -132,10 +135,14 @@
     removeEventListener("keydown", A.onK, !0); removeEventListener("keyup", A.onK, !0);
     A.wrap.remove(); document.body.classList.remove("minigame");
     A.cfg.cleanup?.(A);
-    A.scene.traverse((o) => {
+    // v351: ข้ามชาวเมือง (คนจูง กรรมการ ฯลฯ) เพราะใช้หน้า/เสื้อผ้าร่วมกับคนในเมือง — เดิมทิ้งไปด้วย ออกมาแล้วคนอื่นหน้าหาย
+    const drop = (o) => {
+      if (o.userData.ccsPeople) return void o.traverse((q) => q.isSkinnedMesh && q.skeleton?.dispose());   // คืนเฉพาะโครงกระดูกของคนนั้น
       o.geometry?.dispose?.();
       for (const m of [].concat(o.material ?? [])) { m.map?.dispose?.(); m.dispose?.(); }
-    });
+      for (const c of o.children) drop(c);
+    };
+    drop(A.scene);
     quit && !A.done && De("ออกจากเกมแล้ว", 1500);
   }
   function ccsArcLights(scene, sky, ground, hemi, dir, dirPos) {
@@ -474,169 +481,4 @@
       z.money >= 5 ? ["เล่นอีกรอบ 5💰", () => harborPlay(!1)] : null);
   }
 
-  // ---------- 🗼 นำเรือเข้าฝั่ง (ประภาคาร) ----------
-  function ccsBeaconGame(onWin) {
-    ccsArcStart({
-      title: "🗼 นำเรือเข้าฝั่ง", fov: 55, aimSpeed: .75,
-      help: "เรือมองเห็นทางแค่ในแสงไฟ · เลื่อนลำแสงให้เรือแล่นตาม พาหลบโขดหินเข้าท่าระหว่างทุ่น 🔴🟢 · <b>กดค้าง</b> ไฟแรงสูงช่วยดึงเรือเร็วขึ้น · พลาด 3 ลำเกมจบ",
-      init(A) {
-        const sc = A.scene;
-        sc.background = new ae(0x08111f); sc.fog = new cu(0x0a1426, .012);
-        sc.add(new Tc(0x5d79a8, 0x070b14, .55));
-        const moon = new hr(0xb8cbff, .55); moon.position.set(-40, 50, -80); sc.add(moon);
-        A.cam.position.set(0, 25, 22); A.cam.lookAt(0, 0, -26);
-        // ทะเล
-        const seaGeo = new Te(240, 200, 96, 80); seaGeo.rotateX(-Math.PI / 2); seaGeo.translate(0, 0, -60);
-        A.sea = ccsArcMesh(sc, seaGeo, new X({ color: 0x123a63, roughness: .45, metalness: .1 }));
-        A.seaBase = seaGeo.attributes.position.array.slice();
-        // ดวงจันทร์ ดาว
-        ccsArcMesh(sc, new we(5, 24, 16), new be({ color: 0xf4f0dc, fog: !1 }), -60, 55, -150);
-        const starPos = [];
-        for (let i = 0; i < 500; i++) starPos.push((Math.random() - .5) * 400, 20 + Math.random() * 120, -150 - Math.random() * 40);
-        const sg = new qe(); sg.setAttribute("position", new Je(new Float32Array(starPos), 3));
-        sc.add(new bs(sg, new ls({ color: 0xffffff, size: .7, fog: !1 })));
-        // ท่าเรือและทุ่น
-        const stone = ccsArcMat(0x56606b, .9);
-        for (const s of [-1, 1]) {
-          ccsArcMesh(sc, new ee(14, 1.4, 2.2), stone, s * 9.6, .2, 3);
-          const buoy = ccsArcMesh(sc, new re(.45, .6, 1.4, 12), ccsArcMat(s < 0 ? 0xd8312d : 0x27a04a, .5), s * 2.7, .5, 1.6);
-          const lamp = ccsArcMesh(sc, new we(.32, 12, 8), new be({ color: s < 0 ? 0xff4a3d : 0x3dff7a }), s * 2.7, 1.45, 1.6);
-          const l = new En(s < 0 ? 0xff4a3d : 0x3dff7a, 6, 10, 1.6); l.position.copy(lamp.position); sc.add(l);
-          A[s < 0 ? "lampL" : "lampR"] = lamp;
-        }
-        ccsArcMesh(sc, new ee(30, 1.2, 8), ccsArcMat(0x6e5a44, .9), 0, .1, 9);
-        // โขดหิน
-        A.rocks = [];
-        const rockGeo = new we(1, 7, 5), rockMat = ccsArcMat(0x2c3038, .95, { flatShading: !0 }), foamMat = new be({ color: 0xdff4ff, transparent: !0, opacity: .35, depthWrite: !1 });
-        const lanes = [[-16, -14], [12, -18], [-4, -26], [20, -34], [-22, -38], [4, -46], [-12, -56], [16, -60], [-30, -64], [30, -50], [0, -70], [-6, -12], [8, -32]];
-        for (const [rx, rz] of lanes) {
-          const n = 2 + Math.floor(Math.random() * 3), cl = { x: rx + (Math.random() - .5) * 4, z: rz + (Math.random() - .5) * 4, r: 1.6 + n * .55 };
-          for (let k = 0; k < n; k++) {
-            const m = ccsArcMesh(sc, rockGeo, rockMat, cl.x + (Math.random() - .5) * cl.r, -.3, cl.z + (Math.random() - .5) * cl.r);
-            m.scale.set(.8 + Math.random() * 1.1, .7 + Math.random() * 1.3, .8 + Math.random());
-            m.rotation.y = Math.random() * 6;
-          }
-          const foam = ccsArcMesh(sc, new vt(cl.r, .18, 6, 28), foamMat, cl.x, .05, cl.z); foam.rotation.x = Math.PI / 2;
-          cl.foam = foam; A.rocks.push(cl);
-        }
-        // ลำแสงประภาคาร
-        A.lampPos = new H(0, 24.6, 17.5);
-        A.spot = new wc(0xfff2c4, 900, 140, .16, .45, 1.2); A.spot.position.copy(A.lampPos); sc.add(A.spot); sc.add(A.spot.target);
-        A.cone = ccsArcMesh(sc, new yt(1, 1, 32, 1, !0), new be({ color: 0xfff0b8, transparent: !0, opacity: .09, blending: $i, depthWrite: !1, side: Ke, fog: !1 }));
-        A.cone.geometry.translate(0, -.5, 0); A.cone.geometry.rotateX(-Math.PI / 2);
-        A.pool = ccsArcMesh(sc, new gt(1, 40), new be({ color: 0xfff2c0, transparent: !0, opacity: .22, blending: $i, depthWrite: !1 }), 0, .12, -20);
-        A.pool.rotation.x = -Math.PI / 2;
-        A.aimPt = new H(0, 0, -20);
-        A.ships = []; A.saved = 0; A.lives = 3; A.spawnT = 1; A.lost = 0;
-        A.cur.y = -.1;
-        A.onDown = () => { A.boost = !0; };
-        A.onUp = () => { A.boost = !1; };
-      },
-      step(A, dt) {
-        const t = A.t, level = Math.min(1, A.t / 150);
-        // คลื่น
-        const pos = A.sea.geometry.attributes.position, base = A.seaBase, amp = .32 + level * .35;
-        for (let i = 0; i < pos.count; i++) {
-          const x = base[i * 3], zz = base[i * 3 + 2];
-          pos.setY(i, Math.sin(x * .09 + t * .9) * amp + Math.sin(zz * .13 - t * 1.25 + x * .03) * amp * .8 + Math.sin((x + zz) * .31 + t * 2.1) * .08);
-        }
-        pos.needsUpdate = !0; A.sea.geometry.computeVertexNormals();
-        A.scene.fog.density = .011 + level * .016 + Math.max(0, Math.sin(t * .08)) * .006;
-        // เล็งลำแสง
-        const p = ccsArcRay(A, ccsBeaconGame.pl ??= new xo(new H(0, 1, 0), 0));
-        if (p) {
-          p.x = Math.max(-48, Math.min(48, p.x)); p.z = Math.max(-92, Math.min(4, p.z));
-          A.aimPt.lerp(p, Math.min(1, dt * 6));
-        }
-        const beamR = A.boost ? 4.2 : 6.5;
-        A.spot.target.position.copy(A.aimPt); A.spot.angle = Math.atan(beamR / A.lampPos.distanceTo(A.aimPt)) * 1.25;
-        A.spot.intensity = A.boost ? 1500 : 900;
-        const dir = A.aimPt.clone().sub(A.lampPos), len = dir.length();
-        A.cone.position.copy(A.lampPos); A.cone.lookAt(A.aimPt);
-        A.cone.scale.set(beamR, beamR, len);
-        A.cone.material.opacity = A.boost ? .14 : .09;
-        A.pool.position.set(A.aimPt.x, .35, A.aimPt.z); A.pool.scale.setScalar(beamR);
-        A.pool.material.opacity = (A.boost ? .3 : .2) + Math.sin(t * 6) * .02;
-        A.lampL.material.color.setHex(Math.sin(t * 3) > 0 ? 0xff4a3d : 0x5a1410);
-        A.lampR.material.color.setHex(Math.sin(t * 3 + 1.5) > 0 ? 0x3dff7a : 0x0f4a22);
-        for (const r of A.rocks) {
-          const lit = Math.hypot(r.x - A.aimPt.x, r.z - A.aimPt.z) < beamR + r.r;
-          r.foam.material.opacity = .12 + (lit ? .3 : 0) + Math.sin(t * 2 + r.x) * .05;
-        }
-        // เรือ
-        if (!A.done && (A.spawnT -= dt) <= 0 && A.ships.length < 2 + Math.floor(level * 3)) {
-          A.spawnT = 11 - level * 6 + Math.random() * 3;
-          A.ships.push(ccsBeaconShip(A, level));
-        }
-        for (let i = A.ships.length - 1; i >= 0; i--) {
-          const s = A.ships[i], g = s.g;
-          if (s.sink != null) {
-            s.sink += dt; g.position.y -= dt * .9; g.rotation.z += dt * .5;
-            if (s.sink > 2.5) { A.scene.remove(g); A.ships.splice(i, 1); }
-            continue;
-          }
-          if (s.dock != null) {
-            s.dock += dt; g.position.z += dt * 2; g.traverse((o) => o.material && (o.material.transparent = !0, o.material.opacity = Math.max(0, 1 - s.dock / 1.5)));
-            if (s.dock > 1.5) { A.scene.remove(g); A.ships.splice(i, 1); }
-            continue;
-          }
-          const d = Math.hypot(g.position.x - A.aimPt.x, g.position.z - A.aimPt.z);
-          s.lit = d < beamR;
-          if (s.lit) {
-            const want = Math.atan2(A.aimPt.x - g.position.x, A.aimPt.z - g.position.z);
-            let diff = ((want - s.yaw + Math.PI) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2) - Math.PI;
-            if (d > 1.2) s.yaw += diff * Math.min(1, dt * (A.boost ? 2.2 : 1.3));
-          } else s.yaw += Math.sin(t * .4 + s.ph) * dt * .08;
-          const sp = s.speed * (s.lit && A.boost ? 1.45 : 1);
-          g.position.x += Math.sin(s.yaw) * sp * dt; g.position.z += Math.cos(s.yaw) * sp * dt;
-          g.position.y = Math.sin(g.position.x * .09 + t * .9) * amp + Math.sin(g.position.z * .13 - t * 1.25 + g.position.x * .03) * amp * .8 + .1;
-          g.rotation.y = s.yaw; g.rotation.z = Math.sin(t * 1.7 + s.ph) * .06; g.rotation.x = Math.sin(t * 1.3 + s.ph) * .05;
-          s.light.material.color.setHex(s.lit ? 0xfff3b0 : 0xffb347);
-          s.halo.visible = s.lit;
-          const x = g.position.x, zz = g.position.z;
-          let crash = A.rocks.find((r) => Math.hypot(r.x - x, r.z - zz) < r.r * .85);
-          if (!crash && zz > 1.2 && zz < 4.4 && Math.abs(x) > 2.1 && Math.abs(x) < 16.8) crash = !0;
-          if (crash) {
-            s.sink = 0; A.lives--; ke("nope"); ccsArcBurst(A, g.position.clone().setY(.6), 0xe6f6ff, 26, 5, 1.2, .25, 7);
-            De("💥 เรือชนหิน! เหลือ " + Math.max(0, A.lives) + " ❤️", 1500);
-            continue;
-          }
-          if (zz > 1.2 && Math.abs(x) <= 2.1) { s.dock = 0; A.saved++; ke("coin"); De("⚓ เรือเข้าท่าแล้ว! " + A.saved + " ลำ", 1200); continue; }
-          if (Math.abs(x) > 60 || zz > 12 || zz < -110) { A.scene.remove(g); A.ships.splice(i, 1); A.lives--; ke("nope"); De("🌫️ เรือหลงทางในความมืด เหลือ " + Math.max(0, A.lives) + " ❤️", 1500); }
-        }
-        A.aim.style.display = "none";
-        A.status.textContent = "⚓ " + A.saved + " ลำ · " + "❤️".repeat(Math.max(0, A.lives)) + "🖤".repeat(Math.max(0, 3 - A.lives)) + " · ⏱ " + Math.floor(A.t) + " วิ";
-        if (!A.done && A.lives <= 0) {
-          const best = z.beaconBest ?? 0, nb = A.saved > best;
-          if (nb) z.beaconBest = A.saved;
-          const won = A.saved >= 5 && onWin?.(A.saved);
-          _t(z);
-          ccsArcFinish(A, A.saved >= 5 ? "🗼 ผู้ดูแลประภาคารตัวจริง!" : "คืนนี้ทะเลโหดมาก…", [
-            "นำเรือเข้าท่า <em>" + A.saved + "</em> ลำ" + (nb ? " · 🏆 สถิติใหม่!" : " · สถิติ " + best + " ลำ"),
-            won ? "ได้รางวัลวันนี้ 150💰" : A.saved >= 5 ? "วันนี้รับรางวัลไปแล้ว เล่นเอาสนุกได้" : "นำเข้าท่าให้ได้ 5 ลำเพื่อรับ 150💰 (วันละครั้ง)"],
-            ["เล่นอีกรอบ", () => ccsBeaconGame(onWin)]);
-        }
-      },
-    });
-  }
-  function ccsBeaconShip(A, level) {
-    const g = new J(), hullC = [0xc83a2e, 0x2a5fa8, 0xe6e0cf, 0x2f7a4c][Math.floor(Math.random() * 4)];
-    const hull = ccsArcMesh(g, new ee(1.4, .7, 3.6), ccsArcMat(hullC, .6), 0, .1, 0);
-    const bow = ccsArcMesh(g, new yt(.99, 1.4, 4), ccsArcMat(hullC, .6), 0, .1, 2.45); bow.rotation.set(Math.PI / 2, Math.PI / 4, 0); bow.scale.set(1, 1, .5);
-    ccsArcMesh(g, new ee(1, .8, 1.3), ccsArcMat(0xf4efe4, .6), 0, .85, -.5);
-    ccsArcMesh(g, new re(.05, .05, 2.4, 6), ccsArcMat(0x553b28, .7), 0, 1.6, .5);
-    const light = ccsArcMesh(g, new we(.3, 10, 8), new be({ color: 0xffb347, fog: !1 }), 0, 2.85, .5);
-    const glow = ccsArcMesh(g, new gt(1.1, 20), new be({ color: 0xffc870, transparent: !0, opacity: .35, blending: $i, depthWrite: !1, fog: !1 }), 0, 2.85, .5);
-    glow.onBeforeRender = (r, sc, cam) => glow.quaternion.copy(cam.quaternion).premultiply(g.quaternion.clone().invert());
-    ccsArcMesh(g, new we(.1, 8, 6), new be({ color: 0xff3b30 }), -.72, .55, .6);
-    ccsArcMesh(g, new we(.1, 8, 6), new be({ color: 0x34ff6a }), .72, .55, .6);
-    const halo = ccsArcMesh(g, new gt(2.4, 24), new be({ color: 0xfff6c8, transparent: !0, opacity: .18, blending: $i, depthWrite: !1 }), 0, .02, 0);
-    halo.rotation.x = -Math.PI / 2;
-    const first = !A.ships.length && !A.saved && A.lives === 3 && A.t < 5;
-    const x = first ? (Math.random() - .5) * 16 : (Math.random() - .5) * 80, zz = -80;
-    g.position.set(x, 0, zz);
-    const tx = first ? (Math.random() - .5) * 10 : (Math.random() - .5) * 70;
-    const yaw = Math.atan2(tx - x, 0 - zz);
-    A.scene.add(g);
-    return { g, yaw, speed: 2.4 + level * 2.2 + Math.random() * .6, light, halo, ph: Math.random() * 6 };
-  }
+  // 🗼 นำเรือเข้าฝั่ง: ย้ายไปไฟล์ 59i (v351 ทำใหม่)

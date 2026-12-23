@@ -292,8 +292,8 @@
     if (id !== 3) {
       // ที่รองแก้วไม้กลม (ตามภาพตัวอย่าง)
       for (const c of o.children) c.position.y += 0.022;
-      put(new re(0.15, 0.15, 0.022, 28), Ae(0xa9733f, 0.75), 0, 0.011, 0);
-      put(new re(0.125, 0.125, 0.002, 28), Ae(0xc28d57, 0.8), 0, 0.023, 0);
+      put(new re(0.15, 0.15, 0.022, 28), Ae(0xa9733f, 0.75), 0, 0.011, 0).name = "ccsCoaster";
+      put(new re(0.125, 0.125, 0.002, 28), Ae(0xc28d57, 0.8), 0, 0.023, 0).name = "ccsCoaster";
     }
     return (ccsCupCache.set(id, o), o.clone(true));
   }

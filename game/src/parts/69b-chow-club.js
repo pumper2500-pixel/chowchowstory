@@ -640,7 +640,7 @@
       chowTile("show","🏆","เวทีประกวด","แชมป์ "+c.cups+" ครั้ง")+
       chowTile("fish","🎣","ตกปลา",Object.keys(c.fish).length+"/"+T3.length+" ชนิด · "+clubTideText())+"</div>"+
       chowTile("reports","🧬","สมุดผลตรวจ DNA","ตรวจแล้ว "+n+"/"+dogs.length+" ตัว"+(n<dogs.length?" · ตรวจเพิ่มที่คลินิก":""))+"</section>";
-    chowPage("ชมรมเชาเชา",html,{tree:()=>chowTree(),album:()=>chowCollection(),family:chowFamily,show:chowShow,fish:clubFishing,reports:()=>chowLab(false)});
+    chowPage("ชมรมเชาเชา",html,{tree:()=>chowTree(),album:()=>chowCollection(),family:chowFamily,show:arenaHub,fish:clubFishing,reports:()=>chowLab(false)});
   }
   function chowClubButton(){
     const b=document.createElement("button");b.className="chip btn";b.id="chowClubBtn";

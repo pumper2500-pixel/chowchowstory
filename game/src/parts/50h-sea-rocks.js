@@ -9,79 +9,12 @@
     return l(l(l(h(xi, yi, zi), h(xi + 1, yi, zi), fx), l(h(xi, yi + 1, zi), h(xi + 1, yi + 1, zi), fx), fy),
              l(l(h(xi, yi, zi + 1), h(xi + 1, yi, zi + 1), fx), l(h(xi, yi + 1, zi + 1), h(xi + 1, yi + 1, zi + 1), fx), fy), fz);
   }
-  function ccsRockGeo(R, Hh, seed) {
-    const g = new we(1, GE ? 40 : 64, GE ? 26 : 40), p = g.getAttribute("position"), col = [];
-    const tops = [];
-    for (let i = 0; i < p.count; i++) {
-      const dx = p.getX(i), dy = p.getY(i), dz = p.getZ(i);
-      const n1 = ccsRockNoise3(dx * 1.5 + seed, dy * 1.5, dz * 1.5 - seed);
-      const n2 = ccsRockNoise3(dx * 3.7 - seed, dy * 3.7 + 2, dz * 3.7);
-      const n3 = ccsRockNoise3(dx * 9.1, dy * 9.1 - seed, dz * 9.1 + 4);
-      const r = 1 + .42 * (n1 - .5) + .16 * (n2 - .5) + .13 * (1 - Math.abs(2 * n3 - 1)) - .06;
-      let y = dy > 0 ? dy * Hh * r * (1 - .12 * dy) : dy * 3.2 * r;
-      // ชั้นหินเป็นขั้น ๆ เล็กน้อย + ฐานบานออกตรงระดับน้ำที่ถูกกัดเซาะ
-      if (y > .5) y += (Math.sin(y * 4.1 + n2 * 3) * .08);
-      const flare = 1 + .22 * (1 - Math.min(1, Math.max(0, (y + .6) / 2.2))) - .1 * Math.max(0, 1 - Math.abs(y - .4) / .7);
-      const x = dx * R * r * flare * (1 + .12 * Math.sin(seed * 3)), z = dz * R * r * flare * (1 - .1 * Math.sin(seed * 3));
-      p.setXYZ(i, x, y, z);
-      const t = .78 + .3 * n2 + .12 * n3;
-      col.push(.6 * t, .5 * t, .4 * t);
-      if (dy > .55 && n1 > .45) tops.push([x, y, z]);
-    }
-    g.setAttribute("color", new Fe(col, 3));
-    g.computeVertexNormals();
-    return { geo: g, tops };
-  }
-  function ccsRockMat() {
-    const m = new bt({ vertexColors: !0 });
-    m.onBeforeCompile = (shader) => {
-      shader.vertexShader = "varying vec3 rkP;\nvarying vec3 rkN;\nvarying float rkW;\n" + shader.vertexShader.replace("#include <begin_vertex>", "#include <begin_vertex>\nrkP=position;rkN=normal;rkW=(modelMatrix*vec4(position,1.)).y;");
-      shader.fragmentShader = `varying vec3 rkP;
-        varying vec3 rkN;
-        varying float rkW;
-        float rkH(vec3 p){p=fract(p*.1031);p+=dot(p,p.yzx+33.33);return fract((p.x+p.y)*p.z);}
-        float rkV(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
-          return mix(mix(mix(rkH(i),rkH(i+vec3(1,0,0)),f.x),mix(rkH(i+vec3(0,1,0)),rkH(i+vec3(1,1,0)),f.x),f.y),
-                     mix(mix(rkH(i+vec3(0,0,1)),rkH(i+vec3(1,0,1)),f.x),mix(rkH(i+vec3(0,1,1)),rkH(i+vec3(1,1,1)),f.x),f.y),f.z);}
-        ` + shader.fragmentShader.replace("#include <color_fragment>", `#include <color_fragment>
-          vec3 n=normalize(rkN);
-          float w=rkV(rkP*vec3(1.6,.7,1.6)), f=rkV(rkP*vec3(.6,3.2,.6)+w);
-          float layer=rkP.y*(1.3+.9*rkV(rkP*vec3(.2,0.,.2)))+rkV(rkP*.35)*2.6+rkV(rkP*1.3)*.4, lid=floor(layer), lf=fract(layer);
-          float tone=rkH(vec3(lid*7.3,lid*1.7,3.1));
-          float groove=smoothstep(.0,.1,lf)*smoothstep(1.,.88,lf);
-          float crack=smoothstep(.07,0.,abs(rkV(rkP*vec3(1.4,.3,1.4))-.5))*smoothstep(.4,.7,rkV(rkP*.8+3.));
-          diffuseColor.rgb*=mix(vec3(1.02,.9,.76),vec3(.8,.6,.45),tone)*(.86+.14*groove)*(1.-.22*crack)*(.66+.55*w)*(.75+.35*smoothstep(.2,.55,f));
-          diffuseColor.rgb*=mix(1.,.52,smoothstep(-.05,-.6,n.y));
-          float wet=1.-smoothstep(.15,1.5,rkP.y+w*.5);
-          diffuseColor.rgb*=mix(vec3(1.),vec3(.3,.31,.26),wet);
-          diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.07,.11,.05),wet*smoothstep(.5,.75,f)*.65);
-          diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.86,.85,.78),smoothstep(.2,.5,n.y)*smoothstep(.7,.95,rkV(rkP*5.))*.3*(1.-wet));
-          diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.78,.66,.42)*.85,smoothstep(.15,2.6,-.12-rkW));   // v273: ส่วนใต้น้ำกลืนเป็นพื้นทราย`);
-    };
-    return m;
-  }
   function ccsSeaRocks() {
-    const mat = ccsRockMat(), leaf = new bt({ vertexColors: !0 }), tint = new ae();
     for (const def of CCS_SEA_ROCKS) {
       const g = new J();
       g.position.set(def.x, Ph, def.z);
       g.rotation.y = def.rot;
-      const { geo, tops } = ccsRockGeo(def.r, def.h, def.seed);
-      const rock = new R(geo, mat);
-      rock.castShadow = !0; rock.receiveShadow = !0;
-      g.add(rock);
-      // พุ่มไม้/หญ้าบนยอดหิน
-      tops.sort((a, b) => b[1] - a[1]);
-      const picks = tops.filter((_, i) => i % Math.max(1, Math.floor(tops.length / 5)) === 0).slice(0, 5);
-      const bush = new di(ccsCanopyGeo(), leaf, picks.length), tr = new J();
-      picks.forEach(([x, y, z], i) => {
-        const s = (i === 0 ? .95 : .45 + .3 * Math.sin(i * 7.7) ** 2) * def.r / 3.4;
-        tr.position.set(x * .9, y + s * .25, z * .9); tr.scale.set(s, s * (i === 0 ? 1.1 : .75), s); tr.rotation.set(0, i * 2.1, 0); tr.updateMatrix();
-        bush.setMatrixAt(i, tr.matrix);
-        bush.setColorAt(i, tint.setHSL(.25 + .03 * i, .5, i === 0 ? .2 : .26));
-      });
-      bush.computeBoundingSphere();
-      g.add(bush);
+      isleSeaRock(def, g);   // v351: หินจริงละเอียด (ไฟล์ 50i)
       K.add(g);
       pt.push({ x: def.x, z: def.z, hw: def.r * .95, hd: def.r * .95 });
       ccsSeaRockList.push({ def, g });

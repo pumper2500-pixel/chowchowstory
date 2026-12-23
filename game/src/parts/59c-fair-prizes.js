@@ -292,33 +292,34 @@
   // ห่วงยางเรืองแสง: แผงสีพาสเทลรุ้ง 8 แผง รอยต่อขาว จุกเติมลม แผ่นรอยเท้า แสงออโรราไหลวนรอบห่วง
   function fairRingParts() {
     return fairPrizeCache.ring ??= (() => {
-      const geo = new vt(.52, .125, 16, 80);
+      // v351: ไม่มีแถบขาวคั่นแผง — สีไล่ต่อเนื่องทั้งวง ไฟเรืองจากข้างใน แสงฟุ้งนุ่มรอบห่วง และแสงสะท้อนบนผิวน้ำ
+      const geo = new vt(.52, .125, 40, 192);
       geo.rotateX(-Math.PI / 2);
-      const pal = [0xc8b4ff, 0xffb6d8, 0xffcfae, 0xfff1a4, 0xbdf2c6, 0xa6e3ff, 0xb5c2ff, 0xe5b6ff].map((h) => new ae(h)), wht = new ae(0xffffff), c = new ae(), uv = geo.attributes.uv, cols = [];
-      for (let i = 0; i < uv.count; i++) {
-        const u = uv.getX(i) * 8, p = Math.floor(u) % 8, fr = u - Math.floor(u);
-        c.copy(pal[p]);
-        if (fr < .03 || fr > .97) c.lerp(wht, .6);
-        cols.push(c.r, c.g, c.b);
-      }
-      geo.setAttribute("color", new Fe(cols, 3));
-      const data = new Uint8Array(64 * 4), t = new ae();
-      for (let i = 0; i < 64; i++) {
-        t.setHSL((.47 + .38 * (.5 + .5 * Math.sin(i / 64 * Math.PI * 2 * 2))) % 1, .9, .62);
-        data.set([t.r * 255, t.g * 255, t.b * 255, 255], i * 4);
-      }
-      const tex = new Hs(data, 64, 1);
-      tex.wrapS = gn; tex.magFilter = tex.minFilter = Bn; tex.colorSpace = Ye; tex.needsUpdate = true;
-      geo.setAttribute("rgbGlow", new Fe(new Float32Array(uv.count * 3), 3));   // v329: แสง RGB ต่อจุด (10 แบบ)
-      const mat = new X({ vertexColors: true, roughness: .25 });
+      const n = geo.attributes.uv.count, glow = new Je(new Float32Array(n * 3), 3);
+      geo.setAttribute("rgbGlow", glow);
+      const lit = { value: 1 };
+      const mat = new X({ color: 0xf4f1f6, roughness: .22 });
       mat.onBeforeCompile = (sh) => {
+        sh.uniforms.uLit = lit;
         sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nattribute vec3 rgbGlow; varying vec3 vRgbG;").replace("#include <begin_vertex>", "#include <begin_vertex>\nvRgbG = rgbGlow;");
-        sh.fragmentShader = sh.fragmentShader.replace("#include <common>", "#include <common>\nvarying vec3 vRgbG;").replace("#include <emissivemap_fragment>", "#include <emissivemap_fragment>\ntotalEmissiveRadiance += vRgbG;");
+        sh.fragmentShader = sh.fragmentShader.replace("#include <common>", "#include <common>\nvarying vec3 vRgbG; uniform float uLit;")
+          .replace("#include <color_fragment>", "#include <color_fragment>\n{ vec3 g = vRgbG / max(max(vRgbG.r, max(vRgbG.g, vRgbG.b)), .02); diffuseColor.rgb *= mix(vec3(.42), g, .86) * .62; }")
+          .replace("#include <emissivemap_fragment>", "#include <emissivemap_fragment>\n{ float f = clamp(dot(normal, normalize(vViewPosition)), 0., 1.); totalEmissiveRadiance += vRgbG * uLit * (.34 + .95 * f * f) + vRgbG * vRgbG * uLit * pow(f, 6.) * .55; }");
       };
-      mat.customProgramCacheKey = () => "ringRgb329";
+      mat.customProgramCacheKey = () => "ringRgb351";
       const extra = new J();
-      const halo = new R(fairGeo("ringHalo", () => new vt(.52, .165, 10, 48).rotateX(-Math.PI / 2)), new be({ map: tex, transparent: true, opacity: .2, blending: $i, depthWrite: false }));
-      halo.renderOrder = 3; halo.visible = false; extra.add(halo);   // v330: ไม่ใช้วงแสงซ้อน
+      // แสงฟุ้งรอบห่วง (จางเป็นศูนย์ที่ขอบ จึงไม่เห็นเป็นวงซ้อน)
+      const hg = new vt(.52, .30, 20, 96).rotateX(-Math.PI / 2); hg.setAttribute("rgbGlow", new Je(new Float32Array(hg.attributes.uv.count * 3), 3));
+      const gm = (fs, vs = "") => new Qt({ transparent: true, depthWrite: false, blending: $i, side: Ke, uniforms: { uLit: lit, uT: { value: 0 } },
+        vertexShader: "attribute vec3 rgbGlow;varying vec3 c;varying vec2 p;varying float f;void main(){c=rgbGlow;p=position.xz;vec4 e=modelViewMatrix*vec4(position,1.);f=clamp(dot(normalize(normalMatrix*normal),normalize(-e.xyz)),0.,1.);gl_Position=projectionMatrix*e;}",
+        fragmentShader: "uniform float uLit,uT;varying vec3 c;varying vec2 p;varying float f;void main(){" + fs + "\n#include <colorspace_fragment>\n}" });
+      const halo = new R(hg, gm("gl_FragColor=vec4(c*uLit*pow(f,4.2)*.13,1.);")); halo.renderOrder = 6; extra.add(halo);
+      const wg = new qe(), wp = [], wu = [], wi3 = [];
+      for (let r = 0; r <= 14; r++) for (let q = 0; q <= 96; q++) { const an = q / 96 * Math.PI * 2, R1 = .02 + 1.73 * r / 14; wp.push(Math.cos(an) * R1, 0, Math.sin(an) * R1); wu.push(q / 96, r / 14); if (r && q) { const e = r * 97 + q; wi3.push(e - 98, e - 1, e - 97, e - 97, e - 1, e); } }
+      wg.setAttribute("position", new Fe(wp, 3)); wg.setAttribute("uv", new Fe(wu, 2)); wg.setAttribute("normal", new Fe(wp.map((_v, k) => (k % 3 === 1 ? 1 : 0)), 3)); wg.setIndex(wi3);
+      wg.setAttribute("rgbGlow", new Je(new Float32Array(wg.attributes.uv.count * 3), 3));
+      const pool = new R(wg, gm("float r=length(p),a=atan(p.y,p.x);float w=.72+.28*smoothstep(.25,.7,r)*sin(r*26.-uT*3.+2.*sin(a*5.+uT))*sin(a*9.-uT*1.3);float k=(r<.52?smoothstep(.0,.52,r):exp(-(r-.52)*3.1))*smoothstep(1.75,1.1,r);gl_FragColor=vec4(c*uLit*k*w*.34*clamp(uLit*1.1-.62,.16,1.4),1.);"));
+      pool.renderOrder = 3; pool.position.y = -.07; extra.add(pool);
       const grey = new X({ color: 0xd9dde4, roughness: .35, metalness: .3 }), cap = new X({ color: 0x9aa6b8, roughness: .3, metalness: .5 });
       const a = -.65, vx = Math.cos(a) * .575, vz = Math.sin(a) * .575;
       const v1 = new R(new re(.03, .036, .03, 14), grey); v1.position.set(vx, .105, vz); v1.rotation.set(Math.sin(a) * .7, 0, -Math.cos(a) * .7); extra.add(v1);
@@ -328,7 +329,7 @@
       patch.position.set(px, .123, pz); patch.quaternion.copy(top); extra.add(patch);
       fairPaw(extra, new X({ color: 0xf0a43a, roughness: .55 }), new H(px - .008, .127, pz + .008), top, .015, .003);
       extra.traverse((o) => { o.userData.noOcc = o.userData.noCull = true; });
-      return { geo, mat, tex, extra, halo };
+      return { geo, mat, extra, halo, pool, lit };
     })();
   }
   function fairRingLook(tube, on) {
@@ -349,14 +350,26 @@
   function fairRingFx(P, time) {
     const g = P.geo.attributes.rgbGlow, uv = P.geo.attributes.uv, cfg = typeof ccsRgbCfg == "function" ? ccsRgbCfg("ring") : null;
     if (!g || !cfg) return;
-    const a = g.array, c = new ae();
-    for (let i = 0; i < uv.count; i++) {
-      ccsRgbAt(cfg.fx, uv.getX(i) % 1, 8, time, cfg.col, c, .25);
-      a[i * 3] = c.r * .62; a[i * 3 + 1] = c.g * .62; a[i * 3 + 2] = c.b * .62;
-    }
-    g.needsUpdate = true;
-    P.halo.visible = false;   // v330: วงแสงรอบนอกดูเป็นขอบซ้อนอีกวง → เอาออก ใช้แสงเรืองจากตัวห่วงอย่างเดียว
+    // คำนวณ 96 จุดรอบวง แล้วเกลี่ยให้เนียน (ไม่เห็นเป็นแผง ๆ)
+    const N = 96, S = P.smp ??= new Float32Array(N * 3), B = P.blr ??= new Float32Array(N * 3), c = new ae();
+    for (let i = 0; i < N; i++) { ccsRgbAt(cfg.fx, i / N, /wave|gradient|comet|meteor|ice/.test(cfg.fx) ? N : 16, time, cfg.col, c, .25); S[i * 3] = c.r; S[i * 3 + 1] = c.g; S[i * 3 + 2] = c.b; }
+    for (let i = 0; i < N; i++) for (let k = 0; k < 3; k++) { let v = 0; for (let q = -5; q <= 5; q++) v += S[((i + q + N) % N) * 3 + k] * RING_W[q + 5]; B[i * 3 + k] = v; }
+    for (let i = 0; i < N; i++) { const r = B[i * 3], q = B[i * 3 + 1], b = B[i * 3 + 2], l = (r + q + b) / 3; for (let k = 0; k < 3; k++) B[i * 3 + k] = Math.max(0, l + (B[i * 3 + k] - l) * 1.18); }   // สีอิ่มขึ้น
+    const put = (geo, ang) => {
+      const at = geo.attributes.rgbGlow, A = at.array, U = geo.attributes.uv, Ps2 = geo.attributes.position;
+      for (let i = 0; i < at.count; i++) {
+        let u = ang ? Math.atan2(-Ps2.getZ(i), Ps2.getX(i)) / (Math.PI * 2) : U.getX(i); u = (u - Math.floor(u)) * N;
+        const p = Math.floor(u) % N, w = u - Math.floor(u), n = (p + 1) % N;
+        for (let k = 0; k < 3; k++) A[i * 3 + k] = B[p * 3 + k] * (1 - w) + B[n * 3 + k] * w;
+      }
+      at.needsUpdate = true;
+    };
+    put(P.geo); put(P.halo.geometry); put(P.pool.geometry, 1);
+    const night = 1 - h0.daylight.value;
+    P.lit.value = .74 + .74 * night + .25 * h0.rain.value; P.halo.material.uniforms.uT.value = P.pool.material.uniforms.uT.value = time;
+    P.halo.material.uniforms.uLit = P.pool.material.uniforms.uLit = P.lit;
   }
+  var RING_W = [.02, .045, .08, .12, .155, .16, .155, .12, .08, .045, .02];
   function fairRingDemo() {
     const P = fairRingParts(), g = new J(), m = new R(P.geo, P.mat);
     m.add(P.extra.clone()); g.add(m); return g;

@@ -712,6 +712,7 @@
     F.bl < 0 && ((F.bk = 0.17), (F.bl = Math.random() < 0.2 ? 0.28 : 2.2 + Math.random() * 4.5));
     let bl = 0;
     F.bk > 0 && ((F.bk -= e), (bl = Math.sin(Math.min(1, Math.max(0, 1 - F.bk / 0.17)) * Math.PI)));
+    { const ed = ccsEyeDrip351(n, e); ed > bl && (bl = ed); }   // v351: ฝนหยดเข้าตา
     let sq = w === "happy" || w === "roll" || w === "bellyup" ? 0.5 : w === "yawn" ? chowYawn(a.t).blink : w === "stretch" ? (a.t > 0.35 && a.t < 1.5 ? 0.85 : 0.2) : w === "howl" ? (a.t > 0.6 && a.t < 3.6 ? 0.7 : 0) : w === "beg" || w === "paw" || w === "groom" || w === "sad" ? 0.3 : w === "avert" ? 0.4 : w === "eat" || w === "drink" || w === "dig" || w === "eatfloor" ? 0.22 : w === "chewtoy" ? 0.3 : w === "bark" ? 0.12 : 0,
       tg = sleep ? 1 : w === "chin" ? Math.max(bl, 0.3 + 0.62 * chowEase(0.8, 4.5, a.t) - 0.4 * Math.max(0, Math.sin(a.t * 0.61 + 1.3)) ** 6) : Math.max(bl, sq);   // v336: คางเกย ตาปรือค่อย ๆ ปิด ลืมตาขึ้นนิดเป็นพัก
     ((F.lid += (tg - F.lid) * Math.min(1, e * (bl > 0.05 ? 45 : sleep || w === "chin" ? 2.5 : 9))), (u.uBlink.value = F.lid));

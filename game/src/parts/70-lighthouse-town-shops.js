@@ -44,84 +44,72 @@
     return m;
   }
   var ccsLH = { g: null, beam: null, glow: null, lampM: null, t: 0 };
+  // v351: พื้นเกาะละเอียด ทราย/หญ้า/หินเป็นภาพถ่ายจริง ก้อนหินผุกร่อน พุ่มใบไม้ กอหญ้าไหวลม · เงาหอประภาคารและบ้านคำนวณไว้ล่วงหน้า
   function ccsBuildLightShore(group) {
-    const positions=[],colors=[],indices=[],segments=112, rows=40;
-    const tint=new ae(), dry=new ae(0xeac78f), wet=new ae(0x967855), grass=new ae(0x718d3e);
-    for(let row=0;row<=rows+2;row++){
-      for(let k=0;k<segments;k++){
-        const angle=k*2*Math.PI/segments, edge=ccsIslandRadius(angle);
-        const r=row<=rows ? edge*row/rows : edge+(row-rows)*1.35;
-        const x=r*Math.cos(angle), z=r*Math.sin(angle);
-        const y=row<=rows ? ccsIslandHeight(r,angle) : row===rows+1 ? -1.35 : -8;
-        positions.push(x,y,z);
-        const patch=.42*Math.sin(3*x+z)*Math.cos(z*2)+.27*Math.cos(x-3*z);
-        const trail=ccsOceanSmooth(.45,.93,Math.abs(x-.32*Math.sin(z)))*ccsOceanSmooth(0,1,-z);
-        const green=ccsOceanSmooth(.57,1.17,y+.32*patch)*(z<0 ? trail : 1);
-        tint.copy(wet).lerp(dry,ccsOceanSmooth(.02,.48,y)).lerp(grass,green).multiplyScalar(.93+.17*patch);
-        colors.push(tint.r,tint.g,tint.b);
-        const v=row*segments+k, next=row*segments+(k+1)%segments;
-        if(row>0)indices.push(v-segments,next-segments,v,v,next-segments,next);
-      }
+    isleInit();
+    const S=360,Rn=150,U=14,pos=[],ag=[],v0=[],v1=[],idx=[],N3=ccsRockNoise3,sm=ccsOceanSmooth;
+    const dirs=[];for(let k=0;k<8;k++){const a=(k+.5)/8*Math.PI;dirs.push(new H(.12,Math.sin(a)*.86,-Math.cos(a)+.5*Math.sin(a)).normalize());}
+    // เงา: หอ (กระบอกเรียว) + บ้าน (กล่อง)
+    const occ=(x,y,z,d)=>{
+      let hit=0;const A=d.x*d.x+d.z*d.z,B=x*d.x+z*d.z,t=-B/A;
+      if(t>0){const yy=y+d.y*t-1.52,q=Math.sqrt(Math.max(0,x*x+z*z-B*B/A));if(yy<15.5){const r=yy<.9?2.5:yy<11.2?1.98-.071*(yy-.9):1.9;hit=Math.max(hit,1-sm(r-.12-.02*t,r+.12+.02*t,q));}}
+      let t0=0,t1=99;const lo=[-5.6,1.4,-1.9],hi=[-2.1,4.9,1.4],o=[x,y,z],D=[d.x,d.y,d.z];
+      for(let k=0;k<3;k++){const a=(lo[k]-o[k])/(D[k]||1e-6),b=(hi[k]-o[k])/(D[k]||1e-6);t0=Math.max(t0,Math.min(a,b));t1=Math.min(t1,Math.max(a,b));}
+      if(t1>t0&&t0>.02)hit=Math.max(hit,sm(0,.35,t1-t0));
+      return hit;
+    };
+    const green=(x,y,z)=>{const p=N3(x*.8+3,1,z*.8)*.7+N3(x*2.6,4,z*2.6)*.3-.5,trail=sm(.55,1.15,Math.abs(x-.32*Math.sin(z)));return sm(.62,1.25,y+.85*p)*(z<0?trail:1);};
+    for(let row=0;row<=Rn+U;row++)for(let k=0;k<S;k++){
+      const angle=k*2*Math.PI/S,edge=ccsIslandRadius(angle),u=(row-Rn)/U;
+      const r=row<=Rn?edge*Math.pow(row/Rn,.85):edge+u*u*6+u*1.2,x=r*Math.cos(angle),z=r*Math.sin(angle);
+      let y=row<=Rn?ccsIslandHeight(r,angle):ccsIslandHeight(edge,angle)-u*2.2-u*u*6;
+      const g=row<=Rn?green(x,y,z):0;
+      y+=(.055*(N3(x*1.6,0,z*1.6)-.5)+.03*(N3(x*5,2,z*5)-.5)+g*.05*(N3(x*9,2,z*9)-.4))*(r>2.7?1:0);
+      pos.push(x,y,z);
+      const ht=Math.max(0,Math.hypot(x+3.8,z+.6)-1.6),cont=Math.min(sm(2.2,4.0,r)*.55+.45,sm(.1,1.6,ht)*.5+.5);
+      ag.push(cont*255,g*255);
+      for(let q=0;q<8;q++)(q<4?v0:v1).push(255*(1-occ(x,y+.03,z,dirs[q])));
+      if(row>0){const v=row*S+k,n=row*S+(k+1)%S;idx.push(v-S,n-S,v,v,n-S,n);}
     }
     const terrain=new qe();
-    terrain.setAttribute("position",new Fe(positions,3));
-    terrain.setAttribute("color",new Fe(colors,3));
-    terrain.setIndex(indices);
-    terrain.computeVertexNormals();
-    const shore=new R(terrain,new X({vertexColors:true,roughness:1}));
-    shore.material.onBeforeCompile=shader=>{
-      shader.vertexShader="varying vec3 islandP;\n"+shader.vertexShader.replace("#include <begin_vertex>","#include <begin_vertex>\nislandP=position;");
-      shader.fragmentShader="varying vec3 islandP;\n"+shader.fragmentShader.replace("#include <color_fragment>",`#include <color_fragment>
-        vec2 p=islandP.xz;
-        float detail=1.-smoothstep(.035,.19,length(fwidth(p)));
-        float grit=fract(sin(dot(floor(p*93.+sin(p.yx*51.)*1.3),vec2(17.1,91.7)))*14231.);
-        float fleck=sin(p.x*16.+sin(p.y*7.))*cos(11.*p.y+p.x*5.);
-        diffuseColor.rgb*=1.+detail*(.15*(grit-.5)+.085*fleck);
-      `);
-    };
-    shore.receiveShadow=true;
-    group.add(shore);
-
-    // Small groups of weathered outcrops leave open approaches between them.
-    const stone=new Ps(1,2), points=stone.attributes.position;
-    for(let k=0;k<points.count;k++){
-      const x=points.getX(k), y=points.getY(k), z=points.getZ(k);
-      const scale=1+.14*Math.sin(5*x+3*z)*Math.cos(4*y-z)+.07*Math.sin(10*z+y);
-      points.setXYZ(k,x*scale,Math.min(.76,y)*scale,z*scale);
-    }
-    stone.computeVertexNormals();
-    const rocks=new di(stone,new X({roughness:.9}),48);
-    const pose=new J();
+    terrain.setAttribute("position",new Fe(pos,3));terrain.setAttribute("ag",new Je(new Uint8Array(ag),2,true));
+    terrain.setAttribute("v0",new Je(new Uint8Array(v0),4,true));terrain.setAttribute("v1",new Je(new Uint8Array(v1),4,true));
+    terrain.setIndex(idx);terrain.computeVertexNormals();
+    const shore=new R(terrain,isleMat("shore"));shore.receiveShadow=true;shore.name="isleShore";group.add(shore);
+    // โขดหินริมน้ำ 48 ก้อน (ตำแหน่ง/ขนาดชนเดิม)
+    const mat=isleMat("rock"),pose=new J(),sets=[[],[],[],[]],tint=new ae();
     for(let k=0;k<48;k++){
       const angle=[-2.85,-2.1,-.58,.28,1.03,2.52][Math.floor(k/8)]+.17*Math.sin(k*7.5);
-      const size=k%8===0 ? 1.04 : .16+.46*Math.sin(13*k)**2;
-      const r=ccsIslandRadius(angle)-.46+Math.cos(k*2.3)*.92;
-      const x=r*Math.cos(angle), z=r*Math.sin(angle);
-      pose.position.set(x,ccsIslandHeight(r,angle)-.18,z);
-      pose.scale.set(size*1.22,size*.86,size);
-      pose.rotation.set(.24*Math.sin(k),k*2.4,.36*Math.cos(k));
-      pose.updateMatrix();
-      rocks.setMatrixAt(k,pose.matrix);
-      rocks.setColorAt(k,tint.setHex([0x928475,0x655e53,0xb1a087,0x837465][k%4]).multiplyScalar(r>ccsIslandRadius(angle)?.58:1));
+      const size=k%8===0?1.04:.16+.46*Math.sin(13*k)**2;
+      const r=ccsIslandRadius(angle)-.46+Math.cos(k*2.3)*.92,x=r*Math.cos(angle),z=r*Math.sin(angle);
+      pose.position.set(x,ccsIslandHeight(r,angle)-.10*size,z);pose.scale.set(size*1.22,size*.92,size);pose.rotation.set(.24*Math.sin(k),k*2.4,.36*Math.cos(k));pose.updateMatrix();
+      sets[k%4].push(pose.matrix.clone());
       if(size>.54)pt.push({x:41+x,z:Rt+94+z,hw:size*.73,hd:size*.67});
+      for(let q=0;q<5;q++){   // เศษหินรอบก้อนใหญ่
+        const a=k*1.3+q*1.9,d=size*(1.05+.7*N3(k,q,1)),X0=x+Math.cos(a)*d,Z0=z+Math.sin(a)*d,s=.05+.13*N3(k,q,7)**2*1.6,A=Math.atan2(Z0,X0),R1=Math.hypot(X0,Z0);
+        if(Math.abs(X0)<1.2&&Z0<0)continue;
+        pose.position.set(X0,(R1<ccsIslandRadius(A)?ccsIslandHeight(R1,A):.0)-.02,Z0);pose.scale.set(s*1.2,s*.8,s);pose.rotation.set(a,a*2,q);pose.updateMatrix();sets[(k+q)%4].push(pose.matrix.clone());
+      }
     }
-    rocks.computeBoundingSphere();
-    rocks.receiveShadow=true;
-    group.add(rocks);
-    const shrubs=new di(new we(1,7,5),new X({roughness:1}),150);
-    for(let k=0;k<150;k++){
-      const angle=[-2.8,-2.12,-.58,.37,2.4][k%5]+.25*Math.sin(34*k);
-      const r=4.9+.82*Math.cos(k*2.7);
-      const size=.13+.23*Math.sin(k*7.3)**2;
-      pose.position.set(r*Math.cos(angle),ccsIslandHeight(r,angle)+size*.26,r*Math.sin(angle));
-      pose.scale.set(size*1.25,size*.78,size);
-      pose.rotation.set(.22,k,.31);
-      pose.updateMatrix();
-      shrubs.setMatrixAt(k,pose.matrix);
-      shrubs.setColorAt(k,tint.setHex([0x51642a,0x73913e,0x9ca645,0x456132][k%4]));
+    sets.forEach((L,q)=>{const im=new di(isleBoulder(31+q*9,40,{sharp:9+q*2,planes:13+q*2,strata:q%2?1.6:0}),mat,L.length);L.forEach((m,k)=>im.setMatrixAt(k,m));im.computeBoundingSphere();im.castShadow=im.receiveShadow=true;group.add(im);});
+    // พุ่มไม้ 5 หย่อม + กอหญ้า
+    const near=isleLeafMat(!1,.8),B=[[],[],[]];
+    for(let k=0;k<64;k++){
+      const angle=[-2.8,-2.12,-.62,.37,2.4][k%5]+.26*Math.sin(34*k),r=4.9+.86*Math.cos(k*2.7),x=r*Math.cos(angle),z=r*Math.sin(angle),s=.26+.44*Math.sin(k*7.3)**2;
+      if(Math.abs(x)<1.35&&z<0||x>-6&&x<-3.3&&z<-2.6)continue;
+      pose.position.set(x,ccsIslandHeight(r,angle)-.05,z);pose.rotation.set(.1*Math.sin(k),k*2.4,.1*Math.cos(k*3));pose.scale.set(s*1.15,s*(.8+.5*N3(k,1,1)),s);pose.updateMatrix();B[k%3].push([pose.matrix.clone(),k]);
     }
-    shrubs.computeBoundingSphere();
-    group.add(shrubs);
+    B.forEach((L,q)=>{const im=new di(isleCrown(61+q*7,58,q===1?"tree":"bush"),near,L.length);L.forEach(([m,k],i)=>{im.setMatrixAt(i,m);const a=N3(k*1.7,q,2);im.setColorAt(i,tint.setRGB(.70+.34*a,.80+.22*a,.62+.2*(1-a)));});im.computeBoundingSphere();im.castShadow=im.receiveShadow=true;group.add(im);});
+    const T=[],R0=isleRnd(12);
+    for(let i=0;i<26000&&T.length<2600;i++){
+      const a=R0()*6.2832,r=2.8+6*Math.sqrt(R0()),x=r*Math.cos(a),z=r*Math.sin(a);if(r>ccsIslandRadius(a)-.7)continue;
+      const y=ccsIslandHeight(r,a),g=green(x,y,z);if(R0()>g*g*(.25+1.1*N3(x*1.3,7,z*1.3)))continue;
+      if(x>-5.9&&x<-1.7&&z>-4.2&&z<1.7)continue;if(x>2.3&&x<5.1&&z>-5.6&&z<-3)continue;if(Math.abs(x)<.95&&z<0)continue;
+      T.push([x,y,z]);
+    }
+    const tuft=new di(isleTuft(),near,T.length);
+    T.forEach(([x,y,z],i)=>{const s=.13+.20*R0()**2+(N3(x*2,3,z*2)>.68?.12:0);pose.position.set(x,y-.02,z);pose.rotation.set((R0()-.5)*.3,R0()*6.28,(R0()-.5)*.3);pose.scale.set(s*1.1,s*(.9+.5*R0()),s*1.1);pose.updateMatrix();tuft.setMatrixAt(i,pose.matrix);const w=R0();tuft.setColorAt(i,tint.setRGB(1.0+.35*w,1.05+.12*w,.72+.2*w));});
+    tuft.computeBoundingSphere();tuft.receiveShadow=true;group.add(tuft);
   }
   let ccsLookout=null;
   function ccsLookoutExit(){
@@ -167,12 +155,12 @@
     const {tower,lamp,windowMat,focalHeight} = ccsLighthouseTower();
     tower.rotation.y = Math.PI;
     tower.position.y = 1.52;
-    const wood=new X({color:0x875c37,roughness:.91});
-    const rope=new X({color:0xdac49b,roughness:1});
-    const bronze=new X({color:0x443529,roughness:.55,metalness:.45});
+    const wood=wxMat("wood",0x8d6a49);
+    const rope=wxMat("rope",0xcdb187);
+    const bronze=wxMat("metal",0x3a332c,{box:false});
     const lantern=new X({color:0xffdd9a,emissive:0xffa238});
-    const post=new re(.058,.079,.84,9);
-    const slab=new ee(1.55,.085,.41);
+    const post=new re(.058,.079,.84,20);
+    const slab=new ee(1.55,.085,.395);
     const last=[null,null];
     for(let k=0;k<10;k++){
       const distance=3.27+k*.42;
@@ -249,7 +237,7 @@
     if (!ccsLH.g) return;
     const sun = Math.sin((j.time-.25)*Math.PI*2);
     const night = 1-ccsWhEase((sun+.19)/.37);
-    const mist = Math.max(Math.max(0, co.cur.o-.27)*.71, co.cur.r*.79);
+    const mist = Math.max(Math.max(0, co.cur.o-.55)*.9, co.cur.r*.79);   // v351: กลางวันฟ้าใสมีเมฆ ไม่เห็นลำแสงลอยค้าง
     const active = Math.max(night, mist*.52);
     ccsLH.t += i;
     ccsLH.beam.rotation.y = ccsLH.t*.51;
@@ -1546,6 +1534,7 @@
   function Sd(i) {
     (_r.length && (Se && Se !== i && K.remove(Se.group), i && K.add(i.group)),
       (Se = i),
+      i && i === Rn && ccsSafe(arCaseSync),
       document.body.classList.toggle("indoors", !!i),
       (qE = 0));
     Pr.forEach((companion,index)=>{
@@ -2587,7 +2576,7 @@
         .multiplyScalar(1 - 0.28 * a),
       h0.top.value.lerp(oa.setHex(2324708), 0.4 * CL * c).lerp(oa.setHex(11125980), 0.45 * (1 - CL) * c),
       h0.bottom.value.lerp(oa.setHex(11131875), 0.22 * CL * c).lerp(oa.setHex(14211296), 0.5 * (1 - CL) * c),
-      K.fog.color.copy(h0.bottom.value),
+      K.fog.color.copy(h0.bottom.value).lerp(oa.setHex(0x7f858b), .55 * r * c),   // v351: หมอกฝนสีเดียวกับฟ้าครึ้ม (ตึก/ประภาคารไกลไม่ลอยเป็นแผ่นขาว)
       (K.fog.near = 45 + 70 * CL - 30 * a),
       (K.fog.far = 170 + 170 * CL - 100 * a),
       ccsHaze.value = 0.62 - 0.46 * CL + 0.3 * a,
@@ -2722,9 +2711,10 @@
         const dt=Math.min(.05,Math.max(.001,(i-H6)*.001));H6=i;
         ringFrame(dt);requestAnimationFrame(U4);return;
       }
+      if(ccsArc?.solo&&ccsArc.ready){H6=i;ccsArcFrame();requestAnimationFrame(U4);return}   // v351: อยู่ในอารีน่า ไม่ต้องคำนวณเมืองซ้อน
       U4b(i);
     } catch (e) {
-      if(ringRun)ringExit();
+      if(ringRun)ringExit();if(ccsArc?.solo)ccsArcEnd();
       ((window.__ccsLastErr = String(e?.stack || e).slice(0, 600)), console.error("[ccs loop]", e));
       try {
         localStorage.setItem("ccs-lastErr", new Date().toISOString() + " " + window.__ccsLastErr);
@@ -3245,6 +3235,7 @@
   let cityShadowAt=-Infinity;const cityLastP=new H();
   function cityDraw(){
     if(ccsArcFrame())return;
+    ccsSafe(folGroveTick);ccsSafe(grTick);ccsSafe(homeTick);
     if(ccsBzCover())return;   // v350: หน้าร้าน/ตู้เสื้อผ้าเต็มจอบังเมืองหมด → ไม่วาดเมืองซ้อนข้างใต้ การ์ดจอเหลือไปวาดโมเดลที่ดูอยู่
     const shadow=dn.shadowMap,auto=shadow.autoUpdate;
     if(!j.started||Se||ccsLookout||Lt.parent){

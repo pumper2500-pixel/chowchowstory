@@ -89,25 +89,11 @@
     return pane;
   }
   function ccsSpaBush(p, x, z, s = 1, flowers = 0xf28aa5) {
-    const leaf = Ae(0x5f8f4a, .85), leaf2 = Ae(0x78a85a, .85), fl = Ae(flowers, .6), fl2 = Ae(0xfff1f3, .6);
-    for (let i = 0; i < 4; i++) {
-      const b = new R(new we(.26 * s, 12, 9), i % 2 ? leaf : leaf2);
-      b.position.set(x + Math.cos(i * 1.9) * .17 * s, .2 * s + (i % 2) * .06 * s, z + Math.sin(i * 1.9) * .12 * s); b.scale.y = .8; p.add(b);
-    }
-    for (let i = 0; i < 9; i++) {
-      const f = new R(new we(.04 * s, 8, 6), i % 3 ? fl : fl2);
-      f.position.set(x + Math.cos(i * 2.4) * .26 * s, .3 * s + (i % 4) * .04 * s, z + Math.sin(i * 2.4) * .2 * s); p.add(f);
-    }
+    folBushAt(p, x, 0, z, .58 * s, ["f_pink", "f_white"]);
   }
   function ccsSpaFlowerBox(p, x, y, z, w) {
     ccsRoundedMesh(p, w, .2, .26, .03, Ae(0x8b5a3c, .7), x, y, z);
-    const leaf = Ae(0x6d9b4f, .85), pink = Ae(0xf08aa3, .6), white = Ae(0xfff4f4, .6);
-    for (let i = 0; i < 6; i++) {
-      const b = new R(new we(.11, 10, 8), leaf); b.position.set(x - w / 2 + .1 + i * (w - .2) / 5, y + .14, z); b.scale.set(1.2, .8, 1); p.add(b);
-    }
-    for (let i = 0; i < 11; i++) {
-      const f = new R(new we(.035, 8, 6), i % 3 ? pink : white); f.position.set(x - w / 2 + .08 + i * (w - .16) / 10, y + .22 + (i % 2) * .04, z + (i % 2 ? .07 : -.04)); p.add(f);
-    }
+    for (let i = 0; i < 4; i++) folBushAt(p, x - w / 2 + .16 + i * (w - .32) / 3, y + .06, z, .26, ["f_pink", "f_white"]);
   }
   // v322: รวมวัสดุที่ค่าเหมือนกันทุกอย่างให้เป็นตัวเดียว (ยกเว้นตัวที่เปลี่ยนค่าตอนเล่น เช่นไฟกลางคืน · วัสดุโปร่งใส · shader พิเศษ)
   function ccsDedupeMats(root, keep = new Set()) {
@@ -395,7 +381,7 @@
     const potM = Ae(0xd9a77a, .8), leaf = Ae(0x5f8f4a, .8);
     for (const [x, z] of [[1.6, 4.9], [-6.6, 4.95]]) {
       const pot = new R(new re(.2, .15, .34, 14), potM); pot.position.set(x, .17, z); g.add(pot);
-      for (let i = 0; i < 7; i++) { const l2 = new R(new we(.14, 8, 6), leaf); l2.scale.set(.6, 1.3, .35); l2.position.set(x + Math.cos(i) * .12, .5 + (i % 3) * .1, z + Math.sin(i) * .12); l2.rotation.z = Math.cos(i) * .6; g.add(l2); }
+      { const l2 = folGroup("bush", z > 4.92 ? 1 : 2, "bush", .46); l2.position.set(x, .30, z); g.add(l2); }
       solid(x, z, .22, .22);
     }
     const otto = new R(new re(.4, .38, .36, 28), Ae(0xf3b5c3, .85)); otto.position.set(-.9, .21, 2.6); g.add(otto);

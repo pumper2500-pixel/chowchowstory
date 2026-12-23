@@ -9,6 +9,7 @@
   // ---------- ของรางวัลงานวัดเป็นของในช่องปกติ ----------
   function ccsFairWearDefs(n) {
     n["fair:hat"] = { slot: "head", name: "หมวกปลาทอง", icon: "🐟", img: "fair_hat" };
+    for (const [k, nm, ic] of [["rosette", "โบว์แชมเปี้ยน", "🎀"], ["medal", "เหรียญทองมาสเตอร์", "🏅"], ["collar", "ปลอกคอราชันทองคำ", "👑"]]) n["win:" + k] = { slot: "neck", name: nm, icon: ic, img: "win_" + k };   // v351: ไอเท็มลับสนามแข่ง
     n["fair:collar"] = { slot: "neck", name: "ปลอกคอ RGB", icon: "🌈", img: "fair_collar" };
   }
   function ccsFairMigrate() {   // เซฟเก่า: หมวกปลาทอง/ปลอกคอ RGB ที่ "สวมทับ" → ย้ายเข้าช่องหมวก/ปลอกคอ
@@ -22,6 +23,7 @@
     let l = [...(z.hats ?? [])];
     z.fair?.hat && l.push("fair:hat");
     z.fair?.collar && l.push("fair:collar");
+    for (const k in z.arena?.win ?? {}) l.push("win:" + k);
     return l.filter((k) => _n[k]);
   }
 

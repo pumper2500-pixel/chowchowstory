@@ -1732,7 +1732,7 @@
       c.setAttribute("position", new Je(a, 3));
       let l = new bs(
         c,
-        new ls({ color: n, size: s, transparent: !0, opacity: 0.9, depthWrite: !1, blending: n === 16774560 ? $i : Qo }),
+        new ls({ color: n, map: folDotTex(n === 16774560), size: s * (n === 16774560 ? 1.6 : 1.5), transparent: !0, opacity: 0.9, depthWrite: !1, blending: n === 16774560 ? $i : Qo }),
       );
       return ((l.userData.noOcc = !0), i.add(l), l);
     };
@@ -1797,6 +1797,11 @@
         ? ((n.emissive = new ae(16768656)), (n.emissiveIntensity = 0.1), (n.toneMapped = !1), wn.lanterns.push(n))
         : /rbg_(static|tall)/.test(n.name) && ((n.vertexColors = !0), (n.roughness = 0.92));
       n.map && (n.map.anisotropy = 4);
+      if (n.name === "rbg_static" && t.geometry.attributes.color) {   // v351: พื้นเขียวของสวน → สีเดียวกับสนามและมีหญ้าขึ้น
+        const c = t.geometry.attributes.color, q = new Float32Array(c.count * 3); let k = 0;
+        for (let i = 0; i < c.count; i++) { let r = c.getX(i), g = c.getY(i), b = c.getZ(i); Math.abs(r - .345) < .02 && Math.abs(g - .514) < .02 && Math.abs(b - .318) < .02 && ((r = .13), (g = .28), (b = .045), k++); Math.abs(r - .224) < .02 && Math.abs(g - .42) < .02 && Math.abs(b - .239) < .02 && ((r = .13), (g = .28), (b = .045)); q.set([r, g, b], i * 3); }
+        t.geometry.setAttribute("color", new Fe(q, 3)); k && grSoft(t, !0);
+      }
     });
     ((wn.model = i), wn.g.add(i));
     // v83: ต้นไม้จริงแทนซากุระการ์ตูน 6 ต้น
@@ -2159,10 +2164,13 @@
       (ha.far = i.far ?? 60),
       ha.updateProjectionMatrix(),
       ha.lookAt(i.look),
+      ccsSafe(folGroveTick, 0, ha), ccsSafe(grTick, ha), room === Rn && bayRack.g && (bayRack.g.visible = !1),   // v351: ราวกระดานไม่บังวิวทะเลจากหน้าต่างครัว
+     
       (dn.shadowMap.autoUpdate = !1),
       dn.setRenderTarget(i.target ?? VE),
       dn.render(K, ha),
       dn.setRenderTarget(null),
+      ccsSafe(folGroveTick), ccsSafe(grTick), bayRack.g && (bayRack.g.visible = !0),
       (dn.shadowMap.autoUpdate = au));
   }
   function Qp(i, e) {
@@ -2586,7 +2594,7 @@
       e = 0,
       t = 0;
     try {
-      e = YM(K, "tree");
+      natureInit(); e = YM(K, "tree");
     } catch (n) {
       console.warn("inst", n);
     }
@@ -2758,13 +2766,19 @@
   const gpuFrame=()=>new Promise(resolve=>requestAnimationFrame(resolve));
 async function gpuCheck(){
  const gl=dn.getContext(),ext=gl.getExtension('KHR_parallel_shader_compile');
+ // v351: การ์ดจอหลุดชั่วคราวระหว่างโหลด → รอให้กลับมาแล้วโหลดต่อ (เดิมหยุดโหลดทั้งเกม) · shader จะคอมไพล์ใหม่เองตอนวาด
+ const back=async()=>{
+   for(let t=performance.now();gl.isContextLost()&&performance.now()-t<20000;)await new Promise(r=>setTimeout(r,120));
+   if(gl.isContextLost())throw Error('WebGL context lost');
+ };
  for(const p of [...dn.info.programs]){
    if(!p.program)continue;
-   while(ext&&!gl.getProgramParameter(p.program,ext.COMPLETION_STATUS_KHR)){
-     if(gl.isContextLost())throw Error('WebGL context lost');
-     await gpuFrame();
+   while(ext&&!gl.isContextLost()&&!gl.getProgramParameter(p.program,ext.COMPLETION_STATUS_KHR))await gpuFrame();
+   if(gl.isContextLost())return back();
+   if(!gl.getProgramParameter(p.program,gl.LINK_STATUS)){
+     if(gl.isContextLost()||!gl.isProgram(p.program))return back();
+     throw Error(gl.getProgramInfoLog(p.program)||'Shader link failed');
    }
-   if(!gl.getProgramParameter(p.program,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(p.program)||'Shader link failed');
  }
 }
 async function ek(){

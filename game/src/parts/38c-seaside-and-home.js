@@ -169,6 +169,7 @@
     }
     const rail=new R(new re(.033,.033,3.65,12),brass);
     rail.rotation.z=Math.PI/2;rail.position.set(1.4,2.74,5.72);group.add(rail);
+    arCaseBuild(group,origin,solids);   // v351: ตู้โชว์ถ้วยรางวัล
     function stoneTop(){return new X({map:oak.map,color:0xded0b6,roughness:.57});}
   }
   function ccsGroomTub(){
@@ -323,13 +324,13 @@
       mound.scale.set(.22,.23,.18);
       mound.position.set(back,.22,pz+.01);g.add(mound);
       const stem=new di(new re(.016,.024,1,6),leafMat,17);
-      const blooms=new di(new we(1,8,6),new X({roughness:.82}),17);
+      const blooms=new di(folFlowerGeo(),new X({roughness:.82,side:Ke,vertexColors:true}),17);
       const palette=[0xd48d99,0xe4b55e,0xdaacc4,0xf0dfb5,0xa79aca];
       const m=new Oe(),pos=new H(),scale=new H(),q=new At(),color=new ae();
       for(let j=0;j<17;j++){
         const xx=x+plot.side*(.84+sizes()*.14),zz=pz+(sizes()-.5)*1.65,h=.12+sizes()*.23,r=.045+sizes()*.034;
         stem.setMatrixAt(j,m.compose(pos.set(xx,.24+h*.51,zz),q,scale.set(1,h,1)));
-        blooms.setMatrixAt(j,m.compose(pos.set(xx,.24+h,zz),q,scale.set(r,r*.78,r)));
+        blooms.setMatrixAt(j,m.compose(pos.set(xx,.24+h,zz),new At().setFromEuler(new Yn((sizes()-.5)*.9,sizes()*6.28,(sizes()-.5)*.9)),scale.setScalar(r*1.5)));
         blooms.setColorAt(j,color.setHex(palette[j%palette.length]));
       }
       g.add(stem,blooms);

@@ -344,32 +344,57 @@ vec4 ripS(vec2 xz){
         float run = u < 0.32 ? 1.0 - pow(1.0 - u/0.32, 2.05) : 1.0 - smoothstep(.32,1.,u);
         return R * max(run, 0.0);
       }
-      vec3 oceanSwash(vec2 p, float line) {
+      // v351: ฟองร่างแหจริง (ภาพ foam351: R = ลำดับการปกคลุม) — ความหนาแน่นสูงเป็นแพฟอง ต่ำเป็นเส้นใยขาด ๆ
+      uniform sampler2D uFm; uniform float uFmOn;
+      vec2 foamTex(vec2 p,float dens,float px){
+        dens=clamp(dens,0.,.995);
+        vec3 a=texture2D(uFm,p/2.9).rgb; float b=texture2D(uFm,mat2(.8,-.6,.6,.8)*p/9.7+.37).b;
+        dens=clamp(dens+(b-.5)*1.5*dens*(1.-dens),0.,1.);
+        float th=1.-dens, w=.05+min(.4,px*7.);
+        float f=smoothstep(th-w,th+.08+w,a.r)*smoothstep(0.,.03,dens);
+        f=mix(f,dens*.92,smoothstep(.03,.16,px));
+        return vec2(f,clamp(.30+.75*smoothstep(th,th+.55,a.r)+.30*(a.g-.5),0.,1.));
+      }
+      float swThick;
+      // คืนค่า: x=อยู่ใต้แผ่นน้ำ y=ฟองบนน้ำ z=ทรายเปียกเงา w=คราบฟองค้างบนทราย
+      vec4 oceanSwash(vec2 p, float line) {
         float u, big;
         float run = reach(p.x, uSwPh, u, big);
-        float front = line-run + (vn2(vec2(p.x*.64,uT*.26))-.5)*.78;
+        float px=max(length(dFdx(p)),length(dFdy(p)));
+        float jag=(texture2D(uFm,vec2(p.x/7.3,.13)).b-.5)*.34+(texture2D(uFm,vec2(p.x/3.4,.61+.004*uT)).b-.5)*.13;
+        float front = line-run + (vn2(vec2(p.x*.64,uT*.26))-.5)*.78 + jag*smoothstep(.0,.15,u);
         float behind = p.y-front;
-        float inWater = smoothstep(-.11,.21,behind);
-        float ebb = smoothstep(.32,.64,u);
-        // Foam travels inland with the bore and drains back more slowly.
-        vec2 flow = vec2(p.x*1.52+.18*sin(p.y*3.+uT*.6),2.25*(p.y+run*.78))+vec2(uT*.12,-uT*.19);
-        float wash = smoothstep(.04,.27,u)*(1.-smoothstep(.42,.99,u));
-        float lumps = fbm(flow + vec2(vn(flow*.48),vn(flow*.34+11.0))*1.7);
-        float fizz = vn(flow*2.9);
-        float cycleFade = smoothstep(0.0,.07,u)*(1.0-smoothstep(.89,1.0,u));
-        float porous = smoothstep(.29,.74,lumps+.20*fizz);
-        float lip = inWater*exp(-max(0.0,behind)*mix(2.6,4.5,ebb));
-        float trailing = inWater*(1.0-smoothstep(.28,2.0+big,behind));
-        float bubbles = smoothstep(.35,.67,lumps+.16*fizz);
-        float lace = 1.-smoothstep(.045,.155,abs(lumps+.12*fizz-.52));
-        float fingers = vn2(vec2(p.x*3.1,behind*.63-uT*.28));
-        float foam = lip*(.43+.61*porous)*mix(1.,.46,ebb)
-          + trailing*(.37*bubbles+.41*lace)*(.36+.64*fingers)*(1.-.68*ebb);
-        float wet = smoothstep(front-2.7-.85*fingers,front+.42,p.y)*ebb;
-        foam+=.23*lace*inWater*exp(-abs(behind-.25)*1.55)*fingers;
-        float spill=exp(-behind*behind*.48)*inWater*porous;
-        float remnant=spill*.78*max(1.-smoothstep(.0,.23,u),smoothstep(.90,1.,u));
-        return vec3(inWater,foam*cycleFade+remnant,wet*cycleFade+wash*.15*(1.-inWater)*exp(-abs(behind)*3.));
+        float inWater = smoothstep(-.03,.05,behind);
+        float ebb = smoothstep(.30,.52,u), fade=smoothstep(0.,.05,u)*(1.-smoothstep(.93,1.,u));
+        // แผ่นฟองไหลขึ้นไปกับหัวน้ำ แล้วถูกดึงยืดกลับลงทะเล
+        vec2 q=vec2(p.x+.10*sin(p.y*1.7+uT*.5),(p.y+run*.86)*mix(1.,.72,ebb));
+        float rush=1.-smoothstep(.16,.46,u);
+        float back=max(behind,0.);
+        float dens=.92*exp(-back*mix(1.15,3.4,ebb))*(.55+.45*rush)
+          +(.52*rush+.30*(1.-rush))*exp(-back*mix(.36,.30,ebb))*(1.-.75*smoothstep(.55,.98,u))
+          +.30*exp(-pow((behind-1.7-.5*big)*1.1,2.))*(1.-smoothstep(.5,.9,u));
+        dens*=mix(.72,1.12,clamp(big,.3,1.3)-.3);
+        vec2 f=foamTex(q,dens*fade+.0001,px);
+        // ขอบหน้าน้ำ: เส้นฟองหนาเป็นเม็ด ๆ บางลงตอนน้ำถอย
+        float beadN=texture2D(uFm,vec2(p.x/1.7,p.y/5.+.3)).g;
+        float bw=mix(.13,.045,ebb)*(.55+.9*beadN);
+        float bead=smoothstep(bw+px,bw*.25,abs(behind-bw*.7))*mix(1.,.62*smoothstep(.34,.60,beadN),ebb)*fade;
+        float foam=max(f.x*inWater,bead); swThick=mix(f.y,.95,bead);
+        // คราบบนทรายหลังน้ำถอย: ของลูกนี้ และของลูกก่อนที่ค่อย ๆ แห้ง
+        float k=floor(uSwPh - p.x*uShoreK + .042*sin(p.x*.143)+.012*sin(p.x*.39+.8)), storm=clamp((uSea-.75)/1.1,0.,1.);
+        float wet=0., res=0.;
+        for(int n=0;n<2;n++){
+          float kk=k-float(n),bg=uSwellSizes[int(mod(kk,64.))],age=u+float(n)-.32;
+          if(age<0.)continue;
+          float lobe=.84+.22*sin(p.x*.54+kk*1.3)+.13*sin(p.x*.91-kk*.7);
+          float top=line-(3.18+1.25*storm)*bg*mix(1.,bg,.52)*lobe+jag+.25*(vn2(vec2(p.x*.64,kk*3.1))-.5);
+          float ins=p.y-top;
+          wet=max(wet,smoothstep(-.05,.10,ins)*exp(-age*.85));
+          float d1=.34*exp(-age*2.7)*smoothstep(0.,.5,ins)*(1.-smoothstep(1.2,3.8,ins)), ln=smoothstep(.055+px,.012,abs(ins-.05))*smoothstep(.42,.62,texture2D(uFm,vec2(p.x/1.1,kk*.37)).r)*exp(-age*1.5);
+          vec2 g=foamTex(p+vec2(kk*3.7,kk*1.9),d1,px);
+          res=max(res,max(g.x,ln*.85)*(1.-smoothstep(.9,1.6,age)));
+        }
+        return vec4(inWater,foam,wet,res*(1.-inWater));
       }`;
   // Gravity waves travel towards the coast at dispersion-dependent speeds.
   // The same terms drive the GPU surface and the CPU buoyancy samples.
@@ -535,6 +560,11 @@ vec4 ripS(vec2 xz){
     if(z>=Rt+4)return y;
     return y*ccsOceanSmooth(1,4,z-Rt)+ccsSeaH(x,z)*(1-ccsOceanSmooth(1,4,z-Rt));
   }
+  function ccsFoam351() {
+    const on = { value: 0 }, im = new Image(), t = new ut(im); t.wrapS = t.wrapT = 1000; t.anisotropy = 16;
+    im.onload = () => { t.needsUpdate = !0; on.value = 1; }; im.src = "/farm/tex/foam351.webp";
+    return { uFm: { value: t }, uFmOn: on };
+  }
   var ccsBedCaustK = { value: 1 }, ccsOceanOrder = null;
   function hM(scene, highQuality) {
     const uniforms = cM();
@@ -613,6 +643,7 @@ vec4 ripS(vec2 xz){
         ${oM}
         ${ccsOceanSwashGL}
         ${ccsFFTGL}
+        ${RAIN_RINGS}
         vec2 windSlopes(vec2 p, float t) {
           // Advect two scales of irregular wind chop. Fade unresolved detail per pixel.
           vec2 drift = -uTravel.xz;
@@ -628,14 +659,14 @@ vec4 ripS(vec2 xz){
           float d = p.y - ${Rt.toFixed(1)};
           float line = ${(Rt + 0.85).toFixed(2)} - 9.*uTide;
           float swashWeight = 1.0 - smoothstep(0.4,4.7,d);
-          vec3 sheet = vec3(0.0);
+          vec4 sheet = vec4(0.0); swThick=.6;
           if (swashWeight > 0.0) {
             sheet = oceanSwash(p,line);
           }
           vec3 swell = oceanWave(p);
           float coverage = mix(smoothstep(-.025,.13,-.12 + uTide + swell.x - oceanBank(p.y)), 1.0, smoothstep(.45,2.7,d));
           coverage = max(coverage, sheet.x*swashWeight);
-          if (coverage < .008 && sheet.z < .01) discard;
+          if (coverage < .008 && sheet.z < .01 && sheet.w < .01) discard;
 
           vec3 V = normalize(uCam-world);
           float distanceToEye = length(uCam-world);
@@ -657,6 +688,12 @@ vec4 ripS(vec2 xz){
             slope = slope*mix(1.0,.3,smoothstep(1.0,10.0,d)) + fsl/max(vec2(1.0)+fst,vec2(.35));
           }
           vec3 N = normalize(vec3(-swell.y,1.0,-swell.z) + vec3(-slope.x-.93*ripple.x*ripple.w,0.0,-slope.y-.93*ripple.y*ripple.w));
+          float rainHit=0.,rainLit=0.;
+          if(rain>.02&&distanceToEye<46.){   // v351: เม็ดฝนตกเป็นวงบนผิวทะเล
+            vec3 rr=wzRing(vBase,uT*1.15,min(1.,rain*1.15))+.8*wzRing(vBase*.62+31.,uT*1.0,min(1.,rain*1.1));float rf=1.-smoothstep(14.,46.,distanceToEye);
+            N=normalize(N+vec3(rr.x,0.,rr.y)*.62*rf);rainHit=min(1.,rr.z)*rf;rainLit=clamp(dot(rr.xy,vec2(.55,-.83)),-1.,1.)*rf;
+          }
+          N=normalize(N+vec3(wzN(vBase*7.+uT*3.)-.5,0.,wzN(vBase*7.3-uT*2.6)-.5)*.22*rain*(1.-smoothstep(30.,90.,distanceToEye)));
           vec3 face=cross(dFdx(world),dFdy(world));
           face*=inversesqrt(max(dot(face,face),1.e-16));
           N=normalize(mix(N,face+.32*vec3(-slope.x,0.,-slope.y),.87*smoothstep(.01,.48,vRoll.y)));
@@ -808,7 +845,7 @@ vec4 ripS(vec2 xz){
             sea = mix(sea, vec3(.12,.45,.43)*(skyAmb+sunCol*sunVis*.4)*.75, clamp(fnew*.6-coverF*.35,0.0,.45)*.4);
             foam = max(foam, coverF*mix(.45,.95,thickF)+.23*residue*(1.-coverF));
           }
-          float aerated=0.;
+          float aerated=0.,foamH=swThick;
           if(vRoll.x>.01){
             vec2 frothUV=vec2(vBase.x,world.y*1.8+vBase.y+uT*2.7);
             float wash=fbm(frothUV*vec2(2.8,4.6)+foamNoise);
@@ -822,15 +859,19 @@ vec4 ripS(vec2 xz){
             float ph=uSwPh-p.x*uShoreK+.042*sin(p.x*.143)+.012*sin(p.x*.39+.8),u=fract(ph);
             float k0=uSwellSizes[int(mod(floor(ph)+1.,64.))],k1=uSwellSizes[int(mod(floor(ph)+2.,64.))],kp=uSwellSizes[int(mod(floor(ph),64.))];
             float wob=(texture2D(uFo,vec2(p.x/31.,.37)).b-.4)*2.4+(texture2D(uFo,vec2(p.x/9.3,.71)).b-.4)*.8;
-            float A=texture2D(uFo,p/5.3+vec2(.004*uT,.0)).b,B=texture2D(uFo,p.yx/2.05+.21).b,C=texture2D(uFo,vec2(p.x/2.6,(p.y+uT*.9)/9.)).b;
-            float web=smoothstep(.30,.80,A*.62+B*.50), knot=smoothstep(.55,.95,A*.55+B*.35+C*.35);
             float q=d-.85+9.*uTide-15.*(1.-u)+wob, q2=q-15.;            // ลูกใกล้หาด และลูกถัดไปที่กำลังเข้ามา
             float n0=smoothstep(.30,.62,u)*clamp(.35+.62*k0,.35,1.1), n1=smoothstep(.62,1.,u)*clamp(.10+.62*k1,.1,.85);
             float b0=n0*(1.-smoothstep(.93,1.,u))*smoothstep(-.75,-.10,q)*exp(-max(q,0.)*mix(1.5,.75,u)), t0=n0*smoothstep(0.,.9,q)*exp(-max(q,0.)*.24);
             float b1=n1*smoothstep(-.8,-.10,q2)*exp(-max(q2,0.)*1.5), t1=n1*smoothstep(0.,.9,q2)*exp(-max(q2,0.)*.30);
             float old=clamp(.3+.6*kp,.3,1.)*pow(1.-u,1.4)*exp(-abs(d-3.6)*.26)*smoothstep(.6,2.4,d);   // ฟองค้างของลูกก่อน
             float pier=mix(.35,1.,smoothstep(1.5,6.,abs(p.x)));
-            float white=(b0+b1)*(.30+.55*C+.42*web)+max(t0,t1)*(web*.80+knot*.42)*(.55+.45*C)+old*web*.66;
+            // v351: หัวคลื่นเป็นแพฟองหนา ไหลเป็นริ้วลงหน้าคลื่น ด้านหลังแตกเป็นร่างแหแล้วค่อยละลาย
+            float px=max(length(dFdx(p)),length(dFdy(p)));
+            vec2 pf=vec2(p.x+.25*sin(p.y*.6+uT*.35),p.y*.80+uT*.10+max(0.,world.y)*1.55*(1.+vRoll.y));   // หน้าคลื่นตั้งชัน: ลายฟองวัดตามผิวจริง ไม่ยืดเป็นแถบ
+            float str=texture2D(uFm,vec2(p.x/2.6+.12*sin(p.y+world.y*2.),(p.y+world.y*2.4+uT*1.7)/5.2)).r;
+            float dens=clamp((b0+b1)*(.80+.42*str)+max(t0,t1)*.60+old*.44,0.,1.);
+            vec2 fm=foamTex(pf,dens,px);
+            float white=fm.x;foamH=max(foamH,mix(fm.y,.55+.5*str,clamp((b0+b1)*1.2,0.,1.))*step(.02,white));
             foam=max(foam,clamp(white*pier*mix(1.,.62,smoothstep(40.,130.,distanceToEye)),0.,.97));
             color+=vec3(.02,.20,.17)*(b0+b1)*.35*(1.-uNight)*(1.-.6*storm);
           }
@@ -843,6 +884,8 @@ vec4 ripS(vec2 xz){
           foam=max(foam,clamp(streak344+.36*vRoll.x,0.,.98)*(1.-smoothstep(35.,100.,distanceToEye)));
           color+=vec3(.016,.23,.195)*vRoll.y*(1.-fresnel)*(1.-uNight)*(1.-.68*storm);
           color=mix(color,vec3(.032,.49,.42)*mix(1.,.10,uNight),.4*vRoll.y*(1.-foam));
+          color=mix(color,color*vec3(.50,.60,.66)+vec3(.018,.026,.034)*daylight,clamp(storm*.75+rain*.35,0.,.9)*(1.-foam*.7));   // v351: ฟ้าครึ้ม ทะเลเข้มอมเทา
+          color+=(uFog*.5+.12)*rainHit*.55+uFog*rainLit*(rainLit>0.?.34:.20);
           float path = depth / max(.48,abs(V.y));
           float body = 1.0 - exp(-path * mix(.34,.85,uNight));
           float opacity = mix(.09,.65,body);
@@ -858,17 +901,26 @@ vec4 ripS(vec2 xz){
           }
           color=mix(color,vec3(.012,.24,.205)*mix(1.,.11,uNight),.54*vRoll.y*(1.-foam));
           // v350: ฟองรับแสงจริง — เย็นอมส้มชมพู กลางคืนสว่างตามข้างขึ้นข้างแรม มีเนื้อฟองหนาบาง
-          vec3 foamC=vec3(.89,.93,.91)*(uV350>.5?.74+.34*texture2D(uFo,vBase/1.7+.13).b+.10*N.z:1.);
+          vec3 foamC=vec3(.91,.945,.935)*(uV350>.5?mix(.70+.33*foamH,.78+.24*foamH,clamp(storm+rain,0.,1.))+.10*N.z:1.);
+          if(uFmOn>.5&&distanceToEye<40.){   // แสงเงานูนของก้อนฟอง
+            vec2 sd=normalize(uSun.xz+1e-4)*.045; float e0=texture2D(uFm,vBase/2.9).r,e1=texture2D(uFm,(vBase+sd)/2.9).r;
+            foamC*=1.+clamp((e0-e1)*1.5,-.24,.20)*(1.-smoothstep(12.,40.,distanceToEye));
+          }
           foamC*=mix(vec3(1.),clamp(skyAmb*.95+sunCol*.62,0.,1.05),(1.-smoothstep(.05,.40,uSun.y))*(1.-uNight));
           foamC*=mix(vec3(1.),vec3(.62,.78,1.)*(.20+.55*uMoonK),uNight);
+          foamC=mix(foamC,vec3(.90,.97,1.03)*dot(foamC,vec3(.36)),clamp(.5+storm+rain,0.,1.)*(1.-.6*(1.-smoothstep(.05,.30,uSun.y))*(1.-uNight)));
           color = mix(color,foamC*mix(1.0,.8,storm),foam*.91);
           // Sky fill keeps the water contour readable after sunset.
           color = color*mix(1.0,.44,uNight) + uNight*vec3(.012,.023,.041)
             *(.45+.55*clamp(N.y,0.0,1.0));
           color = mix(color,uFog,smoothstep(132.0,420.0,distanceToEye)*.68);
           color+=glitter*(1.-foam)*(1.-.58*smoothstep(130.,420.,distanceToEye));
-          float damp = sheet.z*swashWeight*(1.0-coverage);
-          color = mix(color,vec3(.41,.34,.24)*mix(1.0,.45,uNight),damp);
+          // v351: ทรายที่น้ำเพิ่งถอย = เข้มฉ่ำและสะท้อนฟ้าเหมือนกระจก ค่อย ๆ แห้ง + คราบฟองค้าง
+          float damp = sheet.z*swashWeight*(1.0-coverage), stain=sheet.w*swashWeight*(1.-coverage);
+          float film=.05+.60*pow(1.-clamp(V.y,0.,1.),3.2), filmA=clamp(.42+film*.62,0.,.86);
+          vec3 filmC=(sky*film+vec3(.215,.165,.105)*(skyAmb*.8+sunCol*sunVis*.75)*(1.-film))/filmA*mix(1.,.44,uNight)*(1.-.35*smoothstep(.5,0.,sheet.z));
+          filmC+=glitter*.35/filmA;
+          color = mix(color,mix(filmC,foamC*mix(1.,.44,uNight),stain),max(damp,stain)>.004?1.-coverage:0.);
           if(uStrike.z>.001){
             vec2 ray=uStrike.xy-world.xz;
             vec2 viewAxis=V.xz/max(.001,length(V.xz));
@@ -876,7 +928,7 @@ vec4 ripS(vec2 xz){
             color+=vec3(.52,.69,1.)*uStrike.z*(.09+.24*foam+
               smoothstep(.92,1.,-stripe)*(.32+1.25*fresnel));
           }
-          gl_FragColor = vec4(color, max(opacity*coverage,damp*.23));
+          gl_FragColor = vec4(color, max(opacity*coverage,max(damp*filmA,stain*.9)));
           #include <tonemapping_fragment>
           #include <colorspace_fragment>
         }`,
@@ -884,7 +936,7 @@ vec4 ripS(vec2 xz){
     ccsFFT = ccsFFTInit(dn, highQuality ? 128 : 64);
     ccsCoastBuild(null);
     Object.assign(uniforms, {
-      ...ccsHor.sea, uClk: h0.clock,
+      ...ccsHor.sea, uClk: h0.clock, ...ccsFoam351(),
       uLowQ: { value: highQuality ? 0 : 1 }, uMoon: ccsMoonU.dir, uMoonK: ccsMoonU.k, uFFTon: { value: ccsFFT ? 1 : 0 }, uFL: { value: ccsFFT ? ccsFFT.L : new H(1, 1, 1) },
       uFd0: { value: ccsFFT?.disp[0] ?? null }, uFd1: { value: ccsFFT?.disp[1] ?? null }, uFd2: { value: ccsFFT?.disp[2] ?? null },
       uFs0: { value: ccsFFT?.slope[0] ?? null }, uFs1: { value: ccsFFT?.slope[1] ?? null }, uFs2: { value: ccsFFT?.slope[2] ?? null },
@@ -1532,7 +1584,7 @@ vec4 ripS(vec2 xz){
           roughness: 0.95,
         }),
       );
-    ((a.rotation.x = -Math.PI / 2), a.position.set((west + east) / 2, 0.035, (north + south) / 2), (a.receiveShadow = !0), o.add(a));
+    ((a.rotation.x = -Math.PI / 2), a.position.set((west + east) / 2, 0.035, (north + south) / 2), (a.receiveShadow = !0), (a.userData.noMerge = !0), grSoft(a), o.add(a));
     fieldGarden(o,west,east,north,south,(e+n)/2);
     let c = Ae(0xffe7bc, 0.7),
       l = Ae(0x354b45, 0.66),
@@ -2064,12 +2116,7 @@ vec4 ripS(vec2 xz){
     ]) {
       let h = new R(new re(0.22, 0.16, 0.34, 12), Ae(14251850, 0.8));
       (h.position.set(c, 0.17, l), e.add(h));
-      for (let d = 0; d < 5; d++) {
-        let u = new R(new we(0.08, 8, 6), Ae([16740241, 16765503, 16777215, 11570431][(d + Math.round(c)) & 3], 0.5));
-        (u.position.set(c + Math.cos(d * 1.3) * 0.12, 0.42 + (d % 2) * 0.06, l + Math.sin(d * 1.3) * 0.12), e.add(u));
-      }
-      let f = new R(new we(0.17, 8, 6), Ae(6075454, 0.8));
-      ((f.scale.y = 0.5), f.position.set(c, 0.36, l), e.add(f));
+      folBushAt(e, c, 0.31, l, 0.33, [["f_orange", "f_yellow"], ["f_white", "f_lilac"], ["f_pink", "f_white"], ["f_yellow", "f_white"]][Math.round(c + 4) & 3]);
     }
     let a = new R(new gt(0.55, 24), Ae(16748472, 0.95));
     ((a.rotation.x = -Math.PI / 2), a.scale.set(1.5, 1, 1), a.position.set(0, 0.03, -0.55), e.add(a));
@@ -2086,7 +2133,7 @@ vec4 ripS(vec2 xz){
     return (Lo(e), e);
   }
   function eH(i, e, t, n, s) {
-    (s("Plants_19", -7.3, 5.2, 0),
+    (s("Plants_19", -1.55, 5.3, 0),
       s("Plants_15", 7.3, 5.2, 0),
       s("Plants_15", -7.3, -5.3, 0),
       s("Light_05", 7.3, -5.3, 0),
@@ -2165,7 +2212,7 @@ vec4 ripS(vec2 xz){
         })(),
       }),
     );
-    (l.scale.set(1, 1, 0.14), l.position.set(-e / 2 + 0.35, 1.25, 2.6), l.rotation.set(0, Math.PI / 2, 0.12), i.add(l));
+    (l.scale.set(1, 1, 0.14), l.position.set(-e / 2 + 0.33, 1.25, -2.25), l.rotation.set(0, Math.PI / 2, 0.10), i.add(l));
     let h = new R(
       new Te(2.6, 1.5),
       new X({
@@ -2240,65 +2287,14 @@ vec4 ripS(vec2 xz){
     let s = 16,
       o = 12,
       r = 4.2,
-      a = new R(new Te(s, o), new X({ map: Cn(15257504, "#b8935e"), roughness: 0.7 }));
-    (a.material.map.repeat.set(5, 4), (a.rotation.x = -Math.PI / 2), (a.receiveShadow = !0), n.add(a));
-    let c = (() => {
-        let M = document.createElement("canvas");
-        ((M.width = 256), (M.height = 512));
-        let T = M.getContext("2d"),
-          A = 26;
-        for (let C = 0, P = 0; C < 512; C += A, P++) {
-          let I = C > 358.4;
-          ((T.fillStyle = I ? (P % 2 ? "#6fc0c6" : "#78c7cc") : P % 2 ? "#eef8f6" : "#f7fcfb"),
-            T.fillRect(0, C, 256, A),
-            (T.fillStyle = "rgba(60,90,90,.18)"),
-            T.fillRect(0, C + A - 2, 256, 2));
-          for (let k = 0; k < 14; k++)
-            ((T.fillStyle = `rgba(${I ? "30,80,90" : "150,170,170"},${Math.random() * 0.08})`),
-              T.fillRect(Math.random() * 256, C + 3 + Math.random() * (A - 6), 30 + Math.random() * 80, 1));
-        }
-        ((T.fillStyle = "#ffffff"),
-          T.fillRect(0, 512 * 0.7 - 6, 256, 9),
-          (T.fillStyle = "rgba(0,0,0,.12)"),
-          T.fillRect(0, 512 * 0.7 + 3, 256, 2));
-        let F = new ut(M);
-        return ((F.colorSpace = Ye), (F.wrapS = F.wrapT = gn), F.repeat.set(5, 1), F);
-      })(),
-      l = new X({ map: c, roughness: 0.9, side: Ke });
-    for (let [M, T, A, F] of [
-      [0, -o / 2, 0, s],
-      [-s / 2, 0, Math.PI / 2, o],
-      [s / 2, 0, -Math.PI / 2, o],
-      [0, o / 2, Math.PI, s],
-    ]) {
-      let C = new R(new Te(F, r), l);
-      (C.position.set(M, r / 2, T), (C.rotation.y = A), (C.receiveShadow = !0), n.add(C));
-      let P = new R(
-        new ee(A === 0 || A === Math.PI ? F : 0.06, 0.3, A === 0 || A === Math.PI ? 0.06 : F),
-        Ae(16777215, 0.6),
-      );
-      (P.position.set(M, 0.15, T), n.add(P));
-    }
-    let h = new R(new Te(s, o), Ae(16775920, 0.9, { side: Ke, emissive: new ae(15986660), emissiveIntensity: 0.55 }));
-    ((h.rotation.x = Math.PI / 2), (h.position.y = r), n.add(h));
-    for (let M = -3; M <= 3; M++) {
-      let T = new R(new ee(0.18, 0.2, o), Ae(13208139, 0.7));
-      (T.position.set(M * 2.2, r - 0.1, 0), n.add(T));
-    }
+      a = null;
+    homeRoom(n, s, o, r);   // v351: ห้องไม้ชายทะเลทั้งหลัง (60b)
     let f = ccsSlideDoor(t, s, r, 1.4); // v88: ประตูบานเลื่อนไม้แบบเดียวกับด้านนอก
     // v87: ประตู/หน้าต่างด้านในให้ตรงกับบ้านด้านนอก (มองจากในบ้าน: หน้าต่างใหญ่ฝั่ง -x, ประตูเยื้องไป +x, ช่องกระจกข้างประตู)
     const DX = 1.4;
     (f.position.set(DX, -0.18, o / 2 + 0.02),
       n.add(f),
       Ep(n, s, o, r, t, 16777215, 7317688, NaN, -4.6, 3.4));
-    for (let M of [-4.6]) {
-      for (let A of [-1, 1]) {
-        let F = new R(new ee(0.5, 2.5, 0.08), Ae(A < 0 ? 9425888 : 16777215, 0.95));
-        (F.position.set(M + A * 1.85, 1.95, o / 2 - 0.22), n.add(F));
-      }
-      let T = new R(new re(0.03, 0.03, 4.4, 8), Ae(9067051));
-      ((T.rotation.z = Math.PI / 2), T.position.set(M, 3.25, o / 2 - 0.22), n.add(T));
-    }
     let d = new R(
       new Te(1.5, 5.2),
       new X({
@@ -2306,7 +2302,7 @@ vec4 ripS(vec2 xz){
           let M = document.createElement("canvas");
           ((M.width = 64), (M.height = 256));
           let T = M.getContext("2d");
-          ((T.fillStyle = "#2f8fb5"),
+          ((T.fillStyle = "#5aa3a3"),
             T.fillRect(0, 0, 64, 256),
             (T.fillStyle = "#ffffff"),
             T.fillRect(6, 0, 4, 256),
@@ -2506,7 +2502,7 @@ vec4 ripS(vec2 xz){
         let C = new R(new gt(0.21, 16), Ae(A, 0.4));
         ((C.rotation.x = -Math.PI / 2), C.position.set(b.x + M, 0.13, b.z), n.add(C));
       }
-    let w = new R(new Te(1.4, 0.7), Ae(16765503, 0.95));
+    let w = new R(new Te(1.4, 0.7), Ae(0xe8cfa0, 0.95));
     ((w.rotation.x = -Math.PI / 2), w.position.set(b.x, 0.011, b.z), n.add(w));
     let v = Q7();
     (v.group.position.set(s / 2 - 0.4, 0, -0.6), (v.group.rotation.y = -Math.PI / 2), n.add(v.group));
@@ -2522,6 +2518,7 @@ vec4 ripS(vec2 xz){
         _.push({ x: D.x + e.x, z: D.z + e.z, hw: L.x / 2 - 0.1, hd: L.z / 2 - 0.1 });
       };
     ccsHomeFurniture(n,e,_);
+    homeKitchen(n, e, _);   // v351: ครัวในบ้าน
     ze("b_sofa_big")
       ? eH(n, s, o, r, S)
       : (S("Plants_19", -7.3, 5.2, 0),
@@ -4366,10 +4363,11 @@ vec4 ripS(vec2 xz){
         (u.position.copy(Ut).setZ(Ut.z + 2.6), this.group.add(u), this.buildBin(), e.add(this.group));
       }
       buildBin() {
-        let e = new R(new ee(1.3, 0.9, 0.9), Oi(13208139));
-        e.position.set(Oc.x, 0.45, Oc.z);
-        let t = new R(new ee(1.4, 0.12, 1), Oi(9067051));
-        ((t.position.y = 0.5), e.add(t), this.group.add(e));
+        // v351: ลังไม้ชายทะเล ฝาพับ หูเชือก (เดิมกล่องสีน้ำตาลเรียบ)
+        const g = new J(), k = new WoodKit(77), y = 0.36; g.position.set(Oc.x, 0, Oc.z); this.group.add(g);
+        k.box("wood", 1.18, .60, .74, 0, y + .33, 0, { c: 0x4a3322, v: 0 }); for (const s of [-1, 1]) { for (let i = 0; i < 4; i++) { k.box("wood", 1.26, .145, .03, 0, y + .10 + i * .155, s * .385, { c: 0xc79a66, r: .008 }); k.box("wood", .03, .145, .76, s * .61, y + .10 + i * .155, 0, { c: 0xc79a66, r: .008 }); } for (const q of [-1, 1]) k.box("wood", .09, .64, .05, s * .56, y + .33, q * .41, { c: 0x8c5f3c, r: .01 }); k.tube("cloth", [[s * .63, y + .48, -.12], [s * .69, y + .40, -.07], [s * .70, y + .37, 0], [s * .69, y + .40, .07], [s * .63, y + .48, .12]], .016, { c: 0xd8bd8c }); }
+        for (let i = 0; i < 5; i++) k.box("wood", 1.34, .035, .165, 0, y + .675, (i - 2) * .172, { c: 0xb98456, r: .008 }); for (const s of [-1, 1]) k.box("wood", .09, .03, .84, s * .45, y + .705, 0, { c: 0x8c5f3c, r: .008 }); k.box("metal", .10, .13, .02, 0, y + .60, .41, { c: 0xc9a14a, r: .006 });
+        k.build(g);
       }
       render(e, t) {
         this.tiles.length &&
@@ -4399,8 +4397,8 @@ vec4 ripS(vec2 xz){
           r = new R(new re(0.04, 0.05, 0.6 * o, 5), na.stem);
         ((r.position.y = 0.3 * o), e.add(r));
         for (let a = 0; a < (s === 1 ? 2 : 4); a++) {
-          let c = new R(new we(0.22 * o, 8, 6), na.leaf);
-          c.scale.set(1.4, 0.35, 0.7);
+          let c = new R(folCropGeo(), na.leaf);
+          c.scale.setScalar(0.62 * o);
           let l = (a / 4) * Math.PI * 2;
           (c.position.set(Math.cos(l) * 0.22 * o, 0.35 * o + a * 0.05, Math.sin(l) * 0.22 * o),
             (c.rotation.y = -l),

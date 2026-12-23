@@ -133,6 +133,7 @@
         outfit[2]=outfit[2].split("_")[0]+"_Emotion_Happy_01";
         for(let j=outfit.length-1;j>=3;j--)if(/^(Hat|Glasses|Headphones|Mustache|Beard)_/.test(outfit[j]))outfit.splice(j,1);
       }
+      if(!official&&outfit&&/_Emotion_/.test(outfit[2]))outfit[2]=outfit[2].split("_")[0]+"_Emotion_Happy_0"+(seed%3?1:2);   // v351: ผู้ชมหน้ายิ้มทุกคน (เดิมบางคนหน้าบึ้ง/เศร้า)
       const rig=mr()?Zr(outfit,height):Ic(Sh[seed%Sh.length]);
       if(!rig.person)rig.root.scale.multiplyScalar(height/(rig.height||1.8));
       rig.root.position.set(x,y,z);rig.root.rotation.y=angle;
@@ -219,6 +220,88 @@
     const p=Le[0]?.pos;
     return !!p&&!Se&&!ho&&!ccsRide&&!ccsCoaster?.riding&&!j.sleeping&&!ccsLookout&&ccsTROpen()&&Math.hypot(p.x+14.2,p.z-16.3)<2.1;
   }
+  // v351: ผู้ชมปรบมือจริง — แต่ละคนเริ่มไม่พร้อมกัน จังหวะ ความแรง ท่ามือไม่เหมือนกัน บางคนยกมือปรบเหนือหัว บางคนชูแขนเชียร์
+  // วัดหัวจริงของแต่ละคน (รวมผม/หมวก) เป็นทรงรีในพิกัดกระดูกหัว → ใช้กันมือจมเข้าหน้า
+  function ringHead(fan,B){
+    fan.root.updateMatrixWorld(true);   // ให้โครงกระดูกและผิวตรงกันก่อนวัด
+    const mn=new H(9,9,9),mx=new H(-9,-9,-9),v=new H(),hy=B.Head.getWorldPosition(new H()).y+.02*(fan.root.scale.y||1),inv=B.Head.matrixWorld.clone().invert();
+    fan.root.traverse(o=>{
+      if(!o.isMesh||!o.visible||!o.geometry?.attributes.position)return;const g=o.geometry.attributes.position,st=Math.max(1,Math.floor(g.count/500));
+      for(let k=0;k<g.count;k+=st){v.fromBufferAttribute(g,k);o.isSkinnedMesh&&o.applyBoneTransform(k,v);v.applyMatrix4(o.matrixWorld);if(v.y<hy)continue;v.applyMatrix4(inv);mn.min(v);mx.max(v)}
+    });
+    return{c:mn.clone().add(mx).multiplyScalar(.5),r:mx.clone().sub(mn).multiplyScalar(.5)};
+  }
+  // ดันจุดออกจากทรงรีของหัว (เผื่อความหนามือ) คืนค่า true ถ้าต้องดัน
+  function ringOut(p,B,E,pad){
+    const T=ringOut.v??={q:new H(),m:new Oe(),s:new H()},q=T.q.copy(p).applyMatrix4(T.m.copy(B.Head.matrixWorld).invert()).sub(E.c),k=pad/T.s.setFromMatrixScale(B.Head.matrixWorld).x;
+    const x=q.x/(E.r.x+k),y=q.y/(E.r.y+k),z=q.z/(E.r.z+k),l=Math.hypot(x,y,z);if(l>=1)return false;
+    q.multiplyScalar(1/Math.max(l,.05)).add(E.c).applyMatrix4(B.Head.matrixWorld);p.copy(q);return true;
+  }
+  function ringFans(h,r,dt,final){
+    const T=ringFans.v??={s:new H(),e:new H(),c:new H(),f:new H(),u:new H(0,1,0),rt:new H(),q:new At(),t:new H(),p:new H()};
+    // ช่วงปรบมือ: ต้อนรับ / หลังแต่ละท่า (แรงตามคะแนน) / ประกาศผล
+    const last=r.scores[r.scores.length-1]??0,on=final?(r.elapsed<7.5?1:0):r.phase==="walk"?.8:r.phase==="pose"?(last?.45+.055*last:.12):0;
+    const big=final&&r.cash>0?1:0;
+    h.fans.forEach((fan,i)=>{
+      const F=fan.clap??=(()=>{const q=(k)=>{const v=Math.sin(i*91.7+k*47.3)*43758.5;return v-Math.floor(v)};return{hz:3.1+1.7*q(1),ph:q(2)*6.28,w:0,wait:.05+.55*q(3),amp:.75+.5*q(4),h:q(5)*.22-.06,tilt:q(6)*.7-.35,keen:q(7),stl:q(8),t:q(9)*20,up:0,look:q(10)*2-1}})();
+      const keen=F.keen<on*1.15?1:0;F.t+=dt;
+      if(keen&&!F.k0){F.k0=1;F.del=F.wait}if(!keen&&F.k0){F.k0=0;F.del=F.wait*1.6}F.del=(F.del??0)-dt;
+      const tw=F.del>0?(F.k0?0:1)*(F.w>.02?1:0):F.k0?1:0;F.w+=(tw-F.w)*Math.min(1,dt*(tw?7:3.2));
+      const cheer=big&&F.stl>.72&&r.elapsed>.5?1:0,over=big&&F.stl<.45||on>.95&&F.stl<.2?1:0;F.up+=((over?1:0)-F.up)*Math.min(1,dt*3.5);
+      fan.person?.mixer.update(dt*(.75+.3*F.w));fan.face?.update(dt);
+      const beat=F.t*F.hz*(1+.08*Math.sin(F.t*.9+F.ph))+F.ph,hop=big*F.w*(F.stl>.5?1:.35);
+      fan.body.position.y=.055*hop*Math.abs(Math.sin(F.t*(2.6+F.keen*1.3)+F.ph))+.006*F.w*Math.abs(Math.sin(beat*Math.PI));
+      fan.body.rotation.z=.022*Math.sin(F.t*1.1+F.ph)+.05*F.w*Math.sin(F.t*(1.4+F.stl)+F.ph*2);
+      fan.body.rotation.y=.06*F.look*Math.sin(F.t*.5+F.ph);
+      const B=fan.bones?ccsBandFind(fan):null;if(!B?.LeftArm||!B.RightArm)return;
+      F.rest??=[B.LeftArm,B.LeftForeArm,B.RightArm,B.RightForeArm].map(b=>[b,b.quaternion.clone()]);
+      if(F.w<.01){if(F.dirty){for(const [b,q] of F.rest)b.quaternion.copy(q);F.dirty=0}return}
+      for(const [b,q] of F.rest)b.quaternion.copy(q);F.dirty=1;
+      fan.root.updateWorldMatrix(true,true);
+      B.LeftArm.getWorldPosition(T.s);B.RightArm.getWorldPosition(T.e);T.rt.copy(T.e).sub(T.s);const sw=T.rt.length();T.rt.normalize();T.c.copy(T.s).add(T.e).multiplyScalar(.5);
+      B.LeftForeArm.getWorldPosition(T.p);const L=T.p.distanceTo(T.s),hd=B.LeftHandProp??B.LeftHand,L2=hd.getWorldPosition(T.t).distanceTo(T.p),A=L+L2;
+      fan.root.getWorldQuaternion(T.q);T.f.set(0,0,1).applyQuaternion(T.q);
+      // ระยะห่างฝ่ามือ: เปิดออกช้า ปิดเร็ว แล้วกระทบ
+      const f=beat-Math.floor(beat),op=f<.62?Math.sin(f/.62*Math.PI/2):Math.cos((f-.62)/.38*Math.PI/2)**1.6,gap=A*(.045+.34*op*F.amp),up=F.up;
+      // v351: หัวใหญ่แขนสั้น ยกปรบเหนือหัวไม่ถึง (มือจมหน้า) → ปรบสูงระดับคางโดยยื่นมือออกไปข้างหน้าหน้าแทน
+      F.head??=ringHead(fan,B);
+      T.c.addScaledVector(T.f,A*(.66+.24*up)).addScaledVector(T.u,A*(-.20+F.h*(1-up)+up*.24+.05*(1-op)));
+      for(const sd of [-1,1]){
+        const side=sd<0?"Left":"Right";
+        if(cheer){   // ชูแขนกางออกด้านข้างโบกเชียร์ (พ้นหัวและผม)
+          T.t.copy(sd<0?T.s:T.e).addScaledVector(T.rt,sd*A*(.80+.07*Math.sin(F.t*5.2+F.ph+sd*1.3))).addScaledVector(T.u,A*(.40+.17*Math.sin(F.t*6.4+F.ph+sd*.8))).addScaledVector(T.f,A*(.22+.08*Math.sin(F.t*4.1+F.ph)));
+        }else T.t.copy(T.c).addScaledVector(T.rt,sd*gap*.5).addScaledVector(T.u,sd*gap*F.tilt*.5+(sd>0?A*.03:0)).addScaledVector(T.f,sd*A*.02);
+        // กันมือเข้าหัว: ดันออก ถ้าเกินระยะแขนก็ลดมือลงจนพ้น
+        const sh=sd<0?T.s:T.e;for(let n=0;n<5;n++){if(!ringOut(T.t,B,F.head,A*.22))break;const d=T.t.distanceTo(sh);if(d>A*.97){T.t.sub(sh).multiplyScalar(A*.97/d).add(sh);T.t.y-=A*.10}}
+        T.p.copy(T.rt).multiplyScalar(sd*(cheer?.35:.9)).addScaledVector(T.u,cheer?-1:-.85).addScaledVector(T.f,-.1).normalize();
+        ccsBandArm(fan,side,T.t,T.p,F.w);
+      }
+    });
+  }
+  // v351: เสียงปรบมือสังเคราะห์จากผู้ชม 150 คน (แต่ละคนมือคนละเสียง จังหวะตัวเอง ตำแหน่งซ้ายขวา) + ก้องในฮอลล์
+  function ringClapBuf(a,people,sec,seed){
+    const sr=a.sampleRate,N=Math.floor(sr*sec),bf=a.createBuffer(2,N,sr),Lc2=bf.getChannelData(0),Rc=bf.getChannelData(1);let s=seed;const rn=()=>((s=(s*16807)%2147483647)/2147483647);
+    for(let p=0;p<people;p++){
+      const hz=2.9+2*rn(),pan=rn(),dist=.35+.65*rn(),gl=Math.sqrt(1-pan)*dist,gr=Math.sqrt(pan)*dist,f1=620+1500*rn()**1.4,f2=f1*(1.7+.9*rn()),len=Math.floor(sr*(.011+.016*rn())),dl=Math.floor((pan-.5)*sr*.0012);
+      const w1=2*Math.PI*f1/sr,w2=2*Math.PI*f2/sr,r1=.968+.018*rn(),r2=.955+.02*rn();
+      for(let t=rn()/hz;t<sec;t+=(1/hz)*(1+.10*(rn()-.5))){
+        const o=Math.floor(t*sr),am=.6+.5*rn();let y1=0,y2=0,z1=0,z2=0;
+        for(let i=0;i<len*3;i++){
+          const x=i<len?(rn()*2-1)*Math.exp(-i/(len*.22)):0,y=x+2*r1*Math.cos(w1)*y1-r1*r1*y2,zz2=x+2*r2*Math.cos(w2)*z1-r2*r2*z2;y2=y1;y1=y;z2=z1;z1=zz2;
+          const v=(y*.10+zz2*.06+x*.35)*am,q=(o+i)%N;Lc2[q]+=v*gl;Rc[(q+dl+N)%N]+=v*gr;
+        }
+      }
+    }
+    let m=0;for(let i=0;i<N;i++)m=Math.max(m,Math.abs(Lc2[i]),Math.abs(Rc[i]));const g=.9/m;for(let i=0;i<N;i++){Lc2[i]*=g;Rc[i]*=g}
+    return bf;
+  }
+  function ringClapInit(a){
+    if(ringCrowd.full)return;
+    ringCrowd.full=ringClapBuf(a,150,3.2,4711);ringCrowd.few=ringClapBuf(a,16,4.1,911);
+    const sr=a.sampleRate,n=Math.floor(sr*1.5),ir=a.createBuffer(2,n,sr);
+    for(let c=0;c<2;c++){const d=ir.getChannelData(c);let lp=0;for(let i=0;i<n;i++){const t=i/sr,x=(Math.random()*2-1)*Math.exp(-t*4.6)*(t<.012?0:1);lp+=(x-lp)*(.75-.45*Math.min(1,t));d[i]=lp}}
+    ringCrowd.ir=ir;
+  }
   // v337: เสียงผู้ชมในงานประกวด — ปรบมือดัง ๆ (ตบมือซ้อนกันหนาแน่น กระจายซ้ายขวา) + เสียงเชียร์ "เย้/วู้"
   function ringCrowd(sec=2.5,vol=1,cheer=0){
     const a=_i();if(!a||z.sound===!1)return;
@@ -229,7 +312,16 @@
     }
     const t0=a.currentTime+.02,out=a.createGain(),comp=a.createDynamicsCompressor();
     out.gain.value=.55*vol;out.connect(comp);comp.connect(a.destination);
-    const n=Math.floor(sec*150);
+    ringClapInit(a);
+    {   // v351: ฝูงชนเต็มฮอลล์ ค่อย ๆ ดังขึ้น แล้วซาลงเหลือไม่กี่คน
+      const wet=a.createConvolver(),wg=a.createGain(),dry=a.createGain(),L=Math.min(1.7,.95*vol);wet.buffer=ringCrowd.ir;wg.gain.value=.50;dry.gain.value=1;dry.connect(comp);dry.connect(wet);wet.connect(wg);wg.connect(comp);
+      const go=(buf,pts,rate)=>{const src=a.createBufferSource(),g=a.createGain();src.buffer=buf;src.loop=!0;src.playbackRate.value=rate;g.gain.setValueAtTime(.0001,t0);for(const [t,v] of pts)g.gain.linearRampToValueAtTime(v,t0+t);src.connect(g);g.connect(dry);src.start(t0,Math.random()*2);src.stop(t0+sec+1.6)};
+      go(ringCrowd.full,[[.10,L*.22],[.55,L],[sec*.68,L*.92],[sec,.12*L],[sec+.35,.0001]],.97+Math.random()*.06);
+      cheer>.6&&go(ringCrowd.full,[[.3,L*.2],[1.1,L*.8],[sec*.7,L*.7],[sec,.0001]],1.13);
+      go(ringCrowd.few,[[.08,L*.55],[.6,L*.3],[sec*.7,L*.35],[sec+.2,L*.32],[sec+1.4,.0001]],1);
+      if(cheer>1)for(let i=0;i<4;i++){const o=a.createOscillator(),g=a.createGain(),st=t0+.5+Math.random()*sec*.6,f0=1700+Math.random()*700;o.frequency.setValueAtTime(f0,st);o.frequency.linearRampToValueAtTime(f0*1.5,st+.16);o.frequency.linearRampToValueAtTime(f0*1.05,st+.5);g.gain.setValueAtTime(0,st);g.gain.linearRampToValueAtTime(.035,st+.05);g.gain.linearRampToValueAtTime(0,st+.55);o.connect(g);g.connect(dry);o.start(st);o.stop(st+.6)}
+    }
+    const n=0;   // เดิมสุ่มเสียงทีละแปะ
     for(let i=0;i<n;i++){
       const tt=Math.random()*sec,u=tt/sec,env=Math.min(1,u*6)*Math.pow(1-u,.8),src=a.createBufferSource(),bp=a.createBiquadFilter(),g=a.createGain(),pn=a.createStereoPanner?a.createStereoPanner():null;
       src.buffer=ringCrowd.buf[i%3];bp.type="bandpass";bp.frequency.value=700+Math.random()*2600;bp.Q.value=.7+Math.random()*.8;
@@ -258,12 +350,13 @@
       '<p>จังหวะ 80 · ความสะอาด 10 · ความอิ่มและพลังงาน 10</p><p>🥇 93+ รับ 180 · 🥈 82+ รับ 90 · 🥉 70+ รับ 35 เหรียญ</p>'+
       '<p>แชมป์ '+c.cups+' ครั้ง · สถิติ '+(c.best||0)+'/100</p>'+
       (locked?"<p>วันนี้ได้ "+c.score+" คะแนน · พบกันใหม่พรุ่งนี้</p>":ringNear()?chowButton("enter","ลงทะเบียนขึ้นเวที"):"<p>เดินไปที่ซุ้มพี่ต้นก่อนลงทะเบียน</p>")+
-      chowButton("home","กลับ"),{home:chowHome,enter:chowRound});
+      chowButton("home","กลับ"),{home:arenaHub,enter:chowRound});
   }
   function chowRound(){
     if(ringRun||!ringNear()||chowClub().last===chowDay())return;
     const actor=Le[0].rig,root=actor.root;
     const hall=ringHall??=makeRingHall();
+    { const ac=_i(); ac&&z.sound!==!1&&ringClapInit(ac); }   // เตรียมเสียงปรบมือไว้ก่อน ไม่ให้กระตุกตอนเดินขึ้นเวที
     const overlay=document.createElement("div");
     overlay.id="showArena";
     overlay.innerHTML=`<style>
@@ -434,12 +527,7 @@
         c.save();c.translate(384,100);c.scale(2.3,1);c.fillText(String(mark),0,0,275);c.restore();map.needsUpdate=true;
       }
     });
-    h.fans.forEach((fan,i)=>{
-      const cheer=final||r.phase==="pose";
-      fan.person?.mixer.update(dt*(cheer?1.22:.75));fan.face?.update(dt);
-      fan.body.rotation.z=(cheer?.083:.019)*Math.sin(i+r.time*(cheer?7:2));
-      fan.body.position.y=cheer?.065*Math.abs(Math.sin(r.time*6+i)):0;
-    });
+    ringFans(h,r,dt,final);
     h.confetti.visible=final&&r.cash>0&&r.elapsed<5;
     if(h.confetti.visible){
       for(let i=0;i<110;i++){

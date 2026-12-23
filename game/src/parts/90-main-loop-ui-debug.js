@@ -802,6 +802,7 @@
           return nt(`🧸 สมุดสะสมตุ๊กตา (${f.filter((u) => d.has(u)).length}/${f.length})`, ccsAlbum);
         }
       }
+      if (ccsKitchenNear(e)) return ccsKitchenAct();
       return e.distanceTo(Rn.bowls) < 1.4 && ya() > 0 && k0("cook") < ul.cook && (z.hunger ?? 100) < 90
         ? nt(
             `🍳 ทำไข่ต้มให้น้อง (ไข่ 1 \xB7 วันนี้อีก ${ul.cook - k0("cook")})`,
@@ -1089,7 +1090,6 @@
     if ((ccsTRMakeNpc(), ccsTRNpc && !Se && !ho && e.distanceTo(ccsTRNpc.pos) < 2))
       return nt(ccsTROpen() ? "🏅 พี่ต้น · ประกวด / เลือกคอร์สฝึก" : "🔒 สนามฝึกปิดแล้ว (เปิด 08:00-19:00)", ccsTROpen() ? ccsTRMenu : null, !ccsTROpen());
     if (ccsPK) return nt(`⚽ ดวลจุดโทษ ${ccsPK.me.filter(Boolean).length}:${ccsPK.cpu.filter(Boolean).length}`, null, !0);
-    if (!Se && ccsKitchenNear(e)) return nt(ccsKitchen.cook ? "🍲 กำลังทำอาหาร..." : "🍲 ครัวน้องหมา · ทำเมนูพิเศษ", ccsKitchen.cook ? null : ccsKitchenMenu, !!ccsKitchen.cook);
     if (ccsPKNpc && !Se && !ccsSoc && ccsFBNear(e)) return nt("⚽ คุยกับพี่บอล · ดวลจุดโทษ / แข่ง 2 vs 2", ccsFBMenu); // v282: ซุ้มพี่บอล
     if (ccsBooth && !Se && e.distanceTo(ccsBooth.front) < 1.6)
       return nt("🎟 ซื้อตั๋วชิงช้าสวรรค์ 50💰 แล้วขึ้นเลย", ccsRideStart);
@@ -2304,7 +2304,7 @@
     }
   }
   function Bk(i) {
-    if (i.bib) return bibFlat350();
+    if (i.bib) return bibFlat351();
     let e = new J(),
       t = new R(new vt(0.2, 0.032, 10, 28), new X({ color: i.c1, roughness: 0.5 }));
     e.add(t);
@@ -2526,36 +2526,9 @@
     }
     return t;
   }
-  // v350: ผ้ากันเปื้อนลายหน้าน้องข้าวต้ม (ลายทำจากหน้าน้องในเกมจริง)
-  var bibTex350 = null;
-  function bibMat350() {
-    if (!bibTex350) { const im = new Image(), t = bibTex350 = new ut(im); t.colorSpace = Ye; t.anisotropy = 8; im.onload = () => { t.needsUpdate = !0; }; im.src = "tex/bib_khaotom.webp"; }
-    const m = new X({ map: bibTex350, roughness: .88, side: Ke, alphaTest: .5 });
-    m.userData.bib350 = !0;
-    return m;
-  }
-  function bibWear350(e) {
-    const g = new J(), b = e.bib350, n = new qe();
-    n.setAttribute("position", new Je(b.pos, 3)); n.setAttribute("uv", new Je(b.uv, 2)); n.setIndex(b.idx); n.computeVertexNormals();
-    // ผ้าและสายคล้องขยับตาม "แกนคอ" ข้างในตัว ไม่ใช่ตามผิวคาง/แก้ม → ขอบผ้าไม่หยัก สายไม่หลุดจากผ้า
-    const c = b.strap.reduce((a, p) => a.add(p), new H()).divideScalar(b.strap.length), mid = b.edge[b.edge.length >> 1];
-    // ยืนสองขา: ชายผ้าห้อยลงตามแรงโน้มถ่วง หมุนรอบขอบบน (hinge) เท่ามุมที่ตัวตั้งขึ้น
-    const at = { c: new H(c.x, mid.y, c.z), hinge: mid.clone(), low: new H().fromArray(b.pos, b.pos.length - 3) };
-    const cloth = bibMat350(), navy = new X({ color: 1714780, roughness: .85 });
-    cloth.userData.bib350 = navy.userData.bib350 = at;
-    g.add(new R(n, cloth), new R(new Yi(new Xi(b.strap, !1, "centripetal"), 80, .017, 8, !1), navy), new R(new Yi(new Xi(b.edge, !1, "centripetal"), 32, .010, 8, !1), navy));
-    return g;
-  }
-  function bibFlat350() {   // แบบวางโชว์ในร้าน
-    const g = new J(), n = new Te(.62, .56, 14, 10), p = n.attributes.position;
-    for (let i = 0; i < p.count; i++) p.setZ(i, -.35 * p.getX(i) ** 2 + .02 * Math.sin(p.getX(i) * 14) * (.28 - p.getY(i)));
-    n.computeVertexNormals(); const m = new R(n, bibMat350()); m.position.y = -.26; g.add(m);
-    const s = new R(new vt(.25, .024, 10, 40, Math.PI), new X({ color: 1714780, roughness: .85 })); s.scale.x = 1.12; s.position.z = -.02; g.add(s);
-    return g;
-  }
   function Uk(i, e) {
     let t = new J();
-    if (i.bib && e.bib350) return bibWear350(e);
+    if (i.bib && e.bib350) return bibWear351(e);
     {
       let o = Gk(i, e);
       if (o) return o;
@@ -2778,8 +2751,8 @@
       }
       #include <project_vertex>`);
   }
-  function ccsAccMat(m0, pm, sp) {
-    let k = m0.uuid + pm.material.uuid,
+  function ccsAccMat(m0, pm, sp, rg) {   // rg (v351) = ชิ้นแข็ง (จี้ กระดิ่ง เหรียญ): ทั้งชิ้นขยับตามจุดแขวนจุดเดียว ไม่ถูกดัดตามขา/ขน
+    let k = m0.uuid + pm.material.uuid + (rg ? "rg" : ""),
       c = sp ? null : ccsAccMats.get(k);
     if (c) return c;
     let dm = pm.material,
@@ -2791,13 +2764,14 @@
       let fs = sh.fragmentShader;
       hook.call(dm, sh, r);
       if (m0.userData.bib350?.done) sh.vertexShader = ccsBibVert350(sh.vertexShader, m0.userData.bib350);
+      if (rg && sh.vertexShader.includes("#include <begin_vertex>")) sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nattribute vec3 aAnc;").replace("#include <begin_vertex>", "vec3 transformed = vec3(position);\nvec3 ccsWp = aAnc;\n#define position ccsWp\n");
       sh.fragmentShader = fs;   // สี/ลายของเครื่องประดับเดิม · ใช้เฉพาะการดัดรูปทรงของตัวน้อง
       if (sp) {   // v328: ใบพัดหมุน/ปีกกระพือ ก่อนดัดตามหัว
         Object.assign(sh.uniforms, { uSpP: { value: sp.p }, uSpK: { value: sp.a }, uSpW: { value: sp.w }, uSpA: { value: sp.amp }, uSpF: { value: sp.f }, uSpT: ccsWL.uT });
         sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nuniform vec3 uSpP, uSpK; uniform float uSpW, uSpA, uSpF, uSpT;").replace("#include <begin_vertex>", "#include <begin_vertex>\n" + CCS_SPIN_GLSL);
       }
     };
-    c.customProgramCacheKey = () => "ccsAcc" + (sp ? "sp" : "") + (dm.customProgramCacheKey?.() ?? "") + (m0.customProgramCacheKey?.() ?? "") + (own ? "o" : "") + (m0.userData.bib350?.c ? "bib350" : "");
+    c.customProgramCacheKey = () => "ccsAcc" + (rg ? "rg" : "") + (sp ? "sp" : "") + (dm.customProgramCacheKey?.() ?? "") + (m0.customProgramCacheKey?.() ?? "") + (own ? "o" : "") + (m0.userData.bib350?.c ? "bib350" : "");
     sp || ccsAccMats.set(k, c);
     return c;
   }
@@ -2815,6 +2789,13 @@
       slot.remove(g);
       g.updateMatrixWorld(!0);
       g.traverse((o) => o.isMesh && list.push(o));
+    }
+    let bibC = null, bibH = null;
+    const small = [];   // v351: ชิ้นเล็กที่ซ้อนกัน (กระดิ่ง+ลูกตุ้ม) ใช้จุดยึดเดียวกัน
+    if (nm === "ccsAccHold") {
+      for (const o of list) { if (!o.geometry) continue; o.geometry.boundingSphere || o.geometry.computeBoundingSphere(); const S = o.geometry.boundingSphere.clone().applyMatrix4(o.matrixWorld); if (S.radius < 0.09) small.push({ o, c: S.center, r: S.radius, a: null }); }
+      small.sort((a, b) => b.r - a.r);
+      for (const q of small) { const m = small.find((p) => p.a && p.c.distanceTo(q.c) < p.r + q.r * 0.6); q.a = m ? m.a : q.c.clone(); }
     }
     for (let o of list) {
       if (!o.material?.isMeshStandardMaterial) continue;
@@ -2838,10 +2819,19 @@
       }
       const bk = o.material.userData.bib350;   // จุดหมุนของผ้ากันเปื้อน → พิกัดตัวน้อง
       if (bk?.c && !bk.done) { const M = new Oe().multiplyMatrices(Ms, o.matrixWorld); o.material.userData.bib350 = { c: bk.c.clone().applyMatrix4(M), hinge: bk.hinge.clone().applyMatrix4(M), len: Math.abs(bk.hinge.clone().applyMatrix4(M).y - bk.low.clone().applyMatrix4(M).y), done: !0 }; }
-      let m = new R(g, ccsAccMat(o.material, pm, sp));
+      let rg = null;   // v351: ชิ้นแข็งขนาดเล็กไม่บิดเบี้ยว (เดิมขอบกระดิ่ง/ป้ายชื่อแหว่งตอนก้าวขา)
+      if (nm === "ccsAccHold" && !sp && !bk) {
+        let q = o; while (q && !q.userData.rigid) q = q.parent;
+        rg = q ? (q.userData.anc ?? new H().setFromMatrixPosition(q.matrixWorld)).clone().applyMatrix4(Ms) : small.find((p) => p.o === o)?.a.clone().applyMatrix4(Ms) ?? null;
+        if (rg) { const A = new Float32Array(g.attributes.position.count * 3); for (let k = 0; k < A.length; k += 3) (A[k] = rg.x), (A[k + 1] = rg.y), (A[k + 2] = rg.z); g.setAttribute("aAnc", new Je(A, 3)); }
+      }
+      let m = new R(g, ccsAccMat(o.material, pm, sp, !!rg));
+      if (o.material.userData.bib350) { m.userData.bibPart = 1; if (o.userData.bib351) { m.userData.bib351 = o.userData.bib351; o.userData.bib351.cloth ? (bibC = [m, o.userData.bib351, new Oe().multiplyMatrices(Ms, o.matrixWorld)]) : (bibH = m); } }
       g.userData?.rgbFx && typeof ccsRgbLive != "undefined" && ccsRgbLive.add(m);   // v329: ไฟ RGB วิ่งบนชิ้นที่ดัดแล้ว
       ((m.frustumCulled = !1), (m.castShadow = !1), (m.renderOrder = o.renderOrder), hold.add(m));
     }
+    if (nm === "ccsAccHold") i.bib351 = null;
+    if (bibC) i.bib351 = bibSimInit351(i, hold, bibC[0], bibH, bibC[1], bibC[2]);   // v351
   }
   // v191: วัดขอบล่างของหมวกที่ใส่จริงรอบหัว 16 ทิศ (มุมจากจุดกลางหัว) → ขนใต้หมวกถูกตัดพอดีตัวหมวก ไม่โผล่ทะลุ/ซ้อนเป็นจุด ๆ
   function ccsHatSec(i) {
@@ -2924,6 +2914,10 @@
       if (!c || !t[r]) continue;
       if (a === "fair:collar") {   // v329: ปลอกคอ RGB อยู่ในช่องปลอกคอ ดัดตามคอเหมือนปลอกคออื่น
         if (n && typeof fairCollar == "function") { let f = fairCollar(n); t.neck.add(f); ccsColBand(i, 0.034); }
+        continue;
+      }
+      if (a.startsWith("win:")) {   // v351: ไอเท็มลับจากสนามแข่ง
+        n && (t.neck.add(arWinMake(a.slice(4), { ...n, q0: t.neck.userData.q0 })), ccsColBand(i, a === "win:collar" ? 0.040 : 0.026));
         continue;
       }
       if (a.startsWith("dw:")) {
@@ -4713,7 +4707,7 @@
           ? `<button class="catbtn" id="toCat">📖 แคตตาล็อกแต่งตัวน่ารัก (หมวก ${Qk.hat} แบบ \xB7 แว่น \xB7 หนวด)</button>`
           : "",
       r = i.def.id === "grocery" ? _T("grocery") : "",
-      tb = i.def.id === "grocery" ? ccsMiniRowsHTML() + `<p class="note ckhint">กด “ซื้อ” แล้วเลือก 🍽️ กินเลย หรือ 🎒 เก็บเข้าเป้ (ของที่มีป้าย <img class='ckic' src='ui/ck_tomatoegg.webp' alt=''> เอาไปทำอาหารที่ครัวข้างบ้านได้)</p>` : "";
+      tb = i.def.id === "grocery" ? ccsMiniRowsHTML() + `<p class="note ckhint">กด “ซื้อ” แล้วเลือก 🍽️ กินเลย หรือ 🎒 เก็บเข้าเป้ (ของที่มีป้าย <img class='ckic' src='ui/ck_tomatoegg.webp' alt=''> เอาไปทำอาหารที่ครัวในบ้านได้)</p>` : "";
     ccsBzNext = { links: i.def.id === "petshop" ? ccsBzPetLinks("toys") : i.def.id === "groom" ? ccsBzGroomLinks("shop") : [] };   // v335: ร้านเต็มจอ
     (Gi(`${i.def.name} 🛍`, `<p class="note">💰 ${z.money}</p>${tb}${o}${s}${r}`),
       document.querySelectorAll("[data-mini]").forEach((b) => b.addEventListener("click", () => ccsMiniStart(b.dataset.mini))),
@@ -5736,7 +5730,7 @@
       if(it("start").disabled||j.started)return;
       chowConfirm();
       document.getElementById("chowStartFace")?.remove();
-      ((j.started = !0),
+      (setTimeout(() => ccsShopModelWarm().catch(() => {}), 7e3), (j.started = !0),
         it("menu").classList.add("hide"),
         document.body.classList.add("playing"),
         GM(),

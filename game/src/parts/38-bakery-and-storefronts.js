@@ -226,9 +226,9 @@
       solid:{x:def.x,z:def.z-d/2,hw:w/2+.3,hd:d/2+.35}};
   }
   function ccsTrainingSurface(){
-    const cv=document.createElement("canvas");cv.width=cv.height=512;
-    const ctx=cv.getContext("2d");
-    for(let lane=0;lane<10;lane++){ctx.fillStyle=lane%2?"#63884e":"#6d9254";ctx.fillRect(lane*51.2,0,52,512);}
+    const cv=document.createElement("canvas");cv.width=cv.height=1024;
+    const ctx=cv.getContext("2d");ctx.scale(2,2);
+    for(let lane=0;lane<10;lane++){ctx.fillStyle=lane%2?"#5c8a35":"#66953c";ctx.fillRect(lane*51.2,0,52,512);}
     let seed=7312;
     const rand=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);
     for(let i=0;i<12600;i++){

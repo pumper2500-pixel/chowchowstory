@@ -124,17 +124,10 @@
           }
           ccsDesignTube(group,wire,.019,Ae(0x543827,.7));
         }
-        if(Math.abs(a-gate)>2)for(let j=0;j<11;j++){
-          const xx=a+.62*Math.cos(j*2.4),zz=b+.44*Math.sin(j*2.4),y=.26+.09*Math.cos(j*3);
-          add(1,j%2?0x4f8034:0x739341,xx,y,zz,.38,.29,.31);
-          add(1,colors[j%4],xx,y+.25,zz,.079,.084,.079);
-        }
+        if(Math.abs(a-gate)>2)for(const j of [-1,1])folBushAt(group,a+(side?.05:j*.42),0,b+(side?j*.42:.05),.56+.08*Math.sin(k*2.1+j),[["f_orange","f_ivory"],["f_blue","f_white"],["f_yellow","f_orange"],["f_pink","f_white"]][(k+(j>0?1:0))%4]);
       }
     }
-    for(const x of [gate-1.6,gate+1.6])for(let n=0;n<7;n++){
-      add(1,0x4d7731,x+.14*Math.sin(n*2),2.06+n*.19,front-.14,.153,.21,.11);
-      add(1,colors[n%4],x+.14*Math.sin(n*2),2.06+n*.19,front-.24,.064,.064,.064);
-    }
+    for(const x of [gate-1.6,gate+1.6])for(let n=0;n<4;n++)folBushAt(group,x+.07*Math.sin(n*2),1.86+n*.36,front-.13,.24,["f_orange","f_ivory"],"deep");
     add(0,wood,gate,3.35,front,3.46,.76,.35);
     for(const x of [gate-2.85,gate+2.85]){
       add(0,wood,x,.44,back-1,.16,.89,.7);

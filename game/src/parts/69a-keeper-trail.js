@@ -69,7 +69,7 @@
       const tr=ccsLH.trail;
       nt("🗼 เล่นนำเรือเข้าฝั่ง",()=>{
         if(!keeperNear(p,0,-10.94,.87))return;
-        ccsBeaconGame(()=>{const st=keeperDay();if(st.pilot)return false;tr.docked=9;return keeperReward(st,"pilot",150)});
+        ccsBeaconGame(()=>{keeperDay().pilot=true;tr.docked=9});
       });return true;
     }
     for(let k=0;k<3;k++){
@@ -96,7 +96,7 @@
     const root=new J();root.userData.noMerge=true;group.add(root);
     const cube=new ee(1,1,1),ball=new we(1,10,7),pole=new re(1,1,1,12),ring=new vt(1,.105,6,24);
     const dark=0x493126,oak=0xa76231,gold=0xf2b54f,ivory=0xffedbe,blue=0x22778b;
-    const paint=new X({roughness:.7}),batch=new Map(),helper=new J();
+    const paint=wxMat("wood",0xffffff),batch=new Map(),helper=new J();
     function piece(parent,shape,color,x,y,d,w,h,l,rz=0,rx=0){
       const obj=parent?new R(shape,new X({color,roughness:.62})):helper;
       obj.position.set(x,y,d);obj.scale.set(w,h,l);obj.rotation.set(rx,0,rz);

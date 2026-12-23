@@ -437,6 +437,7 @@
     ((S.td += ((c.tdroop ?? 1) - S.td) * Math.min(1, e * 10)), (S.ts += ((c.tside ?? 0) - S.ts) * Math.min(1, e * 14)));
     let dbg = i.ccsTgDbg;   // [ยาว, งอ, ข้าง, อ้าปาก, จุดเริ่มงอ] สำหรับปรับลิ้น
     dbg ? ((s.uJaw.value = dbg[3]), ccsTongue(i, dbg[0], dbg[1], dbg[2], 0, dbg[4])) : i.chowF && (S.lkT>0||i.ccsCarryM) && ccsTongue(i, l.tng ?? 0, S.td, S.ts, c.tcurl ?? 0, S.lkT > 0 ? CCS_LICK[4] : void 0);
+    if (s.uBite) { const b = i.ccsCarryM?.userData.bite; b ? s.uBite.value.copy(b) : (s.uBite.value.z = 0); }   // v351: ริมฝีปากบนวางทับของที่คาบ
     i.ccsCarryM && (s.uJaw.value = (i.ccsCarryJ ?? 0.5) + ((i.ccsPlayFx?.chomp ?? 0) > 0 ? 0.28 * Math.max(0, Math.sin(i.t * 8.5)) : 0));   // v198: นอนเคี้ยวของเล่น (งับ ๆ) · v196: คาบอยู่ → งับค้างไว้ (เดิน/วิ่งก็ไม่อ้าหุบ)
     // เสียง (เฉพาะน้องของผู้เล่น)
     if (P && typeof ccsDogSay == "function") {
@@ -548,7 +549,43 @@
     }
     return ((grp.userData.card = { mat, A, ag, tex: T, bites: 0 }), grp);
   }
+  // v351: ของที่น้องคาบ/วางกิน ใช้โมเดลไฟล์เดียวกับที่โชว์ในร้าน (เดิมหน้าร้านสวยแต่ตอนคาบยังเรียกโมเดลเก่าที่ปั้นจากโค้ด)
+  function ccsShopModel(k) {
+    if (CCS_FRESH351[k]) return ccsFresh351(k);
+    const n = CCS_BZ_GLB[k], c = n && ccsBzGlbC.get(n);
+    if (!c?.scene) return null;
+    const o = c.scene.clone(!0); o.userData = { ...o.userData, shop351: 1 }; return o;
+  }
+  function ccsShopModelLoad(k) {
+    const n = CCS_BZ_GLB[k]; if (!n) return Promise.resolve();
+    let c = ccsBzGlbC.get(n); if (c?.scene) return Promise.resolve();
+    if (c?.p) return c.p;
+    if (!c) ccsBzGlbC.set(n, (c = {}));
+    return (c.p = Po(`/farm/${n}.glb`).then((g) => { if (c.scene) return; const s = g.scene; s.getObjectByName("Pedestal")?.removeFromParent(); c.scene = s; c.wait?.(); }).catch(() => { ccsBzGlbC.delete(n); }));
+  }
+  // หลังเข้าเกมสักพัก โหลดโมเดลของกินไว้ล่วงหน้าทีละชิ้นตอนเครื่องว่าง
+  async function ccsShopModelWarm() {
+    for (const k of [...Object.keys(CCS_FRESH351), ...Object.keys(CCS_BZ_GLB)]) if (ccsItemKind(k)) { CCS_FRESH351[k] ? ccsFresh351(k) : await ccsShopModelLoad(k); await new Promise((r) => (window.requestIdleCallback ?? setTimeout)(r, { timeout: 600 })); }
+  }
+  // ท่าคาบของแต่ละชิ้น: กล่อง/กระป๋อง/แก้วมีฝา = คาบขวาง · จาน/ถ้วย/แก้วเปิด = คาบขอบ ตั้งตรง · ขนมปัง/ตุ๊กตา = เนื้อนิ่ม ฟันจมได้
+  const CCS_CAN_RIM = .505;
+  function ccsGripOf(k) {
+    if (/^(dk:(soda|cola|milk|cereal|coffee|juice|nuggets)|water|snack|sardine|dk:sardine)$/.test(k)) return "lay";
+    if (/^(dk:(salmonpk|beefcube|hamburg|beefpot|panbeef|cake|shabu|porkpk|chkpk|wholechk|melonpan)|st:(เรือ|ข้าวอบ|น้ำ|มะม่วงปั่น|มะพร้าวปั่น))/.test(k)) return "up";
+    return "";
+  }
   function ccsItemSrc(k, ex) {
+    const o = ccsItemSrc0(k, ex), g = ccsGripOf(k);
+    if (o && k === "dk:sashimi") { const q = new mt().setFromObject(o).getSize(new H()); q.y < Math.max(q.x, q.z) * .8 && (o.userData.grip = "up"); }
+    if (o && k === "can" && !o.userData.cut351) {   // กระป๋องเปิดฝาออกแล้ว: ตอนคาบ/วางกินไม่มีฝาตั้งบังหน้าน้อง (ตัดเฉพาะส่วนที่สูงเกินขอบกระป๋อง)
+      o.userData.cut351 = 1; o.updateMatrixWorld(!0); const b = new mt().setFromObject(o), lim = b.min.y + (b.max.y - b.min.y) * CCS_CAN_RIM, v = new H();
+      o.traverse((m) => { if (!m.isMesh) return; const G = m.geometry.clone(), p = G.attributes.position, ix = G.index?.array; if (!ix) return; const hi = new Uint8Array(p.count); for (let i = 0; i < p.count; i++) hi[i] = v.fromBufferAttribute(p, i).applyMatrix4(m.matrixWorld).y > lim ? 1 : 0; const out = []; for (let i = 0; i < ix.length; i += 3) hi[ix[i]] || hi[ix[i + 1]] || hi[ix[i + 2]] || out.push(ix[i], ix[i + 1], ix[i + 2]); if (!out.length) return void (m.visible = !1, m.scale.setScalar(1e-4)); const np = p.clone(), c0 = out[0]; for (let i = 0; i < p.count; i++) hi[i] && np.setXYZ(i, p.getX(c0), p.getY(c0), p.getZ(c0)); G.setIndex(out); G.setAttribute("position", np); G.boundingBox = G.boundingSphere = null; m.geometry = G; });
+    }
+    if (o && o.getObjectByName?.("ccsCoaster")) { const q = []; o.traverse((m) => m.name === "ccsCoaster" && q.push(m)); q.forEach((m) => m.removeFromParent()); } if (o && !o.userData.card) { g && (o.userData.grip = g); /^dk:(apple|tomato|banana)$/.test(k) && (o.userData.round = 1); /ขนมปัง|^dk:(bread|melonpan|sandw|cookie|apple|banana)$|^(plush|toy):|^chew$/.test(k) && (o.userData.soft = 1); }
+    return o;
+  }
+  function ccsItemSrc0(k, ex) {
+    const sm = ccsShopModel(k); if (sm) return sm;
     let L = ccsMenuLook(k, ex);
     if (L.t !== "model" && ccsItemKind(k) === "toy") return ccsBone(0.32);   // v203: ของเล่นที่ไม่มีโมเดล → กระดูกแทะ (ไม่เป็นแผ่นการ์ดแบน ๆ บนพื้น)
     if (L.t !== "model") return ccsCard(L.t, L.v);
@@ -600,12 +637,76 @@
       own && own.call(m0, sh, r);
       let fs = sh.fragmentShader, keep = { ...sh.uniforms };
       (hook.call(dm, sh, r), (sh.fragmentShader = fs), (sh.vertexShader = "#define CCS_CARRY\n" + sh.vertexShader));
+      // v351: ของที่คาบเป็นชิ้นแข็ง → ใช้ค่าน้ำหนักการดัดของจุดที่ฟันงับจุดเดียวทั้งชิ้น (เดิมปลายชาม/ถาดงอตามขนคอ)
+      if (dm.userData.ccsBiteAt && sh.vertexShader.includes("#include <begin_vertex>")) {
+        sh.uniforms.uBiteAt = { value: dm.userData.ccsBiteAt };
+        sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nuniform vec3 uBiteAt;").replace("#include <begin_vertex>", "vec3 transformed = vec3(position);\nvec3 ccsWp = uBiteAt;\n#define position ccsWp\n");
+      }
       // v214: ตัวน้องเอายูนิฟอร์มของตัวเอง (รวมรูปขน "map") ทับของที่คาบ → ขนมปัง/ของที่มีลายกลายเป็นลายขนน้องเลอะ ๆ หรือดำ
       //   คืนค่ายูนิฟอร์มมาตรฐานของตัวของเอง (สี/รูป/ความเงา) ให้ใช้ลายของมันเอง
       for (let q in keep) sh.uniforms[q] !== keep[q] && (sh.uniforms[q] = keep[q]);
     }),
       (c.customProgramCacheKey = () => "ccsCarry" + (dm.customProgramCacheKey?.() ?? "") + (m0.customProgramCacheKey?.() ?? "") + (own ? "o" : "")));
     return (ccsCarryMats.set(k, c), c);
+  }
+  // v351: คาบจริง — วัดรูปทรงจริงของชิ้นตรงขอบที่จะงับ แล้วหาท่าที่สอดเข้าปากได้พอดี
+  //   ริมฝีปากล่างรับใต้ชิ้น · ริมฝีปากบนวางทับผิวบน (uBite ดันแก้มย้อยขึ้นตามผิวของ) · อ้าปากเท่าความหนาตรงที่งับ
+  //   ตัวเลขวัดจากปากของโมเดลจริง (หน่วยของโมเดล สูง 1.15) เทียบกับปลายจมูก
+  const CCS_BITE = { lipY: -.1535, lipZ: -.022, flewY: -.141, maxY: -.090, frontZ: .030, chestZ: -.085, jRest: 0, fixY: .0301, fixZ: -.0219 };   // fix = ชดเชยที่ตัวน้องพองขนออกจากโครง
+  // แยกว่าผิวไหนเป็นริมฝีปากบน/แก้มย้อย ผิวไหนเป็นคางล่าง: วัดระยะเดินบนผิวจากปลายจมูกเทียบกับปลายคาง (ทำครั้งเดียวต่อโมเดล)
+  function ccsLipAttr(r) {
+    const G = r.poseMesh.geometry; if (G.attributes.aLip) return; const p = G.attributes.position, am = G.attributes.aMouth, ix = G.index?.array, q = r.M.H / 1.15, nY = r.M.noseY, nZ = r.M.noseZ, N = p.count, lip = new Float32Array(N), id = new Int32Array(N).fill(-1), map = new Map(), V = [];
+    if (ix && am) {
+      for (let i = 0; i < N; i++) { const x = p.getX(i), y = p.getY(i), z1 = p.getZ(i); if (z1 < nZ - .44 * q || y < nY - .39 * q || y > nY + .09 * q || Math.abs(x) > .34 * q) continue; const k = Math.round(x * 5e3) + "," + Math.round(y * 5e3) + "," + Math.round(z1 * 5e3); let v = map.get(k); if (v === undefined) { map.set(k, v = V.length); V.push([x, y, z1, am.getX(i)]); } id[i] = v; }
+      const adj = V.map(() => new Set()); for (let t = 0; t < ix.length; t += 3) { const a = id[ix[t]], b = id[ix[t + 1]], c = id[ix[t + 2]]; if (a < 0 || b < 0 || c < 0) continue; adj[a].add(b).add(c); adj[b].add(a).add(c); adj[c].add(a).add(b); }
+      const near = (y, z1) => { let bi = 0, bd = 9; V.forEach((v, i) => { const d = Math.hypot(v[0], v[1] - y, v[2] - z1); if (v[3] < .5 && d < bd) { bd = d; bi = i; } }); return bi; };
+      const walk = (s) => { const d = new Float64Array(V.length).fill(1e9), h = [[0, s]]; d[s] = 0; while (h.length) { let m = 0; for (let i = 1; i < h.length; i++) if (h[i][0] < h[m][0]) m = i; const [w0, i] = h[m]; h[m] = h[h.length - 1]; h.pop(); if (w0 > d[i] + 1e-9) continue; for (const k of adj[i]) { if (V[k][3] > .5) continue; const w = w0 + Math.hypot(V[i][0] - V[k][0], V[i][1] - V[k][1], V[i][2] - V[k][2]); if (w < d[k] - 1e-7 && w < .7 * q) { d[k] = w; h.push([w, k]); } } } return d; };
+      const d1 = walk(near(nY, nZ)), d2 = walk(near(nY - .165 * q, nZ - .055 * q)); for (let i = 0; i < N; i++) { const v = id[i]; if (v < 0) continue; if (V[v][3] > .5) { lip[i] = V[v][1] > nY - .076 * q ? 1 : 0; continue; } const t = Math.max(0, Math.min(1, (d2[v] + .055 * q - d1[v]) / (.05 * q) + .5)); lip[i] = d1[v] > 1e8 ? 0 : t * t * (3 - 2 * t); }
+    }
+    G.setAttribute("aLip", new Je(lip, 1));
+  }
+  function ccsBitePts(src) {   // จุดกระจายทั่วผิวทุกชิ้น (ไม่ใช่แค่มุมของรูปทรง)
+    const out = [], a = new H(), b = new H(), c = new H(), q = new H(), n = new H(), tri = []; let sum = 0;
+    src.traverse((o) => {
+      if (!o.isMesh || !o.geometry || o.isInstancedMesh || o.material?.opacity < .3) return; const p = o.geometry.attributes.position, ix = o.geometry.index, N = ix ? ix.count : p.count, st = Math.max(1, Math.floor(N / 3 / 6000));
+      for (let i = 0; i + 2 < N; i += 3 * st) { const g = (k) => (ix ? ix.getX(i + k) : i + k), nb = o.userData.nb || o.name === "ccsStraw" || o.parent?.name === "ccsStraw" ? 1 : 0; a.fromBufferAttribute(p, g(0)).applyMatrix4(o.matrixWorld); b.fromBufferAttribute(p, g(1)).applyMatrix4(o.matrixWorld); c.fromBufferAttribute(p, g(2)).applyMatrix4(o.matrixWorld); const A = n.crossVectors(q.subVectors(b, a), c.clone().sub(a)).length() * st; tri.push([a.clone(), b.clone(), c.clone(), A, nb]); sum += A; }
+    });
+    let h = 0; const N = 5200; for (const [A, B, C, w, nb] of tri) { h += w / sum * N; A.nb = nb; tri.length < 9000 && w / sum * N > .15 && out.push(A); while (h >= 1) { h--; const u = Math.random(), v = Math.random(), k = u + v > 1, x = k ? 1 - u : u, y = k ? 1 - v : v; const Q = new H().copy(A).multiplyScalar(1 - x - y).addScaledVector(B, x).addScaledVector(C, y); Q.nb = nb; out.push(Q); } }
+    return out;
+  }
+  function ccsBiteFit(r, src, size) {
+    const M = r.M, q = M.H / 1.15, C = CCS_BITE, nY = M.noseY, nZ = M.noseZ, pvY = nY - .06 * M.H, pvZ = nZ - .24 * M.L, y0 = nY + C.lipY * q - pvY, z0 = nZ + C.lipZ * q - pvZ;
+    const lip = (J1) => { const d = (J1 - C.jRest) * .285, c = Math.cos(d), s = Math.sin(d); return [pvY + y0 * c - z0 * s, pvZ + y0 * s + z0 * c]; };
+    const bb = new mt().setFromObject(src), sz = bb.getSize(new H()), c = bb.getCenter(new H()), grip = src.userData.grip ?? (src.userData.shop351 || src.getObjectByName?.("ccsStraw") ? "up" : ""), E = new Yn();
+    // ท่าตั้งต้น: up = ตั้งตรง · lay = คาบขวางทั้งกระป๋อง/กล่อง · อื่น ๆ = ด้านยาวขวางปาก ด้านบางตั้ง
+    const base = new Oe();
+    if (grip !== "up") { const d = [["x", 0, sz.x], ["y", 1, sz.y], ["z", 2, sz.z]].sort((a, b) => b[2] - a[2]), e = base.elements; e.fill(0); e[15] = 1; e[d[0][1] * 4] = 1; e[d[1][1] * 4 + 2] = 1; e[d[2][1] * 4 + 1] = 1; base.determinant() < 0 && (e[d[1][1] * 4 + 2] = -1); }
+    let k = size * (grip === "lay" ? .92 : 1) / Math.max(sz.x, sz.y, sz.z, 1e-3);
+    const P0 = ccsBitePts(src), rot = new Oe(), v = new H(), hw = .15 * q, yaws = grip === "up" ? [0, Math.PI / 2, Math.PI, -Math.PI / 2] : [0, Math.PI], soft = src.userData.soft || !grip && !src.userData.shop351, tilts = grip === "up" && !src.userData.soft ? [0, .18, .36, .55] : [0];
+    let best = null;
+    for (const rl of grip === "up" ? [0] : [0, Math.PI]) for (const yw of yaws) for (const tl of tilts) {
+      rot.makeRotationFromEuler(E.set(-tl, 0, 0)).multiply(new Oe().makeRotationZ(rl)).multiply(new Oe().makeRotationY(yw)).multiply(base); const X1 = [], Y1 = [], Z1 = []; let zm = 9, xa = 0, za = -9;
+      for (const p of P0) { v.copy(p).sub(c).applyMatrix4(rot).multiplyScalar(k); X1.push(v.x); Y1.push(v.y); Z1.push(v.z); zm = Math.min(zm, v.z); za = Math.max(za, v.z); xa = Math.max(xa, Math.abs(v.x)); }
+      // ขอบหลังตรงกลางปาก (ไม่ใช่มุมที่ยื่นออกข้าง)
+      // (ข้ามหลอด ช้อน ฝาฟอยล์ ที่เป็นเส้น/แผ่นบาง ไม่ใช่ตัวที่งับ)
+      const cz = []; for (let i = 0; i < X1.length; i++) if (!P0[i].nb && Math.abs(X1[i]) < .055 * q) cz.push(Z1[i]); cz.sort((a, b) => a - b); const zc = cz.length > 20 ? cz[Math.floor(cz.length * .02)] : zm;
+      for (const s0 of soft || src.userData.round ? [.06, .075, .09, .11, .13] : [.045, .06, .075, .09]) {
+        const s = Math.min(s0 * q, (za - zm) * .62), front = s + (C.frontZ - C.lipZ) * q, BN = 10, b1 = new Array(BN).fill(-9), b2 = new Array(BN).fill(-9); let bot = 9, wx = 0; for (let i = 0; i < X1.length; i++) { if (P0[i].nb) continue; const z1 = Z1[i] - zc, ax = Math.abs(X1[i]); if (z1 < front && ax < hw) { const k = Math.min(BN - 1, Math.floor((X1[i] / hw + 1) / 2 * BN)), B = z1 < front * .5 ? b1 : b2; B[k] = Math.max(B[k], Y1[i]); wx = Math.max(wx, ax); } if (z1 < s + .004 && ax < .095 * q) bot = Math.min(bot, Y1[i]); }
+        // ความสูงผิวบน: ดูทีละช่องตามแนวกว้าง แล้วใช้ช่องที่สูงเกือบสุด (ยอดแหลมเดี่ยว ๆ ให้ริมฝีปากโอบ ไม่ยกทั้งปาก)
+        const hi = (B) => { const v = B.filter((y) => y > -8).sort((a, b) => b - a); return v.length ? v[Math.min(v.length - 1, Math.floor(v.length * .25))] : -9; }, t1 = hi(b1), t2 = hi(b2), top = Math.max(t1, t2);
+        if (top < -8 || bot > 8) continue; const t = top - bot, yt = nY + Math.min(C.maxY, C.flewY + .30 * t / q) * q; let J1 = .22; while (J1 < 1.02 && lip(J1)[0] > yt - t) J1 += .01;
+        const L = lip(J1), over = Math.max(0, L[0] - (yt - t)) / q; let hit = 0; const dy = Math.min(L[0], yt - t) - bot, dz = L[1] - s - zc; for (let i = 0; i < X1.length; i += 3) { const y1 = Y1[i] + dy, z1 = Z1[i] + dz; if (y1 < L[0] - .045 * q && z1 < nZ + C.chestZ * q) hit++; if (y1 > nY - .075 * q && z1 < nZ + .22 * q) hit += z1 < nZ + .05 * q ? 3 : 1; }
+        const score = over * 26 + tl * .16 + Math.abs(s0 - (soft || src.userData.round ? .10 : .07)) * 2 + J1 * .16 + hit / X1.length * 6 + Math.max(0, (za - zm) / Math.max(xa * 2, .01) - 1.05) * .45 + (yw ? .035 : 0) + (yw === Math.PI ? .015 : 0) + (rl ? .02 : 0) + Math.max(0, top - Math.max(...b1.slice(3, 7), ...b2.slice(3, 7))) / q * 4;
+        if (!best || score < best.score) best = { score, over, rot: rot.clone(), t, bot, zc, s, J: J1, yt, t1: t1 < -8 ? top : t1, t2: t2 < -8 ? top : t2, wx, top, front, tl, yw, hit };
+      }
+    }
+    if (!best) return { T: new Oe().makeTranslation(0, r.M.noseY - .1 * r.M.H, r.M.noseZ - .04 * r.M.L).multiply(new Oe().makeScale(...[0, 1, 2].map(() => size / Math.max(sz.x, sz.y, sz.z, .02)))), J: .4, lip: new Kt(0, 0, 0, 0), fit: null };   // ไม่มีผิวให้วัด (โมเดลยังไม่มา): ไม่ให้เกมหยุด
+    if (best.over > .006 && !soft && !src.userData.small351) { const f = Math.max(.62, (best.t - best.over * q) / best.t); src.userData.small351 = 1; const o = ccsBiteFit(r, src, size * f); delete src.userData.small351; return o; }   // ชิ้นหนาเกินปาก → ย่อให้งับได้จริง
+    const J1 = best.J, L = lip(J1), dy = Math.min(L[0], best.yt - best.t) - best.bot, dz = L[1] - best.s - best.zc, a = -J1 * .285;
+    // ตอนวาด ของจะหมุนไปกับขากรรไกรล่าง → หมุนกลับไว้ก่อน ให้ลงตำแหน่งที่คำนวณพอดี
+    const T = new Oe().makeTranslation(0, pvY + C.fixY * q, pvZ + C.fixZ * q).multiply(new Oe().makeRotationX(a)).multiply(new Oe().makeTranslation(0, dy - pvY, dz - pvZ)).multiply(best.rot).multiply(new Oe().makeTranslation(-c.x * 0, 0, 0)).multiply(new Oe().makeScale(k, k, k)).multiply(new Oe().makeTranslation(-c.x, -c.y, -c.z));
+    const zb = dz + best.zc, sl = Math.max(-.4, Math.min(1.6, (best.t2 - best.t1) / (best.front * .5)));
+    return { T, J: J1, lip: new Kt(best.t1 + dy - .003, sl, best.wx, zb + best.front * .25), fit: best };
   }
   function ccsBakeMouth(r, src, size) {
     let pm = r.poseMesh,
@@ -614,22 +715,9 @@
       x0 = fe ? (fe[0][0] + fe[1][0]) / 2 : 0,
       g = new J();
     src.updateMatrixWorld(!0);
-    let bb = new mt().setFromObject(src),
-      sz = bb.getSize(new H()),
-      c = bb.getCenter(new H()),
-      d = [["x", 0, sz.x], ["y", 1, sz.y], ["z", 2, sz.z]].sort((a, b) => b[2] - a[2]),   // ยาว · กลาง · บาง
-      Rm = new Oe(),
-      e = Rm.elements;
-    e.fill(0);
-    ((e[15] = 1), (e[d[0][1] * 4 + 0] = 1), (e[d[1][1] * 4 + 2] = 1), (e[d[2][1] * 4 + 1] = 1));
-    Rm.determinant() < 0 && (e[d[1][1] * 4 + 2] = -1);
-    let k = size / Math.max(d[0][2], 1e-3),
-      thin = d[2][2] * k,
-      mid = d[1][2] * k,
-      yJ = M.noseY - 0.08 * M.H + Math.max(0, thin - 0.05 * M.H) * 0.25 - thin / 2,   // ก้นชิ้น: กลางชิ้นอยู่แนวฟันที่งับ (ชิ้นหนา/ลูกบอลยกขึ้นนิดเดียว ให้อยู่ระดับปาก ไม่บังจมูก)
-      zP = M.noseZ - 0.24 * M.L,    // จุดหมุนขากรรไกร
-      zc = Math.max(M.noseZ - 0.05 * M.L + mid * 0.15, M.noseZ - 0.07 * M.L + mid * 0.5),   // ชิ้นกว้าง → งับแค่ขอบหลัง ส่วนที่เหลือยื่นออกหน้าปาก     // กลางชิ้นอยู่ที่ริมฝีปาก: ครึ่งหลังอยู่ระหว่างฟัน ครึ่งหน้ายื่นออกนอกปาก
-      T = new Oe().makeTranslation(x0, yJ + thin / 2, zc).multiply(new Oe().makeScale(k, k, k)).multiply(Rm).multiply(new Oe().makeTranslation(-c.x, -c.y, -c.z));
+    pm.material.userData.ccsBiteAt ??= new H(x0, M.noseY - 0.09 * M.H, M.noseZ - 0.06 * M.L);
+    ccsLipAttr(r);
+    const B = ccsBiteFit(r, src, size), T = B.T.premultiply(new Oe().makeTranslation(x0, 0, 0));
     src.traverse((o) => {
       if (!o.isMesh || !o.geometry || o.isInstancedMesh) return;
       let geo = o.geometry.clone();
@@ -640,15 +728,14 @@
         for (let i = 0; i < at.count; i++) ((f[i * 3] = at.getX(i)), (f[i * 3 + 1] = at.getY(i)), (f[i * 3 + 2] = at.getZ(i)));
         geo.setAttribute(n, new Je(f, 3));
       }
+      geo.attributes.normal || geo.computeVertexNormals();   // โมเดลที่ไม่มีทิศผิว (เช่นพิซซ่าของเล่น) เดิมคาบแล้วเป็นก้อนดำ
       geo.applyMatrix4(new Oe().multiplyMatrices(T, o.matrixWorld));
       let m0 = Array.isArray(o.material) ? o.material[0] : o.material,
         sm = m0?.isMeshStandardMaterial ? m0 : new X({ color: m0?.color ?? 16777215, map: m0?.map ?? null, roughness: 0.7 }),
         m = new R(geo, ccsCarryMat(sm, pm));
       ((m.frustumCulled = !1), (m.castShadow = !1), g.add(m));
     });
-    // อ้าปากพอดีความหนาของชิ้น (ฟันบนแตะผิวบนของของ)
-    let a = (thin + 0.012 * M.H) / Math.max(0.05, zc - zP);
-    r.ccsCarryJ = Math.max(0.35, Math.min(0.95, a / 0.3));
+    r.ccsCarryJ = B.J; g.userData.bite = B.lip;
     return ((g.name = "ccsCarry"), pm.add(g), g);
   }
   function ccsHoldStart(k, l, fx, ex) {
@@ -656,6 +743,11 @@
     let r = Le[0]?.rig,
       pm = r?.poseMesh;
     if (!r?.chowF || !pm?.material?.onBeforeCompile || typeof ccsAccMat != "function") return void (fx && ccsItemFxX(k, ex));
+    if (CCS_BZ_GLB[k] && !CCS_FRESH351[k] && !ccsBzGlbC.get(CCS_BZ_GLB[k])?.scene && ccsHoldStart.w !== 2) {   // v351: โมเดลยังโหลดไม่เสร็จ → รอแป๊บเดียวแล้วคาบ
+      const go = () => { ccsHoldStart.w = 2; try { ccsHold || ccsHoldStart(k, l, fx, ex); } finally { ccsHoldStart.w = 0; } };
+      if (!ccsHoldStart.w) { ccsHoldStart.w = 1; Promise.race([ccsShopModelLoad(k), new Promise((q) => setTimeout(q, 4000))]).then(go); }
+      return;
+    }
     ccsCarryDrop(r, !0);
     let kind = ccsItemKind(k),
       big = kind === "toy" ? 1.38 : /ขนมปัง/.test(l ?? k) ? 1.6 : /เรือซาชิมิ/.test(k + (l ?? "")) || k === "dk:sashimi" ? 1.3 * 1.6 : 1.3,   // v336: เรือซาชิมิใหญ่ขึ้น 60% (เดิมคาบแล้วเล็กจิ๋ว)   // v204: ขนมปังแถวใหญ่ขึ้นให้สมจริง   // v203: ของเล่น/ตุ๊กตาใหญ่ขึ้นอีก 15%   // v195: ของเล่น/ตุ๊กตาใหญ่ขึ้น 20% · v196: อาหารใหญ่ขึ้น 30%
@@ -837,7 +929,13 @@
         let dt = cd.tex.userData.cv.getContext("2d").getImageData(64, 64, 128, 128).data, r = 0, g = 0, b = 0, n = 0;
         for (let q = 0; q < dt.length; q += 64) dt[q + 3] > 128 && ((r += dt[q]), (g += dt[q + 1]), (b += dt[q + 2]), n++);
         n && col.setRGB(r / n / 255, g / n / 255, b / n / 255, Ye);
-      } else h.src.traverse((o) => o.isMesh && o.material?.color && col.copy(o.material.color));
+      } else h.src.traverse((o) => {
+        if (!o.isMesh || !o.material?.color) return;
+        col.copy(o.material.color); const im = o.material.map?.image, uv = o.geometry.attributes.uv, ps = o.geometry.attributes.position;   // v351: โมเดลร้านเก็บสีในภาพ → อ่านสีผิวด้านบนของอาหาร
+        if (!im || !uv) return; let bi = 0; for (let i = 0; i < ps.count; i += 7) ps.getY(i) > ps.getY(bi) && (bi = i);
+        const cv = document.createElement("canvas"); cv.width = cv.height = 1; const g = cv.getContext("2d"), u = uv.getX(bi) - Math.floor(uv.getX(bi)), v = uv.getY(bi) - Math.floor(uv.getY(bi));
+        g.drawImage(im, Math.min(im.width - 1, u * im.width), Math.min(im.height - 1, (o.material.map.flipY ? 1 - v : v) * im.height), 1, 1, 0, 0, 1, 1); const d = g.getImageData(0, 0, 1, 1).data; d[3] && col.setRGB(d[0] / 255, d[1] / 255, d[2] / 255, Ye);
+      });
     } catch (e) {}
     return (h.cc = new X({ color: col, roughness: 0.9 }));
   }
@@ -894,20 +992,23 @@
       let o = L.shift();
       (K.remove(o.w), list.shift());
     }
-    let rec = { k, l, x: +w.position.x.toFixed(3), y: +w.position.y.toFixed(3), z: +w.position.z.toFixed(3), r: +w.rotation.y.toFixed(2), s: +w.scale.x.toFixed(4) };
+    let rec = { k, l, x: +w.position.x.toFixed(3), y: +w.position.y.toFixed(3), z: +w.position.z.toFixed(3), r: +w.rotation.y.toFixed(2), s: +w.scale.x.toFixed(4), ...(CCS_BZ_GLB[k] ? { g: 1 } : {}) };
     (list.push(rec), L.push({ ...rec, w, cd: 0 }), _t(z));
   }
   function ccsHomeToysTick(r, e) {
     if (!ccsHomeToys) {
       if (typeof Rn == "undefined" || !Rn) return;
+      const need = (z.homeToys ?? []).filter((rec) => CCS_BZ_GLB[rec.k] && !ccsBzGlbC.get(CCS_BZ_GLB[rec.k])?.scene);   // v351: รอโมเดลร้านของชิ้นที่วางไว้ในบ้าน
+      if (need.length && !(ccsHomeToysTick.w > 400)) { ccsHomeToysTick.w = (ccsHomeToysTick.w ?? 0) + 1; for (const rec of need) ccsShopModelLoad(rec.k); return; }
       ccsHomeToys = [];
       z.homeToys = (z.homeToys ?? []).filter((rec) => ccsMenuLook(rec.k, rec).t === "model" || /^(plush:|toy:|chew$|cab:)/.test(rec.k));   // v203: ของที่เคยวางเป็นแผ่นการ์ด (ไม่มีโมเดล) เอาออก
       for (let rec of z.homeToys) {
         rec.s15 || ((rec.s15 = 1), (rec.s *= 1.15), (rec.y = +(rec.y * 1.15).toFixed(3)));   // v203: ของเล่นเดิมในบ้านใหญ่ขึ้น 15%
         let src = ccsItemSrc(rec.k, rec);
         src.updateMatrixWorld(!0);
-        let c = new mt().setFromObject(src).getCenter(new H()),
+        let bx = new mt().setFromObject(src), c = bx.getCenter(new H()),
           w = new J();
+        if (CCS_BZ_GLB[rec.k] && !rec.g) { const q = bx.getSize(new H()); (rec.s = +((0.24 * 1.38 * 1.15) / Math.max(q.x, q.y, q.z, 1e-3)).toFixed(4)), (rec.g = 1); }   // v351: เซฟเก่าจำขนาดของโมเดลเดิมไว้ → คิดใหม่ตามโมเดลร้าน
         (src.position.sub(c), w.add(src), w.scale.setScalar(rec.s), w.position.set(rec.x, rec.y, rec.z), (w.rotation.y = rec.r), w.traverse((o) => o.isMesh && ((o.castShadow = !0), (o.userData.noOcc = !0))), K.add(w));
         ccsHomeToys.push({ ...rec, w, cd: 0 });
       }
@@ -1220,6 +1321,7 @@
     return ccsPrintTex;
   }
   function ccsPrintsTick(r, e) {
+    arSparks.length && Le[0]?.rig === r && arSparkTick(e);
     for (let k = ccsPrints.length - 1; k >= 0; k--) {
       let p = ccsPrints[k];
       p.t += e;
@@ -1227,7 +1329,7 @@
       let a = p.t < 0.25 ? p.t / 0.25 : p.t < keep ? 1 : Math.max(0, 1 - (p.t - keep) / (p.sand ? 9 : 3.5));
       if (p.sand && !p.wash && ccsSwashAt(p.m.position.x, p.m.position.z).in > .6) p.wash = 1e-3;
       if (p.wash) { p.wash += e; a *= Math.max(0, 1 - p.wash / .7); const w = 1 + .35 * Math.min(1, p.wash / .7); p.m.scale.set(p.s0 * w, p.s0, p.s0 * w); }   // น้ำพาทรายมากลบ รอยเลือนแล้วหาย
-      p.m.material.opacity = (p.sand ? 0.55 : 0.42) * a;
+      p.m.material.opacity = (p.gold ? 0.95 : p.sand ? 0.55 : 0.42) * a;
       a <= 0 && (K.remove(p.m), p.m.material.dispose(), ccsPrints.splice(k, 1));
     }
     let d = Le[0];
@@ -1264,7 +1366,8 @@
         m.position.y = Lc(q) + (.010 + .025 * S(Rt - 3.25, Rt - 2.3, q)) * (1 - S(Rt - 3, Rt - .9, q)) + .012;
         m.rotation.set(Math.atan((Lc(q - .1) - Lc(q + .1)) / .2), yw + Math.PI, 0);
       }
-      ccsPrints.push({ m, t: 0, s0: m.scale.x, sand });
+      const gold = arGoldOn(); gold && arGoldPrint(m, yw);   // v351: ปลอกคอราชันทองคำ
+      ccsPrints.push({ m, t: 0, s0: m.scale.x, sand, gold });
     }
     ccsPrintAcc = (ccsPrintAcc + mv) % st;
     for (; ccsPrints.length > 420; ) {

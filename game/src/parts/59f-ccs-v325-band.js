@@ -463,10 +463,32 @@
     if (!f || !ang) return;
     (rig.root.getWorldQuaternion(T.q2), T.v[6].copy(ccsBandAX).applyQuaternion(T.q2), T.q.setFromAxisAngle(T.v[6], ang), f.parent.getWorldQuaternion(T.q2), T.q3.copy(T.q2).invert().multiply(T.q).multiply(T.q2), f.quaternion.premultiply(T.q3));
   }
-  function ccsBandBob(rig, p, amp, nod = 1) {   // โยกตัว/ผงกหัวตามจังหวะ
-    let ph = p * Math.PI * 0.5;
-    (ccsBandMs(rig, "Spine", ccsBandAX, amp * 0.06 * (0.5 + 0.5 * Math.cos(ph * 2))), ccsBandMs(rig, "Spine", ccsBandAZ, amp * 0.035 * Math.sin(ph)));
-    ccsBandMs(rig, "Head", ccsBandAX, nod * amp * 0.09 * Math.max(0, Math.cos(ph * 2)) ** 3);
+  // v351: นักดนตรีแต่ละคนมีนิสัยของตัวเอง — จังหวะโยกไม่ตรงกัน แรงบ้างเบาบ้าง หยุดบ้าง หันมองมือ มองเพื่อน มองคนดู คนละเวลา
+  //   lag = ช้า/เร็วกว่าจังหวะ (ช่อง) · every = พยักทุกกี่ช่อง · nod/sway/rock = พยัก/โยกข้าง/โยกหน้าหลัง · look = จุดที่ชอบมอง [หันซ้าย+ , ก้ม+ , เอียง , น้ำหนัก]
+  var CCS_BAND_LIFE = {
+    singer: { seed: 3.1, lag: .9, every: 8, nod: .035, sway: .075, swayT: 16, rock: .02, hold: [1.6, 4.2], look: [[0, -.04, 0, 4], [.26, -.02, .06, 3], [-.28, -.03, -.05, 3], [.10, -.16, .10, 2], [-.06, .10, -.08, 1.5]] },
+    guitar: { seed: 11.7, lag: -.35, every: 4, nod: .085, sway: .035, swayT: 12, rock: .075, hold: [1.2, 5], look: [[.34, .30, .05, 5], [-.12, .26, -.04, 3], [-.42, .02, 0, 2], [.05, -.05, .03, 2], [.20, .06, .10, 1.5]] },
+    keys: { seed: 23.9, lag: .45, every: 8, nod: .055, sway: .095, swayT: 32, rock: .03, hold: [2, 5.5], look: [[.16, .32, .03, 4], [-.18, .32, -.04, 4], [.44, .03, .02, 2], [0, -.12, .09, 2], [-.10, .05, -.10, 1.5]] },
+    drum: { seed: 37.3, lag: .12, every: 4, off: 2, nod: .13, sway: .03, swayT: 8, rock: .045, hold: [.9, 3.4], look: [[-.30, .16, 0, 4], [.22, .20, .03, 3], [0, -.02, 0, 3], [-.05, .05, .08, 2], [.48, .02, 0, 1.5]] },
+  };
+  function ccsBandNoise(x) { const i = Math.floor(x), f = x - i, h = (n) => { const v = Math.sin(n * 127.1 + 311.7) * 43758.5453; return v - Math.floor(v); }; return h(i) + (h(i + 1) - h(i)) * f * f * (3 - 2 * f); }
+  function ccsBandBob(rig, p, amp, who, dt = .016, bias = null) {
+    const C = CCS_BAND_LIFE[who], L = rig.ccsLife351 ?? (rig.ccsLife351 = { t: C.seed, w: .5, y: 0, x: 0, z: 0, vy: 0, vx: 0, vz: 0, tg: C.look[0], nod: 0 });
+    dt = Math.min(dt, .05); L.t += dt; L.w -= dt;
+    if (L.w <= 0) { let r = Math.random() * C.look.reduce((a, l) => a + l[3], 0), k = 0; while ((r -= C.look[k][3]) > 0) k++; L.tg = C.look[k]; L.w = C.hold[0] + Math.random() ** 1.6 * (C.hold[1] - C.hold[0]); }
+    const tg = bias ?? L.tg, dr = 1 + .25 * Math.sin(L.t * .37 + C.seed), wob = (k, q) => (ccsBandNoise(L.t * q + k * 31 + C.seed) - .5) * 2;
+    // สปริงหันคอ: ออกตัวเร็วแล้วค่อย ๆ หยุด ไม่กระตุก
+    for (const [k, v, g] of [["y", "vy", tg[0] * dr + .05 * wob(1, .45)], ["x", "vx", tg[1] + .035 * wob(2, .6)], ["z", "vz", tg[2] + .045 * wob(3, .33)]]) { L[v] += ((g - L[k]) * 42 - L[v] * 11.5) * dt; L[k] += L[v] * dt; }
+    const mood = Math.max(0, Math.min(1.25, 1.55 * ccsBandNoise(L.t * .16 + C.seed * 2) - .12)), mood2 = .35 + .9 * ccsBandNoise(L.t * .11 + C.seed * 5);   // บางช่วงอินมาก บางช่วงเกือบนิ่ง
+    const q = (((p + C.lag + .22 * wob(5, .7) - (C.off ?? 0)) % C.every) + C.every) % C.every / C.every, hit = Math.exp(-(((q > .5 ? q - 1 : q) * C.every / .95) ** 2)), pre = Math.exp(-((((q > .5 ? q - 1 : q) * C.every + 1.3) / .9) ** 2));
+    const sw = Math.sin((p + C.lag * 2) / C.swayT * Math.PI * 2 + .5 * wob(6, .2)), rk = Math.sin(p / C.every * Math.PI * 2 + C.seed);
+    ccsBandMs(rig, "Spine", ccsBandAX, amp * (C.rock * rk * mood2 * .6 + .02 * wob(7, .5)) + amp * .02);
+    ccsBandMs(rig, "Spine", ccsBandAZ, amp * (C.sway * sw * mood2 + .02 * wob(8, .4)));
+    ccsBandMs(rig, "Spine", ccsBandAY, amp * .07 * wob(9, .28) + L.y * .16);
+    ccsBandMs(rig, "Neck", ccsBandAY, L.y * .35); ccsBandMs(rig, "Neck", ccsBandAX, L.x * .30);
+    ccsBandMs(rig, "Head", ccsBandAY, L.y * .62);
+    ccsBandMs(rig, "Head", ccsBandAZ, L.z - amp * C.sway * sw * mood2 * .75);   // คอทรงตัวสวนกับลำตัว
+    ccsBandMs(rig, "Head", ccsBandAX, L.x * .72 + amp * C.nod * (1.5 * hit - .45 * pre) * mood);
   }
 
   // ───────── ท่าเล่นทุกเฟรม ─────────
@@ -486,7 +508,7 @@
       let bi = Math.floor(p), tone = tr.melody[ccsBandIM(bi, 32)], fr = p - bi, sing = st.live > 0.5 && tone != null && fr < 0.8;
       // v327: ระยะหัวกับไมค์ตอนยืนตรง → โยกตัว/ผงกหัวเบา ๆ → ถ้าหัวเข้าใกล้ไมค์เกิน 2.5 ซม. จากท่ายืน ดึงลำตัวกลับทันที (ตรวจทุกเฟรม)
       let hd = ccsBandFind(r).Head, gw = g.localToWorld(b.mic.grille.clone()), hw = V(0, 0, 0), d0 = hd ? hd.getWorldPosition(hw).distanceTo(gw) : 0;
-      ccsBandBob(r, p, amp * 0.8, 0.6);
+      ccsBandBob(r, p, amp * .9, "singer", dt, sing && tone >= 12 ? [0, -.13, .05] : null);   // เสียงสูงเงยหน้าหลับตาร้อง
       for (let it = 0; hd && it < 3; it++) {
         let d = hd.getWorldPosition(hw).distanceTo(gw), lack = d0 - 0.025 - d;
         if (lack <= 0) break;
@@ -509,7 +531,7 @@
       let gt = b.guitar, slow = k < 2 || k === 5, ph = slow ? p / 2 : p, sy = 0.045 * Math.cos(Math.PI * (ph + 0.5)) * amp;
       gt.rotation.z = 0.5 + 0.02 * Math.sin(p * Math.PI * 0.5);
       gt.updateWorldMatrix(!0, !1);
-      ccsBandBob(r, p, amp);
+      ccsBandBob(r, p, amp, "guitar", dt, p / 8 % 1 > .88 ? [.38, .32, .06] : null);   // ก่อนเปลี่ยนคอร์ดก้มมองมือซ้าย
       let sp = gt.userData.strum;
       ccsBandArm(r, "Right", gt.localToWorld(V(sp.x - 0.015 * Math.abs(sy) * 10, sp.y + sy, sp.z + 0.012 + 0.01 * Math.sin(Math.PI * ph))), gt.localToWorld(V(0, 0.4, -0.6)).sub(gt.localToWorld(V(0, 0, 0))).normalize());
       let bar = Math.floor(p / 8), fr = p / 8 - bar, frets = [2, 5, 3, 7, 4, 8, 1, 6, 3, 5, 2, 7], fx = gt.userData.fx;
@@ -523,7 +545,7 @@
       ccsBandReset(r);
       let kb = b.kb, keys = kb.userData.keys, bi = Math.floor(p);
       kb.updateWorldMatrix(!0, !1);
-      ccsBandBob(r, p, amp * 0.8);
+      ccsBandBob(r, p, amp, "keys", dt);
       let mel = (bb) => tr.melody[ccsBandIM(bb, 32)], rootK = (bb) => 5 + ccsBandIM(tr.roots[ccsBandIM(Math.floor(bb / 8), 4)] + 3, 12) - 3;
       let Lr = ccsBandLift(p, (bb) => bb % 2 === 0), Rr = ccsBandLift(p, (bb) => mel(bb) != null && (mel(bb) !== mel(bb - 1) || bb % 2 === 0));
       let lk = rootK(Lr.next < 99 && Lr.dn < 0.35 ? Lr.next : bi), rt = mel(Rr.next < 99 && Rr.dn < 0.35 ? Rr.next : Rr.prev) ?? 7, rk = Math.max(0, Math.min(36, 15 + rt));
@@ -546,7 +568,8 @@
       (ccsBandMs(r, "LeftLeg", ccsBandAX, 1.25 - 0.05 * kl.l * amp), ccsBandMs(r, "RightLeg", ccsBandAX, 1.3 - 0.03 * hp.l * amp));
       (ccsBandFoot(r, "Left", 0.16 * kl.l * amp), ccsBandFoot(r, "Right", 0.1 * hp.l * amp));
       kit.beater.rotation.x = -0.55 * kl.l * amp - 0.05;
-      ccsBandBob(r, p, amp, 1.3);
+      const fl351 = k >= 2 && k < 5 && ccsBandIM(Math.floor(p / 8), 4) === 3 && ccsBandIM(p, 8) >= 3.4;
+      ccsBandBob(r, p, amp, "drum", dt, fl351 ? [-.05 + .3 * Math.sin(p * 1.6), .24, 0] : null);   // ช่วงรัวกลองมองตามกลองที่ตี
       let fill = (bb) => k >= 2 && k < 5 && ccsBandIM(Math.floor(bb / 8), 4) === 3 && ccsBandIM(bb, 8) >= 4, crash = (bb) => k >= 2 && k < 5 && ccsBandIM(bb, 32) === 0;
       let R_ = (bb) => (fill(bb) ? (ccsBandIM(bb, 8) === 4 ? "t1" : ccsBandIM(bb, 8) === 6 ? "ft" : null) : crash(bb) ? "cr" : k < 2 ? (bb % 2 === 0 ? "rd" : null) : k === 6 ? (bb % 2 === 0 || ccsBandIM(bb, 4) === 3 ? "rd" : null) : "hh");
       let L_ = (bb) => (fill(bb) ? (ccsBandIM(bb, 8) === 5 ? "t2" : ccsBandIM(bb, 8) === 7 ? "sn" : null) : k === 5 ? ([0, 3, 6, 10, 12].includes(ccsBandIM(bb, 16)) ? "sn" : null) : k === 6 ? (ccsBandIM(bb, 8) === 4 ? "sn" : null) : ccsBandIM(bb, 4) === 2 ? "sn" : null);

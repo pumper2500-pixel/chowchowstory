@@ -53,6 +53,7 @@
         float wl = ${(Rt - 4.3).toFixed(2)} + (gVn(vec2(gp.x*.23,3.1))-.5)*1.6 + (gVn(gp*.9)-.5)*.6;
         return smoothstep(wl,wl+2.6,gp.y);
       }
+      vec3 gTone(float g){ float a = smoothstep(.24,.76,g); return mix(vec3(.86,.96,.82), vec3(1.62,1.34,.92), a); }
       vec3 gSandCol(vec2 wp, float k){ return gTex(gSandC, wp/3.1, k) / ${CCS_SAND_AVG}; }
     `;
   }
@@ -76,7 +77,7 @@
           vec3 gc = gTex(gGrassC, gp/3.6, gk);
           // โทนหญ้าเปลี่ยนเป็นหย่อม ๆ (เขียวเข้ม/เขียวอมเหลือง) กันลายซ้ำจากระยะไกล
           float gm = gVn(gp*.019)*.6 + gVn(gp*.061)*.4;
-          gc *= mix(vec3(.84,.93,.86), vec3(1.12,1.05,.86), gm) * 1.35;
+          gc *= gTone(gm) * 1.35;   // v351: หย่อมสีต่างกันชัดขึ้น ตรงกับใบหญ้าจริง
           // ใกล้หาด: หญ้าบางลงเป็นกระจุก ๆ แล้วกลายเป็นทราย (ไม่มีเส้นขอบ)
           float dz = gShore(gp.x) - gp.y;
           float edge = gVn(gp*1.6)*.75 + gVn(gp*4.3)*.4 - .58;

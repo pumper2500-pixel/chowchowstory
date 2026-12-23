@@ -16,6 +16,7 @@
       vertexShader: `attribute float aSeed; varying vec2 vUv; varying float vSeed; varying vec3 vW;
         void main(){ vUv = uv * 2.0 - 1.0; vSeed = aSeed; vec4 w = modelMatrix * instanceMatrix * vec4(position, 1.0); vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }`,
       fragmentShader: `uniform float uT, uRain, uWet, uDay; uniform vec3 uSky; varying vec2 vUv; varying float vSeed; varying vec3 vW;
+        ${RAIN_RINGS}
         float h1(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
         void main(){
           float a = atan(vUv.y, vUv.x), r = length(vUv);
@@ -24,24 +25,15 @@
           float inner = 1.0 - smoothstep(edge - 0.06, edge, r), halo = 1.0 - smoothstep(edge, edge + 0.22, r);
           if (halo < 0.01) discard;
           // ระลอกฝน: แต่ละช่องมีหยดตกเป็นจังหวะ วงขยายแล้วจาง
-          float rip = 0.0;
-          vec2 g = vW.xz * 3.2;
-          for (int k = 0; k < 2; k++) {
-            vec2 c = floor(g + float(k) * 0.5), f = fract(g + float(k) * 0.5) - 0.5;
-            float s = h1(c + vSeed), ph = fract(uT * (0.7 + s * 0.6) + s * 7.0);
-            vec2 o = vec2(h1(c + 3.1), h1(c + 5.7)) - 0.5;
-            float d = length(f - o * 0.6), rr = ph * 0.45;
-            rip += (1.0 - ph) * (1.0 - ph) * smoothstep(0.022, 0.0, abs(d - rr)) * step(s, 0.7);
-          }
-          rip *= uRain;
-          // สีสะท้อนฟ้า (มุมเฉียงสะท้อนมากขึ้น) + ไฮไลต์วาว ๆ
-          vec3 V = normalize(cameraPosition - vW);
-          float fr = 0.2 + 0.8 * pow(1.0 - max(V.y, 0.0), 2.2);   // มองชันเห็นพื้นเปียกเข้ม มองเฉียงสะท้อนฟ้า
+          // v351: วงน้ำมีความเอียงจริง สะท้อนฟ้าเป็นระลอก เห็นพื้นใต้น้ำตรงที่มองชัน
+          vec3 rg = wzRing(vW.xz, uT * 1.15, min(1.0, uRain * 1.2)); float rip = rg.z;
+          vec3 V = normalize(cameraPosition - vW), N = normalize(vec3(rg.x, 1.6, rg.y) + vec3(wzN(vW.xz * 3.0 + uT * .6) - .5, 0.0, wzN(vW.xz * 3.1 - uT * .5) - .5) * .12), Rf = reflect(-V, N);
+          float fr = 0.05 + 0.95 * pow(1.0 - clamp(dot(N, V), 0.0, 1.0), 3.0);
           vec3 water = vec3(0.05, 0.06, 0.065);
-          vec3 refl = mix(water, uSky * 1.02, fr) + rip * vec3(0.5) * (0.35 + 0.65 * uDay);
+          vec3 refl = mix(water, uSky * (.72 + .5 * clamp(Rf.y, 0.0, 1.0)), fr) + rip * uSky * .45;
           vec3 wetGround = vec3(0.09, 0.075, 0.06);
           vec3 col = mix(wetGround, refl, inner);
-          float alpha = inner * (0.62 + 0.3 * fr) + (halo - inner) * 0.28;
+          float alpha = inner * (0.50 + 0.48 * fr) + (halo - inner) * 0.26;
           gl_FragColor = vec4(col, alpha * uWet);
         }`,
     });

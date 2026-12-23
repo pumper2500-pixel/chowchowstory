@@ -1325,7 +1325,7 @@ varying float vJz, vJx;
       "ครูฝึกพี่ต้น · เลือกคอร์สฝึก",
       `${head}${e}`,
     ),
-      it("showSignup").onclick=chowShow,
+      it("showSignup").onclick=arenaHub,
       document.querySelectorAll("[data-crs]").forEach((n) => n.addEventListener("click", () => ccsTRBuy(n.dataset.crs))),
       document.querySelector("[data-cmdmenu]")?.addEventListener("click", ccsCmdMenu),
       document.querySelectorAll("[data-trsk]").forEach((n) => n.addEventListener("click", () => { ccsTRSkill = n.dataset.trsk; ke("pop"); ccsTRMenu(); })),

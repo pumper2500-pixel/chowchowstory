@@ -669,7 +669,7 @@ html:has(.gx) .app{background:transparent;border:none;box-shadow:none;max-width:
   html:has(.gx) .app{padding:0 32px 40px}
   .gx-hero{min-height:600px;border-radius:0 0 28px 28px;margin:0 -32px}
   .gx-hero-in{padding:40px 20px 46px}
-  .gx-menu{grid-template-columns:repeat(6,1fr);padding:22px 0}
+  .gx-menu{grid-template-columns:repeat(7,1fr);padding:22px 0}
   .gx-menu a{flex-direction:column;text-align:center;justify-content:center;gap:6px;padding:16px 10px;font-size:14px}
   .gx-sec,.gx-ph{padding-left:0;padding-right:0}
   .gx-cards{grid-template-columns:repeat(4,1fr)}
@@ -707,3 +707,6 @@ html:has(.gx) .app{background:transparent;border:none;box-shadow:none;max-width:
 .pc-only .btns a,.pc-only .btns button{display:block;padding:12px;border-radius:22px;font:600 15px Mitr,sans-serif;border:0;cursor:pointer;text-decoration:none}
 .pc-only .btns .y{background:#ffd23f;color:#241c15}
 .pc-only .btns .g{background:rgba(255,255,255,.14);color:#fff}
+
+/* v351: ป้าย "ใหม่" ข้างหัวข้อ */
+.gx-newtag{display:inline-block;vertical-align:middle;margin-left:8px;background:var(--gx-gold);color:#1A1408;border-radius:8px;padding:2px 9px;font:700 13px var(--display)}
