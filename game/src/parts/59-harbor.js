@@ -245,14 +245,14 @@
           // Stock the chilled shelves from the mart and keep the hot grill separate.
           const metal=Ae(0x52606b,.37,{metalness:.57});
           const meat=(key,size,x,y,z,angle)=>{
-            const item=ccsFitBoardwalkArt(ze(key)?je(key,.48):harborMeal(0),size);
+            const item=ccsShow353(key,size);   // v353: เนื้อสดเป็นถาดเนื้อลายหินอ่อนจริง · บนเตาเป็นสเต๊กลายตะแกรง (เดิมเป็นสเต๊กการ์ตูนกลม ๆ)
             item.position.set(x,y,z);item.rotation.y=angle;goods.add(item);
           };
           trim(1.49,.2,.79,metal,.61,.128,1.455);
           for(let k=0;k<2;k++){
             const y=.242+.35*k;
             trim(1.46,.039,.71,ivory,.61,y,1.45);
-            for(let n=0;n<3;n++)meat((k+n)%2?"Meat_Steak_1":"Meat_Steak_2",.416,.15+n*.46,y+.021,1.49,n*.42-.3);
+            for(let n=0;n<3;n++)meat("raw",.44,.15+n*.46,y+.021,1.47,n*.06-.06);
           }
           for(const side of [-1,1]){
             const x=.61+side*.73;
@@ -272,7 +272,7 @@
           trim(.978,.025,.68,ember,-.8,.85,1.46);
           for(let q=-7;q<=7;q++)trim(.029,.032,.71,black,-.8+q*.068,.874,1.46);
           for(const x of [-1.04,-.56]){
-            meat("Meat_Steak_1",.433,x,.894,1.46,x);
+            meat("grilled",.43,x,.888,1.46,x*.5+.3);
             for(let q=0;q<5;q++){
               const puff=new zi(new vi({map:ccsSoft(),transparent:true,depthWrite:false,color:0xfff4e2}));
               goods.add(puff);harbor.steam.push({puff,x});
@@ -443,7 +443,7 @@
     const stall=harbor.stalls[i],rows=[];
     function add(pic,name,detail,action,fn,price=0,mk=null){
       mk&&(CCS_BZ_MK[`market:${i}:${rows.length}`]=mk);   // v335: โมเดล 3D ในเมนูเต็มจอ
-      if(i!==2) CCS_DESC[`market:${i}:${rows.length}`] = detail.replace(/^.*?💰 · /,"");
+      if(i!==2) CCS_DESC[`market:${i}:${rows.length}`] = detail.replace(/^.*?💰 · /,"").replace(/ · \+\d.*$/,"");
       rows.push({pic,name,detail,action,fn,price});
     }
     if(i===0)harborFoods.forEach(([key,name,price,icon,note],n)=>{

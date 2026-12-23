@@ -108,6 +108,7 @@
     ccsPastryCache.set(kind,g);return g.clone(true);
   }
   function ccsPastryFit(kind, width) {
+    if (CCS_SHOW[kind]) return ccsShow353(kind, width);   // v353: ของโชว์บนแผง = โมเดลใหม่ชุดเดียวกับที่ซื้อ
     const model=ccsPastryModel(kind), box=new mt().setFromObject(model), size=box.getSize(new H());
     model.scale.setScalar(width/Math.max(size.x,size.y,size.z));
     model.position.y=-box.min.y*model.scale.y;

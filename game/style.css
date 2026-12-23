@@ -859,3 +859,28 @@ body.minigame>*:not(#miniGame):not(#app):not(script){visibility:hidden!important
 .arHall{padding-bottom:12px}.arCups{display:grid;grid-template-columns:repeat(8,1fr);gap:8px;padding:0 14px}.arCupI{display:grid;justify-items:center;gap:2px;padding:8px 4px 7px;border-radius:14px;background:linear-gradient(180deg,#4a2a86,#24123f);color:#ffe9b8;text-align:center}.arCupI img{height:104px;width:auto;object-fit:contain;filter:drop-shadow(0 4px 6px #0007)}.arCupI small{font:600 11.5px/1.25 Mitr,sans-serif;color:inherit}.arCupI.off{background:#e6dccb;color:#a3937c}.arCupI.off img{filter:brightness(0) opacity(.20)}
 .arSec{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding:0 14px}.arSecI{display:grid;grid-template-columns:92px 1fr;gap:10px;align-items:center;padding:10px;border-radius:16px;background:#fff7e2;border:2px solid #f0b84a}.arSecI img{width:92px;height:92px;object-fit:contain}.arSecI b{display:block;font:700 15px Mitr,sans-serif}.arSecI small{display:block;font:400 12px/1.4 Mitr,sans-serif;color:#6b5640;margin:2px 0 6px}.arSecI button{font:700 13px Mitr,sans-serif;padding:5px 14px;border-radius:12px;border:2.5px solid var(--ink);background:#ffd23f;cursor:pointer}.arSecI.off{background:#f1e9da;border:2px dashed #cbb999}.arSecI.off img{filter:brightness(0) opacity(.16)}
 .arGift{display:flex;align-items:center;gap:12px;padding:8px 14px;border-radius:16px;background:linear-gradient(90deg,#fff0bf,#ffe08a);border:2px solid #e0a52b;text-align:left}.arGift img{width:58px;height:58px;object-fit:contain}.arGift small{display:block;font-size:12px}
+/* v353: จอทะเลเปิด — ภารกิจ คอมโบ ความเร็ว */
+#miniGame .bayPop small{display:block;font:600 .56em Mitr,sans-serif;color:#eafcff;-webkit-text-stroke-width:4px;text-align:center;line-height:1.35}
+#miniGame.bay .bayPop{text-align:center;line-height:1.18}
+#miniGame .seaHud{position:absolute;inset:0;pointer-events:none;font-family:Mitr,sans-serif;color:#fff}
+#miniGame .seaQ{position:absolute;left:16px;top:74px;display:grid;gap:5px;font-weight:600;font-size:14px}
+#miniGame .seaQ div{background:rgba(8,48,66,.52);border-radius:12px;padding:5px 12px;width:max-content;text-shadow:0 1px 2px #0235}
+#miniGame .seaQ div.ok{background:rgba(26,132,92,.72)}
+#miniGame .seaQ em{font-style:normal;color:#ffe45c;margin-left:4px}
+#miniGame .seaC{position:absolute;right:20px;top:88px;text-align:right}
+#miniGame .seaC b{font-weight:800;font-size:clamp(24px,3vw,36px);color:#ffe45c;-webkit-text-stroke:5px #0c4a58;paint-order:stroke fill}
+#miniGame .seaC u{display:block;height:7px;width:150px;margin:2px 0 0 auto;border-radius:6px;background:rgba(8,48,66,.55);overflow:hidden}
+#miniGame .seaC i{display:block;height:100%;background:linear-gradient(90deg,#ff9a3c,#ffe45c)}
+#miniGame .seaV{position:absolute;right:22px;bottom:20px;text-align:right;text-shadow:0 2px 6px #0247}
+#miniGame .seaV b{font-weight:800;font-size:44px;line-height:1}
+#miniGame .seaV small{display:block;font-weight:600;font-size:13px}
+#miniGame:has(.mgEnd) .seaHud,#miniGame.bay:has(.mgEnd) .bayPops{display:none}
+#miniGame.sea .mgTip{top:auto;bottom:20px;white-space:normal;width:max-content;max-width:min(640px,66vw);text-align:center;font-size:14px;line-height:1.5}
+/* v353: เมนูครัวหน้าใหญ่ */
+#panel.bazaar .bzlist .ckrow>div{flex:1}
+#panel.bazaar .bzlist .ckrow .kchs{margin-top:5px;gap:5px}
+#panel.bazaar .bzlist .ckrow button:disabled{opacity:.55}
+#panel.bazaar .bzlist .ckrow .ckn{flex:none;padding:5px 12px;border-radius:99px;background:#f1e3c8;color:#8a6a45;font:600 14px Mitr,sans-serif}
+#panel.bazaar .bzlist .ckrow.ckok .ckn{background:#dff3d6;color:#2d6b1f}
+#panel.bazaar .bzlist .ckempty{padding:26px 18px;text-align:center;font-size:15px;background:#fffaf0;border:2px dashed #e5d1ad;border-radius:18px}
+.bzinfo .bzneed b{gap:5px}.bzinfo .bzneed .kch{padding:3px 10px 3px 4px;background:#fbe3df;color:#8a2b1d;font-size:13.5px}.bzinfo .bzneed .kch.ok{background:#dff3d6;color:#2d6b1f}.bzinfo .bzneed .kch img{width:26px!important;height:26px!important;max-width:26px}

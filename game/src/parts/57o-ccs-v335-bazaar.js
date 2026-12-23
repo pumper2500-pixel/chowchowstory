@@ -84,6 +84,7 @@
   // ตัวสร้างโมเดล 3D ของจริงในเกมของคีย์นี้ (ตัวเดียวกับที่น้องคาบ/วาง/สวม)
   function ccsBzMake(dk) {
     if (!dk) return null;
+    dk = CCS_FRESH_SAME[dk] ?? dk;
     if (CCS_FRESH351[dk]) return () => ccsFresh351(dk);   // v351: ของสดปั้นใหม่
     if (CCS_BZ_GLB[dk]) return () => ccsBzGlb(CCS_BZ_GLB[dk], dk);   // โมเดลไฟล์ที่ทำใหม่มาก่อนโมเดลจากโค้ด
     if (CCS_BZ_MK[dk]) return CCS_BZ_MK[dk];
@@ -465,6 +466,7 @@
         cnt && rowsH.push(`<div><span>${ccsBzI("bag")} มีอยู่</span><b>${cnt.replace(/^🎒\s*/, "")}</b></div>`);
         /มีแล้ว/.test(sm) && !cnt && rowsH.push(`<div><span>${ccsBzI("bag")} มีอยู่</span><b>✅ มีแล้ว</b></div>`);
         /มีแล้ว/.test(sm) && (rest = rest.replace(/✅?\s*มีแล้ว\s*(·\s*)?/g, "").replace(/^\s*·\s*|\s*·\s*$/g, "").trim());   // v337: "มีแล้ว" อยู่แถว "มีอยู่" แล้ว ไม่ซ้ำในรายละเอียด
+        { const kc = r.querySelector(".kchs"); kc && rowsH.push(`<div class="bzneed"><span>${ccsBzI("bag")} วัตถุดิบ</span><b>${kc.innerHTML}</b></div>`); }   // v353: เมนูครัว
         rest && rowsH.push(`<div class="bznote"><span>${ccsBzI("pin")} รายละเอียด</span><b>${rest}</b></div>`);
         let inf = Rp.querySelector(".bzinfo");
         inf.innerHTML = rowsH.join("");

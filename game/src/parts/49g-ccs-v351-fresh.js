@@ -6,11 +6,13 @@
     mix(a, b, t) { t = t < 0 ? 0 : t > 1 ? 1 : t; return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t]; },
     ss(a, b, x) { x = (x - a) / (b - a); x = x < 0 ? 0 : x > 1 ? 1 : x; return x * x * (3 - 2 * x); },
     // ภาพผิวจากฟังก์ชันรายพิกเซล (u,v) → [r,g,b] 0–255 · เรียกคู่กับความนูนได้
-    px(w, h, fn, srgb = !0) { const id = FRZ.key + "_" + FRZ.no++; if (FRZ.bake) return FRZ.draw(w, h, fn, srgb, id); const t = new ut(); t.colorSpace = srgb ? Ye : ""; t.wrapS = t.wrapT = 1000; t.anisotropy = 8; const im = new Image(); FRZ.wait.push(new Promise((ok) => { im.onload = () => { t.image = im; t.needsUpdate = !0; ok(); }; im.onerror = () => { const q = FRZ.draw(w, h, fn, srgb, id); t.image = q.image; t.needsUpdate = !0; ok(); }; })); im.src = "fresh/" + id + ".webp"; return t; },
-    key: "", no: 0, wait: [], bake: !1, out: {},
+    px(w, h, fn, srgb = !0) { const id = FRZ.key + "_" + FRZ.no++; if (FRZ.bake) return FRZ.draw(w, h, fn, srgb, id); if (FRZ.tc[id]) return FRZ.tc[id]; const t = FRZ.tc[id] = new ut(); t.colorSpace = srgb ? Ye : ""; t.wrapS = t.wrapT = 1000; t.anisotropy = 8; const im = new Image(); FRZ.wait.push(new Promise((ok) => { im.onload = () => { t.image = im; t.needsUpdate = !0; ok(); }; im.onerror = () => { const q = FRZ.draw(w, h, fn, srgb, id); t.image = q.image; t.needsUpdate = !0; ok(); }; })); im.src = "fresh/" + id + ".webp"; return t; },
+    tc: {}, key: "", no: 0, wait: [], bake: !1, out: {},
     draw(w, h, fn, srgb, id) { const cv = document.createElement("canvas"); cv.width = w; cv.height = h; const q = cv.getContext("2d"), im = q.createImageData(w, h), D = im.data; for (let y = 0, i = 0; y < h; y++) for (let x = 0; x < w; x++, i += 4) { const c = fn((x + .5) / w, 1 - (y + .5) / h); if (typeof c === "number") D[i] = D[i + 1] = D[i + 2] = c * 255; else { D[i] = c[0]; D[i + 1] = c[1]; D[i + 2] = c[2]; } D[i + 3] = c[3] ?? 255; } q.putImageData(im, 0, 0); FRZ.out[id] = cv; const t = new ut(cv); t.colorSpace = srgb ? Ye : ""; t.wrapS = t.wrapT = 1000; t.anisotropy = 8; return t; },
     // ผิวโค้งทั่วไป P(u,v) → จุด · ปิดรอยต่อรอบตัวให้แสงเนียน
+    q: 1,   // ความละเอียดผิว (ของโชว์บนแผงใช้ .5)
     surf(nu, nv, P, closed = !0) {
+      if (FRZ.q < 1) { nu = Math.max(8, Math.round(nu * FRZ.q)); nv = Math.max(3, Math.round(nv * FRZ.q)); }
       const p = [], uv = [], I = []; for (let j = 0; j <= nv; j++) for (let i = 0; i <= nu; i++) { const q = P(i / nu, j / nv); p.push(q[0], q[1], q[2]); uv.push(i / nu, j / nv); }
       for (let j = 0; j < nv; j++) for (let i = 0; i < nu; i++) { const o = j * (nu + 1) + i; I.push(o, o + 1, o + nu + 1, o + 1, o + nu + 2, o + nu + 1); }
       const g = new qe(); g.setAttribute("position", new Fe(p, 3)); g.setAttribute("uv", new Fe(uv, 2)); g.setIndex(I); g.computeVertexNormals();
@@ -168,4 +170,5 @@
   };
   // สร้างครั้งเดียวแล้วเก็บไว้ใช้ซ้ำ
   const ccsFreshC = new Map();
-  function ccsFresh351(k) { if (!CCS_FRESH351[k]) return null; let o = ccsFreshC.get(k); if (!o) { FRZ.key = { "st:ปลานิลนึ่ง": "tilapia" }[k] ?? k.replace("dk:", ""); FRZ.no = 0; ccsFreshC.set(k, (o = CCS_FRESH351[k]())); } const c = o.clone(!0); c.userData = { shop351: 1 }; return c; }
+  function ccsFreshKey(k) { return { "st:ปลานิลนึ่ง": "tilapia", "ck:fruitsalad": "fruit", "st:ขนมปังแถว": "shokupan", "st:เพรทเซลเนยสด": "pretzel", "st:ชีสเค้กสูตรน้องหมา": "cheesecake", "st:วาฟเฟิล": "waffle", "st:พายไก่": "chickpie", "trade:egg": "tradeegg", "sell:egg": "eggbasket" }[k] ?? k.replace(/^(dk|ck):/, ""); }
+  function ccsFresh351(k) { if (!CCS_FRESH351[k]) return null; let o = ccsFreshC.get(k); if (!o) { FRZ.key = ccsFreshKey(k); FRZ.no = 0; o = CCS_FRESH351[k](); if (CCS_FRESH_PACK.has(k)) o = FD.pack(o); ccsFreshC.set(k, o); } const c = o.clone(!0); c.userData = { shop351: 1 }; return c; }

@@ -80,18 +80,26 @@
     let have = ccsPackCount(k), pic = ccsShopPic(k) ?? ({ "dk:tomato": ccsUiPic("nx_00"), "dk:yogurt": ccsUiPic("nx_01"), "dk:mushroom": ccsUiPic("nx_02") })[k], nm = CCS_KITCHEN_ING[k] ?? k;
     return `<span class="kch${have >= need ? " ok" : ""}">${pic ? `<img src="${pic}" alt="">` : ""}${nm.replace(/^\S+\s/, "")} ${have}/${need}</span>`;
   }
-  function ccsKitchenMenu() {
+  // v353: เมนูครัวหน้าใหญ่เต็มจอแบบเดียวกับร้านค้า/ตู้เสื้อผ้า (ซ้ายเลือกเมนู · ขวาหมุนดูจานจริง 3D)
+  function ccsKitchenMenu(tab = "all") {
     let book = (z.recipeBook ??= {}),
-      buff = ccsBuffOn(z.buff?.k) ? `✨ บัฟตอนนี้: <b>${z.buff.n}</b> เหลือ ${Math.ceil((z.buff.until - Date.now()) / 6e4)} นาที` : "ยังไม่มีบัฟ",
-      stock = ccsPack().filter((it) => CCS_KITCHEN_ING[it.k]);
-    Gi(
-      "🍲 ครัวน้องหมา",
-      `<p class="note">${buff}<br>🎒 วัตถุดิบในเป้: ${stock.length ? `<span class="ckpack">${stock.map((it) => `<img src="${ccsShopPic(it.k) ?? ""}" alt="" title="${CCS_KITCHEN_ING[it.k]}">`).join("")}</span>` : "ยังไม่มี · ที่ร้านถูกจัง! กด 🎒 เข้าเป้ ตรงของที่มีป้าย <img class='ckic' src='ui/ck_tomatoegg.webp' alt=''>"}<br>📖 สมุดสูตร ${Object.keys(book).length}/${CCS_RECIPES.length} · ทำครั้งแรกได้ความผูกพัน +3</p>` +
-        CCS_RECIPES.map((r) => {
-          let ok = ccsRecipeHave(r), seen = book[r.id];
-          return `<div class="row" data-dk="ck:${r.id}"><span class="ic"><img class="shoppic" src="${ccsUiPic("ck_" + r.id)}" alt="${r.ic}"></span><div><b>${r.n}${seen ? ` <em class="jtag">ทำแล้ว ${seen}</em>` : ""}</b><small>+${r.st[0]}🍖 +${r.st[1]}💧 +${r.st[2]}💪 · ✨ ${r.bd} (15 นาที)</small><div class="kchs">${Object.entries(r.c).map(([k, n]) => ccsIngChip(k, n)).join("")}</div></div><button data-cook="${r.id}" ${ok && !ccsKitchen?.cook ? "" : "disabled"}>ทำ</button></div>`;
-        }).join(""),
-    );
+      buff = ccsBuffOn(z.buff?.k) ? `✨ บัฟตอนนี้: <b>${z.buff.n}</b> เหลือ ${Math.ceil((z.buff.until - Date.now()) / 6e4)} นาที` : "✨ ตอนนี้ยังไม่มีบัฟ",
+      ready = CCS_RECIPES.filter(ccsRecipeHave), busy = !!ccsKitchen?.cook, html;
+    const dish = (r) => {
+      let ok = ccsRecipeHave(r), seen = book[r.id];
+      return `<div class="row ckrow${ok ? " ckok" : ""}" data-dk="ck:${r.id}"><span class="ic"><img class="shoppic" src="${ccsUiPic("ck_" + r.id)}" alt="${r.ic}"></span><div><b>${r.n}${seen ? ` <em class="jtag">ทำแล้ว ${seen}</em>` : ""}</b><small>${r.st.map((v, i) => (v ? `+${v}${"🍖 💧 💪".split(" ")[i]} ` : "")).join("")}· ${r.bd.replace(/^[^·]+?(?=\s*·|$)/, "$& นาน 15 นาที")}</small><div class="kchs">${Object.entries(r.c).map(([k, n]) => ccsIngChip(k, n)).join("")}</div></div><button data-cook="${r.id}" ${ok && !busy ? "" : "disabled"}>${ok ? "ทำเลย" : "ของไม่ครบ"}</button></div>`;
+    };
+    if (tab === "ing")
+      html = `<p class="note">🎒 วัตถุดิบซื้อได้ที่ร้านถูกจัง! กด 🎒 เข้าเป้ ตรงของที่มีป้าย <img class="ckic" src="ui/ck_tomatoegg.webp" alt=""></p>` + Object.entries(CCS_KITCHEN_ING).map(([k, n]) => {
+        let c = ccsPackCount(k), pic = ccsShopPic(k) ?? ({ "dk:tomato": ccsUiPic("nx_00"), "dk:yogurt": ccsUiPic("nx_01"), "dk:mushroom": ccsUiPic("nx_02") })[k];
+        return `<div class="row ckrow${c ? " ckok" : ""}" data-dk="${k}"><span class="ic">${pic ? `<img class="shoppic" src="${pic}" alt="">` : n.split(" ")[0]}</span><div><b>${n.replace(/^\S+\s/, "")}</b><small>ใช้ทำ ${CCS_RECIPES.filter((r) => r.c[k]).map((r) => r.n).join(", ")}</small></div><span class="ckn">ในเป้ ${c}</span></div>`;
+      }).join("");
+    else {
+      let L = tab === "ok" ? ready : CCS_RECIPES;
+      html = `<p class="note">${buff} · 📖 สมุดสูตร ${Object.keys(book).length}/${CCS_RECIPES.length} · ทำเมนูใหม่ครั้งแรกได้ความผูกพัน +3</p>` + (L.length ? L.map(dish).join("") : `<p class="note ckempty">ยังไม่มีเมนูที่ของครบ ลองดูแท็บวัตถุดิบว่าขาดอะไร แล้วไปซื้อที่ร้านถูกจัง!</p>`);
+    }
+    ccsBzNext = { links: [["all", "ทุกเมนู", ccsBzT("human")], ["ok", `ทำได้ตอนนี้ (${ready.length})`, `<img class="bztimg" src="${ccsUiPic("ck_tomatoegg")}" alt="">`], ["ing", "วัตถุดิบ", ccsBzT("other")]].map(([id, l, ic]) => ({ l, ic, on: id === tab, go: () => ccsKitchenMenu(id) })) };
+    Gi("🍲 ครัวน้องหมา", html);
     document.querySelectorAll("[data-cook]").forEach((b) => b.addEventListener("click", () => ccsKitchenCook(b.dataset.cook)));
   }
   function ccsKitchenCook(id) {

@@ -4236,7 +4236,7 @@
   }
   function Kk() {
     let i = ul.trade - k0("trade");
-    return `<div class="row" data-dk="trade:egg"><span class="ic"><span class="emo">🥚</span></span><div><b>เอาไข่ 3 ฟองแลกขนมปังอบใหม่</b><small>🆓 ฟรี! +45🍖 +10💪 \xB7 วันนี้แลกได้อีก ${Math.max(0, i)} ครั้ง \xB7 มี ${ya()} ฟอง</small></div><button data-egg="trade" ${i <= 0 || ya() < 3 ? "disabled" : ""}>แลก</button></div>`;
+    return `<div class="row" data-dk="trade:egg"><span class="ic"><img class="shoppic" src="${ccsUiPic("bak_tradeegg")}" alt=""></span><div><b>เอาไข่ 3 ฟองแลกขนมปังอบใหม่</b><small>🆓 ฟรี! +45🍖 +10💪 \xB7 วันนี้แลกได้อีก ${Math.max(0, i)} ครั้ง \xB7 มี ${ya()} ฟอง</small></div><button data-egg="trade" ${i <= 0 || ya() < 3 ? "disabled" : ""}>แลก</button></div>`;
   }
   function ST(i, e) {
     document.querySelectorAll("[data-egg]").forEach((t) =>
