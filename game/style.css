@@ -884,3 +884,11 @@ body.minigame>*:not(#miniGame):not(#app):not(script){visibility:hidden!important
 #panel.bazaar .bzlist .ckrow.ckok .ckn{background:#dff3d6;color:#2d6b1f}
 #panel.bazaar .bzlist .ckempty{padding:26px 18px;text-align:center;font-size:15px;background:#fffaf0;border:2px dashed #e5d1ad;border-radius:18px}
 .bzinfo .bzneed b{gap:5px}.bzinfo .bzneed .kch{padding:3px 10px 3px 4px;background:#fbe3df;color:#8a2b1d;font-size:13.5px}.bzinfo .bzneed .kch.ok{background:#dff3d6;color:#2d6b1f}.bzinfo .bzneed .kch img{width:26px!important;height:26px!important;max-width:26px}
+/* v354: รถไฟเหาะ SKY HOWL */
+.rcHud{position:absolute;inset:0;pointer-events:none;font-family:Mitr,sans-serif;color:#fff;text-shadow:0 2px 8px #0009}
+.rcHud .rcV,.rcHud .rcH{position:absolute;right:26px;text-align:right;line-height:1}.rcHud .rcV{bottom:24px}.rcHud .rcH{bottom:112px}
+.rcHud .rcV b{display:block;font-size:clamp(42px,5.4vw,76px);font-weight:700}.rcHud .rcH b{display:block;font-size:clamp(24px,2.8vw,40px);font-weight:700}.rcHud small{font-size:14px;font-weight:600;opacity:.95}
+.rcHud .rcG{position:absolute;left:26px;bottom:26px;display:grid;justify-items:center;gap:5px}.rcHud .rcG i{position:relative;width:16px;height:120px;border-radius:9px;background:#0f1a2a99;border:2px solid #fffc;overflow:hidden}.rcHud .rcG u{position:absolute;left:0;right:0;bottom:0;background:linear-gradient(0deg,#4fd6ff,#ffe25a 55%,#ff4b3a);background-size:100% 120px;background-position:bottom}.rcHud .rcG b{font-size:20px}
+.rcFlash{position:absolute;inset:0;background:#fff;pointer-events:none;animation:rcfl .55s ease-out forwards}@keyframes rcfl{0%{opacity:.9}100%{opacity:0}}
+.rcPhoto{margin:10px auto 6px;padding:10px 10px 6px;background:#fff;border-radius:6px;box-shadow:0 8px 22px #0005;transform:rotate(-1.6deg);max-width:min(440px,72vw)}.rcPhoto img{display:block;width:100%;max-height:38vh;object-fit:cover;border-radius:3px}.rcPhoto small{display:block;padding:6px 0 0;color:#5a3a16;font:600 13px Mitr,sans-serif}
+#miniGame.howl .mgTip{top:auto;bottom:24px;max-width:min(760px,66vw)}

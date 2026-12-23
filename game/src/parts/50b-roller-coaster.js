@@ -68,6 +68,7 @@
       pt.push({x:booth.position.x,z:booth.position.z,hw:1.23,hd:.77});
       pt.push({x:root.position.x,z:root.position.z+3.3,hw:3.65,hd:24.8});
       K.add(root);
+      try{rcTownGate();}catch(e){console.error('[howl gate]',e);}
       mixer.setTime(0);
       const axle=pivot.worldToLocal(vehicle.getWorldPosition(new H()));
       const course=ccsCoasterCourse(clip,scale,axle);
