@@ -15439,7 +15439,7 @@ void main() {
       return T;
     }
     function b(v, _, S, M, T) {
-      if (v.visible === !1) return;
+      if (v.visible === !1 || v.__ss === !0) return;   // v361
       if (
         v.layers.test(_.layers) &&
         (v.isMesh || v.isLine || v.isPoints) &&
@@ -18691,7 +18691,7 @@ void main() {
               y.length > 0 ? (E = y[y.length - 1]) : (E = null));
           }));
         function I1(G, ie, ue, pe) {
-          if (G.visible === !1) return;
+          if (G.visible === !1 || G.__sc === !0) return;   // v361: กลุ่มที่อยู่นอกจอ ข้ามทั้งก้อน (30s-ccs-v361-skip.js)
           if (G.layers.test(ie.layers)) {
             if (G.isGroup) ue = G.renderOrder;
             else if (G.isLOD) G.autoUpdate === !0 && G.update(ie);

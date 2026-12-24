@@ -3262,9 +3262,10 @@
           }
         }
       }
+      skpOn(shadow.autoUpdate||shadow.needsUpdate);   // v361: ข้ามกลุ่มที่อยู่นอกจอและนอกเงา
       if(rE)S0.render();else dn.render(K,Lt);
     }finally{
-      shadow.autoUpdate=auto;
+      skpOff();shadow.autoUpdate=auto;
       for(let k=0;k<cityHidden.length;k++)cityHidden[k].visible=true;
       cityHidden.length=0;
     }

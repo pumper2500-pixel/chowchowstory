@@ -2,7 +2,7 @@
   const CIN = { im: {}, wait: [], sc: [2.2, -46.4], w: 8.0, h: 4.5, f: 0, t: 0, day: -1 };
   const CIN_ID = ["super", "straw", "viking", "boxer", "pup", "black", "nap", "orange", "gold", "girl"];
   const CIN_F = [["ซูเปอร์เชา ปะทะ ลูกชิ้นยักษ์", "แอ็กชันกินเก่ง · 40 วินาที", "🦸"], ["โจรสลัดเชา ตามหากระดูกทองคำ", "ผจญภัยกลางทะเล · 40 วินาที", "🏴‍☠️"], ["มวยเชา ศึกชิงเข็มขัด", "ตลกสายหมัด · 40 วินาที", "🥊"]];
-  function cinImg(id) { if (!CIN.im[id]) for (const k of CIN_ID) { const i = CIN.im[k] = new Image(); i.onload = () => { if (CIN_ID.every((q) => CIN.im[q]?.complete)) { for (const f of CIN.wait.splice(0)) ccsSafe(f); } }; i.src = nb("cine/" + k + ".webp"); } return CIN.im[id]; }
+  function cinImg(id) { if (!CIN.im[id]) for (const k of CIN_ID) { const i = CIN.im[k] = new Image(); i.onload = () => { if (CIN_ID.every((q) => CIN.im[q]?.complete)) { for (const f of CIN.wait.splice(0)) ccsSafe(f); } }; i.src = "cine/" + k + ".webp"; } return CIN.im[id]; }
   function cinReady(f) { cinImg("pup"); CIN_ID.every((q) => CIN.im[q]?.complete && CIN.im[q].naturalWidth) ? f() : CIN.wait.push(f); }
   // ---------- วาดหนัง ----------
   function cinDraw(c, W, Q, f, t) {

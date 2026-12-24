@@ -2675,6 +2675,7 @@
       }),
         n.length && E1.push({ o: t, d: e.center.clone().sub(t.position), r: e.radius, meshes: n, off: !1, small: ccsSmallParts(t, n) }));
     }
+    skpInit();
   }
   var m0 = null,
     hd = null;
