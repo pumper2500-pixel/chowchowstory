@@ -129,7 +129,7 @@
     if (k.startsWith("tool:") && CCS_V280_TOOLS[k.slice(5)]) {
       let d = CCS_V280_TOOLS[k.slice(5)];
       k === "tool:bigpack" && ccsV280Pack();
-      return void De(k === "tool:bigpack" ? `${d[1]} ได้${d[0]}แล้ว! เป้มี 12 ช่อง` : `${d[1]} ได้${d[0]}แล้ว! อยู่ในเป้ · เปิดเป้ (B) แล้วกด “${k === "tool:towel" ? "เช็ดตัว" : "ใช้"}” เมื่ออยากใช้`, 3800);
+      return void De(k === "tool:bigpack" ? `${d[1]} ได้${d[0]}แล้ว! เป้มี 12 ช่อง` : `${d[1]} ได้${d[0]}แล้ว! อยู่ในเป้ · เปิดเป้ [[bag]] แล้วกด “${k === "tool:towel" ? "เช็ดตัว" : "ใช้"}” เมื่ออยากใช้`, 3800);
     }
     if (k === "sardine") return ((z.catFood = (z.catFood ?? 0) + 1), _t(z), De(`🐠 ได้ปลาซาร์ดีน (อาหารแมว ×${z.catFood}) · เดินไปหาแมวในเมืองแล้วกดให้อาหาร`, 3000), ccsV280Tip(k));
     if (k === "mag") return void (ccsMagOpen = !0);

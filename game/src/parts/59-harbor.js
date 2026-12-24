@@ -483,7 +483,7 @@
       });
     }
     i!==2&&(ccsBzNext={});   // v335: ร้านในตลาดเต็มจอ (เวทีดนตรีใช้หน้าต่างเดิม)
-    Gi(stall.label,'<p class="note" data-night-shop '+(i===2?'data-harbor-music':'')+'>18:00 – 24:00 · '+(i===2?'ฟังเพลงหน้าเวที <span class="padhint">· ↑↓ เลือก · Ⓐ เล่น/หยุด · Ⓑ ปิด</span>':"💰 "+z.money)+'</p>'+rows.map((r,k)=>
+    Gi(stall.label,'<p class="note" data-night-shop '+(i===2?'data-harbor-music':'')+'>18:00 – 24:00 · '+(i===2?'ฟังเพลงหน้าเวที <span class="padhint">· [[ud]] เลือก · [[ok]] เล่น/หยุด · [[esc]] ปิด</span>':"💰 "+z.money)+'</p>'+rows.map((r,k)=>
       `<div class="row" ${i===2?'data-song="'+k+'"':'data-dk="market:'+i+':'+k+'"'}><span class="ic">`+r.pic+'</span><div><b>'+r.name+'</b><small>'+r.detail+'</small></div><button data-port="'+k+'" '+(r.price>z.money?"disabled":"")+'>'+r.action+'</button></div>').join(""));
     Ea.querySelectorAll("[data-port]").forEach(b=>b.onclick=()=>{
       if(harborNearby(Le[0].pos)!==i)return qs();

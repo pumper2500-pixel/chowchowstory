@@ -191,7 +191,7 @@
       ccsBagHead() +
         `<div class="packgrid c4">${ccsGridHTML(st, cap, ccsBagSel, "bag")}</div>` +
         (c ? ccsInfoHTML(c, ccsStackActs(c)) : '<div class="empty">เป้ว่าง · ซื้อของแล้วกด 🎒 เข้าเป้ จับแมลง หรือเก็บไข่ไก่</div>') +
-        `<p class="note">⌨️ เลข 1–9 / Z X · 🎮 D-pad ◀ ▶ เลือกของที่ถือได้เร็ว ▼ เลิกถือ · 📦 ฝากของได้ที่กล่องเก็บของในบ้าน</p>`,
+        `<p class="note">[[item]] เลือกของที่ถือได้เร็ว · [[itemx]] เลิกถือ · 📦 ฝากของได้ที่กล่องเก็บของในบ้าน</p>`,
     );
     document.querySelectorAll("[data-sl]").forEach((b) => b.addEventListener("click", () => (ke("pop"), ccsPackMenu(+b.dataset.sl), document.querySelector(`[data-sl="${ccsBagSel}"]`)?.focus())));
     document.querySelector("[data-pku]")?.addEventListener("click", () => {

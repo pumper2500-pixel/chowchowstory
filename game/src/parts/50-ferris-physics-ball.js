@@ -167,7 +167,7 @@
         s = (ccsIsle ? ccsIsle.g.position.z : Rt + 305) - i.root.position.z;
       (typeof ccsDailyEv == "function" && ccsDailyEv("ferris"), (ccsRide = { k: e, trav: 0, topDone: !1, yaw: Math.atan2(n, s) }), (j.yaw = Math.atan2(-n, -s)), (j.pitch = 0.12));
     })(),
-      (i.hold = 0), De("🎡 ขึ้นกระเช้าแล้ว! ลากจอ (หรือจอยขวา) หมุนมุมมองชมวิว · หมุนครบ 1 รอบแล้วลงเอง", 3600));
+      (i.hold = 0), De("🎡 ขึ้นกระเช้าแล้ว! [[look]] หมุนมุมมองชมวิว · หมุนครบ 1 รอบแล้วลงเอง", 3600));
     for (let n of Le.slice(1)) n.found && ((n.rideHide = !0), (n.rig.root.visible = !1));
     Le[0]?.rig.root.traverse((n) => n.userData.isXray && (n.visible = !1)); // ในกระเช้าไม่ต้องโชว์เงาเอ็กซเรย์สีส้ม
     for (let n of Pr) n.rig.root.visible = !1;
@@ -976,7 +976,7 @@
   function tA() {
     let i = navigator.getGamepads ? navigator.getGamepads() : [],
       e = Array.from(i ?? []).find((r) => r && r.connected);
-    if ((document.body.classList.toggle("pad", !!e), !e)) return ((xE = !1), null);
+    if (!e) return ((xE = !1), null);
     if ((typeof ccsMini != "undefined" && ccsMini) || ccsArc) return ((xE = !1), null); // v282: มินิเกมอ่านจอยเอง
     let t = (r) => (Math.abs(r) < 0.18 ? 0 : r),
       n = (r) => !!e.buttons[r]?.pressed,

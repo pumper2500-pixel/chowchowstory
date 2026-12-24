@@ -141,8 +141,8 @@ body:not(.playing) .chip.status{display:none!important}
 body.pad #act::after{content:"Ⓐ";position:absolute;top:-10px;left:-10px;width:26px;height:26px;border-radius:13px;background:#5cb85c;color:#fff;font:700 16px/26px sans-serif;border:2px solid var(--ink)}
 body.pad #jumpBtn::after{content:"Ⓧ";position:absolute;top:-8px;left:-8px;width:24px;height:24px;border-radius:12px;background:#3f86c8;color:#fff;font:700 15px/24px sans-serif;border:2px solid var(--ink)}
 body.pad #sniffBtn::after{content:"LT";position:absolute;top:-8px;left:-8px;width:26px;height:24px;border-radius:12px;background:#8a5cf6;color:#fff;font:700 11px/24px sans-serif;border:2px solid var(--ink)}
-body.pad #questBtn::after{content:"☰";position:absolute;bottom:-8px;right:-8px;width:20px;height:20px;border-radius:10px;background:#333;color:#fff;font:700 11px/20px sans-serif;border:1.5px solid #fff}
-body.pad #poopBtn::after{content:"⧉";position:absolute;top:-8px;left:-8px;width:24px;height:24px;border-radius:12px;background:#555;color:#fff;font:700 13px/24px sans-serif;border:2px solid var(--ink)}
+body.pad #questBtn::after{content:"⧉";position:absolute;bottom:-8px;right:-8px;width:20px;height:20px;border-radius:10px;background:#333;color:#fff;font:700 11px/20px sans-serif;border:1.5px solid #fff}
+body.pad #poopBtn::after{content:"▲";position:absolute;top:-8px;left:-8px;width:24px;height:24px;border-radius:12px;background:#555;color:#fff;font:700 13px/24px sans-serif;border:2px solid var(--ink)}
 .padfocus{outline:4px solid #5cb85c!important;outline-offset:2px}
 #act,#jumpBtn,#poopBtn{position:fixed}
 
@@ -892,3 +892,13 @@ body.minigame>*:not(#miniGame):not(#app):not(script){visibility:hidden!important
 .rcFlash{position:absolute;inset:0;background:#fff;pointer-events:none;animation:rcfl .55s ease-out forwards}@keyframes rcfl{0%{opacity:.9}100%{opacity:0}}
 .rcPhoto{margin:10px auto 6px;padding:10px 10px 6px;background:#fff;border-radius:6px;box-shadow:0 8px 22px #0005;transform:rotate(-1.6deg);max-width:min(440px,72vw)}.rcPhoto img{display:block;width:100%;max-height:38vh;object-fit:cover;border-radius:3px}.rcPhoto small{display:block;padding:6px 0 0;color:#5a3a16;font:600 13px Mitr,sans-serif}
 #miniGame.howl .mgTip{top:auto;bottom:24px;max-width:min(760px,66vw)}
+
+/* v357: ปุ่มบนจอตามเครื่องที่ใช้ */
+.ky{font-style:normal;display:inline-flex;vertical-align:middle;margin:0 .12em}.ky .kk,.ky .kp{display:inline-flex;gap:.16em;align-items:center}.ky .kp{display:none}body.pad .ky .kk{display:none}body.pad .ky .kp{display:inline-flex}.ky u{text-decoration:none;opacity:.7;font-size:.8em}
+.ky kbd{font:700 .82em/1 Mitr,sans-serif;min-width:1.65em;padding:.34em .42em .30em;text-align:center;border-radius:.42em;background:linear-gradient(#fff,#ece6f4);color:#2b1f3d;border:1px solid #b9aecb;border-bottom-width:.18em;box-shadow:none;box-sizing:border-box}
+.ky .xb{font:700 .86em/1.75em "Segoe UI",Arial,sans-serif;width:1.75em;height:1.75em;border-radius:50%;text-align:center;color:#fff;background:#3a3f4a;box-shadow:inset 0 -.14em 0 #0004,inset 0 .10em 0 #fff4;flex:none;font-weight:800}.ky .xA{background:#3fa34a}.ky .xB{background:#d63f3a}.ky .xX{background:#2f72c8}.ky .xY{background:#e2a91c}.ky .xP{width:auto;min-width:2.1em;padding:0 .5em;border-radius:.6em}.ky .xD{border-radius:.42em;font-size:.80em;background:#2d3139}.ky .xS{background:radial-gradient(circle,#555c69 0 45%,#23262d 48% 62%,#4a505c 64%)}
+.arKey .ky{font-size:24px}.arBeat kbd .ky{font-size:20px}.bzbtn .ky b.xb{display:block;width:1.75em;height:1.75em;color:#fff;font-size:15px;background:#3a3f4a}.bzbtn .ky b.xA{background:#3fa34a}.bzbtn .ky b.xB{background:#d63f3a}.arBeat kbd .ky{margin:0}.arBeat kbd .ky kbd{border:0;background:none;padding:0;min-width:0;font-size:1em}.bzbtn .ky{margin:0 .35em 0 0}.hint .ky{margin:.1em .15em}
+@media (hover:hover) and (pointer:fine){body:not(.pad) :is(#act,#jumpBtn,#sniffBtn,#runBtn,#questBtn)::before{position:absolute;top:-9px;left:-9px;min-width:14px;height:20px;padding:0 5px;border-radius:6px;background:#fff;color:#2b1f3d;font:700 11px/20px Mitr,sans-serif;border:2px solid var(--ink);z-index:1;text-align:center}body:not(.pad) #act::before{content:"F"}body:not(.pad) #jumpBtn::before{content:"Space"}body:not(.pad) #sniffBtn::before{content:"N"}body:not(.pad) #runBtn::before{content:"Shift"}body:not(.pad) #questBtn::before{content:"C";top:auto;bottom:-8px;left:auto;right:-8px}}
+body.pad #runBtn::after{content:"RT";position:absolute;top:-8px;left:-8px;width:26px;height:24px;border-radius:12px;background:#3a3f4a;color:#fff;font:700 11px/24px sans-serif;border:2px solid var(--ink)}
+.bzkey:has(.ky){padding:0;border:0;background:none;box-shadow:none;min-width:max-content}.bzkey .ky{font-size:16px;margin:0 2px}
+.arBeat kbd b.xb{position:static;translate:none;transform:none;inset:auto;width:1.75em;font:800 .86em/1.75em "Segoe UI",Arial,sans-serif;color:#fff}

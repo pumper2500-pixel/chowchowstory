@@ -51,7 +51,7 @@
     wrap.querySelector(".mgX").addEventListener("click", () => ccsArcEnd(!A.done));
     cfg.init(A);
     if (cfg.help) {
-      wrap.querySelector(".mgHelp").innerHTML = '<div class="mgTip">' + cfg.help + '</div>';
+      wrap.querySelector(".mgHelp").innerHTML = '<div class="mgTip">' + kyH(cfg.help) + '</div>';
       setTimeout(() => wrap.querySelector(".mgTip")?.classList.add("fade"), 5200);
     }
     ke("pop");
@@ -121,8 +121,8 @@
   function ccsArcFinish(A, title, lines, again) {
     A.done = !0; A.down = !1;
     A.aim.style.display = "none";
-    A.wrap.querySelector(".mgHelp").innerHTML = '<div class="mgEnd"><b>' + title + '</b>' + lines.map((l) => '<p>' + l + '</p>').join("") +
-      '<div class="arcBtns">' + (again ? '<button class="mgOk arcAgain">' + again[0] + '</button>' : '') + '<button class="mgOk arcQuit">ออก</button></div><small class="arcPad">Ⓐ ' + (again ? again[0] : "ออก") + ' · Ⓑ ออก</small></div>';
+    A.wrap.querySelector(".mgHelp").innerHTML = '<div class="mgEnd"><b>' + title + '</b>' + lines.map((l) => '<p>' + kyH(l) + '</p>').join("") +
+      '<div class="arcBtns">' + (again ? '<button class="mgOk arcAgain">' + again[0] + '</button>' : '') + '<button class="mgOk arcQuit">ออก</button></div><small class="arcPad">' + kyOne("ok") + " " + (again ? again[0] : "ออก") + " · " + kyOne("esc") + ' ออก</small></div>';
     const q = A.wrap.querySelector(".arcQuit"), ag = A.wrap.querySelector(".arcAgain");
     q.onclick = () => ccsArcEnd();
     if (ag) ag.onclick = () => { ccsArcEnd(); again[1](); };
@@ -157,7 +157,7 @@
     const wind = Math.round((Math.random() * 2 - 1) * 3);
     ccsArcStart({
       title: "🎯 ปาลูกโป่ง", fov: 42, aimSpeed: .9,
-      help: "เล็งแล้ว <b>กดค้าง</b> ให้แถบแรงขึ้น · ปล่อยตอนแรงเต็มลูกดอกไม่ตก · มือสั่นเล็กน้อย · ลมพัด " + (wind ? (wind > 0 ? "→ " : "← ") + Math.abs(wind) : "สงบ") + " · ลูกทอง 3 ใบ · ลูกดำหักตั๋ว!",
+      help: "[[aim]] เล็ง แล้วกด [[hold]] ค้างให้แถบแรงขึ้น · ปล่อยตอนแรงเต็มลูกดอกไม่ตก · มือสั่นเล็กน้อย · ลมพัด " + (wind ? (wind > 0 ? "→ " : "← ") + Math.abs(wind) : "สงบ") + " · ลูกทอง 3 ใบ · ลูกดำหักตั๋ว!",
       init(A) {
         const sc = A.scene;
         sc.background = new ae(0x1a1630); sc.fog = new uc(0x1a1630, 10, 26);
@@ -350,7 +350,7 @@
   function ccsScoopGame() {
     ccsArcStart({
       title: "🐟 ตักปลา", fov: 46, aimSpeed: 1,
-      help: "เลื่อนสวิง · <b>กดค้าง</b> จุ่มลงน้ำ · <b>ปล่อย</b> ยกขึ้นตอนปลาอยู่กลางสวิง · กระดาษเปื่อยเมื่อแช่นานหรือขยับเร็ว · ปลาตัวใหญ่หนักทำกระดาษขาด!",
+      help: "[[aim]] เลื่อนสวิง · กด [[hold]] ค้าง จุ่มลงน้ำ · <b>ปล่อย</b> ยกขึ้นตอนปลาอยู่กลางสวิง · กระดาษเปื่อยเมื่อแช่นานหรือขยับเร็ว · ปลาตัวใหญ่หนักทำกระดาษขาด!",
       init(A) {
         const sc = A.scene;
         sc.background = new ae(0x231a2e); sc.fog = new uc(0x231a2e, 6, 16);

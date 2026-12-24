@@ -741,7 +741,7 @@
     return k ? `<img class="aic" src="ui/ux_${k}.webp" alt="">${k === "act" ? s : body}` : s;
   }
   function nt(i, e, t = !1) {
-    ($c.dataset.label !== i && (($c.dataset.label = i), ($c.innerHTML = ccsActIcon(i))),
+    ($c.dataset.label !== i && (($c.dataset.label = i), ($c.innerHTML = kyH(ccsActIcon(i)))),
       $c.classList.toggle("off", t || !e),
       $c.classList.toggle("hide", !i),
       (Ad = t ? null : e));
@@ -1082,7 +1082,7 @@
     if (ccsCoaster?.riding) return nt("🎢 กำลังนั่งรถไฟเหาะ…", null, !0);
     if (ccsCoaster && !Se && e.distanceTo(ccsCoaster.gate)<2.3) return ccsCoaster.auto ? nt("🎢 รอรถกลับสถานี",null,!0) : nt("🎢 ขึ้นรถไฟเหาะ 50💰", ccsCoasterStart);
     if (ccsHowl && !Se && !ccsRide && e.distanceTo(ccsHowl.gate) < 2.2) return nt("🎢 ขึ้น SKY HOWL รถไฟเหาะห้อยขา " + RC_PRICE + "💰", rcBuy);
-    if (ccsRide) return nt(ccsRide.k >= 0 ? "🎡 กำลังชมวิว… ลากจอ/จอยขวา หมุนมุมมอง" : "🎡 กำลังขึ้นกระเช้า…", null, !0);
+    if (ccsRide) return nt(ccsRide.k >= 0 ? "🎡 กำลังชมวิว… [[look]] หมุนมุมมอง" : "🎡 กำลังขึ้นกระเช้า…", null, !0);
     if (ccsFW && !Se && e.distanceTo(ccsFW.gate) < 2.2)
       return nt("🎡 ขึ้นชิงช้าสวรรค์ชมวิว 50💰", ccsRideStart);
     if(ccsPierEnd(e))return nt("🐳 ให้อาหาร / เล่นกับสัตว์ทะเล",ccsWhaleMenu);
@@ -1115,7 +1115,7 @@
                   (Oo = { k: h, t: 30, dropped: !1, yaw0: j.yaw }),
                   f.steer(f.pos().x, f.pos().y),
                   De(
-                    "🕹 เลื่อนจอย/ลูกศร เล็งกรงเล็บ · ลากจอ/จอยขวา/Q-E หมุนดูด้านข้าง · ⬇️ ปล่อยคีบ · ✖ ยกเลิก (Esc/Ⓑ) คืนเงิน (30 วิ)",
+                    "🕹 [[arrows]] เล็งกรงเล็บ · [[look]] หมุนดูด้านข้าง · [[act]] ปล่อยคีบ · [[esc]] ยกเลิก คืนเงิน (30 วิ)",
                     3600,
                   ));
               })
@@ -1383,7 +1383,7 @@
       e.includes("wtabs") || (js.classList.remove("dress"), (uo = !1)),
       (yk.textContent = i), ccsIcoDOM(yk),
       yk.parentElement.querySelector(".bzmoney")?.remove(), js.classList.remove("bazaar"), (Ea.__bzTab = null),   // v335: ร้านเต็มจอ
-      (Ea.innerHTML = e), ccsIcoDOM(Ea), ccsNamePics(Ea),
+      (Ea.innerHTML = kyH(e)), ccsIcoDOM(Ea), ccsNamePics(Ea),
       js.classList.add("on"),
       ((b) => ((ccsBzNext = null), b ? ccsBzWire(Ea, b) : ccsDescWire(Ea)))(ccsBzNext), ccsBtnTemplate350(Ea), ccsPadRefocus());   // v294: กล่องบรรยายสินค้าล่างเมนู · v297: กรอบจอยตามหน้าต่างใหม่
   }
@@ -4956,7 +4956,7 @@
       .join("");
     (Gi(
       "เพื่อนในเมือง 👥",
-      `${i}<p class="note">คุยทุกวัน +1♥ \xB7 ให้ของ +1♥ \xB7 ของโปรด +3♥<br>🎁 วิธีให้ของ: เลือกของในกระเป๋าแถบล่างให้ขึ้นกรอบ (มือถือ: แตะ · คีย์บอร์ด: เลข 1-9 หรือ Z/X · จอย: D-pad ◀▶, ▼ ยกเลิก) แล้วเดินไปใกล้เพื่อน กดปุ่ม “🎁 ให้…” (F/Enter หรือ Ⓐ)</p><button class="reset" id="resetSave">เริ่มฟาร์มใหม่</button>`,
+      `${i}<p class="note">คุยทุกวัน +1♥ \xB7 ให้ของ +1♥ \xB7 ของโปรด +3♥<br>🎁 วิธีให้ของ: เลือกของในกระเป๋าแถบล่างให้ขึ้นกรอบ ([[item]] เลือก · [[itemx]] ยกเลิก) แล้วเดินไปใกล้เพื่อน กดปุ่ม “🎁 ให้…” [[act]]</p><button class="reset" id="resetSave">เริ่มฟาร์มใหม่</button>`,
     ),
       it("resetSave").addEventListener("click", () => {
         (DM(), location.reload());

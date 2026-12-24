@@ -363,7 +363,7 @@
           const root = dog.root; A.dog = dog; A.home = { parent: root.parent, vis: root.visible, pos: root.position.clone(), quat: root.quaternion.clone(), surfing: dog.surfing343 }; root.visible = !0; A.scene.add(root);
           seaSpawn(A, 1); seaPose(A, .016); dn.compile(A.scene, A.cam); await arShaders(5000); if (ccsArc !== A) return;
           A.ready = !0; A.warm = 3; A.cut = !0;
-          bayTip(A, matchMedia("(pointer:coarse)").matches ? "<b>แตะค้างแล้วลาก</b> บังคับทิศ · ลากขึ้น = เร่ง · <b>แตะสั้น ๆ</b> = กระโดด" : "<b>← →</b> เลี้ยว · <b>↑</b> เร่ง · <b>↓</b> เบรก/เลี้ยวแคบ · <b>Space</b> กระโดด<br>พุ่งขึ้นหน้าคลื่นเร็ว ๆ แล้วน้องจะลอยเอง · กลางอากาศ <b>← →</b> หมุน · <b>↑ ↓</b> ตีลังกา · <b>Space ค้าง</b> จับกระดาน · <b>C</b> สลับกล้อง", 11000);
+          bayTip(A, matchMedia("(pointer:coarse)").matches ? "<b>แตะค้างแล้วลาก</b> บังคับทิศ · ลากขึ้น = เร่ง · <b>แตะสั้น ๆ</b> = กระโดด" : "[[lr]] เลี้ยว · [[run]] เร่ง · [[brake]] เบรก/เลี้ยวแคบ · [[space]] กระโดด<br>พุ่งขึ้นหน้าคลื่นเร็ว ๆ แล้วน้องจะลอยเอง · กลางอากาศ [[lr]] หมุน · [[ud]] ตีลังกา · [[space]] ค้าง จับกระดาน · [[cam]] สลับกล้อง", 11000);
         }).catch((e) => { console.error("[surf]", e); window.__ccsLastErr = String(e?.stack || e); if (ccsArc !== A) return; ccsArcEnd(); De("🌊 โหลดฉากทะเลไม่สำเร็จ ลองใหม่อีกครั้งนะ", 2600); });
       },
       step: seaStep,
@@ -515,9 +515,9 @@
     ccsArcFinish(A, ok ? "🏄 เจ้าแห่งคลื่นยักษ์!" : "🌊 คลื่นวันนี้สุดยอด!", ["คะแนน <em>" + sc.toLocaleString("en-US") + "</em>" + (nb ? " · 🏆 สถิติใหม่!" : " · สถิติ " + rec.best.toLocaleString("en-US")), "🚀 สูงสุด " + b.h.toFixed(1) + " ม. · 🔄 " + b.spin + "° · 🌀 อุโมงค์ " + b.tube.toFixed(1) + " วิ · 🏅 " + b.ring + " ห่วง", "🎯 ภารกิจสำเร็จ " + q + "/3 · คอมโบสูงสุด ×" + Math.max(1, b.combo), pay ? "ได้รางวัลวันนี้ " + coin + "💰" : ok ? "วันนี้รับรางวัลไปแล้ว เล่นเอาสนุกได้" : "ทำให้ได้ " + BAY_GOAL.toLocaleString("en-US") + " คะแนนเพื่อรับ 150💰 และภารกิจละ 50💰 (วันละครั้ง)"], ["เล่นอีกรอบ", baySurfGame]);
   }
 
-  function bayTip(A, html, ms) { const h = A.wrap.querySelector(".mgHelp"); h.innerHTML = '<div class="mgTip">' + html + "</div>"; clearTimeout(A.tipT); A.tipT = setTimeout(() => h.querySelector(".mgTip")?.classList.add("fade"), ms); }
+  function bayTip(A, html, ms) { const h = A.wrap.querySelector(".mgHelp"); h.innerHTML = '<div class="mgTip">' + kyH(html) + "</div>"; clearTimeout(A.tipT); A.tipT = setTimeout(() => h.querySelector(".mgTip")?.classList.add("fade"), ms); }
   // ป้ายคะแนนลอย — ทีละอัน อันใหม่แทนอันเก่า ไม่ซ้อนกัน
-  function bayPop(A, txt, big) { A.wrap.querySelector(".bayPops").innerHTML = '<div class="bayPop' + (big ? " big" : "") + '">' + txt + "</div>"; }
+  function bayPop(A, txt, big) { A.wrap.querySelector(".bayPops").innerHTML = '<div class="bayPop' + (big ? " big" : "") + '">' + kyH(txt) + "</div>"; }
   // ---------- 🏄 ราวกระดานโต้คลื่นบนหาด (ทางเข้า) ----------
   const BAY_RACK = { x: 5.0, z: Rt - 5.5 };
   function bayRack() {

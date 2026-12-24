@@ -2115,7 +2115,7 @@
   function showToast348(t){
     const row=document.createElement("div");
     row.textContent=t.text;
-    ccsIcoDOM(row);
+    ccsIcoDOM(row);kyDOM(row);
     D3.replaceChildren(row);
     D3.classList.add("on");
     toastNow348={...t,row,start:performance.now(),end:1/0};
@@ -2704,6 +2704,7 @@
     if (!document.hidden) H6 = performance.now();
   });
   function U4(i) {
+    kySense();   // v357: จอยหรือคีย์บอร์ด
     if (document.hidden || dn.getContext().isContextLost()) {
       H6 = i;
       requestAnimationFrame(U4);

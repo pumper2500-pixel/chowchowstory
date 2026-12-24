@@ -54,7 +54,7 @@
     c0.set(0,0,0);
     for(const dog of Le.slice(1))if(dog.found){dog.rideHide=true;dog.rig.root.visible=false;}
     ke("coin");Ei();_t(z);
-    De("🎢 ขึ้นรถแล้ว! ลากจอหมุนกล้อง ลงอัตโนมัติเมื่อกลับถึงสถานี",4200);
+    De("🎢 ขึ้นรถแล้ว! [[look]] หมุนกล้อง · ลงอัตโนมัติเมื่อกลับถึงสถานี",4200);
   }
   function ccsCoasterTick(dt,time){
     const ride=ccsCoaster;

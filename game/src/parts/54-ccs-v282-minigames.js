@@ -111,7 +111,7 @@
   function ccsCatchInit(M) {
     Object.assign(M, { x: 0.5, items: [], spawn: 0.6, hearts: 3, pop: [], tx: null });
     M.wrap.querySelector(".mgT").textContent = "🧺 รับผักผลไม้ให้น้อง";
-    M.wrap.querySelector(".mgHelp").innerHTML = `<div class="mgTip">◀ ▶ / ลากนิ้ว เลื่อนน้อง · รับของกินได้ · หลบของห้ามกิน (องุ่น หัวหอม กระเทียม ช็อกโกแลต ฯลฯ)!</div>`;
+    M.wrap.querySelector(".mgHelp").innerHTML = `<div class="mgTip">${kyOne("lr")} เลื่อนน้อง · รับของกินได้ · หลบของห้ามกิน (องุ่น หัวหอม กระเทียม ช็อกโกแลต ฯลฯ)!</div>`;
     setTimeout(() => M.wrap.querySelector(".mgTip")?.classList.add("fade"), 3500);
     let tp = (e) => {
       let t = e.touches?.[0] ?? e;
@@ -185,7 +185,7 @@
     sh.innerHTML = CCS_SORT_SHELF.map((s) => `<button class="mgShelf ${s.key}" data-sh="${s.k}"><span>${s.ic}</span>${s.n}<small>${{ left: "◀", up: "▲", right: "▶", down: "▼" }[s.key]}</small></button>`).join("");
     M.wrap.appendChild(sh);
     sh.querySelectorAll("[data-sh]").forEach((b) => b.addEventListener("click", () => M.done || M.put(b.dataset.sh)));
-    M.wrap.querySelector(".mgHelp").innerHTML = `<div class="mgTip">วางของให้ถูกชั้น · ◀ ▲ ▶ ▼ หรือแตะชั้น · ผิด เสียเวลา 3 วินาที</div>`;
+    M.wrap.querySelector(".mgHelp").innerHTML = `<div class="mgTip">วางของให้ถูกชั้น · ${kyOne("arrows")} หรือคลิกที่ชั้น · ผิด เสียเวลา 3 วินาที</div>`;
     setTimeout(() => M.wrap.querySelector(".mgTip")?.classList.add("fade"), 3500);
     let next = () => {
       let it;

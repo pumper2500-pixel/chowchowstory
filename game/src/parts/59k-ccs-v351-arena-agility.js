@@ -157,7 +157,7 @@
       A.wrap.querySelector(".arHud").innerHTML = '<div class="arCard"><small>เวลา</small><b class="arT">0.00</b><span class="arSct">เวลามาตรฐาน ' + A.sct + ' วิ</span><div class="arF">เสียแต้ม <b>0</b></div><div class="arSt"><i></i></div><small>พลังวิ่ง</small></div><div class="arDots">' + A.obs.map((_, i) => "<i>" + (i + 1) + "</i>").join("") + '</div><div class="arAsk" hidden><div class="arKey"></div><div class="arMsg"></div><div class="arTrk"><u></u><i></i></div></div>';
       A.h = { t: A.wrap.querySelector(".arT"), f: A.wrap.querySelector(".arF b"), st: A.wrap.querySelector(".arSt i"), dots: [...A.wrap.querySelectorAll(".arDots i")], ask: A.wrap.querySelector(".arAsk"), key: A.wrap.querySelector(".arKey"), msg: A.wrap.querySelector(".arMsg"), trk: A.wrap.querySelector(".arTrk"), zn: A.wrap.querySelector(".arTrk u"), pin: A.wrap.querySelector(".arTrk i") };
       arBigArt(S, "AGILITY", "รุ่น" + AR_CLASS[c][0] + " · " + AR_CLASS[c][1], "#4a1f86", "#b0245e"); S.logo.visible = !0; arJ(A);
-      bayTip(A, "<b>↑</b> วิ่งเร็ว · <b>Space</b> กระโดดเมื่อถึงแถบเขียว · <b>↓</b> เบรก/หมอบ · <b>← →</b> สลับซิกแซกผ่านเสา · <b>C</b> สลับกล้อง", 7500); arCheer(S, .9, 3.6, .8, .6);
+      bayTip(A, "[[run]] วิ่งเร็ว · [[space]] กระโดดเมื่อถึงแถบเขียว · [[brake]] เบรก/หมอบ · [[lr]] สลับซิกแซกผ่านเสา · [[cam]] สลับกล้อง", 7500); arCheer(S, .9, 3.6, .8, .6);
     }, arAgStep);
   }
   // ขยับจุดยืนคนให้พ้นด่าน
@@ -166,7 +166,7 @@
   function arFault(A, o, n, txt) { const r = A.r; if (o.bad) return; o.bad = 1; r.fa += n; r.combo = 0; A.h.f.textContent = r.fa; A.h.dots[o.i].className = "bad"; bayPop(A, "❌ " + txt + " −" + n); ke("nope"); A.judT = 1.3; ringCrowd(.8, .25, 0); arJ(A); }
   function arGood(A, o, perfect, txt) { const r = A.r; r.clean++; r.combo++; if (perfect) { r.perf++; r.st = Math.min(1, r.st + .10); r.v += .5; } A.h.dots[o.i].className = perfect ? "best" : "ok"; bayPop(A, (perfect ? "🌟 เป๊ะ! " : "✅ ") + txt + (r.combo > 2 ? " ×" + r.combo : ""), perfect); ke(perfect ? "heart" : "pop"); arCheer(A.S, perfect ? .85 : .55, perfect ? 1.8 : 1.1, perfect && r.combo % 3 === 0 ? .6 : .28, r.combo % 5 === 0 ? .8 : 0); }
   function arKnock(A, o) { arBarSound(); const f = A.dirv; o.bars.forEach((b, i) => { if (b.userData.fly || (o.bars.length > 2 && i % 2 && Math.random() < .5)) return; b.userData.fly = { v: new H((Math.random() - .5) * .8, 1.1 + Math.random() * .7, 1.7 + Math.random() * .9), w: new H((Math.random() - .5) * 3, (Math.random() - .5) * 4, (Math.random() - .5) * 5), t: 0 }; }); void f; }
-  function arAsk(A, key, msg, trk) { const h = A.h; if (!key) { if (!h.off) { h.ask.hidden = !0; h.off = 1; } return; } h.off = 0; h.ask.hidden = !1; if (h.k !== key) { h.k = key; h.key.innerHTML = key.split("|").map((k) => "<kbd>" + k + "</kbd>").join(""); } if (h.m !== msg) { h.m = msg; h.msg.textContent = msg; } h.trk.hidden = !trk; if (trk) { h.zn.style.left = trk[0] + "%"; h.zn.style.width = trk[1] + "%"; h.pin.style.left = arClamp(trk[2], 0, 100) + "%"; h.ask.classList.toggle("hot", trk[2] >= trk[0] && trk[2] <= trk[0] + trk[1]); } else h.ask.classList.toggle("hot", !!A.hot); }
+  function arAsk(A, key, msg, trk) { const h = A.h; if (!key) { if (!h.off) { h.ask.hidden = !0; h.off = 1; } return; } h.off = 0; h.ask.hidden = !1; if (h.k !== key) { h.k = key; h.key.innerHTML = key.split("|").map((k) => kyOne({ SPACE: "space", "↑": "run", "↓": "brake", "←": "left", "→": "right" }[k] ?? k)).join(""); } if (h.m !== msg) { h.m = msg; h.msg.innerHTML = kyH(msg); } h.trk.hidden = !trk; if (trk) { h.zn.style.left = trk[0] + "%"; h.zn.style.width = trk[1] + "%"; h.pin.style.left = arClamp(trk[2], 0, 100) + "%"; h.ask.classList.toggle("hot", trk[2] >= trk[0] && trk[2] <= trk[0] + trk[1]); } else h.ask.classList.toggle("hot", !!A.hot); }
   const arHopDist = (o, v) => .62 + .18 * v + o.w * .42;
 
   function arAgStep(A, dt) {
@@ -176,7 +176,7 @@
     if (A.phase === "intro") { if (A.pt > 4.6 || (A.pt > .5 && pr[" "])) { A.phase = "ready"; A.pt = 0; A.beep = 0; A.cut = !1; } }
     else if (A.phase === "ready") {
       const n = Math.floor(A.pt / .75); if (n > A.beep - 1 && A.beep < 3) { A.beep++; arTone(660, .16, "square", .06); bayPop(A, String(4 - A.beep), !0); }
-      arAsk(A, "↑", "เตรียมตัว… กด ↑ ค้างไว้เพื่อออกตัวแรง"); if (A.pt > 2.4) { A.phase = "run"; A.pt = 0; arHorn(); bayPop(A, "ไป!", !0); if (arHeld(A, "arrowup")) r.v = 3.2; arCheer(S, .8, 2, .55, .4); }
+      arAsk(A, "↑", "เตรียมตัว… กด [[run]] ค้างไว้เพื่อออกตัวแรง"); if (A.pt > 2.4) { A.phase = "run"; A.pt = 0; arHorn(); bayPop(A, "ไป!", !0); if (arHeld(A, "arrowup")) r.v = 3.2; arCheer(S, .8, 2, .55, .4); }
     } else if (A.phase === "run") {
       const o = A.obs[r.next], up = arHeld(A, "arrowup"), dn = arHeld(A, "arrowdown"); arAt(T, r.s, P);
       want = C.base * sp; if (up && r.st > .01) { want = C.top * sp; r.st = Math.max(0, r.st - dt * .17 * sm); } else r.st = Math.min(1, r.st + dt * (dn ? .12 : .055)); if (dn) want = 1.5;
@@ -196,7 +196,7 @@
           if (near < 3 && near > 0) arAsk(A, "↑", o.name + " · วิ่งเต็มสปีดได้เลย"); if (r.s > o.s0 + .5 && r.s < o.s1) { r.st = Math.min(1, r.st + dt * .16); r.in = 1; arAsk(A, "↑", "อยู่ในอุโมงค์ พลังวิ่งฟื้นเร็ว"); } if (r.s >= o.s1) { arGood(A, o, r.v > C.base * sp * 1.12, o.name); r.next++; r.in = 0; arJ(A); }
         } else if (o.kind === "weave") {
           const p0 = o.s0 + 1.5; o.k ??= 0; o.miss ??= 0; o.wv ??= C.w0; const tw = C.tw * bl, sk = p0 + o.k * o.D, R1 = (i) => (i % 2 === 0) !== !!A.front, key = R1(o.k) ? "arrowright" : "arrowleft";
-          if (near < 2.6) { want = Math.min(want, near > .3 ? 2.6 : o.wv); if (o.k < o.n) { const dtm = (sk - r.s) / Math.max(1, r.v); A.hot = Math.abs(dtm) < tw; arAsk(A, (R1(o.k) ? "→" : "←"), "สลับ ← → ให้ตรงจังหวะแต่ละเสา (" + (o.k + 1) + "/" + o.n + ")"); } }
+          if (near < 2.6) { want = Math.min(want, near > .3 ? 2.6 : o.wv); if (o.k < o.n) { const dtm = (sk - r.s) / Math.max(1, r.v); A.hot = Math.abs(dtm) < tw; arAsk(A, (R1(o.k) ? "→" : "←"), "สลับ [[lr]] ให้ตรงจังหวะแต่ละเสา (" + (o.k + 1) + "/" + o.n + ")"); } }
           if (r.s > p0 - .6 && o.k < o.n) {
             r.v = Math.min(r.v, o.wv + .5); const e = (sk - r.s) / Math.max(1, r.v), L = pr.arrowleft, Rr = pr.arrowright, hit = pr[key], bad = key === "arrowleft" ? Rr : L;
             const miss = () => { o.miss++; o.wv = C.w0; o.k++; const q = o.poles[o.k - 1]?.userData; if (q) q.v += 5; arTone(200, .1, "triangle", .12); if (o.miss === 2) arFault(A, o, 5, "หลุดเสาสลาลอม"); };

@@ -322,7 +322,7 @@
     dog.pose = null; dog.gait = null; dog.ccsJy = dog.ccsJv = 0; dog.ccsSwimD = 0; root.visible = !0; root.rotation.order = "YXZ"; root.rotation.set(0, 0, 0); A.scene.add(root); return dog;
   }
   function arReturn(A) {
-    const h = A.home; if (!h) return; const dog = A.dog, root = dog.root; A.home = null; (h.parent ?? K).add(root); root.visible = h.vis; root.position.copy(h.pos); root.rotation.order = "XYZ"; root.rotation.copy(h.rot);
+    const h = A.home; if (!h) return; SW_CUT && (SW_CUT.constant = 1e6); const dog = A.dog, root = dog.root; A.home = null; (h.parent ?? K).add(root); root.visible = h.vis; root.position.copy(h.pos); root.rotation.order = "XYZ"; root.rotation.copy(h.rot);
     dog.yaw = h.yaw; dog.pose = h.pose; dog.gait = h.gait; dog.ccsJy = h.jy; dog.ccsJv = h.jv; dog.ccsSwimD = h.sw; if (dog.ccsA) { dog.ccsA.sw = 0; dog.ccsA.air = 0; dog.ccsA.pk = 0; dog.ccsA.land = 0; } dog.setWet?.(h.wet ?? 0, h.wy ?? 1.2); for (const [m, v] of h.sh) m.visible = v;
     ts.clear();
   }

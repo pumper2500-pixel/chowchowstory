@@ -232,7 +232,7 @@
       t = (n) => (z.mdex.claimed[n] ? `<p class="note">✅ รับรางวัล ${n}/8 แล้ว</p>` : e >= n ? `<button class="bigbtn" data-dexc="${n}">🎁 รับรางวัล ${n}/8 ${n === 4 ? "(+250💰 ไข่มุก 2)" : "(+800💰 หมวกฉลาม)"}</button>` : `<p class="note">รางวัลเมื่อครบ ${n}/8 ${n === 4 ? "· +250💰 ไข่มุก 2" : "· +800💰 หมวกฉลาม 🦈"}</p>`);
     (Gi(
       "🐋 สมุดภาพสัตว์ทะเล",
-      `<p class="note">ถ่ายรูป (กด P หรือในอัลบั้ม 📷) ตอนเห็นช่วงเหล่านี้ ระบบจะบันทึกลงสมุดถาวร (ลบรูปในอัลบั้มก็ไม่หาย) · ${e}/${ccsDexDef.length}</p>${ccsDexDef.map((n) => `<div class="qcard${i[n.id] ? " ok" : ""}"><b>${i[n.id] ? "✅" : "⬜"} ${n.n}</b><p>${i[n.id] ? "บันทึกแล้ว" : n.h}</p></div>`).join("")}${t(4)}${t(8)}`,
+      `<p class="note">ถ่ายรูป (กด [[photo]] หรือในอัลบั้ม 📷) ตอนเห็นช่วงเหล่านี้ ระบบจะบันทึกลงสมุดถาวร (ลบรูปในอัลบั้มก็ไม่หาย) · ${e}/${ccsDexDef.length}</p>${ccsDexDef.map((n) => `<div class="qcard${i[n.id] ? " ok" : ""}"><b>${i[n.id] ? "✅" : "⬜"} ${n.n}</b><p>${i[n.id] ? "บันทึกแล้ว" : n.h}</p></div>`).join("")}${t(4)}${t(8)}`,
     ),
       document.querySelectorAll("[data-dexc]").forEach((n) => n.addEventListener("click", () => ccsDexClaim(+n.dataset.dexc))));
   }

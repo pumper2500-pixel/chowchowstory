@@ -406,7 +406,7 @@
     }
     items.length || items.push({ l: "ทั้งหมด", ic: ccsBzT("all"), on: !0 });
     items.some((x) => x.on) || (items[0].on = !0);
-    tabs.innerHTML = `<span class="bzkey">LB<i>Q</i></span>${items.map((x, i) => `<div class="bztab${x.on ? " on" : ""}" data-bzt="${i}" title="${x.l}"><span class="bzti">${x.ic}</span><span class="bztl">${x.l.replace(" · ผ้า","<br>ผ้า")}</span></div>`).join("")}<span class="bzkey">RB<i>E</i></span>`;
+    tabs.innerHTML = `<span class="bzkey">${kyOne("lb")}</span>${items.map((x, i) => `<div class="bztab${x.on ? " on" : ""}" data-bzt="${i}" title="${x.l}"><span class="bzti">${x.ic}</span><span class="bztl">${x.l.replace(" · ผ้า","<br>ผ้า")}</span></div>`).join("")}<span class="bzkey">${kyOne("rb")}</span>`;
     items.length <= 1 && (tabs.style.display = "none");   // v337: มีหมวดเดียว → ไม่ต้องโชว์แถบหมวด
     L.append(tabs, list);
     // ฝั่งขวา
@@ -415,7 +415,7 @@
     Rp.innerHTML = `<div class="bzname"></div><div class="bzstage"><div class="bzpic"></div><span class="bzdrag">${ccsBzI("rotate")} ลากเพื่อหมุน</span></div><div class="bzinfo"></div><div class="bzdesc"></div>`;
     let foot = document.createElement("div");
     foot.className = "bzfoot";
-    foot.innerHTML = `<span class="bzhint"><b>↑↓</b> เลือก · <b>LB RB</b> / <b>Q E</b> เปลี่ยนหมวด</span><div class="bzbtn bzquit"><b>Ⓑ</b> ปิด <small>Esc</small></div><div class="bzbtn bzok"><b>Ⓐ</b> <span class="bzokt">ซื้อ</span> <small>Enter</small></div>`;
+    foot.innerHTML = `<span class="bzhint">${kyOne("ud")} เลือก · ${kyOne("cat")} เปลี่ยนหมวด</span><div class="bzbtn bzquit">${kyOne("esc")} ปิด</div><div class="bzbtn bzok">${kyOne("ok")} <span class="bzokt">ซื้อ</span></div>`;
     let wrap = document.createElement("div");
     wrap.className = "bzwrap";
     wrap.append(L, Rp);

@@ -214,7 +214,7 @@
   try {
     window.addEventListener("gamepadconnected", (e) => {
       try {
-        typeof De == "function" && De("🎮 เชื่อมต่อจอยแล้ว · ใช้ปุ่มจอยเล่นได้ทุกเมนู", 2600);
+        typeof De == "function" && De("🎮 เชื่อมต่อจอยแล้ว · ปุ่มบนจอเปลี่ยนเป็นปุ่มจอยให้แล้ว", 2600);
       } catch (_) {}
     });
   } catch (_) {}

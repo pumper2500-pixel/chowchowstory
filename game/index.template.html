@@ -56,12 +56,12 @@ if (window.top === window) location.replace("/sim/" + location.search + location
 <canvas id="scentCv"></canvas>
 <button id="poopBtn" aria-label="อึ"><img class="bic" src="ui/ux_poop.webp" alt="💩"><small>อึ</small></button>
 <div id="sleepfx"></div>
-<div id="bar"></div><div id="barhint">D-pad ◀ ▶ เลือกของในกระเป๋า · ▼ ยกเลิก · Ⓐ ใช้</div>
+<div id="bar"></div><div id="barhint"><i class="ky"><span class="kk"><kbd>1–9</kbd></span><span class="kp"><b class="xb xD">◀</b><b class="xb xD">▶</b></span></i> เลือกของในกระเป๋า · <i class="ky"><span class="kk"><kbd>กดซ้ำ</kbd></span><span class="kp"><b class="xb xD">▼</b></span></i> ยกเลิก · <i class="ky"><span class="kk"><kbd>F</kbd></span><span class="kp"><b class="xb xA">A</b></span></i> ใช้</div>
 <div id="panel"><div class="card pcard"><div class="phead"><h2 id="ptitle"></h2><button id="pclose" aria-label="ปิด">✕</button></div><div id="pbody"></div></div></div>
 <div class="rain"></div><div id="flash"></div>
 <div class="zoom"><button id="zin" aria-label="ซูมเข้า"><img class="zic" src="ui/ux_zin.webp" alt="+"></button><button id="zout" aria-label="ซูมออก"><img class="zic" src="ui/ux_zout.webp" alt="−"></button><button id="cam3p" aria-label="มุมกล้องบุคคลที่สาม"><img class="zic" src="ui/ux_cam.webp" alt="🎥"></button></div>
 <div id="stick"><div id="knob"></div></div>
-<div class="hint">ลากซ้าย = เดิน · ลากขวา = หมุนกล้อง · ปุ่มเหลือง = ทำ · 👃 = ดมกลิ่น (N) · 📋 = ภารกิจ (C) · 🏃 = วิ่ง (Shift) · ปุ่มฟ้า = กระโดด<br><span class="padhint">🎮 จอย: Ⓐ ทำ · Ⓧ กระโดด · Ⓑ ยกเลิก · LT ดมกลิ่น · RT วิ่ง · Ⓨ แต่งตัว · ≡ เมนู ☰ · ⧉ ภารกิจ · ▲ อึ · ◀▶ เลือกของที่ถือ · LB/RB ซูม · กดสติ๊กขวา มุมกล้อง</span></div>
+<div class="hint"><i class="ky"><span class="kk"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></span><span class="kp"><b class="xb xS">L</b></span></i> เดิน · <i class="ky"><span class="kk"><kbd>Q</kbd><kbd>E</kbd></span><span class="kp"><b class="xb xS">R</b></span></i> หมุนกล้อง · <i class="ky"><span class="kk"><kbd>F</kbd></span><span class="kp"><b class="xb xA">A</b></span></i> ทำ · <i class="ky"><span class="kk"><kbd>Space</kbd></span><span class="kp"><b class="xb xX">X</b></span></i> กระโดด · <i class="ky"><span class="kk"><kbd>Shift</kbd></span><span class="kp"><b class="xb xP">RT</b></span></i> วิ่ง · <i class="ky"><span class="kk"><kbd>N</kbd></span><span class="kp"><b class="xb xP">LT</b></span></i> ดมกลิ่น · <i class="ky"><span class="kk"><kbd>C</kbd></span><span class="kp"><b class="xb xP">⧉</b></span></i> ภารกิจ · <i class="ky"><span class="kk"><kbd>B</kbd></span><span class="kp"><b class="xb xP">☰</b></span></i> เป้ · <i class="ky"><span class="kk"><kbd>1–9</kbd></span><span class="kp"><b class="xb xD">◀</b><b class="xb xD">▶</b></span></i> เลือกของที่ถือ · <i class="ky"><span class="kk"><kbd>Esc</kbd></span><span class="kp"><b class="xb xB">B</b></span></i> ปิด/ยกเลิก</div>
 <div id="bubble"></div><div id="toast"></div>
 <div id="menu"><div class="card">
   <img src="icon-192.png" alt="" style="width:84px;height:84px;border-radius:22px;border:3px solid var(--ink)" onerror="this.remove()"><h1>เมืองน้องเชา</h1>
@@ -72,7 +72,7 @@ if (window.top === window) location.replace("/sim/" + location.search + location
     <li>🍖💧 ดูค่าความหิวบนหัวน้อง · 🏅 ฝึก 6 ด่านที่สนามข้างบ้านเพื่อเลื่อนเลเวล</li>
     <li>🌙 เวลาเดินครบ 24 ชั่วโมงในเกม · กลับไปนอนบนเตียงเมื่ออยากพัก</li>
     <li>🏖️ ปวดอึ? ไปกระบะทราย (หน้าบ้าน · สวนกลางเมือง · ลานน้ำพุ) ได้ 💰 + ชาวเมืองชม · อึกลางถนน = ชาวเมืองบ่น</li>
-    <li>⌨️ คอม: WASD เดิน · Q E หมุน · Space กระโดด · F/Enter ทำ · 🎮 จอย Xbox: A กระโดด · X ทำ · Y แต่งตัว · LB/RB ซูม</li>
+    <li><i class="ky"><span class="kk"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></span><span class="kp"><b class="xb xS">L</b></span></i> เดิน · <i class="ky"><span class="kk"><kbd>Q</kbd><kbd>E</kbd></span><span class="kp"><b class="xb xS">R</b></span></i> หมุนกล้อง · <i class="ky"><span class="kk"><kbd>Space</kbd></span><span class="kp"><b class="xb xX">X</b></span></i> กระโดด · <i class="ky"><span class="kk"><kbd>F</kbd></span><span class="kp"><b class="xb xA">A</b></span></i> ทำ · <i class="ky"><span class="kk"><kbd>Shift</kbd></span><span class="kp"><b class="xb xP">RT</b></span></i> วิ่ง <small>(ใช้คีย์บอร์ดหรือจอย Xbox ก็ได้ ปุ่มบนจอเปลี่ยนตามเครื่องที่ใช้)</small></li>
   </ul>
   <div class="coats" id="coats"></div>
   <div class="load" aria-live="polite"><label for="sceneLoading">Loading <output id="scenePercent">1%</output></label><progress id="sceneLoading" value="1" max="100">1%</progress></div>

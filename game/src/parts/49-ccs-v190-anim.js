@@ -611,7 +611,7 @@
     if (useNow && !ccsHold && !jb) return (pl && ccsItemFx(k), ccsHoldStart(k, l, !pl, ex), !0);
     if (pl) return !1;
     if (ccsBagRoom("pk", k))
-      return (p.push({ k, l, ...(ex ?? {}) }), ccsPackUI(), ccsPackFly(k), _t(z), De(`🎒 เก็บ ${ccsItemIcon(l)} ${ccsItemName(l)} ใส่เป้แล้ว (${ccsBagUsed()}/${ccsBagCap()} ช่อง)${ccsRecipesUsing(k) ? " · 🍲 เอาไปทำอาหารที่ครัวได้" : ""} · เปิดเป้: ☰ หรือปุ่ม B`, 2600), !0);
+      return (p.push({ k, l, ...(ex ?? {}) }), ccsPackUI(), ccsPackFly(k), _t(z), De(`🎒 เก็บ ${ccsItemIcon(l)} ${ccsItemName(l)} ใส่เป้แล้ว (${ccsBagUsed()}/${ccsBagCap()} ช่อง)${ccsRecipesUsing(k) ? " · 🍲 เอาไปทำอาหารที่ครัวได้" : ""} · เปิดเป้: [[bag]]`, 2600), !0);
     if (!ccsHold && !jb) return (ccsHoldStart(k, l, !0, ex), !0);
     return (ccsBagFullMsg(!0), !1);
   }
@@ -1795,7 +1795,7 @@
       L.length
         ? L.map(([k, n]) => `<div class="row"><div class="ic">${zE(k)}${k.startsWith("seed") ? so(k.split(":")[1]).icon : ""}</div><div class="nm"><b>${e4(k)} ×${n}</b><small>${Fn === k ? "✋ กำลังถืออยู่" : "ถือไปใช้ที่ลังส่งของ / ให้เพื่อน / ปลูก"}</small></div><button data-inv="${k}">${Fn === k ? "เลิกถือ" : "ถือ"}</button></div>`).join("")
         : '<div class="empty">ยังไม่มี · จับแมลง เก็บไข่ไก่ แล้วเอาไปส่งขาย</div>'
-    }</div><p class="note">⌨️ เลข 1–9 / Z X · 🎮 D-pad ◀ ▶ เลือกของที่ถือได้เร็ว ▼ เลิกถือ</p>`;
+    }</div><p class="note">[[item]] เลือกของที่ถือได้เร็ว · [[itemx]] เลิกถือ</p>`;
   }
   // v195: ของเล่นเชือกขัดฟัน — เชือกถักโค้งตัว U สองสี ปมใหญ่สองข้าง
   function ccsRopeToy() {

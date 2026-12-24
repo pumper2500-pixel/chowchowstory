@@ -18596,7 +18596,7 @@ void main() {
               function Be() {
                 if (
                   (pe.forEach(function (Xe) {
-                    Ge.get(Xe).currentProgram.isReady() && pe.delete(Xe);
+                    (Ge.get(Xe).currentProgram?.isReady() ?? !0) && pe.delete(Xe);   // v357: วัสดุที่ถูกทิ้งระหว่างคอมไพล์ ถือว่าเสร็จ (เดิมล้มทั้งคิว)
                   }),
                   pe.size === 0)
                 ) {
