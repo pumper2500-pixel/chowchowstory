@@ -570,7 +570,7 @@
   // ท่าคาบของแต่ละชิ้น: กล่อง/กระป๋อง/แก้วมีฝา = คาบขวาง · จาน/ถ้วย/แก้วเปิด = คาบขอบ ตั้งตรง · ขนมปัง/ตุ๊กตา = เนื้อนิ่ม ฟันจมได้
   const CCS_CAN_RIM = .505;
   function ccsGripOf(k) {
-    if (/^(dk:(soda|cola|milk|cereal|coffee|juice|nuggets)|water|snack|sardine|dk:sardine)$/.test(k)) return "lay";
+    if (/^(dk:(soda|cola|milk|cereal|coffee|juice)|water|snack|sardine|dk:sardine)$/.test(k)) return "lay";
     if (/^(dk:(salmonpk|beefcube|hamburg|beefpot|panbeef|cake|shabu|porkpk|chkpk|wholechk|melonpan)|st:(เรือ|ข้าวอบ|น้ำ|มะม่วงปั่น|มะพร้าวปั่น))/.test(k)) return "up";
     return "";
   }

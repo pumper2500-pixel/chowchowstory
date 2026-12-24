@@ -82,8 +82,8 @@
   function ccsRainRoof(pos){
     const under=(x,z,halfX,halfZ)=>Math.abs(pos.x-x)<halfX&&Math.abs(pos.z-z)<halfZ;
     if(under(ni.x,ni.z,.8,1.45)||under(fn.x,fn.z,.7,1.45)||under(-9,Mt+.6,2,.67))return true;
-    if(ccsCoaster && under(ccsCoaster.gate.x,ccsCoaster.gate.z+1.55,1.21,.72))return true;
-    if(ccsBooth && under(ccsBooth.at.x,ccsBooth.at.z,.98,.77))return true;
+    if(ccsCoaster && under(ccsCoaster.gate.x,ccsCoaster.gate.z+2.2,2.1,1.7))return true;
+    if(ccsBooth && under(ccsBooth.at.x,ccsBooth.at.z,1.5,1.5))return true;
     if(pos.z>Rt-11&&ccsBeachShelters.some(roof=>Math.hypot(pos.x-roof.x,pos.z-roof.z)<1.85))return true;
     return !!ccsRide;
   }

@@ -441,6 +441,9 @@
     GE =
       /Android|iPhone|iPad|iPod|Mobi/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && innerWidth < 1100),
     dn = new ih({ antialias: !GE, powerPreference: "high-performance" });
+  // v356: ทุก shader ในเกม — เลขยกกำลัง/ราก/มุมของค่าที่ติดลบนิดเดียวตรงขอบโมเดล (MSAA) กลายเป็น NaN = จุดดำ (ขอบดำรอบห่วงยางมาจากตรงนี้) ปิดที่ต้นทางทีเดียวทั้งเกม
+  { const gl = dn.getContext(), put = gl.shaderSource, D = "#define pow(a,b) pow(abs(a),b)\n#define sqrt(a) sqrt(max(a,0.))\n#define asin(a) asin(clamp(a,-1.,1.))\n#define acos(a) acos(clamp(a,-1.,1.))\n";
+    gl.shaderSource = function (s, t) { return put.call(gl, s, /^#version[^\n]*\n/.test(t) ? t.replace(/^#version[^\n]*\n/, (m) => m + D) : t); }; }
   let ccsRecoveryTimer;
   dn.domElement.addEventListener("webglcontextlost", event => {
     event.preventDefault();
@@ -722,7 +725,7 @@
     let i = c4.material;
     ((i.fragmentShader = i.fragmentShader.replace(
       "gl_FragColor = texture2D( tDiffuse, vUv );",
-      "gl_FragColor = texture2D( tDiffuse, vUv ); if (gl_FragColor.r != gl_FragColor.r || gl_FragColor.g != gl_FragColor.g || gl_FragColor.b != gl_FragColor.b) gl_FragColor = vec4(0.0, 0.0, 0.0, 1.0);",
+      "gl_FragColor = texture2D( tDiffuse, vUv ); if (!(dot(gl_FragColor.rgb, vec3(1.0)) < 1e5 && dot(gl_FragColor.rgb, vec3(1.0)) > -1e5)) { vec4 q = vec4(0.0); vec2 px = 1.0 / vec2(textureSize(tDiffuse, 0)); for (int r = 1; r < 5 && q.a < 1.0; r++) for (int k = 0; k < 8; k++) { float a = float(k) * 0.7853982; vec3 e = texture2D(tDiffuse, vUv + vec2(cos(a), sin(a)) * px * float(r) * 1.45).rgb; float w = dot(e, vec3(1.0)); if (w > -1e5 && w < 1e5) q += vec4(e, 1.0); } gl_FragColor = vec4(q.rgb / max(q.a, 1.0), 1.0); }",
     )),
       (i.needsUpdate = !0));
   }

@@ -235,7 +235,7 @@
     }
     tube.setAttribute("color",new Fe(colors,3));
     const ring=new R(tube,new X({vertexColors:true,roughness:.29}));
-    ring.visible=false;
+    ring.visible=false;ring.scale.setScalar(1.10);   // v356: ห่วงใหญ่ขึ้นนิด รูห่วงพอดีตัว
     ring.userData.noOcc=ring.userData.noCull=true;
     K.add(ring);
     return ring;
@@ -465,6 +465,8 @@
     surfPlace343(d,board,dt);
     const tubeOn=deep && T.ring && !T.surf && go(p.x,p.z)>.3;
     if(tubeOn)ccsFloatTube(ccsV280.ring,p,dt);
+    {const q=d.rig?.uni?.uTube356?.value,g=ccsV280.ring;if(q){const k=Math.min(1,Math.max(0,q.w+(tubeOn?dt*3:-dt*3)));q.set(g.position.x,g.position.y,g.position.z,k);
+      d.rig.uni.uTubeT356.value.set(Math.sin(g.rotation.z),-Math.sin(g.rotation.x));}}
     waterFade345(ccsV280.ring,tubeOn,dt);
     // v293: 🧺 ผ้าขนหนูกด "เช็ดตัว" เองในเป้ (ccsGearUse)
     ccsV280.dryT > 0 && j.wade > 0.1 && (ccsV280.dryT = 0);

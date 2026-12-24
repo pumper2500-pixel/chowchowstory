@@ -313,12 +313,12 @@
       const gm = (fs, vs = "") => new Qt({ transparent: true, depthWrite: false, blending: $i, side: Ke, uniforms: { uLit: lit, uT: { value: 0 }, uFade: { value: 1 } },
         vertexShader: "attribute vec3 rgbGlow;varying vec3 c;varying vec2 p;varying float f;void main(){c=rgbGlow;p=position.xz;vec4 e=modelViewMatrix*vec4(position,1.);f=clamp(dot(normalize(normalMatrix*normal),normalize(-e.xyz)),0.,1.);gl_Position=projectionMatrix*e;}",
         fragmentShader: "uniform float uLit,uT,uFade;varying vec3 c;varying vec2 p;varying float f;void main(){" + fs + "\ngl_FragColor.rgb*=uFade;\n#include <colorspace_fragment>\n}" });
-      const halo = new R(hg, gm("gl_FragColor=vec4(c*uLit*pow(f,4.2)*.13,1.);")); halo.renderOrder = 6; extra.add(halo);
+      const halo = new R(hg, gm("gl_FragColor=vec4(max(c,vec3(0.))*uLit*pow(clamp(f,0.,1.),4.2)*.13,1.);")); halo.renderOrder = 6; extra.add(halo);
       const wg = new qe(), wp = [], wu = [], wi3 = [];
       for (let r = 0; r <= 14; r++) for (let q = 0; q <= 96; q++) { const an = q / 96 * Math.PI * 2, R1 = .02 + 1.73 * r / 14; wp.push(Math.cos(an) * R1, 0, Math.sin(an) * R1); wu.push(q / 96, r / 14); if (r && q) { const e = r * 97 + q; wi3.push(e - 98, e - 1, e - 97, e - 97, e - 1, e); } }
       wg.setAttribute("position", new Fe(wp, 3)); wg.setAttribute("uv", new Fe(wu, 2)); wg.setAttribute("normal", new Fe(wp.map((_v, k) => (k % 3 === 1 ? 1 : 0)), 3)); wg.setIndex(wi3);
       wg.setAttribute("rgbGlow", new Je(new Float32Array(wg.attributes.uv.count * 3), 3));
-      const pool = new R(wg, gm("float r=length(p),a=atan(p.y,p.x);float w=.72+.28*smoothstep(.25,.7,r)*sin(r*26.-uT*3.+2.*sin(a*5.+uT))*sin(a*9.-uT*1.3);float k=(r<.52?smoothstep(.0,.52,r):exp(-(r-.52)*3.1))*smoothstep(1.75,1.1,r);gl_FragColor=vec4(c*uLit*k*w*.34*clamp(uLit*1.1-.62,.16,1.4),1.);"));
+      const pool = new R(wg, gm("float r=length(p),a=atan(p.y,p.x);float w=.72+.28*smoothstep(.25,.7,r)*sin(r*26.-uT*3.+2.*sin(a*5.+uT))*sin(a*9.-uT*1.3);float k=(r<.52?smoothstep(.0,.52,r):exp(-(r-.52)*3.1))*smoothstep(1.75,1.1,r);gl_FragColor=vec4(max(c,vec3(0.))*uLit*clamp(k,0.,1.)*w*.34*clamp(uLit*1.1-.62,.16,1.4),1.);"));
       pool.renderOrder = 3; pool.position.y = -.07; extra.add(pool);
       const grey = new X({ color: 0xd9dde4, roughness: .35, metalness: .3 }), cap = new X({ color: 0x9aa6b8, roughness: .3, metalness: .5 });
       const a = -.65, vx = Math.cos(a) * .575, vz = Math.sin(a) * .575;

@@ -29,43 +29,8 @@
       const railClock={value:0}, railPower={value:0};
       const railFx=ccsRailLightShader(railMaterial,railClock,railPower);
       track.material=railMaterial;
-      const booth=new J();booth.position.set(root.position.x+4.9,0,root.position.z-15.45);booth.rotation.y=Math.PI;K.add(booth);
-      const navy=Ae(0x253954,.54), coral=Ae(0xe76748,.62), cream=Ae(0xffdfa2,.54);
-      const block=(w,h,d,r,material,x,y,z)=>ccsRoundedMesh(booth,w,h,d,r,material,x,y,z);
-      block(2.42,.64,.24,.10,navy,0,.32,.61);
-      block(2.54,.105,.34,.045,cream,0,.69,.61);
-      for(const x of [-1.08,1.08]){
-        block(.24,.64,1.31,.10,navy,x,.32,-.07);
-        block(.34,.105,1.39,.044,cream,x,.69,-.07);
-      }
-      for(const x of [-1.11,1.11])for(const z of [-.59,.59])block(.12,1.39,.12,.046,navy,x,1.52,z);
-      block(2.71,.28,1.83,.12,coral,0,2.25,0);
-      ccsDesignSign(booth,"รถไฟเหาะ · THE FALL",2.5,.35,0,2.23,.936,0x253954,0xffdfa2,0,.55);
-      ccsDesignSign(booth,"ตั๋ว 50 💰",1.57,.33,0,.46,.747,0xb44b33,0xffdfa2);
-      const lamp=new En(0xffd8ac,0,8,1.5);lamp.position.set(0,2.04,.36);booth.add(lamp);H0.push({l:lamp,on:7});
-      const seller=Ic(Sh[5]), sellerAt=booth.position.clone();
-      sellerAt.y=0;seller.root.position.copy(sellerAt);seller.yaw=Math.PI;
-      seller.root.rotation.y=Math.PI;K.add(seller.root);
-      y0.push({rig:seller,at:sellerAt,yaw:Math.PI,t:5,moodT:2,happy:false,
-        lines:["🎢 ตั๋วรถไฟเหาะ 50 เหรียญจ้า","ขึ้นไปชมวิวทะเลได้เลย!"]});
-      const gate=booth.position.clone().add(new H(0,0,-1.55));
-      const exit=gate.clone().add(new H(0,0,-1.0));
-      const pathX=gate.x, archZ=gate.z-4.4;
-      const tile=Ae(0xd3b493,.89);
-      const pathStart=gate.z+.55, curb=Mt+.03;
-      ccsRoundedMesh(K,2.75,.058,pathStart-curb,.024,tile,pathX,.024,(pathStart+curb)/2);
-      for(const side of [-1,1]){
-        ccsRoundedMesh(K,.22,2.64,.22,.052,navy,pathX+side*1.62,1.32,archZ);
-        pt.push({x:pathX+side*1.62,z:archZ,hw:.13,hd:.13});
-        for(let i=0;i<4;i++){
-          const z=gate.z-1.35-i*1.05;
-          ccsRoundedMesh(K,.095,.72,.095,.034,coral,pathX+side*1.47,.36,z);
-        }
-        ccsRoundedMesh(K,.065,.069,3.20,.03,cream,pathX+side*1.47,.64,gate.z-2.92);
-      }
-      ccsRoundedMesh(K,3.53,.52,.26,.12,navy,pathX,2.61,archZ);
-      ccsDesignSign(K,"🎢 ทางเข้า THE FALL",3.11,.41,pathX,2.61,archZ-.137,0x253954,0xffdfa2,Math.PI,.62);
-      pt.push({x:booth.position.x,z:booth.position.z,hw:1.23,hd:.77});
+      // v356: สถานี ซุ้มประตู และทางเดินใหม่ (59t enFallGate) ขยับออกจากรางให้เดินสบาย
+      const ent=enFallGate(root.position.x+6.55,root.position.z-15.45), gate=ent.gate, exit=gate.clone().add(new H(0,0,-1.0));
       pt.push({x:root.position.x,z:root.position.z+3.3,hw:3.65,hd:24.8});
       K.add(root);
       try{rcTownGate();}catch(e){console.error('[howl gate]',e);}

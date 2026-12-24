@@ -817,6 +817,7 @@ vObj = position;`,
         uFlopP: { value: new Kt(0.5, 0.5, 1, 0) },
         uGnd: { value: new Kt(0, 0, 0, 0) },
         uFlopQ: { value: new Kt(0, 0.08, 0, 0) },
+        uTube356:{value:new Kt()},uTubeT356:{value:new me()},   // v356: ห่วงยาง (จุดกลางในโลก, ความแรง · ความเอียง)
         uDeck343:{value:new me(0,0)},uSeat345:{value:0},uPair345:{value:0},uNasal344:{value:0},uDoze344:{value:new Kt()},uGround344:{value:new Kt(0,0,0,0)},uNap344:{value:0},uRestMix:{value:0},uRestTime:{value:0},uChin: { value: 0 },
         uHeadT: { value: { x: 0, y: 0 } },
         uGreeting: {value:0}, uArmBones:{value:[new Oe(),new Oe(),new Oe()]},
@@ -898,6 +899,13 @@ vObj = position;`,
           uTailSep: { value: s.tail ? 1 : 0 },
           uTailRoot: { value: new H(...(s.tail?.root ?? [0, 0, 0])) },
         }),
+          // v356: ใส่ห่วงยาง — ตัว ขน หาง และผ้าที่อยู่ระดับห่วงถูกรัดเข้าไปในรูห่วงจริง (เดิมก้นกับหางทะลุเนื้อห่วง)
+          (v.vertexShader = v.vertexShader.replace("#include <project_vertex>", `if (uTube356.w > .001) {
+        vec4 tw = modelMatrix * vec4(transformed, 1.); vec2 td = tw.xz - uTube356.xz; float tr = length(td), th = abs(tw.y - uTube356.y - dot(td, uTubeT356));
+        float lim = (th < CCS_TUBE_A ? CCS_TUBE_R - sqrt(CCS_TUBE_A * CCS_TUBE_A - th * th) : CCS_TUBE_R + (th - CCS_TUBE_A) * 2.6);
+        if (tr > lim) { tw.xz = uTube356.xz + td * (mix(tr, lim + .012 * (1. - exp((lim - tr) * 9.)), uTube356.w) / tr); transformed = (inverse(modelMatrix) * tw).xyz; }
+      }
+      #include <project_vertex>`.replace(/CCS_TUBE_A/g, "0.158").replace(/CCS_TUBE_R/g, "0.572"))),
           (v.fragmentShader =
             `#define CCS_NOWET
 #ifdef FUR_SHELL
@@ -1581,7 +1589,7 @@ varying float vFm, vRear;
 #endif
 uniform vec4 uBodyDNA, uChowShape; uniform vec2 uChowEyes;
 mat2 napRot(float a){float s=sin(a),c=cos(a);return mat2(c,s,-s,c);}
-uniform float uStand350; uniform vec2 uDeck343; uniform float uSeat345,uPair345,uNasal344; uniform vec4 uDoze344,uGround344; uniform float uNap344,uRestMix,uRestTime;
+uniform vec4 uTube356; uniform vec2 uTubeT356; uniform float uStand350; uniform vec2 uDeck343; uniform float uSeat345,uPair345,uNasal344; uniform vec4 uDoze344,uGround344; uniform float uNap344,uRestMix,uRestTime;
 uniform vec4 uBite; uniform float uChin, uChow, uPhase, uAmp, uWag, uJaw, uHip, uZF, uZB, uZMid, uTailZ, uTailY, uTailY1, uTailPZ, uNoseY, uNoseZ, uH, uL, uHeadY, uHeadX, uHeadZ, uFrontC, uRearC, uScr, uScrPh, uGal, uFootOn, uPawF, uPuff, uFurLen, uShellK, uFurT, uHX, uTailSep; uniform vec3 uNeck, uFurVel, uTailRoot, uNose3, uEyeL, uEyeR; uniform mat4 uFootM, uArmBones[3]; uniform float uGreeting; uniform vec4 uLegA[4]; uniform float uFlop, uFlopR, uFlopF; uniform vec2 uHeadT; uniform vec4 uFlopP, uGnd, uFlopQ, uPawLift, uHindLift; varying float vGndH; uniform float uShoe3D, uMouthIn; uniform vec4 uHatCut; uniform vec3 uHatC; uniform float uHatHole; uniform float uHatSec[16]; uniform float uGlass, uMuz, uChinF;
 uniform float uGlvA, uGlvB, uGlvC, uGlvD, uShoA, uShoB, uShoC, uShoD;
 uniform float uPat, uBlink; uniform vec4 uEarA; uniform vec3 uEarC0, uEarC1;
@@ -3560,7 +3568,8 @@ ${ccsLifeGL}
       let R1 = st.map((v0, I) => { if (!I || I === st.length - 1) return null; const o0 = v0.clone().sub(ax), up0 = new H(0, .0, 0), d0 = o0.normalize(), h0q = a(ax.clone().addScaledVector(d0, 1.6), d0.clone().negate()); return h0q ? [d0, h0q.distanceTo(ax)] : [d0, v0.distanceTo(ax)]; });
       const d00 = [T1, T0].map((v0) => v0.distanceTo(ax)); R1[0] = [T1.clone().sub(ax).normalize(), d00[0] - .036]; R1[st.length - 1] = [T0.clone().sub(ax).normalize(), d00[1] - .036];
       for (let q = 0; q < 2; q++) R1 = R1.map((v0, I) => I && I < R1.length - 1 ? [v0[0], Math.max(v0[1], (R1[I - 1][1] + v0[1] * 2 + R1[I + 1][1]) / 4)] : v0);
-      bib350.strap = R1.map(([d0, r0], I) => l(f, ax.clone().addScaledVector(d0, r0 + .036)));
+      // v356: ขนข้างคอถูกพองเข้าหาตัวตอนวาดจริง เดิมเผื่อระยะเท่ากันทั้งวง สายเลยลอยห่างจากข้างคอ → แนบขนทั้งสองข้าง
+      bib350.strap = R1.map(([d0, r0], I) => { const e0 = Math.min(I, R1.length - 1 - I), sd = Math.min(1, Math.max(0, (Math.abs(d0.x) - .30) / .55)); return l(f, ax.clone().addScaledVector(d0, r0 + .036 - .030 * sd * sd * (3 - 2 * sd) * Math.min(1, e0 / 3))); });
     }
     let _ = e.eyes,
       S = -9;

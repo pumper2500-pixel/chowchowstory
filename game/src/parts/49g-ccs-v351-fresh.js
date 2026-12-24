@@ -170,5 +170,5 @@
   };
   // สร้างครั้งเดียวแล้วเก็บไว้ใช้ซ้ำ
   const ccsFreshC = new Map();
-  function ccsFreshKey(k) { return { "st:ปลานิลนึ่ง": "tilapia", "ck:fruitsalad": "fruit", "st:ขนมปังแถว": "shokupan", "st:เพรทเซลเนยสด": "pretzel", "st:ชีสเค้กสูตรน้องหมา": "cheesecake", "st:วาฟเฟิล": "waffle", "st:พายไก่": "chickpie", "trade:egg": "tradeegg", "sell:egg": "eggbasket" }[k] ?? k.replace(/^(dk|ck):/, ""); }
+  function ccsFreshKey(k) { return { "st:ปลานิลนึ่ง": "tilapia", "ck:fruitsalad": "fruit", "st:ขนมปังแถว": "shokupan", "st:เพรทเซลเนยสด": "pretzel", "st:ชีสเค้กสูตรน้องหมา": "cheesecake", "st:วาฟเฟิล": "waffle", "st:พายไก่": "chickpie", "trade:egg": "tradeegg", "sell:egg": "eggbasket" }[k] ?? k.replace(/^(dk|ck|tool):/, ""); }
   function ccsFresh351(k) { if (!CCS_FRESH351[k]) return null; let o = ccsFreshC.get(k); if (!o) { FRZ.key = ccsFreshKey(k); FRZ.no = 0; o = CCS_FRESH351[k](); if (CCS_FRESH_PACK.has(k)) o = FD.pack(o); ccsFreshC.set(k, o); } const c = o.clone(!0); c.userData = { shop351: 1 }; return c; }

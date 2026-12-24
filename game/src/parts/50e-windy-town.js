@@ -39,6 +39,8 @@
     rt("🐱 ความรัก +"+(affection[cat.n]-before),cat.p.clone().setY(1.1),"cool");_t(z);
   }
   function ccsCoasterLand(x,z){
+    // v356: ทางเข้าเครื่องเล่นทั้งสาม (THE FALL · SKY HOWL · ชิงช้าสวรรค์) — ไม่ปลูกต้นไม้ดอกไม้ทับพื้น
+    if((z>Mt-.08&&z<22.6&&Math.abs(x-66.55)<3.3)||(z>Mt-.08&&z<23.5&&Math.abs(x-75.5)<3.9)||(z>47&&z<62.6&&Math.abs(x-40)<3.8)||Math.hypot(x-44.75,z-59.3)<2.1)return true;
     return (z>Mt-.08&&z<23&&Math.abs(x-64.9)<2.95) ||
       (Math.abs(x-60)<6.2&&z>14&&z<64);
   }

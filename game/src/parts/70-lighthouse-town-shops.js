@@ -2714,10 +2714,10 @@
         const dt=Math.min(.05,Math.max(.001,(i-H6)*.001));H6=i;
         ringFrame(dt);requestAnimationFrame(U4);return;
       }
-      if(ccsArc?.solo&&ccsArc.ready){H6=i;ccsArcFrame();requestAnimationFrame(U4);return}   // v351: อยู่ในอารีน่า ไม่ต้องคำนวณเมืองซ้อน
+      if(ccsArc?.solo&&(ccsArc.ready||ccsArc.home)){H6=i;if(ccsArc.ready){ccsArcFrame();if(ccsArc)ccsArc.bad=0}requestAnimationFrame(U4);return}   // v356: น้องย้ายไปอยู่ฉากใหม่แล้ว เมืองหยุดรอ (ไม่ไปยุ่งกับตัวน้องที่ถูกยืม)   // v351: อยู่ในอารีน่า ไม่ต้องคำนวณเมืองซ้อน
       U4b(i);
     } catch (e) {
-      if(ringRun)ringExit();if(ccsArc?.solo)ccsArcEnd();
+      if(ringRun)ringExit();if(ccsArc?.solo&&ccsArc.ready&&(ccsArc.bad=(ccsArc.bad??0)+1)>20)ccsArcEnd();   // v356: สะดุดเฟรมเดียวหรือเมืองพลาดระหว่างโหลด ไม่เตะออกจากเครื่องเล่น
       ((window.__ccsLastErr = String(e?.stack || e).slice(0, 600)), console.error("[ccs loop]", e));
       try {
         localStorage.setItem("ccs-lastErr", new Date().toISOString() + " " + window.__ccsLastErr);
@@ -2806,7 +2806,7 @@
       if (
         ((s.t -= e),
         (s.moodT -= e),
-        s.moodT <= 0 &&
+        s.moodT <= 0 && !s.clerk &&
           ((s.happy = !s.happy),
           Ah(s.rig, s.happy ? "happy" : "idle"),
           (s.moodT = s.happy ? 2.5 + Math.random() * 2 : 3 + Math.random() * 5)),
@@ -2814,11 +2814,12 @@
           s.t <= 0 &&
           !js.classList.contains("on") &&
           (Ln(s.at, s.lines[Math.floor(Math.random() * s.lines.length)]),
-          Ah(s.rig, "happy"),
+          s.clerk ? Zg(s.rig, 2.4) : Ah(s.rig, "happy"),
           (s.happy = !0),
           (s.moodT = 3),
           (s.t = 7 + Math.random() * 7 + (Math.random() < 0.3 ? 6 : 0))),
-        Qi(s.rig, e, 0, r && o ? Math.atan2(o.pos.x - s.at.x, o.pos.z - s.at.z) : s.yaw),
+        Qi(s.rig, e, 0, r && o && !s.clerk ? Math.atan2(o.pos.x - s.at.x, o.pos.z - s.at.z) : s.yaw),
+        s.clerk && !Se && o && o.pos.distanceTo(s.at) < 45 && ccsSafe(() => { ccsClerkTick(s, e, t, r, o); s.clerk.fx?.(t); }),   // v356
         s.deck)
       ) {
         let a = ba(s.at.x, s.at.z);
