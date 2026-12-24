@@ -4660,7 +4660,13 @@ vec4 ripS(vec2 xz){
         ],
       },
       n = e.currentTime;
-    for (let [s, o, r] of t[i]) {
+    if (i === "sizzle") {   // v357: เสียงฉ่าบนเตาถ่าน (ไม่มีชื่อนี้มาก่อน กดซื้อแล้วสคริปต์สะดุด)
+      let L = 1.1, b = e.createBuffer(1, (e.sampleRate * L) | 0, e.sampleRate), d = b.getChannelData(0), q = e.createBufferSource(), f = e.createBiquadFilter(), g = e.createGain();
+      for (let k = 0; k < d.length; k++) d[k] = (Math.random() * 2 - 1) * (Math.random() < 0.012 ? 1 : 0.32) * Math.pow(1 - k / d.length, 1.6);
+      ((q.buffer = b), (f.type = "highpass"), (f.frequency.value = 3200), (g.gain.value = 0.16), q.connect(f).connect(g).connect(e.destination), q.start(n));
+      return;
+    }
+    for (let [s, o, r] of t[i] ?? []) {
       let a = e.createOscillator(),
         c = e.createGain();
       ((a.type = r),

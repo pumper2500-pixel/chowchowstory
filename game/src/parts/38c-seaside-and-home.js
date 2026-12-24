@@ -13,26 +13,26 @@
     ccsDesignSign(g,"ปลาสดริมทะเล",.92,.21,0,.45,.611,0x27694b,0xf5e8d1);
     add(2.41,.11,.94,.044,steel,0,.891,0);
     for(const x of [-1.24,1.24]){
-      add(.087,2.43,.087,.031,wood,x,1.218,-.48);
-      add(.087,2.06,.087,.031,wood,x,1.035,.51);
+      add(.087,2.85,.087,.031,wood,x,1.428,-.48);   // v357: ยกหลังคากับป้ายขึ้น ให้เห็นหน้าลุงทะเลพ้นตู้ปลา
+      add(.087,2.48,.087,.031,wood,x,1.245,.51);
       for(const y of [.921,1.28])add(.056,.045,1.01,.02,brass,x,y,.005);
       const pane=add(.021,.36,.93,.008,glass,x,1.101,0);pane.renderOrder=3;
     }
     for(const y of [.922,1.286])add(2.51,.05,.052,.019,brass,0,y,.51);
     add(2.464,.347,.023,.009,glass,0,1.105,.514).renderOrder=3;
     add(2.49,.047,.115,.02,lamp,0,1.297,.366);
-    const canopy=new J();canopy.position.set(0,2.32,.04);canopy.rotation.x=.27;g.add(canopy);
+    const canopy=new J();canopy.position.set(0,2.74,.04);canopy.rotation.x=.27;g.add(canopy);
     for(let n=0;n<11;n++){
       const material=n%2?cream:dark;
       ccsRoundedMesh(canopy,.246,.067,1.425,.031,material,(n-5)*.245,0,0);
       const scallop=new R(new we(1,14,8),material);
       scallop.scale.set(.123,.116,.043);scallop.position.set((n-5)*.245,-.049,.704);canopy.add(scallop);
     }
-    add(2.24,.39,.095,.04,dark,0,1.789,.526);
-    ccsDesignSign(g,"ร้านปลาลุงทะเล",1.95,.32,0,1.81,.58,0x27694b,0xffedcf);
+    add(2.24,.39,.095,.04,dark,0,2.32,.526);
+    ccsDesignSign(g,"ร้านปลาลุงทะเล",1.95,.32,0,2.34,.58,0x27694b,0xffedcf);
     for(const x of [-1.03,1.03]){
-      const shade=new R(new re(.099,.166,.119,18),brass);shade.position.set(x,1.94,.27);g.add(shade);
-      const bulb=new R(new we(.08,12,9),lamp);bulb.position.set(x,1.879,.27);g.add(bulb);
+      const shade=new R(new re(.099,.166,.119,18),brass);shade.position.set(x,2.36,.27);g.add(shade);
+      const bulb=new R(new we(.08,12,9),lamp);bulb.position.set(x,2.30,.27);g.add(bulb);
     }
     const counterLight=new En(0xffddb0,1.1,2.9,1.8);counterLight.position.set(0,1.49,.33);g.add(counterLight);
     Lo(g);

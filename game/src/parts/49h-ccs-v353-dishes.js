@@ -5,7 +5,7 @@
     up(nu, nv, P) { return FRZ.surf(nu, nv, (u, v) => P(1 - u, v)); },   // ผิวที่หงายขึ้น (กลาง → ขอบ)
     skin(a, b, s, sc = 6, r = .35, bump = .8, w = 256) { const t = FRZ.px(w, w, (u, v) => FRZ.mix(a, b, FRZ.f(u * sc, v * sc, s, 5) * 1.35 - .18)); return FRZ.mat({ map: t, bumpMap: t, bumpScale: bump, roughness: r }); },
     // ก้อนนุ่มไม่สมมาตร (ไข่คน ครีม)
-    blob(rx, ry, rz, amp, s, f = 2.2) { return FRZ.surf(36, 24, (u, v) => { const a = -u * 6.2832, b = (v - .5) * Math.PI, x = Math.cos(a) * Math.cos(b), y = Math.sin(b), w = Math.sin(a) * Math.cos(b), n = 1 + amp * 2 * (FRZ.f(x * f + 5 + s, y * f + w * f * .7 + 5, s, 3) - .5) + amp * (FRZ.f(w * f * 2 + 9, x * f * 2 - y * f + 9, s + 3, 2) - .5); return [x * rx * n, y * ry * n, w * rz * n]; }); },
+    blob(rx, ry, rz, amp, s, f = 2.2) { const mx = Math.max(rx, ry, rz), q = mx < .024 ? 14 : mx < .05 ? 20 : 36; return FRZ.surf(q, Math.round(q / 1.5), (u, v) => { const a = -u * 6.2832, b = (v - .5) * Math.PI, x = Math.cos(a) * Math.cos(b), y = Math.sin(b), w = Math.sin(a) * Math.cos(b), n = 1 + amp * 2 * (FRZ.f(x * f + 5 + s, y * f + w * f * .7 + 5, s, 3) - .5) + amp * (FRZ.f(w * f * 2 + 9, x * f * 2 - y * f + 9, s + 3, 2) - .5); return [x * rx * n, y * ry * n, w * rz * n]; }); },
     // ครีมบีบหัวดาวเป็นเกลียว
     swirl(r, h, n = 8, tw = 5) { return FRZ.surf(96, 40, (u, v) => { const a = -u * 6.2832, k = Math.pow(1 - v, .62) * (1 + .10 * Math.sin(v * 19)) * r, q = k * (1 + .13 * Math.cos(a * n + v * tw)); return [Math.cos(a) * q + .05 * r * v * v, v * h, Math.sin(a) * q]; }); },
     // แว่นกล้วยหั่นจริง (เมล็ดสามแฉกตรงกลาง)

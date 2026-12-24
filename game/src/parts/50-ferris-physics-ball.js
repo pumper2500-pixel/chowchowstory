@@ -197,9 +197,9 @@
       // กล้องอาบน้ำ: ใช้ตำแหน่งของตัวเอง (ไม่แย่งกับกล้องปกติ = ภาพไม่สั่น) และตรึงตัวน้องในอ่างหลังทุกระบบขยับเสร็จ
       let b = ccsBath.at;
       (ccsBath.cam ??= new H(b.x + 1.1, 1.85, b.z - 2.1));   // v204: ตัดภาพไปที่อ่างทันที (ไม่ค่อย ๆ เลื่อนกล้อง)
-      (Lt.position.copy(ccsBath.cam), Lt.lookAt(b.x, 0.75, b.z));
+      (Lt.position.copy(ccsBath.cam), Lt.lookAt(b.x, ccsBath.look ?? 0.75, b.z));
       let d = Le[0];
-      let BD = window.ccsBathDir ?? CCS_BATH.dir, BY = window.ccsBathY ?? CCS_BATH.y;
+      let BD = ccsBath.dir ?? window.ccsBathDir ?? CCS_BATH.dir, BY = ccsBath.y ?? window.ccsBathY ?? CCS_BATH.y;
       d && (d.pos.set(b.x, 0, b.z), (d.dir = BD), (d.rig.yaw = BD), (d.rig.root.rotation.y = BD), d.rig.root.position.set(b.x, j.gy + BY, b.z));
     }
     typeof ccsStudioCam == "function" && ccsStudioCam(e);   // v217: กล้องสตูดิโอถ่ายรูป

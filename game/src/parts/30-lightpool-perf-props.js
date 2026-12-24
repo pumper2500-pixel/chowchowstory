@@ -957,9 +957,9 @@
       (m.position.set(0, 0.025, u + Math.sign(u) * 0.1), (m.receiveShadow = !0), K.add(m), (ccsOldSW = ccsOldSW || []).push(p, m));
     }
     let h = new R(new gt(7, 40), new bt({ color: 7311210 }));
-    ((h.rotation.x = -Math.PI / 2), h.position.set(-46, 0.03, 40), K.add(h));
+    ((h.rotation.x = -Math.PI / 2), h.position.set(-46, 0.03, 40));   // v357: บ่อเดิมไม่ใช้แล้ว (60c-ccs-v357-fountain.js)
     let f = d3(7).mesh;
-    (f.position.set(-46, 0.07, 40), K.add(f));
+    f.position.set(-46, 0.07, 40);
     let d = new R(
       new ks(
         [
@@ -974,7 +974,7 @@
       ),
       new X({ map: i3(13616304), roughness: 0.92 }),
     );
-    ((d.material.side = Ke), d.position.set(-46, 0, 40), (d.castShadow = !0), (d.receiveShadow = !0), K.add(d));
+    ((d.material.side = Ke), d.position.set(-46, 0, 40), (d.castShadow = !0), (d.receiveShadow = !0));
   }
   var lo = [],
     n1 = [];

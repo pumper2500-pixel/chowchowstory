@@ -5133,7 +5133,7 @@ function L7(i, e, t) {
   function Xy(i, e, t, n, s, o = !1) {
     let r = new J();
     r.position.copy(t);
-    let a = o ? 21 : s3,
+    let a = o ? 21 : i.id === "groom" ? 20 : s3,
       c = o ? 15 : o3,
       l = 4.6,
       h = o

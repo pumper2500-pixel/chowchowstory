@@ -176,8 +176,9 @@
     return g;
   }
   function ccsTownFacade(def,scene){
-    if(def.id==="clinic")return vetCottage(def,scene);
-    if(def.id==="groom")return ccsDogSpaFacade(def,scene);   // v321: Dog Spa ตามรูปตัวอย่าง
+    if(def.id==="clinic")return skClinicFront(def,scene);   // v357
+    if(def.id==="petshop")return skPetFront(def,scene);
+    if(def.id==="groom")return skSpaFront(def,scene);   // v321: Dog Spa ตามรูปตัวอย่าง
     const theme={
       groom:{wall:0xf5dddc,accent:0x8c455f,roof:0x563747,base:0xbb8592,name:"อาบน้ำตัดขน",tag:"อาบน้ำ · ตัดขน · แต่งตัว",goods:[0xf1d4d5,0x9d686c,0xd9aa95]},
       grocery:{wall:0xe9e3d5,accent:0x9f3238,roof:0x252f38,base:0x75808a,name:"ถูกจัง! มาร์ท",tag:"ของกิน · ของใช้ · ของสด",goods:[0xe69b4a,0xc15254,0x5c8b63]},

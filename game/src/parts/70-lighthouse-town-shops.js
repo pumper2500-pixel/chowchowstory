@@ -91,7 +91,8 @@
         pose.position.set(X0,(R1<ccsIslandRadius(A)?ccsIslandHeight(R1,A):.0)-.02,Z0);pose.scale.set(s*1.2,s*.8,s);pose.rotation.set(a,a*2,q);pose.updateMatrix();sets[(k+q)%4].push(pose.matrix.clone());
       }
     }
-    sets.forEach((L,q)=>{const im=new di(isleBoulder(31+q*9,40,{sharp:9+q*2,planes:13+q*2,strata:q%2?1.6:0}),mat,L.length);L.forEach((m,k)=>im.setMatrixAt(k,m));im.computeBoundingSphere();im.castShadow=im.receiveShadow=true;group.add(im);});
+    sets.flatMap((L,q)=>{const S0=[...L].sort((a,b)=>b.getMaxScaleOnAxis()-a.getMaxScaleOnAxis()),n=Math.ceil(L.length*.22);return[[S0.slice(0,n),q,30],[S0.slice(n),q,13]]}).forEach(([L,q,det])=>{   // v360: หินก้อนเล็กใช้โมเดลเบากว่า (เดิมทุกก้อนละเอียดเท่าก้อนใหญ่ รวม 5.2 ล้านสามเหลี่ยม)
+      if(!L.length)return;const im=new di(isleBoulder(31+q*9,det,{sharp:9+q*2,planes:13+q*2,strata:q%2?1.6:0}),mat,L.length);L.forEach((m,k)=>im.setMatrixAt(k,m));im.computeBoundingSphere();im.castShadow=im.receiveShadow=true;group.add(im);});
     // พุ่มไม้ 5 หย่อม + กอหญ้า
     const near=isleLeafMat(!1,.8),B=[[],[],[]];
     for(let k=0;k<64;k++){
@@ -310,28 +311,7 @@
       for (let d = 0; d < yd; d++) T0(d);
       PC();
     }
-    if (ze("zfountain_0")) {
-      let d = je("zfountain_0");
-      (d.scale.multiplyScalar(xr),
-        d.traverse((u) => {
-          ((u.castShadow = !0), (u.receiveShadow = !0));
-        }),
-        d0.useModel(d, 2.75 * xr, -0.12, {
-          rimR: 3.55 * xr,
-          rimY: 0.5 * xr,
-          midR: 1.6 * xr,
-          midY: 1.1 * xr,
-          poolR: 3.75 * xr,
-          poolY: 0.31 * xr,
-        }),
-        ccsFtnWater(d, kn.x, kn.z, -0.12 + 0.31 * xr, -0.12 + 0.36 * xr));   // v183: ผิวน้ำเรียบในอ่าง (ลายสแกนเดิมมีรอยต่อหยัก)
-    } else if (ze("fountain")) {
-      let d = je("fountain");
-      (d.traverse((u) => {
-        ((u.castShadow = !0), (u.receiveShadow = !0));
-      }),
-        d0.useModel(d, 3.46, -0.2));
-    }
+    ccsSafe(ftnBuild), ccsSafe(frmBuild), ccsSafe(glfBuild), ccsSafe(alyBuild), ccsSafe(cmpBuild), (d0.group.visible = !1);   // v357: น้ำพุดนตรี
     let i = ze("beach_house");
     (i && yA(), MA(), bA());
     let e = ze("cottage");
@@ -387,7 +367,7 @@
       ),
       (_4 = Rn.cabinet),
       H1(),
-      (ed = TM(
+      (ed = chickenStall(
         () =>
           ze("leg_0")
             ? je("leg_0", 0.2)
@@ -399,8 +379,8 @@
       ed.group.position.copy(fn),
       (ed.group.rotation.y = Math.PI/2),
       K.add(ed.group),
-      pt.push({ x: fn.x, z: fn.z, hw: 0.7, hd: 1.45 }),
-      ze("food_rice"))
+      pt.push({ x: fn.x - .06, z: fn.z - .82, hw: 0.98, hd: 2.42 }, { x: fn.x + .3, z: fn.z + 1.80, hw: .5, hd: .22 }),
+      !1)   /* v357: ตู้ข้าวอบอยู่ในร้านใหม่แล้ว */
     ) {
       let d = new X({ map: Cn(13208139, "#8a5a2b"), roughness: 0.7 }),
         u = new J(),
@@ -481,7 +461,7 @@
         pt.push({ x: fn.x, z: fn.z - 2.3, hw: 0.55, hd: 0.8 }));
     }
     {
-      const u = ccsBakeryStall();
+      const u = ccsSafe(bkyBuild) ?? ccsBakeryStall();   // v359: ร้านใหม่ทั้งร้าน (60i-ccs-v359-bakery.js) · ชั้นวางขนมปังเดิมอยู่ใต้กันสาดข้างร้าน
       u.position.copy(ni);
       u.rotation.y = In;
       K.add(u);
@@ -491,10 +471,10 @@
       const front=new H(Math.sin(In),0,Math.cos(In));
       rack.rotation.y=originalRack?In-Math.PI/2:In;
       const stallBox=new mt().setFromObject(u,true), rackBox=new mt().setFromObject(rack,true);
-      const stallHalf=stallBox.getSize(new H()).dot(new H(Math.abs(side.x),0,Math.abs(side.z)))*.5;
+      const stallHalf=BKY.g?BKY.W-.06:stallBox.getSize(new H()).dot(new H(Math.abs(side.x),0,Math.abs(side.z)))*.5;
       const rackHalf=rackBox.getSize(new H()).dot(new H(Math.abs(side.x),0,Math.abs(side.z)))*.5;
       const rackCenter=rackBox.getCenter(new H());
-      rack.position.copy(ni).addScaledVector(side,-stallHalf-rackHalf-.28).addScaledVector(front,.13);
+      rack.position.copy(ni).addScaledVector(side,-stallHalf-rackHalf-.28).addScaledVector(front,BKY.g?-.02:.13);
       rack.position.sub(rackCenter.setY(rackBox.min.y));
       rack.name="bakery-original-rack";
       Lo(rack);
@@ -509,19 +489,20 @@
       const bounds=new mt().setFromObject(rack,true), center=bounds.getCenter(new H()), span=bounds.getSize(new H());
       pt.push({x:center.x,z:center.z,hw:span.x*.5,hd:span.z*.5});
       ccsBakeryDrinkMachines(bounds.min.z);
-      pt.push({ x: ni.x, z: ni.z, hw: 0.8, hd: 1.6 });
+      BKY.g ? pt.push({ x: ni.x + .55, z: ni.z, hw: 1.34, hd: 1.80 }) : pt.push({ x: ni.x, z: ni.z, hw: 0.8, hd: 1.6 });
       let p = mr() ? Zr(Fy) : Ic(Sh[3]),
         m = new H(Math.cos(In), 0, -Math.sin(In)),
         E = new H(Math.sin(In), 0, Math.cos(In));
-      (p.root.position.copy(ni).addScaledVector(m, 2.05).addScaledVector(E, 0.25),
+      (BKY.g ? p.root.position.copy(ni).addScaledVector(E, -.14) : p.root.position.copy(ni).addScaledVector(m, 2.05).addScaledVector(E, 0.25),
         (p.yaw = In),
         K.add(p.root),
         (md = p),
-        pt.push({ x: p.root.position.x, z: p.root.position.z, hw: 0.32, hd: 0.32 }),
+        BKY.g || pt.push({ x: p.root.position.x, z: p.root.position.z, hw: 0.32, hd: 0.32 }),
         y0.push({
           rig: p,
           at: p.root.position.clone(),
           yaw: In,
+          ...(BKY.g ? { lift: .42, clerk: { h: .5, work: bkWork } } : {}),
           t: 2,
           moodT: 1,
           happy: !1,
@@ -548,7 +529,7 @@
               "Hat_01",
             ])
           : Ic(Sh[3]),
-        u = new H(od.x, 0, od.z - .87);
+        u = new H(od.x + (SFB.ok ? -.10 : 0), 0, od.z - (SFB.ok ? .62 : .87));
       ((u.y = ccsStall?.position.y ?? 0),
         d.root.position.copy(u),
         (d.yaw = 0),
@@ -563,6 +544,8 @@
           moodT: 2,
           happy: !1,
           deck: !0,
+          lift: SFB.ok ? .52 : .42,   // v357: ยืนบนลังไม้ เห็นหน้ากับไหล่พ้นตู้ปลา
+          clerk: SFB.ok ? { h: .5, work: seaWork } : { h: .46 },
           lines: [
             "ปลาสด ๆ จากทะเลเช้านี้จ้า!",
             "ปลาทูนึ่งแกะก้างให้น้องหมา",
@@ -573,15 +556,15 @@
         }));
     }
     let t = mr() ? Zr(Iy) : Ic(Sh[7]);
-    (t.root.position.set(fn.x + .25, 0, fn.z + 1.95),
+    (t.root.position.set(fn.x - .30, .49, fn.z - 1.12),
       (t.yaw = Math.PI/2),
       K.add(t.root),
       (nA = t),
-      pt.push({ x: fn.x + .25, z: fn.z + 1.95, hw: 0.32, hd: 0.32 }),
-      y0.push({
+            y0.push({
         rig: t,
         at: t.root.position.clone(),
         yaw: Math.PI/2,
+        clerk: { h: .5, work: chickenWork },
         t: 4,
         moodT: 2,
         happy: !1,
@@ -595,7 +578,7 @@
       }));
     for (let [d, u] of [
       [8, 60],
-      [-6, 58],
+      [-9.5, 63.5],
       [44, 9],
       [-22, 20],
     ]) {
@@ -820,7 +803,7 @@
       K.traverse((g) => {
         if (!g.userData.tree) return;
         let y = g.getWorldPosition(new H());
-        (marketReserve(y) || eb(y, 2) || inGarden(y, 2.5) || p.some(([x, b]) => Math.hypot(y.x - x.x, y.z - x.z) < b)) && m.push(g);
+        (marketReserve(y) || ccsNewLand(y.x, y.z) || eb(y, 2) || inGarden(y, 2.5) || p.some(([x, b]) => Math.hypot(y.x - x.x, y.z - x.z) < b)) && m.push(g);
       });
       for (let g of m) {
         let y = g.getWorldPosition(new H());
@@ -1442,14 +1425,14 @@
       s.extra && pt.push(...s.extra);
       if(t.id==="petshop")for(const [x,z,hw,hd] of [[-4,1.1,.69,.54],[-1.94,1.2,.58,.26],[3.43,1.22,1.28,.88]])
         pt.push({x:t.x+x,z:t.z+z,hw,hd});
-      if(t.id==="clinic")pt.push(
+      if(0)pt.push(
         {x:t.x+2.25,z:t.z+1.29,hw:.74,hd:.9},
         {x:t.x-2.19,z:t.z+.76,hw:.81,hd:.34},
         {x:t.x-3.46,z:t.z-3.2,hw:.08,hd:2.6}
       );
-      let a = Xy(t, K, new H(400 + n * 40, 0, 760), g4(t.id), VE.texture, o);
+      let a = Xy(t, K, new H(400 + n * 40, 0, 760), t.id === "groom" ? [] : g4(t.id), VE.texture, o);
       WE.set(a, iE(new H(t.x,0,t.z),1,a.W,4.6,1.45));
-      const mart = t.id === "grocery" && a.W > 15;   // v355: ร้านถูกจังโฉมใหม่ สร้างของข้างในเองทั้งหมด
+      const NEW357 = { clinic: skClinicRoom, groom: skSpaRoom, petshop: skPetRoom }[t.id], mart = NEW357 || t.id === "grocery" && a.W > 15;   // v355: ร้านถูกจังโฉมใหม่ สร้างของข้างในเองทั้งหมด
       if ((mart || (OH(t.id, a), CA(t.id, a), o && fA(a)), t.id === "groom")) {
         let f = ccsGroomTub();
         (f.position.set(-4.7, 0, 3.7),
@@ -1458,15 +1441,18 @@
           (uE = f),
           a.solids.push({ x: a.origin.x - 4.7, z: a.origin.z + 3.7, hw: 1.1, hd: 0.65 }));
       }
-      t.id === "clinic" && typeof ccsClinicDecor == "function" && ccsSafe(ccsClinicDecor, a);   // v204: ของในคลินิก
-      mart ? ccsSafe(martInterior, a) : ccsTownInterior(a);
-      t.id === "groom" && ccsSafe(ccsDogSpaInterior, a);   // v321: ของตกแต่ง Dog Spa
+      t.id === "clinic" && !NEW357 && ccsSafe(ccsClinicDecor, a);   // v204: ของในคลินิก
+      NEW357 ? ccsSafe(NEW357, a) : mart ? ccsSafe(martInterior, a) : ccsTownInterior(a);
+      t.id === "groom" && !NEW357 && ccsSafe(ccsDogSpaInterior, a);   // v321: ของตกแต่ง Dog Spa
       if(t.id==="petshop")ccsStockPetShop(a);
       if(t.id==="grocery"){
         for(const side of [-1,1])for(let i=0;i<3;i++)
           pt.push({x:t.x+side*(1.56+i*.86),z:t.z+.689,hw:.43,hd:.36});
       }
-      let l = Ic({ ...zy[n], plain: !0 });
+      let l = a.keeperParts && mr() ? Zr(a.keeperParts, a.keeperH ?? 1.6) : Ic({ ...zy[n], plain: !0 }); a.keeperFx?.(l);
+      if (t.id === "grocery") {   // v357: แคชเชียร์ยืนบนพื้นยก เห็นครึ่งตัวพ้นเคาน์เตอร์ (เดิมเหลือแต่หัว)
+        a.keeperSpot.y = .42; const st = new R(new ee(1.7, .42, .8), skMat("black")); st.position.set(a.keeperSpot.x, .21, a.keeperSpot.z + .1); st.castShadow = st.receiveShadow = !0; K.add(st);
+      }
       (l.root.position.copy(a.keeperSpot), K.add(l.root), kA(t, a));
       let h = new En(16763e3, 0, 11, 1.4);
       (h.position.set(t.x, 2.4, t.z + 1.6),
@@ -1986,7 +1972,7 @@
       [12, -Mt - 0.2],
       [44, Mt + 1.2],
       [-43, 31],
-      [26, -30],
+      [30.2, -25.6],
       [-2, 30],
       [5, 54],
       [52, -14],
@@ -2040,7 +2026,7 @@
       return !0;
     {
       let o = Math.hypot(i.x - kn.x, i.z - kn.z);
-      if ((!t && Math.abs(o - 7.31) < 0.37 + e * 0.7) || o < 4.02 * xr + e * 0.5) return !0;
+      if ((!t && Math.abs(o - 7.31) < 0.37 + e * 0.7) || o < 4.36 + e * 0.5) return !0;
     }
     if(i.z>Rt-2)for(const o of nl.solids)if(Math.abs(i.x-o.x)<o.hw+e&&Math.abs(i.z-o.z)<o.hd+e)return true;
     for (let o of pt) if (!(t && o.low) && Math.abs(i.x - o.x) < o.hw + e && Math.abs(i.z - o.z) < o.hd + e) return !0;
@@ -2787,7 +2773,7 @@
       ccsSafe(ccsRipFeed, Math.min(0.05, e), t),
       sE?.update(e, Le[0]?.pos ?? new H(), !Se),
       oi.update(t),
-      wH(t, e));
+      ccsSafe(ftnTick, t, e), ccsSafe(frmTick, t, e), ccsSafe(glfTick, t, e), ccsSafe(alyTick, t, e), ccsSafe(cmpTick, t, e));
     for (let s of I4) s.update(t);
     (ccsSafe(ccsV217Tick, Math.min(0.05, e), t), ccsSafe(ccsWorldTick, Math.min(0.05, e), t));   // v217
     if ((AA(t), Lk(t), !Bp && j.started)) {
@@ -2820,14 +2806,16 @@
           (s.moodT = 3),
           (s.t = 7 + Math.random() * 7 + (Math.random() < 0.3 ? 6 : 0))),
         Qi(s.rig, e, 0, r && o && !s.clerk ? Math.atan2(o.pos.x - s.at.x, o.pos.z - s.at.z) : s.yaw),
-        s.clerk && !Se && o && o.pos.distanceTo(s.at) < 45 && ccsSafe(() => { ccsClerkTick(s, e, t, r, o); s.clerk.fx?.(t); }),   // v356
-        s.deck)
+        s.clerk && !Se && o && o.pos.distanceTo(s.at) < 45 && ccsSafe(() => { (s.clerk.work ?? ccsClerkTick)(s, e, t, r, o); s.clerk.fx?.(t); }),   // v356
+        s.deck || s.lift)
       ) {
-        let a = ba(s.at.x, s.at.z);
-        a !== null && (s.rig.root.position.y = a);
+        let a = s.deck ? ba(s.at.x, s.at.z) : null;
+        (a !== null || s.lift) && (s.rig.root.position.y = (a ?? s.at.y) + (s.lift ?? 0));   // v360: คนขายที่ยืนบนพื้นยก (ลุงทะเล ลุงปั้ม) — เดิมยกเฉพาะบนทางไม้ เลยจมหลังเคาน์เตอร์
       }
     }
-    for (let s of zn) (s.keeper.root.position.copy(s.inside.keeperSpot), Qi(s.keeper, e, 0, s.inside.keeperYaw ?? 0));
+    for (let s of zn) { s.keeper.root.position.copy(s.inside.keeperSpot); Qi(s.keeper, e, 0, s.inside.keeperYaw ?? 0);
+      // v357: คนขายในร้านทำท่าหลังเคาน์เตอร์เหมือนซุ้มข้างนอก (วางมือ จัดของ โบกทัก)
+      if (Se === s && s.keeper.bones) { const S = s.kClerk ??= { rig: s.keeper, at: s.inside.keeperSpot, clerk: { h: .50 } }, d = Le[0]; ccsSafe(() => ccsClerkTick(S, e, t, !!d && d.pos.distanceTo(S.at) < 4.5, d)); } }
     if ((uE && Se && Se.id === "groom" && uE.userData.update?.(e), Se && Se.id === "petshop"))
       ccsPenTick(e);
     if (Se && ((C3 -= e), C3 <= 0)) {
@@ -3167,7 +3155,7 @@
               : null,
         );
       }
-      (ccsSafe(ccsBathTick, e), ccsSafe(ccsClinicTick, e), ccsSafe(ccsPatTick, e), ccsSafe(ccsHatTick, e), typeof ccsOutfitTick == "function" && ccsSafe(ccsOutfitTick), ccsSafe(ccsTRFieldInit), ccsSafe(ccsTRSignTick), ccsSafe(ccsWhaleTick, Math.min(0.1, e)), ccsSafe(manateeTick,Math.min(.1,e)), ccsSafe(ccsPorpoiseTick, Math.min(0.1, e)), ccsSafe(ccsBaitTick, Math.min(0.1, e)), ccsSafe(ccsFxTick, Math.min(0.05, e)), ccsSafe(ccsV126Tick, Math.min(0.1, e)), ccsSafe(ccsKitchenTick, e), ccsSafe(ccsV280Tick, Math.min(0.1, e)));
+      (ccsSafe(ccsBathTick, e), onsFloat(ccsTreeClock.value), ccsSafe(ccsClinicTick, e), ccsSafe(ccsPatTick, e), ccsSafe(ccsHatTick, e), typeof ccsOutfitTick == "function" && ccsSafe(ccsOutfitTick), ccsSafe(ccsTRFieldInit), ccsSafe(ccsTRSignTick), ccsSafe(ccsWhaleTick, Math.min(0.1, e)), ccsSafe(manateeTick,Math.min(.1,e)), ccsSafe(ccsPorpoiseTick, Math.min(0.1, e)), ccsSafe(ccsBaitTick, Math.min(0.1, e)), ccsSafe(ccsFxTick, Math.min(0.05, e)), ccsSafe(ccsV126Tick, Math.min(0.1, e)), ccsSafe(ccsKitchenTick, e), ccsSafe(ccsV280Tick, Math.min(0.1, e)));
       if ((T4(e, n), Oo)) {
         let b = Oo.k.pos,
           CA = Math.max(-1.25, Math.min(1.25, j.yaw - (Oo.yaw0 ?? j.yaw)));

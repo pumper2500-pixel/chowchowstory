@@ -102,6 +102,7 @@
   function ccsBathTick(i) {
     let e = ccsBath;
     if (!e) return;
+    if (e.ons) return onsTick(i);   // v357: แช่ออนเซ็น
     let t = Le[0];
     ((e.t += i), c0.set(0, 0, 0), (Ed = !1));
     let n = e.t < e.dur;
@@ -328,6 +329,7 @@
   }
   // เรียกทันทีหลังวาดภาพลงจอในเฟรมเดียวกัน (ภาพยังอยู่ในบัฟเฟอร์)
   function ccsSnapAfterRender() {
+    ccsSafe(stkGrab);
     if (typeof ccsStudioGrab == "function" && ccsStudioGrab()) return;   // v217: สตูดิโอถ่ายรูป
     if (!ccsSnapQ || ccsSnapQ.t > 0) return;
     let i = ccsSnapQ;
@@ -1398,7 +1400,7 @@ varying float vJz, vJx;
       let i = mr()
           ? Zr(["Body_07", "Ears_07", "Male_Emotion_Happy_02", "Hairstyle_Male_03", "Outwear_25", "Pants_05", "Shoe_Sneakers_02", "Hat_04"])
           : Ic(Sh[3]),
-        e = new H(-14.2, .129, 16.3);
+        e = new H(-14.2, .58, 16.3);   // v357: ยืนบนพื้นยก เห็นครึ่งตัวพ้นเคาน์เตอร์ (เดิมจมเหลือแต่หัว)
       ((i.yaw = Math.PI), i.root.position.copy(e), K.add(i.root));
       y0.push({
         rig: i,
@@ -1407,10 +1409,12 @@ varying float vJz, vJx;
         t: 5,
         moodT: 2,
         happy: !1,
+        clerk: { h: .50 },
         lines: ["มาฝึกกันไหม! คุยกับพี่เพื่อเลือกคอร์สได้เลย 🏅", "ฝึกกระโดดเยอะ ๆ จะกระโดดได้สูงมากนะ", "ฝึกเชื่อฟังแล้วสั่งนั่ง สั่งหมอบได้ ชาวเมืองชอบมาก", "ได้ 3 ดาวพลังขึ้นเยอะที่สุด!"],
       });
       const booth=new J();
       booth.position.set(e.x,.04,15.72);booth.rotation.y=Math.PI;K.add(booth);
+      { const st = new R(new ee(1.5, .5, .75), skMat("walnut")); skUV(st.geometry, skMat("walnut").userData.s); st.position.set(e.x, .31, 16.42); st.castShadow = st.receiveShadow = !0; K.add(st); }
       fieldKiosk(booth,false);
       const showSign=ccsCvTex(768,128,(ctx,w,h)=>{
         ctx.fillStyle="#581943";ctx.fillRect(0,0,w,h);
@@ -2008,7 +2012,7 @@ varying float vJz, vJx;
     if (ba(i, e) !== null || Rd(i, e) !== null) return 0;
     let t = Math.hypot(i - kn.x, e - kn.z);
     return t < 7
-      ? Math.min(0.45, (7 - t) * 0.22)
+      ? Math.min(0.2, (7 - t) * 0.12)
       : e > Rt - 1.4 && pierFloor(i,e)===null
         ? Math.min(0.58, Math.max(0, clubTide.value-Lc(e)))   // v202: ทะเลลึกขึ้นเรื่อย ๆ จนว่ายน้ำ · ลึกกว่านั้นน้องลอยตัวหัวพ้นน้ำ (ไม่จมลงตามพื้นทะเล)
         : 0;
@@ -2017,7 +2021,7 @@ varying float vJz, vJx;
     return pierFloor(i,e) ?? mE(i, e);
   }
   function dE(i) {
-    return Math.hypot(i.x - kn.x, i.z - kn.z) < 7.5 ? 0.07 : Ph;
+    return Math.hypot(i.x - kn.x, i.z - kn.z) < 7.5 ? 0.34 : Ph;
   }
   var a0 = new H();
   function JH(i, e) {

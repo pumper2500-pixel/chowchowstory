@@ -97,6 +97,7 @@
     const el = dn.domElement, w = el.clientWidth || innerWidth, h = el.clientHeight || innerHeight;
     if (A.cam.aspect !== w / h) { A.cam.aspect = w / h; A.cam.updateProjectionMatrix(); }
     A.aim.style.left = (A.cur.x + 1) / 2 * 100 + "%"; A.aim.style.top = (1 - A.cur.y) / 2 * 100 + "%";
+    if (A.cfg.town) { Lt.position.copy(A.cam.position); Lt.quaternion.copy(A.cam.quaternion); if (Math.abs(Lt.fov - A.cam.fov) > .01) { A.fov0 ??= Lt.fov; Lt.fov = A.cam.fov; Lt.updateProjectionMatrix(); } Lt.updateMatrixWorld(); return !1; }   // v358: เกมในเมืองจริง ใช้กล้องของเกมแต่วาดเมืองเต็มระบบ
     dn.setRenderTarget(null);
     const wx = ccsWx.x, wy = ccsWx.y; ccsWx.x = ccsWx.y = 0;   // v351: ในร่ม ฝนข้างนอกไม่ทำให้ฉากมินิเกมเปียก
     if (A.solo) dn.shadowMap.needsUpdate = !0;
@@ -134,7 +135,7 @@
     ccsArc = null;
     removeEventListener("keydown", A.onK, !0); removeEventListener("keyup", A.onK, !0);
     A.wrap.remove(); document.body.classList.remove("minigame");
-    A.cfg.cleanup?.(A);
+    A.cfg.cleanup?.(A); if (A.fov0) { Lt.fov = A.fov0; Lt.updateProjectionMatrix(); }
     // v351: ข้ามชาวเมือง (คนจูง กรรมการ ฯลฯ) เพราะใช้หน้า/เสื้อผ้าร่วมกับคนในเมือง — เดิมทิ้งไปด้วย ออกมาแล้วคนอื่นหน้าหาย
     const drop = (o) => {
       if (o.userData.ccsPeople) return void o.traverse((q) => q.isSkinnedMesh && q.skeleton?.dispose());   // คืนเฉพาะโครงกระดูกของคนนั้น

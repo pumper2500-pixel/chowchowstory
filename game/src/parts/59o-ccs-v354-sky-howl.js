@@ -76,7 +76,7 @@
     const m = new X({ color: P[0], roughness: P[1], metalness: P[2], envMap: e, envMapIntensity: /conc|cream|red|rail|white/.test(k) ? .38 : .9 }); if (/conc|grey|rubber|pad/.test(k)) { m.bumpMap = noise(); m.bumpScale = .6; } m.defines = { ...m.defines, CCS_NOWET: "" }; if (/D$/.test(k)) m.side = Ke; m.name = "rc_" + k; return (rcM[k] = m);
   }
   function rcInst(g, geo, mat, list, cast = !0) {   // list = [pos, quat, scale]
-    const m = new di(geo, mat, Math.max(1, list.length)), M = new Oe(); list.forEach((q, i) => m.setMatrixAt(i, M.compose(q[0], q[1], q[2]))); m.count = list.length; m.castShadow = cast; m.receiveShadow = !0; m.frustumCulled = !1; g.add(m); return m;
+    const m = new di(geo, mat, Math.max(1, list.length)), M = new Oe(); list.forEach((q, i) => m.setMatrixAt(i, M.compose(q[0], q[1], q[2]))); m.count = list.length; m.castShadow = cast; m.receiveShadow = !0; m.frustumCulled = !1; m.userData.rcFix = 1; g.add(m); return m;
   }
   function rcQ(o, q = new At()) { return q.setFromRotationMatrix((rcQ.m ??= new Oe()).makeBasis(o.l, o.u, o.f)); }
   const rcOn = (o, l, h, f = 0) => new H().copy(o.p).addScaledVector(o.l, l).addScaledVector(o.u, h - RC_HL).addScaledVector(o.f, f);

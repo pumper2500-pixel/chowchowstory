@@ -1082,6 +1082,7 @@
     if (ccsCoaster?.riding) return nt("🎢 กำลังนั่งรถไฟเหาะ…", null, !0);
     if (ccsCoaster && !Se && e.distanceTo(ccsCoaster.gate)<2.3) return ccsCoaster.auto ? nt("🎢 รอรถกลับสถานี",null,!0) : nt("🎢 ขึ้นรถไฟเหาะ 50💰", ccsCoasterStart);
     if (ccsHowl && !Se && !ccsRide && e.distanceTo(ccsHowl.gate) < 2.2) return nt("🎢 ขึ้น SKY HOWL รถไฟเหาะห้อยขา " + RC_PRICE + "💰", rcBuy);
+    if (ccsBath?.ons) return nt("🐾 ขึ้นจากอ่าง", onsStop);
     if (ccsRide) return nt(ccsRide.k >= 0 ? "🎡 กำลังชมวิว… [[look]] หมุนมุมมอง" : "🎡 กำลังขึ้นกระเช้า…", null, !0);
     if (ccsFW && !Se && e.distanceTo(ccsFW.gate) < 2.2)
       return nt("🎡 ขึ้นชิงช้าสวรรค์ชมวิว 50💰", ccsRideStart);
@@ -1194,7 +1195,7 @@
       if (v) return nt(v[0], v[1]);
     }
     let a = Mk(e);
-    if (a < 0) return nt("", null);
+    if (a < 0) { const sn = sctSniff(); return sn ? nt(sn[0], sn[1]) : nt("", null); }
     let c = z.tiles[a];
     if (c.state === "grass")
       return nt(
@@ -3140,8 +3141,6 @@
     shop.keeperYaw = Math.PI / 2;
   }
   function $k(shop) {
-    const railMaterial=new X({color:0x92603d,roughness:.5});
-    const postMaterial=new X({color:0xc98f57,roughness:.5});
     // v287: ขยายคอกไปทางชั้นของเล่น (เดิมลึก 4 → 6.4) · ย้ายเคาน์เตอร์คนขายไปมุมหน้าต่าง หันออกตามทางเดิน
     const width=10.8, depth=6.4, centerZ=-.5, halfW=width/2, halfD=depth/2;
     ccsPetShopRelayout(shop);
@@ -3149,24 +3148,7 @@
     enclosure.name="petshop-dog-enclosure";
     enclosure.position.z=centerZ;
     shop.group.add(enclosure);
-    const mat=new R(new Te(width,depth),new X({color:0xb5ce75,roughness:.9}));
-    mat.rotation.x=-Math.PI/2;mat.position.y=.015;
-    enclosure.add(mat);
-    const railGeometry=new Dc(width,.065,.065,1,.025);
-    const postGeometry=new re(.056,.076,.55,12);
-    const post=(x,z)=>{
-      const mesh=new R(postGeometry,postMaterial);
-      mesh.position.set(x,.27,z);enclosure.add(mesh);
-    };
-    for(const side of [-1,1]){
-      const longRail=new R(railGeometry,railMaterial);
-      longRail.position.set(0,.45,side*halfD);enclosure.add(longRail);
-      const endRail=new R(new Dc(depth,.065,.065,1,.025),railMaterial);
-      endRail.position.set(side*halfW,.45,0);endRail.rotation.y=Math.PI/2;
-      enclosure.add(endRail);
-      for(let i=0;i<=30;i++)post(-halfW+i*width/30,side*halfD);
-      for(let j=1;j<18;j++)post(side*halfW,-halfD+j*depth/18);
-    }
+    ccsSafe(() => skPenDress(enclosure, width, depth));   // v357: รั้วขาว พื้นหญ้า บ้านหมา
     const fixtures=[];
     const fz=-halfD+.71;
     for(const [index,x] of [-3.6,-.76,3.55].entries()){
@@ -5670,7 +5652,7 @@
       ZC(),
 
       ccsSafe(ccsWInit),   // v183: สร้างระบบหยดน้ำก่อนคอมไพล์ shader ล่วงหน้า → กระโดดลงน้ำครั้งแรกไม่กระตุก
-      ccsSafe(enWheelGate),   // v356: ทางเข้าชิงช้าสวรรค์
+      ccsSafe(enWheelGate), ccsSafe(skLateRun),   // v356: ทางเข้าชิงช้าสวรรค์
       ccsSafe(ccsCabinPoolInit),   // v341: ไฟกระเช้าชิงช้าสวรรค์เข้าฉากก่อนคอมไพล์ shader → จำนวนไฟคงที่ตั้งแต่โหลด ไม่ต้องคอมไพล์ใหม่ตอนเล่น
       ccsLoading(95),
       await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))),

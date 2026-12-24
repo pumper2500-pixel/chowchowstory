@@ -444,6 +444,11 @@
     let B = rig.bones?.[name], T = ccsBandT;
     !B || !ang || (T.q.setFromAxisAngle(axis, ang), B.b.quaternion.premultiply(T.q3.copy(B.pqi).multiply(T.q).multiply(B.pq)));
   }
+  function ccsHeadK(rig, k) {   // v360: ท่าตั้งต้นของหัว/คอ/อก เอาจากท่ามาตรฐานของโครงกระดูก — เดิมจับจากท่ายืนเล่นตอนนั้น ถ้าตรงจังหวะหันข้างพอดี หน้าจะเบี้ยวค้างทั้งวัน
+    const B = ccsBandFind(rig), a = new Oe(), q = new At(), p = new H(), s = new H(); let sk = null; rig.root.traverse((o) => { if (!sk && o.isSkinnedMesh && o.skeleton.bones.includes(B.Head)) sk = o.skeleton; }); if (!sk) return;
+    const up = []; for (let b = B.Head; b && b.isBone; b = b.parent) up.push(b.name), B[b.name] ??= b;   // รวมกระดูกสันหลังทุกข้อ ลำตัวจะได้ไม่บิดตามท่ายืนเล่น
+    for (const n of up) { const b = B[n]; if (!b) continue; const i = sk.bones.indexOf(b), j1 = sk.bones.indexOf(b.parent); if (i < 0 || j1 < 0) continue; a.copy(sk.boneInverses[i]).invert().premultiply(sk.boneInverses[j1]).decompose(p, q, s); isFinite(q.x) && (k[n] ??= new At()).copy(q); }
+  }
   function ccsBandFind(rig) {
     if (rig.ccsB) return rig.ccsB;
     let o = {};

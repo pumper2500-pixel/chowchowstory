@@ -152,6 +152,11 @@
       g.position.x=x;market.add(g);
       const color=Ae([0xbd4943,0x19867c,0x3f649f,0x754a87][i],.68);
       harbor.stalls.push({x:base.x+x,z:base.z,hw:1.25,hd:.91,label:labels[harbor.stalls.length]});
+      if(i===0){harbor.notes.push(ccsSafe(()=>grillBuild(g,harbor))??Ic(Sh[2]));continue}   // v357: ครัวเตาถ่านใหม่ทั้งร้าน (60e-ccs-v357-grill.js)
+      if(i===2){   // v357: ปาโป่ง · ตักปลา ใหม่ทั้งร้าน (60g-ccs-v357-fair.js)
+        const st=harbor.stalls[harbor.stalls.length-1];st.x+=.40;st.hw=1.90;st.hd=1.02;
+        const fr=ccsSafe(()=>fairBuild(g,harbor))??Ic(Sh[4]);harbor.notes.push(fr);ccsSafe(()=>selSetup(fr,g,"fish",1.36,-.34));continue;
+      }
       const brass=Ae(0xc99352,.38),black=Ae(0x211b25,.58);
       const trim=(w,h,d,m,x,y,z)=>box(g,w,h,d,m,x,y,z);
       const disk=(r,h,m,x,y,z)=>{
@@ -160,7 +165,15 @@
       const vendor=(x,z,n)=>{
         const rig=Ic(Sh[n]);g.add(rig.root);rig.root.position.set(x,.19,z);
         harbor.notes.push(rig);
+        // v357: คนขายครัวเตาถ่านกับตักปลา ยืนบนพื้นยก เห็นครึ่งตัว ทำงานตามร้าน (พลิกเนื้อ / ถือสวิง)
+        if(i!==3)ccsSafe(()=>selSetup(rig,g,i===0?"grill":"fish",x,z));
       };
+      if(i===3){   // v359: เวทีดนตรีใหม่ทั้งเวที (60h-ccs-v359-stage.js) — นักดนตรียืนตำแหน่งเดิม
+        g.position.y=.26;
+        vendor(0,-.17,5);vendor(-.88,-.15,1);vendor(.88,-.15,0);vendor(-1.97,.08,3);
+        const stage=harbor.stalls[2];stage.hw=2.15;stage.hd=1.30;stage.x-=.52;
+        ccsSafe(()=>stgBuild(g,harbor));ccsBandBuild(g,harbor);continue;
+      }
       vendor(i===2?-.77:0,-.17,i+2);
       trim(2.86,.2,1.84,wood,0,.09,0);
       if(i!==3)for(const side of [-1,1]){
@@ -303,38 +316,12 @@
     }
     const bar=new J();bar.position.x=4.18;market.add(bar);
     harbor.stalls.push({x:base.x+bar.position.x,z:base.z,hw:1.42,hd:1.04,label:"มะพร้าว & ผลไม้ปั่น"});
-    const seller=Ic(Sh[1]);bar.add(seller.root);seller.root.position.z=-.28;harbor.notes.push(seller);
-    const straw=[0xe1ac55,0xb47731,0xc9964a].map(c=>Ae(c,.86)),ink=Ae(0x29222a,.6);
-    for(const x of [-1.29,1.29])box(bar,.1,2.49,.1,wood,x,1.24,.3);
-    for(let k=-15;k<=15;k++){
-      box(bar,.113,.13,2.16,straw[(k+15)%3],k*.1,2.42,.04+.055*Math.sin(k*7)).rotation.x=.32;
-      box(bar,.095,.66,.06,wood,k*.084,.42,.96);
-    }
-    box(bar,2.76,.11,.83,wood,0,.8,.59);
-    ccsDesignSign(bar,"มะพร้าว & ผลไม้ปั่น",2.31,.36,0,2.25,1.14,0x69391e,0xffefbd);
-    const fruits=new J();bar.add(fruits);harbor.goods.push(fruits);   // v325: ผลไม้กับแก้วปั่น เก็บตอนร้านปิด
-    for(let k=-2;k<=2;k++){
-      lamp(bar,k*.47,1.84+.09*Math.abs(k),.9,.066,gold);
-      const fruit=Ae([0x85ab39,0xeab330,0xf97487,0xfdbb32,0x79ba53][k+2],.52);
-      const x=k*.49;
-      if(k<0){
-        for(let n=0;n<3;n++)lamp(fruits,x+n*.14-.14,1+(n===1?.18:0),.75,.132,fruit);
-        for(let n=-2;n<=2;n++)lamp(fruits,x+.05*n,1.36,.76,.045,Ae(0x407331,.7)).scale.y=.16;
-      }else{
-        box(fruits,.29,.21,.27,fruit,x,.96,.68);
-        for(const [r,h,y,m] of [[.165,.35,1.24,fruit],[.17,.043,1.44,ivory],[.061,.047,1.48,ink]]){
-          const o=new R(new re(r,r*.78,h,12),m);fruits.add(o);o.position.set(x,y,.68);
-        }
-      }
-    }
-    for(const x of [-.94,0,.94]){
-      for(const d of [-.12,.12])box(bar,.05,.5,.065,wood,x+d,.26,1.31).rotation.z=d;
-      const seat=new R(new re(.211,.19,.065,18),wood);bar.add(seat);seat.position.set(x,.52,1.31);
-    }
+    const ink=Ae(0x29222a,.6);
+    harbor.notes.push(ccsSafe(()=>cocoBuild(bar,harbor,wood,gold))??Ic(Sh[1]));   // v357: ร้านมะพร้าวใหม่ทั้งร้าน (60d-ccs-v357-cocobar.js)
     for(let i=0;i<66;i++)box(market,.302,.044,.86,wood,-9.7+i*.313,.021,1.99+.05*Math.sin(i*.58));
-    for(let x=-10;x<=10;x+=5){
+    for(let x=-10;x<=(SFB.ok?5:10);x+=5){   // v360: เสาไฟราวต้นสุดท้ายเดิมทะลุร้านลุงทะเล
       box(market,.075,3.39,.075,wood,x,1.69,-.94);
-      if(x===10)break;
+      if(x===(SFB.ok?5:10))break;
       const cord=[];
       for(let k=0;k<=12;k++){
         const y=3.36-.55*Math.sin(k*Math.PI/12);
@@ -404,11 +391,14 @@
       harbor.notes.forEach((rig,i)=>{
         if(!rig.root.visible)return;
         Qi(rig,dt,0,0);
+        if(rig.selW&&Le[0]&&Le[0].pos.distanceTo(harbor.base)<42)ccsSafe(()=>rig.selW(rig,dt,time));   // v357: ท่าทำงานของคนขาย
         if(i>=2&&i<6){
           rig.root.position.y=.19;
           if(!rig.bones)rig.root.rotation.z=.035*Math.sin(time*3.5+i);
         }
       });
+      ccsSafe(fairTick,time,dt);
+      ccsSafe(stgTick,time,dt);
       ccsBandTick(dt,time);   // v325: นักดนตรีเล่นตามจังหวะเพลงจริง
     }
   }
@@ -462,6 +452,7 @@
     if(i===3)for(const [id,name,price,value,icon,note] of CCS_HARBOR_DRINK){
       add(harborPic("drink-"+id),name,price+" 💰 · "+note+" · +"+value+"💧","ซื้อ",()=>{
         if(!harborPay(price))return;
+        COCO.req=id;   // v357: คนขายปั่นแก้วที่สั่งให้ดูจริง
         // v322: ได้เป็นแก้ว/ลูกมะพร้าวเสียบหลอด น้องคาบไปวางแล้วก้มดูด (💧 ขึ้นตอนดูดหมด)
         if(typeof ccsStallBuy=="function"&&ccsStallBuy({name,icon,food:0,drink:value,energy:0})){harborCommit();qs();return;}
         mi(0,value);ke("water");ccsActPose("drink",2.4);harborCommit();qs();De(name+" 💧 +"+value,1600);

@@ -1584,6 +1584,7 @@
   }
   function ccsStallExtras() {
     if (!ccsStall || ccsStall.userData.ext) return;
+    ccsSafe(useaSwap);   // v360: ร้านโมเดิร์น (60j)
     ccsStall.userData.ext = !0;
     ccsStockSeafood();
     let i = (o) => Math.max(od.y, Cr ? Cr.heightAt(o.x, o.z) : 0);
@@ -1592,10 +1593,11 @@
       coastTorch(x,.34,Rt+z,x<0&&[1.6,12.4,22.6].includes(z));
     }
     coastTorch(od.x+2.94,od.y,od.z+.9,true);
+    if (SFB.ok) return;   // v360: ร้านใหม่มีไฟกับบาร์ซาชิมิในตัวแล้ว
     // หลอดไฟใต้กันสาด ส่องของบนแผงให้เห็นชัดตอนกลางคืน
     for (let o of [-0.7, 0.7]) {
       let r = new R(new we(0.07, 10, 8), new be({ color: 16773832 }));
-      (r.position.set(od.x + o, od.y + 1.95, od.z + .5), K.add(r));
+      (r.position.set(od.x + o, od.y + 2.37, od.z + .5), K.add(r));
     }
     {
       let o = new En(16767392, 0, 7, 1.4);
@@ -2633,8 +2635,28 @@
     );
   }
   var E1 = [];
+  // v360: ของชิ้นเล็กในกลุ่มใหญ่ (น้ำแข็ง กุ้ง ใบไม้ น็อต ฯลฯ) ไม่วาดเมื่ออยู่ไกลจนเล็กกว่าไม่กี่พิกเซล — ลดงานการ์ดจอและซีพียูโดยตามองไม่เห็นความต่าง
+  function ccsSmallParts(g, list) {
+    if (g.userData.noCull || g.userData.noSmall) return null;
+    const out = [], b = new Sn(), M = new Oe(), sv = new H();
+    for (const m of list) {
+      if (!m.isMesh || m.isSkinnedMesh || !m.geometry || m.layers.mask !== 1 || m.userData.noSmall || !m.frustumCulled) continue;
+      const mt0 = [].concat(m.material)[0]; if (!mt0 || mt0.isMeshBasicMaterial && !m.isInstancedMesh || mt0.emissiveIntensity > .5 && mt0.emissive && mt0.emissive.r + mt0.emissive.g + mt0.emissive.b > .5) continue;
+      m.geometry.boundingSphere || m.geometry.computeBoundingSphere(); let s = m.geometry.boundingSphere.radius, sp = 0;
+      if (!isFinite(s)) continue;
+      if (m.isInstancedMesh) {
+        if (!m.count || m.instanceMatrix.usage === 35048) continue; let k = 0; for (let i = 0; i < m.count; i += 1 + (m.count >> 6)) (m.getMatrixAt(i, M), k = Math.max(k, M.getMaxScaleOnAxis())); s *= k;
+        m.boundingSphere || m.computeBoundingSphere(); b.copy(m.boundingSphere); sp = b.radius * m.matrixWorld.getMaxScaleOnAxis();
+      } else b.copy(m.geometry.boundingSphere);
+      s *= m.matrixWorld.getMaxScaleOnAxis(); if (s > .8 || s <= 0) continue;
+      out.push({ m, c: b.center.clone().applyMatrix4(m.matrixWorld).sub(sv.setFromMatrixPosition(m.matrixWorld)), cut: 15 + 125 * s + sp, off: !1 });
+    }
+    return out.length ? out : null;
+  }
   function KC() {
     E1.length = 0;
+    // v360: ของวางเรียงที่ไม่ขยับ (ถ่าน ผลไม้ หลอดไฟ แผ่นหลังคา) ให้ตัดทิ้งเมื่ออยู่นอกจอได้ — เดิมวาดตลอดแม้หันหลังให้
+    K.traverse((m) => { if (m.isInstancedMesh && m.userData.rcFix && !m.frustumCulled && m.count > 0 && m.count === m.instanceMatrix.count) { m.computeBoundingSphere(); isFinite(m.boundingSphere.radius) && (m.frustumCulled = !0); } });
     let i = new mt(),
       e = new Sn();
     for (let t of K.children) {
@@ -2651,7 +2673,7 @@
       (t.traverse((s) => {
         (s.isMesh || s.isPoints || s.isSprite) && n.push(s);
       }),
-        n.length && E1.push({ o: t, d: e.center.clone().sub(t.position), r: e.radius, meshes: n, off: !1 }));
+        n.length && E1.push({ o: t, d: e.center.clone().sub(t.position), r: e.radius, meshes: n, off: !1, small: ccsSmallParts(t, n) }));
     }
   }
   var m0 = null,
@@ -2875,6 +2897,8 @@ function ccsFirstFrameRendered(){
           o.off = r;
           for (let a of o.meshes) a.layers.set(r ? 31 : 0);
         }
+        if (!o.off && o.small) for (const q of o.small) { const f = s.setFromMatrixPosition(q.m.matrixWorld).add(q.c).distanceToSquared(e) > (q.cut * (q.off ? .94 : 1)) ** 2; if (f !== q.off || r !== o.was) { q.off = f; q.m.layers.set(f ? 31 : 0); } }
+        o.was = r;
       }
     }
     for (let t of Nn) {

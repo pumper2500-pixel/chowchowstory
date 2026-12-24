@@ -902,3 +902,13 @@ body.minigame>*:not(#miniGame):not(#app):not(script){visibility:hidden!important
 body.pad #runBtn::after{content:"RT";position:absolute;top:-8px;left:-8px;width:26px;height:24px;border-radius:12px;background:#3a3f4a;color:#fff;font:700 11px/24px sans-serif;border:2px solid var(--ink)}
 .bzkey:has(.ky){padding:0;border:0;background:none;box-shadow:none;min-width:max-content}.bzkey .ky{font-size:16px;margin:0 2px}
 .arBeat kbd b.xb{position:static;translate:none;transform:none;inset:auto;width:1.75em;font:800 .86em/1.75em "Segoe UI",Arial,sans-serif;color:#fff}
+
+#actHud{position:fixed;top:calc(10px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);display:none;align-items:center;gap:16px;background:#fff8ea;color:#4a2e20;padding:8px 20px;border-radius:999px;border:3px solid #4a2e20;box-shadow:0 5px 0 #4a2e2055;z-index:45;font:600 18px Mitr,sans-serif}#actHud.on{display:flex}#actHud b{font-size:24px}#actHud small{font-size:14px;opacity:.85}
+
+/* v359: ตู้สติกเกอร์ */
+.stkBar{position:absolute;left:50%;bottom:26px;transform:translateX(-50%);display:flex;gap:12px;align-items:center;background:rgba(255,255,255,.92);border-radius:22px;padding:10px 14px;box-shadow:0 8px 28px rgba(120,30,80,.3);pointer-events:auto}
+.stkBar>div{display:flex;align-items:center;gap:6px}.stkBar b{min-width:138px;text-align:center;font:600 17px Mitr,sans-serif;color:#7a2a55}
+.stkBar button{border:0;border-radius:14px;background:#ffd9ea;color:#c2316a;font:600 17px Mitr,sans-serif;padding:8px 13px;cursor:pointer}.stkBar .stkGo{background:linear-gradient(#ff7fb4,#e0437f);color:#fff;padding:10px 20px}
+.stkFx{position:absolute;inset:0;pointer-events:none;display:flex;align-items:center;justify-content:center}.stkFx i{position:absolute;inset:0;background:#fff;opacity:0}.stkFx i.on{animation:stkF .55s ease-out}@keyframes stkF{0%{opacity:1}100%{opacity:0}}
+.stkFx b{font:700 170px Mitr,sans-serif;color:#fff;-webkit-text-stroke:6px #e0437f;opacity:0}.stkFx b.on{animation:stkN .7s ease-out}@keyframes stkN{0%{opacity:0;transform:scale(1.7)}25%{opacity:1;transform:scale(1)}80%{opacity:1}100%{opacity:0;transform:scale(.9)}}
+.mgEnd.stkEnd{max-width:min(94vw,760px)}.stkEnd .arcBtns{flex-wrap:nowrap}.stkEnd .arcBtns button{white-space:nowrap}.stkEnd img{display:block;max-height:56vh;max-width:100%;margin:0 auto 10px;border-radius:14px;box-shadow:0 8px 30px rgba(0,0,0,.35)}

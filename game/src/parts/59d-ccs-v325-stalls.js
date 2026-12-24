@@ -182,9 +182,9 @@
   // อ่างปลา: กล่องในพิกัดของซุ้ม (x0..x1, y0..y1, z0..z1)
   function ccsFishTank(parent, bounds, lite) {
     if (!ccsFishCtors()) return null;
-    const n = lite ? 9 : 18, list = [];
+    const n = bounds.n ? (lite ? 13 : bounds.n) : lite ? 9 : 18, list = [];
     for (let i = 0; i < n; i++) {
-      const L = .13 + ((i * 37) % 10) / 10 * .07;
+      const L = (.13 + ((i * 37) % 10) / 10 * .07) * (bounds.k ?? 1);
       const f = ccsMakeFish(L, i, lite);
       const pos = new H(
         bounds.x0 + .15 + Math.random() * (bounds.x1 - bounds.x0 - .3),
