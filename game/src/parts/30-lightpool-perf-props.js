@@ -725,9 +725,13 @@
     let i = c4.material;
     ((i.fragmentShader = i.fragmentShader.replace(
       "gl_FragColor = texture2D( tDiffuse, vUv );",
-      "gl_FragColor = texture2D( tDiffuse, vUv ); if (!(dot(gl_FragColor.rgb, vec3(1.0)) < 1e5 && dot(gl_FragColor.rgb, vec3(1.0)) > -1e5)) { vec4 q = vec4(0.0); vec2 px = 1.0 / vec2(textureSize(tDiffuse, 0)); for (int r = 1; r < 5 && q.a < 1.0; r++) for (int k = 0; k < 8; k++) { float a = float(k) * 0.7853982; vec3 e = texture2D(tDiffuse, vUv + vec2(cos(a), sin(a)) * px * float(r) * 1.45).rgb; float w = dot(e, vec3(1.0)); if (w > -1e5 && w < 1e5) q += vec4(e, 1.0); } gl_FragColor = vec4(q.rgb / max(q.a, 1.0), 1.0); }",
+      // v363: ตัวนี้เป็น GLSL รุ่นเก่า (RawShader ไม่มี #version 300) ห้ามใช้ textureSize และ for ที่มีเงื่อนไขซ้อน — v356 เผลอใช้ เลยคอมไพล์ไม่ผ่านในโหมดภาพสูง
+      "gl_FragColor = texture2D( tDiffuse, vUv ); float ccsS = dot(gl_FragColor.rgb, vec3(1.0)); if (!(ccsS < 1e5 && ccsS > -1e5)) { vec4 q = vec4(0.0); for (int r = 1; r < 5; r++) { if (q.a < 1.0) { for (int k = 0; k < 8; k++) { float a = float(k) * 0.7853982; vec3 e = texture2D(tDiffuse, vUv + vec2(cos(a), sin(a)) * uPx * float(r) * 1.45).rgb; float w = dot(e, vec3(1.0)); if (w > -1e5 && w < 1e5) q += vec4(e, 1.0); } } } gl_FragColor = vec4(q.rgb / max(q.a, 1.0), 1.0); }",
     )),
+      (i.fragmentShader = i.fragmentShader.replace("uniform sampler2D tDiffuse;", "uniform sampler2D tDiffuse;\nuniform vec2 uPx;")),
+      (i.uniforms.uPx = { value: new me(1e-3, 1e-3) }),
       (i.needsUpdate = !0));
+    const r0 = c4.render; c4.render = function (r, w, rd, ...a) { i.uniforms.uPx.value.set(1 / rd.width, 1 / rd.height); return r0.call(this, r, w, rd, ...a); };
   }
   S0.addPass(c4);
   // v217: จำกัดจำนวนพิกเซลที่วาดจริง — จอ 4K/จอความละเอียดสูง เดิมวาดเกิน 8–13 ล้านพิกเซลต่อเฟรม (ขนหลายชั้น + เงา + bloom) เฟรมเรตร่วง
@@ -825,7 +829,7 @@
   }
   var pa = /Android|iPhone|iPad|Mobi/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && innerWidth < 1100);
   function h4() {
-    ((rE = si === "high"),
+    ((rE = si === "high" && !S0.broken),   // v363: ถ้าชุดแต่งภาพโหมดสูงใช้ไม่ได้ ให้วาดตรงแทน ไม่ปล่อยจอดำ
       ($E.enabled = rE),
       ($p = null),
       si === "high"

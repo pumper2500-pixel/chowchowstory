@@ -2862,6 +2862,11 @@ async function ek(){
  ccsLoading(97);
  rE?S0.render():dn.render(K,Lt);
  await gpuCheck();
+ if(rE&&dn.info.programs.some(p=>gpuSkip.has(p))){   // v363: shader ที่เสียถาวรอาจเป็นตัวแต่งภาพขั้นสุดท้าย (จอดำทั้งจอ) → สลับไปวาดตรง
+   const own=new Set();for(const q of [$E,c4])for(const k in q){const v=q[k];for(const m of [].concat(v||[]))if(m&&m.isMaterial)own.add(m)}
+   for(const m of own){const map=dn.properties.get(m).programs;if(map&&[...map.values()].some(p=>gpuSkip.has(p))){S0.broken=!0;break}}
+   if(S0.broken){rE=!1;dn.render(K,Lt);console.warn('[gpu] โหมดภาพสูงใช้ไม่ได้ สลับไปวาดตรง')}
+ }
  label.textContent='ตรวจความพร้อม GPU ';
 }
 let ccsFirstFramePending=false,stableFrames=0,lastPrograms=-1;
