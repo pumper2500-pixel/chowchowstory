@@ -848,7 +848,7 @@ vObj = position;`,
         uFurLen: { value: 0.03 },
         uFurDen: { value: 150 },
         uFurT: { value: Math.random() * 50 },
-        uFurFlat: { value: 0 }, uFine: { value: 1 },   // v374: เส้นขนละเอียดเมื่อกล้องเข้าใกล้
+        uFurFlat: { value: 0 },
         uGarm: { value: new Kt(0, 0, 0, 0) }, uGarmB: { value: new Kt(0, 0, 0, 0) }, uGarmC: { value: new Kt(0, 0, 0, 0) },   // v337: ชุด 3D คลุมตัว → ซ่อนชั้นขนใต้ชุด (ไม่ทะลุชุด)
         uFurVel: { value: new H() },
         uColN: { value: new Kt(0, 0, 1, 0) },   // v190: แหวกขนใต้ปลอกคอ/ผ้าพันคอ (แกนคอ xyz · ครึ่งความกว้าง w · 0 = ปิด)
@@ -936,20 +936,6 @@ vec3 ccsBumpN(vec3 sp, vec3 sn, vec2 dH, float fd) {   // v188: ผิวผ้�
       float hsh(vec3 p) { return fract(sin(dot(p, vec3(12.9898, 78.233, 37.719))) * 43758.5453); }
       float vnoise(vec3 p) { vec3 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
         return mix(mix(mix(hsh(i), hsh(i + vec3(1,0,0)), f.x), mix(hsh(i + vec3(0,1,0)), hsh(i + vec3(1,1,0)), f.x), f.y), mix(mix(hsh(i + vec3(0,0,1)), hsh(i + vec3(1,0,1)), f.x), mix(hsh(i + vec3(0,1,1)), hsh(i + vec3(1,1,1)), f.x), f.y), f.z); }
-      uniform float uFine;
-      // v374: เส้นขนละเอียดตอนกล้องใกล้: ลากสุ่มตามทิศที่ขนขึ้นจริง (หน้า/แผงคอแผ่ออกจากจมูก ลำตัวลู่ไปหลัง ขาลู่ลง) ภาพขนในโมเดลมีแค่ 1024 จุดทั้งตัว ขยายเต็มจอแล้วเลยเบลอ
-      float ccsHair(vec3 p, vec3 nm, float px) {
-        vec3 q = p - uNose3; float hf = smoothstep(-0.46 * uL, -0.14 * uL, q.z), leg = 1.0 - smoothstep(0.55 * uHip, 1.0 * uHip, p.y);
-        vec2 r2 = q.xy + vec2(0.0, -0.015 * uH); vec3 fa = normalize(vec3(r2 / (length(r2) + 0.03 * uH), -0.45)), fb = mix(vec3(0.0, -0.62, -0.78), vec3(0.0, -1.0, -0.12), leg);
-        vec3 f = mix(fb, fa, hf * (1.0 - leg)), w3 = p / uH * 15.0; f += 0.42 * (vec3(vnoise(w3), vnoise(w3 + 17.0), vnoise(w3 + 41.0)) - 0.5);
-        f = normalize(f - nm * dot(f, nm) + 1e-4);
-        vec3 a = p / uH * 330.0, b = p / uH * 760.0; float s = 0.0, t = 0.0, u = 0.0;
-        for (int i = 0; i < 12; i++) s += vnoise(a + f * (float(i) - 5.5) * 0.95);
-        for (int i = 0; i < 9; i++) u += vnoise(p / uH * 95.0 + f * (float(i) - 4.0) * 0.9);
-        float fw = 1.0 - smoothstep(0.0008, 0.0018, px);
-        if (fw > 0.01) for (int i = 0; i < 10; i++) t += vnoise(b + f * (float(i) - 4.5) * 0.95);
-        return clamp((s / 12.0 - 0.5) * 9.0, -1.4, 1.4) * 0.26 + clamp((u / 9.0 - 0.5) * 7.0, -1.3, 1.3) * 0.13 + fw * clamp((t / 10.0 - 0.5) * 8.0, -1.4, 1.4) * 0.17;
-      }
       // ชุดชาวเมืองเวอร์ชันหมา (8-17): ทำตามชุดจริงของชาวเมือง สีและรายละเอียดตายตัว
       float pick3(vec2 a, vec2 b, vec2 c, vec3 tw, out vec2 o) { if (tw.x >= tw.y && tw.x >= tw.z) { o = a; return 0.0; } if (tw.y >= tw.z) { o = b; return 1.0; } o = c; return 2.0; }
       vec3 folkWear(float st, vec3 p, vec3 n, vec3 tw, vec2 side, float isSide, float edge, float zFr, float zBk, float shade) {
@@ -1520,12 +1506,6 @@ vec3 ccsBumpN(vec3 sp, vec3 sn, vec2 dH, float fd) {   // v188: ผิวผ้�
           }
         }
         #endif
-        float finePx = max(length(dFdx(vPosM)), length(dFdy(vPosM))) / uH;
-        float fineW = uFine * uChow * (1.0 - smoothstep(0.0014, 0.0034, finePx)) * (1.0 - clamp(tgw, 0.0, 1.0)) * (1.0 - noseM) * (1.0 - clamp(vMouth, 0.0, 1.0)) * (1.0 - ccsGarW) * (1.0 - clamp(wall, 0.0, 1.0)) * smoothstep(0.03, 0.11, vPosM.y / uHip);
-        if (uEyeL.y > -5.0) fineW *= smoothstep(0.024, 0.042, min(length(vPosM - uEyeL), length(vPosM - uEyeR)) / uH);
-        #ifndef FUR_SHELL
-        if (fineW > 0.01) diffuseColor.rgb *= 1.0 + fineW * ccsHair(vPosM, nM, finePx);
-        #endif
         #ifdef FUR_SHELL
         { // ขนฟู: ชั้นเปลือกขน — เส้นขนสุ่มเป็นจุด ๆ ยิ่งชั้นนอกยิ่งเหลือน้อย (ปลายขนเรียว) · ปลายขนสว่าง โคนขนมืด
           // เส้นขนกลม ปลายเรียว: แต่ละช่องมีขน 1 เส้น (ตำแหน่งสุ่ม) รัศมีเล็กลงเรื่อย ๆ ตามชั้น
@@ -1576,7 +1556,6 @@ vec3 ccsBumpN(vec3 sp, vec3 sn, vec2 dH, float fd) {   // v188: ผิวผ้�
           } }   // v189: ตัดขนเฉพาะในหมวก (ระยะไม่เกินขนาดหัว) — เดิมไม่จำกัดระยะ ขนหลัง/ก้น/หางหายด้วย
           #endif
              // v188: ขนใต้หมวกถูกหมวกกดลง (หมวกแนบหัว)   // v150: ตา/จมูก/ปาก ตัดตามตำแหน่งแล้ว (ใน vertex) ไม่ตัดตามสีเข้ม → กระหม่อมขนเต็ม   // v144: ใส่เสื้อ/ตัวเปียกโชก/อุ้งเท้า/ตา-จมูก-ปาก: ไม่มีขนฟู · ส่วนอื่นสีเข้มก็มีขน
-          if (fineW > 0.01) diffuseColor.rgb *= 1.0 + fineW * (ccsHair(vPosM, nM, finePx) + 0.22 * (hsh(ci + 5.3) - 0.5));
           diffuseColor.rgb *= mix(mix(0.82, 1.1, uShellK), mix(0.9, 1.12, uShellK), vRear);   // โคนเข้ม ปลายสว่าง → เห็นเป็นเส้นขนมีมิติ
         }
         #endif

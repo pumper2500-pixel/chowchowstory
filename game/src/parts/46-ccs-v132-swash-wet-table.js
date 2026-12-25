@@ -829,7 +829,7 @@
         ((f.lv = lv), (f.vis = vis));
         f.list.forEach((m, i) => (m.visible = vis && lv > 0 && (i + 1) % lv === 0));
       }
-      const nr = !!f.mk && !ccsFurMobile && lv === 1 && dd * Math.tan(Lt.fov * .00873) < (f.nr ? 1.12 : 1.0);
+      const nr = !1;   // v376: ขนกลับเป็นแบบเดิม (v373) ทุกระยะ · ชั้นแทรกใช้เฉพาะมุมสายตาน้องบนรถไฟเหาะ
       if (nr !== !!f.nr) { f.nr = nr; if (nr) f.near ??= f.mk(); for (const m of f.near ?? []) m.visible = nr; }
       for (let m of f.list) m.castShadow = !1;
     } catch (e) {}   // v213: ตัวไหนพัง ไม่ทำให้ตัวถัดไปไม่ได้ขน

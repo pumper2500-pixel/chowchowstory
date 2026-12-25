@@ -677,8 +677,20 @@
       c.life > 0 && ((c.life -= i), c.m.scale.setScalar(0.3 + (1.2 - c.life) * 1.6), (c.m.material.opacity = Math.max(0, c.life / 1.2) * 0.55), c.life <= 0 && (c.m.visible = !1));
   }
   var QH = new H();
+  // v376: คนเดินต้องไม่ซ้อนตัวกัน — ใครชิดกันเกิน 0.85 ม. ค่อย ๆ ขยับออกด้านข้าง (ชาวเมืองกับคนในหมู่บ้านรวมกัน · เดิมสองกลุ่มไม่รู้จักกัน และคนที่สวนกันกลางทางม้าลายยืนทับกัน)
+  function pplApart(dt) {
+    const L = []; for (const n of [...wi, ...Nn]) if (!n.rsIn && !n.boardwalk && !n.beachVisit && !n.foodTrip && !((n.sitT ?? 0) > 0) && !(n.shop && n.shop.stage !== "go") && n.fadeOut === void 0) L.push(n);
+    for (const A of RSD.A) if ((A.st === "roam" || A.st === "walk") && !A.lw?.[3] && !A.wp[0]?.[3] && !(A.loc?.in)) L.push(A);
+    const R1 = .85, to = new H();
+    for (let a = 0; a < L.length; a++) for (let b = a + 1; b < L.length; b++) {
+      const p = L[a].pos, q = L[b].pos; let x = p.x - q.x, z1 = p.z - q.z; if (Math.abs(x) > R1 || Math.abs(z1) > R1) continue; let d = Math.hypot(x, z1); if (d > R1) continue;
+      if (d < .02) { const k = a * 2.4 + b; x = Math.cos(k); z1 = Math.sin(k); d = 1; }
+      const s = Math.min(R1 - Math.hypot(p.x - q.x, p.z - q.z), 1.5 * dt) * .5;
+      for (const [n, g] of [[L[a], 1], [L[b], -1]]) { to.set(n.pos.x + x / d * s * g, n.pos.y, n.pos.z + z1 / d * s * g); if ((!ri(to, .3, !1, !0) || hl(to, .3) <= hl(n.pos, .3)) && (Mr(n.pos) || !Mr(to))) { n.pos.x = to.x; n.pos.z = to.z; } }
+    }
+  }
   function T4(i, e) {
-    (lk(i, e), mT(i, e));
+    (lk(i, e), mT(i, e)); pplApart(i);
     let t = wi.length + Nn.length ? [...wi, ...Nn] : wi;
     ccsNavFresh(i, t);
     for (let n of t) {
@@ -886,6 +898,7 @@
         a = !1,
         c = n.hw + 0.4;
       for (let h of t) {
+        if (h.o === n) continue;   // v376: จุดที่รถคันนี้จองไว้ถอยเข้าบ้านเอง ไม่ใช่สิ่งกีดขวางของตัวมันเอง
         let f = h.x - n.pos.x,
           d = h.z - n.pos.z,
           u = f * s + d * o,

@@ -77,7 +77,7 @@
   // วางรถตามเส้น P ที่ระยะ s (หน้ารถชี้ตามเส้นเสมอ ถอยหลัง = s ลดลง)
   function rsPose(n, P, s, dt, v) { const o = TWN.o ??= {}, q = TWN.q ??= {}, b = 1.0; twAt(P, s, o); n.pos.set(o.x, 0, o.z); twAt(P, s + b, o); twAt(P, s - b, q); const y = Math.atan2(o.x - q.x, o.z - q.z), D = ccsWrapA(y - n.yaw); n.yaw += D * Math.min(1, dt * 9); n.o.position.x = n.pos.x; n.o.position.z = n.pos.z; n.o.rotation.y = n.yaw; if (n.wheels) for (const h of n.wheels) h.rotation.x += v * dt / (n.wr ?? .33); }
   const rsClear = (n, x, z1, r) => !cl.some((h) => h !== n && h.o.visible && !(h.res && (h.m === "home" || h.m === "lot")) && Math.hypot(h.pos.x - x, h.pos.z - z1) < r);
-  function rsPed(n, P, s, sg, T) { const o = TWN.o ??= {}; for (let u = n.hl + .5; u < n.hl + 3.4; u += .7) { const e = s + sg * u; if (e < 0 || e > P.L) continue; twAt(P, e, o); for (const p of T) if ((p.x - o.x) ** 2 + (p.z - o.z) ** 2 < (n.hw + .5) ** 2) return !0; } return !1; }
+  function rsPed(n, P, s, sg, T) { const o = TWN.o ??= {}; for (let u = n.hl + .5; u < n.hl + 3.4; u += .7) { const e = s + sg * u; if (e < 0 || e > P.L) continue; twAt(P, e, o); for (const p of T) if (p.o !== n && (p.x - o.x) ** 2 + (p.z - o.z) ** 2 < (n.hw + .5) ** 2) return !0; } return !1; }
   // รถของผู้อยู่อาศัยในทุกจังหวะ · คืน true = จัดการเอง ไม่ต้องผ่านระบบรถทั่วไป
   function rsdDrive(n, dt, e, T) {
     const A = n.res, ez = (to, k) => { n.v += (to - n.v) * Math.min(1, dt * k); }; if (n.m === "home" || n.m === "lot") { n.v = 0; return !0; }
@@ -153,7 +153,7 @@
     const d = Le[0]; if (!d || !RSD.ready || !VLG.wi || !mr() || !qt.ready) return; dt = Math.min(dt, .05); const h = j.time % 1 * 24, rain = (co?.cur?.r ?? 0) > .28, jump = RSD.h === undefined || Math.abs(h - RSD.h) > .4 && Math.abs(h - RSD.h) < 23.6; RSD.h = h; if (jump) rsdJump(h, rain); RSD.t += dt; const night = yE > .5; let made = 0; for (const k in RSD.occ) RSD.occ[k] = 0; RSD.hold = []; VLG.dt.fill(0);
     for (const A of RSD.A) {
       const n = A.car; if (!A.dr.lob) RSD.occ[A.dr.id] = (RSD.occ[A.dr.id] ?? 0) + (A.st === "in" ? 1 : 0); const cx = A.st === "car" || /board/.test(A.st) ? n.pos : A.pos, q = A.d = Math.hypot(cx.x - d.pos.x, cx.z - d.pos.z); A.vis = !Se && q < 74 && A.st !== "in"; if (A.vis && !A.rig && !made && RSD.t > .25) { made = 1; RSD.t = 0; ccsSafe(rsdRig, A); }
-      if (n) { if (n.hp && n.m !== "home") RSD.hold.push(n.hp); if (n.m === "home") n.hp = null; const D = A.door; if (D) { D.a += (D.to - D.a) * Math.min(1, dt * 5.5); D.g.rotation.y = D.a * 1.12; } n.bm.visible = night && n.folk.length > 0; n.hl0.intensity = night && n.folk.length ? 10 : 0; }
+      if (n) { if (n.hp && n.m !== "home") { n.hp.o = n; RSD.hold.push(n.hp); } if (n.m === "home") n.hp = null; const D = A.door; if (D) { D.a += (D.to - D.a) * Math.min(1, dt * 5.5); D.g.rotation.y = D.a * 1.12; } n.bm.visible = night && n.folk.length > 0; n.hl0.intensity = night && n.folk.length ? 10 : 0; }
       const w = rsdPlan(A, h, rain), key = w.join(), chg = key !== A.key;
       if (A.st === "car") {
         if (n.m === "away") { if (w[0] === "town") { if (n.want !== "lot") { const b = RSL.use.indexOf(null); if (b >= 0) { RSL.use[b] = A; n.bay = b; n.want = "lot"; } else n.want = "home"; } } else if (w[0] !== "work") n.want = "home"; A.key = key; } if (A.park) { A.park = 0; A.st = "unboard"; A.bt = 0; n.folk = []; A.key = key; } continue; }
