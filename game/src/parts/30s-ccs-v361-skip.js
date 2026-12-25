@@ -34,7 +34,7 @@
     for (let k = 0; k < 5; k++) { const e = SKP.L[SKP.i++ % SKP.L.length]; e.ok && e.o.parent === K && skpCheck(e); }
     const T = SKP.t.copy(ii.position).sub(ii.target.position).normalize(), tp = ii.target.position; let n = 0;
     for (const e of SKP.L) {
-      const o = e.o; if (!e.ok || !e.fit || !o.visible) continue;
+      const o = e.o; if (!e.ok || !e.fit || !o.visible || o.parent !== K) continue;
       if (e.off) { o.__sc = o.__ss = !0; n++; continue; }
       const r = e.r * 1.02 + e.pad; SKP.s.center.copy(o.position).add(e.d); SKP.s.radius = r;
       o.__sc = !cityFrustum.intersectsSphere(SKP.s);

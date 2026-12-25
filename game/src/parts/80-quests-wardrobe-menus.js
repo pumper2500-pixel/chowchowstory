@@ -2787,6 +2787,15 @@
     );
   }
   const gpuFrame=()=>new Promise(resolve=>requestAnimationFrame(resolve));
+// v362: shader ตัวเดียวคอมไพล์พลาด (การ์ดจองานล้น/หน่วยความจำไม่พอชั่วขณะ) ต้องไม่ทำให้เข้าเกมไม่ได้
+// เดิมเจอตัวเดียวก็หยุดโหลดทั้งเกม · ตอนนี้สั่งคอมไพล์ใหม่ให้เองสูงสุด 3 รอบ ถ้ายังไม่ได้ก็ข้ามเฉพาะชิ้นนั้น แล้วเข้าเกมต่อ พร้อมจดรายละเอียดไว้
+const gpuSkip=new WeakSet();
+function gpuErr(gl,p){
+ let t='';
+ try{for(const q of gl.getAttachedShaders(p.program)||[])if(!gl.getShaderParameter(q,gl.COMPILE_STATUS))t+=(gl.getShaderInfoLog(q)||'').trim()+' '}catch{}
+ return ((p.name||p.type||'?')+': '+(t||gl.getProgramInfoLog(p.program)||'link failed')).replace(/\s+/g,' ').slice(0,220);
+}
+function gpuRetry(bad){for(const p of bad)p.program&&p.relink()}   // คอมไพล์เฉพาะตัวที่เสียใหม่ทั้งตัว
 async function gpuCheck(){
  const gl=dn.getContext(),ext=gl.getExtension('KHR_parallel_shader_compile');
  // v351: การ์ดจอหลุดชั่วคราวระหว่างโหลด → รอให้กลับมาแล้วโหลดต่อ (เดิมหยุดโหลดทั้งเกม) · shader จะคอมไพล์ใหม่เองตอนวาด
@@ -2794,14 +2803,25 @@ async function gpuCheck(){
    for(let t=performance.now();gl.isContextLost()&&performance.now()-t<20000;)await new Promise(r=>setTimeout(r,120));
    if(gl.isContextLost())throw Error('WebGL context lost');
  };
- for(const p of [...dn.info.programs]){
-   if(!p.program)continue;
-   while(ext&&!gl.isContextLost()&&!gl.getProgramParameter(p.program,ext.COMPLETION_STATUS_KHR))await gpuFrame();
-   if(gl.isContextLost())return back();
-   if(!gl.getProgramParameter(p.program,gl.LINK_STATUS)){
-     if(gl.isContextLost()||!gl.isProgram(p.program))return back();
-     throw Error(gl.getProgramInfoLog(p.program)||'Shader link failed');
+ for(let round=0;;round++){
+   const bad=[];
+   for(const p of [...dn.info.programs]){
+     if(!p.program||gpuSkip.has(p))continue;
+     while(ext&&!gl.isContextLost()&&!gl.getProgramParameter(p.program,ext.COMPLETION_STATUS_KHR))await gpuFrame();
+     if(gl.isContextLost())return back();
+     if(!gl.getProgramParameter(p.program,gl.LINK_STATUS)){
+       if(gl.isContextLost())return back();
+       if(gl.isProgram(p.program))bad.push(p);
+     }
    }
+   if(!bad.length)return;
+   const msg=bad.slice(0,4).map(p=>gpuErr(gl,p)).join(' | ');
+   console.warn('[gpu] shader ไม่ผ่าน '+bad.length+' ตัว รอบ '+(round+1)+' — '+msg);
+   window.__ccsShaderErr=msg;try{localStorage.setItem('ccs-shaderErr',new Date().toISOString()+' '+msg)}catch{}
+   if(round>=3){for(const p of bad)gpuSkip.add(p);return}
+   await new Promise(r=>setTimeout(r,250*(round+1)));   // ให้การ์ดจอเคลียร์งานค้างก่อน
+   if(gl.isContextLost())return back();
+   ccsSafe(gpuRetry,bad);
  }
 }
 async function ek(){

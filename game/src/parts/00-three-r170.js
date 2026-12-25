@@ -14312,6 +14312,12 @@ Program Info Log: ` +
       (this.destroy = function () {
         (n.releaseStatesOfProgram(this), s.deleteProgram(m), (this.program = void 0));
       }),
+      (this.relink = function () {   // v362: คอมไพล์ใหม่ทั้งตัวจากซอร์สเดิม (ใช้ตอนการ์ดจอคอมไพล์พลาดชั่วคราว)
+        (n.releaseStatesOfProgram(this), s.deleteProgram(m));
+        ((m = s.createProgram()), (w = cx(s, s.VERTEX_SHADER, x)), (v = cx(s, s.FRAGMENT_SHADER, b)), s.attachShader(m, w), s.attachShader(m, v));
+        (t.index0AttributeName !== void 0 ? s.bindAttribLocation(m, 0, t.index0AttributeName) : t.morphTargets === !0 && s.bindAttribLocation(m, 0, "position"), s.linkProgram(m));
+        ((S = void 0), (M = void 0), (T = t.rendererExtensionParallelShaderCompile === !1), (this.program = m), (this.vertexShader = w), (this.fragmentShader = v), (this.gen = (this.gen ?? 0) + 1));
+      }),
       (this.type = t.shaderType),
       (this.name = t.shaderName),
       (this.id = V_++),
@@ -18880,8 +18886,9 @@ void main() {
           );
         }
         function Tb(G) {
-          if (G.uniformsList === null) {
+          if (G.uniformsList === null || G.uniformsGen !== G.currentProgram.gen) {
             let ie = G.currentProgram.getUniforms();
+            G.uniformsGen = G.currentProgram.gen;
             G.uniformsList = ic.seqWithValue(ie.seq, G.uniforms);
           }
           return G.uniformsList;
