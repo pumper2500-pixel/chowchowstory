@@ -332,7 +332,6 @@
   // เรียกทันทีหลังวาดภาพลงจอในเฟรมเดียวกัน (ภาพยังอยู่ในบัฟเฟอร์)
   function ccsSnapAfterRender() {
     ccsSafe(stkGrab);
-    if (typeof ccsStudioGrab == "function" && ccsStudioGrab()) return;   // v217: สตูดิโอถ่ายรูป
     if (!ccsSnapQ || ccsSnapQ.t > 0) return;
     let i = ccsSnapQ;
     ccsSnapQ = null;
@@ -387,11 +386,10 @@
     }
     (Gi(
       "🖼️ อัลบั้มรูป",
-      `<p class="note">เกมจะถ่ายเก็บให้เองตอนสำคัญ (ได้ 3 ดาว, ชนะจุดโทษ, ออร์กากระโดดใกล้ ๆ, ป้อนปลาเข้าปาก, แต่งชุดเซ็ตครบ, อาบน้ำหอม) · เก็บได้ ${36} รูปล่าสุด</p><button class="catbtn" data-studio="1">📷 สตูดิโอถ่ายรูป · จัดฉาก ท่าโพส แต่งกรอบ</button><button class="bigbtn" data-phsnap>📸 ถ่ายรูปตอนนี้</button><div class="phgrid">${
+      `<p class="note">เกมจะถ่ายเก็บให้เองตอนสำคัญ (ได้ 3 ดาว, ชนะจุดโทษ, ออร์กากระโดดใกล้ ๆ, ป้อนปลาเข้าปาก, แต่งชุดเซ็ตครบ, อาบน้ำหอม) · เก็บได้ ${36} รูปล่าสุด</p><p class="note">📸 อยากจัดท่า เลือกฉาก แล้วได้แผ่นสติกเกอร์ ไปที่ <b>ตู้สติกเกอร์น้องเชา</b> ในตรอกญี่ปุ่น</p><button class="bigbtn" data-phsnap>📸 ถ่ายรูปตอนนี้</button><div class="phgrid">${
         i.length ? i.map((e, t) => `<button data-ph="${t}"><img src="${e.img}" alt=""><small>${e.cap}</small></button>`).join("") : '<p class="note">ยังไม่มีรูป ลองกด 📸 ถ่ายรูปตอนนี้ดูสิ</p>'
       }</div>`,
     ),
-      document.querySelector("[data-studio]")?.addEventListener("click", () => (ke("pop"), qs(), ccsStudioPanel())), // v284: สตูดิโอรวมกับอัลบั้ม
       document.querySelector("[data-phsnap]")?.addEventListener("click", () => {
         (qs(), ccsSnapSoon(`${pl[0]?.name ?? "น้อง"} เที่ยวเล่น`, 0.25));
       }),
@@ -1143,7 +1141,7 @@ varying float vJz, vJx;
       "🐳 เพื่อนทะเล · ปลายท่าเรือ",
       `<p class="note">โยนเหยื่อจากปลายท่าเรือ วาฬแต่ละชนิดชอบไม่เหมือนกัน · ให้บ่อย ๆ จะผูกพันและมีของขวัญ</p>${Object.entries(ccsBaitDef)
         .map(([n, s]) => `<div class="row" data-dk="bait:${n}"><div class="ic">${CCS_BAIT_PIC[n] ? `<img class="shoppic" src="ui/${CCS_BAIT_PIC[n]}.webp" alt="${s.icon}">` : s.icon}</div><div class="nm"><b>${s.n} → ${ccsWhInfo[s.who].n}</b><small>มี ${i[n] ?? 0} · ผูกพัน ${(z.whale ?? {})[s.who] ?? 0}</small></div><button class="buy" data-bait="${n}" ${(i[n] ?? 0) > 0 ? "" : "disabled"}>${n==="salmon"&&ccsOrcaBeg()?"ป้อนออร์กา":"โยน"}</button></div>`)
-        .join("")}<button class="buy wide" data-seacow>🌿 เรียก / ให้อาหาร / เล่นกับ Manatee · หญ้า ${z.seagrass??0} กำ</button>${t ? `<button class="buy wide" data-orcaplay>🐳 เล่นกับออร์กา</button>` : ""}${ccsDolCanPlay() ? `<button class="buy wide" data-dolplay>🐬 เล่นกับโลมา</button>` : ""}<p class="note">ซื้อเหยื่อได้ที่แผงปลาลุงทะเลริมหาด</p>`,
+        .join("")}<button class="buy wide" data-seacow>🌿 เรียก / ให้อาหาร / เล่นกับพะยูน · หญ้า ${z.seagrass??0} กำ</button>${t ? `<button class="buy wide" data-orcaplay>🐳 เล่นกับออร์กา</button>` : ""}${ccsDolCanPlay() ? `<button class="buy wide" data-dolplay>🐬 เล่นกับโลมา</button>` : ""}<p class="note">ซื้อเหยื่อได้ที่แผงปลาลุงทะเลริมหาด</p>`,
     ),
       document.querySelectorAll("[data-bait]").forEach((n) => n.addEventListener("click", () => ccsWhaleThrow(n.dataset.bait))),
       document.querySelector("[data-seacow]").onclick=()=>{qs();manateeMenu()},

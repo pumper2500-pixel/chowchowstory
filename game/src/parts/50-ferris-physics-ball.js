@@ -218,7 +218,6 @@
       d && (d.pos.set(b.x, 0, b.z), (d.dir = BD), (d.rig.yaw = BD), (d.rig.root.rotation.y = BD), d.rig.root.position.set(b.x, j.gy + BY, b.z));
     }
     ccsBath?.spa && ccsSafe(spaCam, e);
-    typeof ccsStudioCam == "function" && ccsStudioCam(e);   // v217: กล้องสตูดิโอถ่ายรูป
     ccsShake > 0.001 && (Lt.position.x += (Math.random() - 0.5) * ccsShake, (Lt.position.y += (Math.random() - 0.5) * ccsShake), (ccsShake *= Math.pow(0.2, e)));
   }
   // ===== v93: เกาะภูเขาไฟกลางทะเล ปะทุ + ลาวาไหล =====
@@ -681,6 +680,7 @@
   function T4(i, e) {
     (lk(i, e), mT(i, e));
     let t = wi.length + Nn.length ? [...wi, ...Nn] : wi;
+    ccsNavFresh(i, t);
     for (let n of t) {
       if (n.boardwalk || n.beachVisit || n.foodTrip || (n.shop && n.shop.stage !== "go")) continue;
       if (n.fadeOut !== void 0) {
@@ -818,6 +818,7 @@
                 ? (n.pos.copy(u), (s.x *= 0.5))
                 : (s.multiplyScalar(0.3), (n.stuck = (n.stuck ?? 0) + i)));
         }
+        if (n.rePath > 0 && (n.rePath -= i) <= 0) ((n.rePath = 0), (n.stuck = 1));
         if ((n.stuck ?? 0) > 0.8) {
           n.stuck = 0;
           let d = n.path.length ? n.path[n.path.length - 1] : n.target,

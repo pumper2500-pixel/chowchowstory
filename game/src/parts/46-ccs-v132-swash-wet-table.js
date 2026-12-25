@@ -749,9 +749,8 @@
       list = [],
       a2c = !1;
     try { a2c = !!dn?.getContextAttributes?.()?.antialias; } catch (e) {}   // v145: มี MSAA → ขอบขนนุ่ม
-    for (let i = 0; i < n; i++) {
-      let k = (i + 1) / n,
-        sm = u.clone();
+    const make = (k, near) => {
+      let sm = u.clone();
       ((sm.color = u.color),
         (sm.onBeforeCompile = (v, r) => {
           let df = "#define FUR_SHELL\n" + (a2c ? "#define FUR_A2C\n" : "");
@@ -762,9 +761,13 @@
           // สีทับปกติ แต่ไม่เขียนค่า alpha ลงจอ (ไม่ให้พื้นหลังหน้าเว็บโผล่ทะลุขน)
         (sm.customProgramCacheKey = () => "ccsFur" + (a2c ? "A" : "") + (u.customProgramCacheKey?.() === "ccsTail" ? "T" : "")));
       let m = new R(p.geometry, sm);
-      ((m.castShadow = !1), (m.receiveShadow = !0), (m.visible = !0), (m.userData.noOcc = !0), (m.userData.ccsShell = !0), p.add(m), list.push(m));
-    }
-    ccsFurList.push({ list, d, p, last: null, on: 0 });
+      ((m.castShadow = !1), (m.receiveShadow = !0), (m.visible = !0), (m.userData.noOcc = !0), (m.userData.ccsShell = !near), p.add(m));
+      near && ((m.userData.ccsNear = !0), (m.visible = !1));
+      return m;
+    };
+    for (let i = 0; i < n; i++) list.push(make((i + 1) / n));
+    // v374: กล้องจ่อใกล้ (ตู้สติกเกอร์ คลินิก รับของกิน) เพิ่มชั้นขนแทรกระหว่างชั้นเดิม ขอบขนต่อเนื่องเป็นเส้น ไม่เป็นจุด ๆ
+    ccsFurList.push({ list, d, p, last: null, on: 0, near: null, mk: n === 8 ? () => Array.from({ length: 8 }, (_, i) => make((i + .5) / 8, !0)) : null });
   }
   // ทุกเฟรม: เปิดชั้นขนเฉพาะน้องเชาเชาที่อยู่ใกล้กล้อง (คอม 8 ชั้น ≤ 5 ตัว · มือถือ 4 ชั้น ≤ 3 ตัว) · คำนวณความเร็วให้ขนลู่ตามการวิ่ง
   var ccsFurMobile = /Android|iPhone|iPad|Mobi/i.test(navigator.userAgent),
@@ -789,13 +792,14 @@
       let top = f.p;
       while (top.parent) top = top.parent;
       if (!top.isScene) continue;
-      if (top !== K) { if (f.vis !== true) { for (const shell of f.list) shell.visible = !0; f.vis = !0; } continue; }   // v338: หุ่นในหน้าร้าน/ตู้เสื้อผ้า (ฉากแยก) ขนฟูเต็มเสมอ · เดิมวัดระยะจากกล้องเกม → ไกลมาก → ปิดชั้นขน หัวเลยเล็กลีบ หมวกดูลอย
+      if (top !== K) { const pv = !!f.mk && !ccsFurMobile && f.d.uPov?.value > 0; if (pv !== !!f.nr) { f.nr = pv; if (pv) f.near ??= f.mk(); for (const m of f.near ?? []) m.visible = pv; } if (f.vis !== true) { for (const shell of f.list) shell.visible = !0; f.vis = !0; } continue; }   // v338: หุ่นในหน้าร้าน/ตู้เสื้อผ้า (ฉากแยก) ขนฟูเต็มเสมอ · เดิมวัดระยะจากกล้องเกม → ไกลมาก → ปิดชั้นขน หัวเลยเล็กลีบ หมวกดูลอย
       f.p.getWorldPosition(ccsFurW);
       let vis = !ccsFurOff;
       for (let o = f.p; o && vis; o = o.parent) o.visible || (vis = !1);
       const dd=ccsFurW.distanceTo(cam);
       if(!vis){
         if(f.vis!==false)for(const shell of f.list)shell.visible=false;
+        if(f.nr){f.nr=!1;for(const m of f.near??[])m.visible=!1;}
         f.vis=false;f.last=null;
         continue;
       }
@@ -825,6 +829,8 @@
         ((f.lv = lv), (f.vis = vis));
         f.list.forEach((m, i) => (m.visible = vis && lv > 0 && (i + 1) % lv === 0));
       }
+      const nr = !!f.mk && !ccsFurMobile && lv === 1 && dd * Math.tan(Lt.fov * .00873) < (f.nr ? 1.12 : 1.0);
+      if (nr !== !!f.nr) { f.nr = nr; if (nr) f.near ??= f.mk(); for (const m of f.near ?? []) m.visible = nr; }
       for (let m of f.list) m.castShadow = !1;
     } catch (e) {}   // v213: ตัวไหนพัง ไม่ทำให้ตัวถัดไปไม่ได้ขน
   }

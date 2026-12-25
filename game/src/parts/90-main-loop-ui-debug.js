@@ -302,6 +302,12 @@
       let t = b1(i, e);
       return t >= 0 && qt.walk[t] === 1;
     };
+  // v374: แผนที่ทางเดินถูกวาดครั้งเดียวตอนเปิดเมือง แต่ก้อนหิน/พุ่มไม้/ของในโซนใหม่ถูกวางทีหลัง → คนเดินพุ่งชนแล้วติด
+  //   พอของเพิ่มครบ (นิ่ง 1.5 วิ) วาดแผนที่ใหม่ แล้วให้ทุกคนหาเส้นทางใหม่
+  function ccsNavFresh(dt, W) {
+    if (!qt.ready) return; const n = pt.length + lo.length + (qt.soft?.length ?? 0); if (n === qt.np) return void (qt.nt = 0); if (n !== qt.nl) return void ((qt.nl = n), (qt.nt = 0)); if ((qt.nt = (qt.nt ?? 0) + dt) < 1.5) return;
+    qt.nt = 0; fk(); for (const w of W) if (w.target && !w.shop && !w.boardwalk && !w.beachVisit && !w.foodTrip && !((w.sitT ?? 0) > 0)) w.rePath = Math.random() * 1.2;
+  }
   function fk() {
     let { w: i, h: e, s: t, x0: n, z0: s } = qt,
       o = new Uint8Array(i * e).fill(1),
@@ -314,7 +320,9 @@
         for (let w = x; w <= b; w++) for (let v = g; v <= y; v++) o[w * i + v] = 0;
       };
     for (let u of pt) a(u.x, u.z, u.hw + r, u.hd + r);
+    for (let u of qt.soft ?? []) a(u.x, u.z, u.r + .24, u.r + .24);   // v374: หินก้อนเล็ก (น้องเดินข้ามได้ แต่คนเดินอ้อม)
     for (let u of lo) a(u.x, u.z, 1.05, 1.05);
+    qt.np = pt.length + lo.length + (qt.soft?.length ?? 0);
     let c = new H();
     for (let u = 0; u < e; u++)
       for (let p = 0; p < i; p++) {
@@ -3780,7 +3788,7 @@
       },
     ],
     Yk = [
-      { icon:"🌿", seagrass:true, name:"หญ้าทะเลสด", price:10, note:"ให้น้อง Manatee ปลายท่าเรือ", lines:["น้องชอบใบหญ้าสด ๆ"] },
+      { icon:"🌿", seagrass:true, name:"หญ้าทะเลสด", price:10, note:"ให้น้องพะยูน ปลายท่าเรือ", lines:["น้องชอบใบหญ้าสด ๆ"] },
       { icon: "🎣", bait: "salmon", n: 3, name: "แซลมอนทั้งตัว (เหยื่อออร์กา)", price: 60, food: 0, note: "โยนที่ปลายท่าเรือ ฝูงออร์กาจะว่ายมากิน", lines: ["ออร์กาชอบแซลมอนที่สุด ยืนปลายท่าโยนไกล ๆ นะ", "ฝูงวาฬเพชรฆาตฉลาดมาก ให้บ่อย ๆ เดี๋ยวมาเล่นด้วย"] },
       { icon: "🦑", bait: "squid", n: 4, name: "ปลาหมึกสด (เหยื่อวาฬนำร่อง)", price: 40, food: 0, note: "วาฬนำร่องชอบหมึก มากันทั้งฝูง", lines: ["วาฬนำร่องว่ายกันเป็นครอบครัวเลยนะ", "หมึกสดจากเรือเช้านี้ วาฬชอบ"] },
       { icon: "🐟", bait: "smallfish", n: 4, name: "ปลาซาร์ดีนสด (เหยื่อโลมา)", price: 35, food: 0, note: "โลมาปากขวดชอบปลาตัวเล็ก ๆ ให้แล้วมาเล่นกับน้อง", lines: ["โลมาฉลาดมาก ให้ปลาแล้วชอบโชว์กระโดดหมุนตัว", "ซาร์ดีนสด ๆ เช้านี้ โลมาได้กลิ่นจากไกลเลย"] },
@@ -5053,7 +5061,7 @@
     (AT(z.rainToday),
       Ei(),
       (window.__ccs = {
-        v217: () => ({ life: ccsLife, ev: ccsDailyEv, bond: ccsBondAdd, lv: ccsBondLv, les: ccsLesStart, lesS: () => ccsLes, press: ccsLesPress, studio: ccsStudioStart, stuSel: ccsStuSel, stu: () => ccsStudio, soc: ccsSocStart, socS: () => ccsSoc, socEnd: ccsSocEnd, kick: ccsSocKickMe, rare: (id, p) => ccsRareSpawn(CCS_RARE.find((q) => q.id === id), p), rareObj: ccsRareObj, anim: () => ccsAnim, fest: ccsFestNow, festTok: () => ccsFestTok, festDeco: () => ccsFestDeco, come: () => ccsCome, idle: (v) => ((ccsIdleT = v), (ccsComeCD = 0)), daily: ccsDailyPanel, trick: ccsDoTrick, act: () => document.getElementById("act")?.dataset.label, pitch: () => [xt.x, xt.z, Yc, ccsZH], fo: () => fo }),
+        v217: () => ({ life: ccsLife, ev: ccsDailyEv, bond: ccsBondAdd, lv: ccsBondLv, les: ccsLesStart, lesS: () => ccsLes, press: ccsLesPress, soc: ccsSocStart, socS: () => ccsSoc, socEnd: ccsSocEnd, kick: ccsSocKickMe, rare: (id, p) => ccsRareSpawn(CCS_RARE.find((q) => q.id === id), p), rareObj: ccsRareObj, anim: () => ccsAnim, fest: ccsFestNow, festTok: () => ccsFestTok, festDeco: () => ccsFestDeco, come: () => ccsCome, idle: (v) => ((ccsIdleT = v), (ccsComeCD = 0)), daily: ccsDailyPanel, trick: ccsDoTrick, act: () => document.getElementById("act")?.dataset.label, pitch: () => [xt.x, xt.z, Yc, ccsZH], fo: () => fo }),
         resetCamera: ud,
         flopCfg: CCS_FLOP,
         wfx: { shake: () => ccsDoShake(Le[0]), splash: (e) => tl.burst(Le[0].pos.clone(), dE(Le[0].pos), e), t: () => ccsWT, hold: (v) => (ccsWHold = v), emit: (...a) => ccsWEmit(...a), wet: ccsWet, W: () => ccsW },

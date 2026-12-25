@@ -1,0 +1,13 @@
+  // ===== v374: พะยูนอ้วนกลม — โมเดล dugong.glb (ตัวตั้งต้นเป็น CC0) ใส่กระดูกเอง 12 ชิ้น ปรับทรงให้ป่อง หัวมน =====
+  // ตาในโมเดลเป็นแค่ภาพวาดจุดเล็ก ๆ → ใส่ลูกตาจริงขนาดธรรมชาติ มีเปลือกตา กะพริบได้ และหลับตาพริ้มตอนดีใจ
+  const DG_EYE = { p: [1.047, .297, .282], n: [.29, .10, .95], r: .036, head: [.88, .12, 0] };
+  function dgFace(root) {
+    let head = null; root.traverse((o) => { if (o.isBone && o.name.replace(/[^A-Za-z0-9]/g, "") === "Bone008") head = o; if (o.isMesh) { const m = o.material; m.envMap = arCupEnv(); m.envMapIntensity = .35; m.roughness = .46; o.receiveShadow = !0; } }); if (!head) return;
+    const M = dgFace.m ??= { ball: new we(1, 28, 20), cap: new we(1, 30, 18, 0, 6.2832, 0, 1.5), rim: new vt(1, .20, 10, 40), blk: new Kn({ color: 0x1a1210, roughness: .06, clearcoat: 1, clearcoatRoughness: .03, envMap: arCupEnv(), envMapIntensity: .22 }), wht: new be({ color: 0xffffff }), lid: new Kn({ color: 0x5d5f66, roughness: .5, clearcoat: .2, envMap: arCupEnv(), envMapIntensity: .3 }), ln: new X({ color: 0x3f343c, roughness: .75 }) };
+    M.lash ??= new Yi(new Xi(Array.from({ length: 17 }, (_, i) => { const a = (i / 8 - 1) * 1.05; return new H(Math.sin(a) * 1.011, .133, Math.cos(a) * 1.011); })), 30, .035, 7, !1);
+    const h = new J(), lids = [], r = DG_EYE.r; head.add(h); h.position.set(...DG_EYE.head.map((q) => -q)); const add = (G, m, p, par, s) => { const o = new R(G, m); p && o.position.set(...p); s && o.scale.set(...s); par.add(o); return o; };
+    for (const s of [-1, 1]) { const n = new H(DG_EYE.n[0], DG_EYE.n[1], s * DG_EYE.n[2]).normalize(), x1 = new H(0, 1, 0).cross(n).normalize(), e = new J(); h.add(e); e.position.set(DG_EYE.p[0], DG_EYE.p[1], s * DG_EYE.p[2]); e.quaternion.setFromRotationMatrix(new Oe().makeBasis(x1, n.clone().cross(x1), n)); add(M.ball, M.blk, null, e, [r, r * 1.08, r * .72]); add(M.ball, M.wht, [s * -r * .26, r * .38, r * .62], e, [r * .15, r * .16, r * .08]);
+      const S1 = new J(), L = new J(); e.add(S1); S1.add(L); S1.scale.set(r * 1.10, r * 1.19, r * .82); L.add(new R(M.cap, M.lid), new R(M.lash, M.ln)); L.rotation.x = -.85; lids.push(L); add(M.rim, M.lid, [0, 0, r * .10], e, [r * 1.0, r * 1.08, r]); }
+    root.traverse((o) => { o.userData.noMerge = o.userData.noOcc = !0; }); const st = { b: 2 + Math.random() * 3, k: 0 };
+    root.userData.dg = { lids, tick(dt, happy) { st.b -= dt; if (st.b < 0) { st.k = .2; st.b = Math.random() < .2 ? .35 : 2.5 + Math.random() * 4; } st.k = Math.max(0, st.k - dt); const q = Math.max(Math.sin(Math.min(1, st.k / .2) * Math.PI), happy); for (const L of lids) L.rotation.x += (-.85 + 1.92 * q - L.rotation.x) * Math.min(1, dt * 26); } };
+  }

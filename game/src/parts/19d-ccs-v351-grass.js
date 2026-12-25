@@ -68,7 +68,7 @@
     return m.transparent && (!m.depthWrite || m.isMeshBasicMaterial || m.isShaderMaterial || m.opacity < .6);
   }
   function grBake(i) {
-    const rt = grs.rt[grs.k % 2], hid = [], cam = (grs.cam ??= new Ro(-1, 1, 1, -1, .01, 1)), w = (grs.X1 - grs.X0) / GRS_STRIPS, xc = grs.X0 + w * (i + .5), h2 = (grs.Z1 - grs.Z0) / 2; grs.black ??= new be({ color: 0, side: Ke, fog: !1 });
+    const rt = grs.rt[grs.k % 2], hid = [], cam = (grs.cam ??= new Ro(-1, 1, 1, -1, .01, 1)), w = (grs.X1 - grs.X0) / GRS_STRIPS, xc = grs.X0 + w * (i + .5), h2 = (grs.Z1 - grs.Z0) / 2; grs.black ??= Object.assign(new be({ color: 0, side: Ke, fog: !1 }), { userData: { now: 1 } });
     cam.left = -w / 2; cam.right = w / 2; cam.top = h2; cam.bottom = -h2; cam.near = .001; cam.far = .8883; cam.position.set(xc, .9, (grs.Z0 + grs.Z1) / 2); cam.up.set(0, 0, 1); cam.lookAt(xc, 0, cam.position.z); cam.layers.enableAll(); cam.updateProjectionMatrix(); cam.updateMatrixWorld();   // แกน +z ของโลก = v เพิ่ม, x กลับด้านแก้ด้วยการสลับซ้าย-ขวา
     cam.left = w / 2; cam.right = -w / 2; cam.updateProjectionMatrix();
     const mv = new Set(); for (const l of [Le, wi, Nn, El, Pr, ml]) for (const n of l) n?.rig?.root && mv.add(n.rig.root); for (const n of cl) n?.o && mv.add(n.o); for (const n of gl) n?.c?.group && mv.add(n.c.group); for (const n of _d) { const s = n.mesh ?? n.o; s && mv.add(s); }

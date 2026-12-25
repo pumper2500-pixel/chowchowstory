@@ -44,7 +44,7 @@
       }
       if (k === "escape") return void ccsArcEnd(!0);
       if (A.done) { if (k === " " || k === "enter") A.endBtn?.click(); else if (!e.repeat && (k === "arrowleft" || k === "a")) ccsArcPick(A, -1); else if (!e.repeat && (k === "arrowright" || k === "d")) ccsArcPick(A, 1); return; }
-      if (!A.keys.has(k) && (k === " " || k === "enter") && !A.down) { A.down = !0; A.onDown?.(); }
+      if (!A.keys.has(k) && (k === " " || k === "enter") && !A.down) { A.usePtr = !1; A.down = !0; A.onDown?.(); }
       A.keys.add(k);
     };
     addEventListener("keydown", A.onK, !0); addEventListener("keyup", A.onK, !0);
@@ -77,10 +77,11 @@
       if (st.B && !A.padPrev.B) return void ccsArcEnd(!A.done);
       st.L = b(14) || ax < -.5; st.R = b(15) || ax > .5;
       if (A.done && st.L && !A.padPrev.L) ccsArcPick(A, -1); if (A.done && st.R && !A.padPrev.R) ccsArcPick(A, 1);
-      if (st.A && !A.padPrev.A) { if (A.done) A.endBtn?.click(); else if (!A.down) { A.down = !0; A.onDown?.(); } }
+      if (st.A && !A.padPrev.A) { A.usePtr = !1; if (A.done) A.endBtn?.click(); else if (!A.down) { A.down = !0; A.onDown?.(); } }
       if (!st.A && A.padPrev.A && A.down && !A.done) { A.down = !1; A.onUp?.(); }
       A.padPrev = st;
     }
+    A.mv = { x: Math.max(-1, Math.min(1, mx)), y: Math.max(-1, Math.min(1, my)) };   // v374: ทิศที่กดอยู่จริงตอนนี้ (จอย D-pad สติ๊ก หรือลูกศร)
     if (mx || my) {
       A.usePtr = !1;
       const sp = (A.cfg.aimSpeed ?? 1.1) * dt;

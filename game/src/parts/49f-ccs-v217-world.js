@@ -780,7 +780,7 @@
     Gi(
       "🏮 ปฏิทินเทศกาล",
       `${F ? `<div class="festnow" style="background:linear-gradient(135deg,${F.g.join(",")})"><b>${F.ic} ตอนนี้: เทศกาล${F.n}</b><small>${F.d}</small><small>วันนี้เก็บ ${F.tok} ${F.tn} ${cur.got}/5 · สะสมแล้ว ${cur.days}/3 วัน${cur.done ? " ✅ ครบแล้ว" : ""}</small></div>
-      <p class="note">ตามหา ${F.tok} ${F.tn} 5 ชิ้นที่ซ่อนอยู่ในเมืองทุกวัน (มีประกายสีทอง) · ${F.say} ชาวเมืองได้ของขวัญ · เก็บครบ 3 วันได้ฉากและกรอบรูป ${F.ic} ในสตูดิโอ 📷 ถาวร + 300💰</p>` : `<p class="note">ตอนนี้ยังไม่มีเทศกาล เทศกาลถัดไปดูได้ด้านล่าง (ตามวันที่จริง)</p>`}
+      <p class="note">ตามหา ${F.tok} ${F.tn} 5 ชิ้นที่ซ่อนอยู่ในเมืองทุกวัน (มีประกายสีทอง) · ${F.say} ชาวเมืองได้ของขวัญ · เก็บครบ 3 วันได้ฉาก ${F.ic} ที่ตู้สติกเกอร์ถาวร + 300💰</p>` : `<p class="note">ตอนนี้ยังไม่มีเทศกาล เทศกาลถัดไปดูได้ด้านล่าง (ตามวันที่จริง)</p>`}
       ${list
         .sort((a, b) => (a.r?.[0] ?? 0) - (b.r?.[0] ?? 0))
         .map((f) => `<div class="row lrow${f.now ? " done" : ""}"><span class="ic">${f.ic}</span><div class="nm"><b>${f.n}${f.now ? " · กำลังจัด!" : ""}</b><small>${fmt(f.r?.[0])} – ${fmt(f.r?.[1])} · ${f.d}</small></div><span class="ptag">${L.fest[f.id]?.done ? "✅" : `${L.fest[f.id]?.days ?? 0}/3`}</span></div>`)
@@ -901,7 +901,7 @@
             ((z.money += b), Ei(), (s.days = Math.min(3, (s.days ?? 0) + 1)), ke("heart"));
             let fin = s.days >= 3 && !s.done;
             fin && ((s.done = 1), (z.money += Math.round(300 * mul)), Ei());
-            De(fin ? `🏆 เก็บ${F.tn}ครบ 3 วัน! ได้ฉาก+กรอบรูป ${F.ic} ในสตูดิโอถาวร และ ${Math.round(300 * mul)}💰` : `${F.ic} เก็บ${F.tn}ครบ 5 ชิ้นวันนี้! +${b}💰 (สะสม ${s.days}/3 วัน)`, 3800);
+            De(fin ? `🏆 เก็บ${F.tn}ครบ 3 วัน! ได้ฉาก ${F.ic} ที่ตู้สติกเกอร์ถาวร และ ${Math.round(300 * mul)}💰` : `${F.ic} เก็บ${F.tn}ครบ 5 ชิ้นวันนี้! +${b}💰 (สะสม ${s.days}/3 วัน)`, 3800);
           }
           _t(z);
         }),

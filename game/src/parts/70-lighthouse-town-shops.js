@@ -3371,7 +3371,7 @@
     });
     for (let t of e) {
       let n = Array.isArray(t.material) ? t.material[0] : t.material;
-      if (n.transparent || t.userData.ccsShell) continue;   // v145: ชั้นขนฟูไม่ต้องมีเงาเอ็กซเรย์
+      if (n.transparent || t.userData.ccsShell || t.userData.ccsNear) continue;   // v145: ชั้นขนฟูไม่ต้องมีเงาเอ็กซเรย์
       t.renderOrder = 2;
       let s = n.clone(),
         o = n.onBeforeCompile.bind(n),

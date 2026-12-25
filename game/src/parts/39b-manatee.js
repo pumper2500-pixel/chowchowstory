@@ -1,7 +1,7 @@
-  // v261: Manatee ใหม่ — ท่าทางสร้างจากกระดูกโมเดลทั้งหมด (ไม่ใช้คลิปว่ายเดิม)
+  // v374: เปลี่ยนตัวเป็นพะยูน (dugong.glb) · ระบบท่าทางเดิมจาก v261: Manatee — ท่าทางสร้างจากกระดูกโมเดลทั้งหมด (ไม่ใช้คลิปว่ายเดิม)
   //   หางตีขึ้นลงเป็นคลื่นแล้วไหลตัว · ลำตัวโค้งตามทางเลี้ยว · ครีบหน้าคัดทิศ/เดินพื้น/กอดอาหาร
   //   พฤติกรรมเอง: โผล่หายใจพ่นละออง · กินหญ้าพื้นทะเลตะกอนฟุ้ง · พักลอยนิ่ง · ม้วนตัว · ว่ายหงายท้อง · เอียงตัวเล่น
-  //   กิจกรรมกับผู้เล่น: ให้หญ้าทะเล · เกมดันบอลกลับสะพาน · ท่าโชว์ตามความคุ้นเคย · ลูก Manatee ว่ายตามแม่
+  //   กิจกรรมกับผู้เล่น: ให้หญ้าทะเล · เกมดันบอลกลับสะพาน · ท่าโชว์ตามความคุ้นเคย · ลูกพะยูน ว่ายตามแม่
   let manatee = null, manateeLoading = false, manateeRetry = 0;
   const manateeDock = new H(-1.45, 0, Rt + 25.8);
   const MANATEE_ZONE = { x0: -34, x1: -7, z0: Rt + 24, z1: Rt + 38 };   // v336: เดิม z0 = Rt+19 (เลยปลายสะพานเข้าหาฝั่ง)
@@ -165,7 +165,7 @@
 
   // ---------- โหลดโมเดล ----------
   function manateeSpawn(gltf, size) {
-    const { root } = _3({ scene: gltf.scene }, new Oe().makeRotationY(-Math.PI / 2), size, 1);
+    const { root } = _3({ scene: gltf.scene }, new Oe().makeRotationY(-Math.PI / 2), size, 1); dgFace(root);
     K.add(root);
     return {
       root, rig: manateeRig(root), yaw: Math.random() * 6.28, speed: 0, vy: 0, roll: 0, pitch: 0, turn: 0,
@@ -175,8 +175,8 @@
   function manateeLoad() {
     if (manatee || manateeLoading || performance.now() < manateeRetry) return;
     manateeLoading = true;
-    Po(ccsCoastalAssets + "manatee.glb").then((gltf) => {
-      const mom = manateeSpawn(gltf, 2.7);
+    Po(ccsCoastalAssets + "dugong.glb").then((gltf) => {
+      const mom = manateeSpawn(gltf, 2.75);
       mom.root.position.set(-21, Ph - .9, Rt + 25);
       const forage = [], tufts = [], grass = manateeGrass(), meadow = new di(grass.geometry, grass.material, 124), transform = new J();
       for (let i = 0; i < 124; i++) {
@@ -198,7 +198,7 @@
   function manateeCalfCheck() {
     const m = manatee;
     if (!m || m.calf || (z.manateeBond ?? 0) < MANATEE_CALF_BOND) return;
-    m.calf = manateeSpawn(m.gltf, 1.35);
+    m.calf = manateeSpawn(m.gltf, 1.4);
     m.calf.root.position.copy(m.mom.root.position).add(mnV.set(1.4, .2, -.6));
     m.calf.nurse = 0;
   }
@@ -212,7 +212,7 @@
     const m = manatee; m.st = st; m.t = 0; if (extra) Object.assign(m, extra);
   }
   function manateeCall() {
-    mnSet("come"); manatee.goal.copy(manateeDock); qs(); De("ข้าวต้มเรียกน้อง Manatee กำลังว่ายมาหา 🌊", 2200);
+    mnSet("come"); manatee.goal.copy(manateeDock); qs(); De("ข้าวต้มเรียกน้องพะยูน กำลังว่ายมาหา 🌊", 2200);
   }
   function manateeAction(action) {
     const m = manatee;
@@ -238,14 +238,14 @@
   }
   function manateeMenu() {
     const m = manatee;
-    if (!m) { manateeLoad(); De("กำลังรอน้อง Manatee ที่สะพาน", 1600); return; }
+    if (!m) { manateeLoad(); De("กำลังรอน้องพะยูน ที่สะพาน", 1600); return; }
     if (!mnEngaged() && m.st !== "toss") { manateeCall(); return; }
     if (m.st !== "wait") { De(m.st === "come" ? "น้องกำลังว่ายมาหา" : "รอน้องสักครู่", 1400); return; }
     const bond = z.manateeBond ?? 0;
     const nextT = MANATEE_TRICKS.find(t => bond < t.need);
     const hearts = "💙".repeat(Math.min(5, Math.floor(bond / 2))) || "🤍";
     const tricks = MANATEE_TRICKS.map(t => `<button class="buy" data-man="${t.k}" ${bond >= t.need ? "" : "disabled"}>${t.t}${bond >= t.need ? "" : ` · คุ้นเคย ${t.need}`}</button>`).join(" ");
-    Gi("Manatee ปลายท่าเรือ", `<p>${hearts} ความคุ้นเคย ${bond}${nextT ? ` · อีก ${nextT.need - bond} ปลดล็อก ${nextT.t}` : ""}${bond < MANATEE_CALF_BOND ? ` · ถึง ${MANATEE_CALF_BOND} ลูกน้อยจะมาด้วย` : " · 🍼 ลูกน้อยว่ายตามแม่แล้ว"}</p>
+    Gi("น้องพะยูนปลายท่าเรือ", `<p>${hearts} ความคุ้นเคย ${bond}${nextT ? ` · อีก ${nextT.need - bond} ปลดล็อก ${nextT.t}` : ""}${bond < MANATEE_CALF_BOND ? ` · ถึง ${MANATEE_CALF_BOND} ลูกน้อยจะมาด้วย` : " · 🍼 ลูกน้อยว่ายตามแม่แล้ว"}</p>
       <button class="buy wide" data-man="feed" ${z.seagrass > 0 ? "" : "disabled"}>🌿 ให้หญ้าทะเล 1 กำ (มี ${z.seagrass ?? 0})</button><p class="note">หญ้าทะเลซื้อได้ที่ร้านลุงทะเล</p>
       <button class="buy wide" data-man="ball">⚽ โยนบอลให้น้องดันกลับมา${m.streak ? ` · คอมโบ ${m.streak}` : ""}</button>
       <p class="note">ท่าโชว์</p>${tricks}`);
@@ -255,7 +255,7 @@
     z.manateeBond = (z.manateeBond ?? 0) + n; _t(z);
     const unlocked = MANATEE_TRICKS.find(t => t.need === z.manateeBond);
     De(msg + (unlocked ? ` · ปลดล็อก ${unlocked.t}!` : ""), 2400);
-    if (z.manateeBond === MANATEE_CALF_BOND) { manateeCalfCheck(); setTimeout(() => De("🍼 ลูก Manatee ว่ายออกมาหาแม่แล้ว!", 2600), 2600); }
+    if (z.manateeBond === MANATEE_CALF_BOND) { manateeCalfCheck(); setTimeout(() => De("🍼 ลูกพะยูน ว่ายออกมาหาแม่แล้ว!", 2600), 2600); }
   }
 
   // ---------- สมองของ Manatee ----------
@@ -314,7 +314,7 @@
       case "graze": {
         const t = m.tufts[m.tuft];
         goal = t ? mnGoal.set(t.x, 0, t.z) : null;
-        Object.assign(want, { speed: .12, amp: .05, freq: .9, depth: wy - floor - .42, walk: 1, hp: -.35, munch: 1, pitch: .38, tuck: .2 });
+        Object.assign(want, { speed: .12, amp: .05, freq: .9, depth: wy - floor - .66, walk: 1, hp: -.35, munch: 1, pitch: .38, tuck: .2 });
         if (t) {
           t.eaten = Math.min(1, t.eaten + dt * .07);
           if ((m.t % 1.4) < dt) mnFx("silt", mnTmp.copy(p).addScaledVector(fwd, 1.1).setY(floor + .05));
@@ -372,7 +372,7 @@
         if (m.peek < -2.4) m.peek = mnRand(4.5, 8);
         if (peeking && !m.sniffed) { m.sniffed = 1; mnFx("blow", snout, wy, .35); }
         if (!peeking) m.sniffed = 0;
-        Object.assign(want, { speed: 0, amp: .06, freq: .8, depth: peeking ? .15 : .3, hy: Math.max(-.6, Math.min(.6, look)), hp: peeking ? .5 : .12, pitch: peeking ? -.35 : -.08, tuck: .6 });
+        Object.assign(want, { speed: 0, amp: .06, freq: .8, depth: peeking ? .10 : .20, hy: Math.max(-.6, Math.min(.6, look)), hp: peeking ? .55 : .42, pitch: peeking ? -.46 : -.36, tuck: .6 });
         if (Math.abs(look) > .6) mom.yaw += Math.sign(look) * dt * .5;
         if (!atPier || m.t > 70) { mnPickWild(m); }
         break;
@@ -442,7 +442,7 @@
         // พลิกตะแคง ยกครีบพ้นน้ำโบกทักทาย
         const k = Math.min(1, m.t / .8, (4.6 - m.t) / .8);
         Object.assign(want, { speed: 0, amp: .05, freq: .8, depth: .18, roll: 1.15 * k, wave: k, tuck: 0, hy: .3 });
-        if (m.t > 1 && m.t < 1.1) ccsSnapSoon?.("🦭 Manatee โบกครีบทักทาย", .3, "manatee-wave");
+        if (m.t > 1 && m.t < 1.1) ccsSnapSoon?.("🦭 พะยูน โบกครีบทักทาย", .3, "manatee-wave");
         if (m.t % 1.2 < dt && k > .5) mnFx("ripple", mnTmp.set(p.x + Math.cos(mom.yaw) * .6, 0, p.z - Math.sin(mom.yaw) * .6), wy, .5);
         if (m.t > 4.6) mnSet("wait");
         break;
@@ -451,7 +451,7 @@
         // หงายท้องลอยโชว์ ครีบพาดอก
         const k = Math.min(1, m.t / 1.2, (6 - m.t) / 1.2);
         Object.assign(want, { speed: .08, amp: .1, freq: .9, depth: .12, roll: Math.PI * k, hug: .8 * k, tuck: 0, hp: .1 });
-        if (m.t > 1.5 && m.t < 1.6) ccsSnapSoon?.("🦭 Manatee หงายท้องโชว์", .3, "manatee-belly");
+        if (m.t > 1.5 && m.t < 1.6) ccsSnapSoon?.("🦭 พะยูน หงายท้องโชว์", .3, "manatee-belly");
         if (m.t > 6) mnSet("wait");
         break;
       }
@@ -462,7 +462,7 @@
           m.r1 = m.r1 || m.t > 1.6; m.r2 = m.r2 || m.t > 2.4; m.r3 = m.r3 || m.t > 3.2;
           mnFx("ring", mnTmp.copy(snout).setY(snout.y + .1), wy);
         }
-        if (m.t > 4.6 && !m.r4) { m.r4 = 1; mnFx("ripple", snout, wy, 1.2); ccsSnapSoon?.("🦭 Manatee พ่นฟองวงแหวน", .2, "manatee-bubble"); }
+        if (m.t > 4.6 && !m.r4) { m.r4 = 1; mnFx("ripple", snout, wy, 1.2); ccsSnapSoon?.("🦭 พะยูน พ่นฟองวงแหวน", .2, "manatee-bubble"); }
         if (m.t > 6) { m.r1 = m.r2 = m.r3 = m.r4 = 0; mnSet("wait"); }
         break;
       }
@@ -506,7 +506,7 @@
     p.x += Math.sin(a.yaw) * a.speed * dt; p.z += Math.cos(a.yaw) * a.speed * dt;
     p.x = Math.max(-38, Math.min(p.z < Rt+24 ? -3.8 : -.55, p.x));
     p.z = Math.max(Rt + 23.5, p.z);   // v336: ไม่ว่ายเข้าน้ำตื้นเลยปลายสะพาน
-    const targetY = Math.min(wy - .12, Math.max(floor + .42, wy - want.depth));
+    const targetY = Math.min(wy - .12, Math.max(floor + (a === manatee.mom ? .62 : .36), wy - want.depth));
     a.vy = mnLerp(a.vy, (targetY - p.y) * 1.2, 1 - Math.exp(-dt * 1.8));
     p.y += a.vy * dt;
     // เงย/ก้มตามทิศที่ว่ายขึ้นลง + ท่าของแต่ละพฤติกรรม · เอียงตัวตอนเลี้ยว
@@ -524,10 +524,10 @@
     s.phase += dt * a.freq * 2.2;
     s.walkPh += dt * 2.4 * (s.walk > .1 ? 1 : 0);
     s.chew += dt * 9; s.wavePh += dt * 7;
-    manateePose(a.rig, s);
+    manateePose(a.rig, s); a.root.userData.dg?.tick(dt, a === manatee.mom && ["happy", "eat", "belly", "wave"].includes(manatee.st) ? 1 : 0);
   }
 
-  // ลูก Manatee: ว่ายเคียงข้างแม่ · ตอนแม่พัก/กิน ลูกเข้าไปดูดนมใต้ครีบแม่ · หายใจบ่อยกว่า
+  // ลูกพะยูน: ว่ายเคียงข้างแม่ · ตอนแม่พัก/กิน ลูกเข้าไปดูดนมใต้ครีบแม่ · หายใจบ่อยกว่า
   function manateeCalfTick(m, dt) {
     const c = m.calf, mom = m.mom, mp = mom.root.position, p = c.root.position;
     c.freqMul = 1.6;

@@ -3,7 +3,7 @@
   //   🎓 สอนท่าทีละขั้น: ดูจังหวะแล้วกด "ให้ขนม" ตอนน้องทำท่าถูก (5 รอบ ผ่าน 3 = เลื่อนขั้น · 3 ขั้น = เชี่ยวชาญ)
   //   🧬 นิสัย 5 แบบ (ขี้อ้อน ขี้เซา ซน ตะกละ ขี้สงสัย) มีผลกับท่าตอนว่าง สิ่งที่ชอบ และโบนัส
   //   📅 ภารกิจรายวัน 3 อย่าง (เปลี่ยนทุกวันจริง) + 🗓️ ล็อกอินต่อเนื่อง 7 วัน
-  //   🧩 ชุดเซ็ตใหม่ที่มีผลจริง · 📷 สตูดิโอถ่ายรูป (ท่า ฉาก กรอบ แล้วแชร์)
+  //   🧩 ชุดเซ็ตใหม่ที่มีผลจริง
   var CCS_BOND = [
       [0, "รู้จักกัน"],
       [40, "เพื่อนเล่น"],
@@ -36,7 +36,7 @@
       { id: "swim", ev: "swim", n: 30, t: "ว่ายน้ำทะเล (วินาที)", ic: "🌊", m: 50 },
       { id: "walk", ev: "walk", n: 400, t: "เดินเล่นรอบเมือง (เมตร)", ic: "🐾", m: 40 },
       { id: "ferris", ev: "ferris", n: 1, t: "นั่งชิงช้าสวรรค์", ic: "🎡", m: 50 },
-      { id: "photo", ev: "photo", n: 1, t: "ถ่ายรูปในสตูดิโอ 📷", ic: "🖼", m: 40 },
+      { id: "photo", ev: "photo", n: 1, t: "ถ่ายสติกเกอร์ที่ตู้ในตรอกญี่ปุ่น", ic: "📸", m: 40 },
       { id: "lesson", ev: "lesson", n: 1, t: "ฝึกท่าใหม่ 1 บทเรียน", ic: "🎓", m: 60 },
       { id: "trick", ev: "trick", n: 3, t: "โชว์ท่าพิเศษที่สอนแล้ว", ic: "👋", m: 50, trick: 1 },
       { id: "rare", ev: "rare", n: 1, t: "เก็บของหายาก", ic: "🐚", m: 60 },
@@ -58,7 +58,6 @@
     ccsSpinT = 0,
     ccsLifeAcc = { walk: 0, swim: 0, sleep: !1, say: 25, gift: 0, ds: 0 },
     ccsPersCache = {},
-    ccsStudio = null,
     ccsLifeLastT = null;
   // ---------- ข้อมูลเซฟ ----------
   function ccsLife() {
@@ -240,7 +239,7 @@
         [2, "🎓 บทเรียน 🧍 ยืนสองขา · 🤗 น้องเดินมาอ้อนเองตอนว่าง"],
         [3, "🎓 บทเรียน 💃 เต้นรำ · 🎁 คาบของขวัญมาให้วันละครั้ง"],
         [4, "🎓 บทเรียน 🌀 หมุนตัว"],
-        [5, "🖼 กรอบรูปหัวใจทอง + 1000💰"],
+        [5, "📸 ฉากหัวใจทองที่ตู้สติกเกอร์ + 1000💰"],
       ],
       comps = (typeof Pr != "undefined" ? Pr : []).map((t) => {
         let p = CCS_PERS[(t.trait ??= ccsCompTrait(t))];
@@ -269,7 +268,7 @@
     document.querySelectorAll("[data-les]").forEach((e) => e.addEventListener("click", () => ccsLesStart(e.dataset.les)));
   }
   function ccsLesBusy() {
-    return !!(ccsLes || ccsStudio || (typeof ccsSoc != "undefined" && ccsSoc) || Se || j.sleeping || (typeof ccsBath != "undefined" && ccsBath) || (typeof ccsRide != "undefined" && ccsRide) || (typeof ccsHold != "undefined" && ccsHold));
+    return !!(ccsLes || (typeof ccsSoc != "undefined" && ccsSoc) || Se || j.sleeping || (typeof ccsBath != "undefined" && ccsBath) || (typeof ccsRide != "undefined" && ccsRide) || (typeof ccsHold != "undefined" && ccsHold));
   }
   function ccsLesStart(id) {
     let T = CCS_TRICKS.find((t) => t.id === id), L = ccsLife();
@@ -376,7 +375,6 @@
   // ---------- 🤗 น้องเดินมาอ้อนเอง (ระดับ 2+) ----------
   function ccsLifeMove(n, s, o) {
     if (n !== Le[0]) return null;
-    if (ccsStudio) return [0, 0];
     let moving = Math.hypot(s, o) > 0.15;
     if (moving) {
       ccsIdleT = 0;
@@ -457,7 +455,6 @@
     }
     ccsLesTick(dt);
     ccsComeTick(dt);
-    ccsStudioTick(dt);
     // พูดตามนิสัยตอนว่าง
     if ((d.spd ?? 0) < 0.1 && !ccsLes && !j.sleeping && (ccsLifeAcc.say -= dt) < 0) {
       ccsLifeAcc.say = 50 + Math.random() * 40;
@@ -475,7 +472,6 @@
   function ccsLifeActTop(d) {
     if (typeof ccsSocAct == "function" && ccsSocAct()) return !0;   // ฟุตบอล 2v2
     if (ccsLes) return (nt(`🍪 ให้ขนม! (รอบ ${Math.min(5, ccsLes.round + 1)}/5)`, ccsLesPress), !0);
-    if (ccsStudio) return (nt("", null), !0);
     if (ccsComeReady > 0 && ccsCome)
       return (
         nt("🤗 ลูบหัวน้องที่มาอ้อน", () => {
@@ -505,238 +501,12 @@
     sw && ccsSetOn("sailor") && (m *= 1.2);
     return m;
   }
-  // ---------- 📷 สตูดิโอถ่ายรูป ----------
-  var CCS_POSES = [
-      ["sit", "🐕 นั่ง"],
-      ["happy", "😄 ยิ้มกว้าง"],
-      ["beg", "🙏 ขอ"],
-      ["tilt", "🤔 เอียงคอ"],
-      ["bow", "🙇 โค้ง"],
-      ["lie", "🛌 หมอบ"],
-      ["chin", "😪 คางเกย"],
-      ["bellyup", "🙃 นอนหงาย"],
-      ["howl", "🐺 หอน"],
-    ],
-    CCS_BACKS = [
-      { id: "none", ic: "🏞️", n: "วิวจริง" },
-      { id: "pink", ic: "💗", n: "หัวใจชมพู", g: ["#ffe0ee", "#ff9cc8"], deco: "💗" },
-      { id: "sky", ic: "☁️", n: "ฟ้าใส", g: ["#d9f1ff", "#79bfff"], deco: "☁️" },
-      { id: "sunset", ic: "🌅", n: "อาทิตย์ตก", g: ["#ffd27a", "#ff7a7f", "#7b4fb6"], deco: "" },
-      { id: "night", ic: "🌌", n: "คืนดาวพราว", g: ["#2a2f7a", "#0f1236"], deco: "⭐" },
-      { id: "white", ic: "⬜", n: "สตูดิโอขาว", g: ["#ffffff", "#e6e6ee"], deco: "" },
-    ],
-    CCS_FRAMES = [
-      { id: "none", ic: "▫️", n: "ไม่มีกรอบ" },
-      { id: "polaroid", ic: "📸", n: "โพลารอยด์" },
-      { id: "hearts", ic: "💞", n: "หัวใจ" },
-      { id: "stars", ic: "🌟", n: "ดวงดาว" },
-      { id: "paw", ic: "🐾", n: "รอยเท้า" },
-      { id: "gold", ic: "💛", n: "หัวใจทอง", bond: 5 },
-    ],
-    ccsStuSel = { p: "sit", b: "pink", f: "polaroid", fr: 1 };
-  function ccsStudioOpts() {
-    let L = ccsLife(), fest = typeof ccsFestList == "function" ? ccsFestList() : [],
-      backs = [...CCS_BACKS], frames = CCS_FRAMES.filter((f) => !f.bond || ccsBondLv() >= f.bond),
-      poses = [...CCS_POSES.filter(([key])=>autoAllowed345(key)), ...CCS_TRICKS.filter((t) => (WA===true||(L.tricks[t.id] ?? 0)>0) && !t.spin).map((t) => [t.pose, `${t.ic} ${t.n}`])];
-    for (let F of fest) (F.now || L.fest[F.id]?.done) && (backs.push({ id: "f_" + F.id, ic: F.ic, n: F.n, g: F.g, deco: F.deco, fest: F.id }), frames.push({ id: "f_" + F.id, ic: F.ic, n: `กรอบ${F.n}`, fest: F.id, deco: F.deco }));
-    return { poses, backs, frames };
-  }
-  function ccsStudioPanel() {
-    if (ccsStudio) return;
-    let O = ccsStudioOpts(), S = ccsStuSel,
-      opt = (arr, key, k) => arr.map((a) => { let id = Array.isArray(a) ? a[0] : a.id, lb = Array.isArray(a) ? a[1] : `${a.ic} ${a.n}`; return `<button class="sopt${S[key] === id ? " on" : ""}" data-s${k}="${id}">${lb}</button>`; }).join(""),
-      hasF = typeof Pr != "undefined" && Pr.some((t, n) => ccsCompMode(n) !== "h");
-    O.poses.some((p) => p[0] === S.p) || (S.p = "sit");
-    O.backs.some((b) => b.id === S.b) || (S.b = "pink");
-    O.frames.some((f) => f.id === S.f) || (S.f = "polaroid");
-    Gi(
-      "📷 สตูดิโอถ่ายรูป",
-      `<h4 class="qh">ท่าโพส</h4><div class="sopts">${opt(O.poses, "p", "p")}</div>
-      <h4 class="qh">ฉากหลัง</h4><div class="sopts">${opt(O.backs, "b", "b")}</div>
-      <h4 class="qh">กรอบรูป</h4><div class="sopts">${opt(O.frames, "f", "f")}</div>
-      ${hasF ? `<label class="sfr"><input type="checkbox" data-sfr ${S.fr ? "checked" : ""}> 🐾 ถ่ายรวมกับเพื่อน ๆ</label>` : ""}
-      <button class="bigbtn" data-sgo>📸 ถ่ายเลย! (นับ 3-2-1)</button>
-      <p class="note">ฉากพิเศษ/กรอบเทศกาลมีเฉพาะช่วงเทศกาล (เก็บของเทศกาลครบ = ใช้ได้ตลอดไป) · กรอบหัวใจทองปลดล็อกที่ความผูกพันระดับ 5</p>`,
-    );
-    document.querySelectorAll("[data-sp]").forEach((e) => e.addEventListener("click", () => ((S.p = e.dataset.sp), ccsStudioPanel())));
-    document.querySelectorAll("[data-sb]").forEach((e) => e.addEventListener("click", () => ((S.b = e.dataset.sb), ccsStudioPanel())));
-    document.querySelectorAll("[data-sf]").forEach((e) => e.addEventListener("click", () => ((S.f = e.dataset.sf), ccsStudioPanel())));
-    document.querySelector("[data-sfr]")?.addEventListener("change", (e) => (S.fr = e.target.checked ? 1 : 0));
-    document.querySelector("[data-sgo]")?.addEventListener("click", ccsStudioStart);
-  }
-  function ccsBackTex(B) {
-    let c = document.createElement("canvas");
-    ((c.width = 512), (c.height = 384));
-    let g = c.getContext("2d"), gr = g.createLinearGradient(0, 0, 0, 384);
-    B.g.forEach((col, k) => gr.addColorStop(k / Math.max(1, B.g.length - 1), col));
-    ((g.fillStyle = gr), g.fillRect(0, 0, 512, 384));
-    if (B.id === "sunset") {
-      let s = g.createRadialGradient(256, 250, 10, 256, 250, 120);
-      (s.addColorStop(0, "rgba(255,250,200,1)"), s.addColorStop(1, "rgba(255,200,120,0)"), (g.fillStyle = s), g.fillRect(0, 0, 512, 384));
-    }
-    if (B.deco) {
-      ((g.font = "34px Mitr,sans-serif"), (g.globalAlpha = 0.55), (g.textAlign = "center"));
-      let r = ccsHash(B.id);
-      for (let k = 0; k < 22; k++) ((r = Math.imul(r ^ (r >>> 13), 1274126177) >>> 0), g.fillText(B.deco, 20 + (r % 472), 30 + ((r >>> 9) % 330)));
-      g.globalAlpha = 1;
-    }
-    let t = new ut(c);
-    return ((t.colorSpace = Ye), t);
-  }
-  function ccsStudioStart() {
-    if (ccsLesBusy() && !ccsStudio) {
-      if (Se && !(typeof ccsAtHome == "function" && ccsAtHome())) return void De("📷 ออกไปถ่ายข้างนอกหรือในบ้านนะ", 2000);
-      if (!Se) return void De("📷 ตอนนี้ยังถ่ายไม่ได้ (วางของ/จบกิจกรรมก่อน)", 2000);
-    }
-    qs();
-    let d = Le[0], S = ccsStuSel, O = ccsStudioOpts(), B = O.backs.find((b) => b.id === S.b) ?? CCS_BACKS[0],
-      cy = Math.atan2(Lt.position.x - d.pos.x, Lt.position.z - d.pos.z),
-      sx = Math.sin(cy), sz = Math.cos(cy),
-      st = { t: 0, cy, B, F: O.frames.find((f) => f.id === S.f) ?? CCS_FRAMES[0], pose: S.p, at: d.pos.clone(), back: null, friends: [], n: 3 };
-    if (B.g) {
-      let m = new R(new Te(11, 6.5), new be({ map: ccsBackTex(B), fog: !1, toneMapped: !1 }));
-      (m.position.set(d.pos.x - sx * 2.2, j.gy + 2.6, d.pos.z - sz * 2.2), (m.rotation.y = cy), (m.renderOrder = -1), K.add(m), (st.back = m));
-      let fl = new R(new Te(11, 7.5), new be({ color: new ae(B.g[B.g.length - 1]).lerp(new ae(0xffffff), 0.35), fog: !1, toneMapped: !1 }));
-      (fl.rotation.x = -Math.PI / 2), (fl.rotation.z = cy), fl.position.set(d.pos.x + sx * 1.5, j.gy + 0.012, d.pos.z + sz * 1.5), K.add(fl), (st.floor = fl);
-    }
-    ((d.dir = cy), (d.rig.yaw = cy), (d.spd = 0));
-    ccsActPose(S.p, 12);
-    if (S.fr && typeof Pr != "undefined") {
-      let k = 0;
-      Pr.forEach((t, n) => {
-        if (ccsCompMode(n) === "h" || k >= 4) return;
-        let side = k % 2 ? -1 : 1, off = 0.85 + Math.floor(k / 2) * 0.7, back = 0.35 + Math.floor(k / 2) * 0.35;
-        let px = d.pos.x + Math.cos(cy) * side * off - sx * back, pz = d.pos.z - Math.sin(cy) * side * off - sz * back;
-        (t.pos.set(px, 0, pz), (t.fun = { k: "stay", t: 0, dur: 9, yw: cy }), ccsCompPose(t.rig, ["sit", "happy", "tilt", "beg"][k % 4], 9), st.friends.push(t));
-        k++;
-      });
-    }
-    ccsStudio = st;
-    document.body.classList.add("studio");
-    (ke("pop"), De("📷 ยิ้มหน่อย! 3…", 1000));
-  }
-  function ccsStudioTick(dt) {
-    let S = ccsStudio;
-    if (!S) return;
-    S.t += dt;
-    let d = Le[0];
-    ((d.dir = S.cy), (d.rig.yaw = S.cy), (d.spd = 0), d.pos.copy(S.at));
-    let n = 3 - Math.floor(S.t);
-    n !== S.n && n > 0 && ((S.n = n), De(`📷 ยิ้มหน่อย! ${n}…`, 900), ke("pop"));
-    S.t > 3.1 && !S.shot && ((S.shot = 1), (S.grab = 1));
-    S.t > 14 && ccsStudioEnd();
-  }
-  function ccsStudioCam() {
-    let S = ccsStudio;
-    if (!S) return;
-    let d = Le[0], h = (d.rig.height ?? 0.6) * (d.rig.root.scale.y || 1), lie = /lie|bellyup/.test(S.pose), dist = 2.35 + (S.friends.length ? 0.9 : 0) + h * 0.8;
-    (Lt.position.set(S.at.x + Math.sin(S.cy) * dist, j.gy + (lie ? 0.75 : 0.95) + h * 0.3, S.at.z + Math.cos(S.cy) * dist), Lt.lookAt(S.at.x, j.gy + (lie ? 0.35 : 0.55) + h * 0.2, S.at.z));
-  }
-  // เรียกหลังวาดภาพในเฟรมเดียวกัน → ตัดภาพ 4:5 ใส่กรอบ ใส่ลายน้ำ
-  function ccsStudioGrab() {
-    let S = ccsStudio;
-    if (!S?.grab) return !1;
-    S.grab = 0;
-    try {
-      let src = dn.domElement, W = 1080, Hh = 1350, c = document.createElement("canvas");
-      ((c.width = W), (c.height = Hh));
-      let g = c.getContext("2d"), F = S.F,
-        pad = F.id === "none" ? 0 : F.id === "polaroid" ? 54 : 64, bot = F.id === "polaroid" ? 230 : pad,
-        iw = W - pad * 2, ih = Hh - pad - bot,
-        sa = src.width / src.height, ta = iw / ih,
-        cw = sa > ta ? src.height * ta : src.width, ch = sa > ta ? src.height : src.width / ta;
-      let fill = { polaroid: "#fffdf7", hearts: "#ff8fbf", stars: "#20275e", paw: "#c98a4b", gold: "#e8b93a" }[F.id] ?? (F.fest ? "#ffffff" : "#000");
-      ((g.fillStyle = fill), g.fillRect(0, 0, W, Hh));
-      if (F.id === "gold") {
-        let gr = g.createLinearGradient(0, 0, W, Hh);
-        (gr.addColorStop(0, "#fff1b0"), gr.addColorStop(0.5, "#e0a920"), gr.addColorStop(1, "#fff3c4"), (g.fillStyle = gr), g.fillRect(0, 0, W, Hh));
-      }
-      if (F.fest) {
-        let Fe = (typeof ccsFestList == "function" ? ccsFestList() : []).find((q) => q.id === F.fest);
-        if (Fe) {
-          let gr = g.createLinearGradient(0, 0, 0, Hh);
-          (Fe.g.forEach((col, k) => gr.addColorStop(k / Math.max(1, Fe.g.length - 1), col)), (g.fillStyle = gr), g.fillRect(0, 0, W, Hh));
-        }
-      }
-      g.drawImage(src, (src.width - cw) / 2, (src.height - ch) / 2, cw, ch, pad, pad, iw, ih);
-      let deco = { hearts: "💗", stars: "⭐", paw: "🐾", gold: "💛" }[F.id] ?? F.deco;
-      if (deco) {
-        ((g.font = "50px Mitr,sans-serif"), (g.textAlign = "center"), (g.textBaseline = "middle"));
-        for (let x = pad / 2; x < W; x += 92) (g.fillText(deco, x, pad / 2), g.fillText(deco, x, Hh - bot / 2 - (F.id === "polaroid" ? 0 : 0)));
-        for (let y = pad / 2 + 92; y < Hh - bot; y += 92) (g.fillText(deco, pad / 2, y), g.fillText(deco, W - pad / 2, y));
-      }
-      if (F.id === "gold") ((g.lineWidth = 10), (g.strokeStyle = "#fff"), g.strokeRect(pad - 5, pad - 5, iw + 10, ih + 10));
-      let nm = `${pl?.[0]?.name ?? "น้องเชา"}${S.friends.length ? ` & เพื่อน ๆ` : ""}`, dt = new Date().toLocaleDateString("th-TH", { day: "numeric", month: "short", year: "numeric" });
-      g.textAlign = "center";
-      if (F.id === "polaroid") ((g.fillStyle = "#3a2a1a"), (g.font = "bold 58px 'Mali','Sarabun',Mitr,sans-serif"), g.fillText(nm, W / 2, Hh - bot / 2 - 18), (g.font = "34px 'Mali','Sarabun',Mitr,sans-serif"), (g.fillStyle = "#8a6f55"), g.fillText(dt, W / 2, Hh - bot / 2 + 46));
-      ((g.font = "bold 30px Mitr,sans-serif"), (g.textAlign = "right"), (g.fillStyle = "rgba(0,0,0,.35)"), g.fillText("🐾 ChowChowStory", W - pad - 16 + 2, Hh - bot - 18 + 2), (g.fillStyle = "#fff"), g.fillText("🐾 ChowChowStory", W - pad - 16, Hh - bot - 18));
-      let url = c.toDataURL("image/jpeg", 0.9), sm = document.createElement("canvas");
-      ((sm.width = 480), (sm.height = 600), sm.getContext("2d").drawImage(c, 0, 0, 480, 600));
-      let r = ccsPhotos(), cap = `📷 สตูดิโอ · ${nm}`;
-      r.unshift({ img: sm.toDataURL("image/jpeg", 0.75), cap, day: z.day, ts: Date.now() });
-      for (; r.length > 36; ) r.pop();
-      for (let a = 0; a < 5; a++)
-        try {
-          localStorage.setItem("ccs-photos", JSON.stringify(r));
-          break;
-        } catch {
-          r.splice(-4);
-        }
-      (ke("shutter"), ccsFlash(), ccsDailyEv("photo"), typeof ccsDexOnSnap == "function" && ccsDexOnSnap());
-      S.result = { url, c };
-      setTimeout(() => ccsStudioResult(), 650);
-    } catch (e) {
-      (console.warn("studio", e), ccsStudioEnd());
-    }
-    return !0;
-  }
-  function ccsStudioResult() {
-    let S = ccsStudio;
-    if (!S?.result) return;
-    let R0 = S.result;
-    ccsStudioEnd();
-    Gi(
-      "📷 รูปจากสตูดิโอ",
-      `<div class="stuimg"><img src="${R0.url}" alt="รูปน้องเชา"></div><p class="note">บันทึกลงอัลบั้มรูป 🖼️ แล้ว</p>
-      <div class="offerBtns"><button data-sdl>⬇️ ดาวน์โหลด</button><button data-ssh>📤 แชร์</button><button data-sag>📷 ถ่ายอีก</button></div>`,
-    );
-    let name = `chowchow-studio-${Date.now()}.jpg`,
-      dl = () => {
-        let a = document.createElement("a");
-        ((a.href = R0.url), (a.download = name), a.click());
-      };
-    document.querySelector("[data-sdl]")?.addEventListener("click", dl);
-    document.querySelector("[data-sag]")?.addEventListener("click", () => ccsStudioPanel());
-    document.querySelector("[data-ssh]")?.addEventListener("click", () =>
-      R0.c.toBlob(async (b) => {
-        try {
-          let f = new File([b], name, { type: "image/jpeg" });
-          if (navigator.canShare?.({ files: [f] })) return void (await navigator.share({ files: [f], title: "ChowChowStory", text: "น้องเชาของฉันในเมืองน้องเชา 🐾 chowchowstory.com" }));
-          if (navigator.share) return void (await navigator.share({ title: "ChowChowStory", text: "มาเล่นเมืองน้องเชากัน 🐾", url: "https://chowchowstory.com/" }));
-        } catch (e) {
-          if (e?.name === "AbortError") return;
-        }
-        (dl(), De("📤 แชร์ตรงไม่ได้ในเบราว์เซอร์นี้ ดาวน์โหลดรูปไว้ให้แล้ว", 2400));
-      }, "image/jpeg", 0.9),
-    );
-  }
-  function ccsStudioEnd() {
-    let S = ccsStudio;
-    if (!S) return;
-    ccsStudio = null;
-    document.body.classList.remove("studio");
-    S.back && (K.remove(S.back), S.back.material.map?.dispose(), S.back.geometry.dispose());
-    S.floor && (K.remove(S.floor), S.floor.geometry.dispose());
-    for (let t of S.friends) t.fun?.k === "stay" && (t.fun = null);
-    ccsActPose("happy", 1.6);
-  }
   // ---------- ปุ่มในเมนู ☰ ----------
   function ccsLifeWire() {
     let on = (id, f) => document.getElementById(id)?.addEventListener("click", f);
     on("bondBtn", () => ccsBondPanel());
     on("teachBtn", () => ccsTeachPanel());
     on("dailyBtn", () => ccsDailyPanel());
-    on("studioBtn", () => ccsStudioPanel());
     on("rareBtn", () => typeof ccsRarePanel == "function" && ccsRarePanel());
     on("festBtn", () => typeof ccsFestPanel == "function" && ccsFestPanel());
   }
