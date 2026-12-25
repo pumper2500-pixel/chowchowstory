@@ -927,63 +927,10 @@
           },
         );
     }
-    if (e.distanceTo(Ti) < 4.3) {
-      if (z.eggs > 0)
-        return nt(`🥚 เก็บไข่ \xD7${z.eggs}`, () => {
-          if (!ccsBagRoom("inv", "egg")) return void ccsBagFullMsg(!0);   // v293: เป้เต็ม
-          ((z.inv.egg = (z.inv.egg ?? 0) + z.eggs),
-            rt(`+${z.eggs} 🥚`, Ti),
-            (z.eggs = 0),
-            wd(),
-            ke("coin"),
-            Ei(),
-            _t(z));
-        });
-      if (z.hatch) {
-        if (z.chickens === 0 || z.fed >= z.chickens)
-          return nt(
-            "🐣 แม่ไก่กำลังกกไข่ พรุ่งนี้ฟัก",
-            null,
-            !0,
-          );
-      } else if (ya() > 0 && z.chickens < 4 && (z.chickens === 0 || z.fed >= z.chickens))
-        return nt(
-          "🐣 วางไข่ให้แม่ไก่กก (ฟักเป็นลูกไก่พรุ่งนี้)",
-          () => {
-            M1(1) &&
-              ((z.hatch = 1),
-              wd(),
-              ke("pop"),
-              rt(
-                "🥚 → 🐣 พรุ่งนี้!",
-                Ti.clone().setY(1.2),
-                "cool",
-              ),
-              De(
-                "แม่ไก่นั่งกกไข่แล้ว พรุ่งนี้เช้าจะมีลูกไก่ 🐣 (ฟักได้ทีละฟอง)",
-                2600,
-              ),
-              _t(z));
-          },
-        );
-      return z.chickens === 0
-        ? nt(
-            "🐔 เล้าไก่ (ซื้อลูกไก่ที่ร้านของชำ หรือเอาไข่มาฟัก)",
-            null,
-            !0,
-          )
-        : z.fed < z.chickens
-          ? nt("🌾 ให้อาหารไก่", () => {
-              Tr(1) &&
-                ((z.fed = z.chickens),
-                ke("pop"),
-                rt("ไก่อิ่มแล้ว 🐔", Ti),
-                De(
-                  "พรุ่งนี้เช้าไก่จะออกไข่ 🥚",
-                  2e3,
-                ));
-            })
-          : nt("🐔 ไก่อิ่มแล้ว", null, !0);
+    if (Math.abs(e.x - Ti.x) < w0 + 1.0 && Math.abs(e.z - Ti.z) < v0 + 1.2) {   // v372: เล้าไก่ใหม่ (66a)
+      if (z.eggs > 0) return nt(`🥚 เก็บไข่ในซอง \xD7${z.eggs}`, hnEggs);
+      const hu = hnHungry();
+      return hu ? nt(`🌾 โปรยอาหารไก่ (หิว ${hu} ตัว)`, hnFeed) : nt("🐔 ดูแลเล้าไก่", hnMenu);
     }
     let t = Math.hypot(e.x - kn.x, e.z - kn.z);
     for (let h of fb)
@@ -1034,6 +981,7 @@
       );
     if(!Se&&ccsDrinkMachines.some(machine=>e.distanceTo(machine.front)<1.05))
       return nt("🥤 หยอดเหรียญตู้กดน้ำญี่ปุ่น",ccsDrinkMachineMenu);
+    if (z.rst > 0 && grillHours() && (e.distanceTo(grillFront()) < 1.8 || e.distanceTo(fn) < 2)) return nt("🍗 รับไก่ย่างจากเล้าเรา", hnRoast);
     if (e.distanceTo(grillFront()) < 1.8 || e.distanceTo(fn) < 2)
       return nt(
         !grillHours()?"ป้าอู้ด เปิด 10:00–22:00":"🍗 สั่งไก่ย่างป้าอู้ด \xB7 ดูเมนู",
@@ -1385,7 +1333,7 @@
     (sb(),
       e.includes("wtabs") || (js.classList.remove("dress"), (uo = !1)),
       (yk.textContent = i), ccsIcoDOM(yk),
-      yk.parentElement.querySelector(".bzmoney")?.remove(), js.classList.remove("bazaar", "plb", "boxm"), (Ea.__bzTab = null),   // v335: ร้านเต็มจอ
+      yk.parentElement.querySelector(".bzmoney")?.remove(), js.classList.remove("bazaar", "plb", "boxm", "hen", "gdm"), (Ea.__bzTab = null),   // v335: ร้านเต็มจอ
       (Ea.innerHTML = kyH(e)), ccsIcoDOM(Ea), ccsNamePics(Ea),
       js.classList.add("on"),
       ((b) => ((ccsBzNext = null), b ? ccsBzWire(Ea, b) : ccsDescWire(Ea)))(ccsBzNext), ccsBtnTemplate350(Ea), ccsPadRefocus());   // v294: กล่องบรรยายสินค้าล่างเมนู · v297: กรอบจอยตามหน้าต่างใหม่
@@ -1524,170 +1472,16 @@
   var w0 = 3.4,
     v0 = 2.9,
     qp = 1.5;
-  function Sk() {
-    let i = Ti,
-      e = 1.35,
-      t = ze("fence_seg"),
-      n = new X({ color: 9067051, roughness: 0.85 }),
-      s = (y, x, b, w) => {
-        let v = Math.hypot(b - y, w - x);
-        if (v < 0.05) return;
-        let _ = Math.max(1, Math.round(v / e)),
-          S = v / (_ * e),
-          M = Math.atan2(b - y, w - x);
-        for (let A = 0; A < _; A++) {
-          let F = (A + 0.5) / _,
-            C = y + (b - y) * F,
-            P = x + (w - x) * F,
-            I;
-          if (t) ((I = je("fence_seg")), I.scale.set(1, 1, S));
-          else {
-            ((I = new R(new ee(0.06, 0.7, e * S), n)), (I.position.y = 0.35));
-            let k = new J();
-            (k.add(I), (I = k));
-          }
-          ((I.position.x = C),
-            (I.position.z = P),
-            (I.rotation.y = M),
-            I.traverse((k) => {
-              ((k.castShadow = !0), (k.receiveShadow = !0));
-            }),
-            K.add(I));
-        }
-        let T = Math.abs(b - y) < 0.01;
-        pt.push({ x: (y + b) / 2, z: (x + w) / 2, hw: T ? 0.08 : v / 2, hd: T ? v / 2 : 0.08, low: !0 });
-      },
-      o = i.x - w0,
-      r = i.x + w0,
-      a = i.z - v0,
-      c = i.z + v0;
-    (s(o, c, r, c), s(o, a, o, c), s(r, a, r, c), s(o, a, i.x - qp / 2, a), s(i.x + qp / 2, a, r, a));
-    for (let y of [-1, 1]) {
-      let x = new R(new ee(0.12, 1.25, 0.12), n);
-      (x.position.set(i.x + (y * qp) / 2, 0.62, a), (x.castShadow = !0), K.add(x));
-    }
-    let l = new R(new ee(qp + 0.24, 0.1, 0.12), n);
-    (l.position.set(i.x, 1.25, a), K.add(l));
-    let h = new R(
-      new Te(1.1, 0.34),
-      new be({ map: ei("เล้าไก่ 🐔", 16774885, 9067051, 256, 80), side: Ke }),
-    );
-    (h.position.set(i.x, 1.47, a - 0.01), (h.rotation.y = Math.PI), K.add(h));
-    let f = new R(new ee(0.06, 0.16, 0.06), n);
-    (f.position.set(i.x, 1.33, a), K.add(f));
-    let d = new X({ color: 11039807, roughness: 0.8 }),
-      u = new X({ color: 15779678, roughness: 0.95 }),
-      p = new J(),
-      m = 2.2,
-      E = new R(new ee(m, 0.05, 0.4), d);
-    ((E.position.y = 0.22), p.add(E));
-    for (let y of [-1, 1]) {
-      let x = new R(new ee(m, 0.18, 0.05), d);
-      (x.position.set(0, 0.3, y * 0.18), (x.rotation.x = y * 0.25), p.add(x));
-    }
-    for (let y of [-1, 1]) {
-      let x = new R(new ee(0.05, 0.2, 0.42), d);
-      (x.position.set((y * m) / 2, 0.3, 0), p.add(x));
-      for (let b of [-1, 1]) {
-        let w = new R(new ee(0.06, 0.22, 0.06), d);
-        (w.position.set(y * (m / 2 - 0.1), 0.11, b * 0.14), p.add(w));
-      }
-    }
-    let g = new R(new ee(m - 0.1, 0.05, 0.3), u);
-    ((g.position.y = 0.3),
-      p.add(g),
-      p.position.set(i.x + 1.3, 0, c - 0.5),
-      p.traverse((y) => {
-        y.castShadow = !0;
-      }),
-      K.add(p),
-      pt.push({ x: p.position.x, z: p.position.z, hw: m / 2, hd: 0.25, low: !0 }));
-  }
   var wr,
     Td = [],
     ma = [],
     Hk = new we(0.075, 14, 10),
     Ak = new X({ color: 16181974, roughness: 0.55 }),
     LE = null,
-    Ck = [2894382, 15784360, 16513780],
-    n4 = new Map();
-  function kk(i, e) {
-    i.traverse((t) => {
-      let n = t;
-      if (!n.isMesh) return;
-      let s = (o) => {
-        let r = o.uuid + e,
-          a = n4.get(r);
-        if (a) return a;
-        let c = o.clone(),
-          l = new ae(e);
-        return (
-          (c.onBeforeCompile = (h) => {
-            ((h.uniforms.uTint = { value: l }),
-              (h.fragmentShader =
-                `uniform vec3 uTint;
-` +
-                h.fragmentShader.replace(
-                  "#include <map_fragment>",
-                  `#include <map_fragment>
-        { vec3 cc = diffuseColor.rgb; float lum = dot(cc, vec3(0.3, 0.59, 0.11));
-          float red = step(cc.g * 2.0, cc.r) * step(0.3, cc.r);                                   // หงอน/เหนียงแดง
-          float yel = step(0.5, cc.r) * step(0.42, cc.g) * step(cc.b * 2.2, cc.g);                  // ปาก/ขาเหลือง
-          float keep = max(red, yel);
-          vec3 fur = uTint * (0.55 + 0.9 * lum);                                                    // คงแสงเงา/ลายขนเดิม
-          diffuseColor.rgb = mix(min(fur, vec3(1.0)), cc, keep); }`,
-                )));
-          }),
-          (c.customProgramCacheKey = () => "hen" + e),
-          n4.set(r, c),
-          c
-        );
-      };
-      n.material = Array.isArray(n.material) ? n.material.map(s) : s(n.material);
-    });
-  }
+    Ck = 0;
   var Pk = 0;
-  function Ik() {
-    const asset = ccsPrepareHen();
-    if (!asset) return BM();
-    const group = new J();
-    const mesh = new R(asset.geometry, asset.material);
-    mesh.castShadow = true;
-    mesh.receiveShadow = true;
-    group.add(mesh);
-    group.userData.henMesh = mesh;
-    kk(group, Ck[Pk++ % 3]);
-    return group;
-  }
   var i4 = -1,
     Xh = 0;
-  function wd() {
-    for (; Td.length < z.chickens + 6;) {
-      let i = Ik();
-      K.add(i);
-      let e = Ti.clone().add(new H((Math.random() - 0.5) * 2 * (w0 - 0.6), 0, (Math.random() - 0.5) * 2 * (v0 - 0.6)));
-      Td.push({
-        g: i,
-        pos: e,
-        target: e.clone(),
-        t: Math.random() * 5,
-        wait: 0,
-        layT: 25 + Math.random() * 80,
-        laying: 0,
-      });
-    }
-    if ((wr && (wr.userData.nest.children.length = 0), wr && z.hatch)) {
-      let i = new R(new we(0.13, 10, 8), new X({ color: 15983300, roughness: 0.5 }));
-      ((i.scale.y = 1.25), i.position.set(0, 0, -0.12), wr.userData.nest.add(i));
-    }
-    if (wr && z.eggs > 0)
-      for (let i = 0; i < z.eggs; i++) {
-        let e = new R(new we(0.12, 8, 6), new Mc({ color: 16774885 }));
-        ((e.scale.y = 1.25),
-          e.position.set(Math.cos(i * 1.6) * 0.15, Math.sin(i * 1.6) * 0.15, -0.1),
-          wr.userData.nest.add(e));
-      }
-  }
   function yT(i) {
     if (!ccsBagRoom("inv", "egg")) return void ccsBagFullMsg();   // v293: เป้เต็ม ไข่ยังวางอยู่ที่พื้น
     let e = ma.splice(i, 1)[0];
@@ -1698,81 +1492,6 @@
       ke("coin"),
       Ei(),
       _t(z));
-  }
-  function zk(i) {
-    {
-      let e = Le[0],
-        t = performance.now() * 0.004;
-      for (let n = ma.length - 1; n >= 0; n--) {
-        let s = ma[n];
-        ((s.m.position.y = 0.11 + Math.abs(Math.sin(t + n)) * 0.06), (s.m.rotation.y += i * 1.5));
-        let o = s.m.userData.ring;
-        (o && (o.position.set(s.pos.x, 0.03, s.pos.z), (o.material.opacity = 0.35 + Math.sin(t * 2 + n) * 0.2)),
-          e && !Se && Math.hypot(e.pos.x - s.pos.x, e.pos.z - s.pos.z) < 0.85 && (o && K.remove(o), yT(n)));
-      }
-    }
-    for (let e of Td) {
-      if (
-        ((e.t += i),
-        (e.layT -= i),
-        e.laying <= 0 &&
-          e.layT <= 0 &&
-          e.wait <= 0.2 &&
-          ((e.layT = 90 + Math.random() * 120),
-          ma.length < 4 && k0("lay") < Zk() && ((e.laying = 2.4), (e.wait = 0), y1("lay"))),
-        e.laying > 0)
-      ) {
-        if (
-          ((e.laying -= i), ccsHenAnimate(e, i, "lay"), e.laying <= 0)
-        ) {
-          e.g.rotation.z = 0;
-          let t = new H(-Math.sin(e.g.rotation.y), 0, -Math.cos(e.g.rotation.y)),
-            n = e.pos.clone().addScaledVector(t, 0.28);
-          ((n.x = Math.min(Ti.x + w0 - 0.3, Math.max(Ti.x - w0 + 0.3, n.x))),
-            (n.z = Math.min(Ti.z + v0 - 0.3, Math.max(Ti.z - v0 + 0.3, n.z))));
-          let s = new R(Hk, Ak);
-          (s.scale.set(1, 1.28, 1),
-            s.position.set(n.x, 0.09, n.z),
-            (s.rotation.z = 1.2),
-            (s.castShadow = !0),
-            K.add(s));
-          let o = new R(
-            new rr(0.13, 0.22, 20),
-            new be({ color: 16769357, transparent: !0, opacity: 0.5, depthWrite: !1 }),
-          );
-          ((o.rotation.x = -Math.PI / 2),
-            o.position.set(n.x, 0.03, n.z),
-            K.add(o),
-            (s.userData.ring = o),
-            ma.push({ m: s, pos: n }),
-            ke("pop"),
-            e.target.copy(e.pos).add(new H(Math.random() * 3 - 1.5, 0, Math.random() * 3 - 1.5)));
-        }
-        continue;
-      }
-      if (e.wait > 0) {
-        e.wait -= i;
-        ccsHenAnimate(e, i, "idle");
-        continue;
-      }
-      Xt.copy(e.target).sub(e.pos);
-      const distance = Xt.length();
-      if (distance < 0.18) {
-        ccsHenChooseAction(e);
-        e.target.copy(Ti).add(new H(
-          (Math.random() - 0.5) * 2 * (w0 - 0.55), 0,
-          (Math.random() - 0.5) * 2 * (v0 - 0.55)));
-        ccsHenAnimate(e, i, "idle");
-        continue;
-      }
-      Xt.divideScalar(distance);
-      const yaw = Math.atan2(Xt.x, Xt.z);
-      const turn = ccsWrapA(yaw - e.g.rotation.y);
-      e.g.rotation.y += turn * (1 - Math.exp(-i * 7));
-      const speed = (0.9 + 0.24 * Math.sin(e.t * 0.78)) * (0.42 + 0.58 * Math.max(0, Math.cos(turn)));
-      e.pos.addScaledVector(Xt, Math.min(distance, speed * i));
-      ccsHenAnimate(e, i, "walk", speed);
-    }
   }
   var fl = new zi(new vi({ map: io("st_quest", 16777215, 16756768), transparent: !0, depthTest: !1 }));
   fl.scale.set(0.75, 0.75, 1);
@@ -4788,8 +4507,8 @@
       return;
     }
     if (!ccsBuyRoomOK(i.key)) return;   // v293: ของที่เข้าเป้ต้องมีช่องว่างก่อนจ่ายเงิน
-    if (i.key === "chick" && z.chickens >= 4) {
-      De("เล้าเต็มแล้ว (4 ตัว)", 1800);
+    if (i.key === "chick" && hnFlock().length >= HEN_MAX) {
+      De("เล้าเต็มแล้ว (8 ตัว)", 1800);
       return;
     }
     if (z.money < i.price) {
@@ -4911,8 +4630,7 @@
                                     ? ((z.energy = Math.min(100, z.energy + 20)),
                                       (z.clean = Math.min(100, (z.clean ?? 100) + 25)))
                                     : e === "chick"
-                                      ? ((z.chickens += 1),
-                                        wd(),
+                                      ? (hnAdd(0),
                                         De(
                                           "ลูกไก่ไปอยู่ที่เล้าข้างฟาร์มแล้ว 🐣",
                                           2200,
@@ -4975,9 +4693,10 @@
     if (((z.rainToday = ccsWxToday().rain), z.rainToday))
       for (let o of z.tiles) o.crop && (o.watered = !0);
     (AT(z.rainToday), (z.talked = z.talked.map(() => 0)), (z.gifted = z.gifted.map(() => 0)));
-    let n = Math.min(z.fed, z.chickens);
+    let n = hnFlock().filter((q) => q.g >= 1 && q.f > 0).length;
     ((z.eggs += n), (z.fed = 0));
-    if(z.hatch){z.hatch=0;z.chickens=Math.min(4,z.chickens+1);}
+    for (const q of z.flock) { q.f > 0 && q.g < 1 && (q.g = Math.min(1, q.g + .22)); q.f = 0; }
+    if (z.hatch) { z.hatch = 0; const q = hnAdd(0); q && setTimeout(() => De(`🐣 ไข่ฟักแล้ว! ยินดีต้อนรับ “${q.n}”`, 3000), 1800); }
     z.eggUse={};
     chowMidnight();
     wd();Dk();k1();Ei();
@@ -5315,8 +5034,7 @@
     ((wr = OM()),
       wr.position.copy(Ti),
       K.add(wr),
-      pt.push({ x: Ti.x + 0.4, z: Ti.z, hw: 0.45, hd: 0.45, low: !0 }),
-      Sk(),
+            Sk(),
       vk(),
       wd(),
       k1(),

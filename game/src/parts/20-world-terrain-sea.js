@@ -4454,25 +4454,6 @@ vec4 ripS(vec2 xz){
     }
     return (i.add(o, a, l, h, u), i);
   }
-  function OM() {
-    let i = new J(),
-      e = (r) => new bt({ color: r }),
-      t = new R(new gt(1.3, 20), e(15254634));
-    ((t.rotation.x = -Math.PI / 2), (t.position.y = 0.03), i.add(t));
-    let n = new R(new ee(1.2, 0.25, 0.45), e(13208139));
-    (n.position.set(-1.6, 0.13, 0.4), i.add(n));
-    let s = new R(new ee(1.05, 0.04, 0.32), e(15913067));
-    (s.position.set(-1.6, 0.26, 0.4), i.add(s));
-    let o = new R(new vt(0.35, 0.15, 6, 12), e(15254634));
-    return (
-      (o.rotation.x = Math.PI / 2),
-      o.position.set(0.4, 0.15, 0),
-      i.add(o),
-      (i.userData.nest = o),
-      (i.userData.trough = n),
-      i
-    );
-  }
   var zh = null;
   function _i() {
     if (!zh)
