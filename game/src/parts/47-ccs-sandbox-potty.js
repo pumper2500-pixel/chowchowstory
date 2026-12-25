@@ -1,10 +1,9 @@
   // v181: กระบะทรายสำหรับขับถ่าย 🏖️ — ขี้เป็นที่เป็นทาง ชาวเมืองชม ได้รางวัล · อึสะสมในกระบะได้ 10 ก้อน (ตักทิ้งได้)
-  //   โมเดล: "Sandbox" โดย Hene (sketchfab.com/Hene) — สัญญาอนุญาต CC-BY 4.0
   var CCS_SAND_MAX = 10,
     CCS_BOXES = [
-      { id: "home", name: "หน้าบ้าน", x: -84, z: 54, m: "sandbox", w: 2.3, rot: 0.3 },
-      { id: "park", name: "สวนกลางเมือง", x: -12, z: 47, m: "sandbox", w: 2.3, rot: -0.2 },
-      { id: "fountain", name: "ลานน้ำพุ", x: -64, z: 46, m: "sandbox", w: 2.3, rot: 0.6 },
+      { id: "home", name: "หน้าบ้าน", x: -84, z: 54, w: 2.5, d: 2.0, rot: 0.3 },
+      { id: "park", name: "สวนกลางเมือง", x: -12, z: 47, w: 2.5, d: 2.0, rot: -0.2 },
+      { id: "fountain", name: "ลานน้ำพุ", x: -64, z: 46, w: 2.5, d: 2.0, rot: 0.6 },
     ],
     CCS_BOX_MILE = [
       [5, 100, "🥉 ขี้เป็นที่ครบ 5 ครั้ง! ชาวเมืองฝากรางวัล +100💰"],
@@ -20,28 +19,17 @@
     s.manner ??= 50;
     return s;
   }
-  function ccsBoxInit() {
+  function ccsBoxInit() {   // v371: กระบะสร้างในเกมเอง (sbxBuild ใน 65b) ไม่ต้องโหลดไฟล์
     if (ccsBoxObjs) return;
     ccsBoxObjs = [];
-    let packs = {};
     for (let b of CCS_BOXES) {
-      let o = { def: b, g: new J(), piles: new J(), meshes: [], top: 0.16, ready: !1 };
+      let o = { def: b, g: new J(), piles: new J(), meshes: [], top: 0.105, ready: !0 };
       o.g.position.set(b.x, Math.max(0, Cr ? Cr.heightAt(b.x, b.z) : 0), b.z);
       o.g.rotation.y = b.rot;
-      (o.g.add(o.piles), K.add(o.g), ccsBoxObjs.push(o));
-      (packs[b.m] ??= Po(Zt(b.m)).catch((e) => (console.warn("sandbox", e), null))).then((gl) => {
-        if (!gl) return;
-        let s = gl.scene.clone(!0);
-        s.updateMatrixWorld(!0);
-        let bb = new mt().setFromObject(s), sz = bb.getSize(new H()), c = bb.getCenter(new H()), k = b.w / Math.max(sz.x, sz.z);
-        (s.position.set(-c.x * k, (b.top ?? 0.15) - bb.max.y * k, -c.z * k), s.scale.multiplyScalar(k));   // ฝังกระบะลงดิน ให้ขอบสูงพอดีก้าวข้าม (~15 ซม.)
-        s.traverse((m) => {
-          if (!m.isMesh) return;
-          ((m.castShadow = !0), (m.receiveShadow = !0), o.meshes.push(m));
-          for (let mt2 of Array.isArray(m.material) ? m.material : [m.material]) mt2 && ((mt2.transparent = !1), mt2.envMapIntensity !== void 0 && (mt2.envMapIntensity = 0.6));
-        });
-        (o.g.add(s), o.g.updateMatrixWorld(!0), (o.ready = !0), (o.top = ccsBoxSand(o, 0, 0) ?? sz.y * k), ccsBoxPiles(o), (ccsGndN = -1), ccsBoxClearPlants(o));
-      });
+      let s = ccsSafe(() => sbxBuild({ w: b.w, d: b.d }));
+      (s && (o.g.add(s), o.meshes.push(s.userData.sand)), o.g.add(o.piles), K.add(o.g), o.g.updateMatrixWorld(!0), ccsBoxObjs.push(o));
+      for (let q of [[-1, 0.04], [-0.55, 0], [0, 0], [0.55, 0], [1, 0.04]]) { let v = new H(q[0], 0, -b.d / 2 - 0.2).applyAxisAngle(new H(0, 1, 0), b.rot); pt.push({ x: b.x + v.x, z: b.z + v.z, r: 0.2 }); }   // รั้วไม้ไผ่เดินทะลุไม่ได้
+      (ccsBoxPiles(o), (ccsGndN = -1), ccsBoxClearPlants(o));
     }
   }
   // ไม่ให้ต้นไม้หรือดอกไม้ซ้อนกับกระบะ (ซ่อนต้นที่อยู่ในกรอบกระบะ)

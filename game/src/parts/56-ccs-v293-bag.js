@@ -240,26 +240,6 @@
     (ke("pop"), _t(z), De(`${d[1]} ${on[k] ? "ใช้" : "เลิกใช้"}${d[0]}แล้ว${on[k] && k === "torch" ? " · กลางคืนจะมีแสงรอบตัวน้อง" : on[k] && k === "shovel" ? " · ไปที่หาดทรายแล้วกดขุด" : ""}`, 2000), quiet || ccsPackMenu());
   }
   // ---- 📦 กล่องเก็บของในบ้าน ----
-  function ccsBoxMake() {
-    let g = new J(),
-      wood = new X({ color: 10119991, roughness: 0.75 }),
-      dark = new X({ color: 6044190, roughness: 0.8 }),
-      gold = new X({ color: 14075485, roughness: 0.4, metalness: 0.5 }),
-      w = 1.5, d = 0.8, h = 0.62;
-    let body = new R(new ee(w, h, d), wood);
-    (body.position.y = h / 2, g.add(body));
-    let lid = new R(new re(d / 2, d / 2, w, 20, 1, !1, 0, Math.PI), wood);
-    ((lid.rotation.z = Math.PI / 2), lid.scale.set(0.55, 1, 1), (lid.position.y = h), g.add(lid));
-    for (let x of [-w / 2 + 0.1, w / 2 - 0.1]) {
-      let band = new R(new ee(0.08, h + 0.01, d + 0.02), dark);
-      (band.position.set(x, h / 2, 0), g.add(band));
-      let lb = new R(new re(d / 2 + 0.01, d / 2 + 0.01, 0.08, 20, 1, !1, 0, Math.PI), dark);
-      ((lb.rotation.z = Math.PI / 2), lb.scale.set(0.57, 1, 1), lb.position.set(x, h, 0), g.add(lb));
-    }
-    let lock = new R(new ee(0.16, 0.2, 0.05), gold);
-    (lock.position.set(0, h - 0.02, d / 2 + 0.02), g.add(lock));
-    return (g.traverse((o) => o.isMesh && ((o.castShadow = !0), (o.receiveShadow = !0))), g);
-  }
   function ccsBoxEnsure() {
     if (typeof Rn == "undefined" || !Rn || Rn.ccsBox || !Rn.group) return;
     let g = ccsBoxMake();
@@ -290,6 +270,7 @@
         `<div class="packgrid c5">${ccsGridHTML(xs, CCS_BOX_MAX, ccsBoxSel.side === "box" ? ccsBoxSel.i : -1, "box")}</div>` +
         (c ? ccsInfoHTML(c, act) : '<div class="empty">แตะของในเป้หรือในกล่องเพื่อย้าย</div>'),
     );
+    (js.classList.add("boxm"), ccsBoxLid(!0));   // v371: ฝาหีบเปิดระหว่างดูของ
     document.querySelectorAll("[data-sl]").forEach((b) => b.addEventListener("click", () => (ke("pop"), ccsBoxMenu(b.dataset.side, +b.dataset.sl), document.querySelector(`[data-side="${ccsBoxSel.side}"][data-sl="${ccsBoxSel.i}"]`)?.focus())));
     document.querySelector("[data-mv]")?.addEventListener("click", () => {
       if (!c) return;

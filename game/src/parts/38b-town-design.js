@@ -252,13 +252,8 @@
     const clay=material([0xed8857,0x3ca9be,0x387d70][index]),ivory=material(0xfff4d6);
     const local=new J();local.position.set(x,.017,z);group.add(local);
     const mesh=(geo,m,y)=>{const obj=new R(geo,m);obj.position.y=y;local.add(obj);return obj};
-    if(index===2){
-      ccsRoundedMesh(local,1.42,.095,1.03,.045,clay,0,.05,0);
-      ccsRoundedMesh(local,1.29,.055,.90,.02,material(0xe2bb83),0,.103,0);
-      for(const side of [-1,1]){
-        ccsRoundedMesh(local,1.41,.12,.077,.035,clay,0,.111,.478*side);
-        ccsRoundedMesh(local,.078,.12,.92,.035,clay,.666*side,.111,0);
-      }
+    if(index===2){   // v371: ถาดทรายกรอบไม้แบบเดียวกับกระบะในเมือง
+      const tray=ccsSafe(()=>sbxBuild({w:1.30,d:.92,mini:1}));tray&&local.add(tray);return;
     }else{
       const profile=[[0,0],[.39,0],[.417,.025],[.385,.15],[.373,.175],[.333,.175],[.30,.06],[0,.06]];
       mesh(new ks(profile.map(a=>new me(...a)),48),clay,0);

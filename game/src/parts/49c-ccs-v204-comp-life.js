@@ -1,5 +1,5 @@
   // ===== v204: ชีวิตประจำวันของเพื่อนหมา (ตัวเล็ก) — ในบ้านเล่นของเล่นเอง · เดินไปกินข้าว/ดื่มน้ำที่ชาม ·
-  //   ปวดอึ → ไปอึบนแผ่นรองซับมุมบ้าน (ผู้เล่นเก็บได้) · เดินมาอ้อนน้อง · ตัวที่เดินตามก็เข้าบ้านด้วย/อึข้างทางได้
+  //   ปวดอึ → ไปอึในถาดทรายมุมบ้าน (ผู้เล่นเก็บได้) · เดินมาอ้อนน้อง · ตัวที่เดินตามก็เข้าบ้านด้วย/อึข้างทางได้
   //   + เมนูสั่งเพื่อน (วิ่งเล่น · เดินตาม · เฝ้าบ้าน) =====
   var ccsPad = null;
   function ccsCompNeeds(t, i) {
@@ -14,17 +14,8 @@
     let B = Rn.bounds,
       p = new H(B.x0 + 2.1, 0, B.z1 - 1.6);
     for (let q = 0; q < 12 && ri(p, 0.45); q++) p.x += 0.35;
-    let g = new J(),
-      tx = ccsCvTex(256, 200, (c) => {
-        ((c.fillStyle = "#ffffff"), c.fillRect(0, 0, 256, 200), (c.fillStyle = "#cfe9f7"), c.fillRect(10, 10, 236, 180));
-        c.strokeStyle = "rgba(255,255,255,.9)";
-        c.lineWidth = 3;
-        for (let k = -200; k < 256; k += 22) (c.beginPath(), c.moveTo(k, 10), c.lineTo(k + 180, 190), c.stroke());
-        ((c.strokeStyle = "#4da9d7"), (c.lineWidth = 8), c.strokeRect(14, 14, 228, 172));
-        ccsPawDraw(c, 128, 100, 70, "rgba(77,169,215,.55)");
-      }),
-      m = new R(new Te(0.95, 0.75), new X({ map: tx, roughness: 0.9 }));
-    ((m.rotation.x = -Math.PI / 2), (m.position.y = 0.012), (m.receiveShadow = !0), g.add(m));
+    let g = new J(), tray = ccsSafe(() => sbxBuild({ w: 1.12, d: 0.84, mini: 1 }));   // v371: ถาดทรายกรอบไม้ แทนแผ่นรองซับ
+    tray && g.add(tray);
     let piles = new J();
     (g.add(piles), g.position.copy(p), (g.rotation.y = 0.15), K.add(g));
     ccsPad = { home: Rn, g, piles, p };
@@ -38,14 +29,14 @@
     let n = Math.min(6, z.padN ?? 0);
     for (let k = 0; k < n; k++) {
       let o = l3();
-      (o.scale.setScalar(0.42 + (k % 3) * 0.05), o.position.set(Math.cos(k * 2.4) * 0.18 * Math.sqrt(k + 0.5), 0.01, Math.sin(k * 2.4) * 0.14 * Math.sqrt(k + 0.5)), (o.rotation.y = k * 1.3), P.piles.add(o));
+      (o.scale.setScalar(0.42 + (k % 3) * 0.05), o.position.set(Math.cos(k * 2.4) * 0.18 * Math.sqrt(k + 0.5), 0.05, Math.sin(k * 2.4) * 0.14 * Math.sqrt(k + 0.5)), (o.rotation.y = k * 1.3), P.piles.add(o));
     }
   }
   function ccsPadAction(d) {
     if (!ccsAtHome?.() || !(z.padN > 0)) return null;
     let P = ccsPadGet();
     if (!P || Math.hypot(d.pos.x - P.p.x, d.pos.z - P.p.z) > 1.3) return null;
-    return [`🧻 เก็บอึของเพื่อนบนแผ่นรองซับ (${z.padN} ก้อน)`, () => {
+    return [`🧻 เก็บอึของเพื่อนในถาดทราย (${z.padN} ก้อน)`, () => {
       let n = z.padN;
       ((z.padN = 0), ccsPadPiles(), (z.money += n * 5), (j.score += n * 2), ke("coin"), rt(`🧻 สะอาดแล้ว! +${n * 5}💰`, P.p.clone().setY(1.2), "cool"), Ei(), _t(z));
     }];
@@ -140,7 +131,7 @@
         }
       }
       if (a.t > (a.dur ?? 2)) {
-        if (a.k === "potty") ((nd.potty = 0), (z.padN = Math.min(6, (z.padN ?? 0) + 1)), ccsPadPiles(), ke("pop"), _t(z), De(`💩 ${t.sale?.name ?? "เพื่อน"} อึบนแผ่นรองซับเป็นที่เป็นทาง เก่งมาก! (เดินไปกดเก็บได้)`, 2600));
+        if (a.k === "potty") ((nd.potty = 0), (z.padN = Math.min(6, (z.padN ?? 0) + 1)), ccsPadPiles(), ke("pop"), _t(z), De(`💩 ${t.sale?.name ?? "เพื่อน"} อึในถาดทรายเป็นที่เป็นทาง เก่งมาก! (เดินไปกดเก็บได้)`, 2600));
         if (a.k === "water") nd.water = 100;
         if (a.k === "food") nd.food = 100;
         a.k === "toy" && ((a.y.w.rotation.z = 0), (a.y.w.position.y = a.y.y));

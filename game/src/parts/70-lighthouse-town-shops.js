@@ -554,70 +554,12 @@
       let p = m3();
       (K.add(p), _d.push({ m: p, pos: new H(d, 0, u), vel: new H(), y: 0, vy: 0 }));
     }
-    let n = [
-        14168111, 16053488, 1976890, 12173510, 3104680, 8377264, 15909424, 15759914, 16033472, 8016568, 3046735,
-        7027242,
-      ],
-      s = (d, u) => {
-        let p = new ae(u),
-          m = new Map();
-        d.traverse((E) => {
-          let g = E;
-          if (!g.isMesh) return;
-          let x = (Array.isArray(g.material) ? g.material : [g.material]).map((b) => {
-            let w = b;
-            if (!/^(Color|Car_Color|Color_Glossy)$/.test(w.name)) return w;
-            if (m.has(w)) return m.get(w);
-            let v = w.clone();
-            return (
-              m.set(w, v),
-              (v.userData.paint = p),
-              (v.onBeforeCompile = (_) => {
-                ((_.uniforms.uPaint = { value: p }),
-                  (_.fragmentShader =
-                    `uniform vec3 uPaint;
-` +
-                    _.fragmentShader.replace(
-                      "#include <map_fragment>",
-                      `#include <map_fragment>
-            { vec3 cc = diffuseColor.rgb; float mx = max(cc.r, max(cc.g, cc.b)), mn = min(cc.r, min(cc.g, cc.b)); float sat = mx > 0.001 ? (mx - mn) / mx : 0.0;
-              float k = smoothstep(0.32, 0.5, sat) * step(0.12, mx);                     // เฉพาะพื้นที่สีสด = สีตัวถัง
-              vec3 pt = uPaint * (0.35 + 0.9 * mx);                                       // คงแสงเงาเดิม
-              diffuseColor.rgb = mix(cc, pt, k); }`,
-                    )));
-              }),
-              (v.customProgramCacheKey = () => "paint" + u),
-              v
-            );
-          });
-          g.material = Array.isArray(g.material) ? x : x[0];
-        });
-      },
-      o = { Car_sport: 3.6, Car_ev: 3.7, Car_4x4: 4.1, Car_suv: 3.8, car_macan: 3.9 },
-      r = (d) => o[d] ?? (d === "Van" ? 4.1 : 3.5);
-    ([
-      "Car_06",
-      "Car_13",
-      "Van",
-      "Car_16",
-      "Car_19",
-      "Futuristic_Car_1",
-      "car_macan", // v82: Porsche Macan (Kaban)
-      "Car_13",
-      "Car_06",
-      "Car_16",
-      "Car_19",
-      "Van",
-      "Car_13",
-    ]
-      .filter((d, u) => u < 6 || ze(d))
+    // v371: รถออกแบบเอง 10 คัน (65a) แทนโมเดลเดิมทั้งหมด
+    const r = (d) => CAR_D[d].L;
+    (CAR_D.map((q, u) => u)
       .forEach((d, u) => {
-        let p = ze(d) ? je(d, r(d)) : null;
-        if ((p && !o[d] && s(p, n[(u * 5) % n.length]), p && (p.userData.model = d), !p)) {
-          let g = new J(),
-            y = new R(new ee(1.8, 1.2, 3.8), new X({ color: [14829119, 4163272, 16765503, 7127626][u] }));
-          ((y.position.y = 0.8), g.add(y), (p = g));
-        }
+        let p = carMake(d);
+        p.userData.model = "car371_" + d;
         {
           let g = r(d),
             y = new J();
@@ -644,7 +586,7 @@
         }
         K.add(p);
         let m = r(d),
-          E = { o: p, dir: 1, pos: new H(), yaw: 0, v: QE, honkT: 0, wait: 0, hl: m / 2, hw: m * 0.24 };
+          E = { o: p, dir: 1, pos: new H(), yaw: 0, v: QE, honkT: 0, wait: 0, hl: m / 2, hw: CAR_D[d].W / 2 + .04 };
         (R4(E, !0), E.o.position.copy(E.pos), (E.o.rotation.y = E.yaw), cl.push(E));
         {
           let g = [];
@@ -661,6 +603,8 @@
           for (let x of p.children) x.children.some((b) => b.material && al.includes(b)) && (x.userData.noMerge = !0);
           oo(p, !0);
           for (let x of y) ((x.userData.noMerge = !1), oo(x, !0), (x.userData.noMerge = !0));
+          for (let x of y) x.traverse((o) => { o.isMesh && (o.geometry.boundingSphere ?? o.geometry.computeBoundingSphere(), o.geometry.boundingSphere.radius > .15 && (o.userData.noSmall = !0)); });   // v371: ล้อไม่หายก่อนตัวรถตอนมองไกล
+          ko && ccsSafe(() => { E.folk = [carFolk(p, 700 + d * 13), ...(d % 3 === 0 ? [carFolk(p, 760 + d * 7, d === 9 ? 2 : 1)] : [])].filter(Boolean); });   // ชาวเมืองนั่งขับจริง
         }
       }),
       (Cr = xM(K, -31, 15, -5, 34.5)),
@@ -2733,7 +2677,7 @@
       ccsSafe(ccsRipFeed, Math.min(0.05, e), t),
       sE?.update(e, Le[0]?.pos ?? new H(), !Se),
       oi.update(t),
-      ccsSafe(ftnTick, t, e), ccsSafe(frmTick, t, e), ccsSafe(glfTick, t, e), ccsSafe(alyTick, t, e), ccsSafe(cmpTick, t, e), ccsSafe(bchTick, t), ccsSafe(tsnTick, t, e), ccsSafe(bfkTick, t, e));
+      ccsSafe(ftnTick, t, e), ccsSafe(frmTick, t, e), ccsSafe(glfTick, t, e), ccsSafe(alyTick, t, e), ccsSafe(cmpTick, t, e), ccsSafe(bchTick, t), ccsSafe(tsnTick, t, e), ccsSafe(bfkTick, t, e), ccsSafe(carTick, t, e), ccsSafe(gfkTick, t, e));
     for (let s of I4) s.update(t);
     (ccsSafe(ccsV217Tick, Math.min(0.05, e), t), ccsSafe(ccsWorldTick, Math.min(0.05, e), t));   // v217
     if ((AA(t), Lk(t), !Bp && j.started)) {

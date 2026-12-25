@@ -1230,61 +1230,6 @@
     [20, 500],
     [0, 1500],
   ];
-  function ccsAlbum() {
-    let i = ccsAlbAll(),
-      e = new Map(ccsPlushUniq()),
-      t = i.filter((a) => e.has(a)).length,
-      n = z.albClaim ?? [],
-      s = new Set(["Dog_01", "Cat_01", "Unicorn_01", "Panda_01", "Barney_01", ...ccsPlush]),
-      o = ccsAlbGoal
-        .map(([a, c], l) => {
-          let h = a || i.length,
-            f = n.includes(l),
-            d = t >= h;
-          return `<button class="agoal" data-goal="${l}" ${f || !d ? "disabled" : ""}>${f ? "✅" : d ? "🎁" : "🔒"} ${a ? `สะสม ${a} แบบ` : "สะสมครบทุกแบบ"} · ${c}💰${a ? "" : " + ขอบตู้สีทอง"}${f ? " (รับแล้ว)" : ""}</button>`;
-        })
-        .join(""),
-      r = i
-        .map((a) => {
-          let c = e.get(a) ?? 0;
-          return `<button class="ptile${c ? "" : " miss"}" data-pl="${a}">${ccsThumb("alb:" + a, () => je(a, 0.5)) || "🧸"}<b>${c ? Rp[a] ?? a : "???"}</b><small>${c ? (c > 1 ? `×${c}` : "มี 1 ตัว") : s.has(a) ? "ตู้คีบ · ร้าน" : "ตู้คีบ"}</small></button>`;
-        })
-        .join("");
-    (Gi(
-      "สมุดสะสมตุ๊กตา 🧸",
-      `<p class="note">สะสมแล้ว <b>${t}/${i.length}</b> แบบ · ตู้โชว์ ${ccsCabN()} ใบ (โชว์ได้ ${ccsCabN() * 15} แบบ)${ccsCabN() < 3 ? ` · ตู้ใบที่ ${ccsCabN() + 1} ซื้อได้ที่ร้านสัตว์เลี้ยง` : ""}</p><div class="abar"><i style="width:${Math.round((t / i.length) * 100)}%"></i></div><div class="agoals">${o}</div><div class="pgrid">${r}</div>`,
-    ),
-      document.querySelectorAll("[data-goal]").forEach((a) =>
-        a.addEventListener("click", () => {
-          let c = +a.dataset.goal,
-            l = z.albClaim ?? (z.albClaim = []);
-          l.includes(c) ||
-            (l.push(c),
-            (z.money += ccsAlbGoal[c][1]),
-            Ei(),
-            ke("heart"),
-            De(`🎁 รางวัลสมุดสะสม +${ccsAlbGoal[c][1]}💰${c === 2 ? " · ขอบตู้โชว์เป็นสีทองแล้ว!" : ""}`, 2600),
-            ccsCabSync(),
-            _t(z),
-            ccsAlbum());
-        }),
-      ),
-      document.querySelectorAll("[data-pl]").forEach((a) =>
-        a.addEventListener("click", () => {
-          let c = a.dataset.pl,
-            l = e.get(c) ?? 0;
-          (ke("pop"),
-            De(
-              l
-                ? `🧸 ตุ๊กตา${Rp[c] ?? c} มี ${l} ตัว`
-                : s.has(c)
-                  ? "ยังไม่มี · คีบได้จากตู้คีบ หรือซื้อที่ร้านสัตว์เลี้ยง"
-                  : "ยังไม่มี · คีบได้จากตู้คีบข้างสนามบอล",
-              1800,
-            ));
-        }),
-      ));
-  }
   function H1() {
     let i = ccsPlushUniq(),
       e = Rn?.cabinets;

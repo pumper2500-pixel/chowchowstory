@@ -1503,11 +1503,11 @@
     const n = ccsTh; n.busy = !0;
     await new Promise((f) => requestAnimationFrame(f));
     if (!n.rt) {
-      ((n.rt = new qn(128, 128)), (n.rt.texture.colorSpace = Ye), (n.sc = new pc()), (n.cam = new Tn(28, 1, 0.01, 100)));
+      ((n.rt = new qn(256, 256, { samples: 4 })), (n.rt.texture.colorSpace = Ye), (n.sc = new pc()), (n.cam = new Tn(28, 1, 0.01, 100)));
       n.sc.add(new Tc(16777215, 7829367, 2.2));
       let c = new hr(16777215, 2.4);
       (c.position.set(2, 4, 5), n.sc.add(c));
-      ((n.cv = document.createElement("canvas")), (n.cv.width = n.cv.height = 128), (n.buf = new Uint8Array(128 * 128 * 4)));
+      ((n.cv = document.createElement("canvas")), (n.cv.width = n.cv.height = 256), (n.buf = new Uint8Array(256 * 256 * 4)));
     }
     for (let job; (job = n.q.shift()); ) {
       const o = job.o;
@@ -1523,10 +1523,10 @@
           u = dn.shadowMap.autoUpdate, rt0 = dn.getRenderTarget();
         (dn.getClearColor(f), dn.setClearColor(0, 0), (dn.shadowMap.autoUpdate = !1), dn.setRenderTarget(n.rt), dn.clear(), dn.render(n.sc, n.cam), dn.setRenderTarget(rt0), dn.setClearColor(f, d), (dn.shadowMap.autoUpdate = u));
         n.sc.remove(o);
-        await dn.readRenderTargetPixelsAsync(n.rt, 0, 0, 128, 128, n.buf);
+        await dn.readRenderTargetPixelsAsync(n.rt, 0, 0, 256, 256, n.buf);
         let p = n.cv.getContext("2d"),
-          m = p.createImageData(128, 128);
-        for (let E = 0; E < 128; E++) m.data.set(n.buf.subarray((127 - E) * 512, (128 - E) * 512), E * 512);
+          m = p.createImageData(256, 256);
+        for (let E = 0; E < 256; E++) m.data.set(n.buf.subarray((255 - E) * 1024, (256 - E) * 1024), E * 1024);
         p.putImageData(m, 0, 0);
         const url = n.cv.toDataURL("image/png");
         n.c.set(job.i, `<img class="th" src="${url}" alt="">`);
