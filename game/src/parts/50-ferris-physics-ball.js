@@ -204,6 +204,7 @@
     if (ccsRide && ccsFW) {
       ccsRideCam(e);
     }
+    if (SV.on) return void ccsSafe(svTick, e);   // v370: ฉากคนขายทำของกิน
     if(ccsCoaster?.riding)ccsCoasterCamera();
     ho || (ccsTRCamA = null);
     typeof ccsExamCam == "function" && ccsExamCam(e);   // v204: กล้องตอนตรวจสุขภาพในคลินิก
@@ -216,6 +217,7 @@
       let BD = ccsBath.dir ?? window.ccsBathDir ?? CCS_BATH.dir, BY = ccsBath.y ?? window.ccsBathY ?? CCS_BATH.y;
       d && (d.pos.set(b.x, 0, b.z), (d.dir = BD), (d.rig.yaw = BD), (d.rig.root.rotation.y = BD), d.rig.root.position.set(b.x, j.gy + BY, b.z));
     }
+    ccsBath?.spa && ccsSafe(spaCam, e);
     typeof ccsStudioCam == "function" && ccsStudioCam(e);   // v217: กล้องสตูดิโอถ่ายรูป
     ccsShake > 0.001 && (Lt.position.x += (Math.random() - 0.5) * ccsShake, (Lt.position.y += (Math.random() - 0.5) * ccsShake), (ccsShake *= Math.pow(0.2, e)));
   }

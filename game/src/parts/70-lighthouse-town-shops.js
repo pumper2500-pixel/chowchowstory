@@ -879,8 +879,7 @@
           Array.isArray(p.material) ? (p.material[g] = x) : (p.material = x);
         });
       });
-    (h(Si("Billboard_4x1_04", -54, -Mt - 3, 0, 8, [3.8, 0.4])),
-      h(Si("Billboard_4x1_04", 60, -Mt - 2.2, 0, 7.5, [3.6, 0.4])));
+    tsnInit();   // v370: ป้ายเมืองใหม่ (64c)
     {
       let d = Si("Graffiti_03", -10.5, -12.9, Math.PI / 2, 3.2);
       d &&
@@ -2734,7 +2733,7 @@
       ccsSafe(ccsRipFeed, Math.min(0.05, e), t),
       sE?.update(e, Le[0]?.pos ?? new H(), !Se),
       oi.update(t),
-      ccsSafe(ftnTick, t, e), ccsSafe(frmTick, t, e), ccsSafe(glfTick, t, e), ccsSafe(alyTick, t, e), ccsSafe(cmpTick, t, e), ccsSafe(bchTick, t));
+      ccsSafe(ftnTick, t, e), ccsSafe(frmTick, t, e), ccsSafe(glfTick, t, e), ccsSafe(alyTick, t, e), ccsSafe(cmpTick, t, e), ccsSafe(bchTick, t), ccsSafe(tsnTick, t, e), ccsSafe(bfkTick, t, e));
     for (let s of I4) s.update(t);
     (ccsSafe(ccsV217Tick, Math.min(0.05, e), t), ccsSafe(ccsWorldTick, Math.min(0.05, e), t));   // v217
     if ((AA(t), Lk(t), !Bp && j.started)) {
@@ -2767,14 +2766,14 @@
           (s.moodT = 3),
           (s.t = 7 + Math.random() * 7 + (Math.random() < 0.3 ? 6 : 0))),
         Qi(s.rig, e, 0, r && o && !s.clerk ? Math.atan2(o.pos.x - s.at.x, o.pos.z - s.at.z) : s.yaw),
-        s.clerk && !Se && o && o.pos.distanceTo(s.at) < 45 && ccsSafe(() => { (s.clerk.work ?? ccsClerkTick)(s, e, t, r, o); s.clerk.fx?.(t); }),   // v356
+        s.clerk && !Se && o && o.pos.distanceTo(s.at) < 45 && ccsSafe(() => { svHook(s.rig, s) || (s.clerk.work ?? ccsClerkTick)(s, svRate(s.rig, e), t, r && SV.on?.e.rig !== s.rig, o); s.clerk.fx?.(t); }),   // v356
         s.deck || s.lift)
       ) {
         let a = s.deck ? ba(s.at.x, s.at.z) : null;
         (a !== null || s.lift) && (s.rig.root.position.y = (a ?? s.at.y) + (s.lift ?? 0));   // v360: คนขายที่ยืนบนพื้นยก (ลุงทะเล ลุงปั้ม) — เดิมยกเฉพาะบนทางไม้ เลยจมหลังเคาน์เตอร์
       }
     }
-    for (let s of zn) { s.keeper.root.position.copy(s.inside.keeperSpot); Qi(s.keeper, e, 0, s.inside.keeperYaw ?? 0);
+    for (let s of zn) { if (vetOwns(s.keeper) || spaOwns(s.keeper)) continue; s.keeper.root.position.copy(s.inside.keeperSpot); Qi(s.keeper, e, 0, s.inside.keeperYaw ?? 0);
       // v357: คนขายในร้านทำท่าหลังเคาน์เตอร์เหมือนซุ้มข้างนอก (วางมือ จัดของ โบกทัก)
       if (Se === s && s.keeper.bones) { const S = s.kClerk ??= { rig: s.keeper, at: s.inside.keeperSpot, clerk: { h: .50 } }, d = Le[0]; ccsSafe(() => ccsClerkTick(S, e, t, !!d && d.pos.distanceTo(S.at) < 4.5, d)); } }
     if ((uE && Se && Se.id === "groom" && uE.userData.update?.(e), Se && Se.id === "petshop"))
@@ -3466,7 +3465,7 @@
       (i = !1)),
       (cn.on = i),
       document.body.classList.toggle("sniffing", i),
-      it("sniffBtn").classList.toggle("on", i),
+      it("sniffBtn").classList.toggle("on", i), noseKey(i),
       i &&
         (ke("pop"),
         q4(),
@@ -3474,9 +3473,9 @@
         De(
           St && !St.done
             ? St.learned
-              ? `👃 ตามรอยที่มี ${St.icon} วิบวับ ไปหาคนร้าย!`
+              ? `👃 ตามควันที่มี ${St.icon} ลอยอยู่ ไปหาคนร้าย!`
               : `👃 ไปดมที่เกิดเหตุก่อน (${St.where}) จะได้รู้ว่ารอยไหนคือกลิ่น${St.item}`
-            : "👃 โหมดดมกลิ่น: ควันสีทอง = ของฝังอยู่ใต้ดิน ไปขุดดู!",
+            : SCT.on ? "👃 ตามควันสีกับรอยเท้าไปหา" + SCT.on.it[0] : "👃 โหมดดมกลิ่น: โลกเป็นขาวดำ เหลือแต่กลิ่นที่มีสี · ควันสีทอง = ของฝังอยู่ใต้ดิน ไปขุดดู!",
           3200,
         )));
   }
@@ -3543,143 +3542,6 @@
   }
   var wE = () => 4 + Math.min(4, fs("nose")),
     sC = () => [fn, ni, zn.find((i) => i.def.id === "grocery")?.door].filter(Boolean);
-  function oC(i) {
-    let e = cn.cv ?? (cn.cv = document.getElementById("scentCv"));
-    if (!e) return;
-    let t = cn.cx ?? (cn.cx = e.getContext("2d"));
-    if (!t) return;
-    if (!cn.on || Se) {
-      (cn.drawn && (t.clearRect(0, 0, e.width, e.height), (cn.drawn = !1)), cn.on && Se && xa(!1));
-      return;
-    }
-    let n = innerWidth,
-      s = innerHeight;
-    ((e.width !== n || e.height !== s) && ((e.width = n), (e.height = s)),
-      t.clearRect(0, 0, n, s),
-      (cn.drawn = !0),
-      (cn.t += i));
-    let o = cn.t,
-      r = Le[0].pos,
-      a = Lt.position,
-      c = (d, u, p) => (
-        qh.set(d, u, p).project(Lt),
-        qh.z > 1 || qh.z < -1 ? null : [((qh.x + 1) / 2) * n, ((1 - qh.y) / 2) * s]
-      ),
-      l = (d, u, p, m, E) => {
-        let g = t.createRadialGradient(d, u, 0, d, u, p);
-        (g.addColorStop(0, m),
-          g.addColorStop(1, "rgba(0,0,0,0)"),
-          (t.globalAlpha = E),
-          (t.fillStyle = g),
-          t.beginPath(),
-          t.arc(d, u, p, 0, 6.283),
-          t.fill());
-      };
-    t.globalCompositeOperation = "lighter";
-    let h = fs("nose"),
-      f = 45 + 8 * h;
-    for (let d of cn.digs.slice(0, wE())) {
-      if (d.got || d.p.distanceTo(r) > f) continue;
-      let u = Math.max(4, a.distanceTo(d.p));
-      for (let p = 0; p < 7; p++) {
-        let m = (o * 0.45 + p / 7) % 1,
-          E = c(d.p.x + Math.sin(o * 2 + p) * 0.25 * m, 0.05 + m * 2.2, d.p.z + Math.cos(o * 1.7 + p) * 0.25 * m);
-        E && l(E[0], E[1], ((70 - m * 30) / u) * 6, "rgba(255,206,60,1)", (1 - m) * 0.85);
-      }
-    }
-    for (let d of sC()) {
-      if (d.distanceTo(r) > 40) continue;
-      let u = Math.max(4, a.distanceTo(d));
-      for (let p = 0; p < 4; p++) {
-        let m = (o * 0.3 + p / 4) % 1,
-          E = c(d.x + Math.sin(o + p * 2) * 0.6, 0.8 + m * 2.4, d.z + Math.cos(o + p) * 0.6);
-        E && l(E[0], E[1], (60 / u) * 6, "rgba(255,140,60,1)", (1 - m) * 0.45);
-      }
-    }
-    if (St && !St.done) {
-      let d = c(St.scene.x, 0.4, St.scene.z);
-      (d && l(d[0], d[1], 46 + Math.sin(o * 4) * 6, "rgba(255,255,255,1)", 0.5),
-        St.sus.forEach((u, p) => {
-          let m = u.trail,
-            E = p === St.culprit && St.learned,
-            g = St.learned && !E && fs("det") >= 4 ? 0.35 : 1;
-          ((t.strokeStyle = u.col),
-            (t.lineCap = "round"),
-            (t.lineJoin = "round"),
-            (t.globalAlpha = (E ? 0.55 : 0.32) * g),
-            t.beginPath());
-          let y = !1;
-          for (let b of m) {
-            let w = b.distanceTo(r) < 50 ? c(b.x, 0.15, b.z) : null;
-            if (!w) {
-              y = !1;
-              continue;
-            }
-            ((t.lineWidth = Math.max(3, 60 / Math.max(3, a.distanceTo(b)))),
-              y ? t.lineTo(w[0], w[1]) : (t.moveTo(w[0], w[1]), (y = !0)));
-          }
-          t.stroke();
-          for (let b = 0; b < m.length; b++) {
-            let w = m[b];
-            if (w.distanceTo(r) > 50) continue;
-            let v = c(w.x, 0.18, w.z);
-            if (!v) continue;
-            let _ = Math.max(3, a.distanceTo(w)),
-              S = 0.35 + 0.65 * Math.max(0, Math.sin(b * 0.55 - o * 5));
-            (l(v[0], v[1], Math.max(9, (80 / _) * 6), u.col, (E ? 0.8 : 0.55) * S * g),
-              E &&
-                b % 3 === 0 &&
-                S > 0.5 &&
-                ((t.globalCompositeOperation = "source-over"),
-                (t.globalAlpha = 0.95),
-                (t.font = `${Math.round(Math.max(16, Math.min(30, 260 / _)))}px Mitr,sans-serif`),
-                (t.textAlign = "center"),
-                t.fillText(St.icon, v[0], v[1] - 10),
-                (t.globalCompositeOperation = "lighter")));
-          }
-          let x = c(u.n.pos.x, 2.3, u.n.pos.z);
-          x && u.n.pos.distanceTo(r) < 50 && l(x[0], x[1], 22, u.col, 0.7 + 0.3 * Math.sin(o * 6));
-        }));
-    }
-    if ((mC(t, c, l, o, r, a), (t.globalCompositeOperation = "source-over"), (t.globalAlpha = 1), h >= 3)) {
-      let d = null,
-        u = 1e9;
-      for (let p of cn.digs.slice(0, wE())) {
-        if (p.got) continue;
-        let m = p.p.distanceTo(r);
-        m < u && ((u = m), (d = p.p));
-      }
-      if (d) {
-        let p = r.x - a.x,
-          m = r.z - a.z,
-          E = d.x - r.x,
-          g = d.z - r.z,
-          y = Math.atan2(p * g - m * E, p * E + m * g),
-          x = n / 2,
-          b = s - 110;
-        (t.save(),
-          t.translate(x, b),
-          (t.fillStyle = "rgba(30,20,50,.6)"),
-          t.beginPath(),
-          t.arc(0, 0, 30, 0, 6.283),
-          t.fill(),
-          t.rotate(y),
-          (t.fillStyle = "#ffd23f"),
-          t.beginPath(),
-          t.moveTo(0, -24),
-          t.lineTo(10, 6),
-          t.lineTo(0, 0),
-          t.lineTo(-10, 6),
-          t.closePath(),
-          t.fill(),
-          t.restore(),
-          (t.font = "600 12px Mitr, sans-serif"),
-          (t.textAlign = "center"),
-          (t.fillStyle = "#fff"),
-          t.fillText(`🧭 ${Math.round(u)} ม.`, x, b + 46));
-      }
-    }
-  }
   var St = null,
     C6 = 3,
     rC = ["rgba(255,90,140,1)", "rgba(90,200,255,1)", "rgba(170,120,255,1)"],

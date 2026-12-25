@@ -818,7 +818,7 @@ vObj = position;`,
         uGnd: { value: new Kt(0, 0, 0, 0) },
         uFlopQ: { value: new Kt(0, 0.08, 0, 0) },
         uTube356:{value:new Kt(0,0,0,0)},uTubeT356:{value:new me()},   // v356: ห่วงยาง (จุดกลางในโลก, ความแรง · ความเอียง)
-        uDeck343:{value:new me(0,0)},uSeat345:{value:0},uPair345:{value:0},uNasal344:{value:0},uDoze344:{value:new Kt()},uGround344:{value:new Kt(0,0,0,0)},uNap344:{value:0},uRestMix:{value:0},uRestTime:{value:0},uChin: { value: 0 },
+        uDeck343:{value:new me(0,0)},uSeat345:{value:0},uPov:{value:0},uPair345:{value:0},uNasal344:{value:0},uDoze344:{value:new Kt()},uGround344:{value:new Kt(0,0,0,0)},uNap344:{value:0},uRestMix:{value:0},uRestTime:{value:0},uChin: { value: 0 },
         uHeadT: { value: { x: 0, y: 0 } },
         uGreeting: {value:0}, uArmBones:{value:[new Oe(),new Oe(),new Oe()]},
         uPawLift: { value: new Kt(0, 0, 0, 0) },
@@ -911,7 +911,7 @@ vObj = position;`,
 #ifdef FUR_SHELL
 varying float vFm, vRear;
 #endif
-uniform vec4 uEyeDrop; uniform vec3 uMuzzleInk; uniform float uRecolor, uChow, uNoseY, uNoseZ, uH, uL, uHip, uZF, uZB, uZMid, uTailZ, uTailY, uTailY1, uPat, uShoeOn, uShoeStyle, uDirt, uWet, uWetY, uShellK, uFurDen, uFurFlat; uniform vec3 uDark, uLight, uShirt, uShirt2, uShoe, uNose3, uEyeL, uEyeR; varying float vCav; uniform vec3 uWrk; varying vec3 vPosM; varying float vMouth; varying vec4 vFix; varying float vJawS; float browShV = 0.0;
+uniform float uPov; uniform vec4 uEyeDrop; uniform vec3 uMuzzleInk; uniform float uRecolor, uChow, uNoseY, uNoseZ, uH, uL, uHip, uZF, uZB, uZMid, uTailZ, uTailY, uTailY1, uPat, uShoeOn, uShoeStyle, uDirt, uWet, uWetY, uShellK, uFurDen, uFurFlat; uniform vec3 uDark, uLight, uShirt, uShirt2, uShoe, uNose3, uEyeL, uEyeR; varying float vCav; uniform vec3 uWrk; varying vec3 vPosM; varying float vMouth; varying vec4 vFix; varying float vJawS; float browShV = 0.0;
 uniform float uJaw; uniform vec4 uGarm, uGarmB, uGarmC; uniform vec4 uHatCut, uColN, uHbN; uniform vec3 uHatC, uLidC, uColC, uHbC; uniform float uHatHole, uBlink, uChinK, uChinF; uniform float uHatSec[16];
 vec3 ccsLidE = vec3(0.0); float ccsGarW = 0.0, ccsGarR = 0.88; vec2 ccsGarD = vec2(0.0); vec3 ccsGarS = vec3(0.0);
 uniform vec3 uBelly; uniform float uPhase, uAmp; uniform float uDeco; uniform vec4 uDecoR; uniform sampler2D uDecoTx;   // v323: จังหวะก้าว → รอยพับผ้าขยับตามการเดิน
@@ -1168,6 +1168,7 @@ vec3 ccsBumpN(vec3 sp, vec3 sn, vec2 dH, float fd) {   // v188: ผิวผ้�
           keep = max(keep, lip * (1.0 - smoothstep(0.07, 0.15, l)));
           base = mix(fur, uDark * 0.1 + c0 * 0.4, keep);
         }
+        if (uPov > 0.0 && (vPosM.y > uPov || length(vec2(abs(vPosM.x) - 0.165, vPosM.z - 0.27)) > 0.175 || abs(vPosM.x) < 0.075)) discard;   // v370: มุมสายตาน้อง (รถไฟเหาะ) เห็นขาจริงของตัวเอง ไม่เห็นหัวกับลำตัวบังกล้อง
         if (uRecolor < 0.5 && uChow > 0.5) { float chin2 = muz * (1.0 - smoothstep(-0.15 * uH, -0.118 * uH, mq.y)) * (1.0 - smoothstep(0.06, 0.22, l)) * uChinK; base = mix(base, uLidC * (0.5 + 0.6 * l), chin2 * 0.75); }   // v188: คางขนส้ม ไม่ดำ
         // Original painted sole in bind space, independent of the coat palette.
         if (uChow > .5 && uShoeOn < .5 && vPosM.y < .092*uHip) {

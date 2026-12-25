@@ -65,6 +65,7 @@
     if(night)ccsLightCycle(ride.railFx,time,CCS_RAIL_FX.length,6);
     if(!ride.riding&&!ride.auto)return;
     const finished=ccsAdvanceCoaster(ride,dt);
+    if(ride.auto&&!ride.audio&&!Se&&ride.gate.distanceTo(Le[0].pos)<70)ride.audio=cstOpen(0);
     if(ride.audio)ccsCoasterAudioTick(ride,dt);
     if(ride.guest?.phase==="aboard"){
       const guest=ride.guest;
@@ -77,8 +78,7 @@
     }
     if(!finished)return;
     if(ride.audio){
-      for(const source of ride.audio.sources)source.stop(ride.audio.context.currentTime+.12);
-      ride.audio.gain.gain.setTargetAtTime(0,ride.audio.context.currentTime,.03);
+      cstClose(ride.audio);
       ride.audio=null;
     }
     ride.mixer.setTime(0);
@@ -166,35 +166,15 @@
     ride.mixer.setTime(Math.min(ride.clip.duration-.001,ride.elapsed));
     return ride.distance>=total;
   }
-  function ccsCoasterAudio(){
-    const context=_i();
-    if(!context)return null;
-    const gain=context.createGain();gain.gain.value=0;gain.connect(context.destination);
-    const buffer=context.createBuffer(1,context.sampleRate,context.sampleRate);
-    const wave=buffer.getChannelData(0);
-    for(let i=0;i<wave.length;i++)wave[i]=Math.random()*2-1;
-    const wind=context.createBufferSource(), filter=context.createBiquadFilter();
-    wind.buffer=buffer;wind.loop=true;filter.type="lowpass";filter.frequency.value=390;
-    wind.connect(filter).connect(gain);wind.start();
-    const rail=context.createOscillator(), motor=context.createGain();
-    rail.type="triangle";rail.frequency.value=36;motor.gain.value=.20;
-    rail.connect(motor).connect(gain);rail.start();
-    return {context,gain,filter,rail,sources:[wind,rail],clickTime:0};
-  }
+  // v370: เสียงจริง (21b) — นั่งเองได้ยินเต็ม · ชาวเมืองนั่งอยู่ น้องยืนดูใกล้ ๆ ก็ได้ยินตามระยะ
+  function ccsCoasterAudio(){return cstOpen(1);}
   function ccsCoasterAudioTick(ride,dt){
-    const {context,gain,filter,rail}=ride.audio, now=context.currentTime;
-    ride.vehicle.getWorldPosition(ride.audioPosition);
-    const speed=Math.min(25,ride.audioPosition.distanceTo(ride.lastPosition)/Math.max(.001,dt));
-    const climbing=ride.audioPosition.y>ride.lastPosition.y+.006;
-    ride.lastPosition.copy(ride.audioPosition);
-    gain.gain.setTargetAtTime(.036+speed*.007,now,.08);
-    filter.frequency.setTargetAtTime(380+speed*114,now,.10);
-    rail.frequency.setTargetAtTime(33+speed*5,now,.10);
-    if(now<ride.audio.clickTime)return;
-    ride.audio.clickTime=now+(climbing?.23:Math.max(.07,.43/(1+speed*.11)));
-    const tick=context.createOscillator(), envelope=context.createGain();
-    tick.type="triangle";tick.frequency.setValueAtTime(climbing?580:325,now);
-    tick.frequency.exponentialRampToValueAtTime(92,now+.043);
-    envelope.gain.setValueAtTime(climbing?.055:.035,now);envelope.gain.exponentialRampToValueAtTime(.001,now+.055);
-    tick.connect(envelope).connect(gain);tick.start(now);tick.stop(now+.065);
+    const a=ride.audio, C=ride.course;
+    ride.vehicle.getWorldPosition(ride.audioPosition??=new H());
+    const d=ride.riding?0:ride.audioPosition.distanceTo(Lt.position);
+    const lv=ride.riding?1:Se?0:Math.max(0,1-d/62)**1.6*.8;
+    cstTick(a,ride.speed,{lift:ride.distance>2&&ride.distance<C.lift,brake:C.total-ride.distance<16&&ride.speed>4,lv});
+    if(ride.distance<4){ride.yell=0;return;}
+    if(!ride.yell&&ride.distance>C.drop+1.5){ride.yell=1;cstScream(a,1.2);ride.nx=2.4;}
+    if(ride.yell&&ride.speed>9&&(ride.nx-=dt)<0){ride.nx=2.6+Math.random()*2.6;cstScream(a,.6+Math.random()*.35);}
   }

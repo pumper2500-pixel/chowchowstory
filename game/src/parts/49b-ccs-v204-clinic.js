@@ -230,6 +230,7 @@
   }
   // ปุ่มเหลืองในคลินิก
   function ccsClinicAction(d) {
+    if (ccsInClinic() && ccsExam?.vet) return ["⏩ ข้าม", vetSkip];
     if (!ccsInClinic() || ccsExam) return null;
     let C = ccsClinic;
     let wa = ccsWaitAction(d);
@@ -243,6 +244,7 @@
     let C = ccsClinic,
       d = Le[0];
     if (!C || !d?.rig || ccsExam) return;
+    if (ccsSafe(vetStart)) return;   // v370: คุณหมอเดินมาตรวจจริง
     (qs?.(), (ccsExam = { t: 0, dur: 7.2, at: C.table.clone(), back: C.tableFront.clone(), step: -1, kg: ccsDogKg() }), Io(d.rig, "none"), ke("pop"));
   }
   var CCS_EXAM_STEPS = [
@@ -293,17 +295,19 @@
     (c0.set(0, 0, 0), (Ed = !1));
     let up = Math.min(1, x.t / 0.45),
       jy = x.t < x.dur ? x.at.y * (up < 1 ? Math.sin((up * Math.PI) / 2) : 1) + (up < 1 ? Math.sin(up * Math.PI) * 0.35 : 0) : 0,
-      yw = Math.atan2(1.6, 2.4);
+      yw = x.vet ? VET.DY : Math.atan2(1.6, 2.4);
     if (x.t < x.dur) {
       (d.pos.set(x.at.x, 0, x.at.z), (j.jy = jy), (j.vy = 0), (d.dir = yw), (d.rig.yaw = yw), (d.spd = 0));
-      x.t > 0.5 && !x.sat && ((x.sat = 1), ccsActPose("sit", x.dur - 0.5), ke("pop"));
-      for (let k = 0; k < CCS_EXAM_STEPS.length; k++) {
+      x.t > 0.5 && !x.sat && ((x.sat = 1), x.vet ? Io(d.rig, "none") : ccsActPose("sit", x.dur - 0.5), ke("pop"));
+      if (x.vet) ccsSafe(vetTick, e); else for (let k = 0; k < CCS_EXAM_STEPS.length; k++) {
         let [t0, msg, snd] = CCS_EXAM_STEPS[k];
         x.t >= t0 && x.step < k && ((x.step = k), rt(msg, d.pos.clone().setY(1.9), "cool"), ke(snd));
       }
       x.step >= 0 && x.step < 1 && x.t % 0.75 < e && ke("heart");
     } else {
+      const vm = x.vet ? x.mode : null; x.vet && ccsSafe(vetEnd);
       ((j.jy = 0), d.pos.copy(x.back), Io(d.rig, "none"), (ccsExam = null));
+      if (vm === "shot") return void (ccsSparkle?.(d.pos, 14), ke("sparkle"), ccsDogSay?.("happy"), ccsVaccStamp("💉 วัคซีน"));
       let first = z.examDay !== z.day;
       first && ((z.examDay = z.day), (z.vetBook = (z.vetBook ?? 0) + 1), (z.energy = Math.min(100, (z.energy ?? 0) + 20)), (z.clean = Math.min(100, (z.clean ?? 100) + 5)));
       let si = first ? ccsVaccStamp("🩺 ตรวจสุขภาพ", !1) : -1;   // v205: ตรวจครั้งแรกของวัน = ได้ตราประทับในสมุดวัคซีน
@@ -334,6 +338,7 @@
   function ccsExamCam(e) {
     let x = ccsExam;
     if (!x) return !1;
+    if (x.vet) return vetCam(x, e);
     let a = x.at;
     ((x.cam ??= new H(a.x + 1.6, 1.95, a.z + 2.4)), Lt.position.copy(x.cam), Lt.lookAt(a.x - 0.2, 1.0, a.z - 0.1));
     return !0;
@@ -361,6 +366,7 @@
     if (z.vaccDay === z.day) return void De("💉 วันนี้ฉีดวัคซีนไปแล้ว พรุ่งนี้มาใหม่นะ (คืนเงินให้แล้ว)", 2400), (z.money += 60);
     z.vaccDay = z.day;
     let d = Le[0];
+    if (ccsInClinic() && ccsSafe(vetStart, "shot")) return;
     (ccsActPose("sit", 2.2), rt("💉 ฉีดวัคซีนเรียบร้อย ไม่เจ็บเลย เก่งมาก!", d.pos.clone().setY(1.5), "cool"), ke("heart"));
     setTimeout(() => ccsVaccStamp("💉 วัคซีน"), 700);
   }

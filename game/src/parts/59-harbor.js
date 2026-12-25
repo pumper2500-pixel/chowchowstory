@@ -391,7 +391,7 @@
       harbor.notes.forEach((rig,i)=>{
         if(!rig.root.visible)return;
         Qi(rig,dt,0,0);
-        if(rig.selW&&Le[0]&&Le[0].pos.distanceTo(harbor.base)<42)ccsSafe(()=>rig.selW(rig,dt,time));   // v357: ท่าทำงานของคนขาย
+        if(rig.selW&&Le[0]&&Le[0].pos.distanceTo(harbor.base)<42)ccsSafe(()=>svHook(rig)||rig.selW(rig,svRate(rig,dt),time));   // v357: ท่าทำงานของคนขาย
         if(i>=2&&i<6){
           rig.root.position.y=.19;
           if(!rig.bones)rig.root.rotation.z=.035*Math.sin(time*3.5+i);

@@ -1082,6 +1082,8 @@
     if (ccsCoaster?.riding) return nt("🎢 กำลังนั่งรถไฟเหาะ…", null, !0);
     if (ccsCoaster && !Se && e.distanceTo(ccsCoaster.gate)<2.3) return ccsCoaster.auto ? nt("🎢 รอรถกลับสถานี",null,!0) : nt("🎢 ขึ้นรถไฟเหาะ 50💰", ccsCoasterStart);
     if (ccsHowl && !Se && !ccsRide && e.distanceTo(ccsHowl.gate) < 2.2) return nt("🎢 ขึ้น SKY HOWL รถไฟเหาะห้อยขา " + RC_PRICE + "💰", rcBuy);
+    if (SV.on) return nt("⏩ ข้าม", svSkip);
+    if (ccsBath?.spa) return nt("⏩ ข้าม", spaSkip);
     if (ccsBath?.ons) return nt("🐾 ขึ้นจากอ่าง", onsStop);
     if (ccsRide) return nt(ccsRide.k >= 0 ? "🎡 กำลังชมวิว… [[look]] หมุน · [[zoom]] ซูม" : "🎡 กำลังขึ้นกระเช้า…", null, !0);
     if (ccsFW && !Se && e.distanceTo(ccsFW.gate) < 2.2)

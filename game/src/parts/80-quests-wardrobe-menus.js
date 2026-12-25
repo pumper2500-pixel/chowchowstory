@@ -119,28 +119,6 @@
     }
     gi.bq && gi.bq.s === 3 && !Pn.trail.length && ob();
   }
-  function mC(i, e, t, n, s, o) {
-    !gi.bq ||
-      gi.bq.done ||
-      gi.bq.s !== 3 ||
-      (Pn.trail.length || ob(),
-      Pn.trail.forEach((r, a) => {
-        if (r.distanceTo(s) > 50) return;
-        let c = e(r.x, 0.18, r.z);
-        if (!c) return;
-        let l = Math.max(3, o.distanceTo(r)),
-          h = 0.35 + 0.65 * Math.max(0, Math.sin(a * 0.5 - n * 4.5));
-        (t(c[0], c[1], Math.max(9, (85 / l) * 6), "rgba(255,170,70,1)", 0.75 * h),
-          a % 4 === 0 &&
-            h > 0.6 &&
-            ((i.globalCompositeOperation = "source-over"),
-            (i.globalAlpha = 0.95),
-            (i.font = `${Math.round(Math.max(14, Math.min(28, 240 / l)))}px Mitr,sans-serif`),
-            (i.textAlign = "center"),
-            i.fillText("🍞", c[0], c[1] - 8),
-            (i.globalCompositeOperation = "lighter")));
-      }));
-  }
   function Z4(i) {
     let e = gi.bq;
     if (!e || e.done) return !1;
@@ -192,7 +170,7 @@
               Ai("sniff"),
               Up(
                 3,
-                "👃 เจอกลิ่นเศษขนมปัง 🍞 เป็นทาง \xB7 ตามจุดสีส้มไป แล้วขุดตรงที่กลิ่นแรงที่สุด",
+                "👃 เจอกลิ่นเศษขนมปัง 🍞 เป็นทาง \xB7 ตามควันสีส้มไป แล้วขุดตรงที่กลิ่นแรงที่สุด",
               ));
           },
         ),

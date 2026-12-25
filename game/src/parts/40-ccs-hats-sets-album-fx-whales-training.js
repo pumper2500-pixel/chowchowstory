@@ -90,6 +90,7 @@
   // v213: ฟองลอยบนน้ำรอบตัว ไม่บังหน้า
   function ccsBathStart() {
     if (!uE || !Se || Se.id !== "groom") return !1;
+    if (ccsSafe(spaStart)) return !0;   // v370: ช่างอาบน้ำเสริมสวยให้จริง
     let i = new H();
     uE.getWorldPosition(i);
     let e = [];
@@ -102,6 +103,7 @@
   function ccsBathTick(i) {
     let e = ccsBath;
     if (!e) return;
+    if (e.spa) return void ccsSafe(spaTick, i);
     if (e.ons) return onsTick(i);   // v357: แช่ออนเซ็น
     let t = Le[0];
     ((e.t += i), c0.set(0, 0, 0), (Ed = !1));

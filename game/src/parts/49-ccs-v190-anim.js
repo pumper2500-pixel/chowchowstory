@@ -551,6 +551,7 @@
   }
   // v351: ของที่น้องคาบ/วางกิน ใช้โมเดลไฟล์เดียวกับที่โชว์ในร้าน (เดิมหน้าร้านสวยแต่ตอนคาบยังเรียกโมเดลเก่าที่ปั้นจากโค้ด)
   function ccsShopModel(k) {
+    if (k === "st:popcorn") return cinTub(1);   // v370: ถังป๊อปคอร์นหน้าโรงหนัง
     if (CCS_FRESH351[k]) return ccsFresh351(k);
     const n = CCS_BZ_GLB[k], c = n && ccsBzGlbC.get(n);
     if (!c?.scene) return null;
@@ -571,7 +572,7 @@
   const CCS_CAN_RIM = .505;
   function ccsGripOf(k) {
     if (/^(dk:(soda|cola|milk|cereal|coffee|juice)|water|snack|sardine|dk:sardine)$/.test(k)) return "lay";
-    if (/^(dk:(salmonpk|beefcube|hamburg|beefpot|panbeef|cake|shabu|porkpk|chkpk|wholechk|melonpan)|st:(เรือ|ข้าวอบ|น้ำ|มะม่วงปั่น|มะพร้าวปั่น))/.test(k)) return "up";
+    if (/^(dk:(salmonpk|beefcube|hamburg|beefpot|panbeef|cake|shabu|porkpk|chkpk|wholechk|melonpan)|st:(popcorn|เรือ|ข้าวอบ|น้ำ|มะม่วงปั่น|มะพร้าวปั่น))/.test(k)) return "up";
     return "";
   }
   function ccsItemSrc(k, ex) {
@@ -600,6 +601,7 @@
     let kind = ccsItemKind(k),
       r = Le[0]?.rig;
     if (!kind || !r?.chowF) return !1;
+    if (svTry(k, l, ex)) return !0;   // v370: ให้เห็นคนขายทำก่อน แล้วค่อยรับของ
     let pl = k.startsWith("plush:"),
       p = ccsPack();
     let jb = typeof ccsJobHas == "function" && ccsJobHas();   // v216: คาบงานอยู่ → ของใหม่เก็บเข้าเป้แทน
