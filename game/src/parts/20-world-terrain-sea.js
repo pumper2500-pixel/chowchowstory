@@ -1025,13 +1025,13 @@ vec4 ripS(vec2 xz){
     seabed.receiveShadow = true;
     scene.add(seabed);
 
-    const shells = new bt({ color: 16773600 }), pebbles = new bt({ color: 15895658 });
+    const shells = new bt({ color: 16773600 }), star = bchStarGeo(), pebbles = [0xe8703a, 0xd9525a, 0xf0a04a].map((c) => new X({ color: c, roughness: .82, vertexColors: !0 }));
     for (let index = 0; index < 40; index++) {
       const x = (Math.random() - 0.5) * 180, z = Rt - 7 + Math.random() * 6;
       const item = index % 3 === 0
-        ? new R(new re(0.16, 0.16, 0.03, 5), pebbles)
+        ? new R(star, pebbles[index / 3 % 3])   // v366: ดาวทะเลจริง (เดิมเป็นแผ่นห้าเหลี่ยม)
         : new R(new we(0.08, 6, 4, 0, Math.PI * 2, 0, Math.PI / 2), shells);
-      item.position.set(x,Lc(z)+0.045,z);
+      item.position.set(x,Lc(z)+(index % 3 ? 0.045 : 0.012),z);
       item.rotation.y = Math.random() * 6;
       scene.add(item);
     }

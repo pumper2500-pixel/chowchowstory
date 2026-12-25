@@ -435,21 +435,13 @@
         x
       );
     };
-    (l("b_sofa_big", -2.9, ao, 1.62, 0, void 0, [1, 0.36]),
-      l("b_table", -2.9, ao, 2.65, 0, void 0, [0.65, 0.22]),
-      l("b_sofa_small", 3.95, ao, -1.6, -Math.PI / 2, void 0, [0.38, 0.38]));
+    ccsSafe(() => { bchPatio(i - 2.9, ao, e + 1.62, 0); bchPatio(i + 3.95, ao, e - 1.6, -Math.PI / 2, 1); });   // v366
     {
       let d = l("b_seagull", 4.72, ao + 0.95, 3.4, -0.6, 0.45);
       d && (d.position.y = mE(d.position.x, d.position.z));
     }
-    (l("b_sunbed", -3.2, 0, 10.6, 0, void 0, [0.38, 1]),
-      l("b_sunbed", -1.1, 0, 10.6, 0, void 0, [0.38, 1]),
-      l("b_umbrella", -2.15, 0, 10, 0, void 0, [0.12, 0.12]),
-      l("b_sunbed_table", -2.15, 0, 11.9, 0, void 0, [0.26, 0.26]),
-      l("b_pineapple", -2.15, 0.33, 11.9, 0),
-      l("b_coolbox", 0.3, 0, 10.6, 0, void 0, [0.3, 0.2]),
-      l("b_towel", 2.2, 0.01, 11, 0),
-      l("b_flipflops", 2.2, 0, 12.6, 0),
+    ccsSafe(() => bchPlace("sun2", i - 2.15, e + 10.4));   // v366: ชุดอาบแดดใหม่ + คบไฟ
+    (l("b_coolbox", 0.3, 0, 10.6, 0, void 0, [0.3, 0.2]),
       l("b_campfire", 6.4, 0, 10.4, 0, void 0, [0.34, 0.34]),
       l("b_cabin", -15.5, 0, 6.6, Math.PI, void 0, [1.6, 1.55]),
       l("b_bike", -5.3, 0, -2.4, Math.PI / 2));

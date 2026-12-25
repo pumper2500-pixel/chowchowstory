@@ -86,7 +86,7 @@
     for(const x of [-17.65,-5.4]){
       const z=64.62;
       // v325: โต๊ะปิกนิกไม้จริงกับร่มผ้าโค้ง (แทนกล่องเหลี่ยม) · ที่นั่ง 4 ที่ตรงเดิม
-      ccsPicnicSet(g,x,z,x<-10?red:sage);
+      ccsSafe(()=>bchPicnic(x,z,x<-10?0:1));   // v366: ชุดโต๊ะใหม่ ร่มผ้าใบ คบไฟ
       for(const s of [-1,1])for(const d of [-1,1])ua.push({p:new H(x+d*.55,0,z+s*.95),front:new H(x+d*.55,0,z+s*1.92),yaw:s>0?Math.PI:0,who:null,market:true});
       solid(x,z,1.18,1.18);
     }

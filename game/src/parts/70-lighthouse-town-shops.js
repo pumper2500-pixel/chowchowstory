@@ -1,37 +1,6 @@
   var E6 = -Math.PI / 2;
   function MA() {
-    if (!ze("k_umbrella")) return;
-    let i = (t, n, s, o, r, a, c = 0) => {
-      if (!ze(t)) return null;
-      let l = je(t, r);
-      return (
-        l.position.set(n, 0.01 + c, s),
-        (l.rotation.y = o),
-        l.traverse((h) => {
-          ((h.castShadow = !0), (h.receiveShadow = !0));
-        }),
-        K.add(l),
-        a && pt.push({ x: n, z: s, hw: a[0], hd: a[1] }),
-        l
-      );
-    };
-    [-138, -122, -68, -50, -28, 18, 34, 58, 92, 118, 136].forEach((t, n) => {
-      let s = Rt - 5.2 - (n % 3) * 0.7,
-        o = Math.sin(n * 12.9898) * 0.5 + 0.5;
-      if(i("k_umbrella", t, s, o * 6, 4.4, [0.18, 0.18]))ccsBeachShelters.push({x:t,z:s});
-      (
-        i("k_chair", t - 1, s + 0.4, E6, 2, [0.4, 0.95]),
-        n % 2 === 0 && i("k_chair", t + 1.1, s + 0.4, E6, 2, [0.4, 0.95]),
-        n % 3 === 0 && i("k_surf", t + 2.6, s - 1, 0.4 + o, 2.1, [0.15, 0.15], -0.25),
-        n % 3 === 1 && i("k_ring", t + 2.2, s + 0.6, o * 3, 0.85),
-        n % 4 === 2 && i("b_towel2", t + 2.4, s + 1.6, o, void 0, void 0, 0.01),
-        [0,1,2].forEach(index=>{
-          const shell=ccsScallop(.105+index*.015,[0xe4ab8c,0xffe0b8,0xcf9daa][index]);
-          shell.position.set(t+(index-1)*.34,.035,s+2.6+index*.24);
-          shell.rotation.y=o*6+index*2;
-          K.add(shell);
-        }));
-    });
+    return void ccsSafe(bchBuild);   // v366: ที่นั่งชายหาดใหม่ทุกจุด (64a)
   }
   // v81: ประภาคารบนเกาะเล็กกลางทะเล (โมเดล Lighthouse) · ลำแสงหมุนตอนกลางคืน
   // v272: ฐานเกาะประภาคารส่วนที่จมน้ำ ค่อยๆ กลืนเป็นสีพื้นทรายใต้ทะเล (ไม่เห็นเป็นแท่งฐานชัดๆ)
@@ -2773,7 +2742,7 @@
       ccsSafe(ccsRipFeed, Math.min(0.05, e), t),
       sE?.update(e, Le[0]?.pos ?? new H(), !Se),
       oi.update(t),
-      ccsSafe(ftnTick, t, e), ccsSafe(frmTick, t, e), ccsSafe(glfTick, t, e), ccsSafe(alyTick, t, e), ccsSafe(cmpTick, t, e));
+      ccsSafe(ftnTick, t, e), ccsSafe(frmTick, t, e), ccsSafe(glfTick, t, e), ccsSafe(alyTick, t, e), ccsSafe(cmpTick, t, e), ccsSafe(bchTick, t));
     for (let s of I4) s.update(t);
     (ccsSafe(ccsV217Tick, Math.min(0.05, e), t), ccsSafe(ccsWorldTick, Math.min(0.05, e), t));   // v217
     if ((AA(t), Lk(t), !Bp && j.started)) {
