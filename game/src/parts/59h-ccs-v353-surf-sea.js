@@ -383,7 +383,7 @@
   }
   function seaInput(A) {
     const K1 = (k) => A.keys.has(k); let x = (K1("arrowright") ? 1 : 0) - (K1("arrowleft") ? 1 : 0), y = (K1("arrowup") ? 1 : 0) - (K1("arrowdown") ? 1 : 0), j1 = K1(" ");
-    const gp = Array.from(navigator.getGamepads?.() ?? []).find((p) => p && p.connected); if (gp) { const ax = gp.axes[0] ?? 0, ay = gp.axes[1] ?? 0, b = (i) => !!gp.buttons[i]?.pressed; if (Math.abs(ax) > .16) x += ax; if (Math.abs(ay) > .16) y -= ay; if (b(14)) x--; if (b(15)) x++; if (b(12) || b(7)) y++; if (b(13) || b(6)) y--; if (b(0)) { j1 = !0; if (!A.padA) A.press[" "] = 1; } A.padA = b(0); if (b(3) && !A.padY) A.flip(); A.padY = b(3); }
+    const gp = Array.from(navigator.getGamepads?.() ?? []).find((p) => p && p.connected); if (gp) { const ax = gp.axes[0] ?? 0, ay = gp.axes[1] ?? 0, b = (i) => !!gp.buttons[i]?.pressed; if (A.padA === void 0) { A.padA = b(0); A.padY = b(3); } if (Math.abs(ax) > .16) x += ax; if (Math.abs(ay) > .16) y -= ay; if (b(14)) x--; if (b(15)) x++; if (b(12) || b(7)) y++; if (b(13) || b(6)) y--; if (b(0)) { j1 = !0; if (!A.padA) A.press[" "] = 1; } A.padA = b(0); if (b(3) && !A.padY) A.flip(); A.padY = b(3); }
     if (A.usePtr && A.down && performance.now() - (A.tap || 0) > 120) { x += Math.max(-1, Math.min(1, A.cur.x * 1.7)); y += Math.max(-1, Math.min(1, (A.cur.y + .15) * 2)); }
     if (A.front) x = -x; const cl = (v) => Math.max(-1, Math.min(1, v)); return [cl(x), cl(y), j1];
   }

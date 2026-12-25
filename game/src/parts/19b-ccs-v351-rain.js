@@ -41,7 +41,7 @@
         #ifdef WETH
         { // v352: แผนที่บังฝนแบบเกลี่ย (ค่าเฉลี่ย+ความแปรปรวนของความสูง) → ขอบเปียก/แห้งไล่นุ่มและไม่เป็นเส้นตรง
           vec2 wq=(wP.xz+wN.xz*.42-ccsHb.xy)/ccsHb.z;float we=max(abs(wq.x),abs(wq.y));
-          if(ccsHb.w>.5&&we<.49){vec2 m=textureLod(ccsHt,vec2(wq.x,-wq.y)+.5,0.).rg;float dy=max(0.,m.x-wP.y/16.-.022),va=max(m.y-m.x*m.x,.00012);
+          if(ccsHb.w>.5&&we<.49){vec2 m=textureLod(ccsHt,vec2(-wq.x,wq.y)+.5,0.).rg;float dy=max(0.,m.x-wP.y/16.-.022),va=max(m.y-m.x*m.x,.00012);
             float pe=va/(va+dy*dy)+(wzT(wP.xz*.21,2.).a-.5)*.22*step(.0001,dy);wex=mix(smoothstep(.12,.88,pe),1.,smoothstep(.42,.49,we));}
         }
         #endif
@@ -146,11 +146,12 @@
     ccsHb.x = M.px; ccsHb.y = M.pz; ccsHb.w = 1;
   }
   function ccsMakeCoastalRain(scene) {
+    // v364: กล้องแผนที่มองลงมา ภาพกลับซ้าย-ขวา → ต้องอ่านที่ (1-x, z) · เดิมอ่านกลับด้าน 180° ฝนเลยหายไปฝั่งตรงข้ามตึก/ต้นไม้
     const U = { clock: { value: 0 }, amt: { value: 0 }, cam: { value: new H() }, sky: { value: new ae() }, wind: { value: new me() }, px: { value: .001 }, ht: ccsRainMap.u, hb: { value: ccsHb } },
       HT = `uniform sampler2D ht;uniform vec4 hb;uniform float clock,amt,px;uniform vec3 cam,sky;uniform vec2 wind;attribute vec4 sd;varying vec2 v;varying vec4 k;
         float hh(float n){return fract(sin(n)*43758.5453);}
         // ความสูงพื้นผิวบนสุด ณ จุดนั้น (ทะเล = ระดับน้ำ)
-        float top(vec2 p){vec2 u=(p-hb.xy)/hb.z+.5;if(hb.w<.5||max(abs(u.x-.5),abs(u.y-.5))>.495)return 0.;return max(textureLod(ht,vec2(u.x,1.-u.y),0.).r,-.1);}`,
+        float top(vec2 p){vec2 u=(p-hb.xy)/hb.z+.5;if(hb.w<.5||max(abs(u.x-.5),abs(u.y-.5))>.495)return 0.;return max(textureLod(ht,vec2(1.-u.x,u.y),0.).r,-.1);}`,
       quad = (n, vs, fs, ord, add) => {
         const g = new zu(); g.setAttribute("position", new Fe([-1, 0, 0, 1, 0, 0, 1, 1, 0, -1, 1, 0], 3)); g.setIndex([0, 1, 2, 0, 2, 3]);
         const s = new Float32Array(n * 4); for (let i = 0; i < s.length; i++) s[i] = Math.random(); g.setAttribute("sd", new eo(s, 4)); g.instanceCount = n;
@@ -162,10 +163,10 @@
         float sp=6.8+2.6*hh(sd.x*91.);vec3 o=vec3(cam.x,cam.y+Hy*.12,cam.z);vec3 vel=vec3(wind.x*.36,-sp,wind.y*.36);
         vec3 p=vec3(sd.x*B,sd.y*Hy,sd.z*B)+vel*clock;p=mod(p-o+vec3(B,Hy,B)*.5,vec3(B,Hy,B))-vec3(B,Hy,B)*.5+o;
         vec3 V=cam-p;float d=length(V);V/=d;
-        float len=(cls<.5?.030:cls<1.5?.085:.26)*(.75+.6*hh(sd.y*37.)),wd=cls<.5?.0042:cls<1.5?.0030:.0042;
+        float len=(cls<.5?.032:cls<1.5?.15:.44)*(.75+.6*hh(sd.y*37.)),wd=cls<.5?.0044:cls<1.5?.0046:.0085;
         float w=max(wd,d*px*(cls<1.5?.62:.75));vec3 ax=normalize(vel),sx=normalize(cross(ax,V));
         vec3 q=p+sx*position.x*w-ax*(position.y-.5)*len*2.;
-        float a=(cls<.5?.85:cls<1.5?.34:.15)*min(1.,wd/w*1.5)*smoothstep(.35,.9,d)*(1.-smoothstep(B*.36,B*.5,d))*step(sd.x*.0+hh(sd.z*77.+sd.w),.25+.75*amt)*smoothstep(0.,.15,amt);
+        float a=(cls<.5?.9:cls<1.5?.50:.30)*min(1.,wd/w*1.5)*smoothstep(.35,.9,d)*(1.-smoothstep(B*.36,B*.5,d))*step(sd.x*.0+hh(sd.z*77.+sd.w),.25+.75*amt)*smoothstep(0.,.15,amt);
         a*=step(top(p.xz)-.05,p.y);
         v=vec2(position.x,position.y);k=vec4(sky,a);if(cls<.5)k.a=-a;
         gl_Position=a<.004?vec4(2.,2.,2.,1.):projectionMatrix*viewMatrix*vec4(q,1.);}`,
@@ -174,7 +175,7 @@
           vec2 q=vec2(x,(v.y-.5)*2.);float w=1.-.35*max(q.y,0.);float r=length(vec2(q.x/w,q.y));float m=smoothstep(1.,.72,r);
           float rim=smoothstep(.45,.95,r)*m,sp=smoothstep(.26,.05,length(q-vec2(-.32,.38)));
           vec3 c=k.rgb*(.55+.75*smoothstep(.5,-.9,q.y))+rim*.10+sp*.8;gl_FragColor=vec4(c,m*a*(.30+.45*rim+.6*sp+.15));
-        }else{float e=exp(-x*x*3.2)*smoothstep(0.,.35,v.y)*smoothstep(1.,.45,v.y);gl_FragColor=vec4(k.rgb*1.06,e*a);}
+        }else{float e=exp(-x*x*3.2)*smoothstep(0.,.35,v.y)*smoothstep(1.,.45,v.y);gl_FragColor=vec4(k.rgb*1.12+.05,e*a);}
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
       }`, 8);

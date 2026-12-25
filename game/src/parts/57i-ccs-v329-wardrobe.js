@@ -174,7 +174,7 @@
         <span class="w9cl"><b>${l}</b><small>${k ? _n[k].name : inc ? "รวมในชุด" : "ว่าง"}</small></span>
         ${k ? `<button class="w9x" data-w9off="${s}" title="ถอด">✕</button>` : ""}</div>`;
     }).join("");
-    let ring = z.fair?.ring?.on ? `<div class="w9chip has" data-w9go="fair"><span class="w9ci"><img class="w9img" src="${ccsUiPic("fair_ring")}" alt=""></span><span class="w9cl"><b>ห่วงยาง</b><small>ห่วงยางเรืองแสง</small></span><button class="w9x" data-w9ring="1" title="ถอด">✕</button></div>` : "";
+    let ring = z.fair?.ring?.on ? `<div class="w9chip has" data-w9go="fair"><span class="w9ci"><img class="w9img" src="${ccsUiPic("fair_ring")}" alt=""></span><span class="w9cl"><b>ห่วงยาง</b><small>ห่วงยาง RGB</small></span><button class="w9x" data-w9ring="1" title="ถอด">✕</button></div>` : "";
     return `<div class="w9wear"><div class="w9wh"><b>กำลังใส่</b><button class="w9all" data-w9clear="1">ถอดทั้งหมด</button></div><div class="w9chips">${chips}${ring}</div></div>`;
   }
   // v340: ปรับไฟ RGB แยกเป็นแท็บของตัวเอง (เดิมแผงไฟต่อท้ายรายการหมวก/เสื้อ/ปลอกคอ → เลื่อนลงมาแล้วซ้อนกับรายการ
@@ -183,7 +183,7 @@
     let own = typeof ccsOwnWear == "function" ? ccsOwnWear() : [], has = (k) => (typeof WA != "undefined" && WA) || z.fair?.[k], g = [];
     (own.includes("cc:Hat_RGB_Gamer") || own.includes("dw:rgb_gamer")) && g.push(["gamer", "ชุดเกมเมอร์ RGB", "หมวก + เสื้อเกมเมอร์ ใช้ไฟชุดเดียวกัน", "wearrgb:gamer", ccsWearPic(own.includes("cc:Hat_RGB_Gamer") ? "cc:Hat_RGB_Gamer" : "dw:rgb_gamer")]);
     has("collar") && g.push(["collar", "ปลอกคอ RGB", "ปลอกคอไฟจากงานวัด", "wearrgb:collar", ccsUiPic("fair_collar")]);
-    has("ring") && g.push(["ring", "ห่วงยางเรืองแสง", "ห่วงยางไฟจากงานวัด", "fair:ring", ccsUiPic("fair_ring")]);
+    has("ring") && g.push(["ring", "ห่วงยาง RGB", "ปรับไฟห่วงยางตอนเล่นน้ำ", "fair:ring", ccsUiPic("fair_ring")]);
     return g;
   }
   function ccsW329Tabs() { return ccsW329RgbGroups().length ? [...CCS_W329_TABS, ["rgb", "💡 ไฟ RGB"]] : CCS_W329_TABS; }

@@ -340,11 +340,14 @@
     u.fairLook = on;
   }
   function fairRingTick(tube, time) {
-    const on = fairOn("ring");
-    if (!!tube.userData.fairLook !== on) fairRingLook(tube, on);
-    if (!on || !tube.visible) return;
-    const P = fairPrizeCache.ring;
+    if (!tube.userData.fairLook) fairRingLook(tube, !0);   // v364: ห่วงยางมีแบบเดียว ไฟ RGB ติดเสมอ
+    const P = fairPrizeCache.ring, L = fairRingTick.l;
+    if (!tube.visible) { L && (L.intensity = 0); return; }
     fairRingFx(P, time);
+    // v364: แสงจากห่วงส่องตัวน้องและผิวน้ำจริง (ใช้ดวงไฟหมุนเวียน ไม่เพิ่มภาระ)
+    if (!L) { if (g1?.adopt) { const l = fairRingTick.l = new En(0xffffff, 0, 4.6, 1.3); K.add(l); g1.adopt(l, K); } return; }
+    const B = P.blr, N = B.length / 3, night = 1 - h0.daylight.value; let x = 0, y = 0, w = 0; for (let i = 0; i < N; i++) { x += B[i * 3]; y += B[i * 3 + 1]; w += B[i * 3 + 2]; }
+    const m = Math.max(x, y, w, .001); L.color.setRGB(.25 + .75 * x / m, .25 + .75 * y / m, .25 + .75 * w / m); L.intensity = 7 * night; const q = Le[0]?.rig.yaw ?? 0; L.position.copy(tube.position); L.position.x += Math.sin(q) * .95; L.position.z += Math.cos(q) * .95; L.position.y += .85;
   }
   // v329: ไฟ RGB 10 แบบบนห่วงยาง (ตามที่เลือกในตู้เสื้อผ้า)
   function fairRingFx(P, time) {
@@ -372,5 +375,8 @@
   var RING_W = [.02, .045, .08, .12, .155, .16, .155, .12, .08, .045, .02];
   function fairRingDemo() {
     const P = fairRingParts(), g = new J(), m = new R(P.geo, P.mat);
-    m.add(P.extra.clone()); g.add(m); return g;
+    m.add(P.extra.clone()); g.add(m);
+    // v364: จอพรีวิว/รูปในเมนูต้องมีไฟด้วย (เดิมคำนวณไฟเฉพาะตอนห่วงอยู่ในทะเล พรีวิวเลยดำ)
+    const tick = () => { const t = performance.now(); if (t - (P.tk ?? 0) > 15) { P.tk = t; fairRingFx(P, t / 1e3); P.lit.value = 1.35; } };
+    tick(); m.onBeforeRender = tick; return g;
   }

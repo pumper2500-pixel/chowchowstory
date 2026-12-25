@@ -1919,7 +1919,7 @@
     [/^st:สะโพกไก่/, () => ccsM("food_thigh")],
     [/^st:ปีก/, () => ccsM("food_wing")],
     [/^st:ตับไก่/, ccsSkewer],
-    [/^st:ข้าวอบไก่/, () => ccsM("food_rice")],
+    [/^st:ข้าวอบไก่/, () => ccsRiceDish(.33)],
     [/^st:อกไก่/, ccsBreastModel],
     [/^st:เรือซาชิมิ/, () => ccsM("sashimi_boat")],
     [/^st:ปลาทู/, () => ccsFishModel("mackerel")],

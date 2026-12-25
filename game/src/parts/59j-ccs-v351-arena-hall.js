@@ -378,7 +378,7 @@
   }
   function arPad(A) {   // จอยเกม → ปุ่มชุดเดียวกับแป้นพิมพ์
     const gp = Array.from(navigator.getGamepads?.() ?? []).find((p) => p && p.connected), b = (i) => !!gp?.buttons[i]?.pressed, st = gp ? { arrowleft: b(14) || gp.axes[0] < -.5, arrowright: b(15) || gp.axes[0] > .5, arrowup: b(12) || gp.axes[1] < -.5 || b(7) || b(5), arrowdown: b(13) || gp.axes[1] > .5 || b(6) || b(4), " ": b(0), y: b(3) } : {};
-    const pv = A.pv ??= {}; for (const k in st) { if (st[k] && !pv[k]) { if (k === "y") A.flip(); else A.press[k] = 1; } pv[k] = st[k]; } A.pad = st;
+    const pv = A.padSt ??= { ...st }; for (const k in st) { if (st[k] && !pv[k]) { if (k === "y") A.flip(); else A.press[k] = 1; } pv[k] = st[k]; } A.pad = st;
   }
   const arHeld = (A, k) => A.keys.has(k) || !!A.pad?.[k];
   // สุ่มคู่แข่ง

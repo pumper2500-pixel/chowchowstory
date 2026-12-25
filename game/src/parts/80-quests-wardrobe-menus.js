@@ -2600,6 +2600,8 @@
     } catch (n) {
       console.warn("inst", n);
     }
+    // v364: ผิวที่ทับระนาบเดียวกันเป๊ะ = กระพริบ → แยกห่างกัน ~2 มม. ก่อนรวมชิ้น
+    { const t0 = performance.now(); let c = 0; for (const n of [...K.children]) { if (!n.isGroup || n.userData.ccsPeople || performance.now() - t0 > 900) continue; try { c += ccsNudge(n) | 0; } catch (e) { console.warn("nudge", e); } } window.__ccsNudge = [c, performance.now() - t0 | 0]; }
     for (let n of [...K.children]) n.userData.prop && (t += oo(n, n.userData.prop !== "shop"));
     t += oo(oi.ship, !0);
     for (let n of gl) t += oo(n.c.group);

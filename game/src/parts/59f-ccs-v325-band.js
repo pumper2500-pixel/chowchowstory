@@ -576,11 +576,11 @@
       const fl351 = k >= 2 && k < 5 && ccsBandIM(Math.floor(p / 8), 4) === 3 && ccsBandIM(p, 8) >= 3.4;
       ccsBandBob(r, p, amp, "drum", dt, fl351 ? [-.05 + .3 * Math.sin(p * 1.6), .24, 0] : null);   // ช่วงรัวกลองมองตามกลองที่ตี
       let fill = (bb) => k >= 2 && k < 5 && ccsBandIM(Math.floor(bb / 8), 4) === 3 && ccsBandIM(bb, 8) >= 4, crash = (bb) => k >= 2 && k < 5 && ccsBandIM(bb, 32) === 0;
-      let R_ = (bb) => (fill(bb) ? (ccsBandIM(bb, 8) === 4 ? "t1" : ccsBandIM(bb, 8) === 6 ? "ft" : null) : crash(bb) ? "cr" : k < 2 ? (bb % 2 === 0 ? "rd" : null) : k === 6 ? (bb % 2 === 0 || ccsBandIM(bb, 4) === 3 ? "rd" : null) : "hh");
+      let RMesh_ = (bb) => (fill(bb) ? (ccsBandIM(bb, 8) === 4 ? "t1" : ccsBandIM(bb, 8) === 6 ? "ft" : null) : crash(bb) ? "cr" : k < 2 ? (bb % 2 === 0 ? "rd" : null) : k === 6 ? (bb % 2 === 0 || ccsBandIM(bb, 4) === 3 ? "rd" : null) : "hh");
       let L_ = (bb) => (fill(bb) ? (ccsBandIM(bb, 8) === 5 ? "t2" : ccsBandIM(bb, 8) === 7 ? "sn" : null) : k === 5 ? ([0, 3, 6, 10, 12].includes(ccsBandIM(bb, 16)) ? "sn" : null) : k === 6 ? (ccsBandIM(bb, 8) === 4 ? "sn" : null) : ccsBandIM(bb, 4) === 2 ? "sn" : null);
       let pt = { hh: kit.hh.clone().add(V(0.02, 0.012, -0.05)), sn: kit.sn.clone().add(V(-0.01, 0.03, -0.035)), t1: kit.t1.clone().add(V(0, 0.03, -0.03)), t2: kit.t2.clone().add(V(0, 0.03, -0.03)), ft: kit.ft.clone().add(V(0.02, 0.078, -0.03)), cr: kit.cr.clone().add(V(-0.05, -0.01, -0.09)), rd: kit.rd.clone().add(V(0.05, 0.0, -0.08)) };
       let sh = { Right: V(dz.x - 0.13, 0.19 + 0.51, dz.z), Left: V(dz.x + 0.13, 0.19 + 0.51, dz.z) };
-      for (let [side, fn, si] of [["Right", R_, 0], ["Left", L_, 1]]) {
+      for (let [side, fn, si] of [["Right", RMesh_, 0], ["Left", L_, 1]]) {
         let lf = ccsBandLift(p, (bb) => !!fn(bb)), tgt = fn(lf.dn < lf.dp && lf.dn < 1.5 ? lf.next : lf.prev) ?? (side === "Right" ? (k < 2 || k === 6 ? "rd" : "hh") : "sn"), S = pt[tgt];
         let back = sh[side].clone().sub(S).setY(0).normalize(), lift = (0.03 + 0.12 * lf.l) * amp, hand = S.clone().addScaledVector(back, 0.13).add(V(0, 0.045 + lift * 0.55, 0)), tip = S.clone().add(V(0, lift * 1.25, 0));
         ccsBandArm(r, side, g.localToWorld(hand.clone()), V(side === "Right" ? -0.6 : 0.6, -0.7, -0.2).normalize());

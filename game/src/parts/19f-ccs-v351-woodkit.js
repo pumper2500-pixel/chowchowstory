@@ -12,7 +12,7 @@
   function wkMat(k) {
     if (wkMats[k]) return wkMats[k]; const w = wkWood(), V = { vertexColors: !0 };
     const m = k === "wash" || k === "ceil" ? new X({ ...V, map: wkSoft(), bumpMap: w, bumpScale: .8, roughness: .86, emissive: k === "ceil" ? 0xe8cfa8 : 0x6b5c45, emissiveMap: wkSoft(), emissiveIntensity: k === "ceil" ? .60 : .30 }) : k === "wood" ? new X({ ...V, map: w, bumpMap: w, bumpScale: 1.6, roughness: .80 }) : k === "paint" ? new X({ ...V, bumpMap: w, bumpScale: .7, roughness: .56 }) : k === "metal" ? new X({ ...V, metalness: .82, roughness: .30 }) : k === "iron" ? new X({ ...V, metalness: .35, roughness: .55 }) : k === "cloth" ? new X({ ...V, map: wkCloth(), bumpMap: wkCloth(), bumpScale: .8, roughness: .95 }) : k === "glaze" ? new Kn({ ...V, roughness: .16, clearcoat: .8, clearcoatRoughness: .1 }) : k === "stone" ? new X({ ...V, roughness: .94 }) : k === "glass" ? new Kn({ color: 0x1b3340, roughness: .06, metalness: .1, clearcoat: 1, clearcoatRoughness: .04, emissive: 0xffa94d, emissiveIntensity: 0 }) : new X({ color: 0xffe9c0, emissive: 0xffb95e, emissiveIntensity: k === "lamp" ? 1.7 : .4, roughness: .4 });
-    m.name = "wk_" + k; return (wkMats[k] = m);
+    m.name = "wk_" + k; { const r = { paint: 1, wash: 2, wood: 3, cloth: 5 }[k]; r && ccsRank(m, r); } return (wkMats[k] = m);
   }
   class WoodKit {
     constructor(seed = 1) { this.r = folRnd(seed); this.b = {}; this.base = new Oe(); this._c = new ae(); }

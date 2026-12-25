@@ -397,7 +397,7 @@
           if(!rig.bones)rig.root.rotation.z=.035*Math.sin(time*3.5+i);
         }
       });
-      ccsSafe(fairTick,time,dt);
+      ccsSafe(fairStallTick,time,dt);
       ccsSafe(stgTick,time,dt);
       ccsBandTick(dt,time);   // v325: นักดนตรีเล่นตามจังหวะเพลงจริง
     }
@@ -491,7 +491,7 @@
     ["hat","หมวกปลาทอง",30,"ครีบส้มรับโชค · ตักปลาได้อย่างน้อยหนึ่งตัว รับเพิ่ม 1 ตั๋วต่อรอบ"],
     ["koi","ตุ๊กตาปลาคาร์ป",45,"เพื่อนคาบเล่นลายโคฮากุ · เล่นบนบก ฟื้นพลัง 15 วันละครั้ง"],
     ["collar","ปลอกคอ RGB",60,"แสงสีหมุนรอบคอ · ลดพลังที่ใช้วิ่ง 10%"],
-    ["ring","ห่วงยางเรืองแสง",80,"แสงออโรรากลางทะเล · ลดการใช้พลังขณะลุยน้ำอีก 25% จากห่วงปกติ"]
+    ["ring","ห่วงยาง RGB",80,"ว่ายได้ไกลถึงเกาะประภาคาร · ว่ายน้ำประหยัดพลัง 70% · ไฟ RGB 20 แบบ ปรับสีได้"]
   ];
   function fairOn(k){   // v329: หมวกปลาทอง/ปลอกคอ RGB = ของในช่องหมวก/ปลอกคอ
     if(k==="hat")return z?.outfit?.head==="fair:hat";
@@ -527,9 +527,8 @@
       o[slot]===key?(delete o[slot],x1(),_t(z),ccsSetCheck()):vd(key,true);
       return redo();
     }
-    if(k==="ring"&&j.wade>.15)return De("ขึ้นบกก่อนเปลี่ยนห่วงยาง",1600);
+    if(k==="ring"){ccsRingOne();ccsGearUse("ring",!0);ccsRingOne();return redo();}   // v364: สวิตช์เดียวกับในเป้
     owned.on=!owned.on;
-    if(k==="ring"&&owned.on)(z.toolOn??={}).surf=false;
     x1();_t(z);redo();
   }
   function fairLabel(k,cost){

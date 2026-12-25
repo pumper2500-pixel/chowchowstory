@@ -5,6 +5,7 @@
     const g = new J(), D = def.d, k = skKit(g), nightM = [], glassF = ccsClearGlass(), glassM = new X({ color: 0xb9d2d1, emissive: 0xffe1aa, emissiveIntensity: .12 }), lampM = new X({ color: 0xffe9c8, emissive: 0xffbc72, emissiveIntensity: .2, defines: { CCS_NOWET: "" } }); def.w = W; g.position.set(def.x, 0, def.z);
     k.box(W - .04, HT, D - .80, wallM, 0, HT / 2, -(D + .80) / 2, { b: .02 }); const nt1 = (m, day, night) => (nightM.push({ m: m.material ?? m, day, night }), m); const pane = (w, h, x, y, z1, ry = 0) => { const q = new R(new Te(w, h), glassF); q.position.set(x, y, z1); q.rotation.y = ry; q.renderOrder = 3; g.add(q); return q; };
     const ex = make({ g, k, W, HT, D, nt1, pane, lampM }) ?? {}; k.done();
+    g.userData.prop = "shop"; def.fz = def.z; def.top = ex.top ?? HT; scene.add(g);   // v364: ห้ามลบ — บรรทัดนี้คือการวางตัวอาคารลงเมือง (เคยหลุดไปตอน v357 ร้าน 3 หลังเลยเหลือแต่ภาพในกระจก)
     return { group: g, door: new H(def.x, 0, def.z + .9), glassM, lampM, nightM, glassF, vitrine: [], solid: { x: def.x, z: def.z - D / 2, hw: W / 2 + .3, hd: D / 2 + .30 }, extra: (ex.solid ?? []).map(([x, z1, hw, hd]) => ({ x: def.x + x, z: def.z + z1, hw, hd })) };
   }
   // วงกบกระจกบานใหญ่ แบ่งช่องด้วยเหล็กเส้นบาง

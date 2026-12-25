@@ -2002,7 +2002,7 @@ varying float vJz, vJx;
       !Se &&
       !ho &&
       !j.sleeping &&
-      (ccsBoxNear(e.pos) && (ccsBoxSave().n[ccsBoxNear(e.pos).def.id] ?? 0) < CCS_BOX_MAX ? ccsBoxUse(ccsBoxNear(e.pos)) : M4(e, 1),
+      (ccsSandNear(e.pos) && (ccsBoxSave().n[ccsSandNear(e.pos).def.id] ?? 0) < CCS_SAND_MAX ? ccsBoxUse(ccsSandNear(e.pos)) : M4(e, 1),
       De(
         "💩 อั้นไม่ไหว! อึออกมาแล้ว… คราวหน้าไปกระบะทราย 🏖️ ก่อนนะ",
         2800,

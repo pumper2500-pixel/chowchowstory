@@ -1,6 +1,6 @@
   // v181: กระบะทรายสำหรับขับถ่าย 🏖️ — ขี้เป็นที่เป็นทาง ชาวเมืองชม ได้รางวัล · อึสะสมในกระบะได้ 10 ก้อน (ตักทิ้งได้)
   //   โมเดล: "Sandbox" โดย Hene (sketchfab.com/Hene) — สัญญาอนุญาต CC-BY 4.0
-  var CCS_BOX_MAX = 10,
+  var CCS_SAND_MAX = 10,
     CCS_BOXES = [
       { id: "home", name: "หน้าบ้าน", x: -84, z: 54, m: "sandbox", w: 2.3, rot: 0.3 },
       { id: "park", name: "สวนกลางเมือง", x: -12, z: 47, m: "sandbox", w: 2.3, rot: -0.2 },
@@ -75,7 +75,7 @@
   }
   // จุดวางอึในกระบะ (คงที่ตามลำดับ ไม่ทับกัน)
   function ccsBoxSpot(o, i) {
-    let a = i * 2.39996 + 0.7, r = o.def.w * 0.31 * Math.sqrt((i + 0.6) / CCS_BOX_MAX);
+    let a = i * 2.39996 + 0.7, r = o.def.w * 0.31 * Math.sqrt((i + 0.6) / CCS_SAND_MAX);
     return [Math.cos(a) * r, Math.sin(a) * r];
   }
   function ccsBoxPiles(o) {
@@ -89,7 +89,7 @@
       o.piles.add(p);
     }
   }
-  function ccsBoxNear(p, r = 2.4) {
+  function ccsSandNear(p, r = 2.4) {
     if (!ccsBoxObjs) return null;
     let best = null, bd = r;
     for (let o of ccsBoxObjs) { let d = Math.hypot(p.x - o.def.x, p.z - o.def.z); d < bd && ((bd = d), (best = o)); }
@@ -108,7 +108,7 @@
   function ccsBoxUse(o) {
     let dog = Le[0], s = ccsBoxSave(), n = s.n[o.def.id] ?? 0;
     if (!dog || ccsBoxBusy) return;
-    if (n >= CCS_BOX_MAX) return (De("🏖️ กระบะนี้เต็มแล้ว (10/10) ตักอึทิ้งก่อน หรือไปกระบะอื่นนะ", 2600), ke("nope"));
+    if (n >= CCS_SAND_MAX) return (De("🏖️ กระบะนี้เต็มแล้ว (10/10) ตักอึทิ้งก่อน หรือไปกระบะอื่นนะ", 2600), ke("nope"));
     if ((z.potty ?? 0) < 30) return (De("ยังไม่ปวดอึเลย ไว้ปวดแล้วค่อยมานะ 🏖️", 1800), ke("nope"));
     ccsBoxBusy = !0;
     let [lx, lz] = ccsBoxSpot(o, n), w = new H(lx * 0.6, 0, lz * 0.6).applyAxisAngle(new H(0, 1, 0), o.g.rotation.y).add(o.g.position);
@@ -123,7 +123,7 @@
       if (mile) ((z.money += mile[1]), (s.mile = s.uses), setTimeout(() => (De(mile[2], 3600), ke("quest"), typeof ccsSparkle == "function" && ccsSparkle(dog.pos, 16)), 1300));
       else
         De(
-          `🏖️ ขี้เป็นที่! +${coin}💰 · มารยาท ${man}/100 (${ccsMannerTxt(man)})${man >= 80 && m0 < 80 ? " · ตอนนี้ชาวเมืองให้โบนัส +10💰 ทุกครั้ง!" : ""} · กระบะ ${n + 1}/${CCS_BOX_MAX}`,
+          `🏖️ ขี้เป็นที่! +${coin}💰 · มารยาท ${man}/100 (${ccsMannerTxt(man)})${man >= 80 && m0 < 80 ? " · ตอนนี้ชาวเมืองให้โบนัส +10💰 ทุกครั้ง!" : ""} · กระบะ ${n + 1}/${CCS_SAND_MAX}`,
           3200,
         );
       (Io(dog.rig, "none"), Ei(), _t(z), (ccsBoxBusy = !1));
@@ -140,12 +140,12 @@
   var ccsPerfT = 0, ccsChunkNext = 2.5, ccsChunkRuns = 0;
   function ccsBoxCtx(p) {
     ccsBoxInit();
-    let o = ccsBoxNear(p);
+    let o = ccsSandNear(p);
     if (!o) return !1;
     let s = ccsBoxSave(), n = s.n[o.def.id] ?? 0;
     if (ccsBoxBusy) return (nt("🏖️ กำลังทำธุระ…", null, !0), !0);
-    if ((z.potty ?? 0) >= 30 && n < CCS_BOX_MAX) return (nt(`💩 อึในกระบะทราย (${n}/${CCS_BOX_MAX})`, () => ccsBoxUse(o)), !0);
-    if (n > 0) return (nt(`🧹 ตักอึทิ้ง ${n}/${CCS_BOX_MAX} (+${n * 3}💰)`, () => ccsBoxClean(o)), !0);
+    if ((z.potty ?? 0) >= 30 && n < CCS_SAND_MAX) return (nt(`💩 อึในกระบะทราย (${n}/${CCS_SAND_MAX})`, () => ccsBoxUse(o)), !0);
+    if (n > 0) return (nt(`🧹 ตักอึทิ้ง ${n}/${CCS_SAND_MAX} (+${n * 3}💰)`, () => ccsBoxClean(o)), !0);
     return (nt(`🏖️ กระบะทรายสะอาด · มารยาท ${s.manner}/100`, null, !0), !0);
   }
   // อึนอกกระบะ: บนถนน/ลานเมือง = ชาวเมืองบ่น มารยาทลด · บนหญ้าทั่วไป = ไม่เสียแต่ไม่ได้รางวัล
@@ -161,7 +161,7 @@
     if (!ccsBoxObjs) return;
     for (let o of ccsBoxObjs) {
       let n = ccsBoxSave().n[o.def.id] ?? 0;
-      ((V.fillStyle = n >= CCS_BOX_MAX ? "#B07040" : "#F2D28B"), V.fillRect((o.def.x - 1.4) * t, (o.def.z - 1.4) * t, 2.8 * t, 2.8 * t), (V.strokeStyle = "#7A4A1E"), (V.lineWidth = 1.4), V.strokeRect((o.def.x - 1.4) * t, (o.def.z - 1.4) * t, 2.8 * t, 2.8 * t));
+      ((V.fillStyle = n >= CCS_SAND_MAX ? "#B07040" : "#F2D28B"), V.fillRect((o.def.x - 1.4) * t, (o.def.z - 1.4) * t, 2.8 * t, 2.8 * t), (V.strokeStyle = "#7A4A1E"), (V.lineWidth = 1.4), V.strokeRect((o.def.x - 1.4) * t, (o.def.z - 1.4) * t, 2.8 * t, 2.8 * t));
     }
   }
   // ===== v182: ประสิทธิภาพ — แบ่ง InstancedMesh ที่กระจายทั้งเมือง (ต้นไม้ พุ่มไม้ ของประดับซ้ำ ๆ) เป็นก้อนตามพื้นที่ 32 ม.

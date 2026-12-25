@@ -48,12 +48,15 @@
     k.done(); ONS.a = a;
   }
   // ---------- แช่ออนเซ็น ----------
+  // v364: ปุ่มขึ้นจากอ่างต้องมาก่อนปุ่มอื่นในร้านเสมอ (เดิมโดน "คุยกับเจ้าของร้าน" บัง เลยออกไม่ได้) · เดิน/กด B/Esc ก็ขึ้นได้
+  addEventListener("keydown", (e) => { if (ONS.s && ONS.s.t > 1.2 && !C0() && /^(Key[WASD]|Arrow|Escape)/.test(e.code)) ONS.s.out = 1; }, !0);
   function onsAction(d) {
+    if (ccsBath?.ons) return ["🐾 ขึ้นจากอ่าง", onsStop];
     if (!ONS.a || Se !== ONS.a || ccsBath) return null; const q = Math.hypot(d.pos.x - ONS.at.x, d.pos.z - ONS.at.z); return q < ONS.r + 1.15 ? ["♨️ ลงแช่ออนเซ็น", onsStart] : null;
   }
   function onsStart() {
     const d = Le[0]; if (ccsBath || !d?.rig) return; const at = ONS.at.clone(), dir = Math.atan2(d.pos.x - at.x, d.pos.z - at.z); ccsBath = { t: 0, dur: 1e9, at, back: d.pos.clone(), fo: [], ons: 1, dir: .62, y: -.10, cam: new H() }; void dir; ONS.s = { t: 0, tw: null, say: 5, yaw: j.yaw }; ke("splash"); d.rig.root.traverse((t) => t.userData.isXray && (t.visible = !1)); d.rig.setWet?.(.9, .5);
-    const tw = new J(), L = [[0, 0, 0, .34], [.0, .052, .01, .31]]; for (const [x, y, z1, w] of L) { const m = new R(new Dc(w, .05, .20, 3, .024), skMat("terry")); m.position.set(x, y, z1); m.castShadow = !0; tw.add(m); } const st = new R(new ee(.03, .108, .204), skMat("clothR")); st.position.set(.11, .026, .003); tw.add(st); K.add(tw); ONS.s.tw = tw; De("♨️ อุ่นสบาย… กด [[act]] เพื่อขึ้นจากอ่าง", 3600);
+    const tw = new J(), L = [[0, 0, 0, .34], [.0, .052, .01, .31]]; for (const [x, y, z1, w] of L) { const m = new R(new Dc(w, .05, .20, 3, .024), skMat("terry")); m.position.set(x, y, z1); m.castShadow = !0; tw.add(m); } const st = new R(new ee(.03, .108, .204), skMat("clothR")); st.position.set(.11, .026, .003); tw.add(st); K.add(tw); ONS.s.tw = tw; De("♨️ อุ่นสบาย… กด [[act]] หรือเดินออก เพื่อขึ้นจากอ่าง", 3600);
   }
   function onsStop() {
     const d = Le[0], s = ONS.s, e = ccsBath; if (!s) return; s.tw && K.remove(s.tw); ONS.w.uniforms.uK.value = 0; const long = s.t > 6, day = z.onsDay !== z.day; ccsBath = null; ONS.s = null; j.jy = 0; d.pos.copy(e.back); d.rig.root.traverse((o) => o.userData.isXray && (o.visible = !0)); Io(d.rig, "shake"); ke("splash");
@@ -61,7 +64,7 @@
   }
   const ONS_SAY = ["ฮ้าาา… สบายจัง", "น้ำอุ่นกำลังดีเลย", "ขออยู่อย่างนี้ทั้งวันได้ไหม", "กลิ่นส้มยูสุหอมมาก", "ตาจะปิดแล้วนะ…"];
   function onsTick(dt) {
-    const s = ONS.s, d = Le[0], e = ccsBath; if (!s || !e?.ons) return; if (Se !== ONS.a) return onsStop(); s.t += dt; c0.set(0, 0, 0); Ed = !1; const bob = Math.sin(s.t * 1.3) * .012, u = Math.min(1, s.t / .7); e.y = -.10 + (1 - u) * .7 * Math.sin(u * 3.14 + .3) + bob; if (!s.sat) { s.sat = 1; Io(d.rig, "sitrest"); } if ((s.t % 24) > 20) { if (!s.yw) { s.yw = 1; Io(d.rig, "yawn"); } } else if (s.yw && (s.t % 24) < 1) { s.yw = 0; Io(d.rig, "sitrest"); } j.jy = e.y; j.vy = 0; d.dir = e.dir; d.spd = 0; d.rig.yaw = e.dir;
+    const s = ONS.s, d = Le[0], e = ccsBath; if (!s || !e?.ons) return; if (Se !== ONS.a) return onsStop(); s.t += dt; { const gp = Array.from(navigator.getGamepads?.() ?? []).find((q) => q?.connected), go1 = gp && (Math.hypot(gp.axes[0] ?? 0, gp.axes[1] ?? 0) > .6 || gp.buttons[1]?.pressed); if (!go1) s.fr = 1; if (s.t > 1.2 && !C0() && (s.out || go1 && s.fr)) return onsStop(); } c0.set(0, 0, 0); Ed = !1; const bob = Math.sin(s.t * 1.3) * .012, u = Math.min(1, s.t / .7); e.y = -.10 + (1 - u) * .7 * Math.sin(u * 3.14 + .3) + bob; if (!s.sat) { s.sat = 1; Io(d.rig, "sitrest"); } if ((s.t % 24) > 20) { if (!s.yw) { s.yw = 1; Io(d.rig, "yawn"); } } else if (s.yw && (s.t % 24) < 1) { s.yw = 0; Io(d.rig, "sitrest"); } j.jy = e.y; j.vy = 0; d.dir = e.dir; d.spd = 0; d.rig.yaw = e.dir;
     ONS.w.uniforms.uK.value = u * (.35 + 1.4 * Math.exp(-s.t * .8)); (s.say -= dt) < 0 && (s.say = 9 + Math.random() * 6, rt(ONS_SAY[Math.random() * 5 | 0], d.pos.clone().setY(1.75), "cool")); if (s.t % 1.4 < dt) z.energy = Math.min(100, (z.energy ?? 0) + .5);
     const a = j.yaw, r = 3.35; e.cam.set(e.at.x + Math.sin(a) * r, 1.95, e.at.z + Math.cos(a) * r); const B = ONS.a.bounds; e.cam.x = Math.max(B.x0 + .1, Math.min(ONS.a.origin.x - 2.4, e.cam.x)); e.cam.z = Math.max(B.z0 + .1, e.cam.z); e.look = .82;
     if (s.tw) { const hd = d.rig.slots?.head; if (hd) { hd.updateWorldMatrix(!0, !1); hd.getWorldPosition(s.tw.position); hd.getWorldQuaternion(s.tw.quaternion); s.tw.position.y += .055; } }

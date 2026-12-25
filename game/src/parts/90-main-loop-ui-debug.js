@@ -5744,7 +5744,7 @@
         );
         return;
       }
-      let bx = ccsBoxNear(i.pos);   // v181: อยู่ใกล้กระบะทราย → อึในกระบะ
+      let bx = ccsSandNear(i.pos);   // v181: อยู่ใกล้กระบะทราย → อึในกระบะ
       if (bx && (ccsBoxSave().n[bx.def.id] ?? 0) < CCS_BOX_MAX) return ccsBoxUse(bx);
       M4(i);
     }

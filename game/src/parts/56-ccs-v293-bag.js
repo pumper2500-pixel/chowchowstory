@@ -17,7 +17,7 @@
   }
   // ของใช้ติดตัวทำงานเฉพาะตอนอยู่ในเป้และกด "ใช้" ไว้
   function ccsTool(k) {
-    if(k==="ring"&&fairOn("ring"))return true;
+    if(k==="ring")return !!((z.tools?.ring||z.fair?.ring)&&z.toolOn?.ring);   // v364: ห่วงยางเหลืออันเดียว สวิตช์เดียวทั้งเป้และตู้เสื้อผ้า
     return !!(z.tools?.[k] && z.toolOn?.[k] && !ccsBox().tools.includes(k));
   }
   function ccsToolsOn() {
@@ -159,7 +159,7 @@
   }
   function ccsStackActs(c) {
     if (c.src === "pk") return `<button data-pku="1">${ccsItemKind(c.k) === "food" ? "🍽️ ให้กิน" : "🎾 ให้เล่น"}</button><button class="ghost" data-pkx="1">🗑️ ทิ้ง 1</button>`;
-    if (c.src === "tool") return c.k === "towel" ? `<button data-gear="towel">🧺 เช็ดตัว</button>` : `<button data-gear="${c.k}">${ccsTool(c.k) ? "⏹️ เลิกใช้" : "✅ ใช้"}</button>`;
+    if (c.src === "tool") return c.k === "towel" ? `<button data-gear="towel">🧺 เช็ดตัว</button>` : `<button data-gear="${c.k}">${ccsTool(c.k) ? "⏹️ เลิกใช้" : "✅ ใช้"}</button>${c.k === "ring" ? '<button class="ghost" data-ringrgb="1">💡 ปรับไฟ RGB</button>' : ""}`;
     if (c.src === "ing") return `<button class="ghost" data-ingx="${c.k}">🗑️ ทิ้ง 1</button>`;
     return `<button data-inv="${c.k}">${Fn === c.k ? "✋ เลิกถือ" : "✋ ถือ"}</button><button class="ghost" data-invx="${c.k}">🗑️ ทิ้ง 1</button>`;
   }
@@ -211,6 +211,7 @@
       z.ing[k] > 0 && ((z.ing[k] -= 1), z.ing[k] || delete z.ing[k], ke("pop"), _t(z), ccsPackMenu());
     });
     document.querySelector("[data-gear]")?.addEventListener("click", (e) => ccsGearUse(e.currentTarget.dataset.gear));
+    document.querySelector("[data-ringrgb]")?.addEventListener("click", () => { ke("pop"); Kh = "rgb"; ccsW329Open(); });
     document.querySelectorAll("[data-inv]").forEach((b) =>
       b.addEventListener("click", () => {
         let k = b.dataset.inv;
@@ -220,7 +221,7 @@
     );
   }
   // กดใช้ของใช้ติดตัวจากในเป้
-  function ccsGearUse(k) {
+  function ccsGearUse(k, quiet) {
     let d = CCS_V280_TOOLS[k];
     if (!d || !z.tools?.[k]) return;
     if (k === "towel") {
@@ -231,11 +232,12 @@
       return;
     }
     let on = (z.toolOn ??= {});
+    if ((k === "ring" || k === "surf") && ccsTool("ring") && Le[0].pos.z > Rt + CCS_SEA_Z - .6) return void (ke("nope"), De("🛟 น้องอยู่กลางทะเลไกลจากหาด ว่ายกลับเข้ามาใกล้หาดก่อนค่อยถอดห่วงยางนะ", 2600));
     on[k] = on[k] ? 0 : 1;
     // ห่วงยางกับกระดานใช้พร้อมกันไม่ได้
     on[k] && k === "ring" && (on.surf = 0);
     on[k] && k === "surf" && (on.ring = 0);
-    (ke("pop"), _t(z), De(`${d[1]} ${on[k] ? "ใช้" : "เลิกใช้"}${d[0]}แล้ว${on[k] && k === "torch" ? " · กลางคืนจะมีแสงรอบตัวน้อง" : on[k] && k === "shovel" ? " · ไปที่หาดทรายแล้วกดขุด" : ""}`, 2000), ccsPackMenu());
+    (ke("pop"), _t(z), De(`${d[1]} ${on[k] ? "ใช้" : "เลิกใช้"}${d[0]}แล้ว${on[k] && k === "torch" ? " · กลางคืนจะมีแสงรอบตัวน้อง" : on[k] && k === "shovel" ? " · ไปที่หาดทรายแล้วกดขุด" : ""}`, 2000), quiet || ccsPackMenu());
   }
   // ---- 📦 กล่องเก็บของในบ้าน ----
   function ccsBoxMake() {
@@ -299,8 +301,16 @@
       (ccsStackMove(c, ccsBoxSel.side), ke("pop"), ccsBoxMenu());
     });
   }
+  // v364: ห่วงยางวิเศษ (ถูกจังมาร์ท) + ห่วงยางเรืองแสง (งานวัด) = ชิ้นเดียวกัน "ห่วงยาง RGB" · ใครมีอันไหนอยู่แล้วได้อันใหม่เลย
+  function ccsRingOne() {
+    if (!z.tools?.ring && !z.fair?.ring) return;
+    const T = (z.tools ??= {}), F = (z.fair ??= {}), on = (z.toolOn ??= {});
+    if (!z.ring364) { z.ring364 = 1; F.ring?.on && !on.surf && (on.ring = 1); if (!T.ring) { T.ring = 1; !ccsBox().tools.includes("ring") && ccsPackStacks().length > ccsBagCap() && ccsBox().tools.push("ring"); } _t(z); }
+    T.ring || (T.ring = 1); F.ring ??= {}; F.ring.on = ccsTool("ring");
+  }
   function ccsBagTick() {
     ccsBagMigrate();
+    ccsRingOne();
     ccsBoxEnsure();
     ccsPoseShadowTick();   // v294
   }

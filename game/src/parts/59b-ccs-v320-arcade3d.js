@@ -19,7 +19,7 @@
     document.body.appendChild(wrap);
     document.body.classList.add("minigame");
     const scene = new pc(), cam = new Tn(cfg.fov ?? 50, 1, .05, 400);
-    const A = { cfg, wrap, scene, cam, t: 0, done: !1, cur: { x: 0, y: 0 }, down: !1, keys: new Set(), padPrev: {}, last: performance.now(), fx: [],
+    const A = { cfg, wrap, scene, cam, t: 0, done: !1, cur: { x: 0, y: 0 }, down: !1, keys: new Set(), padPrev: {}, last: performance.now(), pad0: 1, fx: [],
       aim: wrap.querySelector(".arcAim"), bar: wrap.querySelector(".arcBar"), status: wrap.querySelector(".mgS") };
     wrap.querySelector(".mgT").textContent = cfg.title;
     ccsArc = A;
@@ -43,7 +43,7 @@
         return;
       }
       if (k === "escape") return void ccsArcEnd(!0);
-      if (A.done) { if (k === " " || k === "enter") A.endBtn?.click(); return; }
+      if (A.done) { if (k === " " || k === "enter") A.endBtn?.click(); else if (!e.repeat && (k === "arrowleft" || k === "a")) ccsArcPick(A, -1); else if (!e.repeat && (k === "arrowright" || k === "d")) ccsArcPick(A, 1); return; }
       if (!A.keys.has(k) && (k === " " || k === "enter") && !A.down) { A.down = !0; A.onDown?.(); }
       A.keys.add(k);
     };
@@ -57,6 +57,13 @@
     ke("pop");
     return A;
   }
+  // v364: หน้าจบเกมเลือกปุ่มได้ครบด้วยจอย/ลูกศร (เดิมจอยกดได้ปุ่มเดียว)
+  function ccsArcPick(A, d) {
+    const L = [...A.wrap.querySelectorAll(".arcBtns button")]; if (!L.length) return;
+    let i = L.indexOf(A.endBtn); i = d ? (Math.max(0, i) + d + L.length) % L.length : Math.max(0, i);
+    A.endBtn = L[i]; L.forEach((q, k) => q.classList.toggle("sel", k === i)); d && ke("pop");
+    const t = A.wrap.querySelector(".arcPad"); if (t) t.innerHTML = (L.length > 1 ? kyOne("lr") + " เลือก · " : "") + kyOne("ok") + " " + L[i].textContent + " · " + kyOne("esc") + " ออก";
+  }
   function ccsArcPad(A, dt) {
     const gp = Array.from(navigator.getGamepads?.() ?? []).find((p) => p && p.connected);
     let mx = (A.keys.has("arrowright") || A.keys.has("d") ? 1 : 0) - (A.keys.has("arrowleft") || A.keys.has("a") ? 1 : 0),
@@ -66,7 +73,10 @@
       if (Math.abs(ax) > .16) mx += ax; if (Math.abs(ay) > .16) my -= ay;
       if (b(14)) mx -= 1; if (b(15)) mx += 1; if (b(12)) my += 1; if (b(13)) my -= 1;
       const st = { A: b(0), B: b(1) || b(9) };
+      if (A.pad0) { A.pad0 = 0; A.padPrev = { A: st.A, B: st.B, L: b(14) || ax < -.5, R: b(15) || ax > .5 }; }   // v364: ปุ่มที่กดค้างมาจากเมนูก่อนหน้า ไม่นับเป็นการกดในเกมนี้
       if (st.B && !A.padPrev.B) return void ccsArcEnd(!A.done);
+      st.L = b(14) || ax < -.5; st.R = b(15) || ax > .5;
+      if (A.done && st.L && !A.padPrev.L) ccsArcPick(A, -1); if (A.done && st.R && !A.padPrev.R) ccsArcPick(A, 1);
       if (st.A && !A.padPrev.A) { if (A.done) A.endBtn?.click(); else if (!A.down) { A.down = !0; A.onDown?.(); } }
       if (!st.A && A.padPrev.A && A.down && !A.done) { A.down = !1; A.onUp?.(); }
       A.padPrev = st;
@@ -78,6 +88,15 @@
       A.cur.y = Math.max(-.95, Math.min(.9, A.cur.y + my * sp));
     }
   }
+  // v364: กันน้องหลุดไปอยู่นอกเขตเมือง (เดินไม่ได้) — ถ้าไม่ได้เล่นมินิเกมแต่ตำแหน่งอยู่นอกเขตเกิน 1 วินาที พากลับจุดล่าสุดที่เดินได้
+  const ccsLost = { t: 0, ok: null };
+  function ccsLostFix() {
+    const d = Le[0]; if (!d || !j.started || ccsArc || Se || ringRun) { ccsLost.t = 0; return; }
+    const out = d.pos.z < -152 || Math.abs(d.pos.x) > 152 || !isFinite(d.pos.x + d.pos.z), now = performance.now();
+    if (!out) { ccsLost.t = 0; (ccsLost.ok ??= new H()).copy(d.pos); return; }
+    ccsLost.t ||= now; if (now - ccsLost.t < 1000) return;
+    ccsLost.t = 0; ccsLost.ok ? d.pos.copy(ccsLost.ok) : d.pos.set(-38, 0, 24); d.pos.y = 0; d.rig.root.position.copy(d.pos); d.rig.root.rotation.set(0, d.rig.yaw, 0); d.spd = 0; ccsActPose("none", .1); ccsCamSnap(); folGroveTick(!0); De("พาน้องกลับเข้าเมืองแล้ว", 2000);
+  }
   // วาดเฟรมเกมแทนโลก (เรียกจาก cityDraw)
   function ccsArcFrame() {
     const A = ccsArc;
@@ -85,8 +104,11 @@
     const now = performance.now(), dt = Math.min(.05, (now - A.last) / 1e3);
     A.last = now;
     ccsArcPad(A, dt);
+    // v364: กดจอย "จบเกม/เล่นอีกรอบ" ทำงานกลางเฟรม → ถ้าเกมนี้ปิดไปแล้วต้องหยุดทันที ไม่งั้นขั้นตอนถัดไปลากน้องกลับไปที่สนามหลังคืนตำแหน่งแล้ว
+    if (ccsArc !== A) return !!(ccsArc && !ccsArc.cfg.town);
     if (!A.done) A.t += dt;
     A.cfg.step(A, dt);
+    if (ccsArc !== A) return !!(ccsArc && !ccsArc.cfg.town);
     for (let i = A.fx.length - 1; i >= 0; i--) {
       const f = A.fx[i]; f.t += dt;
       f.m.position.addScaledVector(f.v, dt); f.v.y -= (f.g ?? 6) * dt;
@@ -128,6 +150,7 @@
     q.onclick = () => ccsArcEnd();
     if (ag) ag.onclick = () => { ccsArcEnd(); again[1](); };
     A.endBtn = ag ?? q;
+    ccsArcPick(A, 0);
   }
   function ccsArcEnd(quit) {
     const A = ccsArc;

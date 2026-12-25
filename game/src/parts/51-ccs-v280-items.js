@@ -2,7 +2,7 @@
   //   ของใช้ติดตัวเก็บใน z.tools (ซื้อครั้งเดียว) · ของกินน้องใช้ระบบคาบ/กินเดิม (o6) · ของฝากใช้ระบบให้ของชาวเมืองเดิม (s1/Ip)
   //   รูปในเมนูเรนเดอร์จากโมเดลที่มีในเกมทุกชิ้น
   var CCS_V280_TOOLS = {
-      ring: ["ห่วงยางวิเศษ", "🛟", "ว่ายได้ไกลถึงเกาะประภาคาร · เหนื่อยช้าลงตอนว่าย", 1200, "k_ring", 0.42],
+      ring: ["ห่วงยาง RGB", "🛟", "ว่ายได้ไกลถึงเกาะประภาคาร · ว่ายน้ำประหยัดพลัง 70% · ไฟ RGB 20 แบบ ปรับสีได้", 1200, "k_ring", 0.42],
       surf: ["กระดานโต้คลื่น", "🏄", "เลี้ยวตามคลื่น · กระโดดบนสันคลื่นเพื่อหมุนตัว", 900, "k_surf", 0.5],
       umbrella: ["ร่มกันฝน", "☂️", "ฝนตก/พายุ น้องไม่เปียก ขนไม่สกปรก", 300, "k_umbrella", 0.5],
       towel: ["ผ้าขนหนู", "🧺", "ขึ้นจากน้ำแล้วเช็ดตัวแห้งทันที", 120, "b_towel", 0.4],
@@ -68,7 +68,7 @@
   }
   // รูปเมนูร้าน (ภาพวาดที่พี่ปั๊มส่งมา) · ของที่ไม่มีภาพใช้รูปเรนเดอร์จากโมเดลเหมือนเดิม
   var CCS_SHOP_PIC = {
-    "tool:ring": "shop_ring", "tool:surf": "shop_surf", "tool:umbrella": "shop_umbrella", "tool:towel": "shop_towel", "tool:torch": "shop_torch",
+    "tool:ring": "fair_ring", "tool:surf": "shop_surf", "tool:umbrella": "shop_umbrella", "tool:towel": "shop_towel", "tool:torch": "shop_torch",
     "tool:shovel": "shop_shovel", "tool:bigpack": "shop_bigpack", "tool:cooler": "shop_cooler", "dk:congee": "shop_congee", "dk:melon": "shop_melon",
     "dk:pumpkin": "shop_pumpkin", "dk:egg": "shop_egg", "dk:cake": "shop_cake", "dk:coffee": "shop_coffee",
     "dk:juice": "shop_juice", "dk:mushroom": "mart_mushroom", "dk:tomato": "mart_tomato", "dk:yogurt": "mart_yogurt", sardine: "shop_sardine", "dk:plant": "shop_plant", "toy:squeak": "shop_squeak", mag: "shop_mag",

@@ -161,6 +161,7 @@
       const l=new En(0xffb957,0,6,1.6);l.position.set(z===9?1:0,2.44,z);deck.add(l);lights.push(l);
     }
     // Batch repeated boards, nails and supports by shared geometry and material.
+    ccsSafe(ccsNudge,deck);   // v364
     for(const group of [deck]){
       group.userData.noMerge=true;
       const batches=new Map();

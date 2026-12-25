@@ -3029,7 +3029,7 @@
         if (
           ((z.hunger = Math.max(0, (z.hunger ?? 100) - e * 0.09 * b * w * (ccsHG("koala") ? 0.7 : 1))),
           (z.thirst = Math.max(0, (z.thirst ?? 100) - e * 0.13 * b * w * (ccsHG("drink") ? 0.5 : 1) * (ccsTool("cooler") && ccsTempNow() >= 33 ? 0.5 : 1) * (ccsBuffOn("cool") ? 0.5 : 1))),
-          j.sleeping || (z.energy = Math.max(0, (z.energy ?? 100) - e * 0.085 * b * F6() * (1 - ccsSt("stam") / 200) * (j.wade > 0.15 && ccsTool("ring") ? (fairOn("ring") ? .3 : .4) : 1))),
+          j.sleeping || (z.energy = Math.max(0, (z.energy ?? 100) - e * 0.085 * b * F6() * (1 - ccsSt("stam") / 200) * (j.wade > 0.15 && ccsTool("ring") ? .3 : 1))),
           (z.potty = Math.min(100, (z.potty ?? 0) + e * 0.03 * (ccsHG("plunger") ? 0.5 : 1) * ((z.yogS ?? 0) > 0 ? 0.5 : 1))),
           (z.clean = Math.max(
             0,
@@ -3227,7 +3227,7 @@
   const cityFrustum=new sr(),cityVP=new Oe(),cityBounds=new Sn(),cityHidden=[];
   let cityShadowAt=-Infinity;const cityLastP=new H();
   function cityDraw(){
-    if(ccsArcFrame())return;
+    if(ccsArcFrame())return;ccsSafe(ccsLostFix);
     ccsSafe(folGroveTick);ccsSafe(grTick);ccsSafe(homeTick);ccsSafe(arPrepTick);
     if(ccsBzCover())return;   // v350: หน้าร้าน/ตู้เสื้อผ้าเต็มจอบังเมืองหมด → ไม่วาดเมืองซ้อนข้างใต้ การ์ดจอเหลือไปวาดโมเดลที่ดูอยู่
     const shadow=dn.shadowMap,auto=shadow.autoUpdate;
