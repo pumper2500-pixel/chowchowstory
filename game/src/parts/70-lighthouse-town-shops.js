@@ -240,7 +240,7 @@
     let n = new X({ map: t, roughness: 0.92, metalness: 0 }),
       s = 340,
       o = 0.7;
-    for (let d of [-1, 1]) {
+    for (let [d, sa, sb] of [[1, -s / 2, s / 2], [-1, -s / 2, -97.9], [-1, -86.1, 25.6], [-1, 37.4, s / 2]]) {   // v375: ฝั่งเหนือเว้นช่องปากซอยสองช่อง
       let u = [],
         p = [],
         m = [],
@@ -249,10 +249,10 @@
           // แถบยาวตามแกน x: (z0,y0,v0) → (z1,y1,v1)
           let M = u.length / 3;
           for (let [T, A, F] of [
-            [-s / 2, y, v],
-            [s / 2, y, v],
-            [s / 2, x, _],
-            [-s / 2, x, _],
+            [sa, y, v],
+            [sb, y, v],
+            [sb, x, _],
+            [sa, x, _],
           ])
             (u.push(T, A, 0), p.push(T * o, F));
           let T = u.length / 3 - 4;
@@ -275,12 +275,9 @@
   }
   function TA() {
     (ccsSidewalk(), ccsLighthouse(), ccsFerris(), ccsVolcano(), ccsSeaRocks(), ccsCorals(), ccsStall && Cr && ((ccsStall.position.y = Math.max(0, Cr.heightAt(od.x, od.z))), (od.y = ccsStall.position.y)), ccsStallExtras());
-    if ((IH(), ze("rb_garden"))) {
-      ccsGardenModel();
-      for (let d = 0; d < yd; d++) T0(d);
-      PC();
-    }
-    ccsSafe(ftnBuild), ccsSafe(frmBuild), ccsSafe(glfBuild), ccsSafe(alyBuild), ccsSafe(cmpBuild), (d0.group.visible = !1);   // v357: น้ำพุดนตรี
+    IH();
+    ccsSafe(PC);
+    ccsSafe(twnBuild), ccsSafe(ftnBuild), ccsSafe(frmBuild), ccsSafe(glfBuild), ccsSafe(alyBuild), ccsSafe(cmpBuild), (d0.group.visible = !1);   // v357: น้ำพุดนตรี
     let i = ze("beach_house");
     (i && yA(), MA(), bA());
     let e = ze("cottage");
@@ -840,8 +837,8 @@
           }
         }));
     }
-    (Si("Trash_Can_05", 34.6, -27, -Math.PI / 2, 2.1, [0.65, 1.1]),
-      Si("Trash_Can_07", 34.6, -29.4, -Math.PI / 2, 2.1, [0.65, 1.1]));
+    (Si("Trash_Can_05", 36.4, -25.4, -Math.PI / 2, 2.1, [0.65, 1.1]),
+      Si("Trash_Can_07", 36.4, -27.8, -Math.PI / 2, 2.1, [0.65, 1.1]));
     for (let [d, u, p] of [
       [39.5, 25, 2.4],
       [59, 25, -2.4],
@@ -1385,9 +1382,6 @@
       [-16, Mt + 0.5, Math.PI],
       [4, Mt + 0.5, Math.PI],
       [40, Mt + 0.5, Math.PI],
-      [-49.2, 28.1, Math.PI / 2],
-      // Keep the NE fountain rim clear of seats, NPC targets and colliders.
-      [-46, 49.6, Math.PI],
     ]) {
       let o = new J(),
         r = Math.sin(s),
@@ -1515,10 +1509,10 @@
     z4 = [],
     y6 = [
       [54, 12],
-      [-46, 31],
+      [-30, -21.8],
       [-26, -14],
-      [30, -40],
-      [-50, -26],
+      [27.9, -40],
+      [-44.5, -26],
     ],
     BA = {},
     OA = ["cream", "black"],
@@ -1881,10 +1875,10 @@
       [12, -Mt - 0.2],
       [44, Mt + 1.2],
       [-43, 31],
-      [30.2, -25.6],
+      [37.2, -27.5],
       [-2, 30],
       [5, 54],
-      [52, -14],
+      [54.5, -14],
     ])
       T6("bowl", new H(i, 0, e));
   }
@@ -1893,7 +1887,7 @@
       let e = Math.random() * Math.PI * 2,
         t = 4 + Math.sqrt(Math.random()) * (E0 - 6),
         n = new H(Math.cos(e) * t, 0, Math.sin(e) * t);
-      if (!ri(n, 0.8)) return n;
+      if (!ri(n, 0.8) && !twRoad(n.x, n.z) && !(n.x > 34 && n.x < 52.5 && n.z > -24.5 && n.z < -9)) return n;
     }
     return new H(0, 0, 2);
   }
@@ -2682,7 +2676,7 @@
       ccsSafe(ccsRipFeed, Math.min(0.05, e), t),
       sE?.update(e, Le[0]?.pos ?? new H(), !Se),
       oi.update(t),
-      ccsSafe(ftnTick, t, e), ccsSafe(frmTick, t, e), ccsSafe(glfTick, t, e), ccsSafe(alyTick, t, e), ccsSafe(cmpTick, t, e), ccsSafe(bchTick, t), ccsSafe(tsnTick, t, e), ccsSafe(bfkTick, t, e), ccsSafe(carTick, t, e), ccsSafe(gfkTick, t, e));
+      ccsSafe(ftnTick, t, e), ccsSafe(frmTick, t, e), ccsSafe(glfTick, t, e), ccsSafe(alyTick, t, e), ccsSafe(cmpTick, t, e), ccsSafe(bchTick, t), ccsSafe(tsnTick, t, e), ccsSafe(bfkTick, t, e), ccsSafe(carTick, t, e), ccsSafe(gfkTick, t, e), ccsSafe(twnTick, t, e), ccsSafe(pkTick, t, e), ccsSafe(vlgTick, t, e), ccsSafe(apTick, t, e), ccsSafe(rsdTick, t, e));
     for (let s of I4) s.update(t);
     (ccsSafe(ccsV217Tick, Math.min(0.05, e), t), ccsSafe(ccsWorldTick, Math.min(0.05, e), t));   // v217
     if ((AA(t), Lk(t), !Bp && j.started)) {
@@ -3128,7 +3122,7 @@
     }
     if ((Se && (qE -= e) < 0 && UC(), PA(e), ccsWarmShop(), ccsLighthouseTick(e), ccsDogMood(e), ccsHeldTick(), HH(e, Le[0]?.pos), eC(Math.min(0.1, e)), nP(Math.min(0.1, e)), layoutFloats348(Math.min(0.1, e)), Le[0])) {
       let s = Math.min(0.1, e);
-      (lC(s, Le[0]), pC(s, Le[0]), Q4(s, Le[0]), sT(s, Le[0]), FC(s, Le[0]), BC(s, Le[0]), oC(s), j.started && p0());
+      (lC(s, Le[0]), pC(s, Le[0]), Q4(s, Le[0]), sT(s, Le[0]), FC(s, Le[0]), oC(s), j.started && p0());
     }
     (nk(Math.min(0.1, e)), cityDraw(), ccsSnapTick(Math.min(0.1, e)), ccsSnapAfterRender(), ccsSoftOn(3), ccsSafe(ccsFaceRT), ccsSoftOff(), ccsFirstFrameRendered(), requestAnimationFrame(U4));
   }

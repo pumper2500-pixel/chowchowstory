@@ -288,10 +288,9 @@
     }
   }
   var dk = (i) =>
-      Math.abs(i.z) > Mt + 0.2 &&
-      ((Math.abs(i.x + 46) < 3.6 && i.z > -12 && i.z < 33) || (Math.abs(i.x - 30) < 3.6 && i.z < -2 && i.z > -42)),
+      i.z < -10 && twRoad(i.x, i.z),   // v375: ถนนวนใหม่ (เว้นทางม้าลาย)
     Mr = (i) => Math.abs(i.z) < vn + 0.1 || dk(i),
-    qt = { x0: -80, z0: -46, s: 0.5, w: 320, h: 234, walk: new Uint8Array(0), reach: [], side: [], ready: !1 },
+    qt = { x0: -108, z0: -94, s: 0.5, w: 400, h: 330, walk: new Uint8Array(0), reach: [], side: [], ready: !1 },
     b1 = (i, e) => {
       let t = Math.floor((i - qt.x0) / qt.s),
         n = Math.floor((e - qt.z0) / qt.s);
@@ -376,7 +375,7 @@
     for (let u = 0; u < o.length; u++) h[u] || (o[u] = 0);
     ((qt.reach = d.filter((u) => {
       let p = Md(u);
-      return Math.abs(p.x) < 66 && p.z > -34 && p.z < 56;
+      return (Math.abs(p.x) < 66 && p.z > -17 && p.z < 56) || (p.z <= -17 && twWalk(p.x, p.z));   // v375: ฝั่งเหนือเดินเล่นตามทางเท้า/ทางในสวน
     })),
       (qt.side = d.filter((u) => {
         let p = Md(u);
@@ -465,7 +464,7 @@
     ((l0[n] = o * 2), (Wc[n] = 0), (Wp[n] = -1), f(n, c(n)));
     let u = !1,
       p = 0;
-    for (; l.length && p++ < 6e4;) {
+    for (; l.length && p++ < 9e4;) {
       let x = d();
       if (l0[x] === o * 2 + 1) continue;
       if (((l0[x] = o * 2 + 1), x === s)) {
@@ -4871,20 +4870,20 @@
       Vt.save(),
       Vt.translate(e / 2, e / 2),
       Vt.rotate(j.yaw),
+      // v375: แผนที่ย่อตามตัวน้อง (เดิมตรึงกลางเมืองเก่า รัศมี 62 ม. หมู่บ้านใหม่กับสนามบอลเลยหลุดขอบ)
+      Vt.translate(-i.pos.x * t, -i.pos.z * t),
       (Vt.fillStyle = "#8FD064"),
-      Vt.beginPath(),
-      Vt.arc(0, 0, E0 * t, 0, Math.PI * 2),
-      Vt.fill(),
+      Vt.fillRect((i.pos.x - E0 * 1.7) * t, (i.pos.z - E0 * 1.7) * t, E0 * 3.4 * t, E0 * 3.4 * t),
+      i.pos.z > Rt - 90 && ((Vt.fillStyle = "#F6E7BE"), Vt.fillRect((i.pos.x - 110) * t, (Rt - 13) * t, 220 * t, 14 * t), (Vt.fillStyle = "#7FD0F2"), Vt.fillRect((i.pos.x - 110) * t, Rt * t, 220 * t, Math.max(1, i.pos.z - Rt + 130) * t)),
       (Vt.fillStyle = "#F3E3C8"),
-      Vt.fillRect(-55 * t, -vn * t, 110 * t, vn * 2 * t),
-      Vt.fillRect(-49 * t, -12 * t, 6 * t, 60 * t),
-      Vt.fillRect(27 * t, -42 * t, 6 * t, 40 * t),
+      Vt.fillRect((i.pos.x - 110) * t, -vn * t, 220 * t, vn * 2 * t),
+      twMap(Vt, t),
       (Vt.fillStyle = "#5CC8F5"),
       Vt.beginPath(),
-      Vt.arc(-46 * t, 40 * t, 7 * t, 0, Math.PI * 2),
+      Vt.arc(kn.x * t, kn.z * t, 7 * t, 0, Math.PI * 2),
       Vt.fill(),
       (Vt.fillStyle = "#B5338A"));
-    for (let n of pt) Vt.fillRect((n.x - n.hw) * t, (n.z - n.hd) * t, n.hw * 2 * t, n.hd * 2 * t);
+    for (let n of pt) if (Math.abs(n.x - i.pos.x) < 74 + n.hw && Math.abs(n.z - i.pos.z) < 74 + n.hd) Vt.fillRect((n.x - n.hw) * t, (n.z - n.hd) * t, n.hw * 2 * t, n.hd * 2 * t);
     ccsBoxMap(Vt, t);   // v181: กระบะทราย
     for (let n of Le.slice(1))
       ((Vt.fillStyle = n.found ? "#F28C28" : "#fff"),
@@ -4998,7 +4997,6 @@
         (Math.abs(n.x + 49.2) < 1.6 && Math.abs(n.z - 28.1) < 2) ||
         (Math.abs(n.x - 30) < 3.5 && n.z < -2 && n.z > -42) ||
         Math.hypot(n.x - 48, n.z) < 12.5 ||
-        Math.hypot(n.x + 46, n.z - 40) < 8 ||
         (n.x > -32 && n.x < -4 && n.z > 14 && n.z < 35.5) ||
         Math.hypot(n.x - fn.x, n.z - fn.z) < 4.2 ||
         Math.hypot(n.x - ni.x, n.z - ni.z) < 4.2 ||
@@ -5308,7 +5306,6 @@
         waterDepth: go,
         fun: {
           placeGardenFlowers: hb,
-          setCalm: m1,
           updateShoppers: mT,
           bq: () => gi.bq,
           breadAct: Z4,
@@ -5377,10 +5374,11 @@
           (s.geometry.type !== "CircleGeometry" && s.geometry.type !== "PlaneGeometry" && (s.castShadow = !0),
           (s.receiveShadow = !0));
       }),
+      ccsSafe(enWheelGate), ccsSafe(skLateRun),   // v375: ปลูกพุ่มไม้/ต้นไม้ของทุกสถานที่ให้ครบก่อนรวมชุดต้นไม้ (เดิมมาทีหลัง ดอกไม้บนพุ่มจึงไม่เคยขึ้น และวาดแยกทีละพุ่ม)
       ZC(),
 
       ccsSafe(ccsWInit),   // v183: สร้างระบบหยดน้ำก่อนคอมไพล์ shader ล่วงหน้า → กระโดดลงน้ำครั้งแรกไม่กระตุก
-      ccsSafe(enWheelGate), ccsSafe(skLateRun),   // v356: ทางเข้าชิงช้าสวรรค์
+      ccsSafe(skLateRun),
       ccsSafe(ccsCabinPoolInit),   // v341: ไฟกระเช้าชิงช้าสวรรค์เข้าฉากก่อนคอมไพล์ shader → จำนวนไฟคงที่ตั้งแต่โหลด ไม่ต้องคอมไพล์ใหม่ตอนเล่น
       ccsLoading(95),
       await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))),

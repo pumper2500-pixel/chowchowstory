@@ -75,7 +75,7 @@
   // สีใบ: เงาในพุ่ม → ยอดโดนแดด (โทนเย็นไล่ไปโทนอุ่น)
   const FOL_COL = {
     green: ["#0f3a22", "#6fae34"], deep: ["#0c3326", "#4f9440"], lime: ["#2a5a1c", "#a9cf45"], yellow: ["#a5570c", "#ffd23c"], orange: ["#8a2b0c", "#ff9a30"], red: ["#5c0f17", "#ee4a2c"], crimson: ["#4a0c1c", "#d62f3a"], pine: ["#0b3230", "#5a9a45"], pineblue: ["#0c3540", "#5f9f7c"], palm: ["#1d4a1a", "#9cc443"], palmdry: ["#6d4a1c", "#d0a552"], bush: ["#143f1d", "#7dba3c"], sage: ["#23492e", "#92b86a"],
-    f_white: ["#cfd6e6", "#ffffff"], f_blue: ["#3558c8", "#7fb0ff"], f_orange: ["#d9541a", "#ffab3d"], f_yellow: ["#d99a10", "#ffe35a"], f_pink: ["#d8467c", "#ff9cc0"], f_lilac: ["#7a4cc4", "#c7a2ff"], f_ivory: ["#d9c79a", "#fff3d2"], f_red: ["#b3202c", "#ff5a4a"],
+    sakura: ["#b9577e", "#ffc9dc"], f_white: ["#cfd6e6", "#ffffff"], f_blue: ["#3558c8", "#7fb0ff"], f_orange: ["#d9541a", "#ffab3d"], f_yellow: ["#d99a10", "#ffe35a"], f_pink: ["#d8467c", "#ff9cc0"], f_lilac: ["#7a4cc4", "#c7a2ff"], f_ivory: ["#d9c79a", "#fff3d2"], f_red: ["#b3202c", "#ff5a4a"],
   };
   const folMats = {};
   function folLeafMat(key) {   // key = "*" → สีมาจากแต่ละต้น (วาดรวดเดียวทั้งเมือง)

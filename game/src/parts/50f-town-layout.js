@@ -102,7 +102,7 @@
     return [...before,approach,farSide,...after];
   }
   function ccsEligibleVisitor(npc){
-    return !npc.boardwalk&&!npc.beachVisit&&!npc.shop&&!npc.foodTrip&&npc.seat===undefined&&npc.fadeOut===undefined;
+    return !npc.rsIn&&!npc.boardwalk&&!npc.beachVisit&&!npc.shop&&!npc.foodTrip&&npc.seat===undefined&&npc.fadeOut===undefined;
   }
   function ccsFindTownVisitor(goal){
     const candidates=wi.filter(ccsEligibleVisitor).map(npc=>({npc,

@@ -39,10 +39,10 @@
     rt("🐱 ความรัก +"+(affection[cat.n]-before),cat.p.clone().setY(1.1),"cool");_t(z);
   }
   // v358: ที่ดินของสถานที่ใหม่ — ไม่ปลูกต้นไม้ พุ่มไม้ หรือวางก้อนหินทับ (ฟาร์มแกะ · มินิกอล์ฟ)
-  function ccsNewLand(x,z){return (x>84&&x<121&&z>-53&&z<-11)||(x>82.5&&x<125.5&&z>12.5&&z<56)||(x>-6&&x<27.2&&z>-47.8&&z<-27.6)||(x>-86.8&&x<-59&&z>11&&z<55);}
+  function ccsNewLand(x,z){return (x>84&&x<121&&z>-53&&z<-11)||(x>82.5&&x<125.5&&z>12.5&&z<56)||(x>-6&&x<27.2&&z>-47.8&&z<-27.6)||(x>-86.8&&x<-59&&z>11&&z<55)||twLand(x,z);}   // v375: ผังเมืองใหม่ฝั่งเหนือ
   function ccsCoasterLand(x,z){
     // v356: ทางเข้าเครื่องเล่นทั้งสาม (THE FALL · SKY HOWL · ชิงช้าสวรรค์) — ไม่ปลูกต้นไม้ดอกไม้ทับพื้น
-    if((z>Mt-.08&&z<22.6&&Math.abs(x-66.55)<3.3)||(z>Mt-.08&&z<23.5&&Math.abs(x-75.5)<3.9)||(z>47&&z<62.6&&Math.abs(x-40)<3.8)||Math.hypot(x-44.75,z-59.3)<2.1||Math.hypot(x+46,z-40)<11.9)return true;
+    if((z>Mt-.08&&z<22.6&&Math.abs(x-66.55)<3.3)||(z>Mt-.08&&z<23.5&&Math.abs(x-75.5)<3.9)||(z>47&&z<62.6&&Math.abs(x-40)<3.8)||Math.hypot(x-44.75,z-59.3)<2.1)return true;
     if(ccsNewLand(x,z))return true;
     return (z>Mt-.08&&z<23&&Math.abs(x-64.9)<2.95) ||
       (Math.abs(x-60)<6.2&&z>14&&z<64);

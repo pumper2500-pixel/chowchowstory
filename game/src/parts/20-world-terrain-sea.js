@@ -4412,7 +4412,7 @@ vec4 ripS(vec2 xz){
         : { name: i, icon: "❔", sell: 0, giftable: !1 };
   }
   var Ip = {},
-    kn = new H(-46, 0, 40),
+    kn = new H(-18.2, 0, -34.6),   // v375: น้ำพุย้ายมากลางสวนใหญ่ (เดิม -46, 40)
     Ti = new H(-30, 0, 61),
     eI = new H(23, 0, -3.6);
   function BM() {

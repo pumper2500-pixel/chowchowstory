@@ -11,8 +11,8 @@
     X4 = () => y0.find((i) => i.lines.some((e) => e.includes("ไก่ย่าง")));
   function bd() {
     let i = gi.bq;
-    if (i.spot) return new H(i.spot[0], 0, i.spot[1]);
-    let e = hn.clone().add(new H(-10, 0, 7)),
+    if (i.spot) { const p = new H(i.spot[0], 0, i.spot[1]); if (Se || (!twRoad(p.x, p.z) && !ri(p, .8, !1, !0))) return p; }   // v375: จุดเดิมในเซฟที่กลายเป็นบ้าน/ถนนแล้ว หาใหม่
+    let e = new H(-31.2, 0, -37.4),   // v375: ข้างลานปิกนิกในสวนเชาเชา
       t = new H();
     for (let n = 0; n < 14; n += 0.8)
       for (let s = 0; s < Math.PI * 2; s += Math.PI / 10)
@@ -146,11 +146,11 @@
           nt("❓ ถามป้าอู้ด", () => {
             (Ln(
               s.at.clone().setY(2.3),
-              "เมื่อเช้าป้าเห็นนกนางนวลบินวนหน้าร้านลุงปั้ม แล้วมีอะไรวิ่งตามไปทางสวนสายรุ้งนะ!",
+              "เมื่อเช้าป้าเห็นนกนางนวลบินวนหน้าร้านลุงปั้ม แล้วมีอะไรวิ่งตามไปทางสวนกลางเมืองนะ!",
             ),
               Up(
                 2,
-                "🍗 ป้าอู้ดเห็นนกนางนวลกับอะไรบางอย่างวิ่งไปทางสวนสายรุ้ง \xB7 กลับไปดมกลิ่นที่หน้าร้านลุงปั้ม",
+                "🍗 ป้าอู้ดเห็นนกนางนวลกับอะไรบางอย่างวิ่งไปทางสวนกลางเมือง \xB7 กลับไปดมกลิ่นที่หน้าร้านลุงปั้ม",
               ));
           }),
           !0
@@ -1117,10 +1117,9 @@
     ],
     // v81: สวนสายรุ้งใหม่ (โมเดลของพี่ปั๊ม CHOWCHOW_RAINBOW_GARDEN_v1) · หน่วยในโมเดล × ccsGS = เมตรในเกม
     // แปลงที่ระลึก 8 แปลง ซ้าย/ขวาทางเดินกลาง ประตูอยู่ฝั่ง +z (หันเข้าเมือง)
-    kr = Array.from({ length: yd }, (i, e) => {
-      let t = e < 4 ? -1 : 1,
-        n = [7.1, 2.7, -1.7, -6.1][e % 4];
-      return { x: hn.x + t * 6.55 * ccsGS, z: hn.z + n * ccsGS, ry: (-t * Math.PI) / 2, side: t, gx: t * 6.55, gz: n };
+    kr = Array.from({ length: yd }, (i, e) => {   // v375: มุมระลึกในสวนเชาเชา (68b) — ป้ายชื่อเรียงโค้งหน้ากำแพงหิน
+      const a = Math.PI + ((e + .5) / yd) * Math.PI, x = hn.x + Math.cos(a) * 1.85, zz = hn.z + Math.sin(a) * 1.02;
+      return { x, z: zz, ry: Math.atan2((hn.x - x) * .55, 1.5), side: 1 };
     }),
     wn = { g: new J(), plots: [], petals: null, flies: null, lanterns: [], t: 0 };
   function z6(i) {
@@ -1161,7 +1160,7 @@
     if (((t.textAlign = "center"), (t.fillStyle = "#5a4a3e"), !i))
       (s(128, 120, 50),
         (t.font = "600 22px Mitr, sans-serif"),
-        t.fillText("สวนสายรุ้ง", 128, 200),
+        t.fillText("สวนเชาเชา", 128, 200),
         (t.font = "400 16px Mitr, sans-serif"),
         t.fillText(
           "ที่ระลึกของน้องที่รัก",
@@ -1630,326 +1629,41 @@
   }
   // แปลง i: กลุ่มอยู่กลางแปลงในโมเดล หมุนให้ +z ชี้เข้าทางเดินกลาง, หน่วยข้างในเป็นหน่วยโมเดล (scale ccsGS)
   function T0(i) {
-    let e = kr[i],
-      t = No.memorials?.[i] ?? null,
-      n = wn.plots[i];
+    const e = kr[i], t = No.memorials?.[i] ?? null, n = wn.plots[i];
     n && wn.g.remove(n);
-    let s = new J();
-    (s.position.set(e.x - hn.x, 0.012, e.z - hn.z), (s.rotation.y = e.ry), s.scale.setScalar(ccsGS));
-    // แปลงพิกัดโมเดล (gx, gz) → พิกัดในแปลง
-    let o = (h, f, d) => {
-        let u = h - e.gx,
-          p = d - e.gz;
-        return new H(e.side * p, f, -e.side * u);
-      },
-      r = 1 / ccsGS;
+    const s = new J();
+    s.position.set(e.x - hn.x, 0.036, e.z - hn.z); s.rotation.y = e.ry; s.scale.setScalar(.56);
     if (t) {
-      // แผ่นชื่อบนหน้าหิน (NAMEPLATE ในโมเดล)
-      let h = new R(
-        new Te(0.86, 0.54),
-        new X({ map: ccsPlaque(t), roughness: 0.5, metalness: 0.05, polygonOffset: !0, polygonOffsetFactor: -2 }),
-      );
-      (h.position.copy(o(e.side * 6.645, 0.94, e.gz - 0.58)), s.add(h));
-      // ดอกไม้ที่วางให้น้อง (ยิ่งวางมาก ยิ่งเยอะ) หน้าหิน
-      let f = Jc(ds[t.flower % ds.length], Math.min(14, 4 + t.flowers * 2));
-      (f.position.copy(o(e.side * 6.2, 0.26, e.gz - 0.58)), f.scale.setScalar(r * 1.1), (f.rotation.y = Math.PI / 2), s.add(f));
-      // รูปปั้นน้อง
-      let d = L6(t.kind);
-      (d.position.copy(o(e.side * 5.75, 0.26, e.gz + 0.75)), d.scale.setScalar(r * 0.95), (d.rotation.y = 0.4), s.add(d));
-      // เทียน: จุดแล้วมีเปลวไฟบนเทียนในโมเดล
-      if (t.lit) {
-        let u = D6(!0);
-        (u.position.copy(o(e.side * 5.17, 0.3, e.gz + 0.46)), u.scale.setScalar(r * 1.3), s.add(u));
-      }
+      s.add(kC(z6(t)));
+      const f = Jc(ds[t.flower % ds.length], Math.min(14, 4 + t.flowers * 2)); f.position.set(-.18, .02, .46); f.scale.setScalar(1.25); s.add(f);
+      const d = L6(t.kind || AC[0][0]); d.position.set(.36, 0, .50); d.scale.setScalar(.82); d.rotation.y = -.2; s.add(d);
+      if (t.lit) { const u = D6(!0); u.position.set(-.44, 0, .36); u.scale.setScalar(1.5); s.add(u); }
     }
-    (oo(s, !0), (wn.plots[i] = s), wn.g.add(s));
+    oo(s, !0); wn.plots[i] = s; wn.g.add(s);
   }
   // v79: รวมเมชส่วนนิ่งของสวนสายรุ้ง (พุ่มไม้ 40 ลูก ดอกไม้ ซุ้มรุ้ง ต้นซากุระ โคมไฟ จิโซ) จาก ~190 draw call
   // แปลงที่ระลึกกับดอกไม้ที่วางเองแยกไว้ เพราะสร้างใหม่ได้ระหว่างเล่น
-  function ccsMergeGarden() {
-    let i = wn.g,
-      e = [...wn.plots.filter(Boolean), ln.flowers].filter((t) => t.parent === i);
-    for (let t of e) i.remove(t);
-    try {
-      oo(i, !0);
-    } catch (t) {
-      console.warn("merge garden", t);
-    }
-    for (let t of e) i.add(t);
-  }
-  function PC() {
-    hb();
-  }
-  // จุดชน (พิกัดโมเดล: x, z, กว้าง, ลึก)
-  var GC0 = [
-    [-2.45, 11.3, 0.72, 0.72], [2.45, 11.3, 0.72, 0.72], [-3.6, 11.25, 1, 1], [3.6, 11.25, 1, 1],
-    [-4.46, 10.12, 0.3, 0.3], [4.6, 10.98, 0.3, 0.3], [-3.5, 9.45, 1.24, 1.24], [3.5, 9.45, 1.24, 1.24],
-    [0, -10, 2.4, 2.4], [0, -11.28, 2.3, 0.5], [-3.82, -9.55, 0.8, 0.85], [3.82, -9.55, 0.8, 0.85],
-    [-4.35, -8.85, 1.8, 0.8], [4.35, -8.85, 1.8, 0.8],
-    [-9.75, 4.8, 1.1, 1.05], [9.75, 4.8, 1.1, 1.05], [-9.75, -4.9, 1.1, 1.05], [9.75, -4.9, 1.1, 1.05],
-    [-10.14, 9.1, 0.55, 0.55], [10.16, 9.1, 0.55, 0.55], [-10.34, 0.4, 0.55, 0.55], [10.36, 0.4, 0.55, 0.55], [-10.09, -9.4, 0.55, 0.55], [10.11, -9.4, 0.55, 0.55],
-    [-2.25, 7, 0.3, 0.3], [2.25, 2.7, 0.3, 0.3], [-2.25, -1.7, 0.3, 0.3], [2.25, -6.1, 0.3, 0.3],
-  ];
-  function IC() {
-    let i = wn.g;
-    (i.position.copy(hn), K.add(i));
-    for (let [e, t, n, s] of GC0) pt.push({ x: hn.x + e * ccsGS, z: hn.z + t * ccsGS, hw: (n / 2) * ccsGS, hd: (s / 2) * ccsGS });
-    // หินแต่ละแปลง
-    for (let e of kr) pt.push({ x: hn.x + e.side * 6.88 * ccsGS, z: hn.z + (e.gz - 0.58) * ccsGS, hw: 0.3 * ccsGS, hd: 0.62 * ccsGS });
-    // ไฟโคม 4 ดวง (ใช้ระบบไฟกลางคืนรวมของเมือง)
-    for (let [e, t] of [
-      [-2.25, 7],
-      [2.25, 2.7],
-      [-2.25, -1.7],
-      [2.25, -6.1],
-    ]) {
-      let n = new En(16763274, 0, 7, 1.6);
-      (n.position.set(hn.x + e * ccsGS, 1.37 * ccsGS, hn.z + t * ccsGS), K.add(n), H0.push({ l: n, on: 6 }));
-    }
-    let e = (t, n, s, o, r) => {
-      let a = new Float32Array(t * 3);
-      for (let h = 0; h < t; h++)
-        ((a[h * 3] = (Math.random() - 0.5) * o), (a[h * 3 + 1] = Math.random() * 3.6), (a[h * 3 + 2] = (Math.random() - 0.5) * r));
-      let c = new qe();
-      c.setAttribute("position", new Je(a, 3));
-      let l = new bs(
-        c,
-        new ls({ color: n, map: folDotTex(n === 16774560), size: s * (n === 16774560 ? 1.6 : 1.5), transparent: !0, opacity: 0.9, depthWrite: !1, blending: n === 16774560 ? $i : Qo }),
-      );
-      return ((l.userData.noOcc = !0), i.add(l), l);
-    };
-    ((wn.petals = e(70, 16758479, 0.09, 15, 15)), (wn.flies = e(46, 16774560, 0.12, 14, 15)));
-  }
+  function PC() { if (!(No.memorials ?? []).some(Boolean)) return; for (let d = 0; d < yd; d++) T0(d); hb(); }   // เห็นเฉพาะคนที่เคยสร้างที่ระลึกไว้
+  function IC() { wn.g.position.copy(hn); K.add(wn.g); }
   // v82: รูปปั้นอนุสาวรีย์น้องข้าวต้ม (โมเดลเชาเชาตัวจริง) สีหินเทา ใหญ่กว่าตัวจริง 2 เท่า บนแท่นกลางสวน
   // (โมเดลน้องอาจโหลดเสร็จทีหลัง → เรียกซ้ำจากลูปสวนจนกว่าจะสร้างได้)
-  function ccsGardenStatue() {
-    if (wn.statue || !wn.model) return;
-    try {
-      if (Fc()) {
-        let e = ui(z.coat ?? "orange", 1.25),   // v190: เล็กลงจาก 1.6 ให้อยู่บนแท่นได้ทั้ง 4 เท้า และไม่ทะลุป้ายด้านหลัง
-          t = new X({ color: 10988712, roughness: 0.88, metalness: 0.02 }),
-          n = new X({ color: 6974056, roughness: 0.8 });
-        (e.root.traverse((s) => {
-          let o = s;
-          o.isMesh && ((o.material = /eye|nose|tongue|mouth/i.test(o.material?.name ?? "") ? n : t), (o.castShadow = !0), (o.userData.noMerge = !0));
-        }),
-          e.root.position.set(0, 0, -10 * ccsGS + 0.3),
-          e.root.updateMatrixWorld(!0));
-        {
-          // v190: แท่นหินทรงรีรับเท้าทั้ง 4 (แท่นกลมเดิมในโมเดลสวนรัศมีแค่ 0.7 ม. เท้าหลังลอยนอกแท่น ดูเหมือนจม)
-          let top = 0.46,
-            cz = -10 * ccsGS + 0.18,
-            sM = new X({ color: 0x9e9b94, roughness: 0.9 }),
-            cM = new X({ color: 0xb9b6ae, roughness: 0.85 }),
-            part = (r0, r1, y0, y1, k, m) => {
-              let g = new re(r1, r0, y1 - y0, 56, 1),
-                o = new R(g, m);
-              o.scale.set(0.8 * k, 1, 0.92 * k);
-              o.position.set(0, (y0 + y1) / 2, cz);
-              o.castShadow = o.receiveShadow = !0;
-              o.userData.noMerge = !0;
-              wn.g.add(o);
-              return o;
-            };
-          part(1.1, 1.06, 0.03, 0.12, 1, sM);   // ฐานล่าง
-          part(1, 0.98, 0.12, top - 0.045, 1, sM);   // ตัวแท่น
-          part(1.035, 1.0, top - 0.045, top, 1, cM);   // ขอบบน
-          let s = new mt().setFromObject(e.root);
-          e.root.position.y = top - s.min.y;   // เท้าแนบผิวบนแท่นพอดี
-        }
-        (wn.g.add(e.root),
-          (wn.statue = e));
-      }
-    } catch (e) {
-      console.warn("garden statue", e);
-    }
-  }
   // วางโมเดลสวน (เรียกหลังโหลดโมเดลเสร็จ) · โมเดลรวมเมชมาแล้ว: ทั้งสวน ~6 draw call
-  function ccsGardenModel() {
-    if (!ze("rb_garden") || wn.model) return;
-    let i = vp.rb_garden.clone(!0);
-    (i.scale.setScalar(ccsGS), (i.position.y = 0.012 + 0.06 * ccsGS)); // โมเดลถูกกดลงตามขนาดผิวเพื่อกันกระพริบ ยกกลับขึ้นตรงนี้
-    i.traverse((e) => {
-      let t = e;
-      if (!t.isMesh) return;
-      let n = t.material;
-      // รวมเป็นชิ้นใหญ่: พื้น/แปลงไม่ต้องให้ระบบฉากบังกล้องจับ, ของสูง (ซากุระ ประตู รุ้ง รูปปั้น) โปร่งแสงได้เมื่อบังน้อง
-      ((t.castShadow = !1), (t.receiveShadow = !0), (t.userData.noMerge = !0), n.name !== "rbg_tall" && (t.userData.noOcc = !0));
-      n.name === "rbg_glow"
-        ? ((n.emissive = new ae(16768656)), (n.emissiveIntensity = 0.1), (n.toneMapped = !1), wn.lanterns.push(n))
-        : /rbg_(static|tall)/.test(n.name) && ((n.vertexColors = !0), (n.roughness = 0.92));
-      n.map && (n.map.anisotropy = 4);
-      if (n.name === "rbg_static" && t.geometry.attributes.color) {   // v351: พื้นเขียวของสวน → สีเดียวกับสนามและมีหญ้าขึ้น
-        const c = t.geometry.attributes.color, q = new Float32Array(c.count * 3); let k = 0;
-        for (let i = 0; i < c.count; i++) { let r = c.getX(i), g = c.getY(i), b = c.getZ(i); Math.abs(r - .345) < .02 && Math.abs(g - .514) < .02 && Math.abs(b - .318) < .02 && ((r = .13), (g = .28), (b = .045), k++); Math.abs(r - .224) < .02 && Math.abs(g - .42) < .02 && Math.abs(b - .239) < .02 && ((r = .13), (g = .28), (b = .045)); q.set([r, g, b], i * 3); }
-        t.geometry.setAttribute("color", new Fe(q, 3)); k && grSoft(t, !0);
-      }
-    });
-    ((wn.model = i), wn.g.add(i));
-    // v83: ต้นไม้จริงแทนซากุระการ์ตูน 6 ต้น
-    for (let [e, t, n] of [[-10.14, 9.1, "tree_r2"], [10.16, 9.1, "tree_r3"], [-10.34, 0.4, "tree_r3"], [10.36, 0.4, "tree_r2"], [-10.09, -9.4, "tree_r2"], [10.11, -9.4, "tree_r3"]]) {
-      if (!ze(n)) continue;
-      let s = Zp(n, 5.2 + Math.abs(e * t) % 0.8);
-      ((s.userData.tree = !1), s.position.set(e * ccsGS, 0.02, t * ccsGS), (s.rotation.y = e + t), wn.g.add(s));
-    }
-    ccsGardenStatue();
-    ccsGardenLandscape(wn.g);
-  }
   function FC(i, e) {
-    if (!wn.petals) return;
-    wn.t += i;
-    let t0 = e.pos.distanceTo(hn),
-      t = t0 < 40;
-    // v81: เดินเข้าใกล้ (<75 ม.) → ส่งโมเดลสวนขึ้นการ์ดจอไว้ก่อน 1 ครั้ง (เดิมค้างตอนสวนโผล่ครั้งแรก)
-    if (!wn.warm && wn.model && t0 < 75 && !Se) {
-      wn.warm = !0;
-      let n = wn.g.visible,
-        s = new qn(4, 4, { type: Zi }),
-        o = new Tn(100, 1, 0.5, 40),
-        r = dn.shadowMap.autoUpdate;
-      try {
-        ((wn.g.visible = !0), o.position.set(hn.x, 18, hn.z), o.lookAt(hn), o.updateMatrixWorld(), (dn.shadowMap.autoUpdate = !1), dn.setRenderTarget(s), dn.render(K, o));
-      } catch (a) {
-        console.warn("warm garden", a);
-      } finally {
-        (dn.setRenderTarget(null), (dn.shadowMap.autoUpdate = r), (wn.g.visible = n), s.dispose());
-      }
-    }
-    if (((wn.g.visible = t && !Se), !t)) return;
-    wn.statue || ccsGardenStatue();
-    let n = 1 - Math.min(1, Math.max(0, (Math.sin((j.time - 0.25) * Math.PI * 2) + 0.15) * 3));
-    for (let r of wn.lanterns) r.emissiveIntensity = 0.09 + n * (r.isMeshPhysicalMaterial ? .7 : 1.35);
-    let s = wn.petals.geometry.attributes.position;
-    for (let r = 0; r < s.count; r++) {
-      let a = s.getY(r) - i * 0.35,
-        c = s.getX(r) + Math.sin(wn.t + r) * i * 0.25;
-      (a < 0.02 && ((a = 3.4 + Math.random() * 0.6), (c = (Math.random() - 0.5) * 15)), s.setXY(r, c, a));
-    }
-    ((s.needsUpdate = !0), (wn.petals.material.opacity = 0.9 * (1 - n * 0.6)));
-    let o = wn.flies.geometry.attributes.position;
-    for (let r = 0; r < o.count; r++)
-      o.setXYZ(
-        r,
-        o.getX(r) + Math.sin(wn.t * 0.7 + r * 2.1) * i * 0.3,
-        0.3 + (Math.sin(wn.t * 0.9 + r) * 0.5 + 0.5) * 2,
-        o.getZ(r) + Math.cos(wn.t * 0.6 + r * 1.3) * i * 0.3,
-      );
-    ((o.needsUpdate = !0),
-      (wn.flies.material.opacity = n * (0.6 + 0.4 * Math.sin(wn.t * 3))),
-      wn.g.traverse((r) => {
-        r.userData.halo && (r.position.y += Math.sin(wn.t * 2 + r.id) * i * 0.02);
-      }));
+    if (!wn.plots.length) return; wn.t += i; const t = e.pos.distanceTo(hn) < 40 && !Se; wn.g.visible = t; if (!t) return;
+    wn.g.traverse((r) => { r.userData.halo && (r.position.y += Math.sin(wn.t * 2 + r.id) * i * 0.02); });
   }
   var Jp = z,
     ln = { on: !1, pad: null, padV: 0, btn: null, flowers: new J() };
-  function zC() {
-    let i = _i();
-    if (!i) return null;
-    let e = i.createGain();
-    e.gain.value = 0;
-    let t = i.createBiquadFilter();
-    ((t.type = "lowpass"), (t.frequency.value = 900), t.connect(e), e.connect(i.destination));
-    let n = [
-        [261.6, 329.6, 392],
-        [220, 261.6, 329.6],
-        [174.6, 220, 261.6],
-        [196, 246.9, 293.7],
-      ],
-      s = [0, 1, 2].flatMap(() =>
-        [0, 1].map((c) => {
-          let l = i.createOscillator();
-          ((l.type = "sine"), (l.detune.value = c ? 7 : -7));
-          let h = i.createGain();
-          return ((h.gain.value = 0.12), l.connect(h).connect(t), l.start(), l);
-        }),
-      ),
-      o = 0,
-      r = () => {
-        let c = n[o++ % n.length];
-        s.forEach((l, h) => l.frequency.setTargetAtTime(c[Math.floor(h / 2)], i.currentTime, 1.2));
-      };
-    r();
-    let a = setInterval(r, 6e3);
-    return {
-      g: e,
-      stop: () => {
-        (clearInterval(a), s.forEach((c) => c.stop()), e.disconnect());
-      },
-    };
-  }
-  function m1(i) {
-    ln.on !== i &&
-      ((ln.on = i),
-      document.body.classList.toggle("calm", i),
-      i
-        ? (qs(),
-          (j.dist = 8.5),
-          De(
-            "🕊 โหมดสงบ \xB7 แตะที่ไหนก็ได้เพื่อกลับ",
-            2600,
-          ),
-          R1(!1),
-          setTimeout(() => addEventListener("pointerdown", LC, { once: !0 }), 400))
-        : ((j.pitch = Math.max(j.pitch, 0.42)), (j.dist = 13), z.music && R1(!0)));
-  }
-  var LC = () => m1(!1);
   function hb() {
     (ln.flowers.parent || wn.g.add(ln.flowers), ln.flowers.clear());
     for (let [i, e, t] of Jp.gFlowers ?? []) {
       let n = Jc(ds[t % ds.length], 5);
-      (n.position.set(i - hn.x, 0.02, e - hn.z), ln.flowers.add(n));
+      (n.position.set((i + 2.2) * .24, 0.04, .35 + (e + 19.6) * .06), ln.flowers.add(n));   // v375: ดอกไม้ที่เคยวางในสวนเดิม ย้ายตามมาอยู่มุมระลึก
     }
     oo(ln.flowers, !0);
   }
   // อยู่ในพื้นที่สวน (สี่เหลี่ยมตามโมเดล) · m = ระยะเผื่อ (เมตร)
-  function inGarden(i, m = 0) {
-    return Math.abs(i.x - hn.x) < 12.2 * ccsGS + m && Math.abs(i.z - hn.z) < 13.2 * ccsGS + m;
-  }
-  function DC(i) {
-    if (Se) return !1;
-    let e = Math.abs(i.x - hn.x) / ccsGS,
-      t0 = (i.z - hn.z) / ccsGS;
-    return !inGarden(i, -0.6) ||
-      (e < 1.6 && t0 > -12) ||
-      t0 < -7.4 ||
-      t0 > 10.4 ||
-      kr.some((t) => Math.hypot(i.x - t.x, i.z - t.z) < 1.8)
-      ? !1
-      : (nt(
-          "🌼 วางดอกไม้ตรงนี้",
-          () => {
-            let t = Jp.gFlowers ?? (Jp.gFlowers = []),
-              n = Math.floor(Math.random() * ds.length);
-            (t.push([+i.x.toFixed(2), +i.z.toFixed(2), n]),
-              t.length > 40 && t.shift(),
-              hb(),
-              _t(z),
-              ke("heart"),
-              rt(["🌸", "🌼", "💐"][n % 3], i.clone().setY(1.2)));
-          },
-        ),
-        !0);
-  }
-  function BC(i, e) {
-    let t = !Se && inGarden(e.pos);
-    (ln.btn ||
-      ((ln.btn = document.createElement("button")),
-      (ln.btn.id = "calmBtn"),
-      (ln.btn.textContent = "🕊 โหมดสงบ"),
-      document.body.appendChild(ln.btn),
-      ln.btn.addEventListener("click", (s) => {
-        (s.stopPropagation(), m1(!0));
-      })),
-      ln.btn.classList.toggle("on", t && !ln.on && j.started),
-      ln.on && !t && m1(!1),
-      ln.on && ((j.yaw += i * 0.07), (j.pitch += (0.22 - j.pitch) * Math.min(1, i * 0.8))));
-    let n = z.music ? (ln.on ? 0.22 : t ? 0.08 : 0) : 0;
-    (!1, // v83: ไม่เปิดเพลงตอนเข้าสวน
-      ln.pad &&
-        ((ln.padV += (n - ln.padV) * Math.min(1, i * 0.8)),
-        (ln.pad.g.gain.value = ln.padV),
-        n === 0 && ln.padV < 0.003 && (ln.pad.stop(), (ln.pad = null), (ln.padV = 0))));
-  }
+  function inGarden(i, m = 0) { return twPark(i.x, i.z); }   // v375: สวนเชาเชา
   async function OC(i) {
     let e = f1(),
       t = document.getElementById("mfWeb");
@@ -2000,40 +1714,9 @@
     }
   }
   function NC(i) {
-    if (Se || !inGarden(i, 0.5)) return !1;
-    let e = No.memorials ?? (No.memorials = []);
-    for (let t = 0; t < yd; t++) {
-      let n = kr[t];
-      if (Math.hypot(i.x - n.x, i.z - n.z) > 2.1) continue;
-      let s = e[t];
-      return s
-        ? (nt(`🌈 ${s.name}`, () => GC(t)), !0)
-        : (nt(
-            "🌈 สร้างที่ระลึกให้น้อง",
-            () => CE(t),
-          ),
-          !0);
-    }
-    if (DC(i)) return !0;
-    if (i.distanceTo(hn) < 3.2) {
-      let t = kr.findIndex((n, s) => !e[s]);
-      return (
-        nt(
-          t >= 0
-            ? "🌈 สร้างที่ระลึกให้น้อง"
-            : "🌈 สวนสายรุ้ง",
-          () =>
-            t >= 0
-              ? CE(t)
-              : De(
-                  "แปลงที่ระลึกครบ 8 แปลงแล้ว แตะที่หินของน้องเพื่อวางดอกไม้หรือแก้ไขได้นะ",
-                  3e3,
-                ),
-        ),
-        !0
-      );
-    }
-    return !1;
+    if (Se || !wn.plots.length || Math.hypot(i.x - hn.x, i.z - hn.z) > 4) return !1;
+    const e = No.memorials ?? []; let b = -1, q = 1.5; for (let t = 0; t < yd; t++) { const d = Math.hypot(i.x - kr[t].x, i.z - kr[t].z); e[t] && d < q && ((q = d), (b = t)); }
+    return b >= 0 ? (nt(`🌈 ${e[b].name}`, () => GC(b)), !0) : !1;
   }
   function CE(i, e = !1) {
     let t = (No.memorials ?? (No.memorials = []))[i],
@@ -2087,7 +1770,7 @@
           ke("heart"),
           rt("🌈 💛", new H(kr[i].x, 1.6, kr[i].z), "big"),
           De(
-            `${o} จะอยู่ที่สวนสายรุ้งตรงนี้เสมอ 🌈 แวะมาวางดอกไม้ได้ทุกวันนะ`,
+            `${o} จะอยู่ที่มุมระลึกในสวนตรงนี้เสมอ 🌈 แวะมาวางดอกไม้ได้ทุกวันนะ`,
             3800,
           ));
       }));
@@ -2939,7 +2622,7 @@ function ccsFirstFrameRendered(){
       i.push(
         new H(Bo, 0, Mt + 1.2),
         new H(-9, 0, Mt + 1.6),
-        new H(-46, 0, Mt + 2.5),
+        new H(-44.5, 0, -Mt - 2.5),
         new H(0, 0, Rt - 4),
         new H(-78, 0, ns),
         new H(78, 0, -ns),

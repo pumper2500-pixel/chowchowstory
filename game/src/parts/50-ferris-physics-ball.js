@@ -436,7 +436,7 @@
   function ccsPhysSetup() {
     ccsPhysInit = !0;
     // กรวยจราจร/ถังขยะ ริมฟุตบาท
-    for (let [i, e] of [[-3.5, 8.6], [-2.6, 8.6], [-1.7, 8.6], [21, -8.4], [22, -8.4], [-46, 8.5]]) ccsAddBody(ccsMkCone, i, e, 0);
+    for (let [i, e] of [[-3.5, 8.6], [-2.6, 8.6], [-1.7, 8.6], [21, -8.4], [22, -8.4]]) ccsAddBody(ccsMkCone, i, e, 0);
     for (let [i, e] of [[12.5, 8.9], [-15, 8.9], [-6.5, Rt - 7.5], [7, Rt - 7.5]]) ccsAddBody(ccsMkBin, i, e, 0.3);
     // ลังผลไม้ข้างแผงลุงทะเล
     // ลูกบอลชายหาด (ใช้ระบบลูกบอลเดิม เด้ง/กลิ้ง/เตะได้)
@@ -682,7 +682,7 @@
     let t = wi.length + Nn.length ? [...wi, ...Nn] : wi;
     ccsNavFresh(i, t);
     for (let n of t) {
-      if (n.boardwalk || n.beachVisit || n.foodTrip || (n.shop && n.shop.stage !== "go")) continue;
+      if (n.rsIn || n.boardwalk || n.beachVisit || n.foodTrip || (n.shop && n.shop.stage !== "go")) continue;
       if (n.fadeOut !== void 0) {
         Qi(n.rig, i, 0, null);
         continue;
@@ -873,8 +873,12 @@
       ...Le.slice(1)
         .filter((n) => n.found)
         .map((n) => n.pos),
-    ].filter((n) => Math.abs(n.z) < vn - 0.05);
+    ], tw = t = t.concat(rsdPeople().map((A) => A.pos), RSD.hold);   // v375: คนในหมู่บ้าน + จุดที่ต้องเว้นให้รถถอยเข้าบ้าน
+    t = t.filter((n) => Math.abs(n.z) < vn - 0.05);
     for (let n of cl) {
+      if (n.res && rsdDrive(n, i, e, tw)) continue;
+      if (n.rt && twDrive(n, i, e, tw)) continue;   // v375: รถที่เลี้ยวเข้าซอยแล้ว วิ่งตามแนวถนนวน
+      n.twT > 0 && (n.twT -= i); const twx = n.pos.x;
       if (n.wait > 0 && ((n.wait -= i), (n.o.visible = n.wait <= 0), n.wait > 0)) continue;
       let s = Math.sin(n.yaw),
         o = Math.cos(n.yaw),
@@ -937,6 +941,7 @@
           }
         }
       let l = r ? 0 : QE;
+      n.res && (l = Math.min(l, rsdMain(n)));
       {
         let h = db().car;
         if (h !== "green") {
@@ -957,7 +962,8 @@
             "ปี๊น ๆ 🚗 ขอทางหน่อยจ้า",
           )),
         (n.pos.x += n.dir * n.v * i),
-        Math.abs(n.pos.x) > r1 + 1 && R4(n),
+        twEnter(n, twx),
+        Math.abs(n.pos.x) > r1 + 1 && (n.res ? rsdEdge(n) : R4(n)),
         n.o.position.copy(n.pos),
         (n.o.rotation.y = n.yaw),
         ga(n.o, Math.max(0, Math.min(1, (r1 + 1 - Math.abs(n.pos.x)) / 14))),
@@ -1245,7 +1251,7 @@
     ed = null,
     nA = null,
     fn = new H(-24.5, 0, 62),
-    hn = new H(-2.2, 0, -19.6), // v83: ย้ายสวนมาหน้าถนน ระหว่างร้านตัดขนกับถูกจังมาร์ท
+    hn = new H(-8.9, 0, -46.3),   // v375: มุมระลึกในสวนเชาเชา (แทนสวนสายรุ้งเดิมที่ -2.2, -19.6)
     ni = new H(2.85, 0, 62),
     In = -Math.PI / 2,
     md = null,
@@ -1286,7 +1292,9 @@
     cl = [];
   function ga(i, e) {
     let t = i.userData;
-    (t.alpha !== void 0 && Math.abs(t.alpha - e) < 0.01) ||
+    // v375: วัสดุสำเนาต้องพก shader เดิมไปด้วย (ไม่งั้นช่องซุ้มล้อ/กระจกของรถหาย) และเมื่อทึบเต็มต้องคืนวัสดุจริงเสมอ
+    const cp = (m) => { const q = m.clone(); if (Object.hasOwn(m, "onBeforeCompile")) q.onBeforeCompile = m.onBeforeCompile; if (Object.hasOwn(m, "customProgramCacheKey")) q.customProgramCacheKey = m.customProgramCacheKey; return q; };
+    (t.alpha !== void 0 && (t.alpha === e || (Math.abs(t.alpha - e) < 0.01 && e < 0.999))) ||
       ((t.alpha = e),
       i.traverse((n) => {
         let s = n;
@@ -1296,7 +1304,7 @@
           if (e >= 0.999) return;
           ((o = s.material),
             (s.userData.fadeOrig = o),
-            (s.material = Array.isArray(o) ? o.map((c) => c.clone()) : o.clone()));
+            (s.material = Array.isArray(o) ? o.map(cp) : cp(o)));
         }
         let r = Array.isArray(s.material) ? s.material : [s.material],
           a = Array.isArray(o) ? o : [o];
@@ -2770,7 +2778,7 @@
           e.add(M));
       }
   }
-  var xt = new H(-45, 0, -64),
+  var xt = new H(31, 0, -75),   // v375: ย้ายมาต่อจากอพาร์ตเมนต์ (เดิม -45, -64)
     da = 34,
     td = 34 * 0.767,
     eb = (i, e = 0) => Math.abs(i.x - xt.x) < da / 2 + 3 + e && Math.abs(i.z - xt.z) < td / 2 + 3 + e,
@@ -3152,7 +3160,7 @@
   // v82: ทางเดินปูหินจากทางเท้าถนนใหญ่ เข้าช่องประตูสนามฝั่งใต้ + ป้ายทางเข้า
   function ccsFieldPath(i) {
     let e = xt.z + i - 0.3,
-      t = -Mt + 0.2,
+      t = -57.0,   // v375: ทางเข้าสนามเริ่มจากทางเท้าถนนวน
       n = t - e,
       s = ss(128, 256, (a) => {
         ((a.fillStyle = "#cfc6b4"), a.fillRect(0, 0, 128, 256));

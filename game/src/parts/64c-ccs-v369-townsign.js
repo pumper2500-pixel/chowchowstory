@@ -48,7 +48,7 @@
     const l = T.l = new En(0xffd9a0, 0, 9, 1.4); l.position.set(0, 1.9, 2.4); g.add(l); H0.push({ l, on: 9 }); return T;
   }
   const tsnM = (k, f) => k ? SK.m["tsn" + k] ??= f() : f();
-  function tsnInit() { for (const [x, z1] of [[-62.5, -Mt - 3], [57.5, -Mt - 3]]) ccsSafe(tsnBuild, x, z1, 0); }
+  function tsnInit() { for (const [x, z1] of [[-103.4, -Mt - 3], [57.5, -Mt - 3]]) ccsSafe(tsnBuild, x, z1, 0); }
   function tsnText(T) {   // เวลาและอากาศจริงในเมือง
     const h = j.time % 1 * 24, H1 = String(Math.floor(h)).padStart(2, "0"), M1 = String(Math.floor(h % 1 * 6) * 10).padStart(2, "0"), rain = (co?.cur?.r ?? 0) > .15, w = rain ? "🌧️ ฝนตก พกร่มด้วยนะ" : h < 5.2 || h > 19 ? "🌙 ค่ำคืนนี้ดาวสวย" : h < 9 ? "🌤️ เช้านี้อากาศสดชื่น" : h > 16.5 ? "🌇 เย็นนี้ลมทะเลเย็นสบาย" : "☀️ แดดดี เหมาะกับไปหาด", s = `🕒 ${H1}:${M1} น.   ${w}   🐾 ยินดีต้อนรับสู่เมืองน้องเชาเชา   `; if (T.s === s) return; T.s = s;
     const c = T.tk.image.getContext("2d"); c.fillStyle = "#160a06"; c.fillRect(0, 0, 2048, 128); c.font = "600 78px Mitr,sans-serif"; c.textBaseline = "middle"; c.textAlign = "left"; c.fillStyle = "#ffb83a"; const L = c.measureText(s).width; c.save(); c.scale(2048 / L, 1); c.fillText(s, 0, 68); c.restore(); T.tk.repeat.x = 4.16 / .26 * 128 / L; c.fillStyle = "rgba(0,0,0,.42)"; for (let i = 0; i < 2048; i += 5) c.fillRect(i, 0, 1.4, 128); for (let i = 0; i < 128; i += 5) c.fillRect(0, i, 2048, 1.4); T.tk.needsUpdate = !0;
