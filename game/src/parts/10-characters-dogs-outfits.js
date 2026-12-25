@@ -5118,12 +5118,26 @@ function L7(i, e, t) {
         mesh.rotation.y=yaw;mesh.position.set(x,y,z);mesh.name=item.key;stock.add(mesh);
         if(primary)room.wares.push({key:item.key,label:item.label,price:item.price,mesh,pos:new H(x,0,z+1).add(room.origin)});
       }
-      for(let row=0;row<3;row++){
-        const list=models.filter((_,i)=>i%3===row),pitch=8.34/list.length;
-        list.forEach((m,i)=>display(m,2.5+(i-(list.length-1)/2)*pitch,1.496-row*.7,-room.D/2+.57,0,pitch*.87,.57,.56,true));
+      // v368: วางของ "ในช่อง" ตามเสากั้นจริงของตู้ — วัดกว้างของแต่ละชิ้นแล้วเว้นช่องไฟเท่ากัน (เดิมหารระยะเท่ากันทั้งตู้ ของเลยคร่อมเสา)
+      const sz=(m)=>m.sz??=new mt().setFromObject(m.model).getSize(new H());
+      function bay(put,L,inner,maxH,dep){
+        const cap=(inner-.05*(L.length+1))/L.length,W=L.map(([m])=>{const q=sz(m);return q.x*Math.min(cap/q.x,maxH/q.y,dep/q.z)}),gap=(inner-W.reduce((a,b)=>a+b,0))/(L.length+1);
+        let x=-inner/2;L.forEach(([m,p],i)=>{x+=gap;put(m,x+W[i]/2,W[i]+.0005,p);x+=W[i]});
       }
-      const side=models.filter(m=>m.item.key.startsWith("toy:")||m.item.key==="treat");
-      side.forEach((m,i)=>display(m,7.003,.306+(2-i%3)*.84,-.15+(Math.floor(i/3)-1)*1.88,-Math.PI/2,1.36,.69,.54,false));
+      const BN=6,BW=8.7/BN;
+      for(let row=0;row<3;row++){
+        const list=models.filter((_,i)=>i%3===row),n=list.length;
+        for(let b=0;b<BN;b++){
+          let L=list.slice(Math.round(b*n/BN),Math.round((b+1)*n/BN)).map(m=>[m,true]);
+          if(!L.length)L=[[list[b%n],false]];
+          if(L.length===1&&sz(L[0][0]).x/sz(L[0][0]).y<1.35)L.push([L[0][0],false]);   // ช่องที่มีของชิ้นเดียว วางตัวโชว์คู่กัน
+          bay((m,x,w,p)=>display(m,2.5-4.35+(b+.5)*BW+x,1.496-row*.7,-room.D/2+.43,0,w,.56,.54,p),L,BW-.11,.56,.54);
+        }
+      }
+      // ตู้ขนม/ของกัดแทะ: 4 ช่อง 3 ชั้น ช่องละชนิด วางหน้ากระดานแบบชั้นขายของจริง
+      const side=models.filter(m=>m.item.key.startsWith("toy:")||m.item.key==="treat"),SW=5.9/4;
+      side.length&&[0,1,2].forEach(r=>{for(let b=0;b<4;b++){const m=side[(b+r*3)%side.length],q=sz(m),k=q.x/q.y>1.5?1:q.x/q.y>.95?2:3;
+        bay((m2,x,w)=>display(m2,6.98,.306+(2-r)*.84,-.15-2.95+(b+.5)*SW+x,-Math.PI/2,w,.60,.50,false),Array.from({length:k},()=>[m,false]),SW-.12,.60,.50);}});
       signature=complete?id:null;
     }
     room.refreshPetStock=refresh;

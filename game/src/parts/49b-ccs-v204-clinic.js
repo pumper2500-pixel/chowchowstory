@@ -90,10 +90,13 @@
     ((g.fillStyle = "#3dff9b"), (g.font = "bold 22px Mitr,sans-serif"), g.fillText("♥ " + bpm, 176, 26));
   }
   function ccsScaleTex() {
-    return ((ccsClinTex ||= {}).scale ??= ccsCvTex(256, 96, (g) => ccsScaleDraw(g, "-- kg")));
+    return ((ccsClinTex ||= {}).scale ??= ccsCvTex(768, 288, (g) => ccsScaleDraw(g, "-- kg")));
   }
   function ccsScaleDraw(g, txt) {
-    ((g.fillStyle = "#0b1d12"), g.fillRect(0, 0, 256, 96), (g.fillStyle = "#7dffb0"), (g.font = "bold 54px Mitr,sans-serif"), (g.textAlign = "center"), (g.textBaseline = "middle"), g.fillText(txt, 128, 50));
+    // v368: หน้าจอชั่งแบบคลินิก — ตัวเลขใหญ่อ่านจากไกล หน่วยเล็ก แถบสเกลด้านล่าง
+    const W = 768, Q = 288, n = parseFloat(txt), on = !isNaN(n), G = g.createLinearGradient(0, 0, 0, Q); G.addColorStop(0, "#0d241b"); G.addColorStop(1, "#06130e"); g.fillStyle = G; g.fillRect(0, 0, W, Q); g.textBaseline = "alphabetic"; g.textAlign = "left"; g.font = "600 34px Mitr,sans-serif"; g.fillStyle = "#6fb894"; g.fillText(on ? "น้ำหนักน้อง" : "ให้น้องยืนบนแท่น", 34, 52);
+    g.textAlign = "right"; g.font = "700 158px Mitr,sans-serif"; g.fillStyle = on ? "#8dffbf" : "#3f7f62"; g.fillText(on ? n.toFixed(1) : "0.0", 590, 204); g.textAlign = "left"; g.font = "600 66px Mitr,sans-serif"; g.fillText("กก.", 616, 204);
+    for (let i = 0; i <= 40; i++) { const x = 34 + i * 17.5; g.fillStyle = on && i <= n ? (i > 32 ? "#ffd36a" : "#5df0a0") : "#1d4636"; g.fillRect(x, 240, 9, i % 10 ? 18 : 30); }
   }
   function ccsClinicDecor(a) {
     if (!a?.group || ccsClinic) return;

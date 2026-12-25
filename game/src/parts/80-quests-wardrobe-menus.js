@@ -2163,7 +2163,7 @@
       (ha.fov = i.fov),
       (ha.aspect = i.aspect),
       (ha.near = i.near),
-      (ha.far = i.far ?? 60),
+      (ha.far = i.far ?? 700),   // v368: เดิม 60 ม. ตัดภูเขากับท้องฟ้าทิ้ง หน้าต่างร้านเลยเป็นสีดำ
       ha.updateProjectionMatrix(),
       ha.lookAt(i.look),
       ccsSafe(folGroveTick, 0, ha), ccsSafe(grTick, ha), room === Rn && bayRack.g && (bayRack.g.visible = !1),   // v351: ราวกระดานไม่บังวิวทะเลจากหน้าต่างครัว

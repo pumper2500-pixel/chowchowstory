@@ -178,8 +178,8 @@ void main(){
   }
   // ===== สะบัดตัว (v367): ลำตัวบิดซ้ายขวา ~10 จังหวะ ไล่จากหัวไปหาง แต่ละจังหวะเหวี่ยงน้ำหลุดปลายขนตามแนวสัมผัส =====
   //   น้ำออกเป็นเส้นสายที่ขาดเป็นเม็ดเรียงโค้ง (เม็ดในเส้นเดียวกันหลุดไล่กันตามมุมที่ตัวหมุน) + ฝอยละเอียด + ละอองรอบตัว
-  function ccsWShake(p, h, yaw = 0) {
-    const L = ccsWLvl(), fx = Math.sin(yaw), fz = Math.cos(yaw), sx = fz, sz = -fx, gy = p.y, cy = gy + h * .56, bl = h * .60, rr = h * .40, HB = .0965, NB = 11, rd = Math.random;
+  function ccsWShake(p, h, yaw = 0, amt = 1) {
+    const L = ccsWLvl() * amt, fx = Math.sin(yaw), fz = Math.cos(yaw), sx = fz, sz = -fx, gy = p.y, cy = gy + h * .56, bl = h * .60, rr = h * .40, HB = .0965, NB = 11, rd = Math.random;
     // ระดับพื้น/น้ำรอบตัว 12 ทิศ (ไม่ต้องถามทุกเม็ด)
     const FL = Array.from({ length: 12 }, (_, i) => { const a = i / 12 * 6.2832; return ccsWFloor(p.x + Math.cos(a) * h, p.z + Math.sin(a) * h, gy); });
     const fire = (u, th, dir, sp, rad, size, dl, blur, mark) => {

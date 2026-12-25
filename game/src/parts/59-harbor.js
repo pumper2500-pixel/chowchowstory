@@ -334,7 +334,7 @@
       const l=new En(0xffcf8b,6,6,1.7);l.position.set(x,2.33,1.67);market.add(l);
     }
     pt.push(...harbor.stalls);
-    for(const stall of harbor.stalls.slice(0,2))pt.push({x:stall.x,z:stall.z+1.40,hw:1.34,hd:.45});
+    // v368: เอากำแพงล่องหนหน้าร้าน 2 ร้านออก (เหลือค้างจากเคาน์เตอร์รุ่นเก่าที่รื้อไปแล้ว ทำให้เดินติด)
     if(qt.ready)fk();
     // Batch repeated static pieces only. Leave articulated rigs and controls independent.
     for(const group of [market,...market.children.filter(o=>o.isGroup),...harbor.goods]){

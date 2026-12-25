@@ -24,4 +24,5 @@
     return n;
   }
   // วัสดุที่มักแปะทับกัน: จัดลำดับความลึกให้ตายตัว (ป้าย > ทองเหลือง > แดง > ไม้ > ผนัง)
-  function ccsRank(m, r) { m.polygonOffset = !0; m.polygonOffsetFactor = -.35 * r; m.polygonOffsetUnits = -2.5 * r; return m; }
+  // v368: ห้ามใช้ polygonOffsetFactor — ค่านี้คูณกับความเอียงของผิว มองเฉียง ๆ แผ่นหลังจะพุ่งออกมาหลายมม. ทับจอ/ป้ายที่แปะไว้หน้าแค่ 2 มม. (จอดำ ป้ายหายทั้งเมืองใน v364–367)
+  function ccsRank(m, r) { m.polygonOffset = !0; m.polygonOffsetFactor = 0; m.polygonOffsetUnits = -.3 * r; return m; }

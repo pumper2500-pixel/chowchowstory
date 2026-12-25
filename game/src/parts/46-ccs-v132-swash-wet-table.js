@@ -45,8 +45,15 @@
   }
   var ccsWet = { flat: 0, v: 0, y: 0, src: 0, prevIn: 0, k: -1, msgT: 0, hopT: 0, outT: 0, shakes: 0, shakeT: 0, applied: -1, appliedY: -1 },
     ccsShakeFx = null;
-  function ccsShakeDrops(p, h, yaw) {
-    ccsWShake(p, h, yaw ?? 0);   // v182: หยดน้ำ GPU (ลูกกลม low-poly แบบเดิมถูกลบแล้ว)
+  // v368: ทุกครั้งที่ "ท่าสะบัด" เริ่ม ไม่ว่ามาจากระบบไหน (ขึ้นจากน้ำ ท่าว่าง ปุ่มท่า) ถ้าตัวยังเปียกต้องมีน้ำกระเด็น
+  //   เดิมน้ำผูกกับคำสั่งสะบัดหลังขึ้นจากน้ำอย่างเดียว ท่าสะบัดที่น้องสุ่มทำเองเลยแห้ง
+  function ccsShakeStart(rig) {
+    const p = rig.pose, on = p?.want === "shake" || rig.life?.act === "shake", t = p?.want === "shake" ? p.t ?? 0 : 0, was = rig.shk368;
+    rig.shk368 = on ? { t } : null;
+    return on && (!was || t < was.t - .05);
+  }
+  function ccsShakeDrops(p, h, yaw, amt = 1) {
+    ccsWShake(p, h, yaw ?? 0, amt);   // v182: หยดน้ำ GPU (ลูกกลม low-poly แบบเดิมถูกลบแล้ว)
   }
   function ccsShakeFxTick(e) {}
   function ccsWetTick(e, n) {
@@ -111,6 +118,9 @@
         if(needsShake&&canShake){ccsDoShake(n); w.shelterShake = 0; rain && (w.shakeT = 15);}   // v332: ยืนกลางฝนสะบัดห่าง ๆ (เดิมทุก 2.6 วิ) เก็บไว้สะบัดจริงจังตอนเข้าที่ร่ม
       }
     } else w.prevIn = 0;
+    if (ccsShakeStart(rg) && w.v > .04 && !(j.wade > .1)) {
+      ccsShakeDrops(rg.root.position, hgt, rg.yaw, Math.min(1, .4 + .75 * w.v)); kp(_i(), .12 + .16 * w.v); w.v *= .62; w.flat = 0;
+    }
     let vv = Math.round(w.v * 50) / 50,
       yy = Math.round(w.y * 25) / 25;
     (vv !== w.applied || yy !== w.appliedY) && rg.setWet && (rg.setWet(vv, yy), (w.applied = vv), (w.appliedY = yy));
@@ -118,16 +128,16 @@
     // เพื่อนที่เดินตาม: ขึ้นจากน้ำแล้วสะบัดตัวเหมือนกัน
     for (let c of Pr) {
       if (!c.rig) continue;
-      ((c.wetP = Math.max(c.wetP ?? 0, c.wade ?? 0)), (c.shT = (c.shT ?? 0) - e));
-      (c.wade ?? 0) < 0.02 && c.wetP > 0.15 && (c.spd ?? 0) < 0.1 && c.shT < 0 && ((c.wetP = 0), (c.shT = 4), Io(c.rig, "shake"), ccsShakeDrops(c.rig.root.position, c.rig.height ?? 0.6, c.rig.yaw));
+      ((c.wetP = Math.max(c.wetP ?? 0, c.wade ?? 0)), (c.shT = (c.shT ?? 0) - e), (c.wetV = (c.wade ?? 0) > .15 ? 1 : Math.max(0, (c.wetV ?? 0) - e / 70)));
+      (c.wade ?? 0) < 0.02 && c.wetP > 0.15 && (c.spd ?? 0) < 0.1 && c.shT < 0 && ((c.wetP = 0), (c.shT = 4), Io(c.rig, "shake"), c.rig.pose && (c.rig.pose.t = 0));
+      if (ccsShakeStart(c.rig) && c.wetV > .05 && (c.wade ?? 0) < .1) { ccsShakeDrops(c.rig.root.position, c.rig.height ?? .6, c.rig.yaw, .35 + .65 * c.wetV); c.wetV *= .55; }
     }
   }
   function ccsDoShake(n) {
     let w = ccsWet;
-    ((w.shakes++), (w.shakeT = 2.6), (w.v *= 0.55), (w.flat = 0), Io(n.rig, "shake"));   // v144: สะบัดแล้วขนฟูกลับมา
+    ((w.shakes++), (w.shakeT = 2.6), Io(n.rig, "shake"), n.rig.pose && (n.rig.pose.t = 0), (n.rig.shk368 = null));   // v144: สะบัดแล้วขนฟูกลับมา
     let o = B6.get(n.rig);
     o && ((o.it = 0), (o.end = 1.25));
-    (ccsShakeDrops(n.rig.root.position, n.rig.height ?? 0.8, n.rig.yaw), kp(_i(), 0.25));
     w.shakes === 1 && w.msgT < 0 && ((w.msgT = 30), rt("🐕💦 สะบัดน้ำ!", n.pos.clone().setY(1.4)));
   }
   // ===== v132: ด่าน "โต๊ะนั่งคอย" แบบท้าทาย (เรียกจาก ccsTRTick/ccsTRInput/HUD ในไฟล์ 40) =====
