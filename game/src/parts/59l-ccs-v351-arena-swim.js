@@ -2,6 +2,9 @@
   const SW = { L: 15, W: 1.9, y: -.26, deep: 1.75 }, swZ = (i) => (i - 2.5) * SW.W, SW_ME = 2;
   var SW_CUT = null;   // ระนาบผิวน้ำ: ส่วนของน้องที่จมใต้น้ำไม่ต้องวาด
   function swCut(root) { SW_CUT ??= new xo(new H(0, 1, 0), 1e6); dn.localClippingEnabled = !0; const L = [SW_CUT]; root.traverse((n) => { for (const m of n.material ? [].concat(n.material) : []) if (!m.clippingPlanes?.includes(SW_CUT)) { m.clippingPlanes = L; m.needsUpdate = !0; } }); SW_CUT.constant = -(SW.y - .035); }
+  // v373: ออกจากสระแล้วเอาระนาบตัดออก → กลับไปใช้ shader ชุดเดิมของเมืองที่มีอยู่แล้ว (เดิมค้างไว้ ออกมาทีไรการ์ดจอต้องคอมไพล์ขนน้องใหม่ทั้งตัว = ค้าง 1–3 วินาที)
+  function swUncut(root) { root.traverse((n) => { for (const m of n.material ? [].concat(n.material) : []) if (SW_CUT && m.clippingPlanes?.includes(SW_CUT)) { m.clippingPlanes = null; m.needsUpdate = !0; } }); dn.localClippingEnabled = !1; }
+  function swWarm(root, cam, sc) { swCut(root); const s = dn.soft; try { s.clip = !0; dn.compile(root, cam, sc); } finally { s.clip = !1; swUncut(root); } }
   var SW_SINK = .86;   // v357: จมแค่ไหน (เดิม .66 ลำตัวลอยพ้นน้ำทั้งตัว)
   const AR_SW = [{ laps: 2, vm: 2.55, rv: .77, beat: .56, ok: .15, pf: .070 }, { laps: 2, vm: 2.75, rv: .87, beat: .50, ok: .135, pf: .060 }, { laps: 3, vm: 2.95, rv: .935, beat: .45, ok: .12, pf: .052 }, { laps: 4, vm: 3.15, rv: .97, beat: .41, ok: .105, pf: .045 }];
   const SW_CAUS = `float swC(vec2 p,float t){vec2 i=p;float c=1.;for(int n=0;n<4;n++){float q=t*(1.-3.5/float(n+1));i=p+vec2(cos(q-i.x)+sin(q+i.y),sin(q-i.y)+cos(q+i.x));c+=1./length(vec2(p.x/(sin(i.x+q)/.005),p.y/(cos(i.y+q)/.005)));}c/=4.;c=1.17-pow(c,1.4);return pow(abs(c),8.);}`;

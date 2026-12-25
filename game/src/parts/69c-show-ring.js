@@ -352,8 +352,22 @@
       (locked?"<p>วันนี้ได้ "+c.score+" คะแนน · พบกันใหม่พรุ่งนี้</p>":ringNear()?chowButton("enter","ลงทะเบียนขึ้นเวที"):"<p>เดินไปที่ซุ้มพี่ต้นก่อนลงทะเบียน</p>")+
       chowButton("home","กลับ"),{home:arenaHub,enter:chowRound});
   }
+  // v373: เข้าเวทีประกวดครั้งแรก: ขึ้นจอพาเข้าฮอลล์ทันที สร้างเวทีและให้การ์ดจอเตรียม shader อยู่ข้างหลัง (เดิมค้างนิ่งทั้งจอ)
+  function ringWarm(go){
+    if(ringWarm.on)return;ringWarm.on=1;qs();ccsMoreClose();
+    const el=document.createElement("div");el.style.cssText="position:fixed;inset:0;z-index:9002;display:grid;place-content:center;justify-items:center;gap:8px;background:radial-gradient(#5b2a4f,#1c0d20);color:#ffe9c4;font:700 20px Mitr,sans-serif;transition:opacity .5s";el.innerHTML="<b style='font-size:56px'>🏆</b><span>กำลังพาน้องขึ้นเวที…</span>";document.body.append(el);
+    setTimeout(async()=>{
+      try{
+        await arNext();const h=ringHall??=makeRingHall();await arNext();
+        const tg=dn.getRenderTarget(),root=Le[0].rig.root;try{dn.setRenderTarget(null);dn.compile(h.scene,h.cam);dn.compile(root,h.cam,h.scene)}finally{dn.setRenderTarget(tg)}
+        await arShaders(6000);ringWarm.ok=1;
+      }catch(e){console.error("[ring]",e);ringWarm.ok=1}
+      ringWarm.on=0;go();await arNext();await arNext();el.style.opacity=0;setTimeout(()=>el.remove(),600);
+    },60);
+  }
   function chowRound(){
     if(ringRun||!ringNear()||chowClub().last===chowDay())return;
+    if(!ringWarm.ok)return void ringWarm(()=>chowRound());
     const actor=Le[0].rig,root=actor.root;
     const hall=ringHall??=makeRingHall();
     { const ac=_i(); ac&&z.sound!==!1&&ringClapInit(ac); }   // เตรียมเสียงปรบมือไว้ก่อน ไม่ให้กระตุกตอนเดินขึ้นเวที

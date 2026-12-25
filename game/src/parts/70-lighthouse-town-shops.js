@@ -1185,11 +1185,14 @@
     let s = K.fog, au = dn.shadowMap.autoUpdate;
     (((dn.shadowMap.autoUpdate = !1), (K.fog = null)),   // v350: ภาพในกระจกไม่ต้องคำนวณเงาเมืองใหม่
       dn.setRenderTarget(i.rt),
+      (i.w0 = dn.soft.wait), ccsSoftOn(0), (dn.soft.budget = 60),
       dn.render(K, yr),
+      ccsSoftOff(),
       dn.setRenderTarget(null),
       (dn.shadowMap.autoUpdate = au),
       (K.fog = s),
-      (i.done = !0),
+      (i.done = !(dn.soft.wait > i.w0 && (i.tr = (i.tr ?? 0) + 1) < 25)),   // v373: ยังมีชิ้นที่ shader ไม่เสร็จ → อีกครึ่งวินาทีวาดใหม่
+      (i.hold = performance.now() + 500),
       (i.at0 = performance.now()),
       (x0.intensity = t),
       (ii.intensity = n),
@@ -1245,10 +1248,12 @@
         cW.cam.updateMatrixWorld(),
         (dn.shadowMap.autoUpdate = !1),
         scr ? (dn.setRenderTarget(null), dn.setViewport(0, 0, 1, 1), dn.setScissor(0, 0, 1, 1), dn.setScissorTest(!0)) : dn.setRenderTarget(cW.rt),
-        dn.render(K, cW.cam));
+        (cW.w0 = dn.soft?.wait ?? 0), ccsSoftOn(0), dn.render(K, cW.cam), ccsSoftOff(),
+        (dn.soft?.wait ?? 0) > cW.w0 && (cW.re = (cW.re ?? 0) + 1) < 60 ? (cW.k -= 40) : (cW.re = 0));   // v373: ชิ้นที่ shader ยังไม่เสร็จ รอบหน้าลองใหม่ ไม่หยุดรอ
     } catch (a) {
       (console.warn("warm shop", a), (cW.k = cW.list.length));
     } finally {
+      ccsSoftOff();
       (dn.setRenderTarget(null), (dn.shadowMap.autoUpdate = r));
       scr && (dn.setViewport(vp), dn.setScissor(sc), dn.setScissorTest(st));
       for (let [a, m] of lm) a.layers.mask = m;
@@ -1277,7 +1282,7 @@
   // v350: โมเดลที่โหลดทีหลัง (วาฬ โลมา) → คอมไพล์ shader เบื้องหลังให้เสร็จก่อนค่อยใส่ในฉาก เดินมาถึงทะเลครั้งแรกจึงไม่ค้าง
   function ccsAddReady(root) {
     const put = () => K.add(root);
-    try { dn.compileAsync(root, Lt, K).then(put, put); } catch (e) { put(); }
+    try { ccsPlayTarget(() => dn.compileAsync(root, Lt, K)).then(put, put); } catch (e) { put(); }
   }
   // v350: ตอนหน้าโหลดเกม ส่งภาพ+โมเดลในร้านทุกร้านขึ้นการ์ดจอทีละนิด แล้ววาดภาพกระจกหน้าร้านให้เสร็จ
   //   เดิมร้านของชำ (386 ภาพ 650 ชิ้น) ถูกส่งขึ้นในเฟรมเดียวตอนเดินเข้ามาในระยะ 35 ม. = ค้างครั้งแรกที่เข้าใกล้ร้าน
@@ -1296,7 +1301,7 @@
     const cam = Lt.clone(), room = (g, at, look) => {
       const add = !g.parent, au = dn.shadowMap.autoUpdate;
       add && K.add(g); cam.position.copy(at); cam.lookAt(look); cam.updateMatrixWorld();
-      try { dn.shadowMap.autoUpdate = !1; dn.setRenderTarget(null); dn.render(K, cam); } finally { dn.shadowMap.autoUpdate = au; add && K.remove(g); }
+      try { dn.shadowMap.autoUpdate = !1; dn.setRenderTarget(rE ? VE : null); dn.render(K, cam); } finally { dn.setRenderTarget(null); dn.shadowMap.autoUpdate = au; add && K.remove(g); }   // v373: วาดลงเป้าแบบเดียวกับตอนเล่น (ภาพสูง) shader จะได้เป็นชุดที่ใช้จริง
     };
     for (const s of zn) if (s.inside.exit) { const e = s.inside.exit; room(s.inside.group, new H(e.x, 3.2, e.z), new H(e.x, 1, e.z - 8)); await frame(); }
     for (const [r] of WE) { try { ccsStreetView(r); } catch (e) {} await frame(); }
@@ -1307,7 +1312,7 @@
     if (!Zc.length) return;
     if(Se||!Le[0])return;
     const eye=Le[0].pos;
-    let e = Zc.find(s=>!s.done&&s.at.distanceToSquared(eye)<35*35);
+    let e = Zc.find(s=>!s.done&&!(s.hold>performance.now())&&s.at.distanceToSquared(eye)<35*35);
     if (e) {
       x6(e);
       return;
@@ -2859,9 +2864,9 @@
       else if (ho) ccsTRTick(n, e);
       else
         (Ed && !j.sleeping && j.jy <= 0.001 && j.started && !Se && ((j.vy = 7.4 * (1 + ccsSt("jump") * 0.003) * (ccsHG("prop") ? 1.25 : 1)), (j.jt = 0), ke("pop")),
-          (j.jy > 0 || j.vy > 0) &&
+          (j.jy > 0 || j.vy > 0) && !ccsOnStage() &&
             ((j.vy -= (ccsHG("prop") && j.vy < 0 ? 13 : 24) * e), (j.jy = Math.max(0, j.jy + j.vy * e)), (j.jt += e), j.jy === 0 && (j.vy = 0)));
-      ((Ed = !1), (n.rig.ccsJy = j.jy), (n.rig.ccsJv = j.vy));   // v190: กระโดด/ลงพื้น
+      ((Ed = !1), (n.rig.ccsJy = ccsOnStage() ? 0 : j.jy), (n.rig.ccsJv = ccsOnStage() ? 0 : j.vy));   // v190: กระโดด/ลงพื้น
       let E = Se ? (Rn && Se === Rn && (j.sleeping || $H(n.pos)) ? Rn.bedY + ccsBedLift(n) : 0) : ho ? (j.jy > 0.001 ? ((j.gy = 0), 0) : b4(n.pos.x, n.pos.z)) : x4(n.pos, n.rig.yaw, b4); // v133: ตอนฝึก บนอุปกรณ์ใช้ความสูงจากเส้นทางของด่านอย่างเดียว (เดิมบวกความสูงอุปกรณ์ซ้ำ → ตัวลอยเหนือสะพาน/โต๊ะ/บันได) · ตอนเดินบนพื้นใช้พื้นจริง
       if(Se&&ccsInClinic()&&!ccsExam){
         const q=ccsClinic,edge=Math.min(.89-Math.abs(n.pos.x-q.scale.x),.675-Math.abs(n.pos.z-q.scale.z));
@@ -3125,12 +3130,13 @@
       let s = Math.min(0.1, e);
       (lC(s, Le[0]), pC(s, Le[0]), Q4(s, Le[0]), sT(s, Le[0]), FC(s, Le[0]), BC(s, Le[0]), oC(s), j.started && p0());
     }
-    (nk(Math.min(0.1, e)), cityDraw(), ccsSnapTick(Math.min(0.1, e)), ccsSnapAfterRender(), ccsFaceRT(), ccsFirstFrameRendered(), requestAnimationFrame(U4));
+    (nk(Math.min(0.1, e)), cityDraw(), ccsSnapTick(Math.min(0.1, e)), ccsSnapAfterRender(), ccsSoftOn(3), ccsSafe(ccsFaceRT), ccsSoftOff(), ccsFirstFrameRendered(), requestAnimationFrame(U4));
   }
   // Cull complete rigs for this camera only. Restore before portraits and snapshots.
   const cityFrustum=new sr(),cityVP=new Oe(),cityBounds=new Sn(),cityHidden=[];
   let cityShadowAt=-Infinity;const cityLastP=new H();
-  function cityDraw(){
+  function cityDraw(){ccsSoftOn(0);try{cityDraw0()}finally{ccsSoftOff()}}
+  function cityDraw0(){
     if(ccsArcFrame())return;ccsSafe(ccsLostFix);
     ccsSafe(folGroveTick);ccsSafe(grTick);ccsSafe(homeTick);ccsSafe(arPrepTick);
     if(ccsBzCover())return;   // v350: หน้าร้าน/ตู้เสื้อผ้าเต็มจอบังเมืองหมด → ไม่วาดเมืองซ้อนข้างใต้ การ์ดจอเหลือไปวาดโมเดลที่ดูอยู่

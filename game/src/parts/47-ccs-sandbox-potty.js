@@ -3,7 +3,7 @@
     CCS_BOXES = [
       { id: "home", name: "หน้าบ้าน", x: -84, z: 54, w: 2.5, d: 2.0, rot: 0.3 },
       { id: "park", name: "สวนกลางเมือง", x: -12, z: 47, w: 2.5, d: 2.0, rot: -0.2 },
-      { id: "fountain", name: "ลานน้ำพุ", x: -64, z: 46, w: 2.5, d: 2.0, rot: 0.6 },
+      { id: "fountain", name: "ลานน้ำพุ", x: -57, z: 51.5, w: 2.5, d: 2.0, rot: 0.6 },
     ],
     CCS_BOX_MILE = [
       [5, 100, "🥉 ขี้เป็นที่ครบ 5 ครั้ง! ชาวเมืองฝากรางวัล +100💰"],
@@ -71,7 +71,7 @@
     let n = ccsBoxSave().n[o.def.id] ?? 0;
     for (let i = 0; i < n; i++) {
       let [lx, lz] = ccsBoxSpot(o, i), p = l3();
-      p.scale.setScalar(0.5 + ((i * 7) % 3) * 0.06);
+      p.scale.setScalar((0.5 + ((i * 7) % 3) * 0.06) * 1.4);   // v373: ใหญ่ขึ้น 40%
       p.position.set(lx, (ccsBoxSand(o, lx, lz) ?? o.top) - 0.02, lz);   // จมทรายนิด ๆ
       p.rotation.y = i * 1.7;
       o.piles.add(p);

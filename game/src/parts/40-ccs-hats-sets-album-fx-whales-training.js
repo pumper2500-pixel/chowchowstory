@@ -716,7 +716,7 @@ varying float vJz, vJx;
           (ccsWhaleInit(), ccsFxInit());
           // คอมไพล์ shader ของวาฬ/ละอองน้ำล่วงหน้าแบบขนาน (ไม่ให้กระตุกตอนเห็นครั้งแรก)
           try {
-            dn.compileAsync(K, Lt).catch(() => {});
+            ccsPlayTarget(() => dn.compileAsync(K, Lt)).catch(() => {});
           } catch (e) {}
         }));
       return;
@@ -1253,7 +1253,7 @@ varying float vJz, vJx;
   }
   function restTick343(n,dt){
     const dog=n.rig;
-    if(!j.started||Se||j.sleeping||ccsCoaster?.riding||ccsRide||ho)return;
+    if(!j.started||Se||j.sleeping||ccsCoaster?.riding||ccsRide||ho||ccsScenePose()!==null)return;
     if(j.wade<.04&&j.jy<=.001&&go(n.pos.x,n.pos.z)<.04)
       (j.lastDry343??=new H()).copy(n.pos);
     if((z.energy??100)>0)return;
@@ -1980,7 +1980,7 @@ varying float vJz, vJx;
     i === Le[0] && ccsActPose("potty", 1.6);   // v191: ย่อตัวขับถ่าย
     ccsBoxOutside(Math.abs(i.pos.z) < Mt || i.pos.distanceTo(Ut) < 6, forced);   // v181: มารยาท/ชาวเมืองบ่น
     let e = l3();
-    e.scale.setScalar(1.3);
+    e.scale.setScalar(1.82);   // v373: ใหญ่ขึ้น 40% มองเห็นชัด
     let t = new H(-Math.sin(i.dir ?? 0), 0, -Math.cos(i.dir ?? 0)).multiplyScalar(0.9);
     (e.position.copy(i.pos).add(t),
       K.add(e),

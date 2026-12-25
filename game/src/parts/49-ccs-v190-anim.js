@@ -252,7 +252,7 @@
       ((c.jaw = Math.max(c.jaw, 0.76 + (.12+.12*Math.sin(i.t*10.4+.18*Math.sin(i.t*2.1))) * k)), (c.tng = Math.max(c.tng, 0.85 * k)), (c.tdroop = 0.7));
     } else t && S.pant > 0.35 && (c.tng = Math.max(c.tng, 0.55 * S.pant));
     // เลียปาก/จมูกเป็นพัก ๆ ตอนอยู่เฉย
-    calm && S.pant < 0.3 && !i.ccsSleep && (S.lk -= e) < 0 && ((S.lkT = 0.9), (S.lk = 6 + Math.random() * 10), (S.lkS = Math.random() < 0.5 ? -1 : 1));
+    calm && S.pant < 0.3 && !i.ccsSleep && !(P && ccsScenePose() !== null) && (S.lk -= e) < 0 && ((S.lkT = 0.9), (S.lk = 6 + Math.random() * 10), (S.lkS = Math.random() < 0.5 ? -1 : 1));
     if (S.lkT > 0) {
       S.lkT -= e;
       let k = 1 - Math.max(0, S.lkT) / 0.9,
@@ -266,7 +266,7 @@
       i.root.worldToLocal(V);
       let an = Math.atan2(V.x, V.z),
         tg = S.lookOn && Math.abs(an) < 2 ? Math.max(-0.75, Math.min(0.75, an)) : 0;
-      S.look += (tg - S.look) * Math.min(1, e * 3);
+      S.look += ((ccsScenePose() !== null ? 0 : tg) - S.look) * Math.min(1, e * 3);
     } else S.look += (0 - S.look) * Math.min(1, e * 4);
     ((c.hy += S.look), Math.abs(S.look) > 0.05 && (c.hx -= 0.08 * Math.min(1, Math.abs(S.look) * 3)));
     // เลี้ยว: หัวหันนำไปทางที่จะเลี้ยวก่อนตัว · เบรกจากการวิ่ง: ตัวเอนหลังรับแรง
@@ -610,11 +610,11 @@
     if (how === "eat" && (ccsHold || jb)) {
       if (ccsBagRoom("pk", k)) return (p.push({ k, l, ...(ex ?? {}) }), ccsPackUI(), _t(z), De(`น้องคาบของอยู่ · เก็บ ${ccsItemName(l)} เข้าเป้ให้ก่อน (${ccsBagUsed()}/${ccsBagCap()} ช่อง)`, 2400), !0);
     }
-    if (useNow && !ccsHold && !jb) return (pl && ccsItemFx(k), ccsHoldStart(k, l, !pl, ex), !0);
+    if (useNow && !ccsHold && !jb) return (pl && ccsItemFx(k), ccsHoldStart(k, l, !pl, { ...(ex ?? {}), buy: 1 }), !0);
     if (pl) return !1;
     if (ccsBagRoom("pk", k))
       return (p.push({ k, l, ...(ex ?? {}) }), ccsPackUI(), ccsPackFly(k), _t(z), De(`🎒 เก็บ ${ccsItemIcon(l)} ${ccsItemName(l)} ใส่เป้แล้ว (${ccsBagUsed()}/${ccsBagCap()} ช่อง)${ccsRecipesUsing(k) ? " · 🍲 เอาไปทำอาหารที่ครัวได้" : ""} · เปิดเป้: [[bag]]`, 2600), !0);
-    if (!ccsHold && !jb) return (ccsHoldStart(k, l, !0, ex), !0);
+    if (!ccsHold && !jb) return (ccsHoldStart(k, l, !0, { ...(ex ?? {}), buy: 1 }), !0);
     return (ccsBagFullMsg(!0), !1);
   }
   // v195: ร้านริมทาง (ไก่ย่าง ขนมปัง ปลา) ก็คาบออกมากิน · คืน true = จัดการแล้ว (ยังไม่เพิ่มค่าอิ่ม)
@@ -751,20 +751,30 @@
       return;
     }
     ccsCarryDrop(r, !0);
+    const pre = ccsPreTake(k, r);   // v373: ฉากทำอาหารเตรียมชิ้นที่คาบไว้ให้แล้ว → ใส่ปากได้ทันทีไม่กระตุก
     let kind = ccsItemKind(k),
-      big = kind === "toy" ? 1.38 : /ขนมปัง/.test(l ?? k) ? 1.6 : /เรือซาชิมิ/.test(k + (l ?? "")) || k === "dk:sashimi" ? 1.3 * 1.6 : 1.3,   // v336: เรือซาชิมิใหญ่ขึ้น 60% (เดิมคาบแล้วเล็กจิ๋ว)   // v204: ขนมปังแถวใหญ่ขึ้นให้สมจริง   // v203: ของเล่น/ตุ๊กตาใหญ่ขึ้นอีก 15%   // v195: ของเล่น/ตุ๊กตาใหญ่ขึ้น 20% · v196: อาหารใหญ่ขึ้น 30%
-      src = ccsItemSrc(k, ex),
-      g = ccsBakeMouth(r, src, (src.userData.card ? 0.17 : 0.21) * big);
-    ((ccsHold = { k, l, fx, ex, kind, big, src, g, ph: "carry", t: 0, still: 0, pt: 0 }), (r.ccsCarryM = g), (r.ccsCarryT = 1e9), ke("pop"));
+      big = ccsHoldBig(k, l),
+      src = pre ? pre.src : ccsItemSrc(k, ex),
+      g = pre ? pre.g : ccsBakeMouth(r, src, (src.userData.card ? 0.17 : 0.21) * big);
+    ((ccsHold = { k, l, fx, ex, kind, big, src, g, ph: "carry", t: 0, still: 0, pt: 0, walk: 0, need: ex?.buy ? 3.2 : 0 }), (r.ccsCarryM = g), (r.ccsCarryT = 1e9), ke("pop"));
     if(k===CCS_CAT_PACK){De("🐱 คาบอาหารแมวอยู่ เดินไปหาแมวแล้วกดให้อาหาร",3200);return;}
-    let nm = ccsItemName(l);
+    let nm = ccsItemName(l), wk = ex?.buy ? "พาเดินไปสักพักแล้วหยุด" : "หยุดเดินตรงที่อยากให้วาง";
     De(
       kind === "food"
-        ? src.getObjectByName?.("ccsStraw") ? `${ccsItemIcon(l)} น้องคาบแก้ว${nm}แล้ว · หยุดเดินตรงที่อยากให้วาง แล้วน้องจะก้มดูดหลอด` : Se ? `${ccsItemIcon(l)} น้องคาบ${nm}แล้ว · เดินออกจากร้านแล้วหยุด น้องจะวางลงพื้นแล้วกิน` : `${ccsItemIcon(l)} น้องคาบ${nm}แล้ว · หยุดเดินตรงที่อยากให้วางกิน`
+        ? src.getObjectByName?.("ccsStraw") ? `${ccsItemIcon(l)} น้องคาบแก้ว${nm}แล้ว · ${wk} แล้วน้องจะก้มดูดหลอด` : Se ? `${ccsItemIcon(l)} น้องคาบ${nm}แล้ว · เดินออกจากร้านไปสักพักแล้วหยุด น้องจะวางลงพื้นแล้วกิน` : `${ccsItemIcon(l)} น้องคาบ${nm}แล้ว · ${wk} น้องจะวางลงกินเอง`
         : `${ccsItemIcon(l)} น้องคาบ${nm}แล้ว · กดปุ่มเหลือง "วางตรงนี้" ตรงไหนก็ได้ หรือคาบกลับบ้านแล้วหยุด จะวางไว้ในบ้านให้กัดเล่นได้ตลอด`,
       3200,
     );
   }
+  function ccsHoldBig(k, l) { const kind = ccsItemKind(k); return kind === "toy" ? 1.38 : /ขนมปัง/.test(l ?? k) ? 1.6 : /เรือซาชิมิ/.test(k + (l ?? "")) || k === "dk:sashimi" ? 1.3 * 1.6 : 1.3; }
+  // v373: ปั้นชิ้นที่จะคาบล่วงหน้า (วัดปาก + ย้ายพิกัด + เตรียม shader) ระหว่างที่คนขายกำลังทำ
+  var ccsPre = null;
+  function ccsPreMake(k, l, ex) {
+    const r = Le[0]?.rig; if (!r?.poseMesh || typeof ccsAccMat != "function" || ccsPre?.k === k && ccsPre.r === r) return; ccsPreDrop();
+    const J0 = r.ccsCarryJ, src = ccsItemSrc(k, ex); if (!src) return; const g = ccsBakeMouth(r, src, (src.userData.card ? 0.17 : 0.21) * ccsHoldBig(k, l)), J1 = r.ccsCarryJ; g.removeFromParent(); r.ccsCarryJ = J0; ccsPre = { k, r, src, g, J: J1, ok: ccsWarm(g) };
+  }
+  function ccsPreDrop() { ccsPre?.g.traverse((o) => o.isMesh && o.geometry.dispose()); ccsPre = null; }
+  function ccsPreTake(k, r) { const P = ccsPre; if (!P) return null; if (P.k !== k || P.r !== r) { ccsPreDrop(); return null; } ccsPre = null; r.poseMesh.add(P.g); r.ccsCarryJ = P.J; return P; }
   // v204: กินของฟรีจากจาน (หมวกลูกไก่/ฟักทอง) — เดินเข้าไปหาจาน หันหน้าเข้าจาน ก้มกินทีละคำจนหมด
   function ccsGiftEat(gf) {
     let d = Le[0],
@@ -828,6 +838,9 @@
     if (h.ph === "carry") {
       let mv = (d.spd ?? 0) > 0.3 || (j.jy ?? 0) > 0.01,
         okHere = h.kind === "food" ? !Se : ccsAtHome();
+      // v373: ของที่เพิ่งซื้อ คาบไว้จนผู้เล่นพาเดินสักพัก (รวม ~3 วินาที) แล้วพอหยุดเดินค่อยวางลงกินเอง
+      mv && okHere && !Ed && (h.walk = (h.walk ?? 0) + e);
+      if (h.kind === "food" && h.need && (h.walk ?? 0) < h.need) { h.still = 0; return; }
       h.free || ((h.still = mv || !okHere || j.sleeping ? 0 : h.still + e), (h.still > (h.kind === "food" ? 0.6 : 0.9) || (h.t > (h.kind === "food" ? 25 : 90) && !mv && !(Se && !ccsAtHome()))) && ccsHoldPlace());
     } else if (h.ph === "drop") {
       h.pt += e;

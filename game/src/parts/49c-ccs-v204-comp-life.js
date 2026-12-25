@@ -29,7 +29,7 @@
     let n = Math.min(6, z.padN ?? 0);
     for (let k = 0; k < n; k++) {
       let o = l3();
-      (o.scale.setScalar(0.42 + (k % 3) * 0.05), o.position.set(Math.cos(k * 2.4) * 0.18 * Math.sqrt(k + 0.5), 0.05, Math.sin(k * 2.4) * 0.14 * Math.sqrt(k + 0.5)), (o.rotation.y = k * 1.3), P.piles.add(o));
+      (o.scale.setScalar((0.42 + (k % 3) * 0.05) * 1.4), o.position.set(Math.cos(k * 2.4) * 0.18 * Math.sqrt(k + 0.5), 0.05, Math.sin(k * 2.4) * 0.14 * Math.sqrt(k + 0.5)), (o.rotation.y = k * 1.3), P.piles.add(o));
     }
   }
   function ccsPadAction(d) {
@@ -154,7 +154,7 @@
     a.t > 1 && !a.sq && ((a.sq = 1), ccsCompPose(t.rig, "potty", 2));
     if (a.t > 3) {
       let e = l3();
-      (e.scale.setScalar(0.85), e.position.set(t.pos.x - Math.sin(t.dir ?? 0) * 0.45, t.rig.root.position.y, t.pos.z - Math.cos(t.dir ?? 0) * 0.45), K.add(e), Yp.push({ o: e, t: 90 }));
+      (e.scale.setScalar(1.19), e.position.set(t.pos.x - Math.sin(t.dir ?? 0) * 0.45, t.rig.root.position.y, t.pos.z - Math.cos(t.dir ?? 0) * 0.45), K.add(e), Yp.push({ o: e, t: 90 }));
       ((nd.potty = 0), (t.act = null), rt("💩", t.pos.clone().setY(1.1), "cool"), ke("pop"));
       return !1;
     }

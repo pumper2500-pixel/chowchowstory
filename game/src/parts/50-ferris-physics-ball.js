@@ -797,6 +797,8 @@
           o.addScaledVector(Ni, n.speed * 0.9),
           o.length() > n.speed && o.setLength(n.speed));
       }
+      Number.isFinite(o.x + o.z) || o.set(0, 0, 0);   // v373: ค่าเสียครั้งเดียวต้องไม่แช่แข็งคนเดินถาวร
+      Number.isFinite(s.x + s.z) || s.set(0, 0, 0);
       if ((s.lerp(o, Math.min(1, i * 4.5)), s.lengthSq() > 1e-5)) {
         let l = n.pos.clone().addScaledVector(s, i),
           h = (n.yieldT ?? 0) > 0,

@@ -322,24 +322,25 @@
     dog.pose = null; dog.gait = null; dog.ccsJy = dog.ccsJv = 0; dog.ccsSwimD = 0; root.visible = !0; root.rotation.order = "YXZ"; root.rotation.set(0, 0, 0); A.scene.add(root); return dog;
   }
   function arReturn(A) {
-    const h = A.home; if (!h) return; SW_CUT && (SW_CUT.constant = 1e6); const dog = A.dog, root = dog.root; A.home = null; (h.parent ?? K).add(root); root.visible = h.vis; root.position.copy(h.pos); root.rotation.order = "XYZ"; root.rotation.copy(h.rot);
+    const h = A.home; if (!h) return; SW_CUT && (SW_CUT.constant = 1e6); const dog = A.dog, root = dog.root; A.home = null; (h.parent ?? K).add(root); root.visible = h.vis; root.position.copy(h.pos); root.rotation.order = "XYZ"; root.rotation.copy(h.rot); swUncut(root);
     dog.yaw = h.yaw; dog.pose = h.pose; dog.gait = h.gait; dog.ccsJy = h.jy; dog.ccsJv = h.jv; dog.ccsSwimD = h.sw; if (dog.ccsA) { dog.ccsA.sw = 0; dog.ccsA.air = 0; dog.ccsA.pk = 0; dog.ccsA.land = 0; } dog.setWet?.(h.wet ?? 0, h.wy ?? 1.2); for (const [m, v] of h.sh) m.visible = v;
     ts.clear();
   }
   // เตรียมสนามเบื้องหลัง: สร้างฮอลล์ทีละชิ้น → ส่งภาพขึ้นการ์ดจอ → คอมไพล์ shader ทีละวัสดุ (ไม่รอผล การ์ดจอทำขนานไปเอง)
-  const arPre = { q: ["ag", "sw"], t0: 0, jobs: null, cam: null };
+  const arPre = { q: ["ag", "sw", "rc"], t0: 0, jobs: null, cam: null };
   function arScene(sc) { sc.background = new ae(0x0e0918); sc.fog = new uc(0x140c22, 46, 120); return sc; }
   function arPrepTick() {
-    if (!arPre.q.length || !j.started || ccsArc || Se && !arPre.go) return; const now = performance.now(); arPre.t0 ||= now; if (!arPre.go && now - arPre.t0 < 9000) return; if (!arPre.go && (arPre.n = (arPre.n ?? 0) + 1) % 2) return;
+    if (!arPre.q.length || !j.started || ccsArc || Se && !arPre.go) return; const now = performance.now(); arPre.t0 ||= now; if (!arPre.go && now - arPre.t0 < 5000) return; if (!arPre.go && (arPre.n = (arPre.n ?? 0) + 1) % 2) return;
     const kind = arPre.q[0], end = now + (arPre.go ? 9 : 3);
-    if (!arHalls[kind]) return void arHallStep(kind, arPre.go ? 9 : 2);
+    if (kind === "rc" && !rcT.g) { try { rcWorldStep(arPre.go ? 9 : 2); } catch (e) { console.warn("[howl prep]", e); arPre.q.shift(); } return; }
+    if (kind !== "rc" && !arHalls[kind]) return void arHallStep(kind, arPre.go ? 9 : 2);
     if (!arPre.jobs) {
-      const S = arHalls[kind], sc = arPre.sc = arScene(new pc()), J2 = arPre.jobs = [], tx = new Set(), mt2 = new Set(); if (S.g.parent) return void (arPre.jobs = null); sc.add(S.g); if (S.env) { sc.environment = S.env; sc.environmentIntensity = .55; } arPre.cam ??= new Tn(50, 1.7, .1, 140);
+      const S = kind === "rc" ? { g: rcT.g, env: arCupEnv() } : arHalls[kind], sc = arPre.sc = arScene(new pc()), J2 = arPre.jobs = [], tx = new Set(), mt2 = new Set(); if (S.g.parent) return void (arPre.jobs = null); sc.add(S.g); if (S.env) { sc.environment = S.env; sc.environmentIntensity = .55; } if (kind === "rc") { const d = new hr(0xffffff, 3); d.castShadow = !0; sc.fog = new uc(RC_HAZE, 60, 1500); sc.add(new Tc(0xffffff, 0x888888, 1.5), d, d.target); } arPre.cam ??= new Tn(50, 1.7, .1, 140);
       const scan = (root) => root.traverse((o) => { if (!o.material) return; const k = [].concat(o.material).map((m) => m.uuid).join() + (o.isInstancedMesh ? "i" + !!o.instanceColor : "") + (o.isSkinnedMesh ? "s" : "") + o.receiveShadow; if (mt2.has(k)) return; mt2.add(k); for (const m of [].concat(o.material)) for (const q of ["map", "emissiveMap", "bumpMap", "normalMap", "roughnessMap"]) { const t = m[q]; if (t?.isTexture && !tx.has(t)) { tx.add(t); J2.push(() => dn.initTexture(t)); } } J2.push(() => { const p = o.parent, ch = o.children; o.children = []; try { dn.compile(o, arPre.cam, arPre.sc); } finally { o.children = ch; void p; } }); });
-      scan(S.g); Le[0]?.rig && scan(Le[0].rig.root); return;
+      scan(S.g); if (kind === "rc") { for (const k of [0, 1]) { const c = rcCarGeo(k); scan(c.base); scan(c.nose); } scan(rcRider(5).root); } const dr = Le[0]?.rig?.root; if (dr) { scan(dr); if (kind === "sw") dr.traverse((o) => { if (o.material) J2.push(() => { const ch = o.children; o.children = []; try { swWarm(o, arPre.cam, arPre.sc); } finally { o.children = ch; } }); }); } return;
     }
     const rt = dn.getRenderTarget(); dn.setRenderTarget(null); try { do { const f = arPre.jobs.shift(); if (!f) break; ccsSafe(f); } while (performance.now() < end); } finally { dn.setRenderTarget(rt); }
-    if (!arPre.jobs.length) { arPre.sc.remove(arHalls[kind].g); arPre.jobs = null; arPre.q.shift(); if (!arPre.q.length) arPre.go = 0; }
+    if (!arPre.jobs.length) { arPre.sc.remove(kind === "rc" ? rcT.g : arHalls[kind].g); arPre.jobs = null; arPre.q.shift(); if (!arPre.q.length) arPre.go = 0; }
   }
   async function arShaders(ms) { const gl = dn.getContext(), ex = gl.getExtension("KHR_parallel_shader_compile"), t = performance.now(); if (!ex) return; for (const p of [...dn.info.programs]) while (p.program && !gl.isContextLost() && !gl.getProgramParameter(p.program, ex.COMPLETION_STATUS_KHR)) { if (performance.now() - t > ms) return; await arNext(); } }
   const arNext = () => new Promise((ok) => requestAnimationFrame(ok));
@@ -360,7 +361,7 @@
         };
         addEventListener("keydown", A.onC, !0); addEventListener("keyup", A.onC, !0); A.ready = !1; A.clock = 0; A.cut = !0;
         setTimeout(async () => { if (ccsArc !== A) return; try { while (!arHallStep(kind, 22)) { await arNext(); if (ccsArc !== A) return; } arPre.sc?.remove(arHalls[kind].g); arPre.jobs = null; const S = A.S = arenaHall(kind); A.scene.add(S.g); if (S.env) { A.scene.environment = S.env; A.scene.environmentIntensity = .55; } S.clapT = 0; arBorrow(A); build(A); arSettle(A.own ?? new J()); const ac = _i(); ac && z.sound !== !1 && ringClapInit(ac); arMurmur(A, !0);
-          dn.compile(A.scene, A.cam); await arShaders(6000); if (ccsArc !== A) return;   // รอ shader ที่เหลือแบบไม่ค้างจอ
+          try { dn.soft.clip = !0; dn.compile(A.scene, A.cam); } finally { dn.soft.clip = !1; } await arShaders(6000); if (ccsArc !== A) return;   // รอ shader ที่เหลือแบบไม่ค้างจอ
           A.ready = !0; A.warm = 2; } catch (err) { console.error("[arena]", err); window.__ccsLastErr = String(err?.stack || err); ccsArcEnd(); De("🏟️ เปิดสนามไม่สำเร็จ ลองใหม่อีกครั้งนะ", 2600); } }, 60);
       },
       step(A, dt) {

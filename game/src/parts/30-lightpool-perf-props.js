@@ -1037,7 +1037,8 @@
     [44, -36],
     [-24, -44],
   ].forEach(([i, e], t) => f4(i, e, 0.9 + (t % 3) * 0.15));
-  var pt = [],
+  // v373: จุดชนแบบวงกลม {r} แปลงเป็นกล่องให้เสมอ — ระบบเดินของชาวเมืองคำนวณจาก hw/hd (v371–v372 ใส่แต่ r ค่ากลายเป็น NaN ชาวเมืองหยุดเดินกันหมด)
+  var pt = Object.defineProperty([], "push", { value(...L) { for (const o of L) { o.hw ??= o.r ?? 0.2; o.hd ??= o.r ?? 0.2; } return Array.prototype.push.apply(this, L); } }),
     S1 = (i, e) => new H(fd - e * is, 0, _1 + i * is);
   // (เรือถูกเอาออก: ไม่มีจุดชนของเรือแล้ว)
   var Sr = { x: 2.6, z: -1.05 },

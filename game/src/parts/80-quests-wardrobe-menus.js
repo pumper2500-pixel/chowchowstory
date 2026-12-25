@@ -2208,6 +2208,8 @@
   function hT(i, e, t, n, s) {
     const main345=i===Le[0]?.rig;
     if(main345){
+      const scn=ccsScenePose();   // v373: ระหว่างซื้อของ ตรวจร่างกาย อาบน้ำ ให้ฉากคุมท่าเอง (เดิมนิสัยอยู่เฉยแทรกท่าง่วง หมอบ เกา เข้ามากลางฉาก)
+      if(scn!==null){if(i.restCmd343)restEnd343(i);B6.delete(i);i.ccsNext=null;Io(i,scn);return}
       if(surf343.active){B6.delete(i);i.restCmd343=null;Io(i,"none");return}
       if(j.restOutside343||n){B6.delete(i);restPose343(i,j.restOutside343??(j.bedPose345??=restPick343()));return}
       if(i.restCmd343){
@@ -2696,7 +2698,8 @@
       (e.traverse((o) => s.push(...o.matrixWorld.elements)), hd.set(e, new Float32Array(s)));
     }
   }
-  function QC() {
+  // v373: รวมชิ้นส่วนเมืองทีละกลุ่ม กลุ่มละเฟรม (เดิมรวมทั้งเมืองในเฟรมเดียว = สะดุดหลังเริ่มเกมไม่กี่วินาที)
+  function* QC() {
     if (!m0) return 0;
     let i = new Map(),
       e = 0,
@@ -2736,7 +2739,9 @@
       e++;
     }
     let s = 0;
-    for (let a of i.values()) (K.add(a), (s += oo(a, !0)));
+    for (let a of i.values()) K.add(a);
+    yield;
+    for (let a of i.values()) ((s += oo(a, !0)), yield);
     for (let [a, c] of hd ?? []) {
       if (a.parent !== K) continue;
       a.updateMatrixWorld(!0);
@@ -2748,6 +2753,7 @@
         try {
           s += oo(a, !0);
         } catch {}
+      yield;
     }
     let o = (a) => {
         for (let c = a; c; c = c.parent) if (c === K) return !0;
@@ -2890,8 +2896,8 @@ function ccsFirstFrameRendered(){
     if (!G6 && j.started && performance.now() / 1e3 > (U6 ?? (U6 = performance.now() / 1e3 + 3)) && (tk -= 1) < 0)
       if (!m0) (JC(), (U6 = performance.now() / 1e3 + 3));
       else {
-        let t = QC();
-        ((G6 = !0), KC(), console.log(`[perf] merged ${t} loose meshes \xB7 cull ${E1.length}`));
+        let q = (QC.g ??= QC()).next(), t = q.value;
+        q.done && ((G6 = !0), KC(), console.log(`[perf] merged ${t} loose meshes \xB7 cull ${E1.length}`));
       }
     if ((g1?.update(i, Le[0]?.pos ?? Lt.position, Se ? Se.origin : null), j.started && $p?.tick(i), (N6 -= i) > 0)) return;
     N6 = 0.4;

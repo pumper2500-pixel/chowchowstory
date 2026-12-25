@@ -2397,6 +2397,7 @@ if(uDeck343.y>0.){
         o ? (0.33 * s.H) / 1.15 : s.zF + (s.noseZ - s.zF) * 0.25,
       ),
       (w.poseMesh = p),
+      (p.material.userData.now = 1),   // v373: ตัวน้องต้องวาดเสมอ ไม่ข้ามระหว่างรอ shader
       (w.uni = l),
         (w.chowF = o),
         (w.faceI = { n: s.nose3, e: s.headFix?.eyes, H: s.H, L: s.L }),

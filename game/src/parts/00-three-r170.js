@@ -18491,10 +18491,26 @@ void main() {
             }),
             G.isShaderMaterial && ct.releaseShaderCache(G));
         }
+        // v373: ของใหม่ที่ shader ยังคอมไพล์ไม่เสร็จ → ข้ามการวาดชิ้นนั้นไปก่อน (เดิมทั้งเกมหยุดรอการ์ดจอ 1–3 วินาที)
+        //   เปิดเฉพาะตอนวาดเมือง (cityDraw) · ชิ้นที่เคยวาดแล้ววาดตามปกติเสมอ · แต่ละเฟรมเริ่มใช้ชิ้นใหม่ไม่เกินงบเวลา ที่เหลือรอเฟรมถัดไป
+        const soft = (this.soft = { on: !1, scene: null, spent: 0, budget: 7, wait: 0, sync: 0, slot: 0, now: 0, asks: 0, log: null });
         this.renderBufferDirect = function (G, ie, ue, pe, se, Be) {
+          const bit = 1 << (pe.side + soft.slot), mp = Ge.get(pe);
+          if (soft.on && !((mp.live | 0) & bit) && (ie === null || ie === soft.scene) && !pe.userData.now && !pe.userData.dogMat) {
+            if (soft.spent > soft.budget) return void soft.wait++;
+            const t0 = performance.now();
+            soft.chk = !0;
+            const ok = draw(G, ie, ue, pe, se, Be);
+            ((soft.chk = !1), (soft.spent += performance.now() - t0));
+            if (ok === 0) return void soft.wait++;
+            mp.live |= bit;
+          } else (draw(G, ie, ue, pe, se, Be), (mp.live |= bit));
+        };
+        const draw = (G, ie, ue, pe, se, Be) => {
           ie === null && (ie = Pe);
           let Xe = se.isMesh && se.matrixWorld.determinant() < 0,
             lt = kT(G, ie, ue, pe, se);
+          if (lt === null) return 0;
           He.setMaterial(pe, Xe);
           let ht = ue.index,
             wt = 1;
@@ -18565,6 +18581,8 @@ void main() {
               (G.side = Ke))
             : kd(G, ie, ue);
         }
+        // v373: soft.clip = คอมไพล์แบบมีระนาบตัด (น้องครึ่งตัวจมน้ำในสระแข่ง) ล่วงหน้าได้
+        const clipOn = (m, cam) => { (Ie.init(b.clippingPlanes, !0), (Ie.numPlanes = 0), (Ie.numIntersection = 0), m.clippingPlanes?.length && Ie.setState(m, cam, !1)); };
         ((this.compile = function (G, ie, ue = null) {
           (ue === null && (ue = G),
             (g = $t.get(ue)),
@@ -18587,10 +18605,11 @@ void main() {
                 if (Array.isArray(Be))
                   for (let Xe = 0; Xe < Be.length; Xe++) {
                     let lt = Be[Xe];
-                    (an(lt, ue, se), pe.add(lt));
+                    (soft.clip && clipOn(lt, ie), an(lt, ue, se), pe.add(lt));
                   }
-                else (an(Be, ue, se), pe.add(Be));
+                else (soft.clip && clipOn(Be, ie), an(Be, ue, se), pe.add(Be));
             }),
+            soft.clip && ((Ie.numPlanes = 0), (Ie.numIntersection = 0)),
             x.pop(),
             (g = null),
             pe
@@ -18830,13 +18849,21 @@ void main() {
               : b.renderBufferDirect(ue, ie, pe, se, G, Be),
             G.onAfterRender(b, ie, ue, pe, se, Be));
         }
+        // v373: วัสดุที่ไม่ใช้แสง (เงา/สีล้วน/shader เอง) ไม่ต้องแยก shader ตามจำนวนไฟ (เดิมเปลี่ยนฉากทีต้องคอมไพล์ใหม่ทั้งที่โค้ดเหมือนเดิมทุกตัวอักษร)
+        const plain = new WeakMap();
+        function ccsNoLights(m, p) {
+          let k = plain.get(m);
+          k === void 0 && plain.set(m, (k = !IT(m) && !m.onBeforeCompile.toString().includes("LIGHTS") && !(m.fragmentShader ?? "").includes("LIGHTS") && !(m.vertexShader ?? "").includes("LIGHTS")));
+          if (k) p.numDirLights = p.numPointLights = p.numSpotLights = p.numSpotLightMaps = p.numRectAreaLights = p.numHemiLights = p.numDirLightShadows = p.numPointLightShadows = p.numSpotLightShadows = p.numSpotLightShadowsWithMaps = p.numLightProbes = 0;
+          return p;
+        }
         function kd(G, ie, ue) {
           ie.isScene !== !0 && (ie = Pe);
           let pe = Ge.get(G),
             se = g.state.lights,
             Be = g.state.shadowsArray,
             Xe = se.state.version,
-            lt = ct.getParameters(G, se.state, Be, ie, ue),
+            lt = ccsNoLights(G, ct.getParameters(G, se.state, Be, ie, ue)),
             ht = ct.getProgramCacheKey(lt),
             wt = pe.programs;
           ((pe.environment = G.isMeshStandardMaterial ? ie.environment : null),
@@ -18964,6 +18991,15 @@ void main() {
             : ((on = !0), (ft.__version = pe.version));
           let Xs = ft.currentProgram;
           on === !0 && (Xs = kd(pe, ie, se));
+          if (soft.chk) {
+            if (!Xs.ok) {   // ถามการ์ดจอว่าเสร็จหรือยังเป็นระยะ ไม่ถามทุกชิ้นทุกเฟรม (การถามก็กินเวลา)
+              if (Xs.at === void 0 && le.get("KHR_parallel_shader_compile") !== null) return ((Xs.at = soft.now), null);
+              if (Xs.at > soft.now - 40 || soft.asks >= 8) return null;
+              if ((soft.asks++, (Xs.at = soft.now), !Xs.isReady())) return null;
+              Xs.ok = 1;
+            }
+          }
+          else (soft.log && on && !Xs.isReady() && (soft.sync++, soft.log.push(pe.name || pe.type)), (Xs.ok = 1));   // v373: ใช้ตอนวัด: ชิ้นที่ยังต้องหยุดรอการ์ดจอ
           let F0 = !1,
             us = !1,
             bl = !1,
