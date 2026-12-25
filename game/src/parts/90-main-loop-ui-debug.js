@@ -1083,7 +1083,7 @@
     if (ccsCoaster && !Se && e.distanceTo(ccsCoaster.gate)<2.3) return ccsCoaster.auto ? nt("🎢 รอรถกลับสถานี",null,!0) : nt("🎢 ขึ้นรถไฟเหาะ 50💰", ccsCoasterStart);
     if (ccsHowl && !Se && !ccsRide && e.distanceTo(ccsHowl.gate) < 2.2) return nt("🎢 ขึ้น SKY HOWL รถไฟเหาะห้อยขา " + RC_PRICE + "💰", rcBuy);
     if (ccsBath?.ons) return nt("🐾 ขึ้นจากอ่าง", onsStop);
-    if (ccsRide) return nt(ccsRide.k >= 0 ? "🎡 กำลังชมวิว… [[look]] หมุนมุมมอง" : "🎡 กำลังขึ้นกระเช้า…", null, !0);
+    if (ccsRide) return nt(ccsRide.k >= 0 ? "🎡 กำลังชมวิว… [[look]] หมุน · [[zoom]] ซูม" : "🎡 กำลังขึ้นกระเช้า…", null, !0);
     if (ccsFW && !Se && e.distanceTo(ccsFW.gate) < 2.2)
       return nt("🎡 ขึ้นชิงช้าสวรรค์ชมวิว 50💰", ccsRideStart);
     if(ccsPierEnd(e))return nt("🐳 ให้อาหาร / เล่นกับสัตว์ทะเล",ccsWhaleMenu);
@@ -5434,7 +5434,7 @@
         giftEat: () => ccsFreeGift && ccsGiftTake(Le[0].pos.clone()),
         gift: () => ccsFreeGift,
         leaveIn: () => Sd(null),
-        v126: { dex: () => ccsDexOpen(), dexSnap: () => ccsDexOnSnap(), warp: (k) => ccsWarp(k), warpMenu: () => ccsWarpMenu(), treat: () => ccsTreatMenu(), make: (k) => ccsTreatMake(k), buff: (k) => ccsBuffOn(k), loot: (n) => ccsLootSpawn(n), wea: () => ccsWea, rain: (t) => (ccsWea.wasRain = !0, ccsWea.rbT = 0), say: (m) => ccsDogSay(m), comp: () => ccsCompToggle() },
+        v126: { dex: () => ccsDexOpen(), dexSnap: () => ccsDexOnSnap(), treat: () => ccsTreatMenu(), make: (k) => ccsTreatMake(k), buff: (k) => ccsBuffOn(k), loot: (n) => ccsLootSpawn(n), wea: () => ccsWea, rain: (t) => (ccsWea.wasRain = !0, ccsWea.rbT = 0), say: (m) => ccsDogSay(m), comp: () => ccsCompToggle() },
         photos: () => ccsPhotos(),
         snap: (c) => ccsSnapSoon(c, 0),
         setOn: (k) => ccsSetOn(k),

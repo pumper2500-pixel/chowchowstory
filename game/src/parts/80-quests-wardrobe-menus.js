@@ -629,7 +629,6 @@
   it("albumBtn")?.addEventListener("click", () => ccsAlbum());
   it("photoBtn")?.addEventListener("click", () => ccsPhotoAlbum());
   it("dexBtn")?.addEventListener("click", () => ccsDexOpen());
-  it("warpBtn")?.addEventListener("click", () => ccsWarpMenu());
   it("compBtn")?.addEventListener("click", () => ccsCompToggle());
   addEventListener("keydown", (i) => {
     (i.key === "p" || i.key === "P") && j.started && !C0() && ccsSnapSoon(`${pl[0]?.name ?? "น้อง"} เที่ยวเล่น`, 0.05);
@@ -1498,7 +1497,10 @@
   // v83: แสงแดดตามน้อง แต่ขยับทีละ 1 พิกเซลของแผนที่เงา (กันเงากระพริบ/สั่นเวลาเดิน)
   var ccsSV = new H(),
     ccsSM = new Oe();
+  // v369: ในห้องทุกห้อง แดดอยู่ทิศเดียวและเงาตรึงกับกลางห้อง (เดิมตามตัวน้องกับเวลา เงาบนพื้นเลยขยับกระพริบ)
+  const CCS_ROOM_SUN = new H(.34, 1, .30).normalize();
   function ccsSunFollow(i) {
+    if (Se?.origin) { ii.target.position.copy(Se.origin); ii.position.copy(Se.origin).addScaledVector(CCS_ROOM_SUN, 60); ii.target.updateMatrixWorld(); return; }
     let e = (2 * 26) / ii.shadow.mapSize.x;
     (ccsSM.lookAt(sd, new H(0, 0, 0), new H(0, 1, 0)), ccsSV.copy(i).applyMatrix4(ccsSM.clone().invert()));
     ((ccsSV.x = Math.round(ccsSV.x / e) * e), (ccsSV.y = Math.round(ccsSV.y / e) * e), ccsSV.applyMatrix4(ccsSM));

@@ -273,17 +273,6 @@
     ),
       document.querySelectorAll("[data-treat]").forEach((e) => e.addEventListener("click", () => ccsTreatMake(e.dataset.treat))));
   }
-  // ---------- เดินทางด่วน ----------
-  var ccsWarpDef = [
-      { id: "home", ic: "🏡", n: "หน้าบ้าน", x: -96, z: 54.4 },
-      { id: "shops", ic: "🛍️", n: "ถนนร้านค้า", x: -2, z: -6 },
-      { id: "fountain", ic: "⛲", n: "ลานน้ำพุ", x: -46, z: 34.5 },
-      { id: "train", ic: "🏅", n: "สนามฝึกพี่ต้น", x: -16.5, z: 12.8 },
-      { id: "football", ic: "⚽", n: "สนามฟุตบอล", x: -45, z: -57 },
-      { id: "ferris", ic: "🎡", n: "ชิงช้าสวรรค์", x: 40, z: 38.5 },
-      { id: "pier", ic: "⚓", n: "ท่าเรือดูวาฬ", x: 0, z: 69.5 },
-    ],
-    ccsWarping = !1;
   function ccsBusy() {
     return !j.started || Se || ho || ccsPK || ccsRide || ccsBath || Oo || j.sleeping;
   }
@@ -295,34 +284,6 @@
       if (vr(n, 0.45) <= 0 && !ri(n, 0.5, !1, !0)) return n;
     }
     return new H(x, 0, zz);
-  }
-  function ccsWarp(id) {
-    let i = ccsWarpDef.find((n) => n.id === id);
-    if (!i || ccsWarping) return;
-    if (ccsBusy()) return void De("วาร์ปไม่ได้ตอนอยู่ในร้าน/ทำกิจกรรมอยู่", 2200);
-    (qs(), (ccsWarping = !0));
-    let e = document.getElementById("ccsFade");
-    (e || ((e = document.createElement("div")), (e.id = "ccsFade"), document.body.appendChild(e)), e.classList.add("on"), ke("pop"));
-    setTimeout(() => {
-      let n = ccsFreeSpot(i.x, i.z),
-        s = Le[0],
-        o = n.clone().sub(s.pos);
-      (s.pos.copy(n), (j.jy = 0), (j.vy = 0), (j.gy = Math.max(0, b4(n.x, n.z))), Lt.position.add(o));
-      for (let r = 1; r < Le.length; r++) Le[r]?.pos && Le[r].pos.copy(ccsFreeSpot(n.x - 1.2 * r, n.z - 0.8));
-      (Ai("warp"),
-        setTimeout(() => {
-          (e.classList.remove("on"), (ccsWarping = !1), ccsDogSay("bark"), De(`${i.ic} ถึง${i.n}แล้ว`, 1800));
-        }, 260));
-    }, 260);
-  }
-  function ccsWarpMenu() {
-    if (ccsBusy()) return void De("ออกจากร้านหรือจบกิจกรรมก่อนนะ แล้วค่อยวาร์ป", 2200);
-    let i = Le[0].pos;
-    (Gi(
-      "🚌 เดินทางด่วน",
-      `<p class="note">เลือกที่หมาย แล้วน้องจะไปถึงทันที</p>${ccsWarpDef.map((e) => `<div class="row"><div class="ic">${e.ic}</div><div class="nm"><b>${e.n}</b><small>ห่าง ${Math.round(Math.hypot(i.x - e.x, i.z - e.z))} ม.</small></div><button class="buy" data-warp="${e.id}">ไป</button></div>`).join("")}`,
-    ),
-      document.querySelectorAll("[data-warp]").forEach((e) => e.addEventListener("click", () => ccsWarp(e.dataset.warp))));
   }
   // ---------- เข็มทิศขอบจอ (อัปเดต ~12 ครั้ง/วิ) ----------
   var ccsComp = { el: null, pins: null, t: 0, fwd: new H() };

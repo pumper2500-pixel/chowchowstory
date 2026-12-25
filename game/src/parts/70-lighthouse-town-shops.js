@@ -781,15 +781,7 @@
         x >= 0 && lo.splice(x, 1);
       }
     }
-    (Si("stall_001", 37, -13.1, 0, 3.3, [1.4, 1.3]),
-      Si("table_001", 41, -14.1, 0.3, 2.2, [1, 0.8]),
-      Si("barrel_001", 34.6, -12.1, 0, 0.9, [0.4, 0.4]),
-      Si("barrel_001", 34.2, -13.3, 1, 0.8, [0.4, 0.4]),
-      Si("cart_001", 44.5, -13.6, -0.6, 3.6, [1.6, 1]),
-
-      Si("Bus_Stop_02", -9, Mt + 0.6, Math.PI, void 0, [2.3, 0.7]),
-      Si("Van", 36, -19.1, Math.PI / 2, 5, [2.6, 1.2]),
-      qC());
+    qC();   // v369: เอารถบ้าน ถังไม้ แผงผ้าแดง โต๊ะ และเกวียนริมถนนออก (เกะกะทางเดิน)
     let l = ((d, u, p, m, E, g, y) => {
       let x = document.createElement("canvas");
       ((x.width = d), (x.height = u));
@@ -2378,7 +2370,7 @@
     } else
       i.pointerId === Ws.id &&
         ((j.yaw -= (i.clientX - Ws.x) * 0.006),
-        (j.pitch = Math.max(0.02, Math.min(1.1, j.pitch + (i.clientY - Ws.y) * 0.004))),
+        (j.pitch = Math.max(ccsRide ? -.95 : 0.02, Math.min(ccsRide ? 1.35 : 1.1, j.pitch + (i.clientY - Ws.y) * 0.004))),
         (Ws.x = i.clientX),
         (Ws.y = i.clientY));
   });
@@ -2401,12 +2393,12 @@
   dn.domElement.addEventListener(
     "wheel",
     (i) => {
-      j.dist = Math.max(3, Math.min(18, j.dist + i.deltaY * 0.01));
+      ccsZoomBy(i.deltaY * 0.01);
     },
     { passive: !0 },
   );
   it("zin").addEventListener("click", () => {
-    j.dist = Math.max(3, j.dist - 2);
+    ccsZoomBy(-2);
   });
   it("cam3p").addEventListener("click", () => {
     let i = j.pitch < 0.3;
@@ -2416,7 +2408,7 @@
       ke("pop"));
   });
   it("zout").addEventListener("click", () => {
-    j.dist = Math.min(18, j.dist + 2);
+    ccsZoomBy(2);
   });
   var Gp = [
       {
@@ -2805,7 +2797,7 @@
       (nl.ship.rotation.z = Math.sin(t * 0.6) * 0.02),
       Le[0] && ccsSunFollow(Le[0].pos),
       G4(j.time % 1),
-      Se && ((x0.intensity = Math.max(x0.intensity, 1.45)), x0.color.setHex(14478591), x0.groundColor.setHex(8034908), (ii.intensity = Math.max(ii.intensity, 0.9))));
+      Se && ((x0.intensity = Math.max(x0.intensity, 1.45)), x0.color.setHex(14478591), x0.groundColor.setHex(8034908), (ii.intensity = Se.id === "home" ? 0 : Math.max(ii.intensity, 0.9))));   // v369: ในบ้านปิดแดด (หลังคาไม้มีร่อง แดดลอดเป็นแถบวิ่งบนพื้นตามเวลาและตามตัวน้อง)
     let n = Le[0];
     if (n) {
       restTick343(n,e);
@@ -2822,7 +2814,7 @@
           ((s += r.lx),
           (o += r.ly),
           (j.yaw -= r.rx * e * 2.4),
-          (j.pitch = Math.max(0.02, Math.min(1.2, j.pitch + r.ry * e * 1.2)))),
+          (j.pitch = Math.max(ccsRide ? -.95 : 0.02, Math.min(ccsRide ? 1.35 : 1.2, j.pitch + r.ry * e * 1.2)))),
         j.sleeping && ((s = 0), (o = 0)),
         Oo)
       ) {

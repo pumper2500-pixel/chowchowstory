@@ -758,6 +758,7 @@
     i6 = performance.now() / 1e3,
     Op = new H();
   function MH(i, e) {
+    if (ccsRide) return;   // v369: บนชิงช้ากล้องคุมเอง (มองจากในกระเช้าไม่เห็นตัวน้อง ไม่ใช่กล้องหลุด)
     let t = Lt.position;
     if (!Number.isFinite(t.x + t.y + t.z) || !Number.isFinite(j.yaw + j.pitch + j.dist)) {
       ud(!1);

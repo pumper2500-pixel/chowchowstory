@@ -28,7 +28,7 @@
     ccsFWEntrance(e, c, a);
     pd(c.x, c.z, 3);
     ccsFW = { root: t, hub: s, cabs: r, mats: a, gate: c, S: i, ang: 0, w: (Math.PI * 2) / 75, hold: 0, hue: 0 };
-    ccsFWLeds();
+    ccsFWLeds(); ccsRideSee(t);
   }
   // v106: ไฟ LED RGB หลายเอฟเฟกต์บนวงล้อ (แทนไฟเดิม) + ไฟในกระเช้าทุกใบ
   function ccsFWLeds() {
@@ -167,14 +167,14 @@
         s = (ccsIsle ? ccsIsle.g.position.z : Rt + 305) - i.root.position.z;
       (typeof ccsDailyEv == "function" && ccsDailyEv("ferris"), (ccsRide = { k: e, trav: 0, topDone: !1, yaw: Math.atan2(n, s) }), (j.yaw = Math.atan2(-n, -s)), (j.pitch = 0.12));
     })(),
-      (i.hold = 0), De("🎡 ขึ้นกระเช้าแล้ว! [[look]] หมุนมุมมองชมวิว · หมุนครบ 1 รอบแล้วลงเอง", 3600));
+      (i.hold = 0), De("🎡 ขึ้นกระเช้าแล้ว! [[look]] หมุนมุมมองรอบตัว · [[zoom]] ซูมเข้า–ออก (เข้าสุด = มองจากในกระเช้า) · ครบ 1 รอบแล้วลงเอง", 5200));
     for (let n of Le.slice(1)) n.found && ((n.rideHide = !0), (n.rig.root.visible = !1));
     Le[0]?.rig.root.traverse((n) => n.userData.isXray && (n.visible = !1)); // ในกระเช้าไม่ต้องโชว์เงาเอ็กซเรย์สีส้ม
     for (let n of Pr) n.rig.root.visible = !1;
   }
   function ccsRideEnd() {
     let i = Le[0];
-    (i && (i.pos.set(ccsFW.gate.x, 0, ccsFW.gate.z + 0.8), (j.jy = 0), (j.vy = 0)), (ccsRide = null), De("🎡 ลงจากชิงช้าสวรรค์แล้ว สนุกไหม? 🐾", 2200));
+    (i && (i.pos.set(ccsFW.gate.x, 0, ccsFW.gate.z + 0.8), (j.jy = 0), (j.vy = 0)), (ccsRide = null), (ccsRideU.uRC.value.w = 0), i && (i.rig.root.visible = !0), (j.pitch = Math.max(.12, j.pitch)), De("🎡 ลงจากชิงช้าสวรรค์แล้ว สนุกไหม? 🐾", 2200));
     Le[0]?.rig.root.traverse((e) => e.userData.isXray && (e.visible = !0));
     for (let e of Le.slice(1)) e.rideHide && ((e.rideHide = !1), (e.rig.root.visible = !0), e.pos.copy(ccsFW.gate).add(new H(1, 0, 1.5)));
   }
@@ -183,12 +183,26 @@
     ccsCabWorld(ccsRide.k, ccsRV);
     (i.pos.set(ccsRV.x, 0, ccsRV.z), (j.jy = ccsRV.y - (x4(i.pos, 0, b4) || 0)), (j.vy = 0), (i.spd = 0), (i.dir = ccsRide.yaw));
   }
+  // v369: กล้องชิงช้าหมุนรอบได้อิสระ ซูมตั้งแต่ "มองจากในกระเช้า" จนถึงเห็นทั้งวงล้อ (เดิมล็อกระยะไว้ไม่เกิน 4.2 ม. ซูมแล้วเลยไม่ขยับ)
+  const ccsRideU = { uRC: { value: new Kt(0, 0, 0, 0) } };
+  function ccsZoomBy(d) {   // ใช้ร่วมกันทุกปุ่มซูม: ล้อเมาส์ LB/RB + −
+    if (!ccsRide) return void (j.dist = Math.max(3, Math.min(18, j.dist + d)));
+    const R0 = ccsRide, k = Math.exp(d * .16); R0.dt = R0.dt < 1 ? (d > 0 ? 3 : 0) : Math.min(36, R0.dt * k); R0.dt < 2.5 && (R0.dt = 0);
+  }
+  function ccsRideCam(dt) {
+    const R0 = ccsRide, F = ccsFW; dt = Math.min(.1, dt || .016); R0.dt ??= 5.6; R0.d ??= 5.6;
+    if (!C0() && !ccsMoreOpen()) { const g = Array.from(navigator.getGamepads?.() ?? []).find((q) => q && q.connected), h = g ? (g.buttons[4]?.pressed ? 1 : 0) - (g.buttons[5]?.pressed ? 1 : 0) : 0; R0.ht = h ? (R0.ht ?? 0) + dt : 0; R0.ht > .28 && ccsZoomBy(h * dt * 9); }
+    R0.d += (R0.dt - R0.d) * (1 - Math.exp(-dt * 7)); ccsCabWorld(R0.k, ccsRV); const d = R0.d, n = Math.max(-.95, Math.min(1.35, j.pitch)), w = Math.min(1, Math.max(0, (d - 9) / 22)), f = w * w * (3 - 2 * w) * .6, tx = ccsRV.x + (F.root.position.x - ccsRV.x) * f, ty = ccsRV.y + .72 + .26 * Math.max(0, 1 - d / 1.2) + (F.hub.position.y - ccsRV.y - .72) * f, tz = ccsRV.z, cx = Math.sin(j.yaw) * Math.cos(n), cy = Math.sin(n), cz = Math.cos(j.yaw) * Math.cos(n);
+    Lt.position.set(tx + cx * d, Math.max(1.1, ty + cy * d), tz + cz * d); d < .6 ? Lt.lookAt(Lt.position.x - cx, Lt.position.y - cy, Lt.position.z - cz) : Lt.lookAt(tx, ty, tz); Lt.updateMatrixWorld();
+    const L0 = Le[0]?.rig.root; L0 && (L0.visible = d > 1.5); const U = ccsRideU.uRC.value; ccsRV.y += .55; ccsRV.applyMatrix4(Lt.matrixWorldInverse.copy(Lt.matrixWorld).invert()); U.set(ccsRV.x, ccsRV.y, ccsRV.z, Math.min(1, Math.max(0, (d - 2) / 1.5)) * Math.min(1, Math.max(0, (26 - d) / 8)));
+  }
+  function ccsRideSee(root) {   // เสา ก้าน และวงล้อที่ขวางระหว่างกล้องกับกระเช้าจะจางเปิดช่องให้เห็นน้อง
+    const S = new Set(); root.traverse((o) => { o.isMesh && [].concat(o.material).forEach((m) => m.isMeshStandardMaterial && S.add(m)); });
+    for (const m of S) { const own = Object.prototype.hasOwnProperty.call(m, "onBeforeCompile") ? m.onBeforeCompile : null; if (m.userData.rideSee) continue; m.userData.rideSee = 1; m.onBeforeCompile = function (sh, r) { (own ?? Object.getPrototypeOf(m).onBeforeCompile)?.call(m, sh, r); sh.uniforms.uRC = ccsRideU.uRC; sh.fragmentShader = "uniform vec4 uRC;\n" + sh.fragmentShader.replace("#include <clipping_planes_fragment>", "#include <clipping_planes_fragment>\nif(uRC.w>0.){vec3 rP=-vViewPosition;float rL=length(uRC.xyz),rT=dot(rP,uRC.xyz)/(rL*rL);if(rT>0.&&rT<1.-1.42/rL){float rD=length(rP-uRC.xyz*rT)/(1.62*rT+.10),rA=(1.-smoothstep(.72,1.18,rD))*uRC.w*.94;if(fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))<rA)discard;}}"); }; const k0 = m.customProgramCacheKey; m.customProgramCacheKey = function () { return "ride369" + (own ? own.toString().length : "") + (own ? "" : Object.getPrototypeOf(m).onBeforeCompile.toString().length); }; void k0; m.needsUpdate = !0; }
+  }
   function ccsCamPost(i, e) {
     if (ccsRide && ccsFW) {
-      ccsCabWorld(ccsRide.k, ccsRV);
-      let t = Math.min(j.dist, 4.2),
-        n = Math.max(-0.2, j.pitch);
-      (Lt.position.set(ccsRV.x + Math.sin(j.yaw) * Math.cos(n) * t, ccsRV.y + 0.7 + Math.sin(n) * t, ccsRV.z + Math.cos(j.yaw) * Math.cos(n) * t), Lt.lookAt(ccsRV.x, ccsRV.y + 0.6, ccsRV.z));
+      ccsRideCam(e);
     }
     if(ccsCoaster?.riding)ccsCoasterCamera();
     ho || (ccsTRCamA = null);
@@ -463,12 +477,7 @@
         }
         a = 0.24;
       } else {
-        let c = new R(new we(0.5, 16, 10), i(1946623, 0.35));
-        ((c.scale.set(0.6, 0.32, 3.2)), r.add(c));
-        let l = new R(new ee(0.4, 0.05, 0.7), i(2236962));
-        (l.position.set(0, 0.15, 0), r.add(l));
-        let h = new R(new re(0.02, 0.02, 2.2, 6), i(13421772));
-        ((h.rotation.z = Math.PI / 2 - 0.2), h.position.set(0, 0.3, 0.2), r.add(h));
+        r.add(kykBuild());   // v369: เรือคายัคใหม่ (64b)
         a = 0.8;
       }
       (r.traverse((c) => {
@@ -588,12 +597,7 @@
         let c = Math.pow(0.97, i * 60);
         ((a.vx *= c), (a.vz *= c), (a.yv *= c), (a.x += a.vx * i), (a.z = Math.max(Rt + 1.2, a.z + a.vz * i)), (a.yaw += (a.yv + 0.08) * i));
         pierClear(a,Math.max(a.r||0,a.kayak?1.8:.65));
-        let l = ccsSeaH(a.x, a.z),
-          h = 0.35;
-        ((a.g.position.x = a.x), (a.g.position.z = a.z), (a.g.position.y += (l - a.g.position.y) * Math.min(1, i * 8)));
-        let f = (ccsSeaH(a.x + h, a.z) - ccsSeaH(a.x - h, a.z)) / (2 * h),
-          d = (ccsSeaH(a.x, a.z + h) - ccsSeaH(a.x, a.z - h)) / (2 * h);
-        a.g.rotation.set(Math.atan(d) * 1.4, a.yaw, -Math.atan(f) * 1.4, "YXZ");
+        kykFloat(a, i);
         continue;
       }
       let c = Math.min(i, 0.05),

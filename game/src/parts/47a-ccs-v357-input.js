@@ -26,4 +26,5 @@
     let on = gp.buttons.some((b) => b.pressed || b.value > .5); gp.axes.forEach((v, i) => { if (Math.abs(v) > .45 && Math.abs(v - (kyIn.ax[i] ?? 0)) > .12) on = !0; if (on || Math.abs(v) < .45) kyIn.ax[i] = v; }); on && kyMode(!0);
   }
   addEventListener("keydown", (e) => { e.isTrusted && !/^(F\d+|Meta|Alt|Control|PrintScreen)$/.test(e.key) && kyMode(!1); }, !0);
+  addEventListener("keydown", (e) => { const d = { Equal: -1, NumpadAdd: -1, Minus: 1, NumpadSubtract: 1 }[e.code]; if (!d || !j.started || e.ctrlKey || e.metaKey || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target?.tagName ?? "") || C0() || ccsMoreOpen()) return; ccsZoomBy(d * (e.repeat ? .7 : 1.4)); });   // v369: ปุ่ม + − ซูมกล้อง (คำใบ้บอกไว้แต่เดิมกดแล้วไม่มีอะไรเกิดขึ้น)
   addEventListener("pointerdown", (e) => { e.isTrusted && kyMode(!1); }, !0); addEventListener("gamepadconnected", () => { document.hidden || kyMode(!0); }); addEventListener("gamepaddisconnected", () => kyMode(!1));
