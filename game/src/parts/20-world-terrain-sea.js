@@ -4854,6 +4854,7 @@ vec4 ripS(vec2 xz){
   }
   var ccsPierLen = 24.5; // ความยาวท่าเรือ (จาก Rt-1 ถึง Rt+23.5)
   function jM() {
+    return;   // v365: เลิกแผ่นลายกระดาษทับจอ — ทำให้ภาพหม่น เป็นเม็ด และถ่วงเฟรมเรต
     let i = document.createElement("canvas");
     i.width = i.height = 256;
     let e = i.getContext("2d"),
