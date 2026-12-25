@@ -10,7 +10,7 @@
   }
   function ccsWInit() {
     if (ccsW) return ccsW;
-    let N = pa ? 4096 : 8192,
+    let N = pa ? 4096 : 16384,
       g = new zu(),
       q = new Float32Array([-1, -1, 0, 1, -1, 0, 1, 1, 0, -1, 1, 0]);
     (g.setAttribute("position", new Je(q, 3)), g.setIndex([0, 1, 2, 0, 2, 3]));
@@ -24,12 +24,12 @@
     let m = new Qt({
       transparent: !0,
       depthWrite: !1,
-      uniforms: { uT: { value: 0 }, uNight: { value: 0 }, uSunD: { value: new me(0.55, 0.35) } },
-      vertexShader: `uniform float uT; attribute vec4 iA, iB, iC, iD;
-varying vec2 vUv; varying float vA, vK, vS, vSeed, vTh;
+      uniforms: { uT: { value: 0 }, uNight: { value: 0 }, uSunD: { value: new me(0.55, 0.35) }, uPx: { value: 900 } },
+      vertexShader: `uniform float uT, uPx; attribute vec4 iA, iB, iC, iD;
+varying vec2 vUv; varying float vA, vK, vS, vSeed, vTh, vZ;
 void main(){
   float t = uT - iA.w, life = iB.w;
-  vK = iD.x; vSeed = iD.y; vUv = position.xy; vTh = 0.0;
+  vK = iD.x; vSeed = iD.y; vUv = position.xy; vTh = 0.0; vZ = 0.0;
   if (t < 0.0 || t > life || life <= 0.0) { gl_Position = vec4(2.0, 2.0, 2.0, 1.0); vA = 0.0; return; }
   float s = t / life; vS = s;
   vec3 v0 = iB.xyz; float sz = iC.x, k = iC.y, gs = iC.z;
@@ -45,7 +45,9 @@ void main(){
     float sp = length(vv.xy);
     vec2 dv = vec2(0.0, 1.0);
     if (sp > 1e-4) dv = vv.xy / sp;
-    float L = sz + sp * iD.w;
+    // v367: เม็ดเล็กกว่าพิกเซลให้จางแทนการพองเป็นแท่งขาว · เม็ดใกล้กล้องเห็นเป็นหยดน้ำใส
+    float mn = -c.z / uPx * 0.6, s0 = sz; sz = max(sz, mn); a *= min(1.0, pow(s0 / sz, 1.3) * 1.3); vZ = smoothstep(3.0, 9.0, sz / mn);
+    float L = sz + sp * iD.w * (1.0 - 0.45 * vZ);
     vTh = clamp(sz / L, 0.0, 1.0);
     c.xy += dv * (position.y * L) + vec2(dv.y, -dv.x) * (position.x * sz);   // ตั้งฉากแบบไม่กลับด้านหน้า (กันโดน backface cull)
     vA = a * (1.0 - smoothstep(0.85, 1.0, s));
@@ -68,7 +70,7 @@ void main(){
   }
 }`,
       fragmentShader: `uniform float uNight; uniform vec2 uSunD;
-varying vec2 vUv; varying float vA, vK, vS, vSeed, vTh;
+varying vec2 vUv; varying float vA, vK, vS, vSeed, vTh, vZ;
 float h1(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 float n2(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
   return mix(mix(h1(i), h1(i + vec2(1, 0)), f.x), mix(h1(i + vec2(0, 1)), h1(i + vec2(1, 1)), f.x), f.y); }
@@ -77,15 +79,14 @@ void main(){
   vec2 q = vUv; float a; vec3 col;
   vec3 hi = mix(vec3(1.0), vec3(0.62, 0.7, 0.85), uNight), body = mix(vec3(0.72, 0.86, 0.94), vec3(0.2, 0.27, 0.36), uNight);
   if (vK < 0.5) {
-    // หัวหยด (ด้านหน้า +y) กลม · หางเรียวโปร่ง · ขอบหักเหแสงเข้ม ไฮไลต์จุดเล็กสะท้อนฟ้า
-    float y = q.y, w = mix(0.55, 1.0, smoothstep(-1.0, 1.0 - vTh * 1.6, y));
-    float hd = 1.0 - smoothstep(1.0 - vTh * 2.0, 1.0, y);
-    float d = abs(q.x) / w;
-    a = (1.0 - smoothstep(0.55, 1.0, d)) * hd * smoothstep(-1.0, -0.6, y);
-    float rim = smoothstep(0.35, 0.9, d);
-    float sp = exp(-dot(q - vec2(-0.25, 0.55), q - vec2(-0.25, 0.55)) * 9.0);
-    col = mix(body, hi, clamp(0.85 + rim * 0.2 + sp, 0.0, 1.0));
-    a *= (0.5 + 0.35 * rim + 0.5 * sp + 0.25 * smoothstep(0.0, 1.0, y)) * mix(0.05, 1.0, smoothstep(-1.0, 0.7, y));
+    // v367: หยดน้ำทรงแคปซูล หัวกลม หางเรียว · เม็ดใหญ่หักเหแบบเลนส์ (ภาพกลับหัว: ล่างสว่างจากฟ้า บนเข้มจากพื้น) ขอบคม จุดแดดสะท้อน
+    float ta = smoothstep(-1.0, 1.0, q.y), wd = mix(mix(0.35, 1.0, vTh), 1.0, ta), x = q.x / wd, y = max(0.0, abs(q.y) - (1.0 - vTh)) / max(vTh, 0.001);
+    float r = x * x + y * y; if (r > 1.0) discard;
+    float e = 1.0 - smoothstep(0.5, 1.0, r), yy = q.y > 0.0 ? y : -y, h = exp(-((x + 0.3) * (x + 0.3) + (yy - 0.35) * (yy - 0.35)) * 9.0);
+    col = mix(body, hi, 0.62 + 0.38 * h); a = e * (0.60 + 0.4 * h) * mix(0.30 + 0.7 * vTh, 1.0, ta);
+    float rm = smoothstep(0.42, 0.98, r), up = smoothstep(0.55, -0.7, yy);
+    vec3 l = mix(mix(vec3(0.20, 0.27, 0.27), vec3(0.03, 0.05, 0.08), uNight), hi, up * 0.95) * (1.0 - 0.35 * rm * (1.0 - up)) + hi * h * 0.9;
+    col = mix(col, l, vZ); a = mix(a, (1.0 - smoothstep(0.84, 1.0, r)) * clamp(0.24 + 0.34 * up + 0.38 * rm + 0.7 * h, 0.0, 1.0), vZ);
   } else if (vK < 1.5) {
     float n = n2(q * 2.2 + vSeed * 17.0) * 0.6 + n2(q * 4.7 - vSeed * 9.0) * 0.4;
     a = exp(-dot(q, q) * 2.6) * (0.55 + 0.75 * n);
@@ -165,6 +166,7 @@ void main(){
       u = W.me.material.uniforms;
     u.uT.value = ccsWHold ?? ccsWT;
     typeof yE == "number" && (u.uNight.value = yE);
+    u.uPx.value = dn.domElement.height / (2 * Math.tan(Lt.fov * 0.00872665));
     for (let i = ccsWQ.length - 1; i >= 0; i--) if (ccsWQ[i].t <= ccsWT) { try { ccsRipDrop(ccsWQ[i].x, ccsWQ[i].z, ccsWQ[i].r, ccsWQ[i].a); } catch (e) {} ccsWQ.splice(i, 1); }
     if (W.hi < 0) return;
     for (let k in W.at) {
@@ -174,50 +176,28 @@ void main(){
     }
     ((W.lo = 1e9), (W.hi = -1), (W.wrap = !1));
   }
-  // ===== สะบัดตัว: น้ำกระจายออกตามแนวหมุนลำตัว (หมุนรอบแกนหัว-หาง) =====
+  // ===== สะบัดตัว (v367): ลำตัวบิดซ้ายขวา ~10 จังหวะ ไล่จากหัวไปหาง แต่ละจังหวะเหวี่ยงน้ำหลุดปลายขนตามแนวสัมผัส =====
+  //   น้ำออกเป็นเส้นสายที่ขาดเป็นเม็ดเรียงโค้ง (เม็ดในเส้นเดียวกันหลุดไล่กันตามมุมที่ตัวหมุน) + ฝอยละเอียด + ละอองรอบตัว
   function ccsWShake(p, h, yaw = 0) {
-    let L = ccsWLvl(),
-      fx = Math.sin(yaw),
-      fz = Math.cos(yaw),
-      sx = fz,
-      sz = -fx,
-      gy = p.y,
-      cy = p.y + h * 0.62,
-      bl = h * 0.62,
-      rr = h * 0.3,
-      n = Math.round(320 * L);
-    for (let i = 0; i < n; i++) {
-      // คลื่นสะบัด: หัว → ตัว → หาง (ไล่เวลา) ตรงกับท่าสะบัด ~1.1 วิ
-      let u = Math.random() * 2 - 1,
-        dl = 0.08 + (0.5 - u * 0.5) * 0.35 + Math.random() * 0.55,
-        th = Math.random() * Math.PI * 2,
-        c = Math.cos(th),
-        s = Math.sin(th);
-      if (s < -0.55) continue; // ใต้ท้องสะบัดลงพื้นไม่ค่อยเห็น
-      let ox = sx * c * rr,
-        oz = sz * c * rr,
-        oy = s * rr * 0.85,
-        dir = Math.random() < 0.5 ? 1 : -1,
-        sp = 2.2 + Math.random() * 3.2,
-        tx = (-sx * s) * dir,
-        tz = (-sz * s) * dir,
-        ty = c * dir,
-        rad = 0.55 + Math.random() * 0.6,
-        x = p.x + fx * u * bl + ox,
-        y = cy + oy,
-        z = p.z + fz * u * bl + oz,
-        vx = (tx + c * sx * rad) * sp + fx * (Math.random() - 0.5) * 0.8,
-        vy = (ty * 0.8 + Math.max(0, s) * rad) * sp * 0.75 + 0.9,
-        vz = (tz + c * sz * rad) * sp + fz * (Math.random() - 0.5) * 0.8,
-        f = ccsWFloor(x + vx * 0.35, z + vz * 0.35, gy),
-        big = Math.random() < 0.12;
-      ccsWDrop(x, y, z, vx, vy, vz, big ? 0.03 + Math.random() * 0.02 : 0.011 + Math.random() * 0.016, f.y, f.w, dl, 0.85, f.w ? 0.25 : 0.32);
+    const L = ccsWLvl(), fx = Math.sin(yaw), fz = Math.cos(yaw), sx = fz, sz = -fx, gy = p.y, cy = gy + h * .56, bl = h * .60, rr = h * .40, HB = .0965, NB = 11, rd = Math.random;
+    // ระดับพื้น/น้ำรอบตัว 12 ทิศ (ไม่ต้องถามทุกเม็ด)
+    const FL = Array.from({ length: 12 }, (_, i) => { const a = i / 12 * 6.2832; return ccsWFloor(p.x + Math.cos(a) * h, p.z + Math.sin(a) * h, gy); });
+    const fire = (u, th, dir, sp, rad, size, dl, blur, mark) => {
+      const c = Math.cos(th), s = Math.sin(th), tp = Math.sqrt(1 - u * u * .62), x = p.x + fx * u * bl + sx * c * rr * tp, z = p.z + fz * u * bl + sz * c * rr * tp, y = Math.max(gy + .03, cy + s * rr * .95 * tp),
+        side = (-s * dir) * sp + c * rad * sp, vy = c * dir * sp * .80 + s * rad * sp * .85 + .35, ax = u * .55 * sp * .4 + (rd() - .5) * .45, vx = sx * side + fx * ax, vz = sz * side + fz * ax, f = FL[(Math.round(Math.atan2(vz, vx) / 6.2832 * 12) + 12) % 12];
+      ccsWDrop(x, y, z, vx, vy, vz, size, f.y, f.w, dl, .95, f.w ? .22 : mark, blur);
+    };
+    for (let k = 0; k < NB; k++) {
+      const env = Math.pow(Math.sin(Math.PI * (k + .7) / (NB + .4)), .7), dir = k & 1 ? 1 : -1, t0 = .05 + k * HB, n = Math.round(54 * L * env);
+      for (let i = 0; i < n; i++) {
+        const u = rd() * 2 - 1, th0 = -.55 + rd() * (Math.PI + 1.1), sp0 = (2.0 + 3.1 * Math.pow(rd(), .8)) * (.55 + .45 * env) * Math.sqrt(h), rad = .30 + rd() * .45, m = 4 + (rd() * rd() * 11 | 0), s0 = .0062 + .0095 * Math.pow(rd(), 2.2), d0 = t0 + (.5 - u * .5) * .20 + (rd() - .5) * .05;
+        for (let q = 0; q < m; q++) fire(u + q * .006, th0 - dir * q * .055, dir, sp0 * (1 - q * .035 + (rd() - .5) * .05), rad, s0 * (q === 0 ? 1.35 : .55 + rd() * .6), Math.max(0, d0 + q * .0050), .0036, .30);
+      }
+      for (let i = 0; i < 95 * L * env; i++) fire(rd() * 2 - 1, -.7 + rd() * (Math.PI + 1.4), dir, (1.4 + 3.6 * rd()) * Math.sqrt(h), .3 + rd() * .7, .0028 + rd() * .0030, Math.max(0, t0 + rd() * .22), .0045, .06);
     }
-    // ละอองฝอยรอบตัว
-    for (let i = 0; i < 26 * L; i++) {
-      let u = Math.random() * 2 - 1,
-        th = Math.random() * Math.PI * 2;
-      ccsWEmit(1, p.x + fx * u * bl + Math.cos(th) * rr * 1.2, cy + Math.random() * rr, p.z + fz * u * bl + Math.sin(th) * rr * 1.2, Math.cos(th) * 1.6, 0.5 + Math.random() * 0.6, Math.sin(th) * 1.6, 1 + Math.random() * 0.7, 0.12 + Math.random() * 0.12, 1.8, 0.03, 0.2, 2.4, 0.1 + Math.random() * 0.7);
+    for (let i = 0; i < 40 * L; i++) {
+      const u = rd() * 2 - 1, th = -.3 + rd() * (Math.PI + .6), c = Math.cos(th), s = Math.sin(th), q = 1.0 + rd() * 1.3;
+      ccsWEmit(1, p.x + fx * u * bl + sx * c * rr * 1.2, cy + s * rr, p.z + fz * u * bl + sz * c * rr * 1.2, sx * c * q, .25 + s * q * .6, sz * c * q, .7 + rd() * .7, h * (.10 + rd() * .11), 2.4, .05, .15, 2.2, .06 + rd() * 1.05);
     }
   }
   // ===== หยดน้ำย้อยจากขน/ท้องตอนตัวเปียก =====
@@ -234,7 +214,7 @@ void main(){
         z = p.z + fz * u * h * 0.6 - fx * sd,
         y = p.y + h * (0.22 + Math.random() * 0.2),
         f = ccsWFloor(x, z, p.y);
-      ccsWDrop(x, y, z, fx * spd * 0.9, -0.2 - Math.random() * 0.3, fz * spd * 0.9, 0.009 + Math.random() * 0.01, f.y, f.w, 0, 0.75, f.w ? 0.5 : 0.45);
+      ccsWDrop(x, y, z, fx * spd * 0.9, -0.2 - Math.random() * 0.3, fz * spd * 0.9, 0.006 + Math.random() * 0.007, f.y, f.w, 0, 0.9, f.w ? 0.5 : 0.45, 0.012);
     }
   }
   // ===== น้ำกระเซ็นในบ่อ/ทะเล (เดินลุย กระโดดลง คลื่นซัด) =====
@@ -242,20 +222,16 @@ void main(){
     let L = ccsWLvl(),
       v = Math.sqrt(2 * 9.81 * Math.max(0.12, 0.3 * e)),
       n = Math.round((40 + 95 * Math.min(1.8, e)) * L);
-    // มงกุฎน้ำ (crown): ม่านหยดยกตัวเป็นวงรอบจุดกระแทก
-    for (let i = 0; i < n; i++) {
-      let a = Math.random() * Math.PI * 2,
-        el = (48 + Math.random() * 34) * (Math.PI / 180),
-        sp = v * (0.5 + Math.random() * 0.75),
-        r0 = 0.12 + Math.random() * 0.22 * Math.min(1.5, e),
-        x = p.x + Math.cos(a) * r0,
-        z = p.z + Math.sin(a) * r0;
-      ccsWDrop(x, wy + 0.03, z, Math.cos(a) * Math.cos(el) * sp, Math.sin(el) * sp, Math.sin(a) * Math.cos(el) * sp, 0.013 + Math.random() * 0.026 * Math.min(1.5, 0.6 + e), wy, 1, Math.random() * 0.06, 0.9, 0.3);
+    // มงกุฎน้ำ (crown): ม่านน้ำยกตัวเป็นวงแล้วขาดเป็นเส้น ปลายเส้นเป็นเม็ดใหญ่ ไล่เล็กลงถึงโคน (v367)
+    const rd = Math.random, ek = Math.min(1.5, e);
+    for (let i = 0; i < n * 0.55; i++) {
+      const a = rd() * 6.2832, el = (46 + rd() * 34) * (Math.PI / 180), sp = v * (0.5 + rd() * 0.75), r0 = 0.10 + rd() * 0.22 * ek, m = 3 + ((rd() * 5) | 0), s0 = 0.0055 + 0.0095 * Math.pow(rd(), 2) * (0.7 + 0.4 * ek), d0 = rd() * 0.06;
+      for (let q = 0; q < m; q++) { const k = sp * (1 - q * 0.075), a1 = a + (rd() - 0.5) * 0.05; ccsWDrop(p.x + Math.cos(a) * r0, wy + 0.03, p.z + Math.sin(a) * r0, Math.cos(a1) * Math.cos(el) * k, Math.sin(el) * k, Math.sin(a1) * Math.cos(el) * k, s0 * (q ? 0.45 + rd() * 0.5 : 1.3), wy, 1, d0 + q * 0.004, 0.92, q ? 0.10 : 0.45, 0.010); }
     }
+    for (let i = 0; i < n * 1.3; i++) { const a = rd() * 6.2832, el = 0.6 + rd() * 0.9, sp = v * (0.35 + rd() * 1.05); ccsWDrop(p.x + Math.cos(a) * 0.2, wy + 0.03, p.z + Math.sin(a) * 0.2, Math.cos(a) * Math.cos(el) * sp, Math.sin(el) * sp, Math.sin(a) * Math.cos(el) * sp, 0.0022 + rd() * 0.003, wy, 1, rd() * 0.09, 0.9, 0.05, 0.010); }
     // เสาน้ำกลาง (Worthington jet) ตอนกระโดดลงแรง
     if (e > 0.8)
-      for (let i = 0; i < 18 * e * L; i++)
-        ccsWDrop(p.x + (Math.random() - 0.5) * 0.12, wy + 0.05, p.z + (Math.random() - 0.5) * 0.12, (Math.random() - 0.5) * 0.7, v * (1 + Math.random() * 0.45), (Math.random() - 0.5) * 0.7, 0.016 + Math.random() * 0.022, wy, 1, 0.12 + Math.random() * 0.1, 0.9, 0.25);
+      for (let i = 0; i < 46 * e * L; i++) { const k = i / (46 * e * L); ccsWDrop(p.x + (rd() - 0.5) * 0.10, wy + 0.05, p.z + (rd() - 0.5) * 0.10, (rd() - 0.5) * 0.45, v * (0.8 + 0.65 * k), (rd() - 0.5) * 0.45, 0.007 + rd() * rd() * 0.016, wy, 1, 0.12 + (1 - k) * 0.10, 0.92, 0.18, 0.012); }
     // ละอองฟุ้ง
     for (let i = 0; i < (3 + 6 * e) * L; i++) {
       let a = Math.random() * Math.PI * 2;
