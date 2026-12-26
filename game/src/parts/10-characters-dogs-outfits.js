@@ -818,7 +818,7 @@ vObj = position;`,
         uGnd: { value: new Kt(0, 0, 0, 0) },
         uFlopQ: { value: new Kt(0, 0.08, 0, 0) },
         uTube356:{value:new Kt(0,0,0,0)},uTubeT356:{value:new me()},   // v356: ห่วงยาง (จุดกลางในโลก, ความแรง · ความเอียง)
-        uDeck343:{value:new me(0,0)},uSide376:{value:new Kt(-.27,-.02,-.62,-.42)},uSeat345:{value:0},uPov:{value:0},uPovB:{value:new Kt(.50,.35,.02,.40)},uPair345:{value:0},uNasal344:{value:0},uDoze344:{value:new Kt()},uGround344:{value:new Kt(0,0,0,0)},uNap344:{value:0},uRestMix:{value:0},uRestTime:{value:0},uChin: { value: 0 },
+        uDeck343:{value:new me(0,0)},uSide376:{value:new Kt(-.27,1.0,-.50,1.05)},uSideB376:{value:new Kt(.085,.12,-.03,-.03)},uSeat345:{value:0},uPov:{value:0},uPovB:{value:new Kt(.50,.35,.02,.40)},uPair345:{value:0},uNasal344:{value:0},uDoze344:{value:new Kt()},uGround344:{value:new Kt(0,0,0,0)},uNap344:{value:0},uRestMix:{value:0},uRestTime:{value:0},uChin: { value: 0 },
         uHeadT: { value: { x: 0, y: 0 } },
         uGreeting: {value:0}, uArmBones:{value:[new Oe(),new Oe(),new Oe()]},
         uPawLift: { value: new Kt(0, 0, 0, 0) },
@@ -1617,7 +1617,7 @@ varying float vFm, vRear;
 #endif
 uniform vec4 uChowJowl; uniform vec4 uBodyDNA, uChowShape; uniform vec2 uChowEyes;
 mat2 napRot(float a){float s=sin(a),c=cos(a);return mat2(c,s,-s,c);}
-uniform vec4 uTube356; uniform vec2 uTubeT356; uniform float uStand350; uniform vec2 uDeck343; uniform vec4 uSide376; uniform float uSeat345,uPair345,uNasal344; uniform vec4 uDoze344,uGround344; uniform float uNap344,uRestMix,uRestTime;
+uniform vec4 uTube356; uniform vec2 uTubeT356; uniform float uStand350; uniform vec2 uDeck343; uniform vec4 uSide376,uSideB376; uniform float uSeat345,uPair345,uNasal344; uniform vec4 uDoze344,uGround344; uniform float uNap344,uRestMix,uRestTime;
 uniform vec4 uBite; uniform float uChin, uChow, uPhase, uAmp, uWag, uJaw, uHip, uZF, uZB, uZMid, uTailZ, uTailY, uTailY1, uTailPZ, uNoseY, uNoseZ, uH, uL, uHeadY, uHeadX, uHeadZ, uFrontC, uRearC, uScr, uScrPh, uGal, uFootOn, uPawF, uPuff, uFurLen, uShellK, uFurT, uHX, uTailSep; uniform vec3 uNeck, uFurVel, uTailRoot, uNose3, uEyeL, uEyeR; uniform mat4 uFootM, uArmBones[3]; uniform float uGreeting; uniform vec4 uLegA[4]; uniform float uFlop, uFlopR, uFlopF; uniform vec2 uHeadT; uniform vec4 uFlopP, uGnd, uFlopQ, uPawLift, uHindLift; varying float vGndH; uniform float uShoe3D, uMouthIn; uniform vec4 uHatCut; uniform vec3 uHatC; uniform float uHatHole; uniform float uHatSec[16]; uniform float uGlass, uMuz, uChinF;
 uniform float uGlvA, uGlvB, uGlvC, uGlvD, uShoA, uShoB, uShoC, uShoD;
 uniform float uPat, uBlink; uniform vec4 uEarA; uniform vec3 uEarC0, uEarC1;
@@ -2294,8 +2294,8 @@ vec3 ccsFoldN(vec3 n, vec4 f) { float c = cos(f.x), s = sin(f.x); return vec3(n.
               lower=front?(loaf?1.9:-.32)*plant:1.84*plant;
               if(side){
                 // v376: ตะแคงแบบทิ้งตัว — ขาเหยียดออกจากพุงเกือบตรง ข้อเท้าผ่อน ขาบนกับขาล่างเหลื่อมกันนิดเดียว
-                upper=mix(upper,front?uSide376.z+.16*signX:uSide376.x+.13*signX,lean);
-                lower=mix(lower,front?uSide376.w+.10*signX:uSide376.y+.17*signX,lean);
+                upper=mix(upper,front?uSide376.z+.13*signX:uSide376.x+.12*signX,lean);
+                lower=mix(lower,front?uSide376.w+.14*signX:uSide376.y+.16*signX,lean);
               }
             }
             // Round the toes in ankle space before the leg rotates.
@@ -2311,8 +2311,10 @@ vec3 ccsFoldN(vec3 n, vec4 f) { float c = cos(f.x), s = sin(f.x); return vec3(n.
             }
             if(id==5.&&front)lower=.035*fold;
             vec2 pivot=vec2(.118,z0)*sc.yz;
-            mat2 wrist=napRot((lower-upper)*leg*(1.-smoothstep(.078,.17,position.y)));
-            q.yz=pivot+wrist*(q.yz-pivot);nr.yz=wrist*nr.yz;
+            float ank376=side?lean:0., lw376=mix(leg,smoothstep(.42,.94,leg),ank376);   // v376: นอนตะแคง ข้อเท้าหักลง ปลายเท้าชี้ออกตามแนวขา (โค้งต่อเนื่องจากหน้าแข้ง ไม่หักเป็นสัน)
+            mat2 wrist=napRot((lower-upper)*lw376*(1.-smoothstep(mix(.078,.045,ank376),mix(.17,.235,ank376),position.y)));
+            q.yz=pivot+wrist*(q.yz-pivot);
+            q.yz+=ank376*lw376*(1.-smoothstep(.05,.24,position.y))*vec2(-(front?uSideB376.x:uSideB376.y),front?uSideB376.z:uSideB376.w);nr.yz=wrist*nr.yz;
             pivot.x=hip*sc.y;
             mat2 shoulder=napRot(upper*leg);
             q.yz=pivot+shoulder*(q.yz-pivot);nr.yz=shoulder*nr.yz;
@@ -2323,7 +2325,6 @@ vec3 ccsFoldN(vec3 n, vec4 f) { float c = cos(f.x), s = sin(f.x); return vec3(n.
               float soft=leg*(1.-smoothstep(.10,.36,position.y));
               float droop=(front?.238:.27)*max(0.,signX)*lean*(1.-back);
               q.xy+=napRot(-roll)*vec2(0.,-soft*droop);
-              if(side)q.y-=lean*leg*(1.-smoothstep(.13,.40,position.y))*(front?.045:.085);   // เหยียดขาพ้นขนพุง เห็นทั้งท่อน
               if(up)q.x+=soft*back*signX*(front?.052:.135);
             }
             if(!up){
