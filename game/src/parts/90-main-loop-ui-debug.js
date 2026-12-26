@@ -2540,8 +2540,9 @@
         g.setAttribute(nmA, new Je(F, 3));
       }
       g.applyMatrix4(new Oe().multiplyMatrices(Ms, o.matrixWorld));
-      let unS = nm === "ccsAccHoldHead" && i.poseMesh?.userData?.ccsG;   // v328: หมวกวัดไว้บนหัวที่ดัดแล้ว → ถอยกลับก่อนดัด ไม่ให้พองซ้ำ
-      if (unS) { let Q = ccs328Unskin(i, g.attributes.position, 24, o.material.userData.noJaw); g.setAttribute("position", new Je(Q, 3)); g.userData.unE = Q.maxE; }
+      let unS = (nm === "ccsAccHoldHead" || nm === "ccsAccHoldEyes" || nm === "ccsAccHoldFace") && i.poseMesh?.userData?.ccsG;   // v328: หมวกวัดไว้บนหัวที่ดัดแล้ว → ถอยกลับก่อนดัด ไม่ให้พองซ้ำ
+      if (unS && g.userData.d377) g.translate(-g.userData.d377[0], -g.userData.d377[1], -g.userData.d377[2]);   // v377: ชิ้นแข็ง ยึดจุดเดียว
+      else if (unS) { let Q = ccs328Unskin(i, g.attributes.position, 24, o.material.userData.noJaw); g.setAttribute("position", new Je(Q, 3)); g.userData.unE = Q.maxE; }
       g.computeBoundingSphere();
       let sp = null;
       if (o.userData.spin) {   // v328: แปลงจุดหมุน/แกนเป็นพิกัดตัวน้อง
@@ -2629,12 +2630,12 @@
         for (let c of r) c.clear();
         i.ud?.uShoe3D && (i.ud.uShoe3D.value = o?.shoe && i.chowF ? 1 : 0);
         if (i.ud?.uShoA) {   // v328: บูตสูง → ขนขาสั้นลงถึงขอบขนบุข้อบูต ไม่ฟูทับ/ทะลุด้านหลังบูต
-          let bt = o && (o.key === "kick_santa" || o.key === "kick_viking"), v4 = bt ? [0.3, 0.46, 0.4, 0.5] : [0.2, 0.34, 0.24, 0.36];
+          let bt = o && (o.key === "kick_santa" || o.key === "kick_viking" || o.key === "shoe_yellow"), v4 = o?.key === "kick_work" ? [0.24, 0.40, 0.30, 0.43] : bt ? [0.3, 0.46, 0.4, 0.5] : [0.2, 0.34, 0.24, 0.36];
           ["uShoA", "uShoB", "uShoC", "uShoD"].forEach((k, j) => (i.ud[k].value = v4[j]));
         }
         o?.shoe &&
           a.forEach((c, l) => {
-            let bt = i.chowF && ccs328Boot(o.key, c, i, l);   // v328: บูตซานต้า/ไวกิ้งแบบใหม่
+            let bt = i.chowF && (ccs328Boot(o.key, c, i, l) || ccsSafe(() => ccsShoe377(o.key, c, i, l)));   // v328: บูตซานต้า/ไวกิ้งแบบใหม่
             if (bt) { (bt.traverse((m) => (m.castShadow = !0)), r[l].add(bt)); return; }
             let h = Vy(o.shoe, c.side, c.w * 1.42, c.d * 1.42, o.tint, o.tm);   // v191: รองเท้าใหญ่พอครอบทั้งอุ้งเท้า (ส้นไม่โผล่)
             h && (h.position.set(c.x, c.y0 - 0.006, c.z + c.d * 0.02), (h.renderOrder = 2), r[l].add(h));
@@ -2681,6 +2682,10 @@
           t[r].add(g);
           continue;
         }
+      }
+      if ((c.slot === "face" || a === "cc:Bandage_01") && i.chowF && typeof ccsFace377 == "function") {   // v377: หนวด เครา หน้ากาก แนบผิวหน้าจริง
+        let g = null; try { g = ccsFace377(i, a); } catch (er) { console.error("[ccs face377]", er); }
+        if (g) { g.traverse((h) => (h.castShadow = !1)); a === "cc:Bandage_01" ? t.face.add(g) : t[r].add(g); continue; }
       }
       if (c.slot === "head" && typeof ccsHat327 == "function" && typeof CCS_HAT327 != "undefined" && CCS_HAT327[a.replace(/^cc:/, "")]) {   // v327/v328: หมวกที่ทำใหม่ละเอียดตามภาพต้นแบบ (รวมหมวกพื้นฐาน)
         let hz = null;
@@ -2776,6 +2781,7 @@
     typeof ccsPackVis == "function" && ccsPackVis(i);   // v194: เป้บนหลัง
     typeof ccsWearLife == "function" && ccsSafe(ccsWearLife, i);   // v325: รอยยับ/ผ้าพลิ้ว/ผิวโลหะของของสวมใส่ทุกชิ้น
     ccsSkinAcc(i, t.neck);   // v190
+    if (i.chowF) { t.eyes.traverse((o) => { if (o.isMesh) o.material = ccsNoJaw(o.material); }); ccsEyeRig377(i, t.eyes); ccsSkinAcc(i, t.eyes, "ccsAccHoldEyes"); ccsSkinAcc(i, t.face, "ccsAccHoldFace"); }   // v377: แว่น หนวด หน้ากาก ติดหน้าทุกท่า (เดิมหายไปตอนน้องนอน)
     s?.key === "dugong" || s?.key === "folk_dino" ? ccsSkinAcc(i, t.back, "ccsAccHoldBack") : ccsSkinAcc(i, { parent: t.back?.parent, userData: { q0: 1 }, children: [] }, "ccsAccHoldBack");   // v377: หางชุดยึดกับผิวก้น ขยับตามทุกท่า
     ccsSkinAcc(i, t.head, "ccsAccHoldHead");   // v328: หมวกทุกใบติดไปกับหัว (หัน ก้ม เงย ตามหัวจริง ไม่ทะลุ ไม่จม)
   }
