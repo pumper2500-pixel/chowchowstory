@@ -77,7 +77,7 @@
     (Io(r, p), (r.ccsNext = p2 ? [p2, d2, p] : null));
     let o = B6.get(r);
     if(!o)B6.set(r,o={next:idleDelay345()});
-    o && ((o.it = 0), (o.end = d));
+    o && ((o.it = 0), (o.end = d), (o.auto377 = 0));
   }
   // v191: คาบของ (กระดูก) — ชิ้นกระดูกงับไว้ในปาก ขยับตามหัว/ขากรรไกร แล้ววางลงพื้นเมื่อครบเวลา
   var ccsBoneMat = null;

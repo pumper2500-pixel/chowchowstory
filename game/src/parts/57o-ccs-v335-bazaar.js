@@ -125,13 +125,14 @@
     ccsBzDum.root?.updateMatrixWorld(!0);
     return ccsBzDum;
   }
-  // v350: หุ่นน้องตัวเดียวใช้ซ้ำ แค่เปลี่ยนชุด (เดิมสร้างน้องใหม่ทั้งตัวทุกครั้งที่กดเลือก แล้วทิ้งของเก่าค้างในการ์ดจอ)
-  var ccsBzMan = null, ccsBzManCoat = "";
+  // v377: หุ่นน้องสองตัวสลับกัน — ตัวที่โชว์อยู่ยังหมุนต่อ ระหว่างอีกตัวแต่งชุดใหม่เสร็จแล้วค่อยสลับ (เดิมหุ่นตัวเดียว ต้องหยุดภาพรอทุกครั้งที่เลื่อน)
+  var ccsBzMans = [], ccsBzManCoat = "";
   function ccsBzMannequin() {
-    const coat = z?.coat && o0[z.coat] ? z.coat : "orange";
-    if (!ccsBzMan || ccsBzManCoat !== coat) { ccsBzMan = ui(coat, 0.8); ccsBzManCoat = coat; }
-    const o = ccsBzMan.root; o.removeFromParent(); o.position.set(0, 0, 0); o.updateMatrixWorld(!0);
-    return ccsBzMan;
+    const coat = z?.coat && o0[z.coat] ? z.coat : "orange", V = ccsBzV;
+    if (ccsBzManCoat !== coat) { ccsBzMans = []; ccsBzManCoat = coat; }
+    const busy = (m) => { let o = m?.root; while (o) { if (o === V?.obj) return !0; o = o.parent; } return !1; }, n = busy(ccsBzMans[0]) ? 1 : 0;
+    const m = (ccsBzMans[n] ??= ui(coat, 0.8)), o = m.root; o.removeFromParent(); o.position.set(0, 0, 0); o.updateMatrixWorld(!0);
+    return m;
   }
   function ccsBzDressed(slot, key) {
     let r = ccsBzMannequin();
@@ -242,12 +243,10 @@
     return ccsBzV;
   }
   // วางโมเดลของคีย์นี้บนฐาน (ปรับขนาดให้พอดีเท่ากันทุกชิ้น) · คืน false ถ้าไม่มีโมเดล
-  function ccsBzShow(dk) {
+  function ccsBzShow(dk, done) {
     let V = ccsBzView();
-    if (V.key === dk) return !!V.obj;
-    V.key = dk;
-    V.obj && V.piv.remove(V.obj);
-    V.obj = null;
+    if (V.key === dk) return done?.(!!V.obj), !!V.obj;
+    V.key = dk; const tok = (V.tok = (V.tok ?? 0) + 1), none = () => { V.obj && V.piv.remove(V.obj); V.obj = null; done?.(!1); return !1; };
     let mk = ccsBzMake(dk), o = null;
     try {
       o = mk ? mk() : null;
@@ -255,13 +254,13 @@
       o = null;
     }
     o = o?.root ?? o;
-    if (!o || !o.isObject3D) return !1;
-    let holder = new J();
+    if (!o || !o.isObject3D) return none();
+    let holder = new J(), worn = /^wear/.test(dk) || ccsBzMans.some((m) => m.root === o);
     holder.add(o);
     holder.updateMatrixWorld(!0);
-    let b = new mt().setFromObject(holder), s3 = b.getSize(new H()), c = b.getCenter(new H());
-    if (!isFinite(s3.x) || s3.length() < 1e-4) return !1;
-    let s = Math.min(1.5 / Math.max(s3.x, s3.z, 1e-3), 1.3 / Math.max(s3.y, 1e-3));   // กว้างไม่เกินฐาน สูงไม่ล้นจอ
+    let b = worn ? (V.dogBox ??= ccsBzDogBox(o)).clone() : new mt().setFromObject(holder), s3 = b.getSize(new H()), c = b.getCenter(new H());
+    if (!isFinite(s3.x) || s3.length() < 1e-4) return none();
+    let top = worn ? ccsBzTop(o, b.max.y) : b.max.y, sy = top - b.min.y, s = Math.min(1.5 / Math.max(s3.x, s3.z, 1e-3), 1.3 / Math.max(s3.y, 1e-3));   // กว้างไม่เกินฐาน สูงไม่ล้นจอ
     if (dk.startsWith("dog:")) s = Math.min(s * 1.15, ccsBzDogScale());   // v336: น้องเล็ก/กลาง/ใหญ่ตามจริง
     o.position.sub(new H(c.x, b.min.y, c.z));
     holder.scale.setScalar(s);
@@ -269,13 +268,30 @@
       m.frustumCulled = !1;
       m.castShadow = m.receiveShadow = !1;
     });
-    V.piv.add(holder);
-    V.obj = holder;
-    V.h = s3.y * s;
-    V.shadow.scale.setScalar(Math.min(1.3, Math.max(0.55, (Math.max(s3.x, s3.z) * s) / 1.2)));
-    V.yaw = 0.55;
-    V.t0 = performance.now();
+    const swap = () => {
+      if (V.tok !== tok) return;
+      const had = !!V.obj; V.obj && V.piv.remove(V.obj);
+      V.piv.add(holder); V.obj = holder; V.h = sy * s;
+      V.shadow.scale.setScalar(Math.min(1.3, Math.max(0.55, (Math.max(s3.x, s3.z) * s) / 1.2)));
+      had && worn && V.worn || (V.yaw = 0.55); V.worn = worn;   // ลองชุดต่อกัน น้องหมุนต่อเนื่องจากมุมเดิม
+      V.t0 = performance.now(); done?.(!0);
+    };
+    // ยังไม่เคยใช้ shader ชุดนี้ → เตรียมเบื้องหลัง ภาพเดิมหมุนต่อ แล้วค่อยสลับตอนพร้อม
+    ccsBzPrep(holder).then(swap, swap);
     return !0;
+  }
+  function ccsBzDogBox(o) {   // กรอบเฉพาะตัวน้อง ไม่รวมของสวม วัดครั้งเดียว → น้องไม่ขยับขึ้นลงตามขนาดหมวก
+    const B = new mt(), b = new mt(); (function walk(n) { if (/^ccsAccHold/.test(n.name)) return; if (n.isMesh && n.geometry?.attributes?.position && !n.userData.noWL) { n.geometry.boundingBox || n.geometry.computeBoundingBox(); B.union(b.copy(n.geometry.boundingBox).applyMatrix4(n.matrixWorld)); } n.children.forEach(walk); })(o); return B;
+  }
+  function ccsBzTop(o, y) { const b = new mt(); for (const n of ["ccsAccHoldHead"]) { const h = o.getObjectByName(n); if (!h) continue; for (const m of h.children) { m.geometry.boundingBox || m.geometry.computeBoundingBox(); b.copy(m.geometry.boundingBox).applyMatrix4(m.matrixWorld); y = Math.max(y, b.max.y); } } return y; }
+  async function ccsBzPrep(root) {
+    const V = ccsBzV, tx = [], seen = V.txs ??= new WeakSet();
+    root.traverse((m) => { for (const M of [].concat(m.material ?? [])) for (const k in M) { const T = M[k]; T?.isTexture && T.image && !T.isRenderTargetTexture && !seen.has(T) && (seen.add(T), tx.push(T)); } });
+    const n0 = V.ren.info.programs.length; let set; try { set = V.ren.compile(root, V.cam, V.sc); } catch { return; }
+    while (tx.length) { const t = performance.now(); while (tx.length && performance.now() - t < 4) try { V.ren.initTexture(tx.pop()); } catch {} tx.length && (await new Promise((r) => requestAnimationFrame(r))); }
+    if (V.ren.info.programs.length === n0) return;
+    const ps = V.ren.properties, t0 = performance.now();
+    for (;;) { for (const m of set) (ps.get(m).currentProgram?.isReady() ?? !0) && set.delete(m); if (!set.size || performance.now() - t0 > 4000) return; await new Promise((r) => setTimeout(r, 12)); }
   }
   var ccsBzWant = null;
   function ccsBzAsk(k, cb) {
@@ -301,11 +317,7 @@
     setTimeout(next, 350);
   }
   // เตรียม shader + ภาพของโมเดลให้จอเล็กทีละนิด ก่อนโชว์จริง
-  async function ccsBzReady(root) {
-    const V = ccsBzV; if (!V) return;
-    root.traverse((m) => { for (const M of [].concat(m.material ?? [])) for (const k in M) M[k]?.isTexture && M[k].image && V.ren.initTexture(M[k]); });
-    try { await V.ren.compileAsync(root, V.cam, V.sc); } catch (e) {}
-  }
+  async function ccsBzReady(root) { ccsBzV && (await ccsBzPrep(root)); }
   // ตอนหน้าโหลดเกม: เปิดจอโมเดลและคอมไพล์ชุดทุกแบบไว้ก่อน เปิดตู้เสื้อผ้า/ร้านครั้งแรกจึงไม่ค้าง
   async function ccsBzWarm(frame) {
     const V = ccsBzView(), seen = {};
@@ -325,7 +337,7 @@
   function ccsBzLoop() {
     let V = ccsBzV;
     if (!V) return;
-    if (ccsBzWant && (performance.now() - ccsBzWant.t > 45 || !V.obj)) { const w = ccsBzWant; ccsBzWant = null; w.cb(ccsBzShow(w.k)); }
+    if (ccsBzWant && (performance.now() - ccsBzWant.t > 45 || !V.obj)) { const w = ccsBzWant; ccsBzWant = null; ccsBzShow(w.k, w.cb); }
     if (!js.classList.contains("on") || !js.classList.contains("bazaar") || !V.cv.isConnected) return void (V.raf = 0);
     V.raf = requestAnimationFrame(ccsBzLoop);
     let box = V.cv.parentElement, w = box.clientWidth, h = box.clientHeight;

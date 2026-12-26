@@ -142,8 +142,8 @@
       for (let s2 of [-1, 1]) {
         let bump = new RMesh_(ccs323Geo("frogB", () => ccs327Sph(1, 20, 14)), m);
         (bump.scale.setScalar(R * 0.25), bump.position.set(s2 * R * 0.34, R * 0.66, R * 0.3), g.add(bump));
-        let e2 = ccs327Eye(R, 16645626, 1118481, 0.18);
-        (e2.position.set(s2 * R * 0.36, R * 0.74, R * 0.47), g.add(e2));
+        let e2 = ccs377Nap(R, 0.12, s2, 0x24331d, 1.7);
+        (e2.position.set(s2 * R * 0.35, R * (0.66 - 0.25 * 0.30), R * (0.3 + 0.25 * 0.955)), (e2.rotation.x = 0.30), g.add(e2));
         let ck = new RMesh_(ccs323Geo("frogCk", () => ccs327Sph(1, 12, 8)), ccs327Plush(16099242));
         (ck.scale.set(R * 0.11, R * 0.065, R * 0.03), ck.position.set(s2 * R * 0.52, R * 0.32, R * 0.66), (ck.rotation.y = s2 * 0.6), g.add(ck));
       }
@@ -224,7 +224,7 @@
         (e.scale.setScalar(R * 0.4), e.position.copy(ccs327On(R, s2 * 0.95, 0.5, 1.08)), (e.rotation.y = s2 * 0.9), g.add(e));
         let fz = ccs328Pompom(R * 0.22, 16250871);
         (fz.scale.z *= 0.45), fz.position.copy(e.position).add(new H(s2 * -R * 0.05, 0, R * 0.1)), (fz.rotation.y = s2 * 0.9), g.add(fz);
-        let e2 = ccs327Eye(R, 1118481, 1118481, 0.065); e2.position.copy(ccs327On(R, s2 * 0.3, 0.62, 1.03)); e2.lookAt(e2.position.clone().multiplyScalar(2)); g.add(e2);
+        let e2 = ccs377Nap(R, 0.095, s2); e2.position.copy(ccs327On(R, s2 * 0.3, 0.62, 1.03)); e2.lookAt(e2.position.clone().multiplyScalar(2)); g.add(e2);
       }
       let ns = new RMesh_(ccs323Geo("koNs", () => { let q = ccs327Sph(1, 18, 12); q.scale(0.8, 1, 0.6); return q; }), ccs327Gloss(2302755, 0.7));
       (ns.scale.setScalar(R * 0.17), ns.position.copy(ccs327On(R, 0, 0.8, 1.07)), g.add(ns));
@@ -237,7 +237,7 @@
         let ear = new J(), o = new RMesh_(ccs323Geo("catEar", () => { let q = new yt(1, 1.3, 3, 1); q.scale(1, 1, 0.45); return q; }), ccs327Plush(1907997, 9211020)),
           inn = new RMesh_(ccs323Geo("catIn", () => { let q = new yt(0.62, 0.9, 3); q.scale(1, 1, 0.25); return q; }), ccs327Plush(15968688));
         (inn.position.set(0, -0.12, 0.18), ear.add(o, inn), ear.scale.setScalar(R * 0.36), ear.position.copy(ccs327On(R, s2 * 0.6, 0.52, 1.14)), (ear.rotation.z = -s2 * 0.32), g.add(ear));
-        let e2 = ccs327Eye(R, 16106288, 1118481, 0.11); e2.position.copy(ccs327On(R, s2 * 0.34, 0.62, 1.02)); e2.lookAt(e2.position.clone().multiplyScalar(2)); g.add(e2);
+        let e2 = ccs377Nap(R, 0.105, s2, 0xf2c94c); e2.position.copy(ccs327On(R, s2 * 0.34, 0.62, 1.02)); e2.lookAt(e2.position.clone().multiplyScalar(2)); g.add(e2);
         for (let k = 0; k < 3; k++) g.add(new RMesh_(new Yi(new Xi([ccs327On(R, s2 * 0.16, 0.84, 1.1), ccs327On(R, s2 * 0.5, 0.78 + k * 0.07, 1.14)]), 4, R * 0.005, 3, !1), ccs327M("whisk", { color: 15790320, roughness: 0.5 })));
       }
       let ns = new RMesh_(ccs323Geo("catNs", () => { let q = new yt(1, 1, 3); q.rotateX(Math.PI); return q; }), ccs327Gloss(15824297, 0.5));
@@ -277,7 +277,7 @@
     let puff = (k, pts, d) => ccs323Geo(k, () => { let cv = new Xi(pts.map((q) => new H(q[0], q[1], 0)), !0, "centripetal"), O = cv.getSpacedPoints(36), c0 = new H(); O.pop(); O.forEach((q) => c0.addScaledVector(q, 1 / O.length)); let G2 = [1, -1].map((z9) => FRZ.surf(36, 9, (u, v) => { let q = O[Math.round((z9 > 0 ? u : 1 - u) * 36) % 36], e = 1 - v; return [c0.x + (q.x - c0.x) * e, c0.y + (q.y - c0.y) * e, z9 * d * Math.pow(1 - Math.pow(e, 2.6), .5)]; }, !1)); for (let [z8, q] of G2.entries()) { let p = q.attributes.position, N = q.attributes.normal, s8 = z8 ? -1 : 1; if (N.getZ(5 * 37 + 9) * s8 < 0) { for (let u = 0; u < N.count; u++) N.setXYZ(u, -N.getX(u), -N.getY(u), -N.getZ(u)); let I = q.index.array; for (let u = 0; u < I.length; u += 3) { let t9 = I[u + 1]; I[u + 1] = I[u + 2]; I[u + 2] = t9; } } for (let u = 0; u <= 36; u++) { let x = p.getX(u) - c0.x, y = p.getY(u) - c0.y, l = Math.hypot(x, y) || 1; N.setXYZ(u, x / l, y / l, 0); } for (let v = 0; v <= 9; v++) { let a = v * 37, b = a + 36, n9 = new H().fromBufferAttribute(N, a).add(new H().fromBufferAttribute(N, b)).normalize(); N.setXYZ(a, n9.x, n9.y, n9.z); N.setXYZ(b, n9.x, n9.y, n9.z); } for (let u = 0; u <= 36; u++) N.setXYZ(9 * 37 + u, 0, 0, s8); } return ccs327Merge(G2); }), tg = puff("shT376", [[-.42, 0], [-.37, .42], [-.20, .76], [0, .90], [.20, .76], [.37, .42], [.42, 0], [0, -.14]], .24), mid = at(0, TC + .02), basis = new Oe();
     for (let [a0, a1, k9, s9] of [[.34, P9 - .34, 8, 1], [P9 + .52, 2 * P9 - .52, 6, .86]]) for (let k = 0; k < k9; k++) { let a = a0 + (a1 - a0) * (k + .5) / k9, [p, t] = rimP(a), b = at(p, t, -.005), N = nrm(p, t), up = mid.clone().sub(b); up.addScaledVector(N, -up.dot(N)).normalize(); let x9 = new H().crossVectors(up, N).normalize(), m = add(tg, tooth); basis.makeBasis(x9, up, N); m.quaternion.setFromRotationMatrix(basis); m.position.copy(b).addScaledVector(up, R * .045).addScaledVector(N, R * .012); m.scale.set(R * .128 * s9, R * .140 * s9, R * .128 * s9); }
     // ตากลมใส มีประกายสองจุด
-    for (let s2 of [-1, 1]) { let p = s2 * .60, t = .76, c9 = at(p, t, .02), N = nrm(p, t), e = new J(); e.position.copy(c9); basis.lookAt(N, new H(), new H(0, 1, 0)); e.quaternion.setFromRotationMatrix(basis); let ball = (r, x, y, z1, m, fl = .55) => { let o = new RMesh_(ccs323Geo("e376", () => ccs327Sph(1, 26, 18)), m); o.scale.set(R * r, R * r, R * r * fl); o.position.set(R * x, R * y, R * z1); e.add(o); }; ball(.168, 0, 0, -.012, cream, .42); ball(.148, 0, 0, .012, ccs327M("shEye376", { color: 0x15181f, roughness: .06, clearcoat: 1, clearcoatRoughness: .04, envMapIntensity: .8 }, 1), .60); let hl = ccs327M("eyeH", { color: 16777215, emissive: 16777215, emissiveIntensity: .6, roughness: .1 }); ball(.046, -.048, .058, .082, hl, .5); ball(.022, .056, -.040, .084, hl, .5); g.add(e); }
+    for (let s2 of [-1, 1]) { let p = s2 * .60, t = .76, c9 = at(p, t, .02), N = nrm(p, t), e = new J(); e.position.copy(c9); basis.lookAt(N, new H(), new H(0, 1, 0)); e.quaternion.setFromRotationMatrix(basis); let ball = (r, x, y, z1, m, fl = .55) => { let o = new RMesh_(ccs323Geo("e376", () => ccs327Sph(1, 26, 18)), m); o.scale.set(R * r, R * r, R * r * fl); o.position.set(R * x, R * y, R * z1); e.add(o); }; ball(.094, 0, 0, -.010, cream, .42); ball(.080, 0, 0, .004, ccs327M("shEye376", { color: 0x15181f, roughness: .06, clearcoat: 1, clearcoatRoughness: .04, envMapIntensity: .8 }, 1), .60); let hl = ccs327M("eyeH", { color: 16777215, emissive: 16777215, emissiveIntensity: .6, roughness: .1 }); ball(.025, -.026, .031, .043, hl, .5); ball(.012, .030, -.022, .045, hl, .5); g.add(e); }
     // ครีบหลังโค้งป่อง และครีบข้างสองข้าง
     let place = (geo9, p, t, k, dir, s9, m) => { let o = add(geo9, m), N = nrm(p, t), y9 = dir.clone().addScaledVector(N, .0).normalize(), z9 = N.clone().addScaledVector(y9, -N.dot(y9)).normalize(), x9 = new H().crossVectors(y9, z9); basis.makeBasis(x9, y9, z9); o.quaternion.setFromRotationMatrix(basis); o.position.copy(at(p, t, k)); o.scale.setScalar(R * s9); return o; };
     { let fg = puff("shF376", [[-.55, -.15], [-.36, .40], [.06, .80], [.44, .98], [.50, .80], [.32, .38], [.50, -.15], [0, -.25]], .24), o = add(fg, blue), N = nrm(P9, .16), x9 = nrm(P9, 1.0); x9.addScaledVector(N, -x9.dot(N)).normalize(); basis.makeBasis(x9, N, new H().crossVectors(x9, N)); o.quaternion.setFromRotationMatrix(basis); o.position.copy(at(P9, .20, -.02)); o.scale.set(R * .58, R * .50, R * .60); }

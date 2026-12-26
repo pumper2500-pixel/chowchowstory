@@ -46,6 +46,7 @@
   }
   function ccsFBMenu() {
     if (!fo) return;
+    ccsSocWarm();
     let L = ccsLife(), pk = ccsPKFoe(), pkDone = z.pkWin?.[pk.n] === z.day, st = (L.soc.lv ??= {});
     let rows = CCS_SOC_LV.map((v, k) => {
       let s = st[v.id] ?? { w: 0, d: 0, l: 0 };

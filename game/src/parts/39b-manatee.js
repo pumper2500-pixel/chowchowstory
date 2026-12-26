@@ -222,10 +222,11 @@
     document.querySelectorAll("[data-man]").forEach(b => b.onclick = () => manateeAction(b.dataset.man));
   }
   function mnBond(n, msg) {
-    z.manateeBond = (z.manateeBond ?? 0) + n; _t(z);
-    const unlocked = MANATEE_TRICKS.find(t => t.need === z.manateeBond);
+    const b0 = z.manateeBond ?? 0; ccsSetOn("dugong") && (n *= 2);   // v377: ใส่เซ็ตพะยูน สนิทเร็วขึ้น 2 เท่า
+    z.manateeBond = b0 + n; _t(z);
+    const unlocked = MANATEE_TRICKS.find(t => t.need > b0 && t.need <= z.manateeBond);
     De(msg + (unlocked ? ` · ปลดล็อก ${unlocked.t}!` : ""), 2400);
-    if (z.manateeBond === MANATEE_CALF_BOND) { manateeCalfCheck(); setTimeout(() => De("🍼 ลูกพะยูน ว่ายออกมาหาแม่แล้ว!", 2600), 2600); }
+    if (b0 < MANATEE_CALF_BOND && z.manateeBond >= MANATEE_CALF_BOND) { manateeCalfCheck(); setTimeout(() => De("🍼 ลูกพะยูน ว่ายออกมาหาแม่แล้ว!", 2600), 2600); }
   }
 
   // ---------- สมองของ Manatee ----------

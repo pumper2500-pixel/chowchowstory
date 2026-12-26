@@ -55,6 +55,14 @@
     return (g.add(w, p, hl), g);
   }
   var RMesh_ = R;
+  // v377: ตาหลับพริ้ม — เส้นด้ายโค้งลงกับขนตาสามเส้น (หมวกสัตว์ทุกใบใช้แทนตาโต)
+  function ccs377Nap(R, size, side = 1, col = 0x2a2424, cv = .42) {
+    const g = new J(), s = R * Math.max(.080, size), m = ccs327M("nap" + col, { color: col, roughness: .75 }), z = (x) => R * .012 - x * x * cv / R;
+    const y = (x) => -s * .50 * (1 - (x / s) ** 2) + s * .12, pt = []; for (let k = 0; k <= 10; k++) { const x = (k / 5 - 1) * s; pt.push(new H(x, y(x), z(x))); }
+    g.add(new RMesh_(new Yi(new Xi(pt), 20, R * .0145, 7, !1), m)); const cap = ccs323Geo("napCap", () => ccs327Sph(1, 8, 6)); for (const k of [0, 10]) { const c = new RMesh_(cap, m); c.scale.setScalar(R * .0145); c.position.copy(pt[k]); g.add(c); }
+    for (const [f, l, a] of [[.98, .42, .30], [.66, .44, -.25], [.28, .38, -.85]]) { const x = side * f * s, p = new H(x, y(x), z(x)), q = new H(x + side * Math.cos(a) * s * l, p.y + Math.sin(a) * s * l, 0); q.z = z(q.x) + R * .010; const o = new RMesh_(new Yi(new Xi([p, p.clone().lerp(q, .5).add(new H(0, -s * .04, R * .004)), q]), 5, R * .0085, 5, !1), m); g.add(o); }
+    return g;
+  }
   // ฮู้ดตุ๊กตาสัตว์: โดมคลุมหัวเว้นช่องหน้า + ขอบช่องหน้าพองนุ่ม (สีขอบแยกได้)
   function ccs327AnimalHood(i, n, col, rimCol, o = {}) {
     let g = new J(), lo = ccs323Lo(), R = 0.4 * ccs323Sc(i), gap = o.gap ?? 1.5, th = o.th ?? Math.PI * 0.8,
@@ -121,7 +129,7 @@
       for (let s2 of [-1, 1]) {
         let bump = new RMesh_(ccs323Geo("frogB", () => ccs327Sph(1, 20, 14)), m);
         (bump.scale.setScalar(R * 0.24), bump.position.set(s2 * R * 0.34, R * 0.62, R * 0.28), g.add(bump));
-        let e2 = ccs327Eye(R, 16645626, 1118481, 0.17);
+        let e2 = ccs377Nap(R, 0.12, s2);
         (e2.position.set(s2 * R * 0.36, R * 0.7, R * 0.43), g.add(e2));
         let ck = new RMesh_(ccs323Geo("frogCk", () => ccs327Sph(1, 12, 8)), ccs327Plush(16099242));
         (ck.scale.set(R * 0.1, R * 0.06, R * 0.03), ck.position.set(s2 * R * 0.5, R * 0.3, R * 0.66), (ck.rotation.y = s2 * 0.6), g.add(ck));
@@ -300,7 +308,7 @@
       let fin = new RMesh_(ccs323Geo("shFin", () => { let q = new yt(1, 1.6, 20); q.scale(0.28, 1, 1); q.translate(0, 0.8, -0.2); return q; }), ccs327Plush(4752084));
       (fin.scale.setScalar(R * 0.32), fin.position.copy(ccs327On(R, Math.PI, 0.35, 0.9)), (fin.rotation.x = -0.5), g.add(fin));
       for (let s2 of [-1, 1]) {
-        let e2 = ccs327Eye(R, 1118481, 1118481, 0.09);
+        let e2 = ccs377Nap(R, 0.10, s2);
         (e2.position.copy(ccs327On(R, s2 * 0.95, 0.75, 1.0)), e2.lookAt(e2.position.clone().multiplyScalar(2)), g.add(e2));
         for (let k = 0; k < 3; k++) {
           let gl = new RMesh_(ccs323Geo("shGill", () => new vt(1, 0.08, 4, 16, Math.PI * 0.7)), ccs327Plush(3229091));
@@ -454,7 +462,14 @@
   // ---------- พอดีหัวจริง ----------
   //   วัดผิวหัวจริงของน้อง (poseMesh ท่าปัจจุบันของโมเดล) เป็นแผนที่รัศมีรอบกลางหัวตามทิศ 32×16 ช่อง
   //   แล้วบีบ/ขยายหมวกตามทิศให้แนบหัว (ไม่ลอย ไม่จม) — ฮู้ดและหมวกกันน็อกแนบทุกด้าน · หมวกบนยอดเลื่อนลงให้ฐานแตะหัว
-  function ccs327HeadMap(i) {
+  var ccsHMc = new Map();
+  function ccs327HeadMap(i) {   // v377: หัวทรงเดียวกันวัดครั้งเดียว ใช้ซ้ำทุกหมวก
+    const G = i.poseMesh?.userData?.ccsG, t = i.slots?.head, b = t?.userData.b0, q = t?.userData.q0, nk = (i.uni?.uNeck ?? i.ud?.uNeck)?.value;
+    if (!i.chowF || !G || !b || !q || !nk) return ccs327HeadMap0(i);
+    const k = [i.poseMesh.geometry.attributes.position.count, G.H, G.L, G.noseZ, G.headX, (i.uni?.uPuff ?? i.ud?.uPuff)?.value, nk.y, nk.z, ccs323Sc(i), b.x, b.y, b.z, q.x, q.y, q.z, q.w].map((v) => (+v || 0).toFixed(5)).join();
+    let m = ccsHMc.get(k); m || ((m = ccs327HeadMap0(i)), ccsHMc.size > 12 && ccsHMc.clear(), m && ccsHMc.set(k, m)); return m;
+  }
+  function ccs327HeadMap0(i) {
     let pm = i.poseMesh, P = pm?.geometry?.attributes?.position, t = i.slots?.head, b0 = t?.userData.b0;
     if (!i.chowF || !P || !b0 || !t.userData.q0 || typeof ccs327Skin != "function") return null;
     let sc = ccs323Sc(i), C = new H(CCS_HC[0] * sc, CCS_HC[1] * sc, CCS_HC[2] * sc), NA = 32, NT = 16, rad = new Float32Array(NA * NT).fill(-1), v = new H(), lim = 0.55 * sc;
@@ -537,16 +552,18 @@
   };
   // ฮู้ดสัตว์ → ตัดขนในฮู้ดเว้นหน้า · หมวกอื่นใช้การวัดขอบหมวกอัตโนมัติ (ccsHatSec)
   var CCS_HAT327_HOOD = { Hat_47: 1, Hat_55: 1, Hat_49: 1, Hat_50: 1 };
+  function fit377(k) { return CCS_HAT327_FIT[k]?.[0] === "p"; }
   function ccsHat327(i, k, n) {
     let f = CCS_HAT327[k];
     if (!f || !i.chowF || !i.slots?.head?.userData?.b0) return null;
-    i.ccsTgHood = k === "Hat_55" ? 1 : 0;   // ฮู้ดคลุมคาง: ลิ้นไม่ห้อยทะลุผ้า
+    i.ccsTgHood = fit377(k) ? 1 : 0;   // ฮู้ดคลุมคาง: ลิ้นไม่ห้อยทะลุผ้า
     let g = f(i, n), fit = CCS_HAT327_FIT[k], hm = fit && ccs327HeadMap(i);
     if (hm) {
       try { fit[0] === "p" ? 0 : fit[0] === "c" ? ccs327Conform(g, hm, 0.4 * hm.sc, fit[1] * hm.sc) : ccs327Seat(g, hm, fit[1] * hm.sc); } catch (er) { console.error("[ccs hat fit]", er); }
       g.userData.post && ccsSafe(g.userData.post, g, hm);   // v330: ชิ้นที่ต้องวางหลังวัดหัว (สายรัดคางหมวกอุนจิ)
     }
     if (!hm && fit?.[0] === "p") ccsSafe(g.userData.post, g, null);
+    fit?.[0] === "p" && g.traverse((o) => { if (o.isMesh) o.material = ccsNoJaw(o.material); });   // ฮู้ดทรงแข็ง ไม่ยืดตามขากรรไกร
     g.traverse((o) => o.isMesh && ((o.castShadow = !0), (o.userData.noWL = 1)));
     if (CCS_HAT327_HOOD[k]) ccs327HoodCut(i);
     else if (k === "Headphones_02") (i.ud?.uHatCut && (i.ud.uHatCut.value.set(0, 1, 0, 2), (i.ud.uHatHole.value = 2)), (i.ccsHatEar = 0.6));   // หูฟังวางบนขนฟู ไม่ตัดขน

@@ -1925,9 +1925,9 @@
         name: "ชุดไดโนเสาร์",
         icon: "🦖",
         price: 300,
-        pat: 13,
-        c1: 5421144,
-        c2: 2061107,
+        pat: 24,
+        c1: 0x5da455,
+        c2: 0xf0e3a4,
         q: !0,
       },
       {
@@ -1975,6 +1975,7 @@
       { key: "lifeguard", img: "dw-lifeguard", slot: "body", name: "ชุดไลฟ์การ์ดชายหาด", icon: "🛟", price: 260, pat: 19, c1: 14165547, c2: 16777215 },
       { key: "astro", img: "dw-astro", slot: "body", name: "ชุดนักบินอวกาศ", icon: "🚀", price: 380, pat: 20, c1: 15527923, c2: 15763492 },
       { key: "aloha", img: "dw-aloha", slot: "body", name: "เสื้อฮาวายลายชบา", icon: "🌺", price: 180, pat: 21, c1: 15297376, c2: 16752564 },
+      { key: "dugong", slot: "body", name: "ชุดพะยูน", icon: "🌊", price: 180, pat: 23, c1: 0x8c9fb1, c2: 0xe7e2da },
       { key: "muaythai", img: "dw-muaythai", slot: "body", name: "ชุดนักมวยไทย", icon: "🥊", price: 300, pat: 22, deco: 4, c1: 13112350, c2: 15909198 },
       {
         key: "col_sniff",
@@ -2491,13 +2492,18 @@
       hook.call(dm, sh, r);
       if (m0.userData.bib350?.done) sh.vertexShader = ccsBibVert350(sh.vertexShader, m0.userData.bib350);
       if (rg && sh.vertexShader.includes("#include <begin_vertex>")) sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nattribute vec3 aAnc;").replace("#include <begin_vertex>", "vec3 transformed = vec3(position);\nvec3 ccsWp = aAnc;\n#define position ccsWp\n");
+      if (m0.userData.sway377) sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nattribute float aSw;").replace("vec3 transformed = vec3(position);", `vec3 transformed = vec3(position);
+        { float w377 = aSw * aSw, k377 = min(uAmp * 2.2, 1.0);   // หางแกว่งซ้ายขวาตามก้าว ยืนเฉยก็ไหวเบา ๆ เหมือนว่ายน้ำ
+          transformed.x += w377 * uH * (sin(uPhase - 0.9 * aSw) * 0.060 * k377 + sin(uFurT * 1.9 - 1.1 * aSw) * 0.020);
+          transformed.y += w377 * uH * (sin(uPhase * 2.0 - 1.2 * aSw) * 0.028 * k377 + sin(uFurT * 1.3 - 1.4 * aSw) * 0.014); }`).replace("#include <project_vertex>", `{ float gl = dot(uGnd.xyz, uGnd.xyz); if (uFlop > .001 && gl > 1e-8) { float hg = dot(uGnd.xyz, transformed) + uGnd.w; transformed += uGnd.xyz / gl * max(0., uFlopQ.z + .03 - hg) * uFlop; } }
+      #include <project_vertex>`);
       sh.fragmentShader = fs;   // สี/ลายของเครื่องประดับเดิม · ใช้เฉพาะการดัดรูปทรงของตัวน้อง
       if (sp) {   // v328: ใบพัดหมุน/ปีกกระพือ ก่อนดัดตามหัว
         Object.assign(sh.uniforms, { uSpP: { value: sp.p }, uSpK: { value: sp.a }, uSpW: { value: sp.w }, uSpA: { value: sp.amp }, uSpF: { value: sp.f }, uSpT: ccsWL.uT });
         sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nuniform vec3 uSpP, uSpK; uniform float uSpW, uSpA, uSpF, uSpT;").replace("#include <begin_vertex>", "#include <begin_vertex>\n" + CCS_SPIN_GLSL);
       }
     };
-    c.customProgramCacheKey = () => "ccsAcc" + (rg ? "rg" : "") + (sp ? "sp" : "") + (dm.customProgramCacheKey?.() ?? "") + (m0.customProgramCacheKey?.() ?? "") + (own ? "o" : "") + (m0.userData.bib350?.c ? "bib350" : "");
+    c.customProgramCacheKey = () => "ccsAcc" + (rg ? "rg" : "") + (m0.userData.sway377 ? "sw377" : "") + (sp ? "sp" : "") + (dm.customProgramCacheKey?.() ?? "") + (m0.customProgramCacheKey?.() ?? "") + (own ? "o" : "") + (m0.userData.bib350?.c ? "bib350" : "");
     sp || ccsAccMats.set(k, c);
     return c;
   }
@@ -2545,8 +2551,8 @@
       }
       const bk = o.material.userData.bib350;   // จุดหมุนของผ้ากันเปื้อน → พิกัดตัวน้อง
       if (bk?.c && !bk.done) { const M = new Oe().multiplyMatrices(Ms, o.matrixWorld); o.material.userData.bib350 = { c: bk.c.clone().applyMatrix4(M), hinge: bk.hinge.clone().applyMatrix4(M), len: Math.abs(bk.hinge.clone().applyMatrix4(M).y - bk.low.clone().applyMatrix4(M).y), done: !0 }; }
-      let rg = null;   // v351: ชิ้นแข็งขนาดเล็กไม่บิดเบี้ยว (เดิมขอบกระดิ่ง/ป้ายชื่อแหว่งตอนก้าวขา)
-      if (nm === "ccsAccHold" && !sp && !bk) {
+      let rg = g.attributes.aAnc ? "v" : null;   // v377: ชิ้นที่กำหนดจุดยึดรายจุดมาเอง (หางชุดพะยูน)   // v351: ชิ้นแข็งขนาดเล็กไม่บิดเบี้ยว (เดิมขอบกระดิ่ง/ป้ายชื่อแหว่งตอนก้าวขา)
+      if (nm === "ccsAccHold" && !sp && !bk && !rg) {
         let q = o; while (q && !q.userData.rigid) q = q.parent;
         rg = q ? (q.userData.anc ?? new H().setFromMatrixPosition(q.matrixWorld)).clone().applyMatrix4(Ms) : small.find((p) => p.o === o)?.a.clone().applyMatrix4(Ms) ?? null;
         if (rg) { const A = new Float32Array(g.attributes.position.count * 3); for (let k = 0; k < A.length; k += 3) (A[k] = rg.x), (A[k + 1] = rg.y), (A[k + 2] = rg.z); g.setAttribute("aAnc", new Je(A, 3)); }
@@ -2759,6 +2765,7 @@
     }
     !garm && s && typeof ccsOutfit323 == "function" && ccsSafe(ccsOutfit323, i, { s, e, t, n, o });   // v323: ของประกอบชุดใหม่ 5 ชุด
     !garm && s && typeof ccsOutfit327 == "function" && ccsSafe(ccsOutfit327, i, { s, e, t, n, o });
+    !garm && s && typeof ccsOutfit377 == "function" && ccsSafe(ccsOutfit377, i, { s, e, t, n, o });   // v377: ชุดพะยูน
     !garm && s && typeof ccsOutfit331 == "function" && ccsSafe(ccsOutfit331, i, { s, e, t, n, o });   // v331: แถบไฟชุดเกมเมอร์   // v327: ฮู้ด ขนเฟอร์ ปกระบาย ชุดไดโน
     for (let r in t)
       t[r].traverse((a) => {
@@ -2769,6 +2776,7 @@
     typeof ccsPackVis == "function" && ccsPackVis(i);   // v194: เป้บนหลัง
     typeof ccsWearLife == "function" && ccsSafe(ccsWearLife, i);   // v325: รอยยับ/ผ้าพลิ้ว/ผิวโลหะของของสวมใส่ทุกชิ้น
     ccsSkinAcc(i, t.neck);   // v190
+    s?.key === "dugong" || s?.key === "folk_dino" ? ccsSkinAcc(i, t.back, "ccsAccHoldBack") : ccsSkinAcc(i, { parent: t.back?.parent, userData: { q0: 1 }, children: [] }, "ccsAccHoldBack");   // v377: หางชุดยึดกับผิวก้น ขยับตามทุกท่า
     ccsSkinAcc(i, t.head, "ccsAccHoldHead");   // v328: หมวกทุกใบติดไปกับหัว (หัน ก้ม เงย ตามหัวจริง ไม่ทะลุ ไม่จม)
   }
   function x1() {

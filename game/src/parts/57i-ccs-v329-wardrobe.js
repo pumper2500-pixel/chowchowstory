@@ -35,8 +35,7 @@
       let lipPts = ccs327OvalRim(CCS_FACE_OP, CCS_HOOD_TH, R * 1.03);
       g.add(new Mh_(new Yi(new Xi(lipPts, !0, "centripetal"), 96, R * 0.085, 10, !0), ccs327Plush(15558170)));
       for (let s2 of [-1, 1]) {
-        let e2 = ccs327Eye(R, 16775922, 7029277, 0.21); (e2.position.copy(ccs327On(R, s2 * 0.48, 0.55, 1.07)), e2.lookAt(e2.position.clone().multiplyScalar(2)), g.add(e2));
-        let rim = new Mh_(ccs323Geo("fishEyeRim", () => new vt(1, 0.12, 8, 24)), ccs327Plush(16743450)); (rim.scale.setScalar(R * 0.21), rim.position.copy(ccs327On(R, s2 * 0.48, 0.55, 1.05)), rim.lookAt(rim.position.clone().multiplyScalar(2)), g.add(rim));
+        let e2 = ccs377Nap(R, 0.125, s2, 0x5a2a12); (e2.position.copy(ccs327On(R, s2 * 0.48, 0.55, 1.07)), e2.lookAt(e2.position.clone().multiplyScalar(2)), g.add(e2));
         let gl = new Mh_(ccs323Geo("fishGill", () => new vt(1, 0.07, 4, 18, Math.PI * 0.75)), ccs327Plush(14246426)); (gl.scale.setScalar(R * 0.2), gl.position.copy(ccs327On(R, s2 * 1.55, 1.25, 1.01)), gl.lookAt(gl.position.clone().multiplyScalar(2)), gl.rotateZ(s2 > 0 ? 2.3 : 0.85), g.add(gl));
         let pf = new Mh_(fairFin("fishPec", 0.075, 0.068, 1.5, 2, 16747036, 16757834, 0.12), ccs327Plush(16743450)); (pf.scale.setScalar(R / 0.3), pf.position.copy(ccs327On(R, s2 * 1.85, 2.0, 0.96)), pf.rotation.set(-0.9, s2 * 0.4, -s2 * (Math.PI / 2 + 0.7)), g.add(pf));
       }

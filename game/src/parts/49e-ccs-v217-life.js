@@ -100,7 +100,7 @@
   function ccsBondAdd(v, why) {
     let L = ccsLife(), today = ccsDayKey();
     L.bt?.d !== today && (L.bt = { d: today, n: 0 });
-    v *= ccsSetOn("heart") ? 1.5 : 1;
+    v *= (ccsSetOn("heart") ? 1.5 : 1) * (1 + 0.1 * Math.min(8, fs("bond")));
     v = Math.min(v, CCS_BOND_CAP - L.bt.n);
     if (v <= 0) return;
     let l0 = ccsBondLv();
@@ -499,6 +499,7 @@
     ccsLife().pers === "playful" && !sw && (m *= 1.05);
     sw && ccsSetOn("beach") && (m *= 1.25);
     sw && ccsSetOn("sailor") && (m *= 1.2);
+    sw && ccsSetOn("dugong") && (m *= 1.15);
     return m;
   }
   // ---------- ปุ่มในเมนู ☰ ----------

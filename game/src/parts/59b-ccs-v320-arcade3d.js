@@ -12,7 +12,7 @@
   }
   function ccsArcStart(cfg) {
     if (ccsArc || (typeof ccsMini != "undefined" && ccsMini)) return null;
-    qs?.();
+    qs?.(); { const r = Le[0]?.rig, o = r && B6.get(r); if (r && !j.sleeping) { r.restCmd343 = null; restEnd343(r); o && ((o.auto377 = 0), (o.nap345 = !1)); } }   // v377: ตื่นเต็มตาก่อนเริ่มทุกกิจกรรม
     const wrap = document.createElement("div");
     wrap.id = "miniGame"; wrap.className = "arc3d";
     wrap.innerHTML = '<div class="mgTop"><b class="mgT"></b><span class="mgS"></span><button class="mgX" aria-label="ออก">✕</button></div><div class="arcAim"></div><div class="arcBar"><i></i></div><div class="mgHelp"></div>';

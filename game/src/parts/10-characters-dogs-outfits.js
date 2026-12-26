@@ -3,10 +3,10 @@
 // v325: เนื้อผ้าแต่ละชุด — k = ความลึกรอยพับ/ความพลิ้ว · r = ความด้าน (ต่ำ = มันวาว)
 float ccsClothK(float t) {
   return t < 1.5 ? 0.8 : t < 4.5 ? 0.85 : t < 7.5 ? 0.7 : t < 8.5 ? 0.85 : t < 9.5 ? 0.7 : t < 10.5 ? 1.0 : t < 11.5 ? 0.55 : t < 12.5 ? 0.85
-       : t < 13.5 ? 0.5 : t < 14.5 ? 0.55 : t < 15.5 ? 0.85 : t < 16.5 ? 0.4 : t < 17.5 ? 0.5 : t < 18.5 ? 0.75 : t < 19.5 ? 0.6 : t < 20.5 ? 0.45 : t < 21.5 ? 1.0 : 0.9;
+       : t < 13.5 ? 0.5 : t < 14.5 ? 0.55 : t < 15.5 ? 0.85 : t < 16.5 ? 0.4 : t < 17.5 ? 0.5 : t < 18.5 ? 0.75 : t < 19.5 ? 0.6 : t < 20.5 ? 0.45 : t < 21.5 ? 1.0 : t < 22.5 ? 0.9 : 0.42;
 }
 float ccsClothR(float t) {
-  return t > 21.5 ? 0.42 : t > 19.5 && t < 20.5 ? 0.6 : t > 16.5 && t < 17.5 ? 0.5 : t > 15.5 && t < 16.5 ? 0.62 : t > 9.5 && t < 10.5 ? 0.55 : 0.86;
+  return t > 22.5 ? 0.92 : t > 21.5 ? 0.42 : t > 19.5 && t < 20.5 ? 0.6 : t > 16.5 && t < 17.5 ? 0.5 : t > 15.5 && t < 16.5 ? 0.62 : t > 9.5 && t < 10.5 ? 0.55 : 0.86;
 }
 float ccsWearM(vec3 p, float b) {
   if (uPat < 0.5) return 0.0;
@@ -14,17 +14,27 @@ float ccsWearM(vec3 p, float b) {
   return 0.0;
   #endif
   b *= uL;
-  float zFr = uZF + 0.06 * uL, zBk = uZB - 0.12 * uL;
+  float zFr = uZF + 0.06 * uL, zBk = uZB - 0.12 * uL, dg377 = step(22.5, uPat);
+  zFr += dg377 * 0.5 * uL; zBk -= dg377 * 0.5 * uL;   // v377: ชุดพะยูนคลุมอกถึงใต้คางและคลุมก้น
   // v189: ท้องช่วงระหว่างขาหน้า-ขาหลัง เสื้อคลุมลงมาถึงใต้ท้อง — เดิมขอบล่างเป็นระนาบ y คงที่ตัดผ่านผิวท้องที่แบนราบ
   //        → ขอบเสื้อ/ขอบยางยืดกลายเป็นแผ่นด่างเป็นเหลี่ยม ๆ ใต้ท้อง (เห็นชัดตอนนอนตะแคง/นอนหงาย)
   float bz = smoothstep(uZB + uBelly.x * uL, uZB + (uBelly.x + 0.07) * uL, p.z) * (1.0 - smoothstep(uZF - (uBelly.y + 0.07) * uL, uZF - uBelly.y * uL, p.z));
   bz = max(bz, (1.0 - smoothstep(0.035 * uL, 0.065 * uL, abs(p.x))) * smoothstep(uZB + uBelly.x * uL, uZB + (uBelly.x + 0.07) * uL, p.z));   // อกระหว่างขาหน้า
   float yLo = mix(uHip * 0.66, uHip * uBelly.z, bz);
+  if (uPat > 22.5) {   // v377: ชุดพะยูนไม่มีแขน — รูขาหน้าโค้งมนสูงถึงไหล่ ขาหลังเว้าโค้งพ้นต้นขา
+    float af = clamp((p.z - (uZF - 0.02 * uL)) / (0.205 * uL), -1.0, 1.0), ar = clamp((p.z - (uZB + 0.05 * uL)) / (0.290 * uL), -1.0, 1.0), sx = smoothstep(0.035 * uL, 0.140 * uL, abs(p.x));
+    float ca = cos(af * 1.5708), cr = cos(ar * 1.5708);
+    yLo = mix(yLo, max(yLo, uHip * (0.80 + max(0.42 * pow(ca, 0.9), 0.28 * pow(cr, 0.9)))), sx);
+  }
   float torso = smoothstep(yLo - b, yLo + b, p.y) * (1.0 - smoothstep(0.97 * uH - b, 0.97 * uH + b, p.y))
     * smoothstep(zBk - b, zBk + b, p.z) * (1.0 - smoothstep(zFr - b, zFr + b, p.z));
-  torso *= 1.0 - (1.0 - smoothstep(uZB - 0.02 * uL - b, uZB - 0.02 * uL + b, p.z)) * smoothstep(0.6 * uH - b, 0.6 * uH + b, p.y);
+  torso *= 1.0 - (1.0 - dg377) * (1.0 - smoothstep(uZB - 0.02 * uL - b, uZB - 0.02 * uL + b, p.z)) * smoothstep(0.6 * uH - b, 0.6 * uH + b, p.y);
   torso *= 1.0 - smoothstep(0.18, 0.32, (1.0 - smoothstep(uTailZ - 0.08, uTailZ, p.z)) * smoothstep(uTailY, uTailY1, p.y));
-  torso *= 1.0 - smoothstep(uZF - 0.06 * uL - b, uZF - 0.06 * uL + b, p.z) * smoothstep(0.66 * uH - b, 0.66 * uH + b, p.y);
+  torso *= 1.0 - (1.0 - dg377) * smoothstep(uZF - 0.06 * uL - b, uZF - 0.06 * uL + b, p.z) * smoothstep(0.66 * uH - b, 0.66 * uH + b, p.y);
+  if (dg377 > 0.5) {   // คอเสื้อเอียงตามแนวปลอกคอจริง (อกคลุมถึงใต้คาง หัวไม่โดนผ้า)
+    float nk = dot(vec2(p.y - 0.617 * uH, p.z - 0.287 * uH), vec2(0.636, 0.771)) - 0.055 * uH;
+    torso *= 1.0 - smoothstep(-b, b, nk) * smoothstep(0.60 * uH - b, 0.60 * uH + b, p.y);
+  }
   if (uPat > 21.5 && uPat < 22.5) {   // v323: กางเกงมวยไทย — คลุมแค่ครึ่งหลังของตัวถึงต้นขาหลัง (อก/ขาหน้าขนฟูตามปกติ ไม่มีแขนเสื้อ)
     float zW = uZMid - 0.02 * uL, yT = uHip * 0.42;
     float tr = smoothstep(yT - b, yT + b, p.y) * (1.0 - smoothstep(0.97 * uH - b, 0.97 * uH + b, p.y))
@@ -35,6 +45,7 @@ float ccsWearM(vec3 p, float b) {
   }
   float sleeve = smoothstep(uHip * 0.42 - b, uHip * 0.42 + b, p.y) * (1.0 - smoothstep(uHip * 0.72 - b, uHip * 0.72 + b, p.y))
     * smoothstep(uZF - 0.15 * uL - b, uZF - 0.15 * uL + b, p.z) * (1.0 - smoothstep(uZF + 0.15 * uL - b, uZF + 0.15 * uL + b, p.z));
+  if (uPat > 22.5) return torso;
   return max(torso, sleeve);
 }
 `;
@@ -938,6 +949,26 @@ vec3 ccsBumpN(vec3 sp, vec3 sn, vec2 dH, float fd) {   // v188: ผิวผ้�
         return mix(mix(mix(hsh(i), hsh(i + vec3(1,0,0)), f.x), mix(hsh(i + vec3(0,1,0)), hsh(i + vec3(1,1,0)), f.x), f.y), mix(mix(hsh(i + vec3(0,0,1)), hsh(i + vec3(1,0,1)), f.x), mix(hsh(i + vec3(0,1,1)), hsh(i + vec3(1,1,1)), f.x), f.y), f.z); }
       // ชุดชาวเมืองเวอร์ชันหมา (8-17): ทำตามชุดจริงของชาวเมือง สีและรายละเอียดตายตัว
       float pick3(vec2 a, vec2 b, vec2 c, vec3 tw, out vec2 o) { if (tw.x >= tw.y && tw.x >= tw.z) { o = a; return 0.0; } if (tw.y >= tw.z) { o = b; return 1.0; } o = c; return 2.0; }
+      vec3 dugWear377(vec3 p, vec3 n, float edge, float zFr) {   // v377: ผ้านุ่มเทาฟ้า แผงท้องครีมรูปไข่ ตะเข็บกลางอกและกลางหลัง
+        float fn = vnoise(p * 130.0), nap = vnoise(vec3(p.x * 420.0, p.y * 420.0, p.z * 110.0));
+        vec3 c = uShirt * (0.86 + 0.14 * vnoise(p * 16.0)) * (0.90 + 0.10 * fn + 0.10 * nap);
+        float ax = abs(p.x) / uL, ch = clamp((0.80 * uH - p.y) / (0.52 * uH), 0.0, 1.0), wf = 0.125 * sqrt(max(0.0, 1.0 - pow(2.0 * ch - 1.05, 2.0) * 0.92));
+        float un = step(p.y, uHip * 1.25), tz = smoothstep(uZB + 0.02 * uL, uZB + 0.30 * uL, p.z), fr = step(uZF - 0.02 * uL, p.z) * step(p.y, 0.80 * uH);
+        float d = max(fr > 0.5 ? wf - ax : -1.0, un * tz > 0.02 && n.y < 0.35 ? 0.125 * sqrt(tz) - ax : -1.0);   // ระยะเข้าไปในแผงท้อง (หน่วย uL)
+        float aa = max(fwidth(ax), 0.0015), pn = smoothstep(-aa, aa, d);
+        c = mix(c, uShirt2 * (0.92 + 0.06 * fn + 0.05 * nap), pn);
+        c *= 1.0 - 0.42 * exp(-pow(d / 0.0035, 2.0));
+        float ds = step(0.42, fract((p.y + p.z) / (0.016 * uL))), sL = exp(-pow(ax / 0.0030, 2.0)), sD = exp(-pow((ax - 0.011) / 0.0022, 2.0)) * ds;
+        float mid = max(pn, smoothstep(0.35, 0.55, n.y));
+        if (uPat > 23.5) {   // ไดโน: จุดเขียวเข้มข้างตัว
+          vec2 q = vec2(p.z / uL, p.y / uH) * vec2(5.2, 5.6), ce = floor(q), fq = fract(q) - 0.5 - 0.26 * (vec2(hsh(vec3(ce, 1.0)), hsh(vec3(ce, 7.0))) - 0.5) * 2.0;
+          float rr = 0.12 + 0.12 * hsh(vec3(ce, 3.0)), sp = (1.0 - smoothstep(rr - 0.025, rr, length(fq))) * step(0.45, hsh(vec3(ce, 5.0) + step(0.0, p.x)));
+          c = mix(c, uShirt * 0.50, sp * (1.0 - pn) * smoothstep(0.35, 0.6, abs(n.x)));
+        }
+        c *= 1.0 - mid * (0.34 * sL + 0.26 * sD);
+        if (edge > 0.5) c = uShirt * 0.80 * (0.90 + 0.10 * fn + 0.10 * nap);
+        return c;
+      }
       vec3 folkWear(float st, vec3 p, vec3 n, vec3 tw, vec2 side, float isSide, float edge, float zFr, float zBk, float shade) {
         vec2 u; pick3(p.zy / uL, p.xz / uL, p.xy / uL, tw, u);
         float belt = step(abs(p.z - uZMid), 0.045 * uL) * step(uHip * 0.66, p.y);
@@ -1344,7 +1375,7 @@ vec3 ccsBumpN(vec3 sp, vec3 sn, vec2 dH, float fd) {   // v188: ผิวผ้�
         // v188: เสื้อผ้าเหมือนจริง — ผ้าหนาคลุมทับขน (ดันออกใน vertex) · ไม่เอาลายขนมาโชว์ผ่านเสื้อ · รอยย่นตามสรีระ
         //   (ใต้รักแร้ เอว ท้อง) · ลายถักเนื้อผ้า · ขอบยางยืดปลายแขน/คอ/ชายเสื้อ + ตะเข็บ · เงาผ้านุ่ม (sheen) · ขอบเสื้อมีเงาตกบนขน
         if (uPat > 0.5) {
-          float zFr = uZF + 0.06 * uL, zBk = uZB - 0.12 * uL;
+          float zFr = uZF + 0.06 * uL, zBk = uZB - 0.12 * uL, dg377 = step(22.5, uPat); zFr += dg377 * 0.5 * uL; zBk -= dg377 * 0.5 * uL;
           float wm = ccsWearM(vPosM, 0.006), wIn = ccsWearM(vPosM, 0.034), wOut = ccsWearM(vPosM, 0.035);
           vec3 fq = vPosM / uL;
           float arc = atan(vPosM.x, vPosM.y - 0.6 * uH) * 0.26 * uL;                       // ระยะรอบลำตัว
@@ -1359,7 +1390,7 @@ vec3 ccsBumpN(vec3 sp, vec3 sn, vec2 dH, float fd) {   // v188: ผิวผ้�
           float fA = (0.22 + 0.78 * clamp(arm + 0.7 * waist + 0.8 * low + sw, 0.0, 1.0)) * (0.45 + 0.55 * smoothstep(0.05, 0.6, abs(vPosM.x) / (0.2 * uL)) + 0.4 * sw);
           float ks = 0.0055 * uL, wa = arc / ks, co = vPosM.z / (ks * 0.8) + abs(fract(wa) - 0.5);
           float aaK = 1.0 - smoothstep(0.35, 1.1, fwidth(wa));
-          float knit = (0.55 * (1.0 - pow(abs(sin(wa * 3.1416)), 0.6)) + 0.45 * (0.5 + 0.5 * sin(co * 6.2832))) * aaK;
+          float knit = (0.55 * (1.0 - pow(abs(sin(wa * 3.1416)), 0.6)) + 0.45 * (0.5 + 0.5 * sin(co * 6.2832))) * aaK * (1.0 - dg377);
           float hem = (1.0 - smoothstep(0.6, 0.93, wIn)) * smoothstep(0.45, 0.55, wm);
           float zEdge = 1.0 - smoothstep(0.03 * uL, 0.07 * uL, min(zFr - vPosM.z, vPosM.z - zBk));   // ขอบคอ/ขอบหลัง (ริ้วตามรอบตัว) vs ชายท้อง/ปลายแขน (ริ้วตามแนวยาว)
           float rib = 0.5 + 0.5 * sin(mix(vPosM.z, arc, zEdge) / (0.011 * uL) * 6.2832);
@@ -1375,7 +1406,7 @@ vec3 ccsBumpN(vec3 sp, vec3 sn, vec2 dH, float fd) {   // v188: ผิวผ้�
             ccsDr = pow(1.0 - abs(fract(dp) - 0.5) * 2.0, 2.5) * lowD * (1.0 - sw) * (1.0 - smoothstep(0.35, 1.2, fwidth(dp)));
             xH = ccsDr * ccsLz * 0.007;
             if (uPat > 19.5 && uPat < 20.5) xH += 0.006 * sin(fract((vPosM.z - uZB) / (0.1 * uL)) * 3.1416) * (1.0 - sw);   // ชุดอวกาศบุนวมพองเป็นปล้อง
-            if (uPat > 21.5) xH += 0.004 * pow(1.0 - tri, 2.0) * fA;   // ผ้าซาตินพับยับนุ่ม
+            if (uPat > 21.5 && uPat < 22.5) xH += 0.004 * pow(1.0 - tri, 2.0) * fA;   // ผ้าซาตินพับยับนุ่ม
             if (uPat > 15.5 && uPat < 16.5) xH += 0.0075 * pow(sin(fract(abs(arc) / (0.068 * uL)) * 3.1416), 0.7) * (1.0 - sw) + 0.006 * pow(sin(fract(vPosM.y / (0.07 * uH)) * 3.1416), 0.7) * sw;   // v327: ช่องบุนวมพองเป็นแถวตามแนวยาวตัว (ซ้อนจากหลังลงท้อง) · แขนเป็นปล้องรอบแขน   // v325: เสื้อขนเป็ดพองเป็นปล้อง
             if ((uPat > 9.5 && uPat < 10.5) || (uPat > 16.5 && uPat < 17.5)) xH += 0.003 * pow(1.0 - tri, 2.0) * fA;   // v325: ผ้าซาตินตัวตลก · หนังแจ็กเก็ตยับนุ่ม
           }
@@ -1417,7 +1448,8 @@ vec3 ccsBumpN(vec3 sp, vec3 sn, vec2 dH, float fd) {   // v188: ผิวผ้�
               float stem = step(abs(q.x + 0.12 + q.y * 0.35), 0.06) * step(q.y, -0.2) * step(-0.95, q.y);
               if (isSide > 0.5) { if (d < 0.0 || stem > 0.5) c = vec3(0.86, 1.0, 0.82); else if (d < 0.07) c = vec3(0.12, 0.36, 0.14); if (d < -0.28) c = vec3(0.98, 0.84, 0.3); }
             }
-            if (uPat > 7.5) { c = folkWear(uPat, vPosM, nM, tw, side, isSide, hem > 0.5 ? 1.0 : 0.0, zFr, zBk, 1.0); }
+            if (uPat > 22.5) c = dugWear377(vPosM, nM, hem > 0.5 ? 1.0 : 0.0, zFr);
+            else if (uPat > 7.5) { c = folkWear(uPat, vPosM, nM, tw, side, isSide, hem > 0.5 ? 1.0 : 0.0, zFr, zBk, 1.0); }
             else if (hem > 0.02) c = mix(c, (uPat > 4.5 ? uShirt2 * 0.92 : uShirt2) * (0.86 + 0.18 * rib * aaR + 0.06 * (1.0 - aaR)), smoothstep(0.0, 0.25, hem));   // ขอบยางยืด
             if (uDeco > 0.5) {   // v327: ลายพิมพ์บนชุด
               float zF2 = zFr - 0.15 * uL, fr2 = step(zF2, vPosM.z) * step(0.4 * uH, vPosM.y);
@@ -1810,6 +1842,7 @@ vec3 ccsFoldN(vec3 n, vec4 f) { float c = cos(f.x), s = sin(f.x); return vec3(n.
         // Limit the forward stretch on quiet breaths, preserve active sniff pulses.
         float nasalReach346=mix(.0065,.009,smoothstep(.88,1.48,uNasal344));
         transformed+=inhale344*vec3(.054*nd344.x,.010*uH,nasalReach346*uL);
+        #ifndef CCS_WHISK
         if (uPat > 0.5) transformed += normalize(normal) * (0.014 * uH) * ccsWearM(position, 0.02);   // v188: เสื้อหนาคลุมทับขน (ไม่แปะติดผิวเหมือนทาสี)   // v145: ฟูถึงฝ่าเท้า (เดิมขอบล่างไม่ฟู → เห็นเป็นขอบสีส้มสว่างใต้เท้า)
         if (uPat > 0.5) {   // v325: ทุกชุด   // v323: ชุดใหม่ผ้าพลิ้ว — ชายผ้าโบกเข้าออกตามจังหวะก้าว กระเพื่อมขึ้นลง ลู่ไปหลังตามความเร็ว และไหวเบา ๆ ตอนยืน (เฉพาะช่วงใกล้ชายเสื้อ)
           float v3W = ccsWearM(position, 0.02);
@@ -1823,6 +1856,7 @@ vec3 ccsFoldN(vec3 n, vec4 f) { float c = cos(f.x), s = sin(f.x); return vec3(n.
             transformed -= uFurVel * (0.012 * uH) * v3Lo;
           }
         }
+        #endif
         #ifdef FUR_SHELL
         vec3 nn = normalize(ccsN0);
         float fd = distance(position.yz, vec2(uNoseY, uNoseZ));
@@ -1948,6 +1982,9 @@ vec3 ccsFoldN(vec3 n, vec4 f) { float c = cos(f.x), s = sin(f.x); return vec3(n.
         #endif
         #ifdef CCS_NOJAW
         jw = 0.0;   // v376: ฮู้ดทรงคงตัว ติดกับหัว ไม่บิดตามขากรรไกร
+        #endif
+        #ifdef CCS_WHISK
+        jw = 0.0;   // v377: หนวดติดริมฝีปากบน ไม่ขยับตามคาง
         #endif
         #ifndef CCS_CARRY
         if (uBite.z > .001) jw = aMouth > .5 ? 1.0 - aLip : jw * (1.0 - aLip);   // v351: คาบของ — ริมฝีปากบนอยู่กับหัว อ้าแต่คางล่าง
@@ -2587,6 +2624,7 @@ if(uDeck343.y>0.){
       s.headFix && (v.head.position.y += 0.08 * _, (v.head.position.z -= 0.05 * _));          // หัวกลมฟูสูงขึ้น → หมวกขึ้นไปนั่งบนกระหม่อม ไม่จมหัว/ไม่ทิ่มหน้า
       for (let T in v) (p.add(v[T]), (v[T].userData.b0 = v[T].position.clone()), (v[T].userData.q0 = v[T].quaternion.clone()));   // v188: ตำแหน่งตั้งต้นของช่องใส่ของ (ใช้จัดหมวก/แว่นให้พอดีหัว)
       w.slots = v;
+      ccsSafe(ccsWhisk377, w);
     }
     return w;
   }

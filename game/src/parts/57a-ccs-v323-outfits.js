@@ -130,50 +130,45 @@
   // v327: มงคลวัดตามหัวจริง — หาขอบผิวหัวรอบวง (72 ทิศ) จากโมเดลตัวน้อง แล้ววางเชือกแนบผิวพอดี
   //   + แหวกขนใต้เชือกเป็นร่อง (uHbN) → เชือกเห็นรอบหัวทุกมุม ไม่จมขน · หางมงคลห้อยจากจุดหลังหัว
   // v327: ตำแหน่งผิวหัวหลังเชเดอร์ทำหัวฟูกลม (สูตรเดียวกับ vertex shader ของตัวน้อง: พองรอบแกน + ดึงเป็นลูกบอล)
-  // v328: หาจุดก่อนดัด q ที่ดัดแล้วตกที่ p พอดี — หมวกที่วางไว้บนหัวท่าปกติ (หลังดัด) จึงอยู่ที่เดิมเป๊ะ และขยับตามหัวเมื่อหัน/ก้ม
-  function ccs328Unskin(i, pos, its = 24, hood) {
-    let n = pos.count, Q = new Float32Array(n * 3), A = new Je(Q, 3), v = new H(), st = new Float32Array(n).fill(1), e0 = new Float32Array(n).fill(1e9), B = new Float32Array(n * 3);
-    A.ccsNoEar = 1; A.ccsHood = hood;
-    for (let k = 0; k < n; k++) ((Q[k * 3] = pos.getX(k)), (Q[k * 3 + 1] = pos.getY(k)), (Q[k * 3 + 2] = pos.getZ(k)));
-    let Pz = Float32Array.from(Q);
-    B.set(Q);
-    for (let t = 0; t < its; t++)
-      for (let k = 0; k < n; k++) {
-        ccs327Skin(i, A, k, v);
-        let dx = Pz[k * 3] - v.x, dy = Pz[k * 3 + 1] - v.y, dz = Pz[k * 3 + 2] - v.z, e = dx * dx + dy * dy + dz * dz;
-        if (e < e0[k]) { e0[k] = e; B[k * 3] = Q[k * 3]; B[k * 3 + 1] = Q[k * 3 + 1]; B[k * 3 + 2] = Q[k * 3 + 2]; }   // จำตำแหน่งที่ดีที่สุด
-        else { st[k] *= 0.5; Q[k * 3] = B[k * 3]; Q[k * 3 + 1] = B[k * 3 + 1]; Q[k * 3 + 2] = B[k * 3 + 2]; continue; }   // แกว่ง → ถอยกลับ ก้าวสั้นลง
-        Q[k * 3] += dx * st[k]; Q[k * 3 + 1] += dy * st[k]; Q[k * 3 + 2] += dz * st[k];
+  // v377: ค่าคงที่ของหัว/ตัวคิดครั้งเดียว แล้วคำนวณเป็นตัวเลขล้วน (เดิมสร้างอาเรย์ใหม่ทุกจุดทุกรอบ → เปลี่ยนหมวกแล้วภาพสะดุด)
+  function ccsSkinFn(i) {
+    const G = i.poseMesh.userData.ccsG, U = (n) => (i.uni?.[n] ?? i.ud?.[n])?.value, uH = G.H, uL = G.L, uHX = G.headX ?? 0, nk = U("uNeck"), uPuff = U("uPuff") ?? 0.075, uHip = G.hip ?? 0.41 * uH, uZB = G.zB ?? -0.5 * uL, uNoseZ = G.noseZ,
+      hy = nk.y + 0.19 * uH, hz = nk.z + 0.07 * uL, say = uHip * 1.25, saz = uZB + 0.05 * uL, aby = nk.y - 0.02 * uH - say, abz = nk.z - 0.02 * uL - saz, ab2 = 1 / (aby * aby + abz * abz), nky = nk.y, nkz = nk.z;
+    const ss = (a, b, x) => { let t = (x - a) / (b - a); t = t < 0 ? 0 : t > 1 ? 1 : t; return t * t * (3 - 2 * t); };
+    return (x, y, z, aE, hood, o, q) => {
+      let tt = ((y - say) * aby + (z - saz) * abz) * ab2; tt = tt < 0 ? 0 : tt > 1 ? 1 : tt;
+      const spy = say + aby * tt, spz = saz + abz * tt, hw = ss(nkz - 0.06 * uL, nkz + 0.1 * uL, z) * ss(nky - 0.16 * uH, nky + 0.04 * uH, y), legM = ss(uHip * 0.15, uHip, y), mq = (z - (nkz - 0.03 * uL)) / (0.16 * uL), mane = Math.exp(-(mq * mq)) * ss(uHip * 0.6, uHip * 1.3, y),
+        sBody = uPuff * (3 + 2.8 * mane) * (0.55 + 0.45 * legM), top = ss(hy - 0.02 * uH, hy + 0.2 * uH, y), front = ss(hz + 0.04 * uL, uNoseZ, z), sHead = uPuff * (1.8 + 1.4 * top * (1 - front)), f = (sBody + (sHead - sBody) * hw) * (1 - 0.45 * aE);
+      let ox = (x - uHX * hw) * f, oy = (y - (spy + (hy - spy) * hw)) * f, oz = (z - (spz + (hz - spz) * hw)) * f;
+      oz -= hw * front * 0.035 * uL * ss(0, 1, 1 - top); oy *= legM + (1 - legM) * hw;
+      if (!hood && hw > 0) {
+        const rx = x - uHX, ry = y - hy, rz = z - hz, rl = Math.max(Math.sqrt(rx * rx + ry * ry + rz * rz), 1e-4), chk = front * (1 - ss(0.07 * uL, 0.15 * uL, Math.abs(rx))), sph = hw * (1 - chk) * ss(hy - 0.24 * uH, hy, y) * 0.65, k = (0.25 * uH / rl - 1) * sph;
+        ox += rx * k; oy += ry * k; oz += rz * k;
       }
-    let mx = 0; for (let k = 0; k < n; k++) e0[k] > mx && (mx = e0[k]);
-    B.maxE = Math.sqrt(mx);
-    return B;
+      o[q] = x + ox; o[q + 1] = y + oy; o[q + 2] = z + oz;
+    };
   }
-  function ccs327Skin(i, P, k, out) {
-    let G = i.poseMesh.userData.ccsG, U = (n) => (i.uni?.[n] ?? i.ud?.[n])?.value,
-      uH = G.H, uL = G.L, uHX = G.headX ?? 0, nk = U("uNeck"), uPuff = U("uPuff") ?? 0.075, uHip = G.hip ?? 0.41 * uH, uZB = G.zB ?? -0.5 * uL, uNoseZ = G.noseZ,
-      ss = (a, b, x) => { let t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); },
-      x = P.getX(k), y = P.getY(k), z = P.getZ(k), aE = P.ccsNoEar ? 0 : (i.poseMesh.geometry.attributes.aEar?.getX(k) ?? 0),
-      hc = [uHX, nk.y + 0.19 * uH, nk.z + 0.07 * uL],
-      sa = [0, uHip * 1.25, uZB + 0.05 * uL], sb = [0, nk.y - 0.02 * uH, nk.z - 0.02 * uL],
-      ab = [sb[0] - sa[0], sb[1] - sa[1], sb[2] - sa[2]],
-      tt = Math.min(1, Math.max(0, ((x - sa[0]) * ab[0] + (y - sa[1]) * ab[1] + (z - sa[2]) * ab[2]) / (ab[0] ** 2 + ab[1] ** 2 + ab[2] ** 2))),
-      sp = [sa[0] + ab[0] * tt, sa[1] + ab[1] * tt, sa[2] + ab[2] * tt],
-      hw = ss(nk.z - 0.06 * uL, nk.z + 0.1 * uL, z) * ss(nk.y - 0.16 * uH, nk.y + 0.04 * uH, y),
-      legM = ss(uHip * 0.15, uHip, y),
-      mane = Math.exp(-(((z - (nk.z - 0.03 * uL)) / (0.16 * uL)) ** 2)) * ss(uHip * 0.6, uHip * 1.3, y),
-      sBody = uPuff * (3 + 2.8 * mane) * (0.55 + 0.45 * legM),
-      top = ss(hc[1] - 0.02 * uH, hc[1] + 0.2 * uH, y), front = ss(hc[2] + 0.04 * uL, uNoseZ, z),
-      sHead = uPuff * (1.8 + 1.4 * top * (1 - front)), f = (sBody + (sHead - sBody) * hw) * (1 - 0.45 * aE),
-      anc = [sp[0] + (hc[0] - sp[0]) * hw, sp[1] + (hc[1] - sp[1]) * hw, sp[2] + (hc[2] - sp[2]) * hw],
-      o = [(x - anc[0]) * f, (y - anc[1]) * f, (z - anc[2]) * f];
-    o[2] -= hw * front * 0.035 * uL * ss(0, 1, 1 - top);
-    o[1] *= legM + (1 - legM) * hw;
-    let rv = [x - hc[0], y - hc[1], z - hc[2]], rl = Math.max(Math.hypot(...rv), 1e-4),
-      chk = front * (1 - ss(0.07 * uL, 0.15 * uL, Math.abs(x - uHX))),
-      sph = P.ccsHood ? 0 : hw * (1 - chk) * ss(hc[1] - 0.24 * uH, hc[1], y) * 0.65;
-    for (let c = 0; c < 3; c++) o[c] += ((rv[c] / rl) * 0.25 * uH - rv[c]) * sph;
-    return out.set(x + o[0], y + o[1], z + o[2]);
+  // v328: หาจุดก่อนดัด q ที่ดัดแล้วตกที่ p พอดี — หมวกที่วางไว้บนหัวท่าปกติ (หลังดัด) จึงอยู่ที่เดิมเป๊ะ และขยับตามหัวเมื่อหัน
+  function ccs328Unskin(i, pos, its = 24, hood) {
+    const n = pos.count, B = new Float32Array(n * 3), F = ccsSkinFn(i), v = new Float64Array(3); let mx = 0;
+    for (let k = 0; k < n; k++) {
+      const px = pos.getX(k), py = pos.getY(k), pz = pos.getZ(k); let qx = px, qy = py, qz = pz, bx = px, by = py, bz = pz, st = 1, e0 = 1e9;
+      for (let t = 0; t < its; t++) {
+        F(qx, qy, qz, 0, hood, v, 0);
+        const dx = px - v[0], dy = py - v[1], dz = pz - v[2], e = dx * dx + dy * dy + dz * dz;
+        if (e < e0) { e0 = e; bx = qx; by = qy; bz = qz; if (e < 1e-10) break; } else { st *= 0.5; qx = bx; qy = by; qz = bz; continue; }   // พอดีแล้วหยุด · แกว่ง → ถอยกลับ ก้าวสั้นลง
+        qx += dx * st; qy += dy * st; qz += dz * st;
+      }
+      B[k * 3] = bx; B[k * 3 + 1] = by; B[k * 3 + 2] = bz; e0 > mx && (mx = e0);
+    }
+    B.maxE = Math.sqrt(mx); return B;
+  }
+  const ccsSkinV = new Float64Array(3);
+  function ccs327Skin(i, P, k, out) {   // F เดียวกันใช้ซ้ำทั้งรอบ (คิดค่าคงที่ใหม่เมื่อเปลี่ยนตัวน้องหรือค่าความฟู)
+    const c = ccs327Skin.c, pf = (i.uni?.uPuff ?? i.ud?.uPuff)?.value, nk = (i.uni?.uNeck ?? i.ud?.uNeck)?.value;
+    const F = c && c.i === i && c.pf === pf && c.y === nk.y && c.z === nk.z ? c.F : (ccs327Skin.c = { i, pf, y: nk.y, z: nk.z, F: ccsSkinFn(i) }).F;
+    F(P.getX(k), P.getY(k), P.getZ(k), P.ccsNoEar ? 0 : (i.poseMesh.geometry.attributes.aEar?.getX(k) ?? 0), P.ccsHood, ccsSkinV, 0);
+    return out.set(ccsSkinV[0], ccsSkinV[1], ccsSkinV[2]);
   }
   function ccs327Mongkol(i, sc, up, fwd, tilt) {
     let pm = i.poseMesh, P = pm?.geometry?.attributes?.position, t = i.slots?.head, b0 = t?.userData.b0;

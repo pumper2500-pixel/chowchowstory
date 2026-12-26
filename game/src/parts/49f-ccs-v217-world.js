@@ -478,13 +478,37 @@
       d: "ผู้ใหญ่ 2 ตัว (ตัวเท่าน้อง) · เร็วกว่าน้อง · ส่งบอลหากัน · ยิงไกลเล็งมุม · ไล่แย่งบอล · ผู้รักษาประตูรับเก่ง" },
   ];
   var CCS_SOC_MATE = { react: 0.15, noise: 1.3, pw: 0.95, kcd: [1.1, 1.6], tackle: 1, keeper: 0, pass: 0, corner: 0, range: 14 };
+  // v377: นักเตะคู่แข่งสร้างครั้งเดียว ใช้ซ้ำทุกแมตช์ และเตรียมไว้ตั้งแต่เปิดเมนูพี่บอล (เดิมสร้างใหม่ทุกแมตช์ → กระตุกตอนเริ่ม)
+  var ccsSocPool = new Map(), ccsSocGo = [], ccsSocQ = null;
+  function ccsSocRig(color, sc) {
+    const L = ccsSocPool.get(color + sc) ?? []; ccsSocPool.set(color + sc, L); let r = L.find((q) => !q.root.visible); if (r) return r;
+    r = ui(color, sc); r.root.traverse((o) => o.isMesh && (o.castShadow = !0)); !(r.uni && r.M) && typeof ccsLifeOn == "function" && ccsLifeOn(r); r.root.visible = !1; r.root.position.set(xt.x, -60, xt.z); K.add(r.root); L.push(r); return r;
+  }
+  function ccsSocWarm() {
+    if (ccsSocQ) return; const L = [["cream", .42]]; for (const v of CCS_SOC_LV) for (const f of v.foes) L.push([f[1], f[2]]);
+    const need = new Map(); for (const v of CCS_SOC_LV) { const n = new Map(); for (const f of v.foes) n.set(f[1] + f[2], (n.get(f[1] + f[2]) ?? 0) + 1); n.forEach((c, k) => need.set(k, Math.max(c, need.get(k) ?? 0))); }
+    ccsSocQ = L.filter((q, i) => L.findIndex((p) => p[0] + p[1] === q[0] + q[1]) === i).flatMap((q) => Array.from({ length: need.get(q[0] + q[1]) ?? 1 }, () => q));
+    const step = () => { const q = ccsSocQ.shift(); if (!q) return; const L = ccsSocPool.get(q[0] + q[1]) ?? [], n = L.length; if (n < (need.get(q[0] + q[1]) ?? 1)) { const r = ui(q[0], q[1]); r.root.traverse((o) => o.isMesh && (o.castShadow = !0)); !(r.uni && r.M) && ccsLifeOn?.(r); r.root.visible = !1; K.add(r.root); L.push(r); ccsSocPool.set(q[0] + q[1], L); const w = ccsWarm(r.root), t = () => w() ? setTimeout(step, 30) : requestAnimationFrame(t); return void t(); } setTimeout(step, 0); };
+    setTimeout(step, 120);
+  }
+  // หลังคำนับ: นักเตะวิ่งเหยาะออกทางซุ้มประตูสนาม พ้นสายตาแล้วค่อยเก็บ (เดิมค่อย ๆ จางหาย → การ์ดจอต้องสร้างขนโปร่งใสใหม่ทั้งตัว ภาพค้าง)
+  function ccsSocLeave(dt) {
+    for (let i = ccsSocGo.length - 1; i >= 0; i--) {
+      const q = ccsSocGo[i], r = q.rig; q.t += dt; if (q.t < q.w) { r.root.position.set(q.pos.x, 0, q.pos.z); Qi(r, dt, 0, q.dir); continue; }
+      q.t - dt < q.w && Io(r, "none"); const p = q.path[0]; let dx = p ? p[0] - q.pos.x : 0, dz = p ? p[1] - q.pos.z : 0, L = Math.hypot(dx, dz); if (p && L < .5) q.path.shift(); q.spd += ((p ? 3.4 : 0) - q.spd) * Math.min(1, dt * 4);
+      if (L > 1e-3) { const a = Math.atan2(dx, dz), e = Math.atan2(Math.sin(a - q.dir), Math.cos(a - q.dir)); q.dir += e * Math.min(1, dt * 6); q.pos.x += Math.sin(q.dir) * q.spd * dt; q.pos.z += Math.cos(q.dir) * q.spd * dt; }
+      r.root.position.set(q.pos.x, 0, q.pos.z); Qi(r, dt, q.spd, q.dir);
+      const S = ccsSocLeave.s ??= new Sn(), F = ccsSocLeave.f ??= new sr(), M = ccsSocLeave.m ??= new Oe(); S.center.copy(q.pos).setY(.5); S.radius = 1; F.setFromProjectionMatrix(M.multiplyMatrices(Lt.projectionMatrix, Lt.matrixWorldInverse));
+      if (!p || q.t > 40 || (q.path.length < 2 && !F.intersectsSphere(S))) { r.root.visible = !1; r.root.position.y = -60; ccsSocGo.splice(i, 1); }
+    }
+  }
   function ccsSocStart(lvl = 1) {
     if (ccsSoc || !fo || (typeof ccsPK != "undefined" && ccsPK)) return;
     let LV = CCS_SOC_LV[lvl] ?? CCS_SOC_LV[1];
     let d = Le[0], L = ccsLife(), pl2 = [], sideline = [];
+    ccsSocGo.splice(0).forEach((q) => (q.rig.root.visible = !1));
     let mk = (color, sc, name, team) => {
-      let rig = ui(color, sc);
-      (K.add(rig.root), rig.root.traverse((o) => o.isMesh && (o.castShadow = !0)), !(rig.uni && rig.M) && typeof ccsLifeOn == "function" && ccsLifeOn(rig));
+      let rig = ccsSocRig(color, sc); rig.root.visible = !0; Io(rig, "none");
       return { rig, pos: new H(), dir: 0, spd: 0, team, temp: 1, name };
     };
     // เพื่อนที่เดินตามอยู่ไปนั่งเชียร์ข้างสนาม · ทีมเราได้ลูกเชาครีม 1 ตัว
@@ -615,6 +639,7 @@
   }
   function ccsSocTick(dt) {
     let S = ccsSoc;
+    ccsSocGo.length && ccsSocLeave(dt);
     if (!S) return;
     let d = Le[0];
     ccsCrowdTick(dt); // v285: กองเชียร์
@@ -658,7 +683,7 @@
     document.getElementById("socHud")?.remove();
     for (let p of S.pl) {
       K.remove(p.ring);
-      p.temp && K.remove(p.rig.root);
+      p.temp && !p.go && ((p.rig.root.visible = !1), (p.rig.root.position.y = -60));
       p.comp && (p.comp.fun = null);
     }
     for (let t of S.side) t.fun?.k === "stay" && (t.fun = null);
@@ -688,12 +713,7 @@
   }
   // พิธีหลังเกม: เดินเข้าแถว (0–3 วิ) → โค้งคำนับ 2 ครั้ง (3–6 วิ) → คู่แข่งจางหาย (6–8 วิ)
   function ccsSocCeremony(S, dt) {
-    let d = Le[0], t = (S.ct += dt), protect = ccsSocCeremony.prot ?? (ccsSocCeremony.prot = new Set());
-    if (!S.cerInit) {
-      S.cerInit = 1;
-      protect.clear();
-      [d?.rig, ...El.map((e) => e.rig), ...Pr.map((e) => e.rig)].forEach((r) => r?.root?.traverse((o) => o.material && [o.material].flat().forEach((m) => protect.add(m))));
-    }
+    let d = Le[0], t = (S.ct += dt);
     for (let p of S.pl) {
       let c = p.cer;
       if (!c) continue;
@@ -712,22 +732,14 @@
       if (t >= 4.4 && !p.up1) ((p.up1 = 1), Io(p.rig, "none"));
       if (t >= 4.8 && !p.bow2) ((p.bow2 = 1), Io(p.rig, "stretch"));
       if (t >= 5.9 && !p.up2) ((p.up2 = 1), Io(p.rig, p.team === 0 ? "happy" : "sit"));
-      // จางหาย: ทีมเมือง + ลูกเชาร่วมทีม (ตัวชั่วคราว)
-      if (p.temp && t >= 6.2) {
-        let f = Math.min(1, (t - 6.2) / 1.6);
-        if (!p.fadeM) {
-          p.fadeM = [];
-          p.rig.root.traverse((o) => o.material && [o.material].flat().forEach((m) => !protect.has(m) && !p.fadeM.includes(m) && (p.fadeM.push(m), (m.userData.op0 = m.opacity ?? 1), (m.transparent = !0), (m.needsUpdate = !0))));
-          ccsSparkle(p.pos, 8);
-        }
-        p.fadeM.forEach((m) => (m.opacity = m.userData.op0 * (1 - f)));
-        p.rig.root.scale.setScalar((p.sc0 ??= p.rig.root.scale.x) * (1 - f * 0.25));
-        p.ring.material.opacity = 0.6 * (1 - f);
-      }
+      p.ring.material.opacity = 0.6 * Math.max(0, Math.min(1, 6.6 - t));
     }
     t > 3.3 && !S.cerSaid && ((S.cerSaid = 1), ke("pop"), rt("🤝 ขอบคุณสำหรับเกมดี ๆ", d.pos.clone().setY(1.9), "big"));
     t > 5.9 && !S.cerClap && ((S.cerClap = 1), ke("heart"), ccsSparkle(new H(xt.x, 0, xt.z), 18), ccsCrowdCheer(2.6, -1));
-    if (t >= 8) ((ccsSoc = null), ccsSocCleanup(S), Io(d.rig, "none"), ccsCrowdTick(0));
+    if (t >= 6.8) {   // ปล่อยให้น้องเดินได้เลย นักเตะทยอยวิ่งออกไปเอง
+      let n = 0; for (const p of S.pl) if (p.temp) { p.go = 1; const s9 = p.team ? 1 : -1, x9 = xt.x + s9 * .7; ccsSocGo.push({ rig: p.rig, pos: p.pos.clone(), dir: p.cer?.dir ?? 0, spd: 0, t: 0, w: .25 + .55 * n++, path: [[x9, xt.z + 9], [x9, -58.2], [x9, -55.6], [xt.x + s9 * 26, -55.6]] }); }
+    }
+    if (t >= 6.8) ((ccsSoc = null), ccsSocCleanup(S), Io(d.rig, "none"), ccsCrowdTick(0));
   }
   // ---------- 🏮 ปฏิทินเทศกาล ----------
   var CCS_FEST = [

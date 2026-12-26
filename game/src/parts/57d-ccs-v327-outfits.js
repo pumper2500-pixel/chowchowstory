@@ -168,74 +168,6 @@
     return g;
   }
   // ---------- ไดโนเสาร์ ----------
-  //   ฮู้ดหัวไดโน: โดมเขียวมีจมูกยื่น ฟันขาวสามเหลี่ยมรอบขอบช่องหน้า ตากลมบนหัว รูจมูก
-  function ccs327DinoHood(i, n) {
-    let lo = ccs323Lo(), sc = ccs323Sc(i), R0h = 0.4 * sc,
-      g = ccs327Hood(i, n, 3383368, 15132320, { gap: 1.45, th: Math.PI * 0.8, rough: 0.8, tilt: -0.22 }),
-      gm = ccs323Mat("hood3383368", { color: 3383368, roughness: 0.8, side: Ke }),
-      tm = ccs323Mat("dinoTooth", { color: 16316658, roughness: 0.45 }),
-      em = ccs323Mat("dinoEyeW", { color: 16645629, roughness: 0.3 }), pm = ccs323Mat("dinoEyeP", { color: 1118481, roughness: 0.2 });
-    // จมูก/ปากบนยื่นเหนือหน้าผาก
-    let snout = new R(ccs323Geo("dinoSnout" + lo, () => { let q = new we(1, lo ? 18 : 28, lo ? 12 : 18, 0, Math.PI * 2, 0, Math.PI * 0.55); return ccs323Crumple(q, 0.02, 5, 7); }), gm);
-    (snout.scale.set(R0h * 0.62, R0h * 0.42, R0h * 0.7), snout.position.set(0, R0h * 0.8, R0h * 0.3), (snout.rotation.x = 0.05), g.add(snout));
-    for (let s2 of [-1, 1]) {   // รูจมูก + ตาโต
-      let ns = new R(ccs323Geo("dinoNos", () => new we(1, 8, 6)), pm);
-      (ns.scale.set(R0h * 0.04, R0h * 0.025, R0h * 0.03), ns.position.set(s2 * R0h * 0.16, R0h * 1.0, R0h * 0.86), g.add(ns));
-      let ew = new R(ccs323Geo("dinoEye", () => new we(1, 14, 10)), em);
-      (ew.scale.setScalar(R0h * 0.15), ew.position.set(s2 * R0h * 0.42, R0h * 1.06, R0h * 0.08), g.add(ew));
-      let ep = new R(ccs323Geo("dinoEye", () => new we(1, 14, 10)), pm);
-      (ep.scale.setScalar(R0h * 0.075), ep.position.set(s2 * R0h * 0.46, R0h * 1.1, R0h * 0.2), g.add(ep));
-    }
-    // ฟันบน: ใต้ขอบจมูก · ฟันข้าง: ตามขอบช่องหน้า
-    let tg = ccs323Geo("dinoToothG", () => new yt(1, 1, 4));
-    for (let k = 0; k < 7; k++) {
-      let a = (k / 6 - 0.5) * 2.0, t3 = new R(tg, tm);
-      (t3.scale.set(R0h * 0.05, R0h * 0.12, R0h * 0.05), t3.position.set(Math.sin(a) * R0h * 0.55, R0h * 0.55, R0h * 0.3 + Math.cos(a) * R0h * 0.6), (t3.rotation.x = Math.PI), g.add(t3));
-    }
-    for (let s2 of [-1, 1]) for (let k = 0; k < 4; k++) {
-      let theta = 1.15 + k * 0.3, phi = Math.PI / 2 + s2 * 0.73, t3 = new R(tg, tm),
-        pp = new H(-Math.cos(phi) * Math.sin(theta), Math.cos(theta), Math.sin(phi) * Math.sin(theta)).multiplyScalar(R0h * 1.02);
-      (t3.scale.set(R0h * 0.045, R0h * 0.1, R0h * 0.045), t3.position.copy(pp), t3.lookAt(0, pp.y, R0h * 2), t3.rotateX(Math.PI / 2), t3.rotateZ(s2 * -1.2), g.add(t3));
-    }
-    return g;
-  }
-  // หนามหลังไดโน: แผ่นโค้งมน เรียงจากต้นคอถึงสะโพก ใหญ่ตรงกลาง สีเหลืองอมส้ม
-  function ccs327DinoSpikes(i) {
-    let g = new J(), back = i.backY, M = i.M, lo = ccs323Lo();
-    if (!back || !M) return g;
-    let m = ccs323Mat("dinoSpike", { color: 16100938, roughness: 0.55 }),
-      geo = ccs323Geo("dinoPlate" + lo, () => { let q = new we(1, lo ? 10 : 16, lo ? 8 : 12, 0, Math.PI * 2, 0, Math.PI / 2); q.scale(0.32, 1, 1); return q; });
-    let z0 = M.zF - 0.02, z1 = M.zB + 0.2, cnt = 6;
-    for (let k = 0; k < cnt; k++) {
-      let f = k / (cnt - 1), z = z0 + (z1 - z0) * f, sz = 0.1 + 0.05 * Math.sin(f * Math.PI), p = new R(geo, m);
-      (p.scale.set(sz, sz * 1.9, sz * 1.05), p.position.set(0, back(z) + 0.035, z), (p.rotation.x = -0.15), g.add(p));
-    }
-    return g;
-  }
-  // หางไดโน: กรวยโค้งเรียวยาวจากก้นลงพื้น เขียวท้องเหลือง หนามเล็กบนหาง
-  function ccs327DinoTail(i) {
-    let g = new J(), back = i.backY, M = i.M, lo = ccs323Lo();
-    if (!back || !M) return g;
-    let sc = ccs323Sc(i), z = M.zB - 0.04, y = (M.hip ?? 0.41) * 1.2,
-      pts = [new H(0, y, z + 0.08), new H(0, y - 0.02 * sc, z - 0.22 * sc), new H(0, y - 0.14 * sc, z - 0.46 * sc), new H(0.04, Math.max(0.07, y - 0.34 * sc), z - 0.7 * sc)],
-      cv = new Xi(pts), seg = lo ? 16 : 28, geo = new Yi(cv, seg, 1, lo ? 8 : 14, !1),
-      P = geo.attributes.position, v = new H(), cp = new H();
-    for (let k = 0; k < P.count; k++) {   // เรียวจากโคนถึงปลาย
-      let t2 = Math.floor(k / ((lo ? 8 : 14) + 1)) / seg;
-      cv.getPointAt(Math.min(1, t2), cp); v.fromBufferAttribute(P, k).sub(cp);
-      let r = (0.13 * Math.pow(1 - t2, 0.8) + 0.014) * sc; v.setLength(r).add(cp); P.setXYZ(k, v.x, v.y, v.z);
-    }
-    geo.computeVertexNormals();
-    let m = ccs323Mat("dinoTail", { color: 3383368, roughness: 0.8 }), t = new R(geo, m);
-    g.add(t);
-    let sm = ccs323Mat("dinoSpike", { color: 16100938, roughness: 0.55 });
-    for (let k = 1; k < 5; k++) {
-      let f = k / 5, p = cv.getPointAt(f), tg = cv.getTangentAt(f), r = (0.11 * Math.pow(1 - f, 0.8) + 0.012) * sc,
-        s3 = new R(ccs323Geo("dinoPlate" + lo, () => { let q = new we(1, lo ? 10 : 16, lo ? 8 : 12, 0, Math.PI * 2, 0, Math.PI / 2); q.scale(0.32, 1, 1); return q; }), sm);
-      (s3.scale.set(0.05 * (1 - f * 0.6), 0.07 * (1 - f * 0.6), 0.05), s3.position.copy(p).add(new H(0, r * 0.85, 0)), (s3.rotation.x = Math.atan2(-tg.y, -tg.z) * 0.5), g.add(s3));
-    }
-    return g;
-  }
   // ---------- ตัวเลือกตามชุด (เรียกหลัง ccsOutfit323) ----------
   function ccsOutfit327(i, a) {
     let { s, e, t, n } = a, k = s?.key;
@@ -253,7 +185,6 @@
     if (k === "folk_viking" && !e.neck && t.neck && n) (t.neck.add(ccs327FurRing(n, 8410176, 0.052, 0.036, 190)), ccsColBand(i, 0.052));
     if (k === "folk_jester" && !e.neck && t.neck && n) (t.neck.add(ccs327Ruff(n)), ccsColBand(i, 0.05));
     if (k === "folk_dino") {
-      free && (t.head.add(fitH(ccs327DinoHood(i, n))), ccs327HoodCut(i));
-      if (t.back) (t.back.add(ccs327DinoSpikes(i)), t.back.add(ccs327DinoTail(i)));
+      { const h = free && ccsHat327(i, "Dino377", n); h && t.head.add(h); }   // v377: ฮู้ดไดโนใหม่ · หนามและหางอยู่ใน ccsOutfit377
     }
   }

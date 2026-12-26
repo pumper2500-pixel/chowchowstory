@@ -1255,6 +1255,7 @@ varying float vJz, vJx;
     if(j.wade<.04&&j.jy<=.001&&go(n.pos.x,n.pos.z)<.04)
       (j.lastDry343??=new H()).copy(n.pos);
     if((z.energy??100)>0)return;
+    if(ccsActing()){z.energy=4;return}   // v377: ทำกิจกรรมอยู่ ไม่หมดแรงหลับกลางคัน ค่อยพักหลังเล่นจบ
     if(ccsPlay)ccsPlayFinish();
     if(ccsHold)ccsHoldEnd();
     if(j.wade>.04||go(n.pos.x,n.pos.z)>.04){

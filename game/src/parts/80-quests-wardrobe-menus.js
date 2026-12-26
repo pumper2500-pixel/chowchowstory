@@ -628,7 +628,7 @@
   addEventListener("keydown", (i) => {
     (i.key === "n" || i.key === "N") && j.started && !C0() && xa();
   });
-  var TC = ["nose", "dig", "det", "luck", "speed", "stam", "charm", "heat"],
+  var TC = ["nose", "dig", "det", "luck", "speed", "stam", "charm", "heat", "bond", "warm"],
     rl = {
       nose: {
         ic: "👃",
@@ -669,6 +669,16 @@
         ic: "❄️",
         n: "ทนร้อน",
         d: "อุ้งเท้าร้อนช้าลง \xB7 แต้ม 3 เดินถนนตอนแดดจัดได้สบาย",
+      },
+      bond: {   // v377: มากับเซ็ตพะยูน
+        ic: "💞",
+        n: "ความผูกพัน",
+        d: "ความผูกพันเพิ่มเร็วขึ้น 10%/แต้ม",
+      },
+      warm: {
+        ic: "🧣",
+        n: "ความอบอุ่น",
+        d: "กลางคืนและตอนฝนตก พลังลดช้าลง 10%/แต้ม",
       },
     },
     wC = {
@@ -733,12 +743,12 @@
   var fs = (i) => (cb()[i] ?? 0) + (xn.skills?.[i] ?? 0),
     Kc = () =>
       Math.max(0, Ma().lvl - 1 + (xn.bonusSP ?? 0) - Object.values(xn.skills ?? {}).reduce((i, e) => i + (e ?? 0), 0)),
-    U3 = { t: -1, speed: 0, stam: 0 };
+    U3 = { t: -1, speed: 0, stam: 0, warm: 0 };
   function rT(i) {
-    return (U3.t !== TE && (U3 = { t: TE, speed: fs("speed"), stam: fs("stam") }), U3[i]);
+    return (U3.t !== TE && (U3 = { t: TE, speed: fs("speed"), stam: fs("stam"), warm: fs("warm") }), U3[i]);
   }
   var aT = () => 1 + 0.05 * Math.min(10, rT("speed")),
-    F6 = () => Math.max(0.4, 1 - 0.08 * rT("stam")),
+    F6 = () => Math.max(0.4, 1 - 0.08 * rT("stam")) * (rT("warm") && !Se && (yE > .4 || co.cur.r > .3) ? Math.max(.5, 1 - .1 * rT("warm")) : 1),
     vC = () => Math.max(0, 1 - 0.34 * fs("heat")),
     RC = () => Math.min(0.2, 0.04 * fs("charm"));
   function p1(i, e = "") {
@@ -1887,8 +1897,17 @@
       return [k,w*(low&&rest?3:low&&play ? .35:lively&&play?1.7:1),lo,hi];
     });
   }
+  // v377: กำลังทำกิจกรรมอยู่หรือไม่ — ระหว่างกิจกรรม ระบบ "ท่าเวลาอยู่เฉย" ห้ามสุ่มนอน/หาว/นั่งมาแทรก ฉากของกิจกรรมคุมท่าเองทั้งหมด
+  function ccsActing() {
+    return !!(ccsArc || ccsMini || ho || ccsPK || ccsSoc || ccsRide || ccsCoaster?.riding || ccsPlay || ccsHold || ccsLes || ccsBath || ccsExam || SV.on || SV.go || ringRun || FRM.on || SCT.on || SLD.on || ccsKitchen?.cook || Oo || cn.on || surf343.active || ccsCome || (j.wade > .15 && (ccsTool("ring") || ccsTool("surf"))));
+  }
   function hT(i, e, t, n, s) {
     const main345=i===Le[0]?.rig;
+    if(main345&&!j.restOutside343&&!n&&ccsActing()){
+      let o=B6.get(i);o||B6.set(i,o={it:0,end:0});
+      if(i.restCmd343||o.auto377){i.restCmd343=null;restEnd343(i);o.auto377=0;o.nap345=false}
+      o.next=(o.it||0)+60;
+    }
     if(main345){
       const scn=ccsScenePose();   // v373: ระหว่างซื้อของ ตรวจร่างกาย อาบน้ำ ให้ฉากคุมท่าเอง (เดิมนิสัยอยู่เฉยแทรกท่าง่วง หมอบ เกา เข้ามากลางฉาก)
       if(scn!==null){if(i.restCmd343)restEnd343(i);B6.delete(i);i.ccsNext=null;Io(i,scn);return}
@@ -1925,7 +1944,7 @@
         let nx = i.ccsNext;   // v190: ท่าต่อเนื่อง (กินข้าว → ดื่มน้ำ)
         if (nx && r === nx[2]) return void ((i.ccsNext = null), Io(i, nx[0]), (o.it = 0), (o.end = nx[1]));
         if(main345){
-          o.nap345=false;i.restChoice343=-1;Io(i,"none");
+          o.nap345=false;o.auto377=0;i.restChoice343=-1;Io(i,"none");
           o.it=0;o.next=idleDelay345();return;
         }
         let a =
@@ -1952,7 +1971,7 @@
         }
       if(main345){
         o.last345=l[0];o.nap345=restCommands343.some(row=>row[0]===l[0]);
-        restPose343(i,l[0]);
+        restPose343(i,l[0]);o.auto377=1;
       }else Io(i,l[0]);
       ((o.it = 0), (o.end = l[2] + Math.random() * (l[3] - l[2])));
       (l[0] === "bark" || l[0] === "howl") && i !== Le[0]?.rig && i.root?.visible && typeof ccsBarkAt == "function" && ccsBarkAt(i.root.getWorldPosition(new H()).setY(0.5), (i.height ?? 0.6) * (i.root.scale.y || 1), 1 + (Math.random() < 0.5 ? 1 : 0));   // v204: เพื่อน/ลูกหมาเห่ามีเสียงเหมือนตัวหลัก
