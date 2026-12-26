@@ -77,7 +77,7 @@
     if (on.length) { h = "<b>🎽 ชุดช่วย</b>" + on.map(([k, v, f]) => `<span>${rl[k].ic} ${rl[k].n} +${v} · ${f(v)}</span>`).join(""); }
     else { const b = ccsBest7(id); h = "<b>🎽 ชุดที่ใส่ยังไม่ช่วยกิจกรรมนี้</b><span>ใส่ของที่มี " + L.map(([k]) => rl[k].ic + " " + rl[k].n).join(" หรือ ") + (b.pt > 0 ? " · กดจัดชุดได้ที่ตู้เสื้อผ้า" : "") + "</span>"; }
     const lk = ccsPw7("luck"), ch = ccsPw7("charm"); if (!a.np && (lk || ch)) h += "<span>" + [lk && `🍀 ลุ้นเงินคูณสอง ${CCS_LUCK7(lk)}%`, ch && `💖 เงินรางวัล +${CCS_CHARM7(ch)}%`].filter(Boolean).join(" · ") + "</span>";
-    e.innerHTML = h; (host ?? document.body).appendChild(e); setTimeout(() => e.classList.add("off"), 7000); setTimeout(() => e.remove(), 7900);
+    e.innerHTML = h; (host ?? document.body).appendChild(e); if (host) { e.classList.add("in"); const T = host.querySelector(".mgTip"), q = T?.getBoundingClientRect(), b = e.getBoundingClientRect(); if (q && q.height && q.left < b.right + 6) e.style.top = q.bottom + 8 + "px"; }   /* v378: จอแคบ ป้ายไม่ทับคำแนะนำปุ่ม */ setTimeout(() => e.classList.add("off"), 7000); setTimeout(() => e.remove(), 7900);
   }
   // ---------- จัดชุดที่เหมาะกับกิจกรรมจากของที่มี ----------
   function ccsBest7(id) {
@@ -128,6 +128,7 @@
   { const s = document.createElement("style"); s.textContent = `
 #chip7{position:fixed;left:50%;top:118px;transform:translateX(-50%);z-index:60;max-width:min(560px,92vw);padding:9px 16px 10px;border-radius:16px;background:rgba(24,26,34,.80);color:#fff;font:500 14px/1.5 Mitr,sans-serif;text-align:center;pointer-events:none;transition:opacity .8s,transform .8s;box-shadow:0 6px 20px rgba(0,0,0,.25)}
 #chip7 b{display:block;font-weight:600;color:#ffe08a}#chip7 span{display:block}#chip7.off{opacity:0;transform:translateX(-50%) translateY(-14px)}
-#miniGame #chip7{left:14px;top:62px;transform:none;text-align:left;max-width:min(380px,60vw)}#miniGame #chip7.off{transform:translateX(-20px)}
+#chip7.in{left:14px;top:62px;transform:none;text-align:left;max-width:min(380px,60vw)}#chip7.in.off{transform:translateX(-20px)}
+@media(max-width:1000px){#chip7,#chip7.in{font-size:12px;padding:6px 11px 7px;max-width:270px}}
 .fx7 b>i{display:block;font-style:normal;margin:1px 0}.fx7 b u{text-decoration:none;color:#1f9d55}
 .mgEnd .pw7{font-size:.92em}`; document.head.appendChild(s); }
