@@ -818,7 +818,7 @@ vObj = position;`,
         uGnd: { value: new Kt(0, 0, 0, 0) },
         uFlopQ: { value: new Kt(0, 0.08, 0, 0) },
         uTube356:{value:new Kt(0,0,0,0)},uTubeT356:{value:new me()},   // v356: ห่วงยาง (จุดกลางในโลก, ความแรง · ความเอียง)
-        uDeck343:{value:new me(0,0)},uSide376:{value:new Kt(-.27,1.0,-.50,1.05)},uSideB376:{value:new Kt(.115,.12,-.03,-.03)},uFillF376:{value:new Kt(.30,.0,-.36,-.15)},uFillH376:{value:new Kt(.32,.0,-.36,-.15)},uFillW376:{value:new Kt(.15,.15,.11,1.25)},uSeat345:{value:0},uPov:{value:0},uPovB:{value:new Kt(.50,.35,.02,.40)},uPair345:{value:0},uNasal344:{value:0},uDoze344:{value:new Kt()},uGround344:{value:new Kt(0,0,0,0)},uNap344:{value:0},uRestMix:{value:0},uRestTime:{value:0},uChin: { value: 0 },
+        uDeck343:{value:new me(0,0)},uSide376:{value:new Kt(-.27,1.0,-.50,1.05)},uSideB376:{value:new Kt(.115,.12,-.03,-.03)},uFillF376:{value:new Kt(.35,-.11,-.375,-.13)},uFillH376:{value:new Kt(.37,-.12,-.37,-.125)},uFillW376:{value:new Kt(.17,.17,.08,1.55)},uSeat345:{value:0},uPov:{value:0},uPovB:{value:new Kt(.50,.35,.02,.40)},uPair345:{value:0},uNasal344:{value:0},uDoze344:{value:new Kt()},uGround344:{value:new Kt(0,0,0,0)},uNap344:{value:0},uRestMix:{value:0},uRestTime:{value:0},uChin: { value: 0 },
         uHeadT: { value: { x: 0, y: 0 } },
         uGreeting: {value:0}, uArmBones:{value:[new Oe(),new Oe(),new Oe()]},
         uPawLift: { value: new Kt(0, 0, 0, 0) },
@@ -1880,7 +1880,7 @@ vec3 ccsFoldN(vec3 n, vec4 f) { float c = cos(f.x), s = sin(f.x); return vec3(n.
           float zf376 = position.z>-.08 ? (position.x>0.?.308:.268) : (position.x>0.?-.399:-.456);
           fm = max(fm, .62*uRestMix*smoothstep(.10,-.35,normal.z)*smoothstep(.05,-.02,position.z-zf376)*smoothstep(.035,.085,position.y)*(1.-smoothstep(.22,.32,position.y)));
           vFill376 = uRestMix*smoothstep(-.10,-.50,normal.y)*(1.-smoothstep(.06,.11,position.y))*(position.z>-.08?smoothstep(-.085,-.125,position.z-zf376):smoothstep(-.015,-.060,position.z-zf376));   // ส้นเท้ามีขนสั้น กลืนกับขนที่เติม
-          fm = max(fm, .34*vFill376); vFm = fm;
+          fm = max(fm, .45*vFill376); vFm = fm;
         }
         float fl = uShellK * uFurLen * uH * fm; ccsFl376 = fl;
         transformed += nn * fl;
@@ -2326,8 +2326,8 @@ vec3 ccsFoldN(vec3 n, vec4 f) { float c = cos(f.x), s = sin(f.x); return vec3(n.
               float tt=(F.x-q.y)/(F.x-F.y), tc=clamp(tt,0.,1.), u9=(q.x-(front?(signX>0.?.156:-.198):(signX>0.?.207:-.150))*sc.x)/W;
               float bow=pow(tc,uFillW376.w);
               float zb=z0*sc.z+mix(F.z,F.w,bow)+D*(1.-sqrt(max(0.,1.-min(1.,u9*u9))));
-              float sole9=smoothstep(-.25,-.65,normal.y)*(1.-smoothstep(.06,.11,position.y))*(front?smoothstep(-.075,-.130,position.z-z0):smoothstep(.0,-.055,position.z-z0))*(front?1.:1.-smoothstep(.42,1.0,abs(u9)));   // ส้นเท้าเท่านั้น แผ่นดำไม่โดนดึง
-              float bk=max(smoothstep(.10,-.35,normal.z)*smoothstep(.06,-.01,position.z-z0)*smoothstep(.035,.075,position.y),sole9)*(1.-smoothstep(.65,1.35,abs(u9)))*smoothstep(-.12,.10,tt)*(1.-smoothstep(.82,1.08,tt))*smoothstep(.30,.80,leg)*ank376*(1.-smoothstep(.15,.85,-signX*u9));   // ด้านที่หันเข้าหาอีกขาไม่เติม กันผิวแลบทะลุกัน
+              float sole9=smoothstep(-.20,-.60,normal.y)*(1.-smoothstep(.07,.13,position.y));   // ทั้งฝ่าเท้านูนออก (แผ่นดำติดผิวไปด้วย)
+              float bk=max(smoothstep(.10,-.35,normal.z)*smoothstep(.06,-.01,position.z-z0)*smoothstep(.035,.075,position.y),sole9)*(1.-smoothstep(.65,1.35,abs(u9)))*smoothstep(-.12,.10,tt)*(1.-smoothstep(.90,1.10,tt))*smoothstep(.30,.80,leg)*ank376*(1.-smoothstep(.15,.85,-signX*u9));   // ด้านที่หันเข้าหาอีกขาไม่เติม กันผิวแลบทะลุกัน
               zb+=.010*sole9-ccsFl376*1.08;
               float gap=q.z-zb, mv=.5*(gap+sqrt(gap*gap+.0009))*bk;
               q.z-=mv; q.y-=ccsFl376*.25*bk*smoothstep(0.,.03,mv);
