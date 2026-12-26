@@ -167,7 +167,7 @@
     let m = D.list[k], def = CCS_DAILY.find((q) => q.id === m?.id);
     if (!m || !def || m.c || m.got < def.n) return;
     let pay = Math.round(def.m * (ccsSetOn("winter") && def.fest ? 1.5 : 1));
-    ((m.c = 1), (z.money += pay), Ei(), ke("coin"), ccsBondAdd(4, "daily"), rt(`${def.ic} +${pay}💰`, Le[0].pos.clone().setY(2), "big"), _t(z));
+    ((m.c = 1), (z.money += pay), Ei(), ke("coin"), ccsBondAdd(4, "daily"), rt(`${def.ic} +${pay}💰`, Le[0].pos.clone().setY(2), "big"), _t(z), ccsPay7("daily", pay));
   }
   function ccsDailyPanel() {
     let L = ccsLife();
@@ -369,7 +369,7 @@
     let tips = z.tips ?? (z.tips = {}), key = "t" + y0.indexOf(s) + ":" + id + ":" + z.day;
     if (tips[key]) return void Ln(s.rig.root.position, `${T.n}เก่งมาก! 😊`);
     tips[key] = 1;
-    let c = Math.round((12 + 8 * T.lv) * (m >= 3 ? 2 : m >= 2 ? 1.4 : 1) * (ccsSetOn("jester") ? 2 : 1));
+    let c = Math.round((12 + 8 * T.lv) * (m >= 3 ? 2 : m >= 2 ? 1.4 : 1) * (ccsSetOn("jester") ? 2 : 1) * (1 + CCS_CHARM7(ccsPw7("charm")) / 100));
     ((z.money += c), Ei(), Ai("tip"), rt(`❤️ +${c}💰`, s.rig.root.position.clone(), "big"), ke("coin"), Ln(s.rig.root.position, `ว้าว ${T.n}ได้ด้วย! เอาทิปไปเลย`), _t(z));
   }
   // ---------- 🤗 น้องเดินมาอ้อนเอง (ระดับ 2+) ----------

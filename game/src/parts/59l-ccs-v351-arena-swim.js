@@ -133,7 +133,7 @@ ${SW_WAVE}
   function swRank(A) { return A.sw.slice().sort((a, b) => swProg(b) - swProg(a)); }
   function swJ(A) { const R1 = A.phase === "run" || A.phase === "podium" ? swRank(A) : null, pl = R1 ? R1.indexOf(A.me) + 1 : 0; arJumbo(A.S, { name: "SWIMMING " + A.C.laps * 30 + " M", big: A.tm.toFixed(2), bigLabel: "เวลา (วินาที)", left: ["อันดับ", pl ? String(pl) : "–", "#7dffb0"], right: ["รอบ", Math.min(A.C.laps, A.me.lap + 1) + "/" + A.C.laps, "#ffd35c"], foot: R1 ? "นำ: " + R1[0].name : "รุ่น" + AR_CLASS[A.c][0] }); }
   function arSwStep(A, dt) {
-    const C = A.C, me = A.me, pr = A.press, S = A.S, U = A.U; A.pt += dt; U.uT.value += dt; const sp = 1 + .08 * ccsSt("speed") / 100, sm = 1 - .45 * ccsSt("stam") / 100, up = arHeld(A, "arrowup"); A.hot = 0;
+    const C = A.C, me = A.me, pr = A.press, S = A.S, U = A.U; A.pt += dt; U.uT.value += dt; const sp = 1 + .08 * ccsSt("speed") / 100 + .008 * ccsPw7("speed"), sm = (1 - .45 * ccsSt("stam") / 100) * (1 - .04 * ccsPw7("stam")), up = arHeld(A, "arrowup"); A.hot = 0;
     if (A.phase === "intro") { if (A.pt > 4.8 || (A.pt > .5 && pr[" "])) { A.phase = "ready"; A.pt = 0; A.beep = 0; A.go = 2.5 + Math.random() * .9; A.foul = 0; } }
     else if (A.phase === "ready") {
       if (A.beep < 1) { A.beep = 1; arWhistle(); bayPop(A, "เข้าที่…"); } if (A.beep < 2 && A.pt > 1.2) { A.beep = 2; arTone(440, .22, "square", .06); bayPop(A, "ระวัง…"); }

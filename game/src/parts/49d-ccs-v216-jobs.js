@@ -279,6 +279,7 @@
         : Ot.kind === "litter"
           ? "คาบขยะทีละชิ้น ไปทิ้งให้ถูกถัง ♻️ กระป๋อง/กล่อง · 🟢 ซองขนม/แก้ว"
           : Ot.v === "mystery" ? "จดหมายปริศนา! กดดมกลิ่น 👃 แล้วลูกศรจะชี้หาผู้รับ" : "คาบซองจดหมายไปยื่นให้ชาวเมืองตามลูกศร";
+    ccsChip7("job");
     (De(`💼 รับงาน "${Ot.title}"${Ot.v && CCS_JOB_TAG[Ot.v] ? ` ${CCS_JOB_TAG[Ot.v]}` : ""} · ${hint}`, 3400), c1());
   }
   // ---------- จบงาน ----------
@@ -292,6 +293,7 @@
     let rk = ccsJobRank();
     De(`🎉 ${msg} ได้ ${pay}💰${first ? " (รวมโบนัสงานแรกของวัน)" : ""}${rk > rk0 ? ` · ⭐ เลื่อนระดับเป็น "${CCS_JOB_RANKS[rk - 1]}"!` : ""}`, 3400);
     rk > rk0 && (ke("heart"), typeof ccsSparkle == "function" && ccsSparkle(Le[0].pos, 14));
+    ccsPay7("job", pay);
     (ccsJobClean(), (Ot = null), (fa.money.textContent = ccsMoneyTxt()), _t(z), c1());
     typeof ccsDailyEv == "function" && ccsDailyEv("job");   // v217
   }

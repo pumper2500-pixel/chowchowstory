@@ -394,7 +394,7 @@
   function arAward(ev, c, place, time, score) {
     const r = arRec(ev, c), out = [], a = z.arena, first = place === 1 && !r.m[0]; r.n++; const nb = time > 0 && (!r.t || time < r.t); if (nb) r.t = +time.toFixed(2); if (score > r.s) r.s = score;
     let cash = 0; if (place <= 3) { r.m[place - 1]++; const k = ev + "D", bestToday = a[k]?.d === z.day ? a[k].c : 0, p = AR_PRIZE[c][place - 1]; cash = Math.max(0, p - bestToday); a[k] = { d: z.day, c: Math.max(p, bestToday) }; if (first) cash += AR_FIRST[c]; }
-    if (cash) { z.money += cash; Ei(); ke("coin"); } _t(z);
-    if (nb) out.push("⏱ สถิติใหม่ <em>" + arTime(time) + "</em> วิ"); if (place <= 3) out.push(cash ? "รับเงินรางวัล <em>" + cash + "💰</em>" + (first ? " (รวมโบนัสเหรียญทองครั้งแรก " + AR_FIRST[c] + ")" : "") : "วันนี้รับเงินรางวัลรายการนี้ไปแล้ว พรุ่งนี้มาใหม่นะ");
+    if (cash) { z.money += cash; ccsPay7("arena", cash, 2); Ei(); ke("coin"); } _t(z);
+    if (nb) out.push("⏱ สถิติใหม่ <em>" + arTime(time) + "</em> วิ"); if (place <= 3) out.push(...ccsPayTake7()), out.push(cash ? "รับเงินรางวัล <em>" + cash + "💰</em>" + (first ? " (รวมโบนัสเหรียญทองครั้งแรก " + AR_FIRST[c] + ")" : "") : "วันนี้รับเงินรางวัลรายการนี้ไปแล้ว พรุ่งนี้มาใหม่นะ");
     if (place <= 3 && c < 3 && r.m[0] + r.m[1] + r.m[2] === 1) out.push("🔓 ปลดล็อกรุ่น" + AR_CLASS[c + 1][0]); first && out.push("🏆 ถ้วยทองใบนี้ตั้งโชว์ในตู้ที่บ้านน้องแล้ว"); out.push(...arUnlock()); return out;
   }

@@ -532,6 +532,7 @@
     z.socBoost = null; // v285: ของบำรุงจากซุ้มพี่บอล ใช้ได้แมตช์เดียว
     ((fo.score = [0, 0]), P4());
     ccsSocKick();
+    ccsChip7("soccer");
     (ke("pop"), ccsWhistle?.("goal"), De(`⚽ แมตช์ 2v2 ระดับ${LV.n} ${LV.ic} เริ่ม! ทีมเชาเชา 🔵 (น้อง + ${mate.name}) ยิงประตูฝั่ง ➡ · 2 นาที หรือใครได้ 3 ประตูก่อนชนะ · วิ่งชนบอลเลี้ยงได้ กดปุ่มทำเพื่อเตะ${ccsSoc?.boost ? ` · ⚡ ${ccsFBBoostTxt(ccsSoc.boost)}` : ""}`, 5200));
   }
   function ccsSocKick() {
@@ -674,7 +675,7 @@
     // ช่วยเล็งนิดหน่อยถ้าหันไปทางประตูอยู่แล้ว
     let dot = (fx * gx + fz * gz) / gl, k = dot > 0.3 ? 0.4 : 0;
     let ux = fx * (1 - k) + (gx / gl) * k, uz = fz * (1 - k) + (gz / gl) * k, ul = Math.hypot(ux, uz) || 1,
-      pw = 10.5 * (ccsSetOn("striker") ? 1.3 : 1) * (S.boost?.kick ? 1.3 : 1); // v285: สตั๊ดอุ้งเท้า เตะแรงขึ้น
+      pw = 10.5 * (ccsSetOn("striker") ? 1.3 : 1) * (S.boost?.kick ? 1.3 : 1) * (1 + 0.03 * ccsPw7("stam")); // v285: สตั๊ดอุ้งเท้า เตะแรงขึ้น
     ((b.vel.x = (ux / ul) * pw), (b.vel.z = (uz / ul) * pw), (b.vy = 1.4 + Math.random()), (b.spin = 0));
     (d.rig.ccsHit = { k: "kick", t: 0.45, d: 0.45, side: 1 }), ke("pop");
   }
@@ -704,7 +705,7 @@
     (w ? L.soc.lv[LV.id].w++ : dr ? L.soc.lv[LV.id].d++ : L.soc.lv[LV.id].l++);
     let king = w && LV.id === "hard" && !L.soc.king;
     king && ((L.soc.king = 1), setTimeout(() => (ke("heart"), De("👑 ได้ฉายา “เจ้าแห่งสนาม”! ชนะทีมเด็กเสี่ยวครั้งแรก", 5200)), 4600));
-    (w ? L.soc.w++ : dr ? L.soc.d++ : L.soc.l++), (z.money += m), Ei(), Rs(w ? 30 : 15, Le[0]);
+    (w ? L.soc.w++ : dr ? L.soc.d++ : L.soc.l++), (z.money += m), Ei(), Rs(w ? 30 : 15, Le[0]), ccsPay7("soccer", m);
     ccsDailyEv("soccer");
     (ccsWhistle?.("end"), ke(w ? "heart" : "coin"), ccsActPose(w || dr ? "happy" : "tilt", 3));
     w && (ccsSparkle(Le[0].pos, 24), typeof ccsSnapSoon == "function" && ccsSnapSoon(`⚽ ชนะฟุตบอล 2v2 ${a}:${b}`, 1));

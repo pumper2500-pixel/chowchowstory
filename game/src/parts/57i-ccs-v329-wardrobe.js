@@ -150,7 +150,7 @@
   }
 
   // ---------- เมนูตู้เสื้อผ้าแบบใหม่ ----------
-  var CCS_W329_TABS = [["set", "🧩 ชุดเต็มตัว"], ["head", "🎩 หมวก"], ["eyes", "👓 แว่น"], ["face", "🥸 หน้า"], ["neck", "🦮 ปลอกคอ · ผ้ากันเปื้อน"], ["body", "👕 เสื้อ"], ["feet", "👟 รองเท้า"], ["fair", "🎟 ของรางวัล"]];
+  var CCS_W329_TABS = [["set", "🧩 ชุดเต็มตัว"], ["head", "🎩 หมวก"], ["eyes", "👓 แว่น"], ["face", "🥸 หน้า"], ["neck", "🦮 ปลอกคอ · ผ้ากันเปื้อน"], ["body", "👕 เสื้อ"], ["feet", "👟 รองเท้า"], ["act", "🎯 จัดชุดเล่นกิจกรรม"], ["fair", "🎟 ของรางวัล"]];
   var CCS_W329_SLOT = [["head", "หมวก", "🎩"], ["eyes", "แว่น", "👓"], ["face", "หน้า", "🥸"], ["neck", "คอ", "🦮"], ["body", "เสื้อ/ชุด", "👕"], ["feet", "รองเท้า", "👟"]];
   function ccsW329Pic(k, cls = "fwi") {
     let p = ccsWearPic(k);
@@ -214,6 +214,8 @@
           return `<button class="w9set${ok ? " ok" : ""}" data-w9set="${e.id}"><span class="w9sp">${pcs.map((p) => `<span class="${own.includes(p) || Object.entries(CCS_FULL_HEAD329).some(([b, h]) => h === p && own.includes(b)) ? "" : "miss"}">${_n[p] ? ccsW329Pic(p, "w9img") : ""}</span>`).join("")}</span>
             <span class="w9sl"><b>${e.ic} ${e.n} ${ok ? "✅" : `(${hv}/${e.need.length})`}</b><small>${e.d}</small></span></button>`;
         }).join("")}`;
+    } else if (tab === "act") {
+      html = ccsActTab7();   // v377: จัดชุดให้เหมาะกับกิจกรรม
     } else if (tab === "rgb") {
       html = ccsW329RgbTab();
     } else if (tab === "fair") {
@@ -238,7 +240,7 @@
     let st = Object.entries(cb()).filter(([, s]) => s).map(([s, v]) => `${rl[s].ic}${rl[s].n} +${v}`).join(" · ") || "ยังไม่มี", cl = Math.round(z.clean ?? 100);
     return `${ccsW329Wearing()}
       <div class="w9body">${html}</div>
-      <p class="note">🎽 พลังจากชุดที่ใส่: ${st}</p><p class="note">🫧 ความสะอาด ${cl}%${cl < 60 ? " · ตัวเริ่มเหม็นแล้ว ไปอาบน้ำที่ร้านอาบน้ำตัดขนนะ" : ""}</p>`;
+      <p class="note">🎽 พลังจากชุดที่ใส่: ${st}</p>${Object.entries(cb()).filter(([, v]) => v).map(([k, v]) => `<p class="note">${rl[k].ic} ${ccsFx7(k, v)}</p>`).join("")}<p class="note">🫧 ความสะอาด ${cl}%${cl < 60 ? " · ตัวเริ่มเหม็นแล้ว ไปอาบน้ำที่ร้านอาบน้ำตัดขนนะ" : ""}</p>`;
   }
   function ccsW329Open() {
     ccsFairMigrate();
@@ -247,7 +249,7 @@
     tabs9.some(([s]) => s === Kh) || (Kh = "head");
     let ls = Ea.querySelector?.(".bzlist")?.scrollTop ?? 0, same = js.classList.contains("on") && yk.textContent.includes("ตู้เสื้อผ้า");
     // v336: แท็บช่องแต่งตัวเป็นแถบหมวดด้านบนของเมนูเต็มจอ (LB/RB · Q/E)
-    let pic = { set: "care", head: "hat", eyes: "glasses", face: "face", neck: "neck", body: "body", feet: "feet", fair: null }, rgbPic = ccsW329RgbGroups()[0]?.[4];
+    let pic = { set: "care", head: "hat", eyes: "glasses", face: "face", neck: "neck", body: "body", feet: "feet", act: "mini", fair: null }, rgbPic = ccsW329RgbGroups()[0]?.[4];
     ccsBzNext = { links: tabs9.map(([s, l]) => { let [ic, ...t] = l.split(" "); return { l: t.join(" "), ic: pic[s] ? ccsBzT(pic[s]) : `<img class="bztimg" src="${s === "rgb" && rgbPic ? rgbPic : ccsUiPic("fair_hat")}" alt="">`, on: s === Kh, go: () => ((Kh = s), ke("pop"), ccsW329Open()) }; }) };
     Gi("ตู้เสื้อผ้าน้องเชา", ccsW329Body());
     uo = !0;
@@ -259,6 +261,7 @@
     q("[data-w9none]").forEach((b) => b.addEventListener("click", () => { delete Ar()[Kh]; x1(); _t(z); ccsSetCheck(); ke("pop"); redo(); }));
     q("[data-w9off]").forEach((b) => b.addEventListener("click", (ev) => { ev.stopPropagation(); delete Ar()[b.dataset.w9off]; x1(); _t(z); ccsSetCheck(); ke("pop"); redo(); }));
     q("[data-w9ring]").forEach((b) => b.addEventListener("click", (ev) => { ev.stopPropagation(); fairUse("ring", redo); }));
+    ccsActBind7(q, redo);
     q("[data-w9go]").forEach((b) => b.addEventListener("click", () => { Kh = b.dataset.w9go; ke("pop"); redo(); }));
     q("[data-w9clear]").forEach((b) => b.addEventListener("click", () => { let o = Ar(); for (let s in o) delete o[s]; x1(); _t(z); ccsSetCheck(); ke("pop"); redo(); }));
     q("[data-w9set]").forEach((b) => b.addEventListener("click", () => {

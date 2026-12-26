@@ -94,7 +94,7 @@
         let d = T1.find((x) => x.key === dk.slice(4));
         return d?.make ?? null;
       }
-      if (dk.startsWith("wear:") || dk.startsWith("wearset:") || dk.startsWith("wearrgb:")) return () => ccsBzOutfit(dk);   // v336: ตู้เสื้อผ้า → น้องใส่ชุดปัจจุบัน + ชิ้นที่เลือก
+      if (dk.startsWith("wear:") || dk.startsWith("wearset:") || dk.startsWith("wearrgb:") || dk.startsWith("act7:")) return () => ccsBzOutfit(dk);   // v336: ตู้เสื้อผ้า → น้องใส่ชุดปัจจุบัน + ชิ้นที่เลือก
       // v336: ของสวมที่ในเกมสร้างบนตัวน้อง → สร้างแบบเดียวกันบนหุ่นน้องที่ซ่อนไว้
       let cn = dk.startsWith("cc:") ? dk.slice(3) : dk.startsWith("hat:cc:") ? dk.slice(7) : null;
       if (cn && typeof CCS_HAT327 != "undefined" && CCS_HAT327[cn]) return () => { let r = ccsBzDummy(), g = null; try { g = r && ccsHat327(r, cn, Jg(r)); } catch (e) { console.warn("bz hat", cn, e); } return g || r0(cn, Ok(cn), "center"); };
@@ -146,6 +146,8 @@
       own.includes("cc:Hat_RGB_Gamer") && (o.head = "cc:Hat_RGB_Gamer");
       own.includes("dw:rgb_gamer") && (o.body = "dw:rgb_gamer");
     } else if (dk === "wearrgb:collar") o.neck = "fair:collar";
+    else if (dk === "act7:back") o = { ...(z.wearPrev7 ?? o) };
+    else if (dk.startsWith("act7:")) o = ccsBest7(dk.slice(5)).out;   // v377: โชว์น้องใส่ชุดที่จัดให้
     else if (dk.startsWith("wear:none:")) delete o[dk.slice(10)];
     else if (dk.startsWith("wearset:")) {
       let e = ccsSets.find((x) => x.id === dk.slice(8)), own = ccsOwnWear();
@@ -360,7 +362,7 @@
     ccsBzV && !ccsBzV.raf && (ccsBzV.raf = requestAnimationFrame(ccsBzLoop));
   }
   // ---- แปลงหน้าต่างร้านเป็นแบบเต็มจอ ----
-  var CCS_BZ_WSTAT = [["🍀", "โชคดี"], ["⚡", "ขาไว"], ["💪", "อึดทน"], ["💖", "เสน่ห์"], ["❄", "ทนร้อน"], ["👃", "จมูกไว"], ["⛏", "ขุดเก่ง"], ["🕵", "นักสืบ"]];   // v337: เพิ่ม จมูก/ขุด/นักสืบ (เดิมตกไปอยู่แถวรายละเอียด)
+  var CCS_BZ_WSTAT = [["🍀", "โชคดี"], ["⚡", "ขาไว"], ["💪", "อึดทน"], ["💖", "เสน่ห์"], ["❄", "ทนร้อน"], ["👃", "จมูกไว"], ["⛏", "ขุดเก่ง"], ["🕵", "นักสืบ"], ["💞", "ความผูกพัน"], ["🧣", "ความอบอุ่น"]];   // v337: เพิ่ม จมูก/ขุด/นักสืบ (เดิมตกไปอยู่แถวรายละเอียด)
   var CCS_BZ_STAT = [["🍖", "อิ่ม"], ["💧", "น้ำ"], ["💪", "พลัง"], ["⚡", "พลัง"], ["♥", "ใจ"], ["❤", "ใจ"], ["💖", "ใจ"], ["EXP", "EXP"], ["🎟", "ตั๋ว"]];
   function ccsBzWire(root, cfg) {
     let title = yk.textContent.replace(/\s*🛍\s*$/, ""),
@@ -461,8 +463,8 @@
           stats = [],
           rest = sm;
         // ค่าพลังของกิน: "+40🍖 +20💪" · ค่าสถานะชุดแต่งตัว: "💪+2 ❄️+1" (ไอคอนนำหน้า)
-        /(🍀|⚡|💪|💖|❄|👃|⛏|🕵)\uFE0F?\+\d/u.test(rest)
-          ? (rest = rest.replace(/(🍀|⚡|💪|💖|❄|👃|⛏|🕵)\uFE0F?\s?([+\-]\d+)/gu, (all, ic, v) => (stats.push([v, ic, 1]), "")))
+        /(🍀|⚡|💪|💖|❄|👃|⛏|🕵|💞|🧣)\uFE0F?\+\d/u.test(rest)
+          ? (rest = rest.replace(/(🍀|⚡|💪|💖|❄|👃|⛏|🕵|💞|🧣)\uFE0F?\s?([+\-]\d+)/gu, (all, ic, v) => (stats.push([v, ic, 1]), "")))
           : (rest = rest.replace(/[+\-]\d+\s*(🍖|💧|💪|⚡|♥|❤|💖|EXP|🎟)/gu, (all, ic) => (stats.push([all.match(/[+\-]\d+/)[0], ic]), "")));
         rest = rest.replace(/\(\s*\)/g, "");
         rest = rest.replace(/(\s*\xB7\s*)+/g, " · ").replace(/^\s*·\s*|\s*·\s*$/g, "").trim();
@@ -475,7 +477,9 @@
         let price = r.dataset.bzprice,
           rowsH = [];
         price && rowsH.push(`<div><span>${ccsBzI("coin")} ราคา</span><b>${(+price.replace(/,/g, "")).toLocaleString("en-US")} ${ccsBzI("coin")}</b></div>`);
-        stats.length && rowsH.push(`<div><span>${ccsBzI("spark")} ${stats[0][2] ? "ค่าสถานะเมื่อใส่" : "ค่าพลังที่ได้"}</span><b class="bzstats">${stats.map(([v, ic, w]) => `<em>${CCS_BZ_STATPIC[ic] ? ccsBzI(CCS_BZ_STATPIC[ic]) : ic} ${((w ? CCS_BZ_WSTAT : CCS_BZ_STAT).find((s) => s[0] === ic) ?? ["", ""])[1]} ${v}</em>`).join("")}</b></div>`);
+        stats.length && !stats[0][2] && rowsH.push(`<div><span>${ccsBzI("spark")} ${stats[0][2] ? "ค่าสถานะเมื่อใส่" : "ค่าพลังที่ได้"}</span><b class="bzstats">${stats.map(([v, ic, w]) => `<em>${CCS_BZ_STATPIC[ic] ? ccsBzI(CCS_BZ_STATPIC[ic]) : ic} ${((w ? CCS_BZ_WSTAT : CCS_BZ_STAT).find((s) => s[0] === ic) ?? ["", ""])[1]} ${v}</em>`).join("")}</b></div>`);
+        stats.length && stats[0][2] && typeof ccsFxRows7 == "function" && rowsH.push(ccsFxRows7(Object.fromEntries(stats.map(([v, ic]) => [TC.find((q) => rl[q].ic.replace("\uFE0F", "") === ic), +v]))));   // v377: บอกว่าค่าพลังนี้ใช้ทำอะไรได้จริง
+        k.startsWith("act7:") && (rest = "", 1) && rowsH.push(ccsActInfo7(k.slice(5)));
         cnt && rowsH.push(`<div><span>${ccsBzI("bag")} มีอยู่</span><b>${cnt.replace(/^🎒\s*/, "")}</b></div>`);
         /มีแล้ว/.test(sm) && !cnt && rowsH.push(`<div><span>${ccsBzI("bag")} มีอยู่</span><b>✅ มีแล้ว</b></div>`);
         /มีแล้ว/.test(sm) && (rest = rest.replace(/✅?\s*มีแล้ว\s*(·\s*)?/g, "").replace(/^\s*·\s*|\s*·\s*$/g, "").trim());   // v337: "มีแล้ว" อยู่แถว "มีอยู่" แล้ว ไม่ซ้ำในรายละเอียด

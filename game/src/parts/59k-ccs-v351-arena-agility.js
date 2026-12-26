@@ -171,7 +171,7 @@
 
   function arAgStep(A, dt) {
     const r = A.r, C = A.C, T = A.T, P = A.p, dog = A.dog, S = A.S, pr = A.press; A.pt += dt; A.hot = 0;
-    const jp = 1 + .35 * ccsSt("jump") / 100, sp = 1 + .12 * ccsSt("speed") / 100, bl = 1 + .30 * ccsSt("bal") / 100, sm = 1 - .45 * ccsSt("stam") / 100;
+    const jp = 1 + .35 * ccsSt("jump") / 100, sp = 1 + .12 * ccsSt("speed") / 100 + .012 * ccsPw7("speed"), bl = 1 + .30 * ccsSt("bal") / 100, sm = (1 - .45 * ccsSt("stam") / 100) * (1 - .04 * ccsPw7("stam"));
     let want = 0, pose = null, yawAdd = 0, lie = !1;
     if (A.phase === "intro") { if (A.pt > 4.6 || (A.pt > .5 && pr[" "])) { A.phase = "ready"; A.pt = 0; A.beep = 0; A.cut = !1; } }
     else if (A.phase === "ready") {

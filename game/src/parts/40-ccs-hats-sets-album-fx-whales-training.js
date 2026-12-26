@@ -191,7 +191,7 @@
       ccsHG("crown") && !r.bait && !ccsSetOn("king") && (i *= 0.85),
       ccsSetOn("king") && !r.bait && (i *= 0.75),
       r.bait && ccsSetOn("sailor") && (i *= 0.6),
-      i
+      i * (1 - RC())   // v377: เสน่ห์ลดราคาร้านริมทางด้วย (เดิมลดเฉพาะในร้าน)
     );
   }
   var ccsFreeGift = null,
@@ -268,7 +268,7 @@
     { id: "santa", ic: "🎅", n: "ชุดซานต้า", need: ["cc:Hat_41", "dw:folk_santa", "dw:kick_santa"], st: { charm: 3, luck: 2 }, d: "ของขวัญซานต้าที่บ้านได้เงิน ×2" },
     { id: "viking", ic: "⚔️", n: "ชุดนักรบไวกิ้ง", need: ["cc:Hat_17", "dw:folk_viking", "dw:kick_viking"], st: { stam: 3, dig: 2 }, d: "จุดโทษ: ช่องเขียวกว้างขึ้นอีก · ชนะได้เงิน ×1.5" },
     { id: "sailor", ic: "⚓", n: "ชุดกะลาสี", need: ["cc:Hat_19", "dw:stripe_navy", "dw:shoe_blue"], st: { luck: 2, speed: 1 }, d: "เหยื่อปลาวาฬลด 40% · ป้อนวาฬได้ความผูกพันเพิ่ม +1" },
-    { id: "rain", ic: "☔", n: "ชุดกันฝน", need: ["cc:Hat_04", "dw:raincoat", "dw:shoe_yellow"], st: { stam: 2, heat: 2 }, d: "ฝนตกตัวไม่เลอะเลย · เดินเร็วขึ้น 10% ตอนฝนตก" },
+    { id: "rain", ic: "☔", n: "ชุดกันฝน", need: ["cc:Hat_04", "dw:raincoat", "dw:shoe_yellow"], st: { stam: 2, warm: 2 }, d: "ฝนตกตัวไม่เลอะเลย · เดินเร็วขึ้น 10% ตอนฝนตก" },
     { id: "jester", ic: "🃏", n: "ชุดตัวตลกราชสำนัก", need: [["cc:Hat_36", "cc:Hat_59"], "dw:folk_jester", "dw:kick_pompom"], st: { charm: 4 }, d: "ทิปจากการโชว์คำสั่ง ×3" },
     { id: "king", ic: "👑", n: "ชุดราชาแห่งเมือง", need: ["cc:Hat_15", "dw:col_crown", "dw:folk_rocker"], st: { charm: 3, luck: 3 }, d: "ทุกร้านอาหารลด 25%" },
     { id: "gamer", ic: "🎮", n: "ชุดเกมเมอร์ RGB", need: ["cc:Hat_RGB_Gamer", "dw:rgb_gamer"], st: { det: 2, charm: 2 }, d: "ไฟ RGB หมวก หูฟัง และเสื้อซิงก์เป็นเอฟเฟกต์เดียวกันทั้งชุด" },
@@ -1391,7 +1391,7 @@ varying float vJz, vJx;
         a = y0.indexOf(s) + ":" + z.day;
       if (r[a]) return void Ln(s.rig.root.position, "น่ารักจัง! 😊");
       r[a] = 1;
-      let c = Math.round((5 + ccsSt("obey") / 8 + e[2] / 4) * (ccsFresh() ? 2 : 1) * (ccsSetOn("jester") ? 3 : ccsHG("clown") ? 2 : ccsHG("police") ? 1.5 : 1) * (ccsBuffOn("whale") ? 1.5 : 1));
+      let c = Math.round((5 + ccsSt("obey") / 8 + e[2] / 4) * (ccsFresh() ? 2 : 1) * (ccsSetOn("jester") ? 3 : ccsHG("clown") ? 2 : ccsHG("police") ? 1.5 : 1) * (ccsBuffOn("whale") ? 1.5 : 1) * (1 + CCS_CHARM7(ccsPw7("charm")) / 100));
       ((z.money += c), Ei(), Ai("tip"), rt(`❤️ +${c}💰`, s.rig.root.position.clone(), "big"), ke("coin"), Ln(s.rig.root.position, ccsFresh() ? `หอมจัง! ${e[1].split(" ")[1]}เก่งด้วย ให้ทิปเพิ่มเลย ✨` : `ว้าว ${e[1].split(" ")[1]}เก่งมาก! ให้ขนมนะ ❤️`), _t(z));
     }
   }

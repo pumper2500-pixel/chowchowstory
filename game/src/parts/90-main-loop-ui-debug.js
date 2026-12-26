@@ -1067,6 +1067,7 @@
                   ke("coin"),
                   Ei(),
                   (Oo = { k: h, t: 30, dropped: !1, yaw0: j.yaw }),
+                  ccsPw7("luck") && ccsChip7("claw"),
                   f.steer(f.pos().x, f.pos().y),
                   De(
                     "🕹 [[arrows]] เล็งกรงเล็บ · [[look]] หมุนดูด้านข้าง · [[act]] ปล่อยคีบ · [[esc]] ยกเลิก คืนเงิน (30 วิ)",
@@ -1301,7 +1302,7 @@
           e.pos,
           `ขอบคุณมาก! นี่ค่าตอบแทน ${z.request.reward} 💰`,
         ),
-        rt(`+${z.request.reward}💰 +20 EXP ♥+2`, e.pos, "big"),
+        rt(`+${z.request.reward}💰 +20 EXP ♥+2`, e.pos, "big"), ccsPay7("request", z.request.reward),
         ke("coin"),
         (z.request = null),
         k1(),

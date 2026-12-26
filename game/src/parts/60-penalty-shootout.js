@@ -54,7 +54,7 @@
   function ccsPKStart() {
     if (ccsPK || !fo) return;
     let i = ccsPKFoe();
-    ((ccsPK = { foe: i, me: [], cpu: [], ph: "aim", t: 0, aim: null, dive: null, pow: 0 }), ke("pop"), ccsWhistle?.("goal"), Ln(ccsPKNpc?.pos ?? Le[0].pos, `มาเลย! ${i.n} พร้อมแล้ว ยิงคนละ 5 ลูกนะ ⚽`), ccsPKBoard(), ccsPKUI());
+    ((ccsPK = { foe: i, me: [], cpu: [], ph: "aim", t: 0, aim: null, dive: null, pow: 0 }), ke("pop"), ccsWhistle?.("goal"), Ln(ccsPKNpc?.pos ?? Le[0].pos, `มาเลย! ${i.n} พร้อมแล้ว ยิงคนละ 5 ลูกนะ ⚽`), ccsPKBoard(), ccsPKUI(), ccsChip7("pk"));
   }
   function ccsPKEnd(i) {
     let e = ccsPK;
@@ -69,7 +69,7 @@
     if (t > n) {
       let s = z.pkWin ?? (z.pkWin = {}),
         o = s[e.foe.n] !== z.day;
-      ((s[e.foe.n] = z.day), o && ((z.money += Math.round(e.foe.pay * (ccsSetOn("viking") ? 1.5 : 1))), Ei()), Ai("pkwin"), ccsSnapSoon(`🏆 ชนะดวลจุดโทษ ${t}:${n} กับ${e.foe.n}`, 0.2, "pk"), ke("quest"), Rs(o ? 25 : 8, Le[0]), Ln(ccsPKNpc?.pos ?? Le[0].pos, `เก่งมาก! ${pl[0]?.name ?? "น้อง"} ชนะ ${t}:${n} 👏`), De(`🏆 ชนะดวลจุดโทษ ${t}:${n}!${o ? ` +${e.foe.pay}💰` : " (วันนี้รับรางวัลแล้ว)"}`, 3200));
+      ((s[e.foe.n] = z.day), o && ((z.money += Math.round(e.foe.pay * (ccsSetOn("viking") ? 1.5 : 1))), Ei(), ccsPay7("pk", Math.round(e.foe.pay * (ccsSetOn("viking") ? 1.5 : 1)))), Ai("pkwin"), ccsSnapSoon(`🏆 ชนะดวลจุดโทษ ${t}:${n} กับ${e.foe.n}`, 0.2, "pk"), ke("quest"), Rs(o ? 25 : 8, Le[0]), Ln(ccsPKNpc?.pos ?? Le[0].pos, `เก่งมาก! ${pl[0]?.name ?? "น้อง"} ชนะ ${t}:${n} 👏`), De(`🏆 ชนะดวลจุดโทษ ${t}:${n}!${o ? ` +${e.foe.pay}💰` : " (วันนี้รับรางวัลแล้ว)"}`, 3200));
     } else if (t === n) (ke("pop"), Ln(ccsPKNpc?.pos ?? Le[0].pos, `สูสีมาก! เสมอ ${t}:${n} ไว้มาดวลกันใหม่ 🤝`), De(`🤝 เสมอ ${t}:${n} (ดวลครบ 8 ลูกแล้ว) · ลองใหม่ได้เสมอ`, 3e3));
     else (ke("nope"), Ln(ccsPKNpc?.pos ?? Le[0].pos, `เฮ้! ${e.foe.n} ชนะ ${n}:${t} มาแก้มือได้นะ 😆`), De(`😿 แพ้ดวลจุดโทษ ${t}:${n} · ลองใหม่ได้เสมอ`, 3e3));
     _t(z);
@@ -83,6 +83,7 @@
         i.ph === "power"
           ? (() => {
               let [o, r] = ccsPKZone[ccsPKDir[i.aim][1]];
+              { let d = ccsPKDir[i.aim][1], w = ccsSt("bal") * 0.0008 + (d ? ccsSt("jump") * 0.0008 : 0) + 0.006 * ccsPw7("speed"); ((o -= w), (r += w)); }   // v377: แถบเขียวบนจอกว้างเท่าที่ใช้ตัดสินจริง (เดิมค่าฝึกช่วยแต่จอไม่โชว์)
               ccsHG("viking") && ((o -= 0.04), (r += 0.04));
               ccsSetOn("viking") && ((o -= 0.03), (r += 0.03));
               ccsBuffOn("pk") && ((o -= 0.03), (r += 0.03));
@@ -183,10 +184,10 @@
           // น้องยิง: แรงในช่องเขียว = แม่น, เกิน 0.88 = หลุดกรอบ (โด่งข้ามคาน / เรียดชนเสาออก), ต่ำกว่า 0.25 = ลูกเบา
           let [E, g] = ccsPKZone[d],
             y = t.pow;
-          ((E -= ccsSt("bal") * 0.0008 + (d ? ccsSt("jump") * 0.0008 : 0)), (g += ccsSt("bal") * 0.0008 + (d ? ccsSt("jump") * 0.0008 : 0)), ccsHG("viking") && ((E -= 0.04), (g += 0.04)));
+          ((E -= ccsSt("bal") * 0.0008 + (d ? ccsSt("jump") * 0.0008 : 0) + 0.006 * ccsPw7("speed")), (g += ccsSt("bal") * 0.0008 + (d ? ccsSt("jump") * 0.0008 : 0) + 0.006 * ccsPw7("speed")), ccsHG("viking") && ((E -= 0.04), (g += 0.04)));
           // นอกช่องเขียว: แรงเกิน = เสี่ยงหลุดกรอบมากขึ้นเรื่อย ๆ, เบาไป = เสี่ยงเฉียงออก/โดนเซฟง่าย
           ((p = y > 0.86 || (y > g && Math.random() < (y - g) * (f !== 0 || d ? 7 : 4)) || (y < E && y >= 0.25 && f !== 0 && Math.random() < (E - y) * 1.6)), (m = y < 0.3 ? "weak" : y >= E && y <= g ? "clean" : "ok"));
-          let x = Math.random() < t.foe.read;
+          let x = Math.random() < t.foe.read * (1 - 0.05 * ccsPw7("luck"));
           u = x ? [f, d] : [[-1, 0, 1][Math.floor(Math.random() * 3)], Math.random() < 0.45 ? 1 : 0];
           Math.random() < 0.2 && !x && (u = [0, 0]);
         } else {

@@ -405,7 +405,7 @@
       r.hit.onclick=()=>ringPress("A");it("ringLeave").onclick=ringExit;
       for(const event of ["pointerdown","pointerup","touchstart","touchend"])overlay.addEventListener(event,e=>e.stopPropagation());
       window.addEventListener("keydown",ringKey,true);
-      ringPhase(r,"walk");
+      ringPhase(r,"walk");ccsChip7("show",overlay);
     }catch(err){ringExit();throw err}
   }
   function ringKey(e){
@@ -447,12 +447,12 @@
     }
     if(phase==="result"){
       r.hit.textContent="กลับสนามฝึก";
-      r.cue.textContent=r.medal+" · "+r.total+"/100 · รับ "+r.cash+" เหรียญ";
+      r.cue.textContent=r.medal+" · "+r.total+"/100 · รับ "+(r.cash+(r.plus??0))+" เหรียญ"+(r.extra?" · ชุดช่วย +"+r.extra+" คะแนน":"");
     }
   }
   function ringTarget(r){
     r.elapsed=0;r.duration=2.15-.105*r.round;
-    r.center=44+Math.random()*29;r.width=13-r.round*.85;
+    r.center=44+Math.random()*29;r.width=(13-r.round*.85)*(1+.03*ccsPw7("charm"));
     r.reverse=r.round>=3&&Math.random()<.5;
     const l=r.center-r.width,h=r.center+r.width;
     r.meter.style.background="linear-gradient(90deg,#ac535c "+l+"%,#55d692 "+l+"% "+(r.center-1)+"%,#fff09d "+(r.center-1)+"% "+(r.center+1)+"%,#55d692 "+(r.center+1)+"% "+h+"%,#ac535c "+h+"%)";
@@ -482,11 +482,12 @@
     if(c.last!==r.day||r.day!==chowDay()||r.paid)return ringExit();
     r.paid=true;
     const care=Math.round((z.clean??0)*.1+(z.hunger??0)*.05+(z.energy??0)*.05);
-    r.total=Math.min(100,care+r.scores.reduce((a,b)=>a+b,0));
+    r.extra=Math.min(5,ccsPw7("charm")>>1)+Math.min(5,ccsPw7("bond"));   // v377: ชุดน่ารัก + รู้ใจกัน ได้คะแนนเพิ่ม
+    r.total=Math.min(100,care+r.extra+r.scores.reduce((a,b)=>a+b,0));
     const tier=r.total>=93?3:r.total>=82?2:r.total>=70?1:0;
     r.cash=[0,35,90,180][tier];r.medal=["ขอบคุณที่ร่วมประกวด","🥉 ทองแดง","🥈 เงิน","🥇 ทอง"][tier];
     c.score=r.total;c.best=Math.max(c.best||0,r.total);if(tier===3)c.cups++;
-    z.money+=r.cash;_t(z);Ei();
+    z.money+=r.cash;_t(z);Ei();r.cash&&(r.plus=ccsPay7("show",r.cash,2));
     ringPhase(r,"result");Io(r.actor,tier?"wave":"sit");ke(tier?"coin":"pop");
     ringCrowd(tier===3?6.5:tier?5:3,tier?1.6:1,tier===3?1.6:tier?1:.3);   // v337: ประกาศผล ปรบมือกึกก้อง + เชียร์
   }

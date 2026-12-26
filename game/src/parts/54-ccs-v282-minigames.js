@@ -39,7 +39,7 @@
     wrap.id = "miniGame";
     wrap.innerHTML = `<canvas></canvas><div class="mgTop"><b class="mgT"></b><span class="mgS"></span><button class="mgX" aria-label="ออก">✕</button></div><div class="mgHelp"></div>`;
     document.body.appendChild(wrap);
-    let cv = wrap.querySelector("canvas"), M = { id, wrap, cv, g: cv.getContext("2d"), t: 0, dur: id === "catch" ? 45 : 60, score: 0, done: !1, keys: new Set(), padPrev: {}, last: performance.now() };
+    let cv = wrap.querySelector("canvas"), M = { id, wrap, cv, g: cv.getContext("2d"), t: 0, dur: id === "catch" ? 45 : 60 + 2 * ccsPw7("det"), score: 0, done: !1, keys: new Set(), padPrev: {}, last: performance.now() };
     ccsMini = M;
     document.body.classList.add("minigame");
     let fit = () => {
@@ -59,6 +59,7 @@
     (addEventListener("keydown", M.onK, !0), addEventListener("keyup", M.onK, !0));
     wrap.querySelector(".mgX").addEventListener("click", () => ccsMiniEnd(!M.done));
     id === "catch" ? ccsCatchInit(M) : ccsSortInit(M);
+    ccsChip7(id, wrap);
     ke("pop");
     let loop = (now) => {
       if (ccsMini !== M) return;
@@ -93,10 +94,11 @@
       pay = paid ? (id === "catch" ? Math.min(150, Math.round(M.score / 10) * 3) : Math.min(150, M.score * 4)) : 0,
       best = (z.miniBest ??= {}), nb = M.score > (best[id] ?? 0);
     (z.miniDay.n[id] = plays + 1), nb && (best[id] = M.score);
-    pay > 0 && ((z.money += pay), Ei());
+    let px = 0;
+    pay > 0 && ((z.money += pay), (px = ccsPay7(id, pay, 2)), Ei());
     (ke(pay > 0 ? "coin" : "pop"), _t(z));
     M.result = { pay, nb, paid, left: Math.max(0, CCS_MINI_PAY_PER_DAY - plays - 1) };
-    M.wrap.querySelector(".mgHelp").innerHTML = `<div class="mgEnd"><b>${M.endTitle?.() ?? "หมดเวลา!"}</b><p>คะแนน <em>${M.score}</em>${nb ? " · 🏆 สถิติใหม่!" : ` · สถิติ ${best[id] ?? 0}`}</p><p>${paid ? `ได้ ${pay}💰 (วันนี้ได้เงินอีก ${M.result.left} รอบ)` : "วันนี้ได้เงินครบ 3 รอบแล้ว · เล่นเอาสนุกได้"}</p><button class="mgOk">ตกลง</button></div>`;
+    M.wrap.querySelector(".mgHelp").innerHTML = `<div class="mgEnd"><b>${M.endTitle?.() ?? "หมดเวลา!"}</b><p>คะแนน <em>${M.score}</em>${nb ? " · 🏆 สถิติใหม่!" : ` · สถิติ ${best[id] ?? 0}`}</p><p>${paid ? `ได้ ${pay}💰 (วันนี้ได้เงินอีก ${M.result.left} รอบ)` : "วันนี้ได้เงินครบ 3 รอบแล้ว · เล่นเอาสนุกได้"}</p>${ccsPayTake7().map((q) => `<p class="pw7">${q}</p>`).join("")}<button class="mgOk">ตกลง</button></div>`;
     M.wrap.querySelector(".mgOk").addEventListener("click", () => ccsMiniEnd());
   }
   function ccsMiniEnd(quit) {
@@ -122,7 +124,7 @@
     M.endTitle = () => (M.hearts <= 0 ? "หัวใจหมดแล้ว 💔" : "หมดเวลา! 🎉");
     M.step = (dt) => {
       let kx = (M.keys.has("arrowleft") || M.keys.has("a") ? -1 : 0) + (M.keys.has("arrowright") || M.keys.has("d") ? 1 : 0) || M.padAx || 0;
-      M.tx != null ? (M.x += (M.tx - M.x) * Math.min(1, dt * 12)) : (M.x += kx * dt * 0.95);
+      M.tx != null ? (M.x += (M.tx - M.x) * Math.min(1, dt * 12)) : (M.x += kx * dt * 0.95 * (1 + 0.04 * ccsPw7("speed")));
       M.x = Math.max(0.06, Math.min(0.94, M.x));
       let lv = M.t / M.dur;
       if ((M.spawn -= dt) <= 0) {
@@ -134,7 +136,7 @@
       let H0 = innerHeight, W0 = innerWidth, dy = 0.86, size = Math.min(W0, H0) * 0.09;
       for (let o of M.items) {
         ((o.y += o.v * dt), (o.r += dt * 1.5));
-        if (!o.hit && Math.abs(o.y - dy) < 0.05 && Math.abs((o.x - M.x) * W0) < size * 1.1) {
+        if (!o.hit && Math.abs(o.y - dy) < 0.05 && Math.abs((o.x - M.x) * W0) < size * 1.1 * (o.bad ? 1 : 1 + 0.04 * ccsPw7("nose"))) {
           o.hit = 1;
           if (o.bad) {
             (M.hearts--, ke("nope"), M.pop.push({ x: o.x, y: dy - 0.08, t: 0, s: `❌ ${o.it[1]}ห้ามกิน! ${o.it[2]}`, c: "#e53935" }));
@@ -196,7 +198,7 @@
     next();
     M.put = (k) => {
       let ok = M.cur[1] === k;
-      ok ? ((M.score++, M.combo++), ke("pop"), M.combo % 5 === 0 && ((M.t = Math.max(0, M.t - 2)), ke("coin"))) : ((M.combo = 0), (M.t += 3), ke("nope"));
+      ok ? ((M.score++, M.combo++), ke("pop"), M.combo % 5 === 0 && ((M.t = Math.max(0, M.t - 2)), ke("coin"))) : ((M.combo = 0), (M.t += 3 * (1 - 0.05 * ccsPw7("stam"))), ke("nope"));
       M.fx = { ok, k, t: 0, combo: M.combo };
       let b = M.wrap.querySelector(`[data-sh="${k}"]`);
       b && (b.classList.remove("ok", "ng"), void b.offsetWidth, b.classList.add(ok ? "ok" : "ng"));

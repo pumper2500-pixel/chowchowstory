@@ -108,6 +108,7 @@
     // v364: กดจอย "จบเกม/เล่นอีกรอบ" ทำงานกลางเฟรม → ถ้าเกมนี้ปิดไปแล้วต้องหยุดทันที ไม่งั้นขั้นตอนถัดไปลากน้องกลับไปที่สนามหลังคืนตำแหน่งแล้ว
     if (ccsArc !== A) return !!(ccsArc && !ccsArc.cfg.town);
     if (!A.done) A.t += dt;
+    if (!A.c7 && A.ready !== !1 && !(A.warm > 0)) { A.c7 = 1; const p7 = ccsActOf7(A.cfg.title ?? ""); p7 && ccsChip7(p7, A.wrap); }   // v377: พอฉากพร้อม บอกว่าชุดที่ใส่ช่วยอะไร
     A.cfg.step(A, dt);
     if (ccsArc !== A) return !!(ccsArc && !ccsArc.cfg.town);
     for (let i = A.fx.length - 1; i >= 0; i--) {
@@ -145,7 +146,7 @@
   function ccsArcFinish(A, title, lines, again) {
     A.done = !0; A.down = !1;
     A.aim.style.display = "none";
-    A.wrap.querySelector(".mgHelp").innerHTML = '<div class="mgEnd"><b>' + title + '</b>' + lines.map((l) => '<p>' + kyH(l) + '</p>').join("") +
+    A.wrap.querySelector(".mgHelp").innerHTML = '<div class="mgEnd"><b>' + title + '</b>' + lines.concat(ccsPayTake7()).map((l) => '<p>' + kyH(l) + '</p>').join("") +
       '<div class="arcBtns">' + (again ? '<button class="mgOk arcAgain">' + again[0] + '</button>' : '') + '<button class="mgOk arcQuit">ออก</button></div><small class="arcPad">' + kyOne("ok") + " " + (again ? again[0] : "ออก") + " · " + kyOne("esc") + ' ออก</small></div>';
     const q = A.wrap.querySelector(".arcQuit"), ag = A.wrap.querySelector(".arcAgain");
     q.onclick = () => ccsArcEnd();
@@ -281,7 +282,7 @@
           b.g.rotation.z = Math.sin(t * 1.3 + b.ph) * .08;
         }
         // มือสั่นและหายใจ
-        const sway = .022 + (A.charging ? .012 * A.power : 0);
+        const sway = (1 - .07 * ccsPw7("det")) * (.022 + (A.charging ? .012 * A.power : 0));
         A.sx = Math.sin(t * 2.3) * sway + Math.sin(t * 5.1 + 1) * sway * .45;
         A.sy = Math.cos(t * 1.9) * sway * .8 + Math.sin(t * 4.3) * sway * .3;
         A.aim.style.translate = "calc(-50% + " + A.sx * innerWidth / 2 + "px) calc(-50% + " + -A.sy * innerHeight / 2 + "px)";
@@ -358,10 +359,10 @@
     const left = A.balloons.filter((b) => b.alive && b.type !== "black").length;
     const all = left === 0;
     if (all) A.tickets += 3;
-    if (fairOn("hat") && A.tickets && Math.random() < 0) A.tickets++;
+    const lkT = A.tickets && Math.random() < .08 * ccsPw7("luck") ? 2 : 0; A.tickets += lkT;
     z.marketTickets = (z.marketTickets ?? 0) + A.tickets; harborCommit();
     ccsArcFinish(A, A.tickets >= 8 ? "🎉 มือแม่นสุด ๆ!" : A.tickets ? "เก่งมาก!" : "เกือบแล้ว!", [
-      "ได้ตั๋ว <em>" + A.tickets + "</em> ใบ" + (all ? " (แตกเกลี้ยงโบนัส +3)" : ""),
+      "ได้ตั๋ว <em>" + A.tickets + "</em> ใบ" + (all ? " (แตกเกลี้ยงโบนัส +3)" : "") + (lkT ? " · 🍀 โชคดี ตั๋วแถม +2" : ""),
       "มีตั๋วรวม " + z.marketTickets + " ใบ · แลกของรางวัลได้ที่ซุ้ม"], z.money >= 5 ? ["เล่นอีกรอบ 5💰", () => harborPlay(!0)] : null);
   }
 
@@ -427,7 +428,7 @@
         A.prev.copy(A.poi.position);
         const under = A.poiY < -.05;
         if (under && !A.torn && !A.done) {
-          A.paperHP -= dt * (7 + Math.max(0, speed - .8) * 16);
+          A.paperHP -= (1 - .05 * ccsPw7("dig")) * dt * (7 + Math.max(0, speed - .8) * 16);
           if (A.paperHP <= 0) ccsScoopTear(A);
           if (speed > 1.2 && Math.random() < dt * 6) ccsScoopRipple(A, A.poi.position.x, A.poi.position.z, .6);
         }
@@ -471,7 +472,7 @@
     }
     if (!got.length) return;
     for (const [f, d] of got) {
-      if (d > .17 && Math.random() < .45) { De("หลุดขอบสวิง! " + f.T.n + " ดิ้นหนีไปแล้ว", 1200); ke("splash"); f.dir += Math.PI; continue; }
+      if (d > .17 && Math.random() < .45 * (1 - .07 * ccsPw7("luck"))) { De("หลุดขอบสวิง! " + f.T.n + " ดิ้นหนีไปแล้ว", 1200); ke("splash"); f.dir += Math.PI; continue; }
       A.paperHP -= f.T.w;
       if (A.paperHP <= 0) { ccsScoopTear(A); De("ฉีกขาด! " + f.T.n + " หนักเกินไป", 1500); return; }
       f.alive = !1; f.fly = { t: 0, from: f.g.position.clone() };
@@ -496,13 +497,13 @@
     ke("nope");
   }
   function ccsScoopEnd(A) {
-    if (fairOn("hat") && A.caught.length) A.tickets++;
+    if (fairOn("hat") && A.caught.length) A.tickets++; const lkT = A.caught.length && Math.random() < .08 * ccsPw7("luck") ? 2 : 0; A.tickets += lkT;
     z.marketTickets = (z.marketTickets ?? 0) + A.tickets; harborCommit();
     const names = {};
     for (const f of A.caught) names[f.T.n] = (names[f.T.n] ?? 0) + 1;
     ccsArcFinish(A, A.torn ? "📄 กระดาษขาดแล้ว!" : "⏱ หมดเวลา!", [
       A.caught.length ? Object.entries(names).map(([n, c]) => n + " ×" + c).join(" · ") : "ยังไม่ได้ปลาเลย ลองจุ่มให้สั้นลงนะ",
-      "ได้ตั๋ว <em>" + A.tickets + "</em> ใบ" + (fairOn("hat") && A.caught.length ? " (หมวกปลาทอง +1)" : "") + " · รวม " + z.marketTickets + " ใบ"],
+      "ได้ตั๋ว <em>" + A.tickets + "</em> ใบ" + (fairOn("hat") && A.caught.length ? " (หมวกปลาทอง +1)" : "") + (lkT ? " (🍀 โชคดี +2)" : "") + " · รวม " + z.marketTickets + " ใบ"],
       z.money >= 5 ? ["เล่นอีกรอบ 5💰", () => harborPlay(!1)] : null);
   }
 

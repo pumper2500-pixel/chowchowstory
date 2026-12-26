@@ -7550,7 +7550,7 @@ function L7(i, e, t) {
             }
           },
           slip = (V) => {
-            S && T && Math.random() < V * le && ((S = !1), release(T), x(-0.3, le, 3), rt && ke("nope"));
+            S && T && Math.random() < V * le * (1 - 0.06 * ccsPw7("luck")) && ((S = !1), release(T), x(-0.3, le, 3), rt && ke("nope"));
           },
           act = PH(le);
         if (_ < 1.2) (O(ve(D.x, P.x, _ / 1.2), ve(D.y, P.z, _ / 1.2)), x(0, le));

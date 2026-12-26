@@ -2916,7 +2916,7 @@
         ccsCoaster?.riding && ccsCoaster.vehicle.getWorldQuaternion(n.rig.root.quaternion).multiply(ccsCoasterForward),
         j.sleeping && (n.rig.body.scale.y=1),
         JH(e, n),
-        ccsWetTick(e, n),
+        ccsWetTick(e, n), ccsColdTick7(e, n),
         w4(e, n),
         pT(e, n),
         $C(e, n),

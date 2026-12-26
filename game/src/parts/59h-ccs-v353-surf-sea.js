@@ -354,7 +354,7 @@
         addEventListener("keydown", A.onC, !0); addEventListener("keyup", A.onC, !0);
         A.W = { t: 20, ct: 0, w: [], px: 0, pz: 0, vx: 0, D: 330, first: 1 };
         A.r = { p: new H(), v: new H(), yaw: Math.PI / 2, g: 1, sp: 0, turn: 0, lean: 0, load: 0, air: 0, spin: 0, spv: 0, fl: 0, flv: 0, grab: 0, gt: 0, h0: 0, top: 0, dead: 0, safe: 3, tube: 0, tubeT: 0, s: 60, bad: 0, up: new H(0, 1, 0), f: new H(1, 0, 0), q: new At() };
-        A.score = 0; A.left = BAY_TIME; A.clock = 0; A.tricks = 0; A.combo = 0; A.comboT = 0; A.ready = !1; A.b = { h: 0, spin: 0, flip: 0, tube: 0, combo: 0, ring: 0, air: 0, grab: 0, v: 0, trick: 0 };
+        A.score = 0; A.left = BAY_TIME + 3 * ccsPw7("heat"); A.clock = 0; A.tricks = 0; A.combo = 0; A.comboT = 0; A.ready = !1; A.b = { h: 0, spin: 0, flip: 0, tube: 0, combo: 0, ring: 0, air: 0, grab: 0, v: 0, trick: 0 };
         const L = BAY_QUEST.slice().sort(() => Math.random() - .5); A.quest = L.slice(0, 3).map((q) => ({ ...q, ok: 0 }));
         const h = new Tc(0xcfeaff, 0x1f7f86, 2.1), d = new hr(0xfff0d6, 3.4); d.position.copy(BAY_SUN).multiplyScalar(30); A.scene.add(h, d, d.target); const f = new hr(0xc4eee6, 1.5); f.position.set(-7, 3, 5); A.scene.add(f, f.target);
         bayLoad().then(async (img) => {
@@ -405,7 +405,7 @@
       // บนหน้าคลื่น น้ำพาบอร์ดไปกับคลื่น: วัดความเร็วเทียบกับคลื่น น้องจึงเลาะหน้าคลื่นได้โดยไม่ถูกทิ้ง
       const fc = (o.back ? 0 : seaSm(.012, .09, 1 - o.ny)) * SEA.C; v.z -= fc; const vn = v.x * o.nx + v.y * o.ny + v.z * o.nz, vf = v.dot(F), S = seaMove.s ??= new H(); S.set(v.x - o.nx * vn - F.x * vf, v.y - o.ny * vn - F.y * vf, v.z - o.nz * vn - F.z * vf); const sl = S.length(), k = 1 - Math.exp(-h * (iy < -.2 ? 3.2 : 5.2)), lost = sl * k;
       v.addScaledVector(S, -k); if (sl > .01) v.addScaledVector(F, lost * .62 * Math.sign(vf || 1) * Math.min(1, sl / 6));   // เลี้ยวแล้วแรงไถลกลับเป็นความเร็ว
-      const top = (iy > .2 ? 18.5 : iy < -.2 ? 6.5 : 13.5) * (1 + .12 * st("speed")), vf2 = v.dot(F); if (vf2 < top) v.addScaledVector(F, Math.min(top - vf2, (iy > .2 ? 13 : 8) * h)); else v.addScaledVector(F, -(vf2 - top) * h * (iy < -.2 ? 1.3 : .10)); const V2 = v.length(); if (V2 > 30) v.multiplyScalar(1 - (V2 - 30) * h * .3);
+      const top = (iy > .2 ? 18.5 : iy < -.2 ? 6.5 : 13.5) * (1 + .12 * st("speed") + .015 * ccsPw7("speed")), vf2 = v.dot(F); if (vf2 < top) v.addScaledVector(F, Math.min(top - vf2, (iy > .2 ? 13 : 8) * h)); else v.addScaledVector(F, -(vf2 - top) * h * (iy < -.2 ? 1.3 : .10)); const V2 = v.length(); if (V2 > 30) v.multiplyScalar(1 - (V2 - 30) * h * .3);
       v.z += fc; r.fc = fc; r.slip = sl; if (hop) { v.x += o.nx * 1.5; v.y += 6.2; v.z += o.nz * 2; r.hop = .12; r.load = 1; }
     }
     p.x += v.x * h; p.y += v.y * h; p.z += v.z * h; seaAt(W, p.x, p.z, o); r.s = o.s; r.hop = Math.max(0, (r.hop ?? 0) - h);
@@ -511,7 +511,7 @@
     if (!A.done && A.left <= 0 && r.g && !r.dead) bayFinish(A);
   }
   function bayFinish(A) {
-    const b = A.b, sc = Math.floor(A.score), rec = z.surfSea ??= { best: 0, day: -1 }, nb = sc > rec.best; if (nb) rec.best = sc; const q = A.quest.filter((e) => e.ok).length, ok = sc >= BAY_GOAL, pay = ok && rec.day !== z.day, coin = 150 + q * 50; if (pay) { rec.day = z.day; z.money += coin; Ei(); ke("coin"); } _t(z);
+    const b = A.b, sc = Math.floor(A.score), rec = z.surfSea ??= { best: 0, day: -1 }, nb = sc > rec.best; if (nb) rec.best = sc; const q = A.quest.filter((e) => e.ok).length, ok = sc >= BAY_GOAL, pay = ok && rec.day !== z.day, coin = 150 + q * 50; if (pay) { rec.day = z.day; z.money += coin; ccsPay7("surf", coin, 2); Ei(); ke("coin"); } _t(z);
     ccsArcFinish(A, ok ? "🏄 เจ้าแห่งคลื่นยักษ์!" : "🌊 คลื่นวันนี้สุดยอด!", ["คะแนน <em>" + sc.toLocaleString("en-US") + "</em>" + (nb ? " · 🏆 สถิติใหม่!" : " · สถิติ " + rec.best.toLocaleString("en-US")), "🚀 สูงสุด " + b.h.toFixed(1) + " ม. · 🔄 " + b.spin + "° · 🌀 อุโมงค์ " + b.tube.toFixed(1) + " วิ · 🏅 " + b.ring + " ห่วง", "🎯 ภารกิจสำเร็จ " + q + "/3 · คอมโบสูงสุด ×" + Math.max(1, b.combo), pay ? "ได้รางวัลวันนี้ " + coin + "💰" : ok ? "วันนี้รับรางวัลไปแล้ว เล่นเอาสนุกได้" : "ทำให้ได้ " + BAY_GOAL.toLocaleString("en-US") + " คะแนนเพื่อรับ 150💰 และภารกิจละ 50💰 (วันละครั้ง)"], ["เล่นอีกรอบ", baySurfGame]);
   }
 
