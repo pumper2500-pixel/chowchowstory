@@ -2559,8 +2559,9 @@
         if (rg) { const A = new Float32Array(g.attributes.position.count * 3); for (let k = 0; k < A.length; k += 3) (A[k] = rg.x), (A[k + 1] = rg.y), (A[k + 2] = rg.z); g.setAttribute("aAnc", new Je(A, 3)); }
       }
       if (nm === "ccsAccHold" && i.ccsBox7) {   // v377: หัวอยู่ในกล่อง → ของรอบคอแนบเข้าในผนังกล่อง ไม่ทะลุข้าง
-        const P = g.attributes.position, sc = ccs323Sc(i), a0 = .23 * sc, sq = (x) => { const b = Math.abs(x); return b <= a0 ? x : Math.sign(x) * (a0 + .11 * sc * (1 - Math.exp(-(b - a0) / (.11 * sc)))); }, A = rg && g.attributes.aAnc, dx = rg?.isVector3 ? sq(rg.x) - rg.x : 0;
+        const P = g.attributes.position, sc = ccs323Sc(i), b7 = i.ccsBox7 > 1 ? .07 : .11, a0 = (i.ccsBox7 > 1 ? .17 : .23) * sc, sq = (x) => { const b = Math.abs(x); return b <= a0 ? x : Math.sign(x) * (a0 + b7 * sc * (1 - Math.exp(-(b - a0) / (b7 * sc)))); }, A = rg && g.attributes.aAnc, dx = rg?.isVector3 ? sq(rg.x) - rg.x : 0;
         for (let k = 0; k < P.count; k++) P.setX(k, sq(P.getX(k) + dx)); if (A) for (let k = 0; k < A.count; k++) A.setX(k, sq(A.getX(k)));
+        if (i.ccsBox7 > 1) { const zc = i.slots.neck.userData.b0.z, z0 = zc - .12 * sc, z2 = (z) => z < z0 ? z0 - .10 * sc * (1 - Math.exp((z - z0) / (.10 * sc))) : z; for (let k = 0; k < P.count; k++) P.setZ(k, z2(P.getZ(k))); if (A) for (let k = 0; k < A.count; k++) A.setZ(k, z2(A.getZ(k))); }   // ฟักทองกลม: ด้านหลังคอเก็บเข้าด้วย
       }
       let m = new R(g, ccsAccMat(o.material, pm, sp, !!rg));
       if (o.material.userData.bib350) { m.userData.bibPart = 1; if (o.userData.bib351) { m.userData.bib351 = o.userData.bib351; o.userData.bib351.cloth ? (bibC = [m, o.userData.bib351, new Oe().multiplyMatrices(Ms, o.matrixWorld)]) : (bibH = m); } }
@@ -2789,7 +2790,7 @@
     i.ud?.uGlass && (i.ud.uGlass.value = t.eyes?.children.length ? 1 : 0);   // v205: ใส่แว่น → ขนรอบตาสั้นลง เลนส์ไม่จมขน เห็นแว่นเต็มทั้งสองข้างทุกท่า
     typeof ccsPackVis == "function" && ccsPackVis(i);   // v194: เป้บนหลัง
     typeof ccsWearLife == "function" && ccsSafe(ccsWearLife, i);   // v325: รอยยับ/ผ้าพลิ้ว/ผิวโลหะของของสวมใส่ทุกชิ้น
-    i.ccsBox7 = typeof CCS_HAT7_OPT != "undefined" && CCS_HAT7_OPT[(e.head || "").replace(/^cc:/, "")]?.box ? 1 : 0;
+    i.ccsBox7 = typeof CCS_HAT7_OPT != "undefined" && CCS_HAT7_OPT[(e.head || "").replace(/^cc:/, "")]?.box ? (/Hat_53/.test(e.head) ? 2 : 1) : 0;
     ccsSkinAcc(i, t.neck);   // v190
     if (i.chowF) { t.eyes.traverse((o) => { if (o.isMesh) o.material = ccsNoJaw(o.material); }); ccsEyeRig377(i, t.eyes); ccsSkinAcc(i, t.eyes, "ccsAccHoldEyes"); ccsSkinAcc(i, t.face, "ccsAccHoldFace"); }   // v377: แว่น หนวด หน้ากาก ติดหน้าทุกท่า (เดิมหายไปตอนน้องนอน)
     s?.key === "dugong" || s?.key === "folk_dino" ? ccsSkinAcc(i, t.back, "ccsAccHoldBack") : ccsSkinAcc(i, { parent: t.back?.parent, userData: { q0: 1 }, children: [] }, "ccsAccHoldBack");   // v377: หางชุดยึดกับผิวก้น ขยับตามทุกท่า
