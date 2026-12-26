@@ -2650,6 +2650,10 @@
         if (n && typeof fairCollar == "function") { let f = fairCollar(n); t.neck.add(f); ccsColBand(i, 0.034); }
         continue;
       }
+      if (n && i.chowF && c.slot === "neck" && typeof ccsNeck377 == "function") {   // v377: ปลอกคอ/ผ้าพันคอ/โบว์ใหม่ตามไอคอน
+        const k7 = a.replace(/^dw:/, ""); let g = null; try { g = ccsNeck377(k7, { ...n, q0: t.neck.userData.q0 }); } catch (er) { console.error("[ccs neck377]", er); }
+        if (g) { t.neck.add(g); ccsColBand(i, k7 === "scarf" ? 0.052 : k7 === "col_crown" ? 0.044 : k7 === "bowtie" ? 0.022 : 0.034); continue; }
+      }
       if (a.startsWith("win:")) {   // v351: ไอเท็มลับจากสนามแข่ง
         n && (t.neck.add(arWinMake(a.slice(4), { ...n, q0: t.neck.userData.q0 })), ccsColBand(i, a === "win:collar" ? 0.040 : 0.026));
         continue;

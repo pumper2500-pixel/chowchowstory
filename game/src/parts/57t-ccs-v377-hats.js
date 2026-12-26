@@ -39,7 +39,7 @@
   function ccsC7(col, o = {}) { return ccs327M("c7" + col + JSON.stringify(o), { color: col, roughness: o.roughness ?? .9, side: 2, ...(o.emissive ? { emissive: o.emissive, emissiveIntensity: o.emissiveIntensity } : 0) }); }   // สีเรียบ
   function ccsP7(col, map, k) { return ccs327M("p7" + col + (k ?? ""), { color: map ? 0xffffff : col, ...(map ? { map } : 0), roughness: .93, sheen: 1, sheenRoughness: .6, sheenColor: new ae(col).lerp(new ae(0xffffff), .25).multiplyScalar(.45), normalMap: ccs327FeltN(), normalScale: new me(.30, .30), side: 2 }, 1); }   // ผ้านุ่ม
   function ccsG7(col, r = .28, m = 0) { return ccs327M("g7" + col + "_" + r + "_" + m, { color: col, roughness: r, metalness: m, clearcoat: .8, clearcoatRoughness: .10, side: 2 }, 1); }   // เงาเคลือบ
-  function ccsAu7() { return ccs327M("au7", { color: 0xe9b23c, roughness: .26, metalness: .85, emissive: 0x4a3208, emissiveIntensity: .35, side: 2 }); }
+  function ccsAu7() { return ccs327M("au7", { color: 0xe9b23c, roughness: .26, metalness: .85, emissive: 0x4a3208, emissiveIntensity: .35, side: 2, ...(typeof arCupEnv == "function" ? { envMap: arCupEnv(), envMapIntensity: .75 } : 0) }); }
   function ccsT7(k, w, h, f) { const t = ccs327Tex("t7" + k, w, h, f, [1, 1]); t.name = "k377"; t.anisotropy = 8; return t; }
   var ccsRn7 = (k) => { const x = Math.sin(k * 91.7) * 43758.5; return x - Math.floor(x); };
   function ccsNoise7(c, w, h, n, a) { c.lineCap = "round"; for (let k = 0; k < n; k++) { const x = ccsRn7(k) * w, y = ccsRn7(k + 9000) * h, q = ccsRn7(k + 5000) * 6.3, l = 2 + ccsRn7(k + 7000) * 5; c.strokeStyle = k & 1 ? `rgba(255,255,255,${a})` : `rgba(30,20,20,${a})`; c.lineWidth = 1.1; c.beginPath(); c.moveTo(x, y); c.lineTo(x + Math.cos(q) * l, y + Math.sin(q) * l); c.stroke(); } }
