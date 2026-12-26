@@ -174,6 +174,7 @@
     if (!k) return;
     let free = !e.head && t.head,
       fitH = (h) => { let hm = typeof ccs327HeadMap == "function" && ccs327HeadMap(i); if (hm) try { ccs327Conform(h, hm, 0.4 * hm.sc, 0.04 * hm.sc); } catch (er) {} return h; };   // ฮู้ดแนบหัวจริง
+    if (typeof CCS_GARB3D != "undefined" && CCS_GARB3D[k] && i.chowF && n) return;   // v377
     if (k === "hoodie") {
       free && (t.head.add(fitH(ccs327Hood(i, n, 8378548, 15724527, { ears: !0 }))), ccs327HoodCut(i));
       !e.neck && t.neck && n && t.neck.add(ccs327Strings(n, 15724527));

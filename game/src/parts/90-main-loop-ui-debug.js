@@ -1663,7 +1663,7 @@
         name: "เสื้อยืดแดง",
         icon: "👕",
         price: 120,
-        pat: 1, deco: 1,
+        pat: 30,
         c1: 14829119,
         c2: 16777215,
       },
@@ -1673,7 +1673,7 @@
         name: "เสื้อลายขวางกะลาสี",
         icon: "⚓",
         price: 160,
-        pat: 2,
+        pat: 31,
         c1: 2241899,
         c2: 16777215,
       },
@@ -1683,7 +1683,7 @@
         name: "เสื้อลายจุดชมพู",
         icon: "🩷",
         price: 150,
-        pat: 3,
+        pat: 32,
         c1: 16748472,
         c2: 16777215,
       },
@@ -1693,7 +1693,7 @@
         name: "เสื้อลายสก๊อตน้ำตาล",
         icon: "🟫",
         price: 180,
-        pat: 4,
+        pat: 33,
         c1: 11565636,
         c2: 15983560,
       },
@@ -1704,7 +1704,7 @@
         name: "เสื้อกันฝนเหลือง",
         icon: "🧥",
         price: 170,
-        pat: 1, deco: 2,
+        pat: 34,
         c1: 16765503,
         c2: 4163272,
       },
@@ -1714,12 +1714,12 @@
         name: "ฮู้ดดี้เขียวมิ้นต์",
         icon: "🟩",
         price: 190,
-        pat: 1, deco: 3,
+        pat: 35,
         c1: 8378548,
         c2: 16777215,
       },
       // v331: ชุดเกมเมอร์ RGB (แถบไฟใน 57k)
-      { key: "rgb_gamer", slot: "body", name: "ชุดเกมเมอร์ RGB", icon: "🎮", price: 320, pat: 1, deco: 3, c1: 1710624, c2: 2105388 },
+      { key: "rgb_gamer", slot: "body", name: "ชุดเกมเมอร์ RGB", icon: "🎮", price: 320, pat: 36, c1: 1710624, c2: 2105388 },
       // v328: ชุดโจรสลัดลายขวาง (dw:pirate) ถูกเอาออก ซ้ำกับชุดกัปตันโจรสลัด (dw:folk_pirate)
       {
         key: "dots_blue",
@@ -1727,7 +1727,7 @@
         name: "เสื้อลายจุดฟ้า",
         icon: "🔵",
         price: 150,
-        pat: 3,
+        pat: 37,
         c1: 6080757,
         c2: 16777215,
       },
@@ -1871,7 +1871,7 @@
         name: "ชุดซานต้า",
         icon: "🎅",
         price: 320,
-        pat: 8,
+        pat: 38,
         c1: 13111322,
         c2: 16777215,
       },
@@ -1881,7 +1881,7 @@
         name: "ชุดผึ้งน้อย",
         icon: "🐝",
         price: 260,
-        pat: 9,
+        pat: 39,
         c1: 16761876,
         c2: 1118481,
         // v328: วางขายในแคตตาล็อกแทนเสื้อลายผึ้ง
@@ -1892,7 +1892,7 @@
         name: "ชุดตัวตลกราชสำนัก",
         icon: "🃏",
         price: 300,
-        pat: 10,
+        pat: 40,
         c1: 14359080,
         c2: 1744456,
         q: !0,
@@ -1903,7 +1903,7 @@
         name: "ชุดนักรบไวกิ้ง",
         icon: "🪓",
         price: 340,
-        pat: 11,
+        pat: 41,
         c1: 10133160,
         c2: 7029280,
         q: !0,
@@ -1914,7 +1914,7 @@
         name: "ชุดกัปตันโจรสลัด",
         icon: "🏴‍☠️",
         price: 340,
-        pat: 12,
+        pat: 42,
         c1: 11735322,
         c2: 15908928,
         // v328: วางขายในแคตตาล็อกแทนชุดโจรสลัดลายขวาง
@@ -1936,7 +1936,7 @@
         name: "ชุดเอี๊ยมยีนส์",
         icon: "👖",
         price: 220,
-        pat: 14,
+        pat: 43,
         c1: 3366046,
         c2: 15898931,
       },
@@ -1946,7 +1946,7 @@
         name: "เชิ้ตสก็อตคนตัดไม้",
         icon: "🪵",
         price: 200,
-        pat: 15,
+        pat: 44,
         c1: 13376026,
         c2: 1118481,
       },
@@ -1956,7 +1956,7 @@
         name: "เสื้อขนเป็ดพองลม",
         icon: "🧥",
         price: 240,
-        pat: 16,
+        pat: 45,
         c1: 2059225,
         c2: 663373,
       },
@@ -1966,15 +1966,15 @@
         name: "แจ็กเก็ตหนังร็อกเกอร์",
         icon: "🎸",
         price: 280,
-        pat: 17,
+        pat: 46,
         c1: 1118481,
         c2: 14212322,
       },
       // v323: ชุดใหม่ 5 ชุด (ลายผ้า pat 18–22 ใน shader ตัวน้อง + ของประกอบชุดใน 57a)
-      { key: "chef", img: "dw-chef", slot: "body", name: "ชุดเชฟน้อย", icon: "👨‍🍳", price: 280, pat: 18, c1: 16184558, c2: 13840682 },
-      { key: "lifeguard", img: "dw-lifeguard", slot: "body", name: "ชุดไลฟ์การ์ดชายหาด", icon: "🛟", price: 260, pat: 19, c1: 14165547, c2: 16777215 },
-      { key: "astro", img: "dw-astro", slot: "body", name: "ชุดนักบินอวกาศ", icon: "🚀", price: 380, pat: 20, c1: 15527923, c2: 15763492 },
-      { key: "aloha", img: "dw-aloha", slot: "body", name: "เสื้อฮาวายลายชบา", icon: "🌺", price: 180, pat: 21, c1: 15297376, c2: 16752564 },
+      { key: "chef", img: "dw-chef", slot: "body", name: "ชุดเชฟน้อย", icon: "👨‍🍳", price: 280, pat: 47, c1: 16184558, c2: 13840682 },
+      { key: "lifeguard", img: "dw-lifeguard", slot: "body", name: "ชุดไลฟ์การ์ดชายหาด", icon: "🛟", price: 260, pat: 48, c1: 14165547, c2: 16777215 },
+      { key: "astro", img: "dw-astro", slot: "body", name: "ชุดนักบินอวกาศ", icon: "🚀", price: 380, pat: 49, c1: 15527923, c2: 15763492 },
+      { key: "aloha", img: "dw-aloha", slot: "body", name: "เสื้อฮาวายลายชบา", icon: "🌺", price: 180, pat: 50, c1: 15297376, c2: 16752564 },
       { key: "dugong", slot: "body", name: "ชุดพะยูน", icon: "🌊", price: 180, pat: 23, c1: 0x8c9fb1, c2: 0xe7e2da },
       { key: "muaythai", img: "dw-muaythai", slot: "body", name: "ชุดนักมวยไทย", icon: "🥊", price: 300, pat: 22, deco: 4, c1: 13112350, c2: 15909198 },
       {
@@ -2741,6 +2741,7 @@
         t[r].add(l));
     }
     let garm = s && typeof ccsGarm337Dress == "function" && ccsSafe(ccsGarm337Dress, i, { s, e, t, n });   // v337: ชุด 3D ที่ขยับตามตัว (ซานต้า กัปตัน ขนเป็ด ไลฟ์การ์ด ร็อกเกอร์ กะลาสี เกมเมอร์)
+    const gb7 = !garm && s && typeof ccsGarb377 == "function" && ccsSafe(ccsGarb377, i, { s, e, t, n, o });   // v377: ปก ฮู้ด เฟอร์ หมวกประจำชุดแบบใหม่
     if (!garm && s?.key.startsWith("folk_") && n) {
       let a = {
         folk_santa: ["Costume_10_02", 0.62, -0.22, -0.2, 0.12, 0.06],
@@ -2748,9 +2749,9 @@
         folk_viking: ["Costume_9_02", 0.62, -0.2, -0.4, 0, 0],
         folk_pirate: ["Costume_14_02", 0.7, -0.19, -0.13, 0, 0.06],
       }[s.key];
-      let fh = a && !e.head && t.head && i.chowF ? ccsWearFit(i, a[0], "head") : null;   // v191: หมวกชุดแฟนซีพอดีหัวฟูเหมือนหมวกอื่น (ไม่จมขน)
+      let fh = !gb7 && a && !e.head && t.head && i.chowF ? ccsWearFit(i, a[0], "head") : null;   // v191: หมวกชุดแฟนซีพอดีหัวฟูเหมือนหมวกอื่น (ไม่จมขน)
       if (fh) (fh.traverse((h) => (h.castShadow = !0)), t.head.add(fh));
-      else if (a && !e.head && t.head) {
+      else if (!gb7 && a && !e.head && t.head) {
         let h = r0(a[0], a[1], "bottom");
         ((h.position.y += n.hatY + a[2]),
           (h.position.z += a[5]),

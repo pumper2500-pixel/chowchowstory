@@ -96,7 +96,7 @@
     let hl = new R(ccs323Geo("bubbleHL", () => new we(0.5, 12, 8, -0.5, 0.5, 0.55, 0.35)), shine);   // แสงสะท้อนบนแก้ว
     (hl.scale.setScalar(1.005), (hl.renderOrder = 5), g.add(hl));
     let rim = new R(ccs323Geo("bubbleRim" + lo, () => new vt(0.3, 0.04, lo ? 6 : 10, lo ? 24 : 40)), ccs323Mat("suitGrey", { color: 10132650, roughness: 0.4, metalness: 0.55 }));
-    (rim.rotation.x = Math.PI / 2), (rim.position.y = -0.4), g.add(rim);
+    (rim.rotation.x = Math.PI / 2), (rim.position.y = -0.4), typeof CCS_GARB3D == "undefined" && g.add(rim);   // v377: ใช้วงคอโลหะชิ้นใหม่แทน
     g.scale.setScalar(sc);
     return g;
   }
@@ -410,7 +410,8 @@
     let { s, e, t, n, o } = a, k = s?.key;
     if (!k || !["chef", "lifeguard", "astro", "aloha", "muaythai"].includes(k)) return;
     let sc = ccs323Sc(i), back = i.backY, M = i.M, paws = i.paws, pawS = i.pawSlots;
-    if (k === "chef") {
+    const nw7 = typeof CCS_GARB3D != "undefined" && i.chowF && n;   // v377: ปก หมวก สร้อยใหม่ใน 57y
+    if (k === "chef" && !nw7) {
       if (!e.head && t.head) {
         let h = ccs323Toque(sc);
         (h.position.copy(ccs323HeadAt(i, n, 0.15, -0.03)), (h.rotation.x = -0.08), t.head.add(h), ccs323HatCut(i, -0.08));
@@ -419,7 +420,7 @@
       !e.neck && t.neck && n && (t.neck.add(ccs323Kerchief(n)), t.neck.add(ccs323Spoon(n)), ccsColBand(i, 0.03));
     }
     if (k === "lifeguard") {
-      !e.neck && t.neck && n && (t.neck.add(ccs323Whistle(n)), ccsColBand(i, 0.014));
+      !nw7 && !e.neck && t.neck && n && (t.neck.add(ccs323Whistle(n)), ccsColBand(i, 0.014));
       if (back && t.back && M) {
         let z = M.zMid - 0.04, b = ccs323Buoy(sc), w = new J();
         (w.position.set(0, back(z) + 0.05 * sc, z), (b.rotation.z = 0.12), w.add(b), t.back.add(w));
@@ -427,7 +428,7 @@
       }
     }
     if (k === "astro") {
-      !e.neck && t.neck && n && (t.neck.add(mb(n, 0.03, 0.045, ccs323Mat("suitGrey", { color: 10132650, roughness: 0.4, metalness: 0.55 }))), ccsColBand(i, 0.045));
+      !nw7 && !e.neck && t.neck && n && (t.neck.add(mb(n, 0.03, 0.045, ccs323Mat("suitGrey", { color: 10132650, roughness: 0.4, metalness: 0.55 }))), ccsColBand(i, 0.045));
       if (back && t.back && M) {
         let z = M.zMid + 0.04, b = ccs323Oxygen(sc), w = new J();
         (w.position.set(0, back(z) + 0.075 * sc, z), w.add(b), t.back.add(w));
@@ -441,9 +442,9 @@
           i.ud?.uShoe3D && i.chowF && (i.ud.uShoe3D.value = 1));
       }
     }
-    if (k === "aloha") !e.neck && t.neck && n && (t.neck.add(ccs323Lei(n)), ccsColBand(i, 0.03));
+    if (k === "aloha" && !nw7) !e.neck && t.neck && n && (t.neck.add(ccs323Lei(n)), ccsColBand(i, 0.03));
     if (k === "muaythai") {
-      if (!e.head && t.head) {
+      if (!nw7 && !e.head && t.head) {
         let h = ccs327Mongkol(i, sc, 0.05, -0.02, -0.24);
         h ? t.head.add(h) : ((h = ccs323Mongkol(sc)), h.position.copy(ccs323HeadAt(i, n, 0.05, -0.02)), (h.rotation.x = -0.16), t.head.add(h));
         ccs323AddSway(h.userData.tail, i, 0.18, "x", 0.8);
