@@ -818,7 +818,7 @@ vObj = position;`,
         uGnd: { value: new Kt(0, 0, 0, 0) },
         uFlopQ: { value: new Kt(0, 0.08, 0, 0) },
         uTube356:{value:new Kt(0,0,0,0)},uTubeT356:{value:new me()},   // v356: ห่วงยาง (จุดกลางในโลก, ความแรง · ความเอียง)
-        uDeck343:{value:new me(0,0)},uSide376:{value:new Kt(-.27,1.0,-.50,1.05)},uSideB376:{value:new Kt(.085,.12,-.03,-.03)},uSeat345:{value:0},uPov:{value:0},uPovB:{value:new Kt(.50,.35,.02,.40)},uPair345:{value:0},uNasal344:{value:0},uDoze344:{value:new Kt()},uGround344:{value:new Kt(0,0,0,0)},uNap344:{value:0},uRestMix:{value:0},uRestTime:{value:0},uChin: { value: 0 },
+        uDeck343:{value:new me(0,0)},uSide376:{value:new Kt(-.27,1.0,-.50,1.05)},uSideB376:{value:new Kt(.115,.12,-.03,-.03)},uFillF376:{value:new Kt(.30,.0,-.36,-.15)},uFillH376:{value:new Kt(.32,.0,-.36,-.15)},uFillW376:{value:new Kt(.15,.15,.11,1.25)},uSeat345:{value:0},uPov:{value:0},uPovB:{value:new Kt(.50,.35,.02,.40)},uPair345:{value:0},uNasal344:{value:0},uDoze344:{value:new Kt()},uGround344:{value:new Kt(0,0,0,0)},uNap344:{value:0},uRestMix:{value:0},uRestTime:{value:0},uChin: { value: 0 },
         uHeadT: { value: { x: 0, y: 0 } },
         uGreeting: {value:0}, uArmBones:{value:[new Oe(),new Oe(),new Oe()]},
         uPawLift: { value: new Kt(0, 0, 0, 0) },
@@ -911,7 +911,7 @@ vObj = position;`,
 #ifdef FUR_SHELL
 varying float vFm, vRear;
 #endif
-uniform float uPov; uniform vec4 uPovB; uniform vec4 uEyeDrop; uniform vec3 uMuzzleInk; uniform float uRecolor, uChow, uNoseY, uNoseZ, uH, uL, uHip, uZF, uZB, uZMid, uTailZ, uTailY, uTailY1, uPat, uShoeOn, uShoeStyle, uDirt, uWet, uWetY, uShellK, uFurDen, uFurFlat; uniform vec3 uDark, uLight, uShirt, uShirt2, uShoe, uNose3, uEyeL, uEyeR; varying float vCav; uniform vec3 uWrk; varying vec3 vPosM; varying float vMouth; varying vec4 vFix; varying float vJawS; varying vec3 vN0; float ccsMI = 0.0, ccsPadM = 0.0, ccsPadW = 0.0; vec2 ccsPadD = vec2(0.0); float browShV = 0.0;
+uniform float uPov; uniform vec4 uPovB; uniform vec4 uEyeDrop; uniform vec3 uMuzzleInk; uniform float uRecolor, uChow, uNoseY, uNoseZ, uH, uL, uHip, uZF, uZB, uZMid, uTailZ, uTailY, uTailY1, uPat, uShoeOn, uShoeStyle, uDirt, uWet, uWetY, uShellK, uFurDen, uFurFlat; uniform vec3 uDark, uLight, uShirt, uShirt2, uShoe, uNose3, uEyeL, uEyeR; varying float vCav; uniform vec3 uWrk; varying vec3 vPosM; varying float vMouth; varying vec4 vFix; varying float vJawS; varying vec3 vN0; varying float vFill376; float ccsMI = 0.0, ccsPadM = 0.0, ccsPadW = 0.0; vec2 ccsPadD = vec2(0.0); float browShV = 0.0;
 uniform float uJaw; uniform vec4 uGarm, uGarmB, uGarmC; uniform vec4 uHatCut, uColN, uHbN; uniform vec3 uHatC, uLidC, uColC, uHbC; uniform float uHatHole, uBlink, uChinK, uChinF; uniform float uHatSec[16];
 vec3 ccsLidE = vec3(0.0); float ccsGarW = 0.0, ccsGarR = 0.88; vec2 ccsGarD = vec2(0.0); vec3 ccsGarS = vec3(0.0);
 uniform vec3 uBelly; uniform float uPhase, uAmp; uniform float uDeco; uniform vec4 uDecoR; uniform sampler2D uDecoTx;   // v323: จังหวะก้าว → รอยพับผ้าขยับตามการเดิน
@@ -1567,7 +1567,7 @@ vec3 ccsBumpN(vec3 sp, vec3 sn, vec2 dH, float fd) {   // v188: ผิวผ้�
           if (r > rad) discard;
           #endif
           float fz = 1.0 - smoothstep(0.16 * uL, 0.3 * uL, distance(vPosM.yz, vec2(uNoseY, uNoseZ)));   // โซนหน้า (ตา จมูก ปาก)
-          if (vPosM.y < uHip * 0.07) discard;
+          if (vPosM.y < uHip * 0.07 && vFill376 < .25) discard;
           if (vJawS > 0.15 && vN0.y > .42) discard;   // v193: ไม่มีขนบนผนังปากตอนหาว
           if (uPat > 0.5 && ccsWearM(vPosM, 0.006) > 0.5) discard;   // v188: ใต้เสื้อไม่มีขน — ส่วนที่ไม่ได้ใส่เสื้อ (หัว ขา หาง แผงคอ) ขนฟูครบเหมือนตอนไม่ใส่
           #ifndef CCS_TAIL
@@ -1608,7 +1608,7 @@ vec3 ccsBumpN(vec3 sp, vec3 sn, vec2 dH, float fd) {   // v188: ผิวผ้�
             )),
           (v.vertexShader =
             `varying vec3 vPosM;
-attribute float aEar, aMouth, aFixW, aLip; attribute vec3 aFixC; varying float vMouth; varying vec4 vFix; varying float vJawS; varying vec3 vN0; float ccsMI = 0.0, ccsPadM = 0.0, ccsPadW = 0.0; vec2 ccsPadD = vec2(0.0);
+attribute float aEar, aMouth, aFixW, aLip; attribute vec3 aFixC; varying float vMouth; varying vec4 vFix; varying float vJawS; varying vec3 vN0; varying float vFill376; float ccsMI = 0.0, ccsPadM = 0.0, ccsPadW = 0.0; vec2 ccsPadD = vec2(0.0);
 #ifdef CCS_TAIL
 attribute float aT;
 #endif
@@ -1617,7 +1617,7 @@ varying float vFm, vRear;
 #endif
 uniform vec4 uChowJowl; uniform vec4 uBodyDNA, uChowShape; uniform vec2 uChowEyes;
 mat2 napRot(float a){float s=sin(a),c=cos(a);return mat2(c,s,-s,c);}
-uniform vec4 uTube356; uniform vec2 uTubeT356; uniform float uStand350; uniform vec2 uDeck343; uniform vec4 uSide376,uSideB376; uniform float uSeat345,uPair345,uNasal344; uniform vec4 uDoze344,uGround344; uniform float uNap344,uRestMix,uRestTime;
+uniform vec4 uTube356; uniform vec2 uTubeT356; uniform float uStand350; uniform vec2 uDeck343; uniform vec4 uSide376,uSideB376,uFillF376,uFillH376,uFillW376; float ccsFl376=0.0; uniform float uSeat345,uPair345,uNasal344; uniform vec4 uDoze344,uGround344; uniform float uNap344,uRestMix,uRestTime;
 uniform vec4 uBite; uniform float uChin, uChow, uPhase, uAmp, uWag, uJaw, uHip, uZF, uZB, uZMid, uTailZ, uTailY, uTailY1, uTailPZ, uNoseY, uNoseZ, uH, uL, uHeadY, uHeadX, uHeadZ, uFrontC, uRearC, uScr, uScrPh, uGal, uFootOn, uPawF, uPuff, uFurLen, uShellK, uFurT, uHX, uTailSep; uniform vec3 uNeck, uFurVel, uTailRoot, uNose3, uEyeL, uEyeR; uniform mat4 uFootM, uArmBones[3]; uniform float uGreeting; uniform vec4 uLegA[4]; uniform float uFlop, uFlopR, uFlopF; uniform vec2 uHeadT; uniform vec4 uFlopP, uGnd, uFlopQ, uPawLift, uHindLift; varying float vGndH; uniform float uShoe3D, uMouthIn; uniform vec4 uHatCut; uniform vec3 uHatC; uniform float uHatHole; uniform float uHatSec[16]; uniform float uGlass, uMuz, uChinF;
 uniform float uGlvA, uGlvB, uGlvC, uGlvD, uShoA, uShoB, uShoC, uShoD;
 uniform float uPat, uBlink; uniform vec4 uEarA; uniform vec3 uEarC0, uEarC1;
@@ -1691,7 +1691,7 @@ vec3 ccsFoldN(vec3 n, vec4 f) { float c = cos(f.x), s = sin(f.x); return vec3(n.
             ).replace(
               "#include <begin_vertex>",
               `#include <begin_vertex>
-      vPosM = position; vGndH = 1.0; vCav = 0.0; vJawS = 0.0; vN0 = normal; vMouth = aMouth; vFix = vec4(aFixC, aFixW);
+      vPosM = position; vGndH = 1.0; vCav = 0.0; vJawS = 0.0; vFill376 = 0.0; vN0 = normal; vMouth = aMouth; vFix = vec4(aFixC, aFixW);
       { // v142: น้องอ้วนฟู — ขยายตัวออกจาก "แกนกลางลำตัว" (เส้นจากโคนหางถึงคอ) และหัวขยายจากจุดกลางหัว ไล่ต่อเนื่องกัน
         //        (ไม่ใช้ทิศ normal → ไม่มีรอยหัก/รอยพับตอนขยับ) · ขาฟูออกด้านข้าง ไม่ยืดลงพื้น · หน้าไม่มีขนชั้นนอก (เรียบร้อยแบบหมาจริง)
         vec3 hc = vec3(uHX, uNeck.y + 0.19 * uH, uNeck.z + 0.07 * uL);                       // จุดกลางหัว (v145: โมเดลหัวเอียงไปทางซ้ายนิดนึง → ใช้กึ่งกลางจริง หัวฟูกลมเท่ากันสองข้าง)
@@ -1876,7 +1876,13 @@ vec3 ccsFoldN(vec3 n, vec4 f) { float c = cos(f.x), s = sin(f.x); return vec3(n.
         // Taper neighbouring hairs at their roots so they cannot cross the sole.
         fm *= mix(1.,smoothstep(.095,.195,position.y/uHip),uChow);
         vFm = fm;
-        float fl = uShellK * uFurLen * uH * fm;
+        if (uRestMix>0. && uNap344==3.) {   // v376: นอนตะแคง ขนหลังข้อเท้าหนาขึ้น เติมช่องเว้าให้เต็ม
+          float zf376 = position.z>-.08 ? (position.x>0.?.308:.268) : (position.x>0.?-.399:-.456);
+          fm = max(fm, .62*uRestMix*smoothstep(.10,-.35,normal.z)*smoothstep(.05,-.02,position.z-zf376)*smoothstep(.035,.085,position.y)*(1.-smoothstep(.22,.32,position.y)));
+          vFill376 = uRestMix*smoothstep(-.10,-.50,normal.y)*(1.-smoothstep(.06,.11,position.y))*(position.z>-.08?smoothstep(-.085,-.125,position.z-zf376):smoothstep(-.015,-.060,position.z-zf376));   // ส้นเท้ามีขนสั้น กลืนกับขนที่เติม
+          fm = max(fm, .34*vFill376); vFm = fm;
+        }
+        float fl = uShellK * uFurLen * uH * fm; ccsFl376 = fl;
         transformed += nn * fl;
         // ขนไหวเบา ๆ: ปลายขนลู่ตามการวิ่ง + เด้งตามจังหวะก้าว + ลมโชย (ขยับน้อย ๆ ไม่ให้ขนหลุดจากตัว)
         float fw = uShellK * uShellK * uFurLen * uH * fm;
@@ -2315,6 +2321,18 @@ vec3 ccsFoldN(vec3 n, vec4 f) { float c = cos(f.x), s = sin(f.x); return vec3(n.
             mat2 wrist=napRot((lower-upper)*lw376*(1.-smoothstep(mix(.078,.045,ank376),mix(.17,.235,ank376),position.y)));
             q.yz=pivot+wrist*(q.yz-pivot);
             q.yz+=ank376*lw376*(1.-smoothstep(.05,.24,position.y))*vec2(-(front?uSideB376.x:uSideB376.y),front?uSideB376.z:uSideB376.w);nr.yz=wrist*nr.yz;
+            if(ank376>.001){   // เติมโค้งด้านหลังจากศอก/น่องไปถึงฝ่าเท้า: ดันผิวที่เว้าออกมาบนท่อโค้งมน
+              vec4 F=front?uFillF376:uFillH376; float W=front?uFillW376.x:uFillW376.y, D=uFillW376.z;
+              float tt=(F.x-q.y)/(F.x-F.y), tc=clamp(tt,0.,1.), u9=(q.x-(front?(signX>0.?.156:-.198):(signX>0.?.207:-.150))*sc.x)/W;
+              float bow=pow(tc,uFillW376.w);
+              float zb=z0*sc.z+mix(F.z,F.w,bow)+D*(1.-sqrt(max(0.,1.-min(1.,u9*u9))));
+              float sole9=smoothstep(-.25,-.65,normal.y)*(1.-smoothstep(.06,.11,position.y))*(front?smoothstep(-.075,-.130,position.z-z0):smoothstep(.0,-.055,position.z-z0))*(front?1.:1.-smoothstep(.42,1.0,abs(u9)));   // ส้นเท้าเท่านั้น แผ่นดำไม่โดนดึง
+              float bk=max(smoothstep(.10,-.35,normal.z)*smoothstep(.06,-.01,position.z-z0)*smoothstep(.035,.075,position.y),sole9)*(1.-smoothstep(.65,1.35,abs(u9)))*smoothstep(-.12,.10,tt)*(1.-smoothstep(.82,1.08,tt))*smoothstep(.30,.80,leg)*ank376*(1.-smoothstep(.15,.85,-signX*u9));   // ด้านที่หันเข้าหาอีกขาไม่เติม กันผิวแลบทะลุกัน
+              zb+=.010*sole9-ccsFl376*1.08;
+              float gap=q.z-zb, mv=.5*(gap+sqrt(gap*gap+.0009))*bk;
+              q.z-=mv; q.y-=ccsFl376*.25*bk*smoothstep(0.,.03,mv);
+              float nk=bk*smoothstep(.004,.035,mv); nr=mix(nr,normalize(vec3(u9*.9,-.30,-1.)),nk);
+            }
             pivot.x=hip*sc.y;
             mat2 shoulder=napRot(upper*leg);
             q.yz=pivot+shoulder*(q.yz-pivot);nr.yz=shoulder*nr.yz;
