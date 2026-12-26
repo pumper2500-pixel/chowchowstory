@@ -131,9 +131,9 @@
   //   + แหวกขนใต้เชือกเป็นร่อง (uHbN) → เชือกเห็นรอบหัวทุกมุม ไม่จมขน · หางมงคลห้อยจากจุดหลังหัว
   // v327: ตำแหน่งผิวหัวหลังเชเดอร์ทำหัวฟูกลม (สูตรเดียวกับ vertex shader ของตัวน้อง: พองรอบแกน + ดึงเป็นลูกบอล)
   // v328: หาจุดก่อนดัด q ที่ดัดแล้วตกที่ p พอดี — หมวกที่วางไว้บนหัวท่าปกติ (หลังดัด) จึงอยู่ที่เดิมเป๊ะ และขยับตามหัวเมื่อหัน/ก้ม
-  function ccs328Unskin(i, pos, its = 24) {
+  function ccs328Unskin(i, pos, its = 24, hood) {
     let n = pos.count, Q = new Float32Array(n * 3), A = new Je(Q, 3), v = new H(), st = new Float32Array(n).fill(1), e0 = new Float32Array(n).fill(1e9), B = new Float32Array(n * 3);
-    A.ccsNoEar = 1;
+    A.ccsNoEar = 1; A.ccsHood = hood;
     for (let k = 0; k < n; k++) ((Q[k * 3] = pos.getX(k)), (Q[k * 3 + 1] = pos.getY(k)), (Q[k * 3 + 2] = pos.getZ(k)));
     let Pz = Float32Array.from(Q);
     B.set(Q);
@@ -171,7 +171,7 @@
     o[1] *= legM + (1 - legM) * hw;
     let rv = [x - hc[0], y - hc[1], z - hc[2]], rl = Math.max(Math.hypot(...rv), 1e-4),
       chk = front * (1 - ss(0.07 * uL, 0.15 * uL, Math.abs(x - uHX))),
-      sph = hw * (1 - chk) * ss(hc[1] - 0.24 * uH, hc[1], y) * 0.65;
+      sph = P.ccsHood ? 0 : hw * (1 - chk) * ss(hc[1] - 0.24 * uH, hc[1], y) * 0.65;
     for (let c = 0; c < 3; c++) o[c] += ((rv[c] / rl) * 0.25 * uH - rv[c]) * sph;
     return out.set(x + o[0], y + o[1], z + o[2]);
   }

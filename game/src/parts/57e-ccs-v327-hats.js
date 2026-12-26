@@ -533,18 +533,20 @@
   var CCS_HAT327_FIT = {   // c = แนบหัวทุกด้าน (ระยะเหนือผิวหัว) · s = วางบนยอด (จมลงในขนเท่าไร)
     Hat_44: ["s", 0.0], Hat_45: ["s", 0.035], Hat_46: ["s", 0.03], Hat_53: ["s", 0.03], Hat_59: ["s", 0.03], 
     Hat_52: ["c", 0.03], Hat_56: ["c", 0.03], Hat_58: ["c", 0.035], Hat_51: ["c", 0.035], Hat_57: ["c", 0.05],
-    Hat_47: ["c", 0.04], Hat_49: ["c", 0.045], Hat_50: ["c", 0.04], Hat_55: ["c", 0.04], Headphones_02: ["c", -0.005],
+    Hat_47: ["c", 0.04], Hat_49: ["c", 0.045], Hat_50: ["c", 0.04], Hat_55: ["p", 0], Headphones_02: ["c", -0.005],
   };
   // ฮู้ดสัตว์ → ตัดขนในฮู้ดเว้นหน้า · หมวกอื่นใช้การวัดขอบหมวกอัตโนมัติ (ccsHatSec)
   var CCS_HAT327_HOOD = { Hat_47: 1, Hat_55: 1, Hat_49: 1, Hat_50: 1 };
   function ccsHat327(i, k, n) {
     let f = CCS_HAT327[k];
     if (!f || !i.chowF || !i.slots?.head?.userData?.b0) return null;
+    i.ccsTgHood = k === "Hat_55" ? 1 : 0;   // ฮู้ดคลุมคาง: ลิ้นไม่ห้อยทะลุผ้า
     let g = f(i, n), fit = CCS_HAT327_FIT[k], hm = fit && ccs327HeadMap(i);
     if (hm) {
-      try { fit[0] === "c" ? ccs327Conform(g, hm, 0.4 * hm.sc, fit[1] * hm.sc) : ccs327Seat(g, hm, fit[1] * hm.sc); } catch (er) { console.error("[ccs hat fit]", er); }
+      try { fit[0] === "p" ? 0 : fit[0] === "c" ? ccs327Conform(g, hm, 0.4 * hm.sc, fit[1] * hm.sc) : ccs327Seat(g, hm, fit[1] * hm.sc); } catch (er) { console.error("[ccs hat fit]", er); }
       g.userData.post && ccsSafe(g.userData.post, g, hm);   // v330: ชิ้นที่ต้องวางหลังวัดหัว (สายรัดคางหมวกอุนจิ)
     }
+    if (!hm && fit?.[0] === "p") ccsSafe(g.userData.post, g, null);
     g.traverse((o) => o.isMesh && ((o.castShadow = !0), (o.userData.noWL = 1)));
     if (CCS_HAT327_HOOD[k]) ccs327HoodCut(i);
     else if (k === "Headphones_02") (i.ud?.uHatCut && (i.ud.uHatCut.value.set(0, 1, 0, 2), (i.ud.uHatHole.value = 2)), (i.ccsHatEar = 0.6));   // หูฟังวางบนขนฟู ไม่ตัดขน

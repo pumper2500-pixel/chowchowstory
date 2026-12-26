@@ -2483,7 +2483,7 @@
     if (c) return c;
     let dm = pm.material,
       hook = dm.onBeforeCompile;
-    c = m0.clone();
+    c = m0.clone(); c.defines = { ...c.defines, CCS_ACC: 1, ...(m0.userData.noJaw ? { CCS_NOJAW: 1 } : 0) };
     let own = m0.onBeforeCompile;
     c.onBeforeCompile = (sh, r) => {
       own && own.call(m0, sh, r);
@@ -2535,7 +2535,7 @@
       }
       g.applyMatrix4(new Oe().multiplyMatrices(Ms, o.matrixWorld));
       let unS = nm === "ccsAccHoldHead" && i.poseMesh?.userData?.ccsG;   // v328: หมวกวัดไว้บนหัวที่ดัดแล้ว → ถอยกลับก่อนดัด ไม่ให้พองซ้ำ
-      if (unS) { let Q = ccs328Unskin(i, g.attributes.position); g.setAttribute("position", new Je(Q, 3)); g.userData.unE = Q.maxE; }
+      if (unS) { let Q = ccs328Unskin(i, g.attributes.position, 24, o.material.userData.noJaw); g.setAttribute("position", new Je(Q, 3)); g.userData.unE = Q.maxE; }
       g.computeBoundingSphere();
       let sp = null;
       if (o.userData.spin) {   // v328: แปลงจุดหมุน/แกนเป็นพิกัดตัวน้อง
@@ -2598,6 +2598,7 @@
     (u.uColN.value.set(ax.x, ax.y, ax.z, hw), u.uColC.value.copy(f.position));
   }
   function qk(i, e) {
+    i.ccsTgHood = 0;
     let t = i.slots;
     if (!t) return;
     t.back?.children.forEach((c) => c.name === "ccsGarm337" && c.traverse((o) => { o.isMesh && (o.geometry?.dispose(), (Array.isArray(o.material) ? o.material : [o.material]).forEach((m) => m?.dispose?.())); }));   // v337: คืนหน่วยความจำชุด 3D เดิม

@@ -123,16 +123,58 @@
     }
   }
   // ลิ้นม่วงดำแยกชิ้น — สร้างในพิกัดโมเดลดิบที่ปาก แล้วให้ shader ตัวน้องดัดตาม (ฟูหัว หันหัว อ้าปาก) เหมือนเครื่องประดับ
-  const basePurple=new ae(0x8661b2), chowYawnPurple=new ae(0x372744);
+  // v376: ผิวลิ้นจริง — ปุ่มลิ้นละเอียด ร่องกลาง ด่างน้ำเงินเทา–ม่วงอมชมพูแบบเชาเชา ชุ่มน้ำลาย (ของเดิมสีม่วงเรียบสีเดียว)
+  let ccsTgTx = null;
+  function ccsTgTex() {
+    if (ccsTgTx) return ccsTgTx;
+    const N = 256, D = new Uint8Array(N * N * 4), rn = (x, y, k) => { let q = Math.sin(x * 127.1 + y * 311.7 + k * 74.7) * 43758.5453; return q - Math.floor(q); },
+      cell = (n, k, rad) => { const P = []; for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) P.push([x + .15 + .7 * rn(x, y, k), y + .15 + .7 * rn(x, y, k + 9), .6 + .4 * rn(x, y, k + 5)]); return (u, v) => { let X = u * n, Y = v * n, cx = Math.floor(X), cy = Math.floor(Y), b = 0; for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) { let gx = cx + i, gy = cy + j, q = P[((gy % n + n) % n) * n + (gx % n + n) % n], dx = X - q[0] - (gx - (gx % n + n) % n), dy = Y - q[1] - (gy - (gy % n + n) % n), d = 1 - (dx * dx + dy * dy) / (rad * rad * q[2]); d > b && (b = d); } return Math.sqrt(b); }; },
+      val = (n, k) => (u, v) => { let X = u * n, Y = v * n, a = Math.floor(X), b = Math.floor(Y), s = X - a, t = Y - b; s = s * s * (3 - 2 * s); t = t * t * (3 - 2 * t); let g = (i, j) => rn((a + i) % n, (b + j) % n, k); return (g(0, 0) * (1 - s) + g(1, 0) * s) * (1 - t) + (g(0, 1) * (1 - s) + g(1, 1) * s) * t; },
+      fil = cell(22, 1, .72), fun = cell(5, 2, .20), v1 = val(4, 3), v2 = val(9, 4), v3 = val(21, 6), w1 = val(3, 7), w2 = val(7, 8);
+    for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { let u = x / N, v = y / N, o = (y * N + x) * 4; D[o] = 255 * fil(u, v); D[o + 1] = 255 * (v1(u, v) * .55 + v2(u, v) * .30 + v3(u, v) * .15); D[o + 2] = 255 * fun(u, v); D[o + 3] = 255 * (w1(u, v) * .65 + w2(u, v) * .35); }
+    const t = new Hs(D, N, N); t.wrapS = t.wrapT = gn; t.magFilter = 1006; t.minFilter = 1008; t.generateMipmaps = !0; t.anisotropy = 8; t.needsUpdate = !0;
+    return (ccsTgTx = t);
+  }
+  function ccsTgMat() {
+    const m = new Kn({ color: 0xffffff, roughness: .46, metalness: 0, side: 2, clearcoat: .22, clearcoatRoughness: .34, envMapIntensity: .6, specularIntensity: .6 });
+    m.onBeforeCompile = (sh) => {
+      sh.uniforms.uTgT = { value: ccsTgTex() };
+      sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nattribute vec4 aTg; varying vec4 vTg;").replace("#include <uv_vertex>", "#include <uv_vertex>\nvTg = aTg;");
+      sh.fragmentShader = sh.fragmentShader.replace("#include <common>", "#include <common>\nuniform sampler2D uTgT; varying vec4 vTg; float tgH, tgTop, tgWet;")
+        .replace("#include <color_fragment>", `#include <color_fragment>
+        { // vTg: ข้าง (หดตามปลาย), ยาว 0–1, มุมรอบหน้าตัด, บน/ล่าง
+          vec2 p = vec2(vTg.x, vTg.y * 4.6); float e = abs(vTg.z), f = vTg.y;
+          vec4 A = texture2D(uTgT, p * 1.05), B = texture2D(uTgT, p.yx * 2.3 + .37), M = texture2D(uTgT, p * .115 + .21), M2 = texture2D(uTgT, p.yx * .16 + .63);
+          tgTop = smoothstep(-.10, .30, vTg.w);
+          float mid = exp(-pow(vTg.x * 11., 2.)) * smoothstep(1., .82, f), pap = A.r * .55 + B.r * .45, fung = A.b * smoothstep(.12, .3, abs(vTg.x)) * smoothstep(.40, .62, M2.g + .25 * (B.g - .5)) * .8;
+          vec3 c = mix(vec3(.092, .086, .140), vec3(.215, .142, .190), smoothstep(.28, .74, M.g) * .72);
+          c = mix(c, vec3(.040, .042, .082), smoothstep(.50, .74, M2.a) * .62);                     // ด่างน้ำเงินหมึก
+          c = mix(c, vec3(.285, .176, .232), smoothstep(.72, 1., e) * .42 + smoothstep(.86, 1., f) * .22);   // ขอบบาง เลือดฝาด
+          c *= (.80 + .30 * pap) * (.90 + .2 * A.g); c = mix(c, vec3(.285, .180, .225), fung * .38);
+          c *= 1. - .46 * mid; c *= mix(.20, 1., smoothstep(.10, .52, f));
+          vec3 un = mix(vec3(.205, .122, .165), vec3(.105, .088, .145), exp(-pow((abs(vTg.x) - .32 - .30 * (M2.a - .5) - .07 * sin(f * 9.)) * 8., 2.)) * .45 * smoothstep(1., .75, f)); un *= .86 + .28 * A.g; un = mix(un, un * 1.18, exp(-pow(vTg.x * 9., 2.)));
+          diffuseColor.rgb *= mix(un, c, tgTop);
+          tgH = (pap * .72 + fung * .9) * tgTop + A.g * .3; tgWet = smoothstep(.40, .66, M2.g) * .8 + mid * .3;
+        }`)
+        .replace("#include <roughnessmap_fragment>", "#include <roughnessmap_fragment>\nroughnessFactor = mix(.62, .40, clamp(tgWet, 0., 1.)) + .06 * tgH * tgTop;")
+        .replace("#include <normal_fragment_maps>", `#include <normal_fragment_maps>
+        { vec3 sx = dFdx(vViewPosition), sy = dFdy(vViewPosition); vec3 R1 = cross(sy, normal), R2 = cross(normal, sx); float dt = dot(sx, R1);
+          float k = .00060 * (1. - smoothstep(.10, .34, max(fwidth(vTg.x), fwidth(vTg.y * 4.6)) * 22.)); vec3 g = sign(dt) * (dFdx(tgH) * R1 + dFdy(tgH) * R2) * k; normal = normalize(abs(dt) * normal - g); }`);
+    };
+    m.customProgramCacheKey = () => "ccsTg376d"; m.name = "ccsTongue";
+    return m;
+  }
+  const ccsTgSec = (ca, sa, h, tq) => sa > 0 ? h * (Math.pow(sa, .72) - .62 * Math.exp(-46 * ca * ca) * tq * sa - .20 * (1 - ca * ca) * tq * sa) : h * (sa * .92 - .20 * Math.exp(-60 * ca * ca) * -sa);   // หน้าตัดลิ้น: หลังลิ้นโค้งมีร่องกลาง ใต้ลิ้นมีสันเอ็น
   function ccsTongue(i, out, droop, side, curl, zq, reach=0) {
     const lift = reach;
+    if (i.ccsTgHood && droop > 0) (droop = .12), (out = Math.min(out, .3));
     let pm = i.poseMesh,
       T = i.ccsTg;
     if (!i.chowF || !pm?.material?.onBeforeCompile || typeof ccsAccMat != "function") return;
     if (!T) {
       if (out < 0.02) return;
-      let NU = 22,
-        NV = 14,
+      let NU = 40,
+        NV = 28,
         g = new qe(),
         pos = new Float32Array((NU * NV + 1) * 3),
         ix = [];
@@ -144,9 +186,10 @@
         }
       for (let v = 0; v < NV; v++) ix.push((NU - 1) * NV + v, (NU - 1) * NV + ((v + 1) % NV), NU * NV);
       (g.setAttribute("position", new Je(pos, 3)), g.setAttribute("normal", new Je(new Float32Array(pos.length), 3)), g.setIndex(ix));
-      ccsTgM ?? (ccsTgM = new X({ color: 3880038, roughness: 0.5, metalness: 0, side: 2 }));   // v192: ม่วงอมน้ำเงินเข้มแบบลิ้นเชาเชาจริง
+      { const q = new Float32Array((NU * NV + 1) * 4); for (let u = 0; u < NU; u++) { const f = 1 - Math.pow(1 - u / (NU - 1), 1.55), tq = f > .8 ? Math.sqrt(Math.max(0, 1 - ((f - .8) / .2) ** 2)) : 1; for (let v = 0; v < NV; v++) { const a = v / NV * Math.PI * 2, c9 = Math.cos(a), o = (u * NV + v) * 4; q[o] = c9 * tq; q[o + 1] = f; q[o + 2] = c9; q[o + 3] = Math.sin(a); } } q[NU * NV * 4 + 1] = 1; g.setAttribute("aTg", new Je(q, 4)); }
+      ccsTgM ?? (ccsTgM = ccsTgMat());
       const tongueMat=ccsAccMat(ccsTgM,pm);
-      tongueMat.defines={...tongueMat.defines,CCS_SOFT_TONGUE:1};
+      tongueMat.defines={...tongueMat.defines,CCS_SOFT_TONGUE:1};delete tongueMat.defines.CCS_ACC;
       let m = new R(g, tongueMat),
         M = i.M,
         fe = i.faceI?.e;
@@ -157,18 +200,16 @@
     let k = [out, droop, side, curl, zq ?? -1,reach,lift].map((v) => Math.round(v * 150)).join();
     if (!T.m.visible || k === T.k) return;
     T.k = k;
-    // Per-rig material. Preserve the original colour for panting, licking and resting.
-    T.m.material.color.setHex(3880038).lerp(basePurple,reach).lerp(chowYawnPurple,lift);
-    T.m.material.emissive.setHex(0x512578);
-    T.m.material.emissiveIntensity=0;
-    T.m.material.roughness=.5-.11*reach;
+    T.m.material.color.setScalar(1 - .22 * lift);   // หาว: ลิ้นอยู่ในเงาปาก
     let A = T.g.attributes.position.array,
       L = T.L,
       NU = T.NU,
       NV = T.NV,
-      len = L * (0.11 + 0.085 * out + .079*reach),
+      hang = Math.max(0, Math.min(1, droop / .7)) * (1 - reach),   // ห้อย (หอบ)
+      lip = zq ?? (droop < 0 ? 0.17 : 0.09), l0 = 0.11 + 0.085 * out + .079*reach,
+      len = L * (Math.min(l0, lip) + .7 * Math.max(0, l0 - lip)),   // v376: ส่วนที่พ้นปากสั้นกว่าลิ้นเดิม 30% (โคนลิ้นในปากยังลึกเท่าเดิม)
       ds = len / (NU - 1),
-      zl = T.z0 + (zq ?? (droop < 0 ? 0.17 : 0.09)) * L,
+      zl = T.z0 + lip * L,
       kb = ds / (0.0223 * L),
       x = T.x0,
       y = T.y0,
@@ -195,15 +236,16 @@
         Y1 = dz * X0 - dx * X2,
         Y2 = dx * X1 - dy * X0,
         tq = sA > len - RT ? Math.sqrt(Math.max(0, 1 - ((sA - (len - RT)) / RT) ** 2)) : 1,
-        w = W * (0.88 + 0.14 * f) * Math.max(0.02, tq),
-        h = (.0105+.003*reach) * L * (1 - 0.3 * f) * Math.max(0.3, Math.sqrt(tq));
+        w = W * (0.86 + 0.20 * f * f * (3 - 2 * f)) * Math.max(0.02, tq),
+        h = (.0122+.0016*reach) * L * (1 - 0.34 * f) * Math.max(0.12, Math.pow(tq, .62)), rip = Math.sin(f * 19 + 1.3) * .6 + Math.sin(f * 37) * .4;
       for (let v = 0; v < NV; v++) {
         let a = (v / NV) * Math.PI * 2,
           ca = Math.cos(a),
           sa = Math.sin(a),
-          cup = sa > 0 ? -0.5 * h * (1 - ca * ca) * tq : 0,   // ร่องกลางลิ้นด้านบน
+          pw = w * ca * (1 + .022 * rip * ca * ca * f),
+          ph9 = ccsTgSec(ca, sa, h, tq) + h * ca * ca * ca * ca * (.42 * f + .22 * rip * f),   // ขอบงอนขึ้นเป็นช้อน มีรอยหยักนุ่มไม่เท่ากัน
           o = (u * NV + v) * 3;
-        ((A[o] = x + X0 * w * ca + Y0 * (h * sa + cup)), (A[o + 1] = y + X1 * w * ca + Y1 * (h * sa + cup)), (A[o + 2] = z + X2 * w * ca + Y2 * (h * sa + cup)));
+        ((A[o] = x + X0 * pw + Y0 * ph9), (A[o + 1] = y + X1 * pw + Y1 * ph9), (A[o + 2] = z + X2 * pw + Y2 * ph9));
       }
       // Lift the middle away from the lower jaw, then let the rounded tip fall over the lip.
       if(reach>0){
@@ -214,10 +256,10 @@
       if(lift>0){
         const bend=chowEase(.55,1,f), theta=1.24*bend,
           cy=T.y0+L*(.031*Math.sin(Math.PI*f)-.024*bend),
-          cz=T.z0+L*(.226*f-.022*bend);
+          cz=T.z0+L*(.185*f-.018*bend);
         for(let v=0;v<NV;v++){
           const j=(u*NV+v)*3, angle=2*Math.PI*v/NV, c=Math.cos(angle), b=Math.sin(angle),
-            height=h*.65*(b-.23*Math.max(0,b)*Math.exp(-10*c*c)*tq);
+            height=.72*ccsTgSec(c,b,h,tq)+.2*h*c*c*c*c*f;
           A[j]+=lift*(T.x0+.72*w*c-A[j]);
           A[j+1]+=lift*(cy+height*Math.cos(theta)-A[j+1]);
           A[j+2]+=lift*(cz+height*Math.sin(theta)-A[j+2]);
@@ -227,14 +269,14 @@
         let dsu = (fu(u + 1) - f) * len,
           kbu = dsu / (0.0223 * L);
         ((x += dx * dsu), (y += dy * dsu), (z += dz * dsu));
-        if (z > zl) ((ph = Math.min(2.5, Math.max(droop < 0 ? -2.45 : -2.1, ph + droop * 0.16 * kbu + (f > 0.55 ? curl * 0.3 * kbu : 0)))), (ps += side * 0.2 * kbu));   // งอขึ้นไปแนบจมูก (เลีย) / ห้อยลง (หอบ)
+        if (z > zl) ((ph = Math.min(2.5, Math.max(droop < 0 ? -2.45 : -2.1, ph + droop * (droop > 0 ? .16 + .15 * hang : .16) * kbu + (f > 0.55 ? curl * 0.3 * kbu : 0)))), (ps += side * 0.2 * kbu));   // งอขึ้นไปแนบจมูก (เลีย) / ห้อยลง (หอบ)
       }
     }
     let o = NU * NV * 3;
     ((A[o] = x + dx * ds * 0.05), (A[o + 1] = y + dy * ds * 0.05 - .005*L*reach), (A[o + 2] = z + dz * ds * 0.05));
     A[o]+=lift*(T.x0-A[o]);
     A[o+1]+=lift*(T.y0-.025*L-A[o+1]);
-    A[o+2]+=lift*(T.z0+.204*L-A[o+2]);
+    A[o+2]+=lift*(T.z0+.167*L-A[o+2]);
     ((T.g.attributes.position.needsUpdate = !0), T.g.computeVertexNormals());
   }
   // ก่อนผสมท่า: ปรับเป้าหมายของช่องท่าทาง

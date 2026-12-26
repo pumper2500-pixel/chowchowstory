@@ -1217,7 +1217,7 @@ vec3 ccsBumpN(vec3 sp, vec3 sn, vec2 dH, float fd) {   // v188: ผิวผ้�
           tgw *= 1.0 - gro;
         }
         tgw = max(tgw, vMouth * (1.0 - clz));   // v152: ลิ้น/ฟัน/เหงือก (ชิ้นในปากทั้งหมด) ม่วงอมดำทั้งหมด
-        diffuseColor.rgb = mix(base, vec3(0.03, 0.02, 0.045) * (0.7 + 0.3 * l), tgw);   // ลิ้นม่วงอมดำทั้งลิ้น
+        diffuseColor.rgb = mix(base, vec3(0.034, 0.024, 0.040) * (0.7 + 0.5 * l), tgw);   // ลิ้นม่วงอมดำทั้งลิ้น
         float wall = clamp(vJawS*1.38,0.0,1.0)*(1.0-chinExterior)*(1.0-uChinF*(1.0-smoothstep(.06,.25,uJaw)));
         diffuseColor.rgb = mix(diffuseColor.rgb,vec3(.066,.03,.047),wall);
         // Feather the outer commissures of an open yawn; preserve the recessed mouth.
@@ -1685,10 +1685,18 @@ vec3 ccsFoldN(vec3 n, vec4 f) { float c = cos(f.x), s = sin(f.x); return vec3(n.
           vec3 rv = position - hc; float rl = max(length(rv), 1e-4);
           float chk = front * (1.0 - smoothstep(0.07 * uL, 0.15 * uL, abs(position.x - uHX)));   // ปาก/จมูก (กลางหน้า) ไม่ดึง · แก้มดึงให้กลม
           float sph = hw * (1.0 - chk) * smoothstep(hc.y - 0.24 * uH, hc.y, position.y) * 0.65;
+          #ifdef CCS_NOJAW
+          sph = 0.0;   // ฮู้ดทรงคงตัว (คู่กับ ccsHood ใน ccs327Skin)
+          #endif
           off += (rv / rl * 0.25 * uH - rv) * sph;
           off += (rv / rl * 0.028 * uH + normal * 0.018 * uH) * aEar;   // v157: หูจมในขนมากขึ้น
         }
-        if (uEyeL.y > -5.0) { // v152: หน้าย่น — คิ้วหนาเป็นก้อนเหนือตา (ตาลึก) + แก้มย้อยเป็นก้อนข้างปาก
+        #ifdef CCS_NOJAW
+        if (false)
+        #else
+        if (uEyeL.y > -5.0)
+        #endif
+        { // v152: หน้าย่น — คิ้วหนาเป็นก้อนเหนือตา (ตาลึก) + แก้มย้อยเป็นก้อนข้างปาก
           // v156: คิ้วเป็นแนวโค้ง (ปลายด้านในสูง กลางโค้งลง ปลายนอกยกนิด ๆ) แทนก้อนตรง ๆ
           float bw = 0.0;
           for (int e = 0; e < 2; e++) {
@@ -1744,6 +1752,7 @@ vec3 ccsFoldN(vec3 n, vec4 f) { float c = cos(f.x), s = sin(f.x); return vec3(n.
         }
         // Raise the torso gradually from a fixed paw plane. Keep head proportions.
         off.y += uBodyDNA.z * smoothstep(.045*uH,.43*uH,position.y);
+        #ifndef CCS_NOJAW
         // Rest-space face controls precede fur extrusion and jaw animation.
         if (position.z > .12 && position.y > .49 && (uChowShape.z != 0.0 || uChowEyes.x > 0.0 || uBodyDNA.y != 0.0)) {
           vec3 pt = position;
@@ -1760,6 +1769,7 @@ vec3 ccsFoldN(vec3 n, vec4 f) { float c = cos(f.x), s = sin(f.x); return vec3(n.
             off.z += uChowEyes.y*eye;
           }
         }
+        #endif
         transformed += off * uChow;
         // Move only the nose and blend into the muzzle before head rotation.
         vec3 nd344=position-uNose3;
@@ -1898,6 +1908,9 @@ vec3 ccsFoldN(vec3 n, vec4 f) { float c = cos(f.x), s = sin(f.x); return vec3(n.
         #ifdef CCS_SOFT_TONGUE
           jw = (.81 - .29*smoothstep(1.0,1.65,uJaw)) * uChow;
         #endif
+        #ifdef CCS_NOJAW
+        jw = 0.0;   // v376: ฮู้ดทรงคงตัว ติดกับหัว ไม่บิดตามขากรรไกร
+        #endif
         #ifndef CCS_CARRY
         if (uBite.z > .001) jw = aMouth > .5 ? 1.0 - aLip : jw * (1.0 - aLip);   // v351: คาบของ — ริมฝีปากบนอยู่กับหัว อ้าแต่คางล่าง
         #endif
@@ -1906,6 +1919,9 @@ vec3 ccsFoldN(vec3 n, vec4 f) { float c = cos(f.x), s = sin(f.x); return vec3(n.
           vec3 mqV = position - uNose3;
           float lb = (1.0 - smoothstep(0.05 * uL, 0.085 * uL, abs(mqV.x))) * (1.0-smoothstep(-0.13*uH,-0.105*uH,mqV.y)) * smoothstep(-0.26 * uH, -0.2 * uH, mqV.y) * smoothstep(-0.26 * uL, -0.18 * uL, mqV.z);
           float clV = (1.0 - smoothstep(0.04, 0.3, uJaw)) * lb;
+          #ifdef CCS_ACC
+          clV = 0.0;   // v376: หมวก/ของแต่งตัวที่คลุมคางไม่หดตามริมฝีปาก (ขอบฮู้ดเคยหักเป็นมุม)
+          #endif
           transformed += vec3(0.0, 0.03 * uH, -0.075 * uL) * clV * (1.0 + 0.6 * uMuz);
           float cf = 0.0 * uChinF;   // v210: เลิกปรับรูปทรงปากปิด (กลับเป็นรูปทรงหน้า v205) — แก้แค่สีริมปากล่างเป็นขน
           if (cf > 0.001) {   // v206: ท่าปกติปากปิดสนิท — ริมปากล่างหดเข้าใต้แก้มย้อย · แก้มย้อยห้อยลงคลุมโค้งมน · คางยกขึ้นมาชน (ขอบโค้งธรรมชาติ ไม่เป็นเส้นตรง)
@@ -4285,6 +4301,7 @@ function L7(i, e, t) {
     ccsAnimPost(n, a, l, c, e, t);   // v190
     if(n.chowF && a.want==="yawn"&&!n.ccsCarryM&&!n.ccsTgDbg)s.uJaw.value=c.jaw;
     if (n.chowF && s.uJaw) {   // v208: ขยับปากนุ่มนวล — สปริงหน่วงพอดี (ค่อย ๆ เริ่ม ค่อย ๆ หยุด ไม่กระตุก)
+      n.ccsTgHood && (s.uJaw.value = Math.min(1.15, s.uJaw.value));   // ใส่ฮู้ดคลุมคาง: อ้าปากพอดีในฮู้ด
       let tg = s.uJaw.value, x = n.ccsJwO ?? tg, v = n.ccsJwV ?? 0, w = n.ccsCarryM || gp(n) === "bark" ? 22 : a.want==="yawn"?19:13, dt = Math.min(e, 0.05);
       // v214: สูตรสปริงแบบแม่นยำ (เดิมคำนวณทีละก้าว ตอนเฟรมช้า เช่นมือถือ 20–30 fps ค่ากระโดดเกินแล้วแกว่ง → ปากกระตุก/ของที่คาบงอกระพริบ)
       let y0 = x - tg, ka = (v + w * y0) * dt, ex = Math.exp(-w * dt);
