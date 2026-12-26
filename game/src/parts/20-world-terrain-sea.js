@@ -1,3 +1,14 @@
+  var REF = { on: !1, fish: [], rays: [], clown: [], u: { uCaT: { value: null }, uFt: { value: 0 }, uSf: { value: -.12 } } };
+  // แนวปะการัง: x, ระยะจากชายฝั่ง, รัศมี, ความหนาแน่น, ฝูงปลา · แนวใหญ่ 7 แนว หย่อมเล็ก 14 หย่อม เลี่ยงแนวสะพานกลางหาด
+  var REF_SPOT = [
+    [-30, 32, 14, 9, [0, 3, 6]], [27, 37, 13, 8, [1, 2, 0]], [-70, 38, 15, 8, [4, 0]], [66, 42, 14, 8, [5, 3]], [-8, 50, 11, 6, [2, 6]], [-112, 34, 12, 6, [1, 5]], [104, 32, 11, 6, [0, 4]],
+    [-18, 19, 4.5, 2], [13, 23, 4, 2], [-50, 21, 5, 2, [3]], [47, 23, 4, 2, [6]], [-88, 52, 6, 2], [86, 56, 6, 2], [-46, 54, 5, 2], [42, 58, 5, 2], [12, 60, 4, 1], [-130, 46, 5, 2], [128, 48, 5, 2], [-92, 22, 4, 1], [90, 20, 4, 1], [-22, 60, 4, 1],
+  ];
+  // แสงใต้น้ำ: เส้นแสงสองชั้นเลื่อนสวนกัน สีแดงจางตามความลึก (ใช้ร่วมกันทุกอย่างที่อยู่ใต้น้ำ)
+  var REF_GL = `
+uniform sampler2D uCaT;uniform float uFt,uSf,uCaustK;
+float refCa(vec2 p){float a=texture2D(uCaT,p*.118+vec2(uFt*.0105,uFt*.0070)).r,b=texture2D(uCaT,mat2(.80,.60,-.60,.80)*p*.151+vec2(-uFt*.0090,uFt*.0115)).r;float m=min(a,b);return m*1.25+a*b*.9;}
+vec3 refSea(vec3 c,vec3 w,float up){float d=max(0.,uSf-w.y);float k=refCa(w.xz+vec2(d*.35,d*.2));c*=mix(1.,.86+1.10*k,uCaustK*smoothstep(.05,.5,d)*up*exp(-d*.10));return c*exp(-vec3(.150,.022,.016)*d);}`;
   var Rt = 72,
     Ph = -0.12;
   function Lc(i) {
@@ -175,7 +186,7 @@ vec4 ripS(vec2 xz){
       uSeaDir: ccsSeaHeading, uTravel:ccsWindTravel,
       uTide:clubTide, uSwellSizes: { value: ccsSwellBank.values },
       uShoreK: { value: ccsOceanWaves[0][0]/(2*Math.PI) },
-      uSwPh: { value: 0 },
+      uSwPh: { value: 0 }, uCaT: REF.u.uCaT, uFt: REF.u.uFt,
       uRipT: { value: ccsRipGet().tex },
       uRipC: { value: ccsRip.c },
     };
@@ -421,7 +432,7 @@ vec4 ripS(vec2 xz){
   uniform float uBandGain[${ccsOceanWaves.length}];
   uniform vec3 uContact;
   uniform float uTide, uSwellSizes[64];
-  uniform float uShoreK, uSwPh;
+  uniform float uShoreK, uSwPh, uFt; uniform sampler2D uCaT;
   // Parametric cross-section. The crest overtakes its foot, tips down and spreads.
   vec4 shoreRoll(vec2 p){
     float d=p.y-${Rt.toFixed(1)};
@@ -724,15 +735,8 @@ vec4 ripS(vec2 xz){
           // แสงระยิบบนพื้นทราย (caustics) แบบเส้นใยบาง ๆ สว่างไม่เท่ากัน ขยับตามผิวคลื่น
           float caustic = 0.0;
           if (uLowQ < .5) {
-            vec2 cp = mod((bp*.21 + N.xz*.35)*6.2831853, 6.2831853) - 250.0;
-            vec2 ci = cp; float cc = 1.0;
-            for (int n = 0; n < 4; n++) {
-              float tt = uT*.42*(1.0 - 3.5/float(n+1));
-              ci = cp + vec2(cos(tt-ci.x)+sin(tt+ci.y), sin(tt-ci.y)+cos(tt+ci.x));
-              cc += 1.0/length(vec2(cp.x/(sin(ci.x+tt)/.005), cp.y/(cos(ci.y+tt)/.005)));
-            }
-            cc = 1.17 - pow(cc/4.0, 1.4);
-            caustic = pow(abs(cc), 8.0) * (.55 + .9*vn(bp*.27+uT*.05));
+            vec2 cq = bp + N.xz*.5; float c1 = texture2D(uCaT,cq*.118+vec2(uFt*.0105,uFt*.0070)).r, c2 = texture2D(uCaT,mat2(.80,.60,-.60,.80)*cq*.151+vec2(-uFt*.0090,uFt*.0115)).r;
+            caustic = min(c1,c2)*1.2;
           }
           bed *= .9 + caustic*1.1*exp(-bdepth*.17)*nearF*sunVis*mix(1.0,.55,rocky);
           vec3 down = sunCol*(.28+.72*max(uSun.y,.1))*sunVis + skyAmb*.75;
@@ -891,7 +895,8 @@ vec4 ripS(vec2 xz){
           color+=(uFog*.5+.12)*rainHit*.55+uFog*rainLit*(rainLit>0.?.34:.20);
           float path = depth / max(.48,abs(V.y));
           float body = 1.0 - exp(-path * mix(.34,.85,uNight));
-          float opacity = mix(.09,.65,body);
+          float clear376 = (1.-smoothstep(16.,62.,distanceToEye))*sunVis*(1.-.7*storm)*smoothstep(3.,9.,d);   // v376: ใกล้กล้องน้ำใสขึ้น เห็นปะการังชัด
+          float opacity = mix(.09,mix(.65,.33,clear376),body);
           opacity = mix(opacity,1.0,deepMix);
           opacity = max(opacity,fresnel*.60);
           opacity = max(opacity, sheet.x*swashWeight*.29);
@@ -899,8 +904,8 @@ vec4 ripS(vec2 xz){
           opacity=max(opacity,.89*smoothstep(.03,.55,vRoll.y));
           {   // v350: น้ำตื้นใสอมเขียวฟ้า ไล่เป็นเทอร์ควอยซ์ก่อนถึงน้ำลึก (เดิมเป็นเทาอมทราย)
             float aqua=smoothstep(1.2,9.,d)*(1.-smoothstep(26.,60.,d))*(1.-.40*graze)*sunVis;
-            color=mix(color,vec3(.055,.50,.47)*(.55+.55*down),aqua*.46);
-            opacity=max(opacity,aqua*.52);
+            color=mix(color,vec3(.055,.50,.47)*(.55+.55*down),aqua*mix(.46,.26,clear376));
+            opacity=max(opacity,aqua*mix(.52,.21,clear376));
           }
           color=mix(color,vec3(.012,.24,.205)*mix(1.,.11,uNight),.54*vRoll.y*(1.-foam));
           // v350: ฟองรับแสงจริง — เย็นอมส้มชมพู กลางคืนสว่างตามข้างขึ้นข้างแรม มีเนื้อฟองหนาบาง
@@ -992,10 +997,10 @@ vec4 ripS(vec2 xz){
     const bedMat = new bt({ vertexColors: true });
     // v271: ปื้นหญ้าทะเล/หินและแสงระยิบ (caustics) วาดบนพื้นทรายจริงใต้น้ำ — อยู่บนพื้น ไม่ลอยเป็นคราบบนผิวน้ำ
     bedMat.onBeforeCompile = (shader) => {
-      Object.assign(shader.uniforms, { uT: uniforms.uT, uCoast: { value: ccsCoast.tex }, uCoastBox: { value: ccsCoast.box }, uCaustK: ccsBedCaustK });
+      Object.assign(shader.uniforms, { uT: uniforms.uT, uCoast: { value: ccsCoast.tex }, uCoastBox: { value: ccsCoast.box }, ...REF.u, uCaustK: ccsBedCaustK, uReef: { value: REF_SPOT.slice(0, 7).map((q) => new H(q[0], Rt + q[1], q[2])) } }); refTex();
       shader.vertexShader = "varying vec3 bedP;\n" + shader.vertexShader.replace("#include <begin_vertex>", "#include <begin_vertex>\nbedP=(modelMatrix*vec4(position,1.)).xyz;");
       shader.fragmentShader = `varying vec3 bedP;
-        uniform float uT, uCaustK; uniform sampler2D uCoast; uniform vec4 uCoastBox;
+        uniform float uT; uniform sampler2D uCoast; uniform vec4 uCoastBox; uniform vec3 uReef[7];${REF_GL}
         float bh(vec2 p){ return fract(sin(dot(p, vec2(127.1,311.7)))*43758.5453); }
         float bn(vec2 p){ vec2 i=floor(p), f=fract(p); vec2 u=f*f*(3.0-2.0*f);
           return mix(mix(bh(i),bh(i+vec2(1,0)),u.x), mix(bh(i+vec2(0,1)),bh(i+vec2(1,1)),u.x), u.y); }
@@ -1004,20 +1009,15 @@ vec4 ripS(vec2 xz){
           float bd = bp.y - ${Rt.toFixed(1)};
           float under = smoothstep(.6, 3.5, bd);
           vec4 cb = texture2D(uCoast, (bp-uCoastBox.xy)/uCoastBox.zw);
-          float rocky = 0.0;   // v271: ไม่มีปื้นเข้มบนพื้นแล้ว (มีแนวปะการังจริงแทน)
-          // ร่องทรายเป็นริ้วคลื่นใต้น้ำ
-          diffuseColor.rgb *= 1.0 - .07*under*(1.0-rocky)*smoothstep(.3,.7,bn(vec2(bp.x*.9+bp.y*.25, bp.y*2.4)));
-          // caustics: เส้นแสงบาง ๆ ขยับตามคลื่น ยิ่งลึกยิ่งจาง
-          vec2 cp = mod(bp*.21*6.2831853, 6.2831853) - 250.0;
-          vec2 ci = cp; float cc = 1.0;
-          for (int n = 0; n < 4; n++) {
-            float tt = uT*.42*(1.0 - 3.5/float(n+1));
-            ci = cp + vec2(cos(tt-ci.x)+sin(tt+ci.y), sin(tt-ci.y)+cos(tt+ci.x));
-            cc += 1.0/length(vec2(cp.x/(sin(ci.x+tt)/.005), cp.y/(cos(ci.y+tt)/.005)));
-          }
-          cc = 1.17 - pow(cc/4.0, 1.4);
-          float caustic = pow(abs(cc), 8.0)*(.55+.9*bn(bp*.27+uT*.05));
-          diffuseColor.rgb *= 1.0 + caustic*1.2*under*uCaustK*exp(bedP.y*.17)*mix(1.0,.5,rocky);`);
+          // v376: ริ้วทรายโค้งตามคลื่น เศษปะการังรอบแนวหิน และเส้นแสงใต้น้ำชุดเดียวกับปะการัง
+          vec4 rt1=texture2D(uCaT,bp*.071),rt2=texture2D(uCaT,bp*.43);
+          float rk=0.; for(int k=0;k<7;k++){vec3 q=uReef[k];rk=max(rk,1.-smoothstep(.35,1.05,length((bp-q.xy)*vec2(1.,1.22))/q.z));}
+          rk=smoothstep(.34,.78,rk*.72+.30*bn(bp*.55+9.)+.18*bn(bp*1.7)+.06*rt1.a)*smoothstep(8.,13.,bd);
+          float rw=bp.y*3.1+bp.x*.42+2.6*bn(bp*.34)+1.1*bn(bp*.9); float rip9=.5+.5*sin(rw*2.4); float fd9=1.-smoothstep(.12,.55,fwidth(rw*2.4)*.5);
+          vec3 rub=mix(vec3(.50,.43,.36),vec3(.92,.88,.80),smoothstep(.50,.92,texture2D(uCaT,bp*1.31).a)); rub=mix(rub,vec3(.60,.40,.42),smoothstep(.70,.95,texture2D(uCaT,bp*.91+.4).a)*.35); rub*=.70+.42*rt2.a;
+          diffuseColor.rgb=mix(diffuseColor.rgb*(1.-.13*under*(1.-rip9*rip9)*fd9),rub*.92,rk*.66*under);
+          diffuseColor.rgb*=mix(1.,.90+.20*bn(bp*.13),under);
+          diffuseColor.rgb=refSea(diffuseColor.rgb,bedP,1.);`);
       ccsSandOnCompile(shader);   // v325: เม็ดทราย ริ้วคลื่นทราย ทรายเปียกใกล้น้ำ
     };
     const seabed = new R(floor,bedMat);

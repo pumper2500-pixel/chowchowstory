@@ -20,38 +20,8 @@
   // ของอยู่ตรงหน้าปากพอดี: ระยะจากกลางตัว 0.5–1.7 ม. และอยู่ในมุมด้านหน้า
   const mnReach = (a, g) => { const d = Math.hypot(g.x - a.root.position.x, g.z - a.root.position.z); return d < 1.7 && (d < .9 || Math.abs(mnWrap(Math.atan2(g.x - a.root.position.x, g.z - a.root.position.z) - a.yaw)) < .6); };
 
-  function manateeGrass() {
-    const geometry = new qe(), vertices = [], indices = [], colors = [];
-    for (let leaf = 0; leaf < 13; leaf++) {
-      const angle = leaf * 2.39996, length = .40 + .55 * Math.sin(leaf * 2.7) ** 2;
-      for (let j = 0; j <= 7; j++) {
-        const t = j / 7, twist = angle + .56 * t, r = .04 + (.13 + .19 * Math.cos(angle) ** 2) * t * t;
-        const width = .045 * (.65 + .35 * Math.sin(Math.PI * t)) * (1 - t ** 5);
-        for (const side of [-1, 1]) {
-          vertices.push(r * Math.cos(angle) + side * width * Math.sin(twist), length * t, r * Math.sin(angle) - side * width * Math.cos(twist));
-          colors.push(.045 + .14 * t, .14 + .29 * t + .045 * Math.sin(angle), .043 + .065 * t);
-        }
-        const k = leaf * 16 + j * 2;
-        if (j < 7) indices.push(k, k + 1, k + 2, k + 1, k + 3, k + 2);
-      }
-    }
-    geometry.setAttribute("position", new Fe(vertices, 3)); geometry.setAttribute("color", new Fe(colors, 3));
-    geometry.setIndex(indices); geometry.computeVertexNormals();
-    const material = new bt({ vertexColors: true, side: Ke });
-    material.onBeforeCompile = shader => {
-      shader.uniforms.grassTime = manateeGrassTime;
-      shader.vertexShader = shader.vertexShader.replace("#include <common>", "#include <common>\nuniform float grassTime;")
-        .replace("#include <begin_vertex>", `#include <begin_vertex>
-          vec2 grassPatch = modelMatrix[3].xz;
-          #ifdef USE_INSTANCING
-            grassPatch += instanceMatrix[3].xz;
-          #endif
-          float bend=position.y*position.y;
-          transformed.x += bend*(.15+.20*sin(grassTime*1.3+grassPatch.x*.67+grassPatch.y*.35+position.y));
-          transformed.z += bend*.14*sin(grassTime*.93+grassPatch.y*.51+position.x*2.);
-        `);
-    };
-    return new R(geometry, material);
+  function manateeGrass() {   // v376: หญ้าทะเลใบริบบิ้นจริง (ชุดเดียวกับทุ่งหญ้าใต้ทะเล)
+    REF.ng ??= { value: 0 }; const m = refMat("grass", { tip: 0xa8c85a, sc: 1.4, bump: 0, ds: 1, sw: .30, ro: .7 }); m.color.setHex(0x4f8a2c); return new R(REF_G.grass(71), m);
   }
 
   // ---------- โครงกระดูก: หมุนรอบแกนของตัวโมเดล (X = หัว, Y = บน, Z = ขวาของตัว) ----------
