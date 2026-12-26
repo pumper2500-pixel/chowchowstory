@@ -2857,7 +2857,7 @@
       else if (ho) ccsTRTick(n, e);
       else
         (Ed && !j.sleeping && j.jy <= 0.001 && j.started && !Se && ((j.vy = 7.4 * (1 + ccsSt("jump") * 0.003) * (ccsHG("prop") ? 1.25 : 1)), (j.jt = 0), ke("pop")),
-          (j.jy > 0 || j.vy > 0) && !ccsOnStage() &&
+          (j.jy > 0 || j.vy > 0) && !ccsOnStage() && !ccsFlyStep(e) &&
             ((j.vy -= (ccsHG("prop") && j.vy < 0 ? 13 : 24) * e), (j.jy = Math.max(0, j.jy + j.vy * e)), (j.jt += e), j.jy === 0 && (j.vy = 0)));
       ((Ed = !1), (n.rig.ccsJy = ccsOnStage() ? 0 : j.jy), (n.rig.ccsJv = ccsOnStage() ? 0 : j.vy));   // v190: กระโดด/ลงพื้น
       let E = Se ? (Rn && Se === Rn && (j.sleeping || $H(n.pos)) ? Rn.bedY + ccsBedLift(n) : 0) : ho ? (j.jy > 0.001 ? ((j.gy = 0), 0) : b4(n.pos.x, n.pos.z)) : x4(n.pos, n.rig.yaw, b4); // v133: ตอนฝึก บนอุปกรณ์ใช้ความสูงจากเส้นทางของด่านอย่างเดียว (เดิมบวกความสูงอุปกรณ์ซ้ำ → ตัวลอยเหนือสะพาน/โต๊ะ/บันได) · ตอนเดินบนพื้นใช้พื้นจริง

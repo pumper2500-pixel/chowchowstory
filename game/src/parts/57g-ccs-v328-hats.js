@@ -386,7 +386,7 @@
   }
   function ccs328FlapTick() {
     if (!ccs328.flap.size) return;
-    let t = performance.now() / 1000;
+    let t = typeof ccsFly377 != "undefined" ? ccsFly377.u.value : performance.now() / 1000;
     for (let o of ccs328.flap) {
       let f = o.userData.ccsFlap;
       if (!o.parent || !f) { ccs328.flap.delete(o); continue; }

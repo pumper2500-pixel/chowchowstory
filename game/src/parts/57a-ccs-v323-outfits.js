@@ -47,7 +47,7 @@
   function ccsOutfitTick() {
     let t = performance.now() / 1000;
     typeof ccsWL != "undefined" && (ccsWL.uT.value = t % 1000);   // v325: เวลาให้ผ้าพลิ้วตอนยืน
-    typeof ccs328FlapTick == "function" && ccs328FlapTick();   // v328: ปีกกระพือ
+    typeof ccsFlyTick == "function" && ccsFlyTick(); typeof ccs328FlapTick == "function" && ccs328FlapTick();   // v328: ปีกกระพือ
     if (!ccs323.sway.size) return;
     for (let o of ccs323.sway) {
       let s = o.userData.ccsSway;
@@ -421,7 +421,8 @@
     }
     if (k === "lifeguard") {
       !nw7 && !e.neck && t.neck && n && (t.neck.add(ccs323Whistle(n)), ccsColBand(i, 0.014));
-      if (back && t.back && M) {
+      if (nw7 && typeof ccsBuoy377 == "function") ccsBuoy377(i, t);
+      else if (back && t.back && M) {
         let z = M.zMid - 0.04, b = ccs323Buoy(sc), w = new J();
         (w.position.set(0, back(z) + 0.05 * sc, z), (b.rotation.z = 0.12), w.add(b), t.back.add(w));
         ccs323AddSway(b, i, 0.06, "z", 0);
@@ -431,7 +432,7 @@
       !nw7 && !e.neck && t.neck && n && (t.neck.add(mb(n, 0.03, 0.045, ccs323Mat("suitGrey", { color: 10132650, roughness: 0.4, metalness: 0.55 }))), ccsColBand(i, 0.045));
       if (back && t.back && M) {
         let z = M.zMid + 0.04, b = ccs323Oxygen(sc), w = new J();
-        (w.position.set(0, back(z) + 0.075 * sc, z), w.add(b), t.back.add(w));
+        (w.position.set(0, back(z) + (nw7 ? 0.150 : 0.075) * sc, z), w.add(b), t.back.add(w));
         ccs323AddSway(b, i, 0.025, "x", 1.1);
       }
       if (!o && paws && pawS) {
