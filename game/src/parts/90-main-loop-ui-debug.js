@@ -319,7 +319,7 @@
         for (let w = x; w <= b; w++) for (let v = g; v <= y; v++) o[w * i + v] = 0;
       };
     // v376: หมู่บ้าน/อพาร์ตเมนต์มีรั้วกับตู้จดหมายชิดทางเท้า — วัดจากกลางช่องจริงด้วยรัศมีตัวคน .28 (เดิมปัดเกินจนทางเท้าขาด คนเลยเดินตัดทะลุรั้ว)
-    const slim = (u) => u.z < -15 && (u.x < -40 || u.z < -54) && u.x > -96 && u.x < 56;
+    const slim = (u) => u.z < -15 && (u.x < -40 || u.z < -54 || u.x > 48 && u.z < -34) && u.x > -96 && u.x < 75;
     for (let u of pt) if (!slim(u)) a(u.x, u.z, u.hw + r, u.hd + r); else { const hw = u.hw + .28, hd = u.hd + .28; for (let q = Math.max(0, Math.floor((u.z - hd - s) / t)); q <= Math.min(e - 1, Math.floor((u.z + hd - s) / t)); q++) for (let v = Math.max(0, Math.floor((u.x - hw - n) / t)); v <= Math.min(i - 1, Math.floor((u.x + hw - n) / t)); v++) Math.abs(n + (v + .5) * t - u.x) < hw && Math.abs(s + (q + .5) * t - u.z) < hd && (o[q * i + v] = 0); }
     for (let u of qt.soft ?? []) a(u.x, u.z, u.r + .24, u.r + .24);   // v374: หินก้อนเล็ก (น้องเดินข้ามได้ แต่คนเดินอ้อม)
     for (let u of lo) a(u.x, u.z, 1.05, 1.05);

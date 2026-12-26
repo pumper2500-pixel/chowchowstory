@@ -795,7 +795,7 @@
   }
   // ปุ่มเหลือง: วางของเล่นตรงนี้ · ในบ้านใกล้ของเล่นที่วางไว้ → กัดเล่น
   function ccsHoldAction(d) {
-    let cA = onsAction(d) ?? ftnAction(d) ?? frmAction(d) ?? glfAction(d) ?? alyAction(d) ?? cmpAction(d) ?? (typeof ccsClinicAction == "function" ? ccsClinicAction(d) : null) ?? (typeof ccsPadAction == "function" ? ccsPadAction(d) : null) ?? (typeof ccsCompAction == "function" ? ccsCompAction(d) : null);
+    let cA = onsAction(d) ?? ftnAction(d) ?? frmAction(d) ?? glfAction(d) ?? gymAction(d) ?? alyAction(d) ?? cmpAction(d) ?? (typeof ccsClinicAction == "function" ? ccsClinicAction(d) : null) ?? (typeof ccsPadAction == "function" ? ccsPadAction(d) : null) ?? (typeof ccsCompAction == "function" ? ccsCompAction(d) : null);
     if (cA) return cA;
     let h = ccsHold;
     if(h?.k===CCS_CAT_PACK){
