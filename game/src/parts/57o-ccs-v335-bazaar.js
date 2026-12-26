@@ -324,6 +324,7 @@
     V.ren.setSize(64, 64, !1); V.w = 0;
     const list = [null];
     for (const w of R0) { const g = w.slot + "|" + (w.slot === "body" ? w.deco ?? w.pat ?? "" : w.slot === "feet" ? (w.shoe ? "s" + w.key : w.pat ?? "") : w.bib ? "bib" : "c"); seen[g] || ((seen[g] = 1), list.push(["body", "feet", "neck"].includes(w.slot) ? [w.slot, "dw:" + w.key] : null)); }
+    list.push(["head", "cc:Hat_Dugong"], ["head", "crown"], ["head", "cc:Hat_51"], ["eyes", "cc:Glasses_18"]);   // v377: เนื้อผ้าขนนุ่ม ทอง หนังเคลือบ เลนส์แว่น — เลื่อนดูหมวกและแว่นครั้งแรกไม่สะดุด
     for (const it of list) {
       const r = it ? ccsBzDressed(it[0], it[1]) : ccsBzDressed("neck", undefined);
       V.piv.add(r.root);

@@ -2604,7 +2604,7 @@
     (u.uColN.value.set(ax.x, ax.y, ax.z, hw), u.uColC.value.copy(f.position));
   }
   function qk(i, e) {
-    i.ccsTgHood = 0;
+    i.ccsTgHood = 0; i.ccsNC7 = 0;
     let t = i.slots;
     if (!t) return;
     t.back?.children.forEach((c) => c.name === "ccsGarm337" && c.traverse((o) => { o.isMesh && (o.geometry?.dispose(), (Array.isArray(o.material) ? o.material : [o.material]).forEach((m) => m?.dispose?.())); }));   // v337: คืนหน่วยความจำชุด 3D เดิม
@@ -2770,7 +2770,7 @@
     for (let r in t)
       t[r].traverse((a) => {
         a.isMesh && (a.renderOrder = 2);
-      });    ccsHatSec(i);   // v191
+      });    i.ccsNC7 || ccsHatSec(i);   // v191 · v377: ที่คาดผม/หูฟัง/โบว์ ไม่ตัดขนหัว
     s && typeof ccsOutfit323Late == "function" && ccsSafe(ccsOutfit323Late, i, { s, e, t, n });   // v323: หมวกแก้วนักบินอวกาศ (ไม่ตัดขนหัว)
     i.ud?.uGlass && (i.ud.uGlass.value = t.eyes?.children.length ? 1 : 0);   // v205: ใส่แว่น → ขนรอบตาสั้นลง เลนส์ไม่จมขน เห็นแว่นเต็มทั้งสองข้างทุกท่า
     typeof ccsPackVis == "function" && ccsPackVis(i);   // v194: เป้บนหลัง

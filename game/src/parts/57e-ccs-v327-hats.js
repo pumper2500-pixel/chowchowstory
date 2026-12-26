@@ -556,7 +556,7 @@
   function ccsHat327(i, k, n) {
     let f = CCS_HAT327[k];
     if (!f || !i.chowF || !i.slots?.head?.userData?.b0) return null;
-    i.ccsTgHood = fit377(k) ? 1 : 0;   // ฮู้ดคลุมคาง: ลิ้นไม่ห้อยทะลุผ้า
+    i.ccsTgHood = fit377(k) && CCS_HAT327_HOOD[k] ? 1 : 0;   // ฮู้ดคลุมคาง: ลิ้นไม่ห้อยทะลุผ้า
     let g = f(i, n), fit = CCS_HAT327_FIT[k], hm = fit && ccs327HeadMap(i);
     if (hm) {
       try { fit[0] === "p" ? 0 : fit[0] === "c" ? ccs327Conform(g, hm, 0.4 * hm.sc, fit[1] * hm.sc) : ccs327Seat(g, hm, fit[1] * hm.sc); } catch (er) { console.error("[ccs hat fit]", er); }
@@ -566,7 +566,7 @@
     fit?.[0] === "p" && g.traverse((o) => { if (o.isMesh) o.material = ccsNoJaw(o.material); });   // ฮู้ดทรงแข็ง ไม่ยืดตามขากรรไกร
     g.traverse((o) => o.isMesh && ((o.castShadow = !0), (o.userData.noWL = 1)));
     if (CCS_HAT327_HOOD[k]) ccs327HoodCut(i);
-    else if (k === "Headphones_02") (i.ud?.uHatCut && (i.ud.uHatCut.value.set(0, 1, 0, 2), (i.ud.uHatHole.value = 2)), (i.ccsHatEar = 0.6));   // หูฟังวางบนขนฟู ไม่ตัดขน
+    else if (k === "Headphones_02" || CCS_HAT7_OPT[k]?.nc) ((i.ccsNC7 = 1), i.ud?.uHatCut && (i.ud.uHatCut.value.set(0, 1, 0, 2), (i.ud.uHatHole.value = 2)), (i.ccsHatEar = 0.6));   // หูฟังวางบนขนฟู ไม่ตัดขน
     else ccs323HatCut(i, -0.1);
     return g;
   }
