@@ -4,7 +4,7 @@
   // น้องยืนบนโต๊ะหรือในอ่าง: ความสูงมาจากฉาก ไม่ใช่การกระโดด (เดิมแรงโน้มถ่วงดึงลงแล้วฉากดึงกลับ ตัวเลยสั่นทุกเฟรม)
   const ccsOnStage = () => !!(ccsExam || ccsBath);
   // ภาพไม่ค้างรอการ์ดจอ: ระหว่างวาดเมือง ของที่ shader ยังไม่เสร็จจะโผล่เมื่อพร้อม (ตัวจัดการอยู่ใน renderBufferDirect ส่วน 00) · slot = ชุดไฟของกล้อง (0 เมือง · 3 กล้องหน้าน้อง)
-  function ccsSoftOn(slot) { const s = dn.soft; if (!s) return; s.on = !!j.started && !window.__ccsSync; s.scene = K; s.slot = slot; s.spent = 0; s.asks = 0; s.budget = 7; s.now = performance.now(); }
+  function ccsSoftOn(slot) { const s = dn.soft; if (!s) return; s.on = !!j.started && !window.__ccsSync; s.scene = K; s.slot = slot; s.spent = 0; s.asks = 0; s.budget = 5; s.now = performance.now(); }
   function ccsPlayTarget(f) { const t = dn.getRenderTarget(); try { dn.setRenderTarget(rE ? VE : null); return f(); } finally { dn.setRenderTarget(t); } }   // คอมไพล์ให้ตรงชุดที่ใช้ตอนเล่น
   function ccsSoftOff() { const s = dn.soft; s && (s.on = !1, s.slot = 0); }
   // คอมไพล์ล่วงหน้าเบื้องหลัง ด้วยชุดไฟและเป้าวาดเดียวกับตอนเล่นจริง · คืน () => พร้อมหรือยัง

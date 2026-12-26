@@ -1,6 +1,8 @@
   // ===== v361: ข้ามกลุ่มวัตถุที่อยู่นอกจอทั้งก้อน =====
   // เดิมทุกเฟรมต้องไล่ดูวัตถุราว 14,000 ชิ้น 3 รอบ (คำนวณตำแหน่ง · เลือกของที่จะวาด · เงา) ทั้งที่เห็นจริงแค่บางส่วน ซีพียูเลยถ่วงเฟรมเรต
   // ตอนนี้เช็กทรงกลมครอบกลุ่มครั้งเดียว ถ้าไม่อยู่ในมุมกล้องและไม่อยู่ในเขตเงา ก็ข้ามทั้งก้อน · ใช้เฉพาะรอบวาดหลักของเมือง กล้องอื่น (รูปถ่าย ฝน แผนที่) เห็นครบเหมือนเดิม
+  // ตัวกลุ่มเองยังอยู่ที่เดิมไหม (ดวงไฟ/ของที่ถูกย้ายทั้งก้อนต้องตามทันทีในเฟรมนั้น)
+  const same78 = (o) => { const c = o.__c78, p = o.position, q = o.quaternion, k = o.scale; return !!c && o.children.length > 0 && c[0] === p.x && c[1] === p.y && c[2] === p.z && c[3] === q._x && c[4] === q._y && c[5] === q._z && c[6] === q._w && c[7] === k.x && c[8] === k.y && c[9] === k.z; };
   const SKP = { on: 0, L: [], i: 0, n: 0, v: new H(), c: new H(), t: new H(), s: new Sn(), base: null };
   function skpInit() {
     SKP.L = E1.filter((e) => e.o.parent === K && !e.keep); SKP.i = 0;
@@ -19,7 +21,7 @@
         this.matrixAutoUpdate && this.updateMatrix(); this.matrixWorldNeedsUpdate && (this.matrixWorld.copy(this.matrix), this.matrixWorldNeedsUpdate = !1);
         // v378: กลุ่มที่อยู่นิ่งมานาน (ตึก รั้ว ป้าย) ตรวจสลับกันทุก 6 เฟรม — ถ้าเริ่มขยับ กลับมาคำนวณทุกเฟรมทันที
         const c = this.children, F = SKP.f = (SKP.f ?? 0) + 1; MV78.on = !0;
-        try { for (let i = 0; i < c.length; i++) { const o = c[i]; if (o.__sc === !0 && o.__ss === !0 || !f && o.__st78 > 240 && (i + F) % 6) continue; const n = MV78.n, h = MV78.h; o.updateMatrixWorld(f); o.__st78 = MV78.n === n && MV78.h === h ? (o.__st78 | 0) + 1 : 0; } } finally { MV78.on = !1; }
+        try { for (let i = 0; i < c.length; i++) { const o = c[i]; if (o.__sc === !0 && o.__ss === !0 || !f && o.__st78 > 240 && (i + F) % 6 && same78(o)) continue; const n = MV78.n, h = MV78.h; o.updateMatrixWorld(f); o.__st78 = MV78.n === n && MV78.h === h ? (o.__st78 | 0) + 1 : 0; } } finally { MV78.on = !1; }
       };
     }
   }

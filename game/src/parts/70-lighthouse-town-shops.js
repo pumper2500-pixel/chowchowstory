@@ -1182,7 +1182,7 @@
     let s = K.fog, au = dn.shadowMap.autoUpdate;
     (((dn.shadowMap.autoUpdate = !1), (K.fog = null)),   // v350: ภาพในกระจกไม่ต้องคำนวณเงาเมืองใหม่
       dn.setRenderTarget(i.rt),
-      (i.w0 = dn.soft.wait), ccsSoftOn(0), (dn.soft.budget = 60),
+      (i.w0 = dn.soft.wait), ccsSoftOn(0), (dn.soft.budget = 14),
       dn.render(K, yr),
       ccsSoftOff(),
       dn.setRenderTarget(null),

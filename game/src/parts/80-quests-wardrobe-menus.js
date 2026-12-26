@@ -2628,6 +2628,10 @@ function ccsFirstFrameRendered(){
       let n = t.shop && t.shop.stage !== "go" && t.shop.stage !== "enter";
       t.rig.root.visible = n ? !Se || Se === t.shop.ins : !Se && t.pos.distanceToSquared(e) < (pa ? 3025 : 5625);
     }
+    for (const L of [wi, rsdPeople()]) for (const t of L) {   // v378: หู ตุ้มหู แว่นของชาวเมือง เกิน 24 ม. เล็กกว่า 2 พิกเซล ไม่ต้องวาด
+      const g = t.rig?.root; if (!g) continue; const q = (g.sm78 ??= (() => { const a = []; g.traverse((o) => o.isSkinnedMesh && /^(Ears|Earring|Glasses)/.test(o.name) && a.push(o)); return a; })()); if (!q.length) continue;
+      const f = (g.parent === K ? g.position : t.pos ?? g.position).distanceToSquared(e) > (g.sf78 ? 484 : 576); if (f !== g.sf78) { g.sf78 = f; for (const o of q) o.layers.set(f ? 31 : 0); }
+    }
     for (const t of wi) {
       const indoors=t.shop&&t.shop.stage!=="go"&&t.shop.stage!=="enter";
       t.rig.root.visible=indoors?Se===t.shop.ins:!Se&&t.rig.root.position.distanceToSquared(e)<5625;

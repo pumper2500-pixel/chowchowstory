@@ -15433,6 +15433,7 @@ void main() {
         const c1 = full ? 1e9 : q.cnt + Math.ceil(q.tot / 12) + 4, n1 = full ? 1e9 : q.nn + Math.ceil(q.nt / 12) + 60;
         while (q.stack.length && q.cnt < c1 && q.nn < n1) {
           const v = q.stack.pop(); q.nn++; if (v.visible === !1 || v.__ss === !0) continue;
+          if (v.isSkinnedMesh && (v.__ns78 ??= /^(Ears|Earring|Glasses|.*Emotion)/.test(v.name))) continue;   // หู ตุ้มหู แว่น สีหน้า: เงาจมอยู่ในเงาหัวอยู่แล้ว
           if (v.isMesh && v.castShadow && v.layers.test(scene === v ? v.layers : cam.layers)) { if (dyn78(v, q.cyc)) q.nd.push(v); else if ((!v.frustumCulled || n.intersectsObject(v)) && near78(v, q.job.target.matrixWorld.elements, 30, 60)) { q.cnt++; one78(v, cam, L.camera, D, scene); } }
           else if (v.castShadow && (v.isLine || v.isPoints)) q.nd.push(v);
           const c = v.children; for (let k = c.length; k--;) q.stack.push(c[k]);
