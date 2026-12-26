@@ -2263,31 +2263,9 @@ vec4 ripS(vec2 xz){
       g = 1.15,
       y = 0.85,
       x = new J();
-    if ((x.position.copy(m), ze("dog_bed_scan"))) {
-      let M = je("dog_bed_scan");
-      (M.scale.setScalar(2.3),
-        (M.rotation.y = Math.PI / 2),
-        x.add(M),
-        M.traverse((C) => {
-          ((C.castShadow = !0), (C.receiveShadow = !0));
-        }),
-        x.updateMatrixWorld(!0));
-      let T = new Ls(),
-        A = 9;
-      for (let [C, P] of [
-        [0, 0],
-        [0.35, 0],
-        [-0.35, 0],
-        [0, 0.25],
-        [0, -0.25],
-        [0.5, 0.15],
-        [-0.5, -0.15],
-      ]) {
-        T.set(new H(m.x + C, 3, m.z + P), new H(0, -1, 0));
-        let I = T.intersectObject(M, !0)[0];
-        I && (A = Math.min(A, I.point.y));
-      }
-      ((E = A < 9 ? A + 0.01 : 0.2), (g = 1.06), (y = 0.86)); // v87: ยกตัวขึ้นนอนบนผิวเบาะ (เดิมจม)
+    x.position.copy(m);
+    {   // v376: ที่นอนตุ๊กตาหมี (แทนเบาะสีเทาเดิม)
+      x.add(brbMake()); E = BRB_E; g = 1.02; y = .80;
       let F = new R(
         new Te(1.4, 0.32),
         new be({
@@ -2304,76 +2282,6 @@ vec4 ripS(vec2 xz){
       {
         let C = new R(new gt(0.34, 32), new be({ map: io("st_home", 16774885, 1736614), transparent: !0 }));
         (C.position.set(m.x + 1, 2.2, -o / 2 + 0.05), n.add(C));
-      }
-    } else {
-      let M = new X({ map: Cn(13208139, "#7a4a24"), roughness: 0.7 }),
-        T = new R(new ee(2.3, 0.35, 1.7), M);
-      ((T.position.y = 0.3), x.add(T));
-      for (let [D, L] of [
-        [-1.05, -0.75],
-        [1.05, -0.75],
-        [-1.05, 0.75],
-        [1.05, 0.75],
-      ]) {
-        let q = new R(new re(0.07, 0.07, 0.2, 8), M);
-        (q.position.set(D, 0.1, L), x.add(q));
-      }
-      let A = new R(new ee(2.4, 1.1, 0.12), M);
-      (A.position.set(0, 0.85, -0.85), x.add(A));
-      for (let D of [-1.15, 1.15]) {
-        let L = new R(new re(0.08, 0.08, 1.35, 10), M);
-        (L.position.set(D, 0.75, -0.85), x.add(L));
-        let q = new R(new we(0.11, 10, 8), M);
-        (q.position.set(D, 1.47, -0.85), x.add(q));
-      }
-      let F = new R(new gt(0.2, 18), Ae(16748472, 0.6));
-      (F.position.set(0, 1, -0.78), x.add(F));
-      for (let [D, L] of [
-        [-0.22, 1.25],
-        [-0.08, 1.31],
-        [0.08, 1.31],
-        [0.22, 1.25],
-      ]) {
-        let q = new R(new gt(0.07, 12), Ae(16748472, 0.6));
-        (q.position.set(D, L, -0.78), x.add(q));
-      }
-      let C = new R(new ee(2.1, 0.26, 1.55), Ae(16774885, 0.95));
-      ((C.position.y = 0.6), x.add(C));
-      let P = new R(new Ri(0.2, 0.9, 6, 12), Ae(10410224, 0.9));
-      ((P.rotation.z = Math.PI / 2), P.scale.set(1, 1, 0.7), P.position.set(0, 0.82, -0.5), x.add(P));
-      let I = new R(
-        new ee(2.14, 0.06, 0.95),
-        new X({
-          map: (() => {
-            let D = document.createElement("canvas");
-            D.width = D.height = 64;
-            let L = D.getContext("2d");
-            for (let $ = 0; $ < 8; $++)
-              for (let te = 0; te < 8; te++)
-                ((L.fillStyle = ($ + te) % 2 ? "#ffd23f" : "#fff6e5"), L.fillRect($ * 8, te * 8, 8, 8));
-            let q = new ut(D);
-            return ((q.colorSpace = Ye), q);
-          })(),
-          roughness: 0.9,
-        }),
-      );
-      (I.position.set(0, 0.76, 0.32), x.add(I));
-      let k = new R(
-        new Te(1.4, 0.32),
-        new be({
-          map: ei(
-            "💤 เตียงข้าวต้ม",
-            16774885,
-            11875210,
-            512,
-            116,
-          ),
-        }),
-      );
-      (k.position.set(0, 1.62, -0.78), x.add(k));
-      {
-        let D = new R(new gt(0.34, 32), new be({ map: io("st_home", 16774885, 11875210), transparent: !0 }));
-        (D.position.set(0.95, 1.62, -0.77), x.add(D));
       }
     }
     n.add(x);
@@ -2464,6 +2372,8 @@ vec4 ripS(vec2 xz){
       i.add(n),
       _.push(
         { x: e.x + m.x, z: e.z + m.z, hw: g, hd: y, low: !0 },
+        { x: e.x + m.x, z: e.z + m.z - 1.02, hw: .62, hd: .34 },   // หัวหมี · แขน · เท้า
+        ...[-1, 1].flatMap((q) => [{ x: e.x + m.x + q * 1.30, z: e.z + m.z - .20, hw: .14, hd: .52 }, { x: e.x + m.x + q * .74, z: e.z + m.z + 1.05, hw: .20, hd: .16 }]),
         { x: e.x + s / 2 - 0.4, z: e.z - 0.6, hw: 0.4, hd: 1.35 },
       ),
       {
@@ -2478,7 +2388,7 @@ vec4 ripS(vec2 xz){
         bed: m
           .clone()
           .add(e)
-          .add(new H(0, 0, ze("dog_bed_scan") ? -0.3 : 0.1)),
+          .add(new H(0, 0, 0)),
         bedY: E,
         bedRect: { x: e.x + m.x, z: e.z + m.z, hw: g, hd: y },
         bowls: b.clone().add(e),

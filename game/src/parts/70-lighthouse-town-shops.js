@@ -2675,7 +2675,7 @@
       ccsSafe(ccsRipFeed, Math.min(0.05, e), t),
       sE?.update(e, Le[0]?.pos ?? new H(), !Se),
       oi.update(t),
-      ccsSafe(ftnTick, t, e), ccsSafe(frmTick, t, e), ccsSafe(glfTick, t, e), ccsSafe(alyTick, t, e), ccsSafe(cmpTick, t, e), ccsSafe(bchTick, t), ccsSafe(tsnTick, t, e), ccsSafe(bfkTick, t, e), ccsSafe(carTick, t, e), ccsSafe(gfkTick, t, e), ccsSafe(twnTick, t, e), ccsSafe(pkTick, t, e), ccsSafe(stdTick, t, e), ccsSafe(vlgTick, t, e), ccsSafe(apTick, t, e), ccsSafe(rsdTick, t, e), ccsSafe(gymTick, t, e), ccsSafe(refTick, t, e));
+      ccsSafe(ftnTick, t, e), ccsSafe(frmTick, t, e), ccsSafe(glfTick, t, e), ccsSafe(alyTick, t, e), ccsSafe(cmpTick, t, e), ccsSafe(bchTick, t), ccsSafe(tsnTick, t, e), ccsSafe(bfkTick, t, e), ccsSafe(carTick, t, e), ccsSafe(gfkTick, t, e), ccsSafe(twnTick, t, e), ccsSafe(pkTick, t, e), ccsSafe(stdTick, t, e), ccsSafe(vlgTick, t, e), ccsSafe(apTick, t, e), ccsSafe(rsdTick, t, e), ccsSafe(gymTick, t, e), ccsSafe(brbTick, t, e), ccsSafe(refTick, t, e));
     for (let s of I4) s.update(t);
     (ccsSafe(ccsV217Tick, Math.min(0.05, e), t), ccsSafe(ccsWorldTick, Math.min(0.05, e), t));   // v217
     if ((AA(t), Lk(t), !Bp && j.started)) {
