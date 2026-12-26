@@ -944,6 +944,7 @@ vec3 ccsBumpN(vec3 sp, vec3 sn, vec2 dH, float fd) {   // v188: ผิวผ้�
         return mix(mix(mix(hsh(i), hsh(i + vec3(1,0,0)), f.x), mix(hsh(i + vec3(0,1,0)), hsh(i + vec3(1,1,0)), f.x), f.y), mix(mix(hsh(i + vec3(0,0,1)), hsh(i + vec3(1,0,1)), f.x), mix(hsh(i + vec3(0,1,1)), hsh(i + vec3(1,1,1)), f.x), f.y), f.z); }
       // ชุดชาวเมืองเวอร์ชันหมา (8-17): ทำตามชุดจริงของชาวเมือง สีและรายละเอียดตายตัว
       float pick3(vec2 a, vec2 b, vec2 c, vec3 tw, out vec2 o) { if (tw.x >= tw.y && tw.x >= tw.z) { o = a; return 0.0; } if (tw.y >= tw.z) { o = b; return 1.0; } o = c; return 2.0; }
+#if !defined(FUR_SHELL) && !defined(CCS_TAIL)
 ${CCS_GARB_GL}
       vec3 dugWear377(vec3 p, vec3 n, float edge, float zFr) {   // v377: ผ้านุ่มเทาฟ้า แผงท้องครีมรูปไข่ ตะเข็บกลางอกและกลางหลัง
         float fn = vnoise(p * 130.0), nap = vnoise(vec3(p.x * 420.0, p.y * 420.0, p.z * 110.0));
@@ -989,6 +990,7 @@ ${CCS_GARB_GL}
         }
         return c;
       }
+#endif
 ` +
             v.fragmentShader.replace(
               "#include <map_fragment>",
@@ -1202,6 +1204,9 @@ ${CCS_GARB_GL}
         vec3 tw = pow(abs(nM), vec3(4.0)); tw /= (tw.x + tw.y + tw.z + 1e-4);
         // v188: เสื้อผ้าเหมือนจริง — ผ้าหนาคลุมทับขน (ดันออกใน vertex) · ไม่เอาลายขนมาโชว์ผ่านเสื้อ · รอยย่นตามสรีระ
         //   (ใต้รักแร้ เอว ท้อง) · ลายถักเนื้อผ้า · ขอบยางยืดปลายแขน/คอ/ชายเสื้อ + ตะเข็บ · เงาผ้านุ่ม (sheen) · ขอบเสื้อมีเงาตกบนขน
+        #if defined(FUR_SHELL) || defined(CCS_TAIL)   // v377: ชั้นขนและหางไม่ต้องคิดลายผ้า (ถูกตัดทิ้งใต้เสื้ออยู่แล้ว) → เชดเดอร์สั้นลง เบาขึ้น
+        if (uPat > 0.5 && ccsWearM(vPosM, 0.006) < 0.5) diffuseColor.rgb *= 1.0 - 0.22 * smoothstep(0.08, 0.5, ccsWearM(vPosM, 0.035));
+        #else
         if (uPat > 0.5) {
           float zFr = uZF + 0.06 * uL, zBk = uZB - 0.12 * uL, dg377 = step(22.5, uPat) * step(uPat, 29.5); zFr += step(22.5, uPat) * 0.5 * uL; zBk -= max(dg377, ccsRomp377(uPat)) * 0.5 * uL;
           float wm = ccsWearM(vPosM, 0.006), wIn = ccsWearM(vPosM, 0.034), wOut = ccsWearM(vPosM, 0.035);
@@ -1270,6 +1275,7 @@ ${CCS_GARB_GL}
           }
           if (wm < 0.5) diffuseColor.rgb *= 1.0 - 0.22 * smoothstep(0.08, 0.5, wOut);              // ขอบเสื้อทอดเงาลงบนขนรอบ ๆ
         }
+        #endif
         if (uChow > .5 && vMouth < .5) {   // v377: จุดโคนหนวดเล็ก ๆ เรียงแถวบนกระพุ้งปากสองข้าง
           vec3 wq = (vPosM - uNose3) / vec3(uL, uH, uL); wq.x = abs(wq.x);
           if (wq.x > .030 && wq.x < .112 && wq.y < -.030 && wq.y > -.100 && wq.z > -.115) {
