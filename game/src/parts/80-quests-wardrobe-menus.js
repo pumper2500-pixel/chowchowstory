@@ -2322,8 +2322,8 @@
   }
   var E1 = [];
   // v360: ของชิ้นเล็กในกลุ่มใหญ่ (น้ำแข็ง กุ้ง ใบไม้ น็อต ฯลฯ) ไม่วาดเมื่ออยู่ไกลจนเล็กกว่าไม่กี่พิกเซล — ลดงานการ์ดจอและซีพียูโดยตามองไม่เห็นความต่าง
-  function ccsSmallParts(g, list) {
-    if (g.userData.noCull || g.userData.noSmall) return null;
+  function ccsSmallParts(g, list, keep) {
+    if (g.userData.noCull && !keep || g.userData.noSmall) return null;
     const out = [], b = new Sn(), M = new Oe(), sv = new H();
     for (const m of list) {
       if (!m.isMesh || m.isSkinnedMesh || !m.geometry || m.layers.mask !== 1 || m.userData.noSmall || !m.frustumCulled) continue;
@@ -2346,6 +2346,10 @@
     let i = new mt(),
       e = new Sn();
     for (let t of K.children) {
+      if (t.userData.noCull && t.isGroup && !_r.includes(t)) {   // v378: เกาะประภาคาร/ชิงช้า ต้องเห็นแต่ไกลทั้งก้อน แต่น็อตกับของจิ๋วในนั้นไม่ต้องวาดเมื่ออยู่เกินร้อยเมตร
+        const n = []; t.updateMatrixWorld(!0); t.traverse((s) => { s.isMesh && n.push(s); }); const small = n.length > 60 ? ccsSmallParts(t, n, !0) : null;
+        small && E1.push({ o: t, d: new H(), r: 1e6, meshes: [], off: !1, small, keep: !0 }); continue;
+      }
       if (
         _r.includes(t) ||
         t.userData.noCull ||
@@ -2442,10 +2446,11 @@
     }
     let s = 0;
     for (let a of i.values()) K.add(a);
-    yield;
-    for (let a of i.values()) ((s += oo(a, !0)), yield);
-    for (let [a, c] of hd ?? []) {
+    yield 0;
+    for (let a of i.values()) ((s += oo(a, !0)), yield 0);
+    for (let [a, c] of [...(hd ?? [])].sort((p, q) => p[1].length - q[1].length)) {
       if (a.parent !== K) continue;
+      if (c.length > 16 * 140) yield 1;
       a.updateMatrixWorld(!0);
       let l = [];
       if (
@@ -2455,7 +2460,7 @@
         try {
           s += oo(a, !0);
         } catch {}
-      yield;
+      yield 0;
     }
     let o = (a) => {
         for (let c = a; c; c = c.parent) if (c === K) return !0;
@@ -2598,11 +2603,13 @@ function ccsFirstFrameRendered(){
     if (!G6 && j.started && performance.now() / 1e3 > (U6 ?? (U6 = performance.now() / 1e3 + 3)) && (tk -= 1) < 0)
       if (!m0) (JC(), (U6 = performance.now() / 1e3 + 3));
       else {
-        let q = (QC.g ??= QC()).next(), t = q.value;
-        q.done && ((G6 = !0), KC(), console.log(`[perf] merged ${t} loose meshes \xB7 cull ${E1.length}`));
+        // v378: กลุ่มเล็กทำไม่เกิน 2.5 มิลลิวินาทีต่อเฟรม · กลุ่มใหญ่ (หลายร้อยชิ้น) รอตอนน้องยืนนิ่ง หรือไม่เกิน 25 วินาที
+        QC.g ??= QC(); const t1 = performance.now() + 2.5; let q = null, t;
+        while (!(QC.w && !ccsIdle78(350) && (QC.t = (QC.t ?? 0) + i) < 25)) { q = QC.g.next(); QC.w && (QC.t = 0); t = q.value; QC.w = !q.done && t === 1; if (q.done || QC.w || performance.now() > t1) break; }
+        q?.done && ((G6 = !0), KC(), console.log(`[perf] merged ${t} loose meshes \xB7 cull ${E1.length}`));
       }
     if ((g1?.update(i, Le[0]?.pos ?? Lt.position, Se ? Se.origin : null), j.started && $p?.tick(i), (N6 -= i) > 0)) return;
-    N6 = 0.4;
+    N6 = 0.4; ccsSafe(far78Tick);
     let e = Lt.position;
     {
       let t = (pa || si === "low" ? 85 : si === "high" ? 150 : 115) * (1 + 0.6 * ccsClar),

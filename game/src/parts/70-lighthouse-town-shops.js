@@ -61,7 +61,8 @@
       }
     }
     sets.flatMap((L,q)=>{const S0=[...L].sort((a,b)=>b.getMaxScaleOnAxis()-a.getMaxScaleOnAxis()),n=Math.ceil(L.length*.22);return[[S0.slice(0,n),q,30],[S0.slice(n),q,13]]}).forEach(([L,q,det])=>{   // v360: หินก้อนเล็กใช้โมเดลเบากว่า (เดิมทุกก้อนละเอียดเท่าก้อนใหญ่ รวม 5.2 ล้านสามเหลี่ยม)
-      if(!L.length)return;const im=new di(isleBoulder(31+q*9,det,{sharp:9+q*2,planes:13+q*2,strata:q%2?1.6:0}),mat,L.length);L.forEach((m,k)=>im.setMatrixAt(k,m));im.computeBoundingSphere();im.castShadow=im.receiveShadow=true;group.add(im);});
+      if(!L.length)return;const im=new di(isleBoulder(31+q*9,det,{sharp:9+q*2,planes:13+q*2,strata:q%2?1.6:0}),mat,L.length);L.forEach((m,k)=>im.setMatrixAt(k,m));im.computeBoundingSphere();im.castShadow=im.receiveShadow=true;group.add(im);
+      far78(im,isleBoulder(31+q*9,det>20?9:5,{sharp:9+q*2,planes:13+q*2,strata:q%2?1.6:0}),46);});
     // พุ่มไม้ 5 หย่อม + กอหญ้า
     const near=isleLeafMat(!1,.8),B=[[],[],[]];
     for(let k=0;k<64;k++){
@@ -2592,7 +2593,7 @@
     if (!document.hidden) H6 = performance.now();
   });
   function U4(i) {
-    kySense();   // v357: จอยหรือคีย์บอร์ด
+    const t78 = performance.now(); kySense();   // v357: จอยหรือคีย์บอร์ด
     if (document.hidden || dn.getContext().isContextLost()) {
       H6 = i;
       requestAnimationFrame(U4);
@@ -2604,7 +2605,7 @@
         ringFrame(dt);requestAnimationFrame(U4);return;
       }
       if(ccsArc?.solo&&(ccsArc.ready||ccsArc.home)){H6=i;if(ccsArc.ready){ccsArcFrame();if(ccsArc)ccsArc.bad=0}requestAnimationFrame(U4);return}   // v356: น้องย้ายไปอยู่ฉากใหม่แล้ว เมืองหยุดรอ (ไม่ไปยุ่งกับตัวน้องที่ถูกยืม)   // v351: อยู่ในอารีน่า ไม่ต้องคำนวณเมืองซ้อน
-      U4b(i);
+      U4b(i);ccsPfMark(t78);
     } catch (e) {
       if(ringRun)ringExit();if(ccsArc?.solo&&ccsArc.ready&&(ccsArc.bad=(ccsArc.bad??0)+1)>20)ccsArcEnd();   // v356: สะดุดเฟรมเดียวหรือเมืองพลาดระหว่างโหลด ไม่เตะออกจากเครื่องเล่น
       ((window.__ccsLastErr = String(e?.stack || e).slice(0, 600)), console.error("[ccs loop]", e));
@@ -3128,21 +3129,26 @@
   // Cull complete rigs for this camera only. Restore before portraits and snapshots.
   const cityFrustum=new sr(),cityVP=new Oe(),cityBounds=new Sn(),cityHidden=[];
   let cityShadowAt=-Infinity;const cityLastP=new H();
+  // v378: งานเบื้องหลังก้อนใหญ่ (เตรียมสนามแข่ง รวมชิ้นส่วนเมือง แผนที่หญ้า) ทำเฉพาะตอนน้องยืนนิ่งและกล้องไม่หัน เดิมทำระหว่างวิ่งด้วย = สะดุดเป็นพัก ๆ
+  var ccsMove78=0,ccsYaw78=0;
+  function ccsIdle78(ms){return performance.now()-ccsMove78>ms}
   function cityDraw(){ccsSoftOn(0);try{cityDraw0()}finally{ccsSoftOff()}}
   function cityDraw0(){
     if(ccsArcFrame())return;ccsSafe(ccsLostFix);
+    {const d=Le[0]?.pos,y=j.yaw+j.pitch;if(d&&(Math.abs(d.x-cityLastP.x)+Math.abs(d.z-cityLastP.z)>.002||Math.abs(y-ccsYaw78)>.0015)||ccsRide)ccsMove78=performance.now();ccsYaw78=y}
     ccsSafe(folGroveTick);ccsSafe(grTick);ccsSafe(homeTick);ccsSafe(arPrepTick);
     if(ccsBzCover())return;   // v350: หน้าร้าน/ตู้เสื้อผ้าเต็มจอบังเมืองหมด → ไม่วาดเมืองซ้อนข้างใต้ การ์ดจอเหลือไปวาดโมเดลที่ดูอยู่
     const shadow=dn.shadowMap,auto=shadow.autoUpdate;
     if(!j.started||Se||ccsLookout||Lt.parent){
       cityShadowAt=-Infinity;
-      return rE?S0.render():dn.render(K,Lt);
+      ii.shadow.slice78=!pa&&j.started&&!window.__noslice;   // v378: ในบ้าน/ในร้านก็ใช้เงาสองชั้น
+      try{return rE?S0.render():dn.render(K,Lt)}finally{ii.shadow.slice78=!1}
     }
     const now=performance.now();
     // v330: น้องขยับ → อัปเดตเงาทุกเฟรม (เดิมทุก 40 มิลลิวินาที เงาตามน้องไม่ทันตอนวิ่ง เลยกระตุก/กะพริบ) · ยืนนิ่งยังอัปเดตห่าง ๆ เหมือนเดิม
     const me=Le[0],mv=me&&(Math.abs(me.pos.x-cityLastP.x)+Math.abs(me.pos.z-cityLastP.z)+Math.abs(me.pos.y-cityLastP.y)>.002);
     me&&cityLastP.copy(me.pos);
-    const refresh=shadow.needsUpdate||!ii.shadow.map||mv||now-cityShadowAt>=40;
+    const sl78=!pa&&!window.__noslice,refresh=sl78||shadow.needsUpdate||!ii.shadow.map||mv||now-cityShadowAt>=40;   // v378: เงาสองชั้นถูกมาก อัปเดตได้ทุกเฟรม (เดิมยืนนิ่งอัปเดตเป็นจังหวะ เฟรมหนักสลับเบา = กระตุก)
     if(refresh)cityShadowAt=now;
     else shadow.autoUpdate=false;
     Lt.updateMatrixWorld();
@@ -3166,9 +3172,10 @@
         }
       }
       skpOn(shadow.autoUpdate||shadow.needsUpdate);   // v361: ข้ามกลุ่มที่อยู่นอกจอและนอกเงา
+      ii.shadow.slice78=sl78;
       if(rE)S0.render();else dn.render(K,Lt);
     }finally{
-      skpOff();shadow.autoUpdate=auto;
+      ii.shadow.slice78=!1;skpOff();shadow.autoUpdate=auto;
       for(let k=0;k<cityHidden.length;k++)cityHidden[k].visible=true;
       cityHidden.length=0;
     }

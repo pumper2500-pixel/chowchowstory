@@ -178,6 +178,14 @@
       }
     );
   }
+  // v378: "ภาพสูง" เดิมไม่มีตัวช่วยเลย การ์ดจอไม่ทันก็กระตุกอยู่อย่างนั้น — วัดว่าช้าเพราะการ์ดจอจริง (ซีพียูทำเสร็จแล้วรอ) ค่อยลดความละเอียดทีละนิด ไม่ต่ำกว่า ~1080p และไม่แกว่งกลับ
+  var ccsPf = { cpu: 0, ft: new Float32Array(600), ct: new Float32Array(600), k: 0, l: 0 };
+  function ccsPfMark(t0) { const t = performance.now(), d = t - t0; ccsPf.cpu = d; const g = ccsPf.l ? t0 - ccsPf.l : 0; ccsPf.l = t0; if (g > 0 && g < 2000) { ccsPf.ft[ccsPf.k % 600] = g; ccsPf.ct[ccsPf.k++ % 600] = d; } }
+  window.ccsPerf = () => { const n = Math.min(600, ccsPf.k), q = (A, p) => +([...A.slice(0, n)].sort((a, b) => a - b)[Math.floor(p * (n - 1))] ?? 0).toFixed(1); return { n, frame50: q(ccsPf.ft, .5), frame95: q(ccsPf.ft, .95), frame99: q(ccsPf.ft, .99), worst: q(ccsPf.ft, 1), cpu50: q(ccsPf.ct, .5), cpu95: q(ccsPf.ct, .95), cpuWorst: q(ccsPf.ct, 1), px: dn.domElement.width + "x" + dn.domElement.height, calls: dn.info.render.calls, quality: si }; };
+  function R78(max) {
+    const top = Math.min(max, Math.sqrt(ccsMaxPx() / Math.max(1, innerWidth * innerHeight))), min = Math.min(top, Math.max(top * .7, Math.sqrt(2.0e6 / Math.max(1, innerWidth * innerHeight)))); let o = top, n = 0, s = 0, c = 0, low = 0, rest = 6; Vh(max);
+    return { get pr() { return o; }, tick(a) { n++; s += a; c += ccsPf.cpu; if (rest > 0) { rest -= a; n = s = c = 0; return; } if (s < 2) return; const f = s * 1e3 / n, u = c / n; n = s = c = 0; low = f > 18 && u < f * .7 ? low + 1 : 0; if (low >= 2 && o > min + .01) { o = Math.max(min, o - top * .1); Vh(o); low = 0; rest = 4; } } };
+  }
   var Nh = null,
     S3 = null;
   async function QM(i, e) {
@@ -834,7 +842,7 @@
       ($E.enabled = rE),
       ($p = null),
       si === "high"
-        ? (Vh(Math.min(2, Uh)), Wh(!0, 2048, !0))
+        ? (Wh(!0, 2048, !0), ($p = R78(Math.min(2, Uh))))
         : si === "mid"
           ? (Vh(Math.min(1.25, Uh)), Wh(!0, 1024, !1))
           : si === "low"

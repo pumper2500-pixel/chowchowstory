@@ -817,21 +817,6 @@
   }
   function ccsPreDrop() { ccsPre?.g.traverse((o) => o.isMesh && o.geometry.dispose()); ccsPre = null; }
   function ccsPreTake(k, r) { const P = ccsPre; if (!P) return null; if (P.k !== k || P.r !== r) { ccsPreDrop(); return null; } ccsPre = null; r.poseMesh.add(P.g); r.ccsCarryJ = P.J; return P; }
-  // v204: กินของฟรีจากจาน (หมวกลูกไก่/ฟักทอง) — เดินเข้าไปหาจาน หันหน้าเข้าจาน ก้มกินทีละคำจนหมด
-  function ccsGiftEat(gf) {
-    let d = Le[0],
-      r = d?.rig,
-      w = gf.g.userData.food;
-    if (!r || !w || ccsHold || ccsPlay) return !1;
-    let sc = (r.root.scale.x || 0.8) / 0.8,
-      p = gf.p,
-      yw = Math.atan2(p.x - d.pos.x, p.z - d.pos.z);
-    ((d.pos.x = p.x - Math.sin(yw) * 0.46 * sc), (d.pos.z = p.z - Math.cos(yw) * 0.46 * sc), (d.dir = yw), (r.yaw = yw), (d.spd = 0));
-    ((gf.eating = 1), gf.tag && (gf.tag.visible = !1));
-    ccsHold = { k: "gift:" + gf.k, l: gf.k === "chick" ? "🍗 ไก่ย่างฟรี" : "🥧 พายฟักทองฟรี", kind: "food", big: 1, src: w, w, ws: w.scale.x, wy: w.position.y, wr: w.rotation.y, ph: "use", t: 0, pt: 0, bt: 0.35, gift: gf };
-    ccsActPose("eatfloor", 99);   // v321: ค้างท่าก้มกินจนหมดจาน
-    return (ke("pop"), !0);
-  }
   function ccsAtHome() {
     return !!(typeof Rn != "undefined" && Rn && Se === Rn);
   }
@@ -928,7 +913,7 @@
       if (far > 4 * sc) return (ccsHoldEnd(), !0);
       if (far > 1.1 * sc) return (h.awayT > 1.2 && !h.awayMsg && ((h.awayMsg = 1), De("🍽️ น้องยังกินไม่หมด · เดินกลับไปหยุดข้างอาหาร น้องจะกินต่อจนหมดจาน", 2400)), !0);
       let yw = Math.atan2(dx, dz),
-        fw = (h.gift ? 0.46 : 0.58) * sc;
+        fw = 0.58 * sc;
       ((d.pos.x = w.position.x - Math.sin(yw) * fw), (d.pos.z = w.position.z - Math.cos(yw) * fw), (d.dir = yw), (r.yaw = yw), (d.spd = 0));
       ((h.away = 0), ccsActPose("eatfloor", 99));
       return !0;
@@ -1023,12 +1008,6 @@
     h.kind === "food" && ccsEatPoseOff(r);   // v321
     (h.g && (h.g.parent?.remove(h.g), h.g.traverse((o) => o.isMesh && o.geometry.dispose())), r && r.ccsCarryM === h.g && (r.ccsCarryM = null));
     if(h.k===CCS_CAT_PACK)return;
-    if (h.gift) {
-      // ของฟรีจากจาน: กินหมดแล้วค่อยได้ค่าอิ่ม · จานหายไปพร้อมป้าย
-      (h.w.visible = !1), typeof ccsGiftReward == "function" && ccsGiftReward(h.gift, Le[0].pos.clone().setY(1.4));
-      h.gift.eating = 0;
-      return void (r?.ccsA && (r.ccsA.lk = 0.6));
-    }
     if (h.w)
       if (h.kind === "food") K.remove(h.w);
       else if (h.home) ((h.w.rotation.z = 0), (h.w.position.y = h.wy), ccsHomeToyAdd(h.k, h.l, h.w, h.ex));   // ของเล่นในบ้าน → วางทิ้งไว้ กัดเล่นได้ตลอด

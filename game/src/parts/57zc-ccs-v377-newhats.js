@@ -131,5 +131,5 @@
   };
   if (typeof CCS_HAT327 != "undefined") {
     CCS_HAT7_OPT.Hat_Hippo = { box: 1 }; CCS_HAT327_FIT.Hat_Hippo = ["p", 0]; delete CCS_HAT327_HOOD.Hat_Hippo;
-    CCS_HAT327.Hat_Hippo = (i, n) => { const g = new J(); g.userData.post = (gg, hm) => { const B = ccsHB377(gg, hm, i), D2 = CCS_BOX377.Hat_Hippo(B, () => ccsHB377(gg, hm, i)); B.done(); const m0 = gg.children.length; D2.done(); const S = D2.spinAt(D2.piv); for (const m of gg.children.slice(m0)) m.userData.spin = { p: S.p, a: S.a, w: 0, amp: .115, f: 2.1 }; ccsEyeRig377(i, gg); }; return ccs327Place(i, n, g, 0, 0, 0); };   // เป็ดโยกซ้ายขวา
+    CCS_HAT327.Hat_Hippo = (i, n) => { const g = new J(); g.userData.post = (gg, hm) => { const B = ccsHB377(gg, hm, i), D2 = CCS_BOX377.Hat_Hippo(B, () => ccsHB377(gg, hm, i)); B.done(); D2.done(); ccsEyeRig377(i, gg); }; return ccs327Place(i, n, g, 0, 0, 0); };   // v378: เป็ดใช้ shader ชุดเดียวกับหูและแอ่งน้ำ (เดิมแยกชุดของตัวเอง บนการ์ดจอบางรุ่นยืดเป็นจานยักษ์)
   }

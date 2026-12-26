@@ -372,6 +372,16 @@
     }
     return groundCells.get(Math.floor(p.x/8)*65536+Math.floor(p.z/8))??[];
   }
+  function floorGrid78(o) {
+    const G = new Map(), g = o.geometry, P = g.attributes.position, I = g.index, M = o.matrixWorld, n = I ? I.count : P.count, a = new H(), b = new H(), c = new H(), mats = Array.isArray(o.material) ? null : o.material, side = mats?.side ?? Ke, flip = M.determinant() < 0 ? -1 : 1;
+    for (let k = 0; k + 2 < n; k += 3) {
+      const i0 = I ? I.getX(k) : k, i1 = I ? I.getX(k + 1) : k + 1, i2 = I ? I.getX(k + 2) : k + 2; a.fromBufferAttribute(P, i0).applyMatrix4(M); b.fromBufferAttribute(P, i1).applyMatrix4(M).sub(a); c.fromBufferAttribute(P, i2).applyMatrix4(M).sub(a);
+      const d = b.x * c.z - c.x * b.z; if (Math.abs(d) < 1e-9) continue; const up = -d * flip; if (side === ji && up <= 0 || side === Wn && up >= 0) continue;
+      const x0 = Math.floor(a.x + Math.min(0, b.x, c.x) - 1e-4), x1 = Math.floor(a.x + Math.max(0, b.x, c.x) + 1e-4), z0 = Math.floor(a.z + Math.min(0, b.z, c.z) - 1e-4), z1 = Math.floor(a.z + Math.max(0, b.z, c.z) + 1e-4); if ((x1 - x0) * (z1 - z0) > 400) { (G.big ??= []).push(a.x, a.y, a.z, b.x, b.y, b.z, c.x, c.y, c.z); continue; }
+      for (let x = x0; x <= x1; x++) for (let z = z0; z <= z1; z++) { const id = x * 65536 + z; let L = G.get(id); L || G.set(id, L = []); L.push(a.x, a.y, a.z, b.x, b.y, b.z, c.x, c.y, c.z); }
+    }
+    return G;
+  }
   function ccsGndOk(o, bb, b2) {
     if (!o.isMesh || o.isInstancedMesh || o.isSkinnedMesh || !o.geometry?.attributes?.position) return !1;
     let m = Array.isArray(o.material) ? o.material[0] : o.material;
@@ -405,9 +415,15 @@
         K.traverse((o) => { ccsGndOk(o, bb, b2) && ccsGndList.push(o); });
         ccsGndRC = { ray: { origin: new p.constructor(), direction: new p.constructor(0, -1, 0) }, near: 0, far: 3, layers: { test: () => !0 }, params: { Mesh: {}, Line: { threshold: 0.1 }, Points: { threshold: 0.1 }, LOD: {}, Sprite: {} }, camera: null };
       }
-      ccsGndRC.ray.origin.set(p.x, p.y + 0.5, p.z);
-      let best = -9, h = [];
-      for (let o of nearbyFloors(p)) { if (!o.visible) continue; h.length = 0; o.raycast(ccsGndRC, h); for (let q of h) q.point.y < p.y + 0.3 && q.point.y > best && (best = q.point.y); }
+      // v378: เดิมยิงเส้นไล่ทุกสามเหลี่ยมของพื้นทั้งผืน (พื้นที่รวมชิ้นแล้วมีหลายหมื่นสามเหลี่ยม) ทุกครั้งที่ใครก้าวเข้าช่องใหม่ → ตอนนี้เปิดดัชนีช่องละ 1 เมตร
+      let best = -9; const hi = Math.min(p.y + 0.3, p.y + 0.5), lo = p.y - 2.5;
+      for (let o of nearbyFloors(p)) {
+        if (!o.visible) continue; const G = (o.fg78 ??= floorGrid78(o)), T0 = G.get(Math.floor(p.x) * 65536 + Math.floor(p.z));
+        for (const T of [T0, G.big]) if (T) for (let k = 0; k < T.length; k += 9) {
+          const ax = T[k], ay = T[k + 1], az = T[k + 2], x1 = T[k + 3], y1 = T[k + 4], z1 = T[k + 5], x2 = T[k + 6], y2 = T[k + 7], z2 = T[k + 8], d = x1 * z2 - x2 * z1, px = p.x - ax, pz = p.z - az, u = (px * z2 - x2 * pz) / d, v = (x1 * pz - px * z1) / d;
+          if (u < -1e-6 || v < -1e-6 || u + v > 1.000001) continue; const y = ay + u * y1 + v * y2; y < hi && y > lo && y > best && (best = y);
+        }
+      }
       return best > -9 ? best : p.y;
     } catch (e) { return p.y; }
   }
@@ -783,7 +799,7 @@
     });
   }
   function ccsFurTick(e) {
-    typeof ccsChunked != "undefined" && j.started && (ccsPerfT += e) > ccsChunkNext && ((ccsChunkNext = ccsChunkNext < 40 ? ccsChunkNext * 2 : ccsChunkNext + 60), ccsChunkInst());   // v330: แบ่งก้อนซ้ำที่ 2.5/5/10/20/40 วิ แล้วทุกนาที (ของที่โหลดทีหลัง)
+    typeof ccsChunked != "undefined" && j.started && (ccsPerfT += e) > ccsChunkNext && (ccsIdle78(700) || ccsPerfT > ccsChunkNext + 45) && ((ccsChunkNext = ccsChunkNext < 40 ? ccsChunkNext * 2 : ccsChunkNext + 60), ccsChunkInst());   // v330: แบ่งก้อนซ้ำที่ 2.5/5/10/20/40 วิ แล้วทุกนาที (ของที่โหลดทีหลัง)
     j.started && (ccsNoTransT -= e) <= 0 && ((ccsNoTransT = 4), ccsNoTrans());   // v330: วัสดุโปร่งแสงแบบหักเห (transmission) ทำให้ทั้งฉากถูกวาดซ้ำอีกรอบทุกเฟรม → เปลี่ยนเป็นโปร่งใสธรรมดา   // v182: 2.5 วิหลังเริ่มเดิน (โลกโหลดครบแล้ว)
     if (!ccsFurList.length) return;
     let cam = Lt.position;

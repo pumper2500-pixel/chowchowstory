@@ -329,8 +329,9 @@
   // เตรียมสนามเบื้องหลัง: สร้างฮอลล์ทีละชิ้น → ส่งภาพขึ้นการ์ดจอ → คอมไพล์ shader ทีละวัสดุ (ไม่รอผล การ์ดจอทำขนานไปเอง)
   const arPre = { q: ["ag", "sw", "rc"], t0: 0, jobs: null, cam: null };
   function arScene(sc) { sc.background = new ae(0x0e0918); sc.fog = new uc(0x140c22, 46, 120); return sc; }
-  function arPrepTick() {
-    if (!arPre.q.length || !j.started || ccsArc || Se && !arPre.go) return; const now = performance.now(); arPre.t0 ||= now; if (!arPre.go && now - arPre.t0 < 5000) return; if (!arPre.go && (arPre.n = (arPre.n ?? 0) + 1) % 2) return;
+  function arPrepTick() { const t = performance.now(); arPrep78(); const d = performance.now() - t; if (!arPre.go && d > 2.5) arPre.rest = t + d * 14; }   // v378: ทำเฉพาะตอนน้องพัก และพักตามขนาดงานที่เพิ่งทำ
+  function arPrep78() {
+    if (!arPre.q.length || !j.started || ccsArc || Se && !arPre.go) return; const now = performance.now(); arPre.t0 ||= now; if (!arPre.go && (now - arPre.t0 < 5000 || !ccsIdle78(1500) || !G6 || now < (arPre.rest ?? 0))) return; if (!arPre.go && (arPre.n = (arPre.n ?? 0) + 1) % 2) return;
     const kind = arPre.q[0], end = now + (arPre.go ? 9 : 3);
     if (kind === "rc" && !rcT.g) { try { rcWorldStep(arPre.go ? 9 : 2); } catch (e) { console.warn("[howl prep]", e); arPre.q.shift(); } return; }
     if (kind !== "rc" && !arHalls[kind]) return void arHallStep(kind, arPre.go ? 9 : 2);

@@ -304,10 +304,12 @@
   // v374: แผนที่ทางเดินถูกวาดครั้งเดียวตอนเปิดเมือง แต่ก้อนหิน/พุ่มไม้/ของในโซนใหม่ถูกวางทีหลัง → คนเดินพุ่งชนแล้วติด
   //   พอของเพิ่มครบ (นิ่ง 1.5 วิ) วาดแผนที่ใหม่ แล้วให้ทุกคนหาเส้นทางใหม่
   function ccsNavFresh(dt, W) {
-    if (!qt.ready) return; const n = pt.length + lo.length + (qt.soft?.length ?? 0); if (n === qt.np) return void (qt.nt = 0); if (n !== qt.nl) return void ((qt.nl = n), (qt.nt = 0)); if ((qt.nt = (qt.nt ?? 0) + dt) < 1.5) return;
-    qt.nt = 0; fk(); for (const w of W) if (w.target && !w.shop && !w.boardwalk && !w.beachVisit && !w.foodTrip && !((w.sitT ?? 0) > 0)) w.rePath = Math.random() * 1.2;
+    if (!qt.ready) return; const n = pt.length + lo.length + (qt.soft?.length ?? 0); if (n === qt.np) return void (qt.nt = 0); if (n !== qt.nl) return void ((qt.nl = n), (qt.nt = 0), (qt.job = null)); if (!qt.job) { if ((qt.nt = (qt.nt ?? 0) + dt) < 1.5) return; qt.job = fkG(); }
+    { const t1 = performance.now() + 1.2; let d = !1; while (!(d = qt.job.next().done) && performance.now() < t1); if (!d) return; }   // v378: วาดทีละนิดไม่เกิน 1.2 มิลลิวินาทีต่อเฟรม (เดิมทำรวดเดียว เกมค้างทั้งเฟรม)
+    qt.job = null; qt.nt = 0; for (const w of W) if (w.target && !w.shop && !w.boardwalk && !w.beachVisit && !w.foodTrip && !((w.sitT ?? 0) > 0)) w.rePath = Math.random() * 1.2;
   }
-  function fk() {
+  function fk() { qt.job = null; for (const _ of fkG()); }
+  function* fkG() {
     let { w: i, h: e, s: t, x0: n, z0: s } = qt,
       o = new Uint8Array(i * e).fill(1),
       r = 0.42,
@@ -323,9 +325,10 @@
     for (let u of pt) if (!slim(u)) a(u.x, u.z, u.hw + r, u.hd + r); else { const hw = u.hw + .28, hd = u.hd + .28; for (let q = Math.max(0, Math.floor((u.z - hd - s) / t)); q <= Math.min(e - 1, Math.floor((u.z + hd - s) / t)); q++) for (let v = Math.max(0, Math.floor((u.x - hw - n) / t)); v <= Math.min(i - 1, Math.floor((u.x + hw - n) / t)); v++) Math.abs(n + (v + .5) * t - u.x) < hw && Math.abs(s + (q + .5) * t - u.z) < hd && (o[q * i + v] = 0); }
     for (let u of qt.soft ?? []) a(u.x, u.z, u.r + .24, u.r + .24);   // v374: หินก้อนเล็ก (น้องเดินข้ามได้ แต่คนเดินอ้อม)
     for (let u of lo) a(u.x, u.z, 1.05, 1.05);
-    qt.np = pt.length + lo.length + (qt.soft?.length ?? 0);
+    const np78 = pt.length + lo.length + (qt.soft?.length ?? 0); yield;
     let c = new H();
-    for (let u = 0; u < e; u++)
+    for (let u = 0; u < e; u++) {
+      if (u & 1) yield;
       for (let p = 0; p < i; p++) {
         let m = u * i + p;
         if (!o[m]) continue;
@@ -342,7 +345,7 @@
           continue;
         }
       }
-    qt.walk = o;
+    }
     let l = -1;
     for (let u = -30; u <= 30 && l < 0; u += 0.5)
       for (let p of [-ns, ns]) {
@@ -359,32 +362,29 @@
       for (h[f[0]] = 1; f.length;) {
         let u = f.pop();
         d.push(u);
+        if (!(d.length & 1023)) yield;
         let p = u % i,
           m = (u / i) | 0;
-        for (let [E, g] of [
-          [1, 0],
-          [-1, 0],
-          [0, 1],
-          [0, -1],
-        ]) {
-          let y = p + E,
-            x = m + g;
+        for (let E = 0; E < 4; E++) {
+          let y = p + (E === 0 ? 1 : E === 1 ? -1 : 0),
+            x = m + (E === 2 ? 1 : E === 3 ? -1 : 0);
           if (y < 0 || x < 0 || y >= i || x >= e) continue;
           let b = x * i + y;
           !h[b] && o[b] && ((h[b] = 1), f.push(b));
         }
       }
+    yield;
     for (let u = 0; u < o.length; u++) h[u] || (o[u] = 0);
-    ((qt.reach = d.filter((u) => {
-      let p = Md(u);
-      return (Math.abs(p.x) < 66 && p.z > -17 && p.z < 56) || (p.z <= -17 && twWalk(p.x, p.z));   // v375: ฝั่งเหนือเดินเล่นตามทางเท้า/ทางในสวน
-    })),
-      (qt.side = d.filter((u) => {
-        let p = Md(u);
-        return Math.abs(p.z) > vn + 0.6 && Math.abs(p.z) < Mt - 0.4 && Math.abs(p.x) < 64;
-      })),
-      (qt.ready = !0),
-      (window.__nav = { reach: qt.reach.length, side: qt.side.length, seed: l }));
+    // v375: ฝั่งเหนือเดินเล่นตามทางเท้า/ทางในสวน · v378: ช่องไหนเป็นทางเดิน จำไว้ ไม่ต้องไล่วัดกับทุกเส้นทางใหม่ทุกครั้ง
+    const wk = TWN.A ? (qt.wk ??= new Int8Array(i * e)) : null, reach = [], side = [];
+    for (let q = 0; q < d.length; q++) {
+      if (!(q & 127)) yield;
+      const u = d[q], x = n + ((u % i) + .5) * t, z = s + (Math.floor(u / i) + .5) * t, az = Math.abs(z);
+      if (z > -17 ? Math.abs(x) < 66 && z < 56 : wk && (wk[u] ||= twWalk(x, z) ? 1 : -1) > 0) reach.push(u);
+      az > vn + 0.6 && az < Mt - 0.4 && Math.abs(x) < 64 && side.push(u);
+    }
+    qt.walk = o; qt.reach = reach; qt.side = side; qt.np = np78; qt.ready = !0;
+    window.__nav = { reach: reach.length, side: side.length, seed: l };
   }
   function FE(i) {
     if (IE(i.x, i.z)) return b1(i.x, i.z);
@@ -987,7 +987,7 @@
     if (z.rst > 0 && grillHours() && (e.distanceTo(grillFront()) < 1.8 || e.distanceTo(fn) < 2)) return nt("🍗 รับไก่ย่างจากเล้าเรา", hnRoast);
     if (e.distanceTo(grillFront()) < 1.8 || e.distanceTo(fn) < 2)
       return nt(
-        !grillHours()?"ป้าอู้ด เปิด 10:00–22:00":"🍗 สั่งไก่ย่างป้าอู้ด \xB7 ดูเมนู",
+        !grillHours()?"ป้าอู้ด เปิด 10:00–22:00":ccsFreeHat78("chick")?"🍗 รับไก่ย่างฟรีวันนี้ \xB7 ป้าอู้ด":"🍗 สั่งไก่ย่างป้าอู้ด \xB7 ดูเมนู",
         () =>
           dd(
             "ไก่ย่างป้าอู้ด 🍗",
@@ -1000,7 +1000,7 @@
       let h = ni.clone().add(new H(Math.sin(In) * 1.4, 0, Math.cos(In) * 1.4));
       if (e.distanceTo(h) < 1.9)
         return nt(
-          !breadHours()?"Bakery เปิด 07:00–18:00":"🥐 ลุงปั้ม Bakery \xB7 ดูเมนู",
+          !breadHours()?"Bakery เปิด 07:00–18:00":ccsFreeHat78("pumpkin")?"🥧 รับพายฟักทองฟรีวันนี้ \xB7 ลุงปั้ม":"🥐 ลุงปั้ม Bakery \xB7 ดูเมนู",
           () => dd("ลุงปั้ม Bakery 🥨", DE, ni.clone().setY(2.4), "trade"),
         );
     }
@@ -1040,8 +1040,6 @@
     if (ccsFW && !Se && e.distanceTo(ccsFW.gate) < 2.2)
       return nt("🎡 ขึ้นชิงช้าสวรรค์ชมวิว 50💰", ccsRideStart);
     if(ccsPierEnd(e))return nt("🐳 ให้อาหาร / เล่นกับสัตว์ทะเล",ccsWhaleMenu);
-    if (ccsFreeGift && !ccsFreeGift.eating && e.distanceTo(ccsFreeGift.p) < 1.3)
-      return nt({ chick: "🍗 กินไก่ย่างฟรี (หมวกลูกไก่)", santa: "🎁 เปิดกล่องของขวัญ (หมวกซานต้า)", pumpkin: "🥧 กินพายฟักทองฟรี (หมวกฟักทอง)" }[ccsFreeGift.k], () => ccsGiftTake(e));
     if ((ccsTRMakeNpc(), ccsTRNpc && !Se && !ho && e.distanceTo(ccsTRNpc.pos) < 2))
       return nt(ccsTROpen() ? "🏅 พี่ต้น · ประกวด / เลือกคอร์สฝึก" : "🔒 สนามฝึกปิดแล้ว (เปิด 08:00-19:00)", ccsTROpen() ? ccsTRMenu : null, !ccsTROpen());
     if (ccsPK) return nt(`⚽ ดวลจุดโทษ ${ccsPK.me.filter(Boolean).length}:${ccsPK.cpu.filter(Boolean).length}`, null, !0);
@@ -4025,12 +4023,13 @@
         .join(""),
       o = n === "sell" ? _T(i) : n === "trade" ? Kk() : n === "beach" ? ccsBeachSellHTML() : "";
     ccsBzNext = {};   // v335: ร้านในตลาด/ริมทาง เต็มจอ
-    (Gi(i, `<p class="note" ${n==="beach"?"data-sea-shop":e===Xk?"data-grill":e===DE?"data-bread":""}>💰 ${z.money}</p>${n === "beach" ? o + s : s + o}`), // v136: ส่วนขายของเกยตื้นอยู่บนสุด ไม่ต้องเลื่อนหา
+    (Gi(i, `<p class="note" ${n==="beach"?"data-sea-shop":e===Xk?"data-grill":e===DE?"data-bread":""}>💰 ${z.money}</p>${ccsFreeRow78(e === Xk ? "chick" : e === DE ? "pumpkin" : "")}${n === "beach" ? o + s : s + o}`), // v136: ส่วนขายของเกยตื้นอยู่บนสุด ไม่ต้องเลื่อนหา
       n && ST(t, () => dd(i, e, t, n)),
       n === "beach" && ccsBeachSellBind(() => dd(i, e, t, n), t),
       document.querySelectorAll("[data-food]").forEach((r) =>
         r.addEventListener("click", () => {
           if((n==="beach"&&!seaShopOpen())||(e===Xk&&!grillHours())||(e===DE&&!breadHours()))return qs();
+          if (r.dataset.food === "free") return void ccsFreeTake78(e === Xk ? "chick" : "pumpkin", t, () => dd(i, e, t, n));
           let a = e[+r.dataset.food],
             c = Math.round(a.price * ccsPriceF(e, a));
           if (z.money < c) {
@@ -4444,12 +4443,13 @@
       r = i.def.id === "grocery" ? _T("grocery") : "",
       tb = i.def.id === "grocery" ? ccsMiniRowsHTML() + `<p class="note ckhint">กด “ซื้อ” แล้วเลือก 🍽️ กินเลย หรือ 🎒 เก็บเข้าเป้ (ของที่มีป้าย <img class='ckic' src='ui/ck_tomatoegg.webp' alt=''> เอาไปทำอาหารที่ครัวในบ้านได้)</p>` : "";
     ccsBzNext = { links: i.def.id === "petshop" ? ccsBzPetLinks("toys") : i.def.id === "groom" ? ccsBzGroomLinks("shop") : [] };   // v335: ร้านเต็มจอ
-    (Gi(`${i.def.name} 🛍`, `<p class="note">💰 ${z.money}</p>${tb}${o}${s}${r}`),
+    (Gi(`${i.def.name} 🛍`, `<p class="note">💰 ${z.money}</p>${i.def.id === "grocery" ? ccsFreeRow78("santa") : ""}${tb}${o}${s}${r}`),
       document.querySelectorAll("[data-mini]").forEach((b) => b.addEventListener("click", () => ccsMiniStart(b.dataset.mini))),
       r && ST(i.inside.keeperSpot, () => v1(i)),
       document.getElementById("toCat")?.addEventListener("click", () => {
         (ke("pop"), OE());
       }),
+      document.querySelector("[data-free78]")?.addEventListener("click", () => ccsFreeTake78("santa", i.inside.keeperSpot, () => v1(i))),
       document.querySelectorAll("[data-ware]").forEach((a) =>
         a.addEventListener("click", () => {
           let c = t[+a.dataset.ware];
@@ -5180,8 +5180,6 @@
         foodFn: (k) => ccsFoodFn(k),
         vaccStamp: (s) => ccsVaccStamp(s ?? "💉 วัคซีน"),
         vaccBook: () => ccsVaccBook(),
-        giftEat: () => ccsFreeGift && ccsGiftTake(Le[0].pos.clone()),
-        gift: () => ccsFreeGift,
         leaveIn: () => Sd(null),
         v126: { dex: () => ccsDexOpen(), dexSnap: () => ccsDexOnSnap(), treat: () => ccsTreatMenu(), make: (k) => ccsTreatMake(k), buff: (k) => ccsBuffOn(k), loot: (n) => ccsLootSpawn(n), wea: () => ccsWea, rain: (t) => (ccsWea.wasRain = !0, ccsWea.rbT = 0), say: (m) => ccsDogSay(m), comp: () => ccsCompToggle() },
         photos: () => ccsPhotos(),
@@ -5211,7 +5209,6 @@
         bathSt: () => ccsBath && { t: ccsBath.t, at: ccsBath.at, dog: Le[0].pos.clone(), jy: j.jy },
         fresh: () => ccsFresh(),
         trOpen: () => ccsTROpen(),
-        freeChick: () => ccsFreeGift && { p: ccsFreeGift.p, k: ccsFreeGift.k },
         hg: (k) => ccsHG(k),
         hatShop: () => OE(),
         ghostSys: () => en,

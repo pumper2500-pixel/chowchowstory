@@ -152,9 +152,9 @@
     },
     // ลูกเล่นเฉพาะใบ: [คีย์, คำอธิบายสั้น]
     ccsHatGim = {
-      Hat_48: ["chick", "🍗 บ้านมีไก่ย่างฟรีวันละจาน · ป้าอู้ดลด 40%"],
-      Hat_41: ["santa", "🎁 บ้านมีกล่องของขวัญทุกวัน (เงิน 30-90💰)"],
-      Hat_53: ["pumpkin", "🥧 บ้านมีพายฟักทองฟรีวันละชิ้น"],
+      Hat_48: ["chick", "🍗 รับไก่ย่างฟรีที่ป้าอู้ดวันละตัว · ซื้อเพิ่มลด 40%"],
+      Hat_41: ["santa", "🎁 รับกล่องของขวัญที่ร้านถูกจัง!มาร์ทวันละกล่อง (เงิน 30-90💰)"],
+      Hat_53: ["pumpkin", "🥧 รับพายฟักทองฟรีที่ลุงปั้ม Bakery วันละชิ้น"],
       Hat_04: ["rain", "☔ ฝนตกตัวไม่เลอะ · สกปรกช้าลงครึ่งหนึ่ง"],
       Hat_03: ["swim", "🏊 ว่ายน้ำเร็วเต็มสปีด (ไม่ช้าลงในน้ำ)"],
       Hat_44: ["swim", "🏊 ว่ายน้ำเร็วเต็มสปีด (ไม่ช้าลงในน้ำ)"],
@@ -194,48 +194,11 @@
       i * (1 - RC())   // v377: เสน่ห์ลดราคาร้านริมทางด้วย (เดิมลดเฉพาะในร้าน)
     );
   }
-  var ccsFreeGift = null,
-    ccsLamp = null;
-  function ccsGiftMesh(k) {
-    let i = new J(),
-      e = new R(new re(0.32, 0.26, 0.05, 24), Ae(16777215, 0.4));
-    if (k === "chick") {
-      i.add(e);
-      let t = ze("roast") ? je("roast", 0.42) : new R(new we(0.17, 12, 10), Ae(12088115, 0.6));
-      ((t.position.y = 0.04), i.add(t), (i.userData.food = t));
-    } else if (k === "pumpkin") {
-      i.add(e);
-      let t = new R(new re(0.24, 0.2, 0.07, 24), Ae(14251782, 0.6));
-      t.position.y = 0.065;
-      let n = new R(new vt(0.235, 0.025, 6, 24), Ae(14201950, 0.7)),
-        fg = new J();
-      ((n.rotation.x = Math.PI / 2), (n.position.y = 0.1), fg.add(t, n), i.add(fg), (i.userData.food = fg));
-    } else {
-      let t = new R(new ee(0.46, 0.38, 0.46), Ae(14366250, 0.5));
-      t.position.y = 0.19;
-      let n = new R(new ee(0.48, 0.06, 0.1), Ae(16766720, 0.4)),
-        o = n.clone();
-      ((n.position.y = o.position.y = 0.2), (o.rotation.y = Math.PI / 2), (n.scale.y = o.scale.y = 6.6));
-      let r = new R(new vt(0.08, 0.025, 6, 12), Ae(16766720, 0.4));
-      ((r.position.set(0, 0.42, 0)), i.add(t, n, o, r));
-    }
-    i.traverse((t) => t.isMesh && (t.castShadow = !0));
-    return i;
-  }
+  var ccsLamp = null;
   function ccsHatTick(i) {
     let e = Ar().head?.slice(3),
-      t = e && ccsHatGim[e]?.[0],
-      n = ccsFreeGift?.eating ? ccsFreeGift.k : ["chick", "santa", "pumpkin"].includes(t) && Rn && Se === Rn && (z.hatGift ?? {})[t] !== z.day ? t : null;
-    if (n && ccsFreeGift?.k !== n) {
-      ccsFreeGift && K.remove(ccsFreeGift.g);
-      let s = ccsGiftMesh(n),
-        o = Rn.bowls.clone().add(new H(0.9, 0, 0));
-      (s.position.copy(o).setY(0.03), K.add(s));
-      let r = { chick: "🍗 ฟรี!", santa: "🎁 ของขวัญ!", pumpkin: "🥧 ฟรี!" }[n],
-        a = new zi(new vi({ map: ei(r, 16765503, 9067051, 256, 96), transparent: !0, depthWrite: !1 }));
-      (a.scale.set(0.9, 0.34, 1), (a.position.y = 0.85), s.add(a), (ccsFreeGift = { k: n, g: s, p: o, tag: a }));
-    } else !n && ccsFreeGift && (K.remove(ccsFreeGift.g), (ccsFreeGift = null));
-    ccsFreeGift && (ccsFreeGift.tag.position.y = 0.85 + Math.sin(performance.now() * 0.003) * 0.04);
+      t = e && ccsHatGim[e]?.[0];
+    ccsFreeTick78(i);   // v378: ป้ายของฟรีหน้าร้าน
     // ไฟฉายหมวกนักขุด (สร้างครั้งเดียว ปรับความสว่างแทนการเพิ่ม/ลบไฟ)
     if (!ccsLamp && Le[0]) {
       ((ccsLamp = new En(16774604, 0, 11, 1.3)), K.add(ccsLamp), g1?.adopt ? g1.adopt(ccsLamp, K) : K.remove(ccsLamp));
@@ -247,25 +210,9 @@
       ((ccsLamp.intensity += ((o ? 9 : 0) - ccsLamp.intensity) * Math.min(1, i * 4)), ccsLamp.position.set(r.pos.x + Math.sin(r.dir ?? 0) * 1.6, 1.3 + j.jy, r.pos.z + Math.cos(r.dir ?? 0) * 1.6));
     }
   }
-  function ccsGiftTake(e) {
-    let i = ccsFreeGift;
-    if (!i || i.eating) return;
-    // v204: ไก่ย่าง/พายฟรี → น้องเดินไปก้มกินจากจานจริง ๆ ทีละคำ (ได้ค่าอิ่มตอนกินหมด)
-    if (i.k !== "santa" && typeof ccsGiftEat == "function" && ccsGiftEat(i)) return;
-    ccsGiftReward(i, e);
-  }
-  function ccsGiftReward(i, e) {
-    (z.hatGift ??= {})[i.k] = z.day;
-    i.k === "chick"
-      ? (mi(55, 0), (z.energy = Math.min(100, (z.energy ?? 0) + 15)), rt("🍗 อร่อย! +55🍖 +15💪", e, "big"))
-      : i.k === "pumpkin"
-        ? (mi(40, 0), (z.energy = Math.min(100, (z.energy ?? 0) + 20)), rt("🥧 หวานหอม! +40🍖 +20💪", e, "big"))
-        : ((i = (30 + Math.floor(Math.random() * 61)) * (ccsSetOn("santa") ? 2 : 1)), (z.money += i), Ei(), rt(`🎁 ได้ ${i}💰 จากซานต้า!`, e, "big"));
-    (ke("heart"), ccsSparkle(e, 10), _t(z));
-  }
   // ===== v125: ชุดเซ็ต (ใส่ครบได้โบนัส) · อัลบั้มรูป (ถ่ายเอง + บันทึกช่วงสำคัญอัตโนมัติ) =====
   var ccsSets = [
-    { id: "santa", ic: "🎅", n: "ชุดซานต้า", need: ["cc:Hat_41", "dw:folk_santa", "dw:kick_santa"], st: { charm: 3, luck: 2 }, d: "ของขวัญซานต้าที่บ้านได้เงิน ×2" },
+    { id: "santa", ic: "🎅", n: "ชุดซานต้า", need: ["cc:Hat_41", "dw:folk_santa", "dw:kick_santa"], st: { charm: 3, luck: 2 }, d: "กล่องของขวัญซานต้าได้เงิน ×2" },
     { id: "viking", ic: "⚔️", n: "ชุดนักรบไวกิ้ง", need: ["cc:Hat_17", "dw:folk_viking", "dw:kick_viking"], st: { stam: 3, dig: 2 }, d: "จุดโทษ: ช่องเขียวกว้างขึ้นอีก · ชนะได้เงิน ×1.5" },
     { id: "sailor", ic: "⚓", n: "ชุดกะลาสี", need: ["cc:Hat_19", "dw:stripe_navy", "dw:shoe_blue"], st: { luck: 2, speed: 1 }, d: "เหยื่อปลาวาฬลด 40% · ป้อนวาฬได้ความผูกพันเพิ่ม +1" },
     { id: "rain", ic: "☔", n: "ชุดกันฝน", need: ["cc:Hat_04", "dw:raincoat", "dw:shoe_yellow"], st: { stam: 2, warm: 2 }, d: "ฝนตกตัวไม่เลอะเลย · เดินเร็วขึ้น 10% ตอนฝนตก" },

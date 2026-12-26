@@ -490,7 +490,7 @@
       { id: "dino", ic: "🦖", n: "ชุดไดโนน้อย", need: ["dw:folk_dino", "dw:kick_frog"], st: { charm: 2, nose: 1 }, d: "สัตว์ในเมืองชอบมาก ของฝากจากสัตว์ ×2 · เต่าทะเลเดินตาม" },
       { id: "bee", ic: "🐝", n: "ชุดผึ้งน้อย", need: ["dw:folk_bee", "dw:shoe_yellow"], st: { luck: 2, nose: 1 }, d: "เจอของหายากบ่อยขึ้น 2 เท่า" },
       { id: "heart", ic: "🎀", n: "ชุดคู่หูหัวใจ", need: ["dw:dots_pink", "dw:shoe_pink", "dw:col_pink"], st: { charm: 3 }, d: "ได้ความผูกพัน ×1.5" },
-      { id: "winter", ic: "🧥", n: "ชุดฤดูหนาว", need: ["dw:folk_puffer", "dw:kick_work"], st: { stam: 2, heat: 1 }, d: "รางวัลเทศกาลและภารกิจเทศกาล ×1.5" },
+      { id: "winter", ic: "🧥", n: "ชุดฤดูหนาว", need: ["dw:folk_puffer", "dw:kick_work"], st: { stam: 2, warm: 1 }, d: "รางวัลเทศกาลและภารกิจเทศกาล ×1.5" },
     ),
     ccsSets.forEach((s) => s.id === "sailor" && !/ว่ายน้ำ/.test(s.d) && (s.d += " · ว่ายน้ำเร็วขึ้น 20%")));
   function ccsLifeSpd() {

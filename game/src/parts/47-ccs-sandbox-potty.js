@@ -163,10 +163,9 @@
       n && console.log(`[perf] มือถือ: ย่อภาพผิวเพิ่ม ${n} ภาพ`);
     } catch (e) {}
     let list = [], M = new Oe(), P = new H(), cell = 32, made = 0, before = 0;
-    K.updateMatrixWorld(!0);
     K.traverse((o) => o.isInstancedMesh && o.frustumCulled && o.count >= 8 && o.parent && o.instanceMatrix.usage !== 35048 && !o.userData.noChunk && o.userData.ccsChunkSeen !== o.count && !(o.userData.instRoots ?? []).some((r) => r?.userData?.occProxy) && list.push(o));
     for (let im of list) {
-      im.userData.ccsChunkSeen = im.count;
+      im.userData.ccsChunkSeen = im.count; im.updateWorldMatrix(!0, !1);
       let cells = new Map(), mn = [1e9, 1e9], mx = [-1e9, -1e9];
       for (let i = 0; i < im.count; i++) {
         im.getMatrixAt(i, M);
@@ -177,6 +176,7 @@
         (cells.get(k) ?? cells.set(k, []).get(k)).push(i);
       }
       if (Math.max(mx[0] - mn[0], mx[1] - mn[1]) < cell * 1.5 || cells.size < 2) continue;
+      if ((im.geometry.index?.count ?? im.geometry.attributes.position.count) / 3 * im.count < 4e4 || im.count / cells.size < 2.5) continue;   // v378: ชุดเบาหรือกระจายบาง (ดอกไม้ 13 ชนิด) แบ่งแล้วกลายเป็น 249 ก้อน ก้อนละ 1–5 ดอก ซีพียูหนักกว่าวาดรวม
       before++;
       let roots = im.userData.instRoots, C = im.instanceColor;
       for (let idx of cells.values()) {

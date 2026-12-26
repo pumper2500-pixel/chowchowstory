@@ -91,7 +91,7 @@
   function grSet(q) { grQ.q = q; const n = (grU.gNear.value = grs.near0 * Math.sqrt(q)); grs.far = grU.gFar.value = Math.max(26, grs.far0 * (.5 + .5 * q)); for (const L of grs.lod) L.g.setDrawRange(0, Math.min(grs.N, Math.ceil(grs.N * Math.min(1, Math.pow(n / Math.max(.1, L.d0), 1.28)) * 1.02)) * L.per); }
   function grTick(view) {
     if (!grs.on) return; const on = view || !Se, C = (view ?? Lt).position; if (!on) { for (const l of [grs.lod, grs.fl ?? []]) for (const L of l) L.o.visible = !1; if (bfly.o) bfly.o.visible = !1; return; }
-    const now = performance.now() / 1e3; if (view) { grU.gPn.value = 0; grU.gCam.value.copy(C); return grTiles(C); } bflyTick(now); if (!grs.next) grs.next = now + 14; else if (now > grs.next && j.started && grs.k < 4) { grBake(grs.step++); grs.next = now + .12; if (grs.step >= GRS_STRIPS) { grs.step = 0; grs.k++; grs.next = now + 20; } }   // ถ่ายซ้ำช่วงแรกเผื่อของที่โหลดทีหลัง
+    const now = performance.now() / 1e3; if (view) { grU.gPn.value = 0; grU.gCam.value.copy(C); return grTiles(C); } bflyTick(now); if (!grs.next) grs.next = now + 14; else if (now > grs.next && j.started && grs.k < 3 && (G6 && ccsIdle78(1200) || now > grs.next + 90)) { grBake(grs.step++); grs.next = now + .35; if (grs.step >= GRS_STRIPS) { grs.step = 0; grs.k++; grs.next = now + 20; } }   // ถ่ายซ้ำช่วงแรกเผื่อของที่โหลดทีหลัง
     grPace(now);
     // คน/หมา/ลูกบอลที่เหยียบหญ้า + รอยที่น้องเพิ่งเดินผ่าน (ค่อย ๆ ตั้งขึ้น)
     const P = grU.gP.value, me2 = Le[0]?.pos; let n = 0; const put = (x, z, r, k) => { n < grs.P && P[n++].set(x, z, r, k); };

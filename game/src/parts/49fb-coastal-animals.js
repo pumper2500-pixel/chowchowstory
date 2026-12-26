@@ -38,6 +38,11 @@
     geo.setAttribute("uv",new Je(new Float32Array(uv),2));geo.setIndex(indices);geo.computeVertexNormals();
     return ccsAnimalMesh(parent,geo,mat);
   }
+  // รวมชิ้นที่เป็นลูกตรงของข้อเดียวกันและวัสดุเดียวกัน (ไม่ข้ามข้อที่ขยับ)
+  function ccsFuse78(n){
+    const T=new J();for(const c of [...n.children])c.isMesh&&!c.children.length&&T.add(c);
+    if(T.children.length>1)oo(T,!0);for(const c of [...T.children])n.add(c);
+  }
   function ccsGullMesh(){
     const g=new J(), body=new J(), head=new J(), wings=[], legs=[];
     const white=Ae(0xf6f4e9,.85), grey=Ae(0xa6b4bc,.87), dark=Ae(0x303645,.82);
@@ -77,6 +82,7 @@
     }
     for(let i=-2;i<=2;i++)ccsAnimalOval(body,white,[i*.028,.239,-.218],[.023,.013,.105]).rotation.y=-i*.12;
     g.userData.flight={body,head,wings,legs};
+    for(const n of [body,head,...legs,...wings.flatMap(w=>[w.inner,w.tip,w.folded])])ccsFuse78(n);   // v378: นกตัวละ 62 ชิ้น → ~12 ชิ้น ท่าขยับเหมือนเดิม
     return g;
   }
   function ccsGullPose(bird,dt,time,pace=0){

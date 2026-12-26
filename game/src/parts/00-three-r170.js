@@ -1,5 +1,6 @@
 "use strict";
 (() => {
+  var MV78 = { on: !1, n: 0, h: 0 };   // v378: ตัวนับเมทริกซ์ที่คำนวณใหม่ (ดูส่วน 30s)
   var FT = Object.create;
   var F1 = Object.defineProperty;
   var zT = Object.getOwnPropertyDescriptor;
@@ -4711,14 +4712,19 @@
         (this.matrix.compose(this.position, this.quaternion, this.scale), (this.matrixWorldNeedsUpdate = !0));
       }
       updateMatrixWorld(e) {
-        (this.matrixAutoUpdate && this.updateMatrix(),
-          (this.matrixWorldNeedsUpdate || e) &&
-            (this.matrixWorldAutoUpdate === !0 &&
-              (this.parent === null
-                ? this.matrixWorld.copy(this.matrix)
-                : this.matrixWorld.multiplyMatrices(this.parent.matrixWorld, this.matrix)),
-            (this.matrixWorldNeedsUpdate = !1),
-            (e = !0)));
+        // v378: ของราว 90% ในเมืองอยู่นิ่ง — ถ้าตำแหน่ง/หมุน/ขนาด/แม่ ไม่เปลี่ยนจากครั้งก่อน ไม่ต้องคำนวณเมทริกซ์ซ้ำ
+        if (MV78.on && this.visible === !1) { MV78.h++; e && (this.matrixWorldNeedsUpdate = !0); return; }   // ของที่ซ่อนอยู่ไม่ต้องคำนวณ (กลับมาโชว์เมื่อไหร่ค่อยคำนวณตอนนั้น)
+        if (this.matrixAutoUpdate) {
+          const p = this.position, q = this.quaternion, k = this.scale; let c = this.__c78;
+          if (c === void 0) { this.__c78 = c = new Float64Array(10); c[0] = NaN; this.__p78 = this.parent; }
+          if (c[0] !== p.x || c[1] !== p.y || c[2] !== p.z || c[3] !== q._x || c[4] !== q._y || c[5] !== q._z || c[6] !== q._w || c[7] !== k.x || c[8] !== k.y || c[9] !== k.z) {
+            c[0] = p.x; c[1] = p.y; c[2] = p.z; c[3] = q._x; c[4] = q._y; c[5] = q._z; c[6] = q._w; c[7] = k.x; c[8] = k.y; c[9] = k.z; this.updateMatrix();
+          } else if (this.__p78 !== this.parent) { this.__p78 = this.parent; this.updateMatrix(); }
+        }
+        if (this.matrixWorldNeedsUpdate || e) {
+          this.matrixWorldAutoUpdate === !0 && (this.parent === null ? this.matrixWorld.copy(this.matrix) : this.matrixWorld.multiplyMatrices(this.parent.matrixWorld, this.matrix), (this.mv78 = (this.mv78 | 0) + 1), MV78.n++);
+          this.matrixWorldNeedsUpdate = !1; e = !0; this.kd78 = !1;
+        } else if (this.kd78 === !0) { this.kd78 = !1; e = !0; }
         let t = this.children;
         for (let n = 0, s = t.length; n < s; n++) t[n].updateMatrixWorld(e);
       }
@@ -4731,6 +4737,7 @@
             (this.parent === null
               ? this.matrixWorld.copy(this.matrix)
               : this.matrixWorld.multiplyMatrices(this.parent.matrixWorld, this.matrix)),
+          (this.mv78 = (this.mv78 | 0) + 1), t !== !0 && (this.kd78 = !0),
           t === !0)
         ) {
           let s = this.children;
@@ -7450,9 +7457,13 @@
           (e.boundingSphere === null && e.computeBoundingSphere(),
             _a.copy(e.boundingSphere).applyMatrix4(e.matrixWorld));
         else {
-          let t = e.geometry;
-          (t.boundingSphere === null && t.computeBoundingSphere(),
-            _a.copy(t.boundingSphere).applyMatrix4(e.matrixWorld));
+          let t = e.geometry, b = t.boundingSphere;
+          b === null && (t.computeBoundingSphere(), (b = t.boundingSphere));
+          // v378: ทรงกลมครอบในพิกัดโลกจำไว้ คำนวณใหม่เฉพาะตอนชิ้นนั้นขยับหรือรูปทรงเปลี่ยน
+          let w = e.ws78; const c = b.center;
+          if (w === void 0) w = e.ws78 = { s: new Sn(), v: NaN, r: 0, x: 0, y: 0, z: 0 };
+          if (w.v !== e.mv78 || w.r !== b.radius || w.x !== c.x || w.y !== c.y || w.z !== c.z) { w.v = e.mv78; w.r = b.radius; w.x = c.x; w.y = c.y; w.z = c.z; w.s.copy(b).applyMatrix4(e.matrixWorld); }
+          return this.intersectsSphere(w.s);
         }
         return this.intersectsSphere(_a);
       }
@@ -13160,6 +13171,22 @@ void main() {
     }
     return { update: o };
   }
+  // v378: ตัวละครหนึ่งตัวมี 7–17 ชิ้น (ผม เสื้อ มือ ฯลฯ) แต่ละชิ้นถือชุดกระดูกของตัวเองทั้งที่เป็นกระดูกชุดเดียวกัน
+  //   → คำนวณซ้ำและส่งขึ้นการ์ดจอ ~300 ครั้งต่อเฟรม · ตอนนี้ชิ้นที่กระดูกตรงกันทุกค่าใช้ชุดเดียวกัน (~60 ครั้ง)
+  const skel78 = new WeakMap();
+  const X78 = new Oe(), Y78 = new Oe();
+  function share78(k, c) {
+    const B = k.bones, b0 = B[0]; if (!b0 || c.bindMode !== "attached") return k; let L = skel78.get(b0); L || skel78.set(b0, (L = []));
+    for (const q of L) {
+      if (q === k) return k; if (q.bones.length !== B.length) continue; let ok = !0;
+      for (let i = 0; i < B.length && ok; i++) q.bones[i] !== B[i] && (ok = !1); if (!ok) continue;
+      // ค่าตั้งต้นของแต่ละชิ้นต่างกันแค่ตัวคูณคงที่ตัวเดียว (X) → ย้าย X ไปไว้ที่ bindMatrix ของชิ้นนั้น ผลลัพธ์จุดต่อจุดเท่าเดิม
+      X78.copy(q.boneInverses[0]).invert().multiply(k.boneInverses[0]);
+      for (let i = 0; i < B.length && ok; i++) { const x = Y78.multiplyMatrices(q.boneInverses[i], X78).elements, y = k.boneInverses[i].elements; for (let e = 0; e < 16; e++) if (!(Math.abs(x[e] - y[e]) <= 2e-5 * Math.max(1, Math.abs(y[e])))) { ok = !1; break; } }
+      if (ok) { c.bindMatrix.premultiply(X78); return q; }
+    }
+    L.push(k); return k;
+  }
   function e_(i, e, t, n) {
     let s = new WeakMap();
     function o(c) {
@@ -13176,6 +13203,7 @@ void main() {
             s.set(c, l))),
         c.isSkinnedMesh)
       ) {
+        c.__sk78 !== c.skeleton && (c.__sk78 = c.skeleton = share78(c.skeleton, c));
         let d = c.skeleton;
         s.get(d) !== l && (d.update(), s.set(d, l));
       }
@@ -15131,7 +15159,7 @@ Program Info Log: ` +
         (S.numSpotShadows = b),
         (S.numSpotMaps = w),
         (S.numLightProbes = _),
-        (n.version = g8++));
+        (n.version = (n.ver78 ??= new Map()).get(S.k78 = [u, p, m, E, g, y, x, b, w, _].join()) ?? (n.ver78.set(S.k78, g8), g8++)));   // v378: กล้องหน้าน้องใช้ไฟคนละชุดกับเมือง เดิมเลขรุ่นเพิ่มทุกครั้งที่สลับ → วัสดุทั้งเมือง (200–400 ชิ้น) ถูกจับคู่ shader ใหม่ทุกเฟรม
     }
     function c(l, h) {
       let f = 0,
@@ -15348,6 +15376,7 @@ void main() {
           continue;
         }
         if (L.autoUpdate === !1 && L.needsUpdate === !1) continue;
+        if (L.slice78 === !0 && sh78(D, L, _, S)) { L.needsUpdate = !1; continue; }
         s.copy(L.mapSize);
         let q = L.getFrameExtents();
         if (
@@ -15378,6 +15407,67 @@ void main() {
       }
       ((g = this.type), (E.needsUpdate = !1), i.setRenderTarget(M, T, A));
     };
+    // v378: เงาเมืองแบบสองชั้น — ของที่อยู่นิ่ง (ตึก รั้ว ป้าย ฯลฯ ราว 1,200 ชิ้น) วาดลงแผ่นสำรองทีละส่วนกระจาย ~12 เฟรมแล้วค่อยสลับแผ่น
+    //   ทุกเฟรมเหลือแค่ก๊อปแผ่นนิ่ง + วาดของที่ขยับ (น้อง คน รถ ใบไม้) → เงาน้องยังตรงทุกเฟรม แต่งานต่อเฟรมลดราว 10 เท่า
+    const V78 = new H();
+    function sh78(D, L, scene, cam) {
+      const gl = i.getContext(), P = i.properties, now = performance.now(), W = L.mapSize.x;
+      let q = L.st78;
+      if (!L.map || L.map.width !== W || W > h) return L.st78 = null, !1;
+      if (!q || q.W !== W) {
+        q && (q.m[0].dispose(), q.m[1].dispose());
+        const mk = () => { const t = new qn(W, W, { minFilter: ci, magFilter: ci }); t.texture.name = "shadow78"; return t; };
+        q = L.st78 = { W, m: [mk(), mk()], cur: -1, fr: 0, act: { matrixWorld: new Oe(), target: { matrixWorld: new Oe() } }, job: { matrixWorld: new Oe(), target: { matrixWorld: new Oe() } }, on: 0, stack: [], dyn: [], nd: [], cnt: 0, tot: 0, nn: 0, nt: 0, cyc: 0 };
+      }
+      if (now - q.fr > 900) q.cur = -1; q.fr = now;
+      if (q.cur >= 0) { const a = q.act.target.matrixWorld.elements, b = D.target.matrixWorld.elements; if (Math.hypot(a[12] - b[12], a[13] - b[13], a[14] - b[14]) > 7) q.cur = -1; }
+      const full = q.cur < 0; if (full) q.on = 0;
+      const F = i.state, view = () => { r.set(0, 0, W, W); F.viewport(r); };
+      if (!q.on) {
+        q.on = 1; q.cyc++; q.job.matrixWorld.copy(D.matrixWorld); q.job.target.matrixWorld.copy(D.target.matrixWorld);
+        q.stack.length = 0; q.nd = []; q.cnt = q.nn = 0; const c = scene.children; for (let k = c.length; k--;) q.stack.push(c[k]);
+        q.fresh = 1;
+      }
+      // ชั้นของนิ่ง: วาดต่อจากที่ค้างไว้
+      { const B = q.m[q.cur === 0 ? 1 : 0]; i.setRenderTarget(B); if (q.fresh) { i.clear(); q.fresh = 0; } view(); L.updateMatrices(q.job, 0); n = L.getFrustum();
+        const c1 = full ? 1e9 : q.cnt + Math.ceil(q.tot / 12) + 4, n1 = full ? 1e9 : q.nn + Math.ceil(q.nt / 12) + 60;
+        while (q.stack.length && q.cnt < c1 && q.nn < n1) {
+          const v = q.stack.pop(); q.nn++; if (v.visible === !1 || v.__ss === !0) continue;
+          if (v.isMesh && v.castShadow && v.layers.test(scene === v ? v.layers : cam.layers)) { if (dyn78(v, q.cyc)) q.nd.push(v); else if ((!v.frustumCulled || n.intersectsObject(v)) && near78(v, q.job.target.matrixWorld.elements, 30, 60)) { q.cnt++; one78(v, cam, L.camera, D, scene); } }
+          else if (v.castShadow && (v.isLine || v.isPoints)) q.nd.push(v);
+          const c = v.children; for (let k = c.length; k--;) q.stack.push(c[k]);
+        }
+        if (!q.stack.length) { q.on = 0; q.tot = q.cnt; q.nt = q.nn; q.cur = q.cur === 0 ? 1 : 0; q.dyn = q.nd; q.act.matrixWorld.copy(q.job.matrixWorld); q.act.target.matrixWorld.copy(q.job.target.matrixWorld); } }
+      // แผ่นจริง = ก๊อปชั้นนิ่ง + ของที่ขยับ
+      const src = P.get(q.m[q.cur]).__webglFramebuffer; let dst = P.get(L.map).__webglFramebuffer; if (!dst) { i.setRenderTarget(L.map); dst = P.get(L.map).__webglFramebuffer; }
+      F.bindFramebuffer(gl.READ_FRAMEBUFFER, src); F.bindFramebuffer(gl.DRAW_FRAMEBUFFER, dst); F.buffers.color.setMask(!0); F.buffers.depth.setMask(!0);
+      gl.blitFramebuffer(0, 0, W, W, 0, 0, W, W, gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT, gl.NEAREST); F.bindFramebuffer(gl.READ_FRAMEBUFFER, null);
+      i.setRenderTarget(null); i.setRenderTarget(L.map); view(); L.updateMatrices(q.act, 0); n = L.getFrustum(); let nd = 0;
+      for (const v of q.dyn) {
+        let u = v, ok = !0; while (u) { if (u.visible === !1 || u.__ss === !0) { ok = !1; break; } if (u === scene) break; u = u.parent; } if (!ok || !u) continue;
+        if (v.layers.test(cam.layers) && near78(v, q.act.target.matrixWorld.elements, 22, 40) && (!v.frustumCulled || n.intersectsObject(v))) { nd++; one78(v, cam, L.camera, D, scene); }
+      }
+      q.ndraw = nd; return !0;
+    }
+    // เงาของชิ้นเล็กที่อยู่ไกลเล็กกว่าพิกเซลของแผ่นเงา ไม่ต้องวาด (ระยะที่วาดยืดตามขนาดชิ้น)
+    function near78(v, c, a, b) {
+      const o = v.isInstancedMesh ? v.boundingSphere : v.geometry.boundingSphere; if (!o || !(o.radius < 1e4)) return !0;
+      const m = v.matrixWorld.elements, s = v.matrixWorld.getMaxScaleOnAxis(), R = o.radius * s, k = o.center, x9 = m[0] * k.x + m[4] * k.y + m[8] * k.z + m[12] - c[12], z9 = m[2] * k.x + m[6] * k.y + m[10] * k.z + m[14] - c[14], D = a + b * R;
+      return x9 * x9 + z9 * z9 < D * D;
+    }
+    // ชิ้นนี้ขยับไหม: ตำแหน่ง/รูปทรงเปลี่ยนจากรอบก่อน = ของขยับ (จำไว้ยาว ๆ กันสลับไปมา)
+    function dyn78(v, cyc) {
+      if (v.isSkinnedMesh || v.customDepthMaterial && !v.userData.still78 || v.morphTargetInfluences) return !0;
+      const e = v.matrixWorld.elements, k = e[12] * 1.31 + e[13] * 3.7 + e[14] * 7.13 + e[0] * 11.7 + e[2] * 17.3 + e[5] * 5.9 + e[6] * 23.1 + (v.isInstancedMesh ? v.instanceMatrix.version * .77 + v.count * .13 : 0) + (v.geometry?.attributes?.position?.version ?? 0) * .41;
+      if (v.__k78 === void 0) { v.__k78 = k; v.__m78 = -1e9; return !1; }
+      if (Math.abs(k - v.__k78) > 2e-4) { v.__k78 = k; v.__m78 = cyc; } return cyc - v.__m78 < 220;
+    }
+    function one78(v, cam, sc, light, scene) {
+      v.modelViewMatrix.multiplyMatrices(sc.matrixWorldInverse, v.matrixWorld); const C = e.update(v), M = v.material;
+      if (Array.isArray(M)) { for (const g of C.groups) { const m = M[g.materialIndex]; if (m && m.visible) { const d = x(v, m, light, U78); v.onBeforeShadow(i, v, cam, sc, C, d, g); i.renderBufferDirect(sc, null, C, d, v, g); v.onAfterShadow(i, v, cam, sc, C, d, g); } } }
+      else if (M.visible) { const d = x(v, M, light, U78); v.onBeforeShadow(i, v, cam, sc, C, d, null); i.renderBufferDirect(sc, null, C, d, v, null); v.onAfterShadow(i, v, cam, sc, C, d, null); }
+    }
+    const U78 = -1;
     function y(v, _) {
       let S = e.update(m);
       (d.defines.VSM_SAMPLES !== v.blurSamples &&
@@ -18857,15 +18947,21 @@ void main() {
           if (k) p.numDirLights = p.numPointLights = p.numSpotLights = p.numSpotLightMaps = p.numRectAreaLights = p.numHemiLights = p.numDirLightShadows = p.numPointLightShadows = p.numSpotLightShadows = p.numSpotLightShadowsWithMaps = p.numLightProbes = 0;
           return p;
         }
+        const sig78 = (m) => (m.map ? 1 : 0) | (m.emissiveMap ? 2 : 0) | (m.normalMap ? 4 : 0) | (m.roughnessMap ? 8 : 0) | (m.metalnessMap ? 16 : 0) | (m.alphaMap ? 32 : 0) | (m.bumpMap ? 64 : 0) | (m.aoMap ? 128 : 0) | (m.vertexColors ? 256 : 0) | (m.flatShading ? 512 : 0) | (m.transparent ? 1024 : 0) | (m.side << 11) | (m.toneMapped ? 8192 : 0) | (m.fog ? 16384 : 0) | (m.lightMap ? 32768 : 0) | (m.blending === 1 ? 65536 : 0) | (m.displacementMap ? 131072 : 0) | (m.wireframe ? 262144 : 0) | (m.dithering ? 524288 : 0) | (m.premultipliedAlpha ? 1048576 : 0);
         function kd(G, ie, ue) {
           ie.isScene !== !0 && (ie = Pe);
           let pe = Ge.get(G),
             se = g.state.lights,
             Be = g.state.shadowsArray,
             Xe = se.state.version,
-            lt = ccsNoLights(G, ct.getParameters(G, se.state, Be, ie, ue)),
-            ht = ct.getProgramCacheKey(lt),
+            lt, ht,
             wt = pe.programs;
+          // v378: วัสดุชิ้นเดียวใช้กับหลายแบบ (ธรรมดา/หลายสำเนา/มีกระดูก) สลับไปมาในเฟรมเดียว → จำผลของแต่ละแบบไว้ ไม่ต้องสร้างกุญแจยาวใหม่
+          { const g9 = ue.geometry, M9 = g9.morphAttributes, a9 = M9.position || M9.normal || M9.color, e9 = (G.isMeshStandardMaterial ? ce : B).get(G.envMap || (G.isMeshStandardMaterial ? ie.environment : null)), sg = sig78(G); pe.sig78 = sg;
+            const vk = Xe + "|" + sg + "|" + (ie.fog ? ie.fog.isFogExp2 ? 2 : 1 : 0) + (S === null ? "s" + b.outputColorSpace + b.toneMapping : "t") + (S !== null && S.isXRRenderTarget === !0 ? "x" : "") + "|" + (ue.isInstancedMesh ? (ue.instanceColor !== null ? 2 : 1) + (ue.morphTexture !== null ? 4 : 0) : 0) + (ue.isSkinnedMesh ? "k" : "") + (ue.isBatchedMesh ? "b" + (ue._colorsTexture !== null) : "") + "|" + (a9 ? a9.length + (M9.position ? "p" : "") + (M9.normal ? "n" : "") + (M9.color ? "c" : "") : "") + "|" + (g9.attributes.color ? g9.attributes.color.itemSize : 0) + (g9.attributes.tangent ? "t" : "") + "|" + (e9 ? e9.mapping + "_" + (e9.image?.height ?? 0) : "") + "|" + (Be.length > 0 && b.shadowMap.enabled ? b.shadowMap.type : "") + "|" + Ie.numPlanes + "_" + Ie.numIntersection + "|" + (G.alphaTest > 0 ? 1 : 0) + (G.isPointsMaterial ? "P" : "") + (ue.isPoints ? "q" : "");
+            const vc = pe.v78 && pe.vv78 === G.version && pe.ck78 === G.customProgramCacheKey && pe.ob78 === G.onBeforeCompile ? pe.v78 : ((pe.vv78 = G.version), (pe.ck78 = G.customProgramCacheKey), (pe.ob78 = G.onBeforeCompile), (pe.v78 = new Map())), hit = vc.get(vk);
+            if (hit && wt !== void 0 && wt.has(hit[1])) (lt = hit[0]), (ht = hit[1]);
+            else { lt = ccsNoLights(G, ct.getParameters(G, se.state, Be, ie, ue)); ht = ct.getProgramCacheKey(lt); vc.size > 40 && vc.clear(); vc.set(vk, [{ outputColorSpace: lt.outputColorSpace, batching: lt.batching, batchingColor: lt.batchingColor, instancing: lt.instancing, instancingColor: lt.instancingColor, instancingMorph: lt.instancingMorph, skinning: lt.skinning, morphTargets: lt.morphTargets, morphNormals: lt.morphNormals, morphColors: lt.morphColors, morphTargetsCount: lt.morphTargetsCount, numClippingPlanes: lt.numClippingPlanes, numClipIntersection: lt.numClipIntersection, vertexAlphas: lt.vertexAlphas, vertexTangents: lt.vertexTangents, toneMapping: lt.toneMapping }, ht]); } }
           ((pe.environment = G.isMeshStandardMaterial ? ie.environment : null),
             (pe.fog = ie.fog),
             (pe.envMap = (G.isMeshStandardMaterial ? ce : B).get(G.envMap || pe.environment)),
@@ -18986,7 +19082,10 @@ void main() {
                 ft.morphNormals !== Jt ||
                 ft.morphColors !== pn ||
                 ft.toneMapping !== yn ||
-                ft.morphTargetsCount !== sn) &&
+                ft.morphTargetsCount !== sn ||
+                ft.sig78 !== sig78(pe) ||
+                ft.ck78 !== pe.customProgramCacheKey ||
+                ft.ob78 !== pe.onBeforeCompile) &&
               (on = !0)
             : ((on = !0), (ft.__version = pe.version));
           let Xs = ft.currentProgram;
@@ -20070,6 +20169,8 @@ void main() {
           t = this.boneInverses,
           n = this.boneMatrices,
           s = this.boneTexture;
+        let v7 = e.length; for (let o = 0; o < e.length; o++) e[o] && (v7 += e[o].mv78 | 0);
+        if (v7 === this.v78 && this.t78 === s) return; this.v78 = v7; this.t78 = s;   // v378: กระดูกไม่ขยับจากเฟรมก่อน ไม่ต้องคำนวณ/ส่งใหม่
         for (let o = 0, r = e.length; o < r; o++) {
           let a = e[o] ? e[o].matrixWorld : B8;
           (_x.multiplyMatrices(a, t[o]), _x.toArray(n, o * 16));

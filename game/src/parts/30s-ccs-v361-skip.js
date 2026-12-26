@@ -3,7 +3,7 @@
   // ตอนนี้เช็กทรงกลมครอบกลุ่มครั้งเดียว ถ้าไม่อยู่ในมุมกล้องและไม่อยู่ในเขตเงา ก็ข้ามทั้งก้อน · ใช้เฉพาะรอบวาดหลักของเมือง กล้องอื่น (รูปถ่าย ฝน แผนที่) เห็นครบเหมือนเดิม
   const SKP = { on: 0, L: [], i: 0, n: 0, v: new H(), c: new H(), t: new H(), s: new Sn(), base: null };
   function skpInit() {
-    SKP.L = E1.filter((e) => e.o.parent === K); SKP.i = 0;
+    SKP.L = E1.filter((e) => e.o.parent === K && !e.keep); SKP.i = 0;
     for (const e of SKP.L) {
       e.pad = 1.5; e.ok = !0;
       for (const m of e.meshes) {
@@ -17,7 +17,9 @@
       K.updateMatrixWorld = function (f) {
         if (!SKP.on) return SKP.base.call(this, f);
         this.matrixAutoUpdate && this.updateMatrix(); this.matrixWorldNeedsUpdate && (this.matrixWorld.copy(this.matrix), this.matrixWorldNeedsUpdate = !1);
-        const c = this.children; for (let i = 0; i < c.length; i++) { const o = c[i]; o.__sc === !0 && o.__ss === !0 || o.updateMatrixWorld(f); }
+        // v378: กลุ่มที่อยู่นิ่งมานาน (ตึก รั้ว ป้าย) ตรวจสลับกันทุก 6 เฟรม — ถ้าเริ่มขยับ กลับมาคำนวณทุกเฟรมทันที
+        const c = this.children, F = SKP.f = (SKP.f ?? 0) + 1; MV78.on = !0;
+        try { for (let i = 0; i < c.length; i++) { const o = c[i]; if (o.__sc === !0 && o.__ss === !0 || !f && o.__st78 > 240 && (i + F) % 6) continue; const n = MV78.n, h = MV78.h; o.updateMatrixWorld(f); o.__st78 = MV78.n === n && MV78.h === h ? (o.__st78 | 0) + 1 : 0; } } finally { MV78.on = !1; }
       };
     }
   }
@@ -43,4 +45,8 @@
     }
     SKP.n = n; SKP.on = 1;
   }
+  // v378: โมเดลหินบนเกาะประภาคาร 1 ล้านสามเหลี่ยม ถูกวาดเต็มแม้ยืนอยู่ในเมือง 100+ เมตร → ไกลเกินระยะ สลับเป็นรูปทรงเดียวกันแบบเบา
+  var far78L = [];
+  function far78(o, geo, d) { far78L.push({ o, near: o.geometry, far: geo, d }); }
+  function far78Tick() { const c = Lt.position; for (const f of far78L) { const s = f.o.boundingSphere ?? f.o.geometry.boundingSphere, k = SKP.v.copy(s.center).applyMatrix4(f.o.matrixWorld).distanceTo(c) - s.radius > f.d * (f.k ? .94 : 1); if (k !== f.k) { f.k = k; f.o.geometry = k ? f.far : f.near; } } }
   function skpOff() { if (!SKP.on) return; SKP.on = 0; for (const e of SKP.L) e.o.__sc = e.o.__ss = !1; }
