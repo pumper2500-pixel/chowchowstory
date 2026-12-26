@@ -797,7 +797,7 @@ vObj = position;`,
         uAmp: { value: 0 },
         uWag: { value: 0 },
         uJaw: { value: 1 }, uBite: { value: new Kt(0, 0, 0, 0) },
-        uBodyDNA: {value:new Kt(0,0,0,0)}, uChowShape: { value: new Kt(0,0,0,0) }, uChowEyes: { value: new me(0,0) },
+        uBodyDNA: {value:new Kt(0,0,0,0)}, uChowShape: { value: new Kt(0,0,0,0) }, uChowJowl: { value: new Kt(0,.81,.085,0) }, uChowEyes: { value: new me(0,0) },
         uHeadY: { value: 0 },
         uHeadX: { value: 0 },
         uHeadZ: { value: 0 },
@@ -1602,7 +1602,7 @@ attribute float aT;
 #ifdef FUR_SHELL
 varying float vFm, vRear;
 #endif
-uniform vec4 uBodyDNA, uChowShape; uniform vec2 uChowEyes;
+uniform vec4 uChowJowl; uniform vec4 uBodyDNA, uChowShape; uniform vec2 uChowEyes;
 mat2 napRot(float a){float s=sin(a),c=cos(a);return mat2(c,s,-s,c);}
 uniform vec4 uTube356; uniform vec2 uTubeT356; uniform float uStand350; uniform vec2 uDeck343; uniform float uSeat345,uPair345,uNasal344; uniform vec4 uDoze344,uGround344; uniform float uNap344,uRestMix,uRestTime;
 uniform vec4 uBite; uniform float uChin, uChow, uPhase, uAmp, uWag, uJaw, uHip, uZF, uZB, uZMid, uTailZ, uTailY, uTailY1, uTailPZ, uNoseY, uNoseZ, uH, uL, uHeadY, uHeadX, uHeadZ, uFrontC, uRearC, uScr, uScrPh, uGal, uFootOn, uPawF, uPuff, uFurLen, uShellK, uFurT, uHX, uTailSep; uniform vec3 uNeck, uFurVel, uTailRoot, uNose3, uEyeL, uEyeR; uniform mat4 uFootM, uArmBones[3]; uniform float uGreeting; uniform vec4 uLegA[4]; uniform float uFlop, uFlopR, uFlopF; uniform vec2 uHeadT; uniform vec4 uFlopP, uGnd, uFlopQ, uPawLift, uHindLift; varying float vGndH; uniform float uShoe3D, uMouthIn; uniform vec4 uHatCut; uniform vec3 uHatC; uniform float uHatHole; uniform float uHatSec[16]; uniform float uGlass, uMuz, uChinF;
@@ -1775,6 +1775,11 @@ vec3 ccsFoldN(vec3 n, vec4 f) { float c = cos(f.x), s = sin(f.x); return vec3(n.
           float muzzle = smoothstep(.505,.65,pt.z)*(1.-smoothstep(.88,.97,pt.y))*(1.-smoothstep(.092,.166,abs(pt.x)));
           off.xy += vec2(pt.x*uChowShape.x*cheek - sign(pt.x)*ear*(uChowShape.y+uBodyDNA.y)*.26, (uChowShape.y+uBodyDNA.y)*ear);
           off += muzzle*vec3(uChowShape.z*(pt.x-.004),uChowShape.z*.6*(pt.y-.85),uChowShape.w);
+          if (uChowJowl.x > 0.0) {   // v376: แก้มข้างปากโค้งมน (หน้า E) — ป่องสุดกลางแก้ม ลู่เข้าทั้งบนและล่าง
+            float jx = pt.x-.004, ja = abs(jx), jy = (pt.y-uChowJowl.y)/uChowJowl.z;
+            float jb = smoothstep(.045,.125,ja)*(1.-smoothstep(.165,.245,ja))*smoothstep(.455,.575,pt.z);
+            off.x += sign(jx)*jb*(uChowJowl.x*exp(-jy*jy) - uChowJowl.w*(1.-exp(-jy*jy*.55))*(1.-smoothstep(.93,1.0,pt.y))*smoothstep(.60,.70,pt.y));
+          }
           if (uChowEyes.x > 0.0) {
             vec3 ec = pt.x < 0. ? uEyeL : uEyeR;
             vec3 de = (pt-ec)/vec3(.055,.049,.065);

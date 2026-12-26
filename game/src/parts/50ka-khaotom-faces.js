@@ -4,7 +4,7 @@
     ["B","แก้มกลม", [.115,-.015,.025,-.028], [0,0]],
     ["C","ตาใส", [-.028,0,0,0], [.011,.009]],
     ["D","หูตั้ง", [-.115,.065,-.12,.04], [.006,.005]],
-    ["E","ปากอิ่ม", [0,0,.36,.025], [0,0]],
+    ["E","ปากอิ่ม", [0,0,.36,.025], [0,0], [.027,.835,.080,.018]],
     ["F","หมีน้อย", [.091,-.021,-.055,-.015], [.009,.008]]
   ];
   function chowProfile(id){
@@ -19,9 +19,10 @@
   function chowApply(rig,id){
     const u=rig?.uni;
     if(!u?.uChowShape)return;
-    const [, ,shape,eyes]=chowProfile(id);
+    const [, ,shape,eyes,jowl]=chowProfile(id);
     if(rig===Le[0]?.rig)chowInkApply(rig);
     u.uChowShape.value.set(...shape);
+    u.uChowJowl?.value.set(...(jowl??[0,.81,.085,0]));
     u.uChowEyes.value.set(...eyes);
   }
   function chowInit(save,source){
