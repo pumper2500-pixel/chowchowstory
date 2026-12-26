@@ -318,7 +318,9 @@
           b = Math.min(e - 1, Math.floor((p + E - s) / t));
         for (let w = x; w <= b; w++) for (let v = g; v <= y; v++) o[w * i + v] = 0;
       };
-    for (let u of pt) a(u.x, u.z, u.hw + r, u.hd + r);
+    // v376: หมู่บ้าน/อพาร์ตเมนต์มีรั้วกับตู้จดหมายชิดทางเท้า — วัดจากกลางช่องจริงด้วยรัศมีตัวคน .28 (เดิมปัดเกินจนทางเท้าขาด คนเลยเดินตัดทะลุรั้ว)
+    const slim = (u) => u.z < -15 && (u.x < -40 || u.z < -54) && u.x > -96 && u.x < 56;
+    for (let u of pt) if (!slim(u)) a(u.x, u.z, u.hw + r, u.hd + r); else { const hw = u.hw + .28, hd = u.hd + .28; for (let q = Math.max(0, Math.floor((u.z - hd - s) / t)); q <= Math.min(e - 1, Math.floor((u.z + hd - s) / t)); q++) for (let v = Math.max(0, Math.floor((u.x - hw - n) / t)); v <= Math.min(i - 1, Math.floor((u.x + hw - n) / t)); v++) Math.abs(n + (v + .5) * t - u.x) < hw && Math.abs(s + (q + .5) * t - u.z) < hd && (o[q * i + v] = 0); }
     for (let u of qt.soft ?? []) a(u.x, u.z, u.r + .24, u.r + .24);   // v374: หินก้อนเล็ก (น้องเดินข้ามได้ แต่คนเดินอ้อม)
     for (let u of lo) a(u.x, u.z, 1.05, 1.05);
     qt.np = pt.length + lo.length + (qt.soft?.length ?? 0);
@@ -775,13 +777,7 @@
     }
     if(!Se && !j.sleeping && Math.abs(i.pos.x-41)<1.22 && Math.abs(i.pos.z-(Rt+90.5))<1.12)
       return nt("🔭 เข้าประภาคารชมวิว",ccsLookoutEnter);
-    if(!Se&&!j.sleeping&&!ho&&Math.abs(i.pos.x-CCS_ISLE.x)<.97&&Math.abs(i.pos.z-CCS_ISLE.z+7.68)<.45)
-      return nt("🎣 ตกปลาที่เกาะ",clubFishing);
     if(keeperAction(i.pos)||bayAction(i.pos))return;
-    if(!Se && !j.sleeping && !ho && !ccsRide && !ccsCoaster?.riding &&
-      ((i.pos.x < -1.9 && pierFloor(i.pos.x,i.pos.z)!==null) ||
-       (Math.abs(i.pos.x-kn.x)<9 && Math.hypot(i.pos.x-kn.x,i.pos.z-kn.z)>=8.4 && clubSpot()==="ริมบ่อ")))
-      return nt("🎣 ตกปลา · "+clubTideText(),clubFishing);
     ccsClawDaily();
     let e = i.pos;
     if (typeof ccsLifeActTop == "function" && ccsLifeActTop(i)) return;   // v217: บทเรียน/สตูดิโอ/ฟุตบอล มาก่อนทุกอย่าง

@@ -39,7 +39,7 @@
       const p=path.getPointAt(k/rows),v=path.getTangentAt(k/rows),a=Math.atan2(v.x,v.z);
       for(let m=-2;m<=2;m++){
         const x=p.x+m*.6*v.z,z=p.z-m*.6*v.x;
-        box(k%7===0?oak:stones[(k*3+m+6)%4],x,-.011+.001*(k%3),z,.587,.05,.712,a);
+        box(k%7===0?oak:stones[(k*3+m+6)%4],x,-.012+.0035*(k%3),z,.587,.05,.712,a);
       }
     }
     function deck(x,z,X,Z,width){

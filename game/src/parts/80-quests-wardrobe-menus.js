@@ -867,7 +867,6 @@
         30,
       ],
       ["egg", 2, "เก็บไข่ไก่ 2 ฟอง", 35],
-      ["fish", 1, "ตกปลาได้ 1 ตัว", 40],
       [
         "goal",
         1,
@@ -906,7 +905,7 @@
     ];
   function lb() {
     let i = I0();
-    if (xn.daily?.day === i) return (xn.daily.q = xn.daily.q.filter((q) => q.ev !== "treat")), xn.daily; // v135: ชามผสมขนมถูกเอาออก → ตัดเควสทำขนมที่ค้างอยู่
+    if (xn.daily?.day === i) return (xn.daily.q = xn.daily.q.filter((q) => q.ev !== "treat" && q.ev !== "fish")), xn.daily; // v135: ชามผสมขนมถูกเอาออก → ตัดเควสทำขนมที่ค้างอยู่
     let e = [..._C].sort(() => Math.random() - 0.5).slice(0, 4);
     return (
       (xn.daily = { day: i, q: e.map(([t, n, s, o]) => ({ ev: t, n, t: s, m: o, base: C1(t), got: !1 })), box: !1 }),

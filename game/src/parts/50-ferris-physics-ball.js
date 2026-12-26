@@ -2963,85 +2963,8 @@
   }
   function bA() {
     if (!ze("pitch_surface")) return;
-    let i = je("pitch_surface");
-    (i.scale.set(da, 1, da),
-      i.position.set(xt.x, 0.03, xt.z),
-      i.traverse((f) => {
-        let d = f;
-        if (((d.receiveShadow = !0), d.isMesh)) {
-          let u = d.material;
-          (u.color.setRGB(1.25, 1.3, 1.15), u.emissive.setHex(4877876), (u.emissiveIntensity = 0.55), (Kp = u));
-        }
-      }),
-      K.add(i));
-    let e = new R(new Te(da + 4, td + 4), new X({ color: 7651934, roughness: 1 }));
-    ((e.rotation.x = -Math.PI / 2), e.position.set(xt.x, 0.02, xt.z), (e.receiveShadow = !0), K.add(e));
-    let t = (f) =>
-        ss(512, 64, (d) => {
-          let u = [
-            ["#1a7fa6", "#fff"],
-            ["#ffe100", "#e60012"],
-            ["#e60012", "#fff"],
-            ["#2e7d32", "#fff"],
-          ][f % 4];
-          ((d.fillStyle = u[0]),
-            d.fillRect(0, 0, 512, 64),
-            (d.fillStyle = u[1]),
-            (d.font = "700 40px Mitr, sans-serif"),
-            (d.textAlign = "center"),
-            (d.textBaseline = "middle"),
-            d.fillText(
-              [
-                "ChowChowStory FC",
-                "ถูกจัง! มาร์ท",
-                "ไก่ย่างลุงปั้ม",
-                "ร้านเชาเชา",
-              ][f % 4],
-              256,
-              34,
-            ));
-        }),
-      n = da / 2 + 2.4,
-      s = td / 2 + 1.2,
-      o = [];
-    for (let f = -n; f < n - 0.1; f += 4)
-      (o.push([xt.x + f + 2, xt.z - s, 4, 0, 0]), Math.abs(f + 2) > 3.2 && o.push([xt.x + f + 2, xt.z + s, 4, 0, 1]));
-    for (let f = -s; f < s - 0.1; f += 4)
-      (o.push([xt.x - n, xt.z + f + 2, 4, 1, 2]), o.push([xt.x + n, xt.z + f + 2, 4, 1, 3]));
-    // v341: ป้ายโฆษณาข้างสนาม 34 แผ่น — ภาพเหมือนเดิมทุกอย่าง แต่
-    //   • ลายป้ายมีแค่ 4 แบบ → ใช้ภาพ 4 ภาพร่วมกัน (เดิมวาดภาพใหม่ 68 ภาพ)
-    //   • ด้านข้าง 4 ด้านสีเดียวกัน → รวมเป็นกลุ่มเดียว + ใช้วัสดุร่วม: วาด 3 ครั้งต่อแผ่น (เดิม 6 ครั้ง ทั้งภาพหลักและเงา)
-    const adTex = [],
-      adT = (k) => adTex[k % 4] ?? (adTex[k % 4] = t(k % 4)),
-      adSide = new X({ color: 546 }),
-      adMat = [0, 1, 2, 3].map((k) => new be({ map: adT(k) })),
-      adGeo = [0, 1].map((q) => {
-        let G = new ee(q ? 0.12 : 4 - 0.06, 0.7, q ? 4 - 0.06 : 0.12);
-        return (G.clearGroups(), q ? (G.addGroup(0, 6, 0), G.addGroup(6, 6, 1), G.addGroup(12, 24, 2)) : (G.addGroup(0, 24, 0), G.addGroup(24, 6, 4), G.addGroup(30, 6, 5)), G);
-      });
-    o.forEach(([f, d, u, p, m], E) => {
-      let g = new R(u === 4 ? adGeo[p] : new ee(p ? 0.12 : u - 0.06, 0.7, p ? u - 0.06 : 0.12), [
-        adSide,
-        adSide,
-        adSide,
-        adSide,
-        adMat[(E + m) % 4],
-        adMat[(E + m + 1) % 4],
-      ]);
-      (p &&
-        (g.material = [
-          adMat[E % 4],
-          adMat[(E + 1) % 4],
-          adSide,
-          adSide,
-          adSide,
-          adSide,
-        ]),
-        g.position.set(f, 0.35, d),
-        (g.castShadow = !0),
-        K.add(g),
-        pt.push({ x: f, z: d, hw: p ? 0.1 : u / 2, hd: p ? u / 2 : 0.1, low: !0 }));
-    });
+    let s = td / 2 + 1.2;   // v376: พื้นหญ้า ป้าย LED อัฒจันทร์ ซุ้มม้านั่ง อยู่ใน 68g
+    stdBuild();
     let r = 4.2;
     for (let f of [-1, 1]) {
       let d = je("soccer_goal"),
@@ -3078,7 +3001,7 @@
           let k = M.clone();
           (k.color.set(16777215),
             (k.emissive = new ae(16777215)),
-            (k.emissiveIntensity = 0.18),
+            (k.emissiveIntensity = 0.02),
             (k.roughness = 0.35),
             (k.metalness = 0.1),
             (S.material = k));
@@ -3150,18 +3073,7 @@
     let a = ss(512, 160, () => {}),
       c = new R(new Te(4.4, 1.4), new be({ map: a }));
     (c.position.set(xt.x, 3.2, xt.z - s - 0.6), K.add(c));
-    for (let f of [-1.9, 1.9]) {
-      let d = new R(new re(0.08, 0.08, 3.2, 8), new X({ color: 1365 }));
-      (d.position.set(xt.x + f, 1.6, xt.z - s - 0.65), K.add(d));
-    }
-    if ((pt.push({ x: xt.x, z: xt.z - s - 0.65, hw: 2, hd: 0.15, low: !0 }), ze("Bench_01") || ze("bench")))
-      for (let f of [-8, 8]) {
-        let d = je(ze("Bench_01") ? "Bench_01" : "bench", 1.6);
-        (d.position.set(xt.x + f, 0, xt.z + s + 2.2),
-          (d.rotation.y = Math.PI),
-          K.add(d),
-          pt.push({ x: xt.x + f, z: xt.z + s + 2.2, hw: 0.9, hd: 0.3 }));
-      }
+    pt.push({ x: xt.x, z: xt.z - s - 0.65, hw: 2, hd: 0.15, low: !0 });
     ccsFieldPath(s);
     ccsCoasterReady=ccsCoasterLoad();
     ccsLoadBoardwalkArt();
@@ -3172,7 +3084,7 @@
   }
   // v82: ทางเดินปูหินจากทางเท้าถนนใหญ่ เข้าช่องประตูสนามฝั่งใต้ + ป้ายทางเข้า
   function ccsFieldPath(i) {
-    let e = xt.z + i - 0.3,
+    let e = xt.z + i + 0.05,
       t = -57.0,   // v375: ทางเข้าสนามเริ่มจากทางเท้าถนนวน
       n = t - e,
       s = ss(128, 256, (a) => {
@@ -3191,29 +3103,7 @@
       let c = new R(new ee(0.16, 0.12, n), r);
       (c.position.set(xt.x + a, 0.06, (e + t) / 2), (c.userData.noOcc = !0), K.add(c));
     }
-    // v83: ซุ้มประตูทางเข้าสนาม (เสาไม้ 2 ต้นคร่อมทางเดิน + ป้ายโค้ง) ไม่ล้นไปชนตู้คีบ
-    let a = new X({ color: 16777215, roughness: 0.5 }),
-      c = new X({ color: 1527636, roughness: 0.6 });
-    for (let f of [-1.8, 1.8]) {
-      let d = new R(new re(0.1, 0.12, 3.3, 12), a);
-      (d.position.set(xt.x + f, 1.65, t - 1.2), (d.castShadow = !0), K.add(d));
-      let u = new R(new re(0.17, 0.17, 0.16, 12), c);
-      (u.position.set(xt.x + f, 0.08, t - 1.2), K.add(u), pt.push({ x: xt.x + f, z: t - 1.2, hw: 0.14, hd: 0.14 }));
-      let m = new R(new we(0.15, 14, 10), new X({ color: 16769280, roughness: 0.4, metalness: 0.2 }));
-      (m.position.set(xt.x + f, 3.38, t - 1.2), K.add(m));
-    }
-    let l = ss(768, 160, (f) => {
-        let d = f.createLinearGradient(0, 0, 0, 160);
-        (d.addColorStop(0, "#1f8a4c"), d.addColorStop(1, "#126b38"), (f.fillStyle = d), f.beginPath(), f.roundRect(0, 0, 768, 160, 34), f.fill());
-        ((f.strokeStyle = "#ffffff"), (f.lineWidth = 8), f.beginPath(), f.roundRect(10, 10, 748, 140, 26), f.stroke());
-        ((f.strokeStyle = "rgba(255,255,255,.18)"), (f.lineWidth = 3));
-        for (let u = 0; u < 768; u += 48) (f.beginPath(), f.moveTo(u, 14), f.lineTo(u + 24, 146), f.stroke());
-        ((f.fillStyle = "#fff"), (f.textAlign = "center"), (f.textBaseline = "middle"), (f.font = "700 64px Mitr, sans-serif"), f.fillText("สนามฟุตบอล", 384, 66));
-        ((f.font = "600 30px Mitr, sans-serif"), (f.fillStyle = "#ffe100"), f.fillText("ChowChowStory FC", 384, 122));
-        ((f.font = "64px Mitr,sans-serif"), f.fillText("⚽", 66, 82), f.fillText("⚽", 702, 82));
-      }),
-      h = new R(new ee(3.9, 0.82, 0.08), [c, c, c, c, new be({ map: l }), new be({ map: l })]);
-    (h.position.set(xt.x, 3.0, t - 1.2), (h.userData.noOcc = !0), K.add(h));
+    // v376: ซุ้มประตูใหม่อยู่ใน 68g (stdGate)
   }
   // v82: เสียงนกหวีดกรรมการ (สังเคราะห์: นกหวีดมีลูกกลิ้ง = เสียงสูง ~3kHz สั่นรัวเร็ว + ลมหายใจ)
   function ccsWhistle(i) {

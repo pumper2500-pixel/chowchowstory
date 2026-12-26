@@ -76,13 +76,14 @@
     for (let side of [-1, 1])
       for (let half of [-1, 1])
         for (let i = 0; i < n; i++) {
-          let x = xt.x + half * (9.2 + i * 2.05 + (side > 0 ? 0.4 : 0)), zz = xt.z + side * (s + 1.0 + (i % 2) * 0.35),
+          let x = xt.x + half * (9.2 + i * 2.05 + (side > 0 ? 0.4 : 0)), zz = xt.z + side * (s + (i % 2 ? 2.14 : 1.30)), yy = i % 2 ? .72 : .30,   // v376: ยืนเชียร์บนอัฒจันทร์ หน้าแถวเก้าอี้
+           
             rig = mr() ? Zr(Hh(600 + k * 11)) : Ic(Sh[k % Sh.length]);
-          rig.root.position.set(x, 0, zz);
+          rig.root.position.set(x, yy, zz);
           rig.root.visible = !1;
           rig.root.traverse((o) => o.isMesh && (o.castShadow = !0));
           K.add(rig.root);
-          out.push({ rig, x, z: zz, yaw: side < 0 ? 0 : Math.PI, ph: Math.random() * 6, cheer: 0, team: half < 0 ? 0 : 1 });
+          out.push({ rig, x, z: zz, y: yy, yaw: side < 0 ? 0 : Math.PI, ph: Math.random() * 6, cheer: 0, team: half < 0 ? 0 : 1 });
           k++;
         }
     ccsCrowd = { list: out, on: !1 };
@@ -110,7 +111,7 @@
         y = Math.abs(Math.sin(c.ph * 9)) * 0.32;
         c.cheer <= 0 && Ah(c.rig, "idle");
       }
-      c.rig.root.position.set(c.x, y, c.z);
+      c.rig.root.position.set(c.x, y + c.y, c.z);
       Qi(c.rig, dt, 0, b ? Math.atan2(b.x - c.x, b.z - c.z) : c.yaw);
     }
   }

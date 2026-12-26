@@ -500,7 +500,7 @@
       p.rt = 0;
     });
     sideline.forEach((t, k) => {
-      (t.pos.set(xt.x - 6 + k * 1.4, 0, xt.z + ccsZH + 2.2), (t.fun = { k: "stay", t: 0, dur: 1e9, yw: Math.PI }), ccsCompPose(t.rig, "sit", 9));
+      (t.pos.set(xt.x - 6 + k * 1.4, 0, xt.z + ccsZH + 1.2), (t.fun = { k: "stay", t: 0, dur: 1e9, yw: Math.PI }), ccsCompPose(t.rig, "sit", 9));
     });
     let me = { rig: d.rig, pos: d.pos, team: 0, me: 1, ring: ccsSocRing(0x3f8cff) };
     K.add(me.ring);

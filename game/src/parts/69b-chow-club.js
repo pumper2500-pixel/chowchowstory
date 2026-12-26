@@ -496,6 +496,14 @@
     chowPage("ครอบครัวเชาเชา",html+"</section>",actions);
     viewer?.mount();
   }
+  // v376: เลิกระบบตกปลา — ปลาในเป้ขายให้ครั้งเดียวตามราคาเดิม และคืนค่าเบ็ดพิเศษ (บันทึกปลาเก่ายังเก็บไว้ในเซฟ)
+  let clubFishGone=false;
+  function clubFishOut(){
+    if(clubFishGone||!j.started)return;clubFishGone=true;let m=0;
+    for(const f of T3){const k="fish:"+f.id,n=z.inv?.[k]||0;if(n>0)m+=n*f.sell;if(z.inv&&k in z.inv)delete z.inv[k]}
+    if(z.tools?.rod){m+=350;delete z.tools.rod}
+    if(m>0){z.money+=m;_t(z);Ei();De("🐟 เมืองเลิกตกปลาแล้ว ขายปลาและคืนค่าเบ็ดให้ +"+m+" 💰",3600)}
+  }
   function clubSpot(){
     const p=Le[0]?.pos;
     if(!p||Se||ho||j.sleeping||ccsLookout||ccsRide||ccsCoaster?.riding)return "";
@@ -637,10 +645,9 @@
     html+=chowTile("family",chowGeneIcon(dogs[0],0,0,62),"ครอบครัวของฉัน",waiting)+'<div class="kGrid">'+
       chowTile("album","🎨","สมุดสะสมสี",colors+" จาก 9 สี")+
       chowTile("tree","🌳","ผังครอบครัว","ดูพ่อแม่และลูก")+
-      chowTile("show","🏆","เวทีประกวด","แชมป์ "+c.cups+" ครั้ง")+
-      chowTile("fish","🎣","ตกปลา",Object.keys(c.fish).length+"/"+T3.length+" ชนิด · "+clubTideText())+"</div>"+
+      chowTile("show","🏆","เวทีประกวด","แชมป์ "+c.cups+" ครั้ง")+"</div>"+
       chowTile("reports","🧬","สมุดผลตรวจ DNA","ตรวจแล้ว "+n+"/"+dogs.length+" ตัว"+(n<dogs.length?" · ตรวจเพิ่มที่คลินิก":""))+"</section>";
-    chowPage("ชมรมเชาเชา",html,{tree:()=>chowTree(),album:()=>chowCollection(),family:chowFamily,show:arenaHub,fish:clubFishing,reports:()=>chowLab(false)});
+    chowPage("ชมรมเชาเชา",html,{tree:()=>chowTree(),album:()=>chowCollection(),family:chowFamily,show:arenaHub,reports:()=>chowLab(false)});
   }
   function chowClubButton(){
     const b=document.createElement("button");b.className="chip btn";b.id="chowClubBtn";
