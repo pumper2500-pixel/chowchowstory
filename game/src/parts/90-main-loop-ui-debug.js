@@ -2630,12 +2630,12 @@
         for (let c of r) c.clear();
         i.ud?.uShoe3D && (i.ud.uShoe3D.value = o?.shoe && i.chowF ? 1 : 0);
         if (i.ud?.uShoA) {   // v328: บูตสูง → ขนขาสั้นลงถึงขอบขนบุข้อบูต ไม่ฟูทับ/ทะลุด้านหลังบูต
-          let bt = o && (o.key === "kick_santa" || o.key === "kick_viking" || o.key === "shoe_yellow"), v4 = o?.key === "kick_work" ? [0.24, 0.40, 0.30, 0.43] : bt ? [0.3, 0.46, 0.4, 0.5] : [0.2, 0.34, 0.24, 0.36];
+          let bt = o && (o.key === "kick_santa" || o.key === "kick_viking" || o.key === "shoe_yellow"), v4 = o?.key === "kick_work" ? [0.24, 0.40, 0.30, 0.43] : bt ? [0.36, 0.52, 0.50, 0.60] : [0.2, 0.34, 0.24, 0.36];
           ["uShoA", "uShoB", "uShoC", "uShoD"].forEach((k, j) => (i.ud[k].value = v4[j]));
         }
         o?.shoe &&
           a.forEach((c, l) => {
-            let bt = i.chowF && (ccs328Boot(o.key, c, i, l) || ccsSafe(() => ccsShoe377(o.key, c, i, l)));   // v328: บูตซานต้า/ไวกิ้งแบบใหม่
+            let bt = i.chowF && (ccsSafe(() => ccsShoe377(o.key, c, i, l)) || ccs328Boot(o.key, c, i, l));   // v328: บูตซานต้า/ไวกิ้งแบบใหม่
             if (bt) { (bt.traverse((m) => (m.castShadow = !0)), r[l].add(bt)); return; }
             let h = Vy(o.shoe, c.side, c.w * 1.42, c.d * 1.42, o.tint, o.tm);   // v191: รองเท้าใหญ่พอครอบทั้งอุ้งเท้า (ส้นไม่โผล่)
             h && (h.position.set(c.x, c.y0 - 0.006, c.z + c.d * 0.02), (h.renderOrder = 2), r[l].add(h));
