@@ -3,7 +3,7 @@
   //   หมวก: ใช้ตำแหน่ง/มุม/รัศมีจากตัวสร้างเดิม แล้ววางโมเดลไฟล์แทน → ระบบวัดหัวเดิม (แนบหัว/วางบนยอด ตัดขน) ทำงานต่อได้
   //   ชุด: ตัวเสื้อวัดจากลำตัวน้องจริง (กว้าง สูง ยาว) · ปลายแขนเสื้อติดกับขาหน้า ขยับตามขาตอนเดิน
   //   โหลดไม่เสร็จ/โหลดไม่ได้ → ใช้แบบเดิมไปก่อน
-  var CCS_WEAR336 = {}, ccsWear336Req = null, CCS_WEAR336_HATS = ["Hat_Poop", "Hat_Poop_Gold", "Hat_Poop_Pink", "Hat_RGB_Gamer"];
+  var CCS_WEAR336 = {}, ccsWear336Req = null, CCS_WEAR336_HATS = ["Hat_RGB_Gamer"];
   function ccsWear336Load() {
     if (ccsWear336Req || typeof Po != "function") return;
     ccsWear336Req = Promise.all([...CCS_WEAR336_HATS, "rgb_gamer"].map((n) =>
@@ -18,7 +18,7 @@
       // ใส่อยู่ตอนโหลดเสร็จ → แต่งตัวใหม่ด้วยโมเดลไฟล์
       try {
         let o = typeof Ar == "function" ? Ar() : null, ks = o ? Object.values(o) : [];
-        ks.some((k) => /Hat_Poop|Hat_RGB_Gamer|rgb_gamer/.test(k)) && Le[0]?.rig && qk(Le[0].rig, o);
+        ks.some((k) => /Hat_RGB_Gamer|rgb_gamer/.test(k)) && Le[0]?.rig && qk(Le[0].rig, o);
       } catch (e) {}
     });
   }
