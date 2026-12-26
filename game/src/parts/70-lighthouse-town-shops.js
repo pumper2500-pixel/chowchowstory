@@ -2702,7 +2702,7 @@
         r &&
           s.t <= 0 &&
           !js.classList.contains("on") &&
-          (Ln(s.at, s.lines[Math.floor(Math.random() * s.lines.length)]),
+          (Ln(s.at, ccsWearTalk(s.lines[Math.floor(Math.random() * s.lines.length)], .4)),
           s.clerk ? Zg(s.rig, 2.4) : Ah(s.rig, "happy"),
           (s.happy = !0),
           (s.moodT = 3),
@@ -2724,7 +2724,7 @@
       let s = zn.find((o) => o.inside === Se);
       if (s && !js.classList.contains("on")) {
         let o = c6[s.def.id] ?? c6.grocery;
-        (Ln(s.inside.keeperSpot, o[Math.floor(Math.random() * o.length)]),
+        (Ln(s.inside.keeperSpot, ccsWearTalk(o[Math.floor(Math.random() * o.length)], .5)),
           Ah(s.keeper, "happy"),
           setTimeout(() => Ah(s.keeper, "idle"), 2600));
       }

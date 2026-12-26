@@ -161,7 +161,7 @@ float gb(vec2 p,vec2 c,vec2 b,float r){vec2 q=abs(p-c)-b+r;return length(max(q,0
   const GY_HIP = [gyV(-.185, .40, .055), gyV(.185, .40, .055)];   // มือเท้าสะเอวตอนพัก
   function gymAct(A, d, t, dt) {
     const r = A.rig, S = A.spot, k = S.gym, i = S.gi, far = A.d > 30; if (far && (A.sk = (A.sk ?? 0) + 1) % 2) { A.da = dt; for (const id of S.ob ?? []) GYM.O[id].fr = GYM.fr; if (S.tm != null) GYM.tm[S.tm].fr = GYM.fr; if (S.bk != null) GYM.bk[S.bk].fr = GYM.fr; if (k === "rope") for (const q of GYM.rp) q.on = GYM.fr; return; } if (far) { dt += A.da ?? 0; }
-    A.q += dt; const q = A.q, P = Math.PI, near = A.d < 5, dy = near ? Math.max(-.9, Math.min(.9, ccsWrapA(Math.atan2(d.pos.x - A.x, d.pos.z - A.z) - A.yaw))) : .25 * Math.sin(t * .4 + A.ph); A.say -= dt; if (near && A.say < 0 && !js.classList.contains("on")) { A.say = 12 + Math.random() * 10; Ln(gyV(A.x, GYM.y + A.h + .42, A.z), A.says[Math.random() * A.says.length | 0]); }
+    A.q += dt; const q = A.q, P = Math.PI, near = A.d < 5, dy = near ? Math.max(-.9, Math.min(.9, ccsWrapA(Math.atan2(d.pos.x - A.x, d.pos.z - A.z) - A.yaw))) : .25 * Math.sin(t * .4 + A.ph); A.say -= dt; if (near && A.say < 0 && !js.classList.contains("on")) { A.say = 12 + Math.random() * 10; Ln(gyV(A.x, GYM.y + A.h + .42, A.z), ccsWearTalk(A.says[Math.random() * A.says.length | 0])); }
     const HR = GY_HIP[0], HL = GY_HIP[1], hs = gyRig(A).hy - .004, sf = [.105, .032, -.02];
     if (k === "run") {
       const B = GYM.tm[S.tm]; B.fr = GYM.fr; B.to = q < 3.5 ? 1.25 : q < 7 ? 2.2 : 3.15 + .30 * Math.sin(q * .09 + i); if (A.md !== 1) { A.md = 1; rsdRest(A); } r.root.position.set(A.x, S.y, A.z); r.root.rotation.set(0, A.yaw, 0, "YXZ"); Qi(r, dt, Math.max(.4, B.v), A.yaw); return;

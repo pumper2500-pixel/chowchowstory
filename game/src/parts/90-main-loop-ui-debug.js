@@ -1258,9 +1258,9 @@
     if (z.talked[i]) {
       Ln(
         e.pos,
-        Math.random() < 0.7
+        ccsWearTalk(Math.random() < 0.7
           ? t.lines[Math.floor(Math.random() * t.lines.length)]
-          : t1[Math.floor(Math.random() * t1.length)],
+          : t1[Math.floor(Math.random() * t1.length)], .65),
       );
       return;
     }
@@ -1275,11 +1275,11 @@
     let n = ti(t.like);
     (Ln(
       e.pos,
-      Math.random() < 0.35
+      Math.random() < 0.35 && !ccsWTfresh()
         ? `ชอบ${n.name}ที่สุดเลย ${n.icon}`
-        : Math.random() < 0.7
+        : ccsWearTalk(Math.random() < 0.7
           ? t.lines[Math.floor(Math.random() * t.lines.length)]
-          : t6[Math.floor(Math.random() * t6.length)],
+          : t6[Math.floor(Math.random() * t6.length)]),
     ),
       rt("♥ +1", e.pos, "big"));
   }
@@ -2552,6 +2552,7 @@
       }
       const bk = o.material.userData.bib350;   // จุดหมุนของผ้ากันเปื้อน → พิกัดตัวน้อง
       if (bk?.c && !bk.done) { const M = new Oe().multiplyMatrices(Ms, o.matrixWorld); o.material.userData.bib350 = { c: bk.c.clone().applyMatrix4(M), hinge: bk.hinge.clone().applyMatrix4(M), len: Math.abs(bk.hinge.clone().applyMatrix4(M).y - bk.low.clone().applyMatrix4(M).y), done: !0 }; }
+      if (g.attributes.aSw && !g.attributes.aAnc) g.setAttribute("aAnc", g.attributes.position.clone());   // v377: หนวดหมึกแกว่ง ยึดผิวหัวรายจุด
       let rg = g.attributes.aAnc ? "v" : null;   // v377: ชิ้นที่กำหนดจุดยึดรายจุดมาเอง (หางชุดพะยูน)   // v351: ชิ้นแข็งขนาดเล็กไม่บิดเบี้ยว (เดิมขอบกระดิ่ง/ป้ายชื่อแหว่งตอนก้าวขา)
       if (nm === "ccsAccHold" && !sp && !bk && !rg) {
         let q = o; while (q && !q.userData.rigid) q = q.parent;
