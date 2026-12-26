@@ -2388,9 +2388,9 @@ vec4 ripS(vec2 xz){
         bed: m
           .clone()
           .add(e)
-          .add(new H(0, 0, 0)),
+          .add(new H(0, 0, .1)),
         bedY: E,
-        bedRect: { x: e.x + m.x, z: e.z + m.z, hw: g, hd: y },
+        bedRect: { x: e.x + m.x, z: e.z + m.z + .10, hw: g, hd: y },
         bowls: b.clone().add(e),
         cabinet: v,
         cabinets: ccsCabMake(n, s, e, _, v),
