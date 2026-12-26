@@ -1,7 +1,7 @@
   // ===== v190: ท่าทางใหม่ตามสเปก Animation =====
   // บิดขี้เกียจ · นอนหงาย · ขอมือ · กิน · ดื่ม · เห่า · หอน · กระโดด/ลงพื้น · ขุด · ว่ายน้ำ · เลียตัว
   // + ลิ้นม่วงดำแยกชิ้น (หอบหลังวิ่ง · เลียปาก · เลียน้ำ) · หันมองกล้องตอนยืนว่าง · ยกขาหน้าตามข้อไหล่/ข้อมือ
-  var CCS_LICK = [1.45, -5, 0.6, 0.25, 0.155],   // v191: เลียจมูก [ยาวสุด, งอขึ้น, ส่าย, อ้าปาก, จุดเริ่มงอ×L]
+  var CCS_LICK = [1.45, -5, 0.6, 0.25, 0.148],   // v191: เลียจมูก [ยาวสุด, งอขึ้น, ส่าย, อ้าปาก, จุดเริ่มงอ×L]
     ccsAnimV = null,
     ccsTgM = null;
   function ccsAV() {
@@ -152,7 +152,7 @@
           c = mix(c, vec3(.285, .176, .232), smoothstep(.72, 1., e) * .42 + smoothstep(.86, 1., f) * .22);   // ขอบบาง เลือดฝาด
           c *= (.80 + .30 * pap) * (.90 + .2 * A.g); c = mix(c, vec3(.285, .180, .225), fung * .38);
           c *= 1. - .46 * mid; c *= mix(.20, 1., smoothstep(.10, .52, f));
-          vec3 un = mix(vec3(.205, .122, .165), vec3(.105, .088, .145), exp(-pow((abs(vTg.x) - .32 - .30 * (M2.a - .5) - .07 * sin(f * 9.)) * 8., 2.)) * .45 * smoothstep(1., .75, f)); un *= .86 + .28 * A.g; un = mix(un, un * 1.18, exp(-pow(vTg.x * 9., 2.)));
+          vec3 un = mix(vec3(.205, .122, .165), vec3(.105, .088, .145), exp(-pow((abs(vTg.x) - .32 - .30 * (M2.a - .5) - .07 * sin(f * 9.)) * 6., 2.)) * .24 * smoothstep(1., .75, f)); un *= .86 + .28 * A.g; un = mix(un, un * 1.18, exp(-pow(vTg.x * 9., 2.)));
           diffuseColor.rgb *= mix(un, c, tgTop);
           tgH = (pap * .72 + fung * .9) * tgTop + A.g * .3; tgWet = smoothstep(.40, .66, M2.g) * .8 + mid * .3;
         }`)
@@ -161,13 +161,13 @@
         { vec3 sx = dFdx(vViewPosition), sy = dFdy(vViewPosition); vec3 R1 = cross(sy, normal), R2 = cross(normal, sx); float dt = dot(sx, R1);
           float k = .00060 * (1. - smoothstep(.10, .34, max(fwidth(vTg.x), fwidth(vTg.y * 4.6)) * 22.)); vec3 g = sign(dt) * (dFdx(tgH) * R1 + dFdy(tgH) * R2) * k; normal = normalize(abs(dt) * normal - g); }`);
     };
-    m.customProgramCacheKey = () => "ccsTg376d"; m.name = "ccsTongue";
+    m.customProgramCacheKey = () => "ccsTg376e"; m.name = "ccsTongue";
     return m;
   }
   const ccsTgSec = (ca, sa, h, tq) => sa > 0 ? h * (Math.pow(sa, .72) - .62 * Math.exp(-46 * ca * ca) * tq * sa - .20 * (1 - ca * ca) * tq * sa) : h * (sa * .92 - .20 * Math.exp(-60 * ca * ca) * -sa);   // หน้าตัดลิ้น: หลังลิ้นโค้งมีร่องกลาง ใต้ลิ้นมีสันเอ็น
   function ccsTongue(i, out, droop, side, curl, zq, reach=0) {
+    if (i.ccsTgHood && (droop > 0 || reach > 0)) (droop = .12), (out = Math.min(out, .3)), (reach = 0);
     const lift = reach;
-    if (i.ccsTgHood && droop > 0) (droop = .12), (out = Math.min(out, .3));
     let pm = i.poseMesh,
       T = i.ccsTg;
     if (!i.chowF || !pm?.material?.onBeforeCompile || typeof ccsAccMat != "function") return;
@@ -207,7 +207,7 @@
       NV = T.NV,
       hang = Math.max(0, Math.min(1, droop / .7)) * (1 - reach),   // ห้อย (หอบ)
       lip = zq ?? (droop < 0 ? 0.17 : 0.09), l0 = 0.11 + 0.085 * out + .079*reach,
-      len = L * (Math.min(l0, lip) + .7 * Math.max(0, l0 - lip)),   // v376: ส่วนที่พ้นปากสั้นกว่าลิ้นเดิม 30% (โคนลิ้นในปากยังลึกเท่าเดิม)
+      len = L * (Math.min(l0, lip) + (droop < -3 ? 1.16 : .7) * Math.max(0, l0 - lip)),   // v376: ส่วนที่พ้นปากสั้นกว่าลิ้นเดิม 30% (โคนลิ้นในปากยังลึกเท่าเดิม)
       ds = len / (NU - 1),
       zl = T.z0 + lip * L,
       kb = ds / (0.0223 * L),
@@ -236,7 +236,7 @@
         Y1 = dz * X0 - dx * X2,
         Y2 = dx * X1 - dy * X0,
         tq = sA > len - RT ? Math.sqrt(Math.max(0, 1 - ((sA - (len - RT)) / RT) ** 2)) : 1,
-        w = W * (0.86 + 0.20 * f * f * (3 - 2 * f)) * Math.max(0.02, tq),
+        w = W * (0.86 + 0.20 * f * f * (3 - 2 * f)) * Math.max(0.02, tq) * (droop < -3 ? 1.02 - .30 * f * f : 1),
         h = (.0122+.0016*reach) * L * (1 - 0.34 * f) * Math.max(0.12, Math.pow(tq, .62)), rip = Math.sin(f * 19 + 1.3) * .6 + Math.sin(f * 37) * .4;
       for (let v = 0; v < NV; v++) {
         let a = (v / NV) * Math.PI * 2,
@@ -269,7 +269,7 @@
         let dsu = (fu(u + 1) - f) * len,
           kbu = dsu / (0.0223 * L);
         ((x += dx * dsu), (y += dy * dsu), (z += dz * dsu));
-        if (z > zl) ((ph = Math.min(2.5, Math.max(droop < 0 ? -2.45 : -2.1, ph + droop * (droop > 0 ? .16 + .15 * hang : .16) * kbu + (f > 0.55 ? curl * 0.3 * kbu : 0)))), (ps += side * 0.2 * kbu));   // งอขึ้นไปแนบจมูก (เลีย) / ห้อยลง (หอบ)
+        if (z > zl) ((ph = Math.min(2.5, Math.max(droop < -3 ? -1.76 - .5 * chowEase(.86, 1, f) : droop < 0 ? -2.45 : -2.1, ph + droop * (droop > 0 ? .16 + .15 * hang : .16) * kbu + (f > 0.55 ? curl * 0.3 * kbu : 0)))), (ps += side * 0.2 * kbu));   // งอขึ้นไปแนบจมูก (เลีย) / ห้อยลง (หอบ)
       }
     }
     let o = NU * NV * 3;
