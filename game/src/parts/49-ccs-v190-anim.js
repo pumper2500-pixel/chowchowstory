@@ -151,7 +151,7 @@
           c = mix(c, vec3(.040, .042, .082), smoothstep(.50, .74, M2.a) * .62);                     // ด่างน้ำเงินหมึก
           c = mix(c, vec3(.285, .176, .232), smoothstep(.72, 1., e) * .42 + smoothstep(.86, 1., f) * .22);   // ขอบบาง เลือดฝาด
           c *= (.80 + .30 * pap) * (.90 + .2 * A.g); c = mix(c, vec3(.285, .180, .225), fung * .38);
-          c *= 1. - .46 * mid; c *= mix(.20, 1., smoothstep(.10, .52, f));
+          c *= 1. - .40 * mid; c *= 1. - .55 * exp(-pow(vTg.x * 34., 2.)) * smoothstep(.96, .80, f); c *= mix(.20, 1., smoothstep(.10, .52, f));
           vec3 un = mix(vec3(.205, .122, .165), vec3(.105, .088, .145), exp(-pow((abs(vTg.x) - .32 - .30 * (M2.a - .5) - .07 * sin(f * 9.)) * 6., 2.)) * .24 * smoothstep(1., .75, f)); un *= .86 + .28 * A.g; un = mix(un, un * 1.18, exp(-pow(vTg.x * 9., 2.)));
           diffuseColor.rgb *= mix(un, c, tgTop);
           tgH = (pap * .72 + fung * .9) * tgTop + A.g * .3; tgWet = smoothstep(.40, .66, M2.g) * .8 + mid * .3;
@@ -161,7 +161,7 @@
         { vec3 sx = dFdx(vViewPosition), sy = dFdy(vViewPosition); vec3 R1 = cross(sy, normal), R2 = cross(normal, sx); float dt = dot(sx, R1);
           float k = .00060 * (1. - smoothstep(.10, .34, max(fwidth(vTg.x), fwidth(vTg.y * 4.6)) * 22.)); vec3 g = sign(dt) * (dFdx(tgH) * R1 + dFdy(tgH) * R2) * k; normal = normalize(abs(dt) * normal - g); }`);
     };
-    m.customProgramCacheKey = () => "ccsTg376e"; m.name = "ccsTongue";
+    m.customProgramCacheKey = () => "ccsTg376f"; m.name = "ccsTongue";
     return m;
   }
   const ccsTgSec = (ca, sa, h, tq) => sa > 0 ? h * (Math.pow(sa, .72) - .62 * Math.exp(-46 * ca * ca) * tq * sa - .20 * (1 - ca * ca) * tq * sa) : h * (sa * .92 - .20 * Math.exp(-60 * ca * ca) * -sa);   // หน้าตัดลิ้น: หลังลิ้นโค้งมีร่องกลาง ใต้ลิ้นมีสันเอ็น

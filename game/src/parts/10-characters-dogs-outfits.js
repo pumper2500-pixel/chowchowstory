@@ -911,7 +911,7 @@ vObj = position;`,
 #ifdef FUR_SHELL
 varying float vFm, vRear;
 #endif
-uniform float uPov; uniform vec4 uPovB; uniform vec4 uEyeDrop; uniform vec3 uMuzzleInk; uniform float uRecolor, uChow, uNoseY, uNoseZ, uH, uL, uHip, uZF, uZB, uZMid, uTailZ, uTailY, uTailY1, uPat, uShoeOn, uShoeStyle, uDirt, uWet, uWetY, uShellK, uFurDen, uFurFlat; uniform vec3 uDark, uLight, uShirt, uShirt2, uShoe, uNose3, uEyeL, uEyeR; varying float vCav; uniform vec3 uWrk; varying vec3 vPosM; varying float vMouth; varying vec4 vFix; varying float vJawS; varying vec2 vN0; float browShV = 0.0;
+uniform float uPov; uniform vec4 uPovB; uniform vec4 uEyeDrop; uniform vec3 uMuzzleInk; uniform float uRecolor, uChow, uNoseY, uNoseZ, uH, uL, uHip, uZF, uZB, uZMid, uTailZ, uTailY, uTailY1, uPat, uShoeOn, uShoeStyle, uDirt, uWet, uWetY, uShellK, uFurDen, uFurFlat; uniform vec3 uDark, uLight, uShirt, uShirt2, uShoe, uNose3, uEyeL, uEyeR; varying float vCav; uniform vec3 uWrk; varying vec3 vPosM; varying float vMouth; varying vec4 vFix; varying float vJawS; varying vec3 vN0; float ccsMI = 0.0; float browShV = 0.0;
 uniform float uJaw; uniform vec4 uGarm, uGarmB, uGarmC; uniform vec4 uHatCut, uColN, uHbN; uniform vec3 uHatC, uLidC, uColC, uHbC; uniform float uHatHole, uBlink, uChinK, uChinF; uniform float uHatSec[16];
 vec3 ccsLidE = vec3(0.0); float ccsGarW = 0.0, ccsGarR = 0.88; vec2 ccsGarD = vec2(0.0); vec3 ccsGarS = vec3(0.0);
 uniform vec3 uBelly; uniform float uPhase, uAmp; uniform float uDeco; uniform vec4 uDecoR; uniform sampler2D uDecoTx;   // v323: จังหวะก้าว → รอยพับผ้าขยับตามการเดิน
@@ -1218,15 +1218,21 @@ vec3 ccsBumpN(vec3 sp, vec3 sn, vec2 dH, float fd) {   // v188: ผิวผ้�
         }
         tgw = max(tgw, vMouth * (1.0 - clz));   // v152: ลิ้น/ฟัน/เหงือก (ชิ้นในปากทั้งหมด) ม่วงอมดำทั้งหมด
         diffuseColor.rgb = mix(base, vec3(0.034, 0.024, 0.040) * (0.7 + 0.5 * l), tgw);   // ลิ้นม่วงอมดำทั้งลิ้น
-        float wall = clamp(vJawS*1.38,0.0,1.0)*(1.0-chinExterior)*(1.0-uChinF*(1.0-smoothstep(.06,.25,uJaw)));
+        float wall = clamp(vJawS*1.38,0.0,1.0)*(1.0-chinExterior)*(1.0-uChinF*(1.0-smoothstep(.06,.25,uJaw))) * max(smoothstep(.30,.60,vN0.y), smoothstep(.20,.50,-sign(mq.x)*vN0.x));   // เฉพาะผิวด้านใน แก้มด้านนอกยังเป็นขน
         diffuseColor.rgb = mix(diffuseColor.rgb,vec3(.066,.03,.047),wall);
         if (uChow > .5 && uJaw > .04) {   // v376: ริมปากล่างด้านนอกเป็นขนเสมอตอนอ้าปาก — แยกนอก/ในจากทิศผิว (ในปากหงายขึ้น ด้านนอกหันออกหน้า) ไม่ใช่จากปากหุบ/อ้า
           float lum9 = dot(diffuseColor.rgb, vec3(.3,.59,.11));
-          float lipOut = (1.0-smoothstep(.0,.35,vMouth)) * (1.0-smoothstep(.44,.70,vN0.x)) * smoothstep(-.60,-.25,vN0.x) * smoothstep(.10,.34,vN0.y)
+          float lipOut = (1.0-smoothstep(.0,.35,vMouth)) * (1.0-smoothstep(.44,.70,vN0.y)) * smoothstep(-.60,-.25,vN0.y) * smoothstep(.10,.34,vN0.z)
             * (1.0-smoothstep(-.074*uH,-.054*uH,mq.y)) * smoothstep(-.27*uH,-.21*uH,mq.y) * (1.0-smoothstep(.16*uL,.21*uL,abs(mq.x))) * smoothstep(-.37*uL,-.29*uL,mq.z) * (1.0-smoothstep(.16,.36,lum9));
           vec3 lipFur = uRecolor > .5 ? mix(uDark,uLight,.55) : mix(uLidC,vec3(.86,.76,.62),.45);
-          lipFur *= .74 + .16*vnoise(vec3(vPosM.x*420.,vPosM.y*90.,vPosM.z*420.)) - .16*smoothstep(.18,.55,vN0.x);
+          lipFur *= .74 + .16*vnoise(vec3(vPosM.x*420.,vPosM.y*90.,vPosM.z*420.)) - .16*smoothstep(.18,.55,vN0.y);
           diffuseColor.rgb = mix(diffuseColor.rgb, lipFur, lipOut * smoothstep(.04,.12,uJaw));
+          // ในปากดำสนิทแบบเชาเชาแท้ (เพดาน เหงือก พื้นปาก กระพุ้งแก้มด้านใน) ทุกสีขน — ม่วงน้ำเงินมีแค่ลิ้น
+          float inUp = smoothstep(.52,.74,vN0.y) * (1.0-smoothstep(-.030*uH,-.008*uH,mq.y));
+          float inSide = smoothstep(.25,.55,-sign(mq.x)*vN0.x) * (1.0-smoothstep(.12,.40,vN0.z)) * (1.0-smoothstep(-.062*uH,-.040*uH,mq.y)) * (1.0-smoothstep(.07*uL,.11*uL,abs(mq.x)));
+          float inLow = smoothstep(.22,.48,-sign(mq.x)*vN0.x) * smoothstep(.02,.22,vN0.y) * (1.0-smoothstep(-.062*uH,-.040*uH,mq.y));   // ขอบในของขากรรไกรล่าง
+          float inn = max(max(max(inUp,inSide),inLow), clamp(vJawS*1.38,0.,1.)*smoothstep(.45,.70,vN0.y)) * smoothstep(-.24*uH,-.19*uH,mq.y) * (1.0-smoothstep(.17*uL,.21*uL,abs(mq.x))) * smoothstep(-.42*uL,-.33*uL,mq.z);
+          diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.0105,.0085,.0115) * (.8 + .5*vnoise(vPosM*160.)), max(inn, vMouth*.6) * smoothstep(.04,.12,uJaw)); ccsMI = max(inn, vMouth*.8) * smoothstep(.04,.12,uJaw);
         }
         // Feather the outer commissures of an open yawn; preserve the recessed mouth.
         if(uChow>.5 && uJaw>1.0 && vMouth<.5){
@@ -1551,7 +1557,7 @@ vec3 ccsBumpN(vec3 sp, vec3 sn, vec2 dH, float fd) {   // v188: ผิวผ้�
           #endif
           float fz = 1.0 - smoothstep(0.16 * uL, 0.3 * uL, distance(vPosM.yz, vec2(uNoseY, uNoseZ)));   // โซนหน้า (ตา จมูก ปาก)
           if (vPosM.y < uHip * 0.07) discard;
-          if (vJawS > 0.15 && vN0.x > .42) discard;   // v193: ไม่มีขนบนผนังปากตอนหาว
+          if (vJawS > 0.15 && vN0.y > .42) discard;   // v193: ไม่มีขนบนผนังปากตอนหาว
           if (uPat > 0.5 && ccsWearM(vPosM, 0.006) > 0.5) discard;   // v188: ใต้เสื้อไม่มีขน — ส่วนที่ไม่ได้ใส่เสื้อ (หัว ขา หาง แผงคอ) ขนฟูครบเหมือนตอนไม่ใส่
           #ifndef CCS_TAIL
           if (uColN.w > 0.0) { vec3 cv = vPosM - uColC; float ax = dot(cv, uColN.xyz); if (abs(ax) < uColN.w && length(cv - ax * uColN.xyz) < 0.6 * uH) discard; }   // v190: ขนแหวกใต้ปลอกคอ เห็นปลอกคอชัด
@@ -1578,7 +1584,7 @@ vec3 ccsBumpN(vec3 sp, vec3 sn, vec2 dH, float fd) {   // v188: ผิวผ้�
               "#include <emissivemap_fragment>",
               `#include <emissivemap_fragment>
       totalEmissiveRadiance += ccsLidE;`,
-            ).replace(
+            ).replace("#include <opaque_fragment>", "outgoingLight *= mix(1.0, .20, clamp(ccsMI, 0.0, 1.0));   // ในช่องปาก: แสงสะท้อนเข้าไม่ถึง\n#include <opaque_fragment>").replace(
               "#include <normal_fragment_maps>",
               `#include <normal_fragment_maps>
       if (ccsGarW > 0.001) {   // v188: ผิวผ้า + เงาผ้านุ่มตามขอบ (sheen)
@@ -1589,7 +1595,7 @@ vec3 ccsBumpN(vec3 sp, vec3 sn, vec2 dH, float fd) {   // v188: ผิวผ้�
             )),
           (v.vertexShader =
             `varying vec3 vPosM;
-attribute float aEar, aMouth, aFixW, aLip; attribute vec3 aFixC; varying float vMouth; varying vec4 vFix; varying float vJawS; varying vec2 vN0;
+attribute float aEar, aMouth, aFixW, aLip; attribute vec3 aFixC; varying float vMouth; varying vec4 vFix; varying float vJawS; varying vec3 vN0; float ccsMI = 0.0;
 #ifdef CCS_TAIL
 attribute float aT;
 #endif
@@ -1672,7 +1678,7 @@ vec3 ccsFoldN(vec3 n, vec4 f) { float c = cos(f.x), s = sin(f.x); return vec3(n.
             ).replace(
               "#include <begin_vertex>",
               `#include <begin_vertex>
-      vPosM = position; vGndH = 1.0; vCav = 0.0; vJawS = 0.0; vN0 = normal.yz; vMouth = aMouth; vFix = vec4(aFixC, aFixW);
+      vPosM = position; vGndH = 1.0; vCav = 0.0; vJawS = 0.0; vN0 = normal; vMouth = aMouth; vFix = vec4(aFixC, aFixW);
       { // v142: น้องอ้วนฟู — ขยายตัวออกจาก "แกนกลางลำตัว" (เส้นจากโคนหางถึงคอ) และหัวขยายจากจุดกลางหัว ไล่ต่อเนื่องกัน
         //        (ไม่ใช้ทิศ normal → ไม่มีรอยหัก/รอยพับตอนขยับ) · ขาฟูออกด้านข้าง ไม่ยืดลงพื้น · หน้าไม่มีขนชั้นนอก (เรียบร้อยแบบหมาจริง)
         vec3 hc = vec3(uHX, uNeck.y + 0.19 * uH, uNeck.z + 0.07 * uL);                       // จุดกลางหัว (v145: โมเดลหัวเอียงไปทางซ้ายนิดนึง → ใช้กึ่งกลางจริง หัวฟูกลมเท่ากันสองข้าง)
