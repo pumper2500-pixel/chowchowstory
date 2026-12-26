@@ -2548,7 +2548,7 @@
       if (o.userData.spin) {   // v328: แปลงจุดหมุน/แกนเป็นพิกัดตัวน้อง
         let M = new Oe().multiplyMatrices(Ms, o.matrixWorld), S = o.userData.spin;
         sp = { p: S.p.clone().applyMatrix4(M), a: S.a.clone().transformDirection(M), w: S.w, amp: S.amp, f: S.f };
-        if (unS) { let pa = new Je(new Float32Array(sp.p.toArray()), 3), Q = ccs328Unskin(i, pa); sp.p.set(Q[0], Q[1], Q[2]); }
+        if (unS && g.userData.d377) sp.p.sub(new H(...g.userData.d377)); else if (unS) { let pa = new Je(new Float32Array(sp.p.toArray()), 3), Q = ccs328Unskin(i, pa); sp.p.set(Q[0], Q[1], Q[2]); }
       }
       const bk = o.material.userData.bib350;   // จุดหมุนของผ้ากันเปื้อน → พิกัดตัวน้อง
       if (bk?.c && !bk.done) { const M = new Oe().multiplyMatrices(Ms, o.matrixWorld); o.material.userData.bib350 = { c: bk.c.clone().applyMatrix4(M), hinge: bk.hinge.clone().applyMatrix4(M), len: Math.abs(bk.hinge.clone().applyMatrix4(M).y - bk.low.clone().applyMatrix4(M).y), done: !0 }; }
@@ -2791,7 +2791,7 @@
     i.ud?.uGlass && (i.ud.uGlass.value = t.eyes?.children.length ? 1 : 0);   // v205: ใส่แว่น → ขนรอบตาสั้นลง เลนส์ไม่จมขน เห็นแว่นเต็มทั้งสองข้างทุกท่า
     typeof ccsPackVis == "function" && ccsPackVis(i);   // v194: เป้บนหลัง
     typeof ccsWearLife == "function" && ccsSafe(ccsWearLife, i);   // v325: รอยยับ/ผ้าพลิ้ว/ผิวโลหะของของสวมใส่ทุกชิ้น
-    i.ccsBox7 = typeof CCS_HAT7_OPT != "undefined" && CCS_HAT7_OPT[(e.head || "").replace(/^cc:/, "")]?.box ? (/Hat_53/.test(e.head) ? 2 : 1) : 0;
+    i.ccsBox7 = typeof CCS_HAT7_OPT != "undefined" && CCS_HAT7_OPT[(e.head || "").replace(/^cc:/, "")]?.box ? (/Hat_(53|Hippo)/.test(e.head) ? 2 : 1) : 0;
     ccsSkinAcc(i, t.neck);   // v190
     if (i.chowF) { t.eyes.traverse((o) => { if (o.isMesh) o.material = ccsNoJaw(o.material); }); ccsEyeRig377(i, t.eyes); ccsSkinAcc(i, t.eyes, "ccsAccHoldEyes"); ccsSkinAcc(i, t.face, "ccsAccHoldFace"); }   // v377: แว่น หนวด หน้ากาก ติดหน้าทุกท่า (เดิมหายไปตอนน้องนอน)
     s?.key === "dugong" || s?.key === "folk_dino" ? ccsSkinAcc(i, t.back, "ccsAccHoldBack") : ccsSkinAcc(i, { parent: t.back?.parent, userData: { q0: 1 }, children: [] }, "ccsAccHoldBack");   // v377: หางชุดยึดกับผิวก้น ขยับตามทุกท่า
