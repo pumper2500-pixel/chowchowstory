@@ -1487,6 +1487,14 @@ vec3 ccsBumpN(vec3 sp, vec3 sn, vec2 dH, float fd) {   // v188: ผิวผ้�
           }
           if (wm < 0.5) diffuseColor.rgb *= 1.0 - 0.22 * smoothstep(0.08, 0.5, wOut);              // ขอบเสื้อทอดเงาลงบนขนรอบ ๆ
         }
+        if (uChow > .5 && vMouth < .5) {   // v377: จุดโคนหนวดเล็ก ๆ เรียงแถวบนกระพุ้งปากสองข้าง
+          vec3 wq = (vPosM - uNose3) / vec3(uL, uH, uL); wq.x = abs(wq.x);
+          if (wq.x > .030 && wq.x < .112 && wq.y < -.030 && wq.y > -.100 && wq.z > -.115) {
+            float wd = 9.;
+            for (int a = 0; a < 3; a++) for (int b = 0; b < 4; b++) { float fa = float(a), fb = float(b); vec2 c9 = vec2(.044 + .0165 * fb + .006 * mod(fa, 2.) + .0022 * sin(fa * 5. + fb * 3.), -.043 - .0165 * fa - .0022 * fb * fb * .5 + .0020 * sin(fb * 7. + fa)); wd = min(wd, length((wq.xy - c9) * vec2(1., 1.05)) / (.0024 - .00025 * fb)); }
+            diffuseColor.rgb *= 1. - .58 * (1. - smoothstep(.45, 1.3, wd));
+          }
+        }
         // Only the original orange coat may receive the player's muzzle pigment.
         if(uChow>.5 && uRecolor<.5 && vMouth<.5 && dot(uMuzzleInk,uMuzzleInk)>0.){
           vec3 mp=(vPosM-uNose3)/vec3(uL,uH,uL);
