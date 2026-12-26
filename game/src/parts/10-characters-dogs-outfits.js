@@ -911,7 +911,7 @@ vObj = position;`,
 #ifdef FUR_SHELL
 varying float vFm, vRear;
 #endif
-uniform float uPov; uniform vec4 uPovB; uniform vec4 uEyeDrop; uniform vec3 uMuzzleInk; uniform float uRecolor, uChow, uNoseY, uNoseZ, uH, uL, uHip, uZF, uZB, uZMid, uTailZ, uTailY, uTailY1, uPat, uShoeOn, uShoeStyle, uDirt, uWet, uWetY, uShellK, uFurDen, uFurFlat; uniform vec3 uDark, uLight, uShirt, uShirt2, uShoe, uNose3, uEyeL, uEyeR; varying float vCav; uniform vec3 uWrk; varying vec3 vPosM; varying float vMouth; varying vec4 vFix; varying float vJawS; varying vec3 vN0; float ccsMI = 0.0; float browShV = 0.0;
+uniform float uPov; uniform vec4 uPovB; uniform vec4 uEyeDrop; uniform vec3 uMuzzleInk; uniform float uRecolor, uChow, uNoseY, uNoseZ, uH, uL, uHip, uZF, uZB, uZMid, uTailZ, uTailY, uTailY1, uPat, uShoeOn, uShoeStyle, uDirt, uWet, uWetY, uShellK, uFurDen, uFurFlat; uniform vec3 uDark, uLight, uShirt, uShirt2, uShoe, uNose3, uEyeL, uEyeR; varying float vCav; uniform vec3 uWrk; varying vec3 vPosM; varying float vMouth; varying vec4 vFix; varying float vJawS; varying vec3 vN0; float ccsMI = 0.0, ccsPadM = 0.0, ccsPadW = 0.0; vec2 ccsPadD = vec2(0.0); float browShV = 0.0;
 uniform float uJaw; uniform vec4 uGarm, uGarmB, uGarmC; uniform vec4 uHatCut, uColN, uHbN; uniform vec3 uHatC, uLidC, uColC, uHbC; uniform float uHatHole, uBlink, uChinK, uChinF; uniform float uHatSec[16];
 vec3 ccsLidE = vec3(0.0); float ccsGarW = 0.0, ccsGarR = 0.88; vec2 ccsGarD = vec2(0.0); vec3 ccsGarS = vec3(0.0);
 uniform vec3 uBelly; uniform float uPhase, uAmp; uniform float uDeco; uniform vec4 uDecoR; uniform sampler2D uDecoTx;   // v323: จังหวะก้าว → รอยพับผ้าขยับตามการเดิน
@@ -1171,13 +1171,24 @@ vec3 ccsBumpN(vec3 sp, vec3 sn, vec2 dH, float fd) {   // v188: ผิวผ้�
         if (uPov > 0.0 && (vPosM.y > uPov || length(vec2(abs(vPosM.x) - 0.165, vPosM.z - 0.27)) > 0.175 || abs(vPosM.x) < 0.075) && (vPosM.z < uPovB.z || vPosM.z > uPovB.w || vPosM.y + vPosM.z * uPovB.y > uPovB.x || vPosM.y < .16)) discard;   // v374: มุมสายตาน้อง เห็นขาหน้าต่อกับแผงอกฟูของตัวเอง ไม่มีรอยตัด (ไม่วาดหัวที่บังกล้อง)
         if (uRecolor < 0.5 && uChow > 0.5) { float chin2 = muz * (1.0 - smoothstep(-0.15 * uH, -0.118 * uH, mq.y)) * (1.0 - smoothstep(0.06, 0.22, l)) * uChinK; base = mix(base, uLidC * (0.5 + 0.6 * l), chin2 * 0.75); }   // v188: คางขนส้ม ไม่ดำ
         // Original painted sole in bind space, independent of the coat palette.
-        if (uChow > .5 && uShoeOn < .5 && vPosM.y < .092*uHip) {
+        // Original painted sole in bind space, independent of the coat palette.
+        if (uChow > .5 && uShoeOn < .5 && vPosM.y < .115) {
           float sole = 1.0 - smoothstep(.035,.092,vPosM.y/uHip);
-          float pad = sole*(1.0-smoothstep(.068,.135,l));
+          float pad0 = sole*(1.0-smoothstep(.068,.135,l));
+          // v376: เติมดำให้เต็มแผ่นตามตำแหน่งอุ้งเท้าในลายเดิมของแต่ละเท้า (เดิมตัดด้วยความเข้มของลาย สีเลยแหว่งเป็นหย่อม)
+          vec4 t9[4], ta, mp; float ma;
+          if (vPosM.z > -.08) { if (vPosM.x < 0.) {t9[0]=vec4(-0.2271,0.2746,0.0134,0.0227);t9[1]=vec4(-0.1992,0.2833,0.0160,0.0187);t9[2]=vec4(-0.1609,0.2622,0.0167,0.0194);t9[3]=vec4(-0.2420,0.2288,0.0147,0.0207);ta=vec4(-0.244,-0.070,0.349,-0.454);mp=vec4(-0.1844,0.2071,0.0359,0.0310);ma=0.349;} else {t9[0]=vec4(0.1399,0.3227,0.0167,0.0187);t9[1]=vec4(0.1727,0.3227,0.0127,0.0227);t9[2]=vec4(0.1139,0.2861,0.0140,0.0187);t9[3]=vec4(0.2012,0.2911,0.0134,0.0214);ta=vec4(0.000,0.175,-0.384,0.314);mp=vec4(0.1572,0.2490,0.0433,0.0322);ma=0.000;} } else { if (vPosM.x < 0.) {t9[0]=vec4(-0.1797,-0.4117,0.0140,0.0201);t9[1]=vec4(-0.1500,-0.3987,0.0140,0.0187);t9[2]=vec4(-0.1091,-0.4191,0.0147,0.0181);t9[3]=vec4(-0.1983,-0.4451,0.0154,0.0221);ta=vec4(-0.244,0.000,0.244,-0.384);mp=vec4(-0.1389,-0.4723,0.0396,0.0297);ma=0.140;} else {t9[0]=vec4(0.1680,-0.3129,0.0154,0.0194);t9[1]=vec4(0.2082,-0.2980,0.0147,0.0187);t9[2]=vec4(0.2398,-0.3073,0.0127,0.0214);t9[3]=vec4(0.2584,-0.3426,0.0154,0.0214);ta=vec4(-0.209,0.000,0.209,0.384);mp=vec4(0.1977,-0.3705,0.0415,0.0297);ma=-0.105;} }
+          float d = 9.;
+          for (int k = 0; k < 4; k++) { vec2 p = vPosM.xz - t9[k].xy; float c9 = cos(ta[k]), s9 = sin(ta[k]); p = vec2(c9*p.x + s9*p.y, -s9*p.x + c9*p.y); d = min(d, (length(p/t9[k].zw)-1.)*t9[k].z); }
+          { vec2 p = vPosM.xz - mp.xy; float c9 = cos(ma), s9 = sin(ma); p = vec2(c9*p.x + s9*p.y, -s9*p.x + c9*p.y)/mp.zw; p.x = abs(p.x);   // แผ่นใหญ่: สามเหลี่ยมมน
+            float a1 = length(p-vec2(0.,.28))-.60, a2 = length(vec2(p.x*.85,p.y+.35))-.60, a3 = length(p-vec2(.60,-.52))-.40, h9 = clamp(.5+.5*(a2-a1)/.4,0.,1.); a1 = mix(a2,a1,h9)-.4*h9*(1.-h9); h9 = clamp(.5+.5*(a3-a1)/.35,0.,1.); d = min(d, (mix(a3,a1,h9)-.35*h9*(1.-h9))*mp.w); }
+          float edge = .0024*(vnoise(vPosM*vec3(330.,60.,330.))-.5), down9 = 1.-smoothstep(-.35,.02,vN0.y);
+          float full = (1.-smoothstep(-.0035,.0022,d+edge))*down9*(1.-smoothstep(.070,.105,vPosM.y)), pad = max(pad0*mix(1.,.25,smoothstep(.001,.008,d)), full);   // ลายดำประปรายนอกแผ่นจางลง ไม่ลามเชื่อมกันเป็นปื้น
           #ifdef FUR_SHELL
           if (pad > .28) discard;
           #endif
           base = mix(base,vec3(.012,.010,.012)+.14*min(l,.10),pad);
+          ccsPadM = pad; ccsPadW = full; float hh = .0085*sqrt(clamp(-d/.013,0.,1.)); ccsPadD = vec2(dFdx(hh), dFdy(hh));
         }
         base = mix(base, vec3(0.035, 0.03, 0.035) * (0.8 + 1.2 * l), noseM);   // จมูกดำเรียบ (เงาวาวตามผิวเดิม)
         float clz = 0.0, chinExterior = 0.0;
@@ -1486,7 +1497,7 @@ vec3 ccsBumpN(vec3 sp, vec3 sn, vec2 dH, float fd) {   // v188: ผิวผ้�
         }
         if (uChow > 0.5) {   // v330: เล็บสีเข้มกลืนกับขนอุ้งเท้า ไม่เห็นชัด
           float nb = 1.0 - smoothstep(0.02 * uHip, 0.08 * uHip, vPosM.y), lm = dot(diffuseColor.rgb, vec3(0.3, 0.59, 0.11));
-          diffuseColor.rgb = mix(diffuseColor.rgb, min(diffuseColor.rgb * 2.2 + 0.05, vec3(1.0)), nb * (1.0 - smoothstep(0.08, 0.3, lm)) * 0.85);
+          diffuseColor.rgb = mix(diffuseColor.rgb, min(diffuseColor.rgb * 2.2 + 0.05, vec3(1.0)), nb * (1.0 - smoothstep(0.08, 0.3, lm)) * 0.85 * (1.0 - ccsPadM));
         }
         if (uChow > 0.5) diffuseColor.rgb *= mix(0.8, 1.0, smoothstep(0.0, 0.09 * uHip, vPosM.y));   // v145: ใต้อุ้งเท้ามืดลง (เงาสัมผัสพื้น) · v330: อ่อนลง ไม่ทำให้ปลายเล็บดำเด่น
         // คราบสกปรก: ด่างดำตามขาและท้องก่อน แล้วลามขึ้นตัว
@@ -1577,6 +1588,7 @@ vec3 ccsBumpN(vec3 sp, vec3 sn, vec2 dH, float fd) {   // v188: ผิวผ้�
             ).replace(
               "#include <roughnessmap_fragment>",
               `#include <roughnessmap_fragment>
+      roughnessFactor = mix(roughnessFactor, 0.58, ccsPadM);   // ฝ่าเท้าด้านนิด ๆ แบบหนัง
       roughnessFactor = mix(roughnessFactor, 1.0, browShV);   // v160: สันคิ้วไม่เงาวาว
       if (uWet > 0.01) { float lv2 = uWetY * uH; roughnessFactor = mix(roughnessFactor, 0.38, 0.8 * uWet * (1.0 - smoothstep(lv2 - 0.04 * uH, lv2 + 0.04 * uH, vPosM.y))); }
       roughnessFactor = mix(roughnessFactor, ccsGarR, ccsGarW);`,
@@ -1587,6 +1599,7 @@ vec3 ccsBumpN(vec3 sp, vec3 sn, vec2 dH, float fd) {   // v188: ผิวผ้�
             ).replace("#include <opaque_fragment>", "outgoingLight *= mix(1.0, .20, clamp(ccsMI, 0.0, 1.0));   // ในช่องปาก: แสงสะท้อนเข้าไม่ถึง\n#include <opaque_fragment>").replace(
               "#include <normal_fragment_maps>",
               `#include <normal_fragment_maps>
+      if (ccsPadW > 0.001) normal = normalize(mix(normal, ccsBumpN(-vViewPosition, normal, ccsPadD, faceDirection), ccsPadW));
       if (ccsGarW > 0.001) {   // v188: ผิวผ้า + เงาผ้านุ่มตามขอบ (sheen)
         normal = normalize(mix(normal, ccsBumpN(-vViewPosition, normal, ccsGarD, faceDirection), ccsGarW));
         float nv = clamp(dot(normal, normalize(vViewPosition)), 0.0, 1.0);
@@ -1595,7 +1608,7 @@ vec3 ccsBumpN(vec3 sp, vec3 sn, vec2 dH, float fd) {   // v188: ผิวผ้�
             )),
           (v.vertexShader =
             `varying vec3 vPosM;
-attribute float aEar, aMouth, aFixW, aLip; attribute vec3 aFixC; varying float vMouth; varying vec4 vFix; varying float vJawS; varying vec3 vN0; float ccsMI = 0.0;
+attribute float aEar, aMouth, aFixW, aLip; attribute vec3 aFixC; varying float vMouth; varying vec4 vFix; varying float vJawS; varying vec3 vN0; float ccsMI = 0.0, ccsPadM = 0.0, ccsPadW = 0.0; vec2 ccsPadD = vec2(0.0);
 #ifdef CCS_TAIL
 attribute float aT;
 #endif
