@@ -10,7 +10,30 @@
     // ข้าวอบไก่ย่างชามครีม
     "st:ข้าวอบไก่ย่าง"() { const g = new J(); IK.bowl(g, 1.24, 1.02, [250, 236, 210], [176, 112, 62]); IK.b(g, (x, y, w) => { const r = Math.hypot(x, w); return Math.max(y - .78 - .30 * Math.pow(Math.max(0, 1 - r / 1.16), .8), r - 1.12, .62 - y) * .7 - .030 * IK.n(x * 13, y * 13, w * 13, 3, 2); }, [-1.2, .58, -1.2, 1.2, 1.24, 1.2], (x, y, w) => { const n = IK.n(x * 17, y * 17, w * 17, 4, 2); return n > .74 ? [226, 170, 104] : IK.mx([236, 208, 158], [255, 244, 216], n * 1.3); }, { n: 96, r: .55 }); const rn = arRnd(7); for (let i = 0; i < 10; i++) { const x = -.52 + (i % 5) * .25, w = (i < 5 ? -.14 : .22) + rn() * .06; IK.b(g, (a, b, c) => IK.bx(a, b - .06 * Math.cos(c * 3), c, [0, 0, 0], [.095, .055, .36 + rn() * 0], .045) + .02 * (IK.n(a * 9, b * 9, c * 9, i) - .5), [-.15, -.10, -.44, .15, .18, .44], (a, b, c) => b > .05 ? IK.skinC(a + i, b, c) : IK.mx([244, 214, 168], [255, 236, 204], IK.n(a * 9, b * 9, c * 9)), { n: 34, r: .32, at: [x, 1.12 + rn() * .05 - Math.abs(x) * .12, w], rot: [.15, .4 + (rn() - .5) * .5, (rn() - .5) * .3] }); } IK.scal(g, 26, 8, (q) => { const a = q() * 6.28, r = .3 + Math.sqrt(q()) * .6; return [Math.cos(a) * r, 1.12 - r * .20, Math.sin(a) * r]; }); return g; },
     // อกไก่ย่างสไลซ์
-    "st:อกไก่ย่าง"() { const g = new J(), F0 = (x, y, w) => IK.sm(IK.el(x, y, w, [.30, .30, 0], [1.02, .36, .62]), IK.el(x, y, w, [-.72, .24, .06], [.66, .27, .42]), .25) + .02 * (IK.n(x * 4, y * 4, w * 4, 2) - .5), P = [[-1.6, -.86, -.52], [-.86, -.36, -.30], [-.36, .14, -.09], [.14, 1.6, .14]]; P.forEach(([a, b, dx], i) => IK.b(g, (x, y, w) => { const sl = x + (y - .3) * .62; return Math.max(F0(x, y, w), sl - b, a - sl, .015 - y) - .012; }, [Math.max(-1.5, a - .32), -.03, -.74, Math.min(1.45, b + .32), .78, .74], (x, y, w, nx, ny) => { if (Math.abs(nx) > .6 && F0(x, y, w) < -.03) return IK.mx([248, 222, 186], [255, 240, 216], IK.n(x * 5, y * 16, w * 5, 3)); const c = IK.mx(IK.skinC(x, y, w, .6), [250, 200, 128], .25), k = Math.abs((((x * .8 + w * 1.1) * 2.6) % 1 + 1) % 1 - .5) * 2; return ny > .3 ? IK.mx(c, [96, 40, 14], .8 * FRZ.ss(.24, .09, k)) : c; }, { n: 60, r: .3, at: [dx * .9, 0, 0], rot: [0, 0, i < 3 ? .12 : 0] })); const T = new J(); T.add(g); g.rotation.set(.12, -1.15, 0); return T; },
+    //   ทรงอกไก่จริง: ปลายเรียว โคนหนา ผิวย่างลายไหม้ หั่น 2 รอยเฉียงให้หน้าตัดเนื้อขาวหงายขึ้นหาคนดู (เดิมเฉียงกลับด้าน เนื้อขาวคว่ำลงพื้น เลยดูเหมือนก้อนขนมปัง)
+    "st:อกไก่ย่าง"() {
+      const g = new J(), K1 = .80, ss = FRZ.ss,
+        wd = (x) => { const t = (x + 1.42) / 2.80; return t <= 0 || t >= 1 ? .02 : .98 * Math.pow(Math.sin(Math.PI * Math.pow(t, 1.30)), .60) * (.66 + .38 * t) + .055 * Math.sin(x * 4.4 + .6); },
+        ht = (x) => { const t = (x + 1.42) / 2.80; return t <= 0 || t >= 1 ? .02 : .62 * Math.pow(Math.sin(Math.PI * Math.pow(t, 1.18)), .46) * (.66 + .38 * t); },
+        zc = (x) => .16 * Math.sin(x * 1.5 + .5),
+        F0 = (x, y, w) => { const X1 = Math.max(-1.40, Math.min(1.36, x)), a = Math.max(.05, wd(X1)), h = Math.max(.05, ht(X1)), q = (w - zc(X1)) / a, v = y / h, e = Math.pow(Math.pow(Math.abs(q), 2.5) + Math.pow(Math.abs(Math.max(0, v)), 2.3), 1 / 2.4); let d = (e - 1) * Math.min(a, h) * .82; d = Math.max(d, Math.abs(x + .02) - 1.40); d = -IK.sm(-d, y - .015, .10); return d + .13 * (IK.n(x * 1.7, y * 1.7, w * 1.7, 2, 2) - .5) + .030 * (IK.n(x * 7, y * 7, w * 7, 5, 3) - .5); },
+        P = [[-3, -.62, -.25, .02, .08], [-.62, -.12, -.03, .02, .02], [-.12, 3, .18, 0, -.04]];
+      // ลายตะแกรงเฉียงข้ามชิ้น เข้มไม่เท่ากันแบบย่างจริง
+      const bar = (x, w) => { const q = (x * .80 - w * .60 + .04 * Math.sin(w * 5 + x * 3)) / .40, k = Math.abs(q - Math.round(q)), n = IK.n(x * 2.4, 0, w * 2.4, 8), L = Math.abs(w - zc(x) + .10 * Math.sin(Math.round(q) * 2.3)) / Math.max(.1, wd(Math.max(-1.3, Math.min(1.3, x)))); return ss(.18, .06, k) * ss(.28, .50, n) * ss(.86, .58, L); };
+      P.forEach(([a, b, dx, dz, ry]) => IK.b(g, (x, y, w) => {
+        const bow = .10 * Math.sin(w * 2.6 + .4) + .045 * (IK.n(w * 3, y * 3, 1, 4) - .5), sl = x - (y - .1) * K1 + bow, cut = Math.max(a - sl, sl - b) * .85;
+        return -IK.sm(-(F0(x, y, w) + .010 * bar(x, w) * (y > .2)), -cut, .05);
+      }, [Math.max(-1.56, a - .26), -.04, -1.16, Math.min(1.52, b + .84), .90, 1.20], (x, y, w, nx, ny) => {
+        const d = F0(x, y, w), meat = ss(-.018, -.040, d);
+        let c = IK.mx([206, 124, 46], [246, 190, 108], IK.n(x * 2.6, y * 2.6, w * 2.6, 3, 4) * 1.5 - .25);
+        c = IK.mx(c, [176, 88, 30], .55 * ss(.56, .74, IK.n(x * 5, y * 5, w * 5, 9)) + .25 * ss(.62, .8, IK.n(x * 17, y * 17, w * 17, 6, 2)));
+        c = IK.mx(c, [248, 214, 158], .55 * ss(.30, .06, y));
+        c = IK.mx(c, [92, 38, 14], .80 * bar(x, w) * ss(.05, .5, ny));
+        if (meat > 0) { const f = IK.n(w * 3 + y * 2, y * 15 - w * 5, x, 3, 3); let m = IK.mx([255, 222, 192], [255, 246, 226], f * 1.5 - .2); m = IK.mx(m, [240, 178, 146], .50 * ss(.60, .72, IK.n(w * 5, y * 22 - w * 7, 2, 7, 2))); m = IK.mx([236, 176, 104], m, ss(-.030, -.085, d)); c = IK.mx(c, m, meat); }
+        return c;
+      }, { n: 132, r: .50, at: [dx, 0, dz], rot: [0, ry, 0] }));
+      g.rotation.y = .50; const T = new J(); T.add(g); return T;
+    },
     // ปลาทูนึ่งในจานดินเผา
     "st:ปลาทูนึ่ง (แกะก้าง)"() { const g = new J(); IK.bowl(g, 1.56, .52, [214, 186, 148], [150, 104, 62]); IK.soup(g, .30, 1.36, (x, w) => IK.mx([188, 120, 52], [222, 162, 86], IK.n(x * 3, 0, w * 3)), { r: .08 }); const q = IK.fish(g, { h: .40, stripe: 1, top: [44, 92, 132], mid: [156, 190, 206], bel: [240, 236, 222] }); q.position.set(.05, .56, .02); q.rotation.set(-1.05, .18, .10); q.scale.setScalar(1.22); IK.pars(g, -.86, .42, -.62, 1.7); IK.scal(g, 16, 5, (r) => [-.2 + r() * 1.1, .34, .55 + r() * .4]); for (const [x, w, r] of [[.72, -.62, .3], [.95, -.40, 1.1], [.52, -.80, 2]]) FRZ.m(g, new Dc(.36, .03, .05, 1, .012), IK.pl(0xf3dc92, .4), x, .36, w, [0, r, .05]); return g; },
     // ซุปปลาในหม้อสองหู

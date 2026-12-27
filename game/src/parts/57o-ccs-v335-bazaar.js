@@ -260,6 +260,7 @@
     }
     o = o?.root ?? o;
     if (!o || !o.isObject3D) return none();
+    { const t = BZ9_TILT[dk]; if (t) { const a = new J(), b = new J(), c = new J(); a.rotation.y = .5 + t[1]; b.rotation.x = t[0]; c.rotation.y = -.5; a.add(o); b.add(a); c.add(b); o = c; } }   // ของแบนราบ: เอียงเข้าหาคนดูเฉพาะในเมนู ให้เห็นหน้าของชัดแบบในไอคอน
     let holder = new J(), worn = /^wear/.test(dk) || ccsBzMans.some((m) => m.root === o);
     holder.add(o);
     holder.updateMatrixWorld(!0);
@@ -363,6 +364,7 @@
     V.cam.position.set(0, ly + dist * (Z ? 0.12 : V.worn || (V.key ?? "").startsWith("dog:") ? 0.27 : 0.42), dist); V.cam.lookAt(0, ly, 0);
     V.ren.render(V.sc, V.cam);
   }
+  const BZ9_TILT = { "st:อกไก่ย่าง": [.62, 0], "fair:koi": [0, 3.0] };   // [เอียง, หันหน้า]
   const BZ9_ZOOM = { eyes: [1.28, .58], face: [1.28, .56], head: [1.05, .54], neck: [1.15, .52] };   // ของชิ้นเล็กบนหน้า/คอ ขยับกล้องเข้าใกล้ให้เห็นชัด
   function ccsBzKick() {
     if (!ccsBzV) return; ccsBzV.dirty = Math.max(ccsBzV.dirty ?? 0, 2); ccsBzV.raf || (ccsBzV.raf = requestAnimationFrame(ccsBzLoop));
