@@ -58,8 +58,8 @@
         (o.rotation.set(t[0], t[1], t[2]), g.add(o));
         return g;
       };
-    for (let [k, d] of Object.entries(CCS_V280_TOOLS)) w.push({ key: "tool:" + k, label: `${d[0]} ${d[1]} (ของใช้ติดตัว · ${d[2]})`, price: d[3], make: shot(k, d[4], d[5]) });
-    for (let [k, d] of Object.entries(CCS_V280_FOOD)) w.push({ key: k, label: `${d[0]} ${d[1]} (${d[6]})`, price: d[2], make: k === "dk:congee" ? ccsCongee : () => je(d[3], d[4]) });
+    for (let [k, d] of Object.entries(CCS_V280_TOOLS)) w.push({ key: "tool:" + k, label: `${d[0]} ${d[1]} (ของใช้ติดตัว · ${d[2]})`, price: d[3], make: d[4] ? shot(k, d[4], d[5]) : () => ccsFresh351("tool:" + k) });
+    for (let [k, d] of Object.entries(CCS_V280_FOOD)) w.push({ key: k, label: `${d[0]} ${d[1]} (${d[6]})`, price: d[2], make: k === "dk:congee" ? ccsCongee : () => d[3] ? je(d[3], d[4]) : ccsFresh351(k) });
     w.push({ key: "toy:squeak", label: "ของเล่นบีบเสียงรูปกระดูก 🦴 (+15💪 ผูกพัน +3)", price: 90, make: () => ccsSqueakBone(0.3) });   // v321: โมเดลยางเหลืองของตัวเอง ไม่ซ้ำกระดูกแทะ
     for (let [k, d] of Object.entries(CCS_V280_GIFT)) w.push({ key: k, label: `${d[0]} ${d[1]} (ของคน · ซื้อเป็นของฝาก 🎁)`, price: d[2], make: () => je(d[3], d[4]) });
     w.push({ key: "sardine", label: "ปลาซาร์ดีนไม่ปรุงรส 🐠 (ให้แมวในเมือง ความรักเพิ่ม)", price: 25, make: () => je("Sardine", 0.26) });
@@ -129,6 +129,7 @@
     let seen = (z.tipSeen ??= {});
     if (k.startsWith("tool:") && CCS_V280_TOOLS[k.slice(5)]) {
       let d = CCS_V280_TOOLS[k.slice(5)];
+      NW_TOOL[k.slice(5)]?.[4] && ((z.toolN ??= {})[k.slice(5)] = NW_TOOL[k.slice(5)][4]);   // v382: ของใช้แล้วหมด นับจำนวนครั้ง
       k === "tool:bigpack" && ccsV280Pack();
       return void De(k === "tool:bigpack" ? `${d[1]} ได้${d[0]}แล้ว! เป้มี 12 ช่อง` : `${d[1]} ได้${d[0]}แล้ว! อยู่ในเป้ · เปิดเป้ [[bag]] แล้วกด “${k === "tool:towel" ? "เช็ดตัว" : "ใช้"}” เมื่ออยากใช้`, 3800);
     }
@@ -146,6 +147,7 @@
   // ผลพิเศษตอนน้องกินจริง
   function ccsV280Eat(k) {
     let p = Le[0]?.pos.clone().setY(1.4) ?? new H();
+    nwEat(k);
     if (k === "dk:congee") ccsBondAdd(2, "food");
     else if (k === "dk:melon" && ccsTempNow() >= 33) (mi(0, 35), rt("🍉 สดชื่นคลายร้อน +35💧", p, "cool"));
     else if (k === "dk:pumpkin") ((z.clean = Math.min(100, (z.clean ?? 100) + 10)), rt("✨ ขนสวย 🫧+10", p, "cool"));

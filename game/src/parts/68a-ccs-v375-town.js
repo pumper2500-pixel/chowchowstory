@@ -8,7 +8,7 @@
   // ที่ดินผังใหม่ทั้งหมด: ไม่ปลูกต้นไม้สุ่ม ไม่วางหิน/พุ่มไม้สุ่มทับ
   function twLand(x, z) {
     if (z > -10 || z < -96 || x < -110 || x > 88) return !1; if (z > -60 && x > -99 && x < 39 && Math.abs(twD(x, z)) < 5.2) return !0;
-    return (x > -88.5 && x < -43 && z > -49.5) || (x > -90.5 && x < -42 && z > -70.5 && z < -56) || (x > -39.5 && x < 9 && z > -70.5 && z < -56) || (x > -44 && x < -4.6 && z > -50 && z < -17.6) || (x > -9.4 && x < 6.2 && z > -30) || (x > 4.5 && x < 27.4 && z > -28.6 && z < -18.2) || (x > 6 && x < 56 && z > -95 && z < -56) || (x > 33 && Math.abs(z + 30.5) < 2.2) || (x < -96 && x > -109 && z > -17.5) || (x > 35 && x < 53 && z > -25 && z < -10.8) || (x > 47.6 && x < 74.4 && z > -51 && z < -32);
+    return (x > -88.5 && x < -43 && z > -49.5) || (x > -90.5 && x < -42 && z > -70.5 && z < -56) || (x > -39.5 && x < 9 && z > -70.5 && z < -56) || (x > -44 && x < -4.6 && z > -50 && z < -17.6) || (x > -9.4 && x < 6.2 && z > -30) || (x > 4.5 && x < 27.4 && z > -28.6 && z < -18.2) || (x > 6 && x < 56 && z > -95 && z < -56) || (x > 33 && Math.abs(z + 30.5) < 2.2) || (x < -96 && x > -109 && z > -17.5) || (x > 35 && x < 53 && z > -25 && z < -10.8) || (x > 47.6 && x < 74.4 && z > -51 && z < -32) || (x > 58 && x < 82 && z > -30 && z < -10.8);
   }
   // ---------- แถบผิวตามแนวถนน: prof = [[ระยะจากแกน, สูง, v], ...] ----------
   function twRib(C, prof, sg, us, o = {}) {
@@ -64,7 +64,7 @@
     // v381: เอารอยปะถนนออก (ดูเหมือนแผ่นเทาลอยเป็นบั๊ก และทับตัวหนังสือบนถนน)
     // คำบนถนน "ช้า ๆ มีน้อง" ก่อนถึงเขตบ้าน
     { const T = ccsArcTex(512, 1024, (c, w, h) => { c.clearRect(0, 0, w, h); skTxt(c, "ช้า ๆ", w / 2, h * .22, 250, "#f3f2ec", { w: 700, max: w * .94 }); skTxt(c, "มีน้อง", w / 2, h * .52, 210, "#f3f2ec", { w: 700, max: w * .94 }); skPaw(c, w / 2, h * .82, w * .30, "#f3f2ec"); c.globalCompositeOperation = "destination-out"; const r = arRnd(4); for (let i = 0; i < 2600; i++) { c.fillStyle = `rgba(0,0,0,${r() * .6})`; c.fillRect(r() * w, r() * h, 1 + r() * 5, 1 + r() * 4); } }), m = new X({ map: T, transparent: !0, roughness: .8, depthWrite: !1, polygonOffset: !0, polygonOffsetFactor: -3, polygonOffsetUnits: -6 }); for (const [x, z1, ry] of [[xr + ln, -18.5, 0], [xl + ln, -18.5, 0], [-28, TWN.zt - ln, Math.PI / 2], [-29, TWN.zt + ln, -Math.PI / 2]]) { const q = new R(new Te(1.9, 3.8), m); q.rotation.set(-Math.PI / 2, 0, ry); q.position.set(x, .038, z1); q.renderOrder = 2; q.receiveShadow = !0; g.add(q); } }
-    twPaths(); ccsSafe(pkBuild); ccsSafe(vlgBuild); ccsSafe(apBuild); ccsSafe(gymBuild); twLamps(); twSigns(); for (const x of [xl, xr]) for (const s of [-1, 1]) void s; TWN.R = twRoutes(); ccsSafe(rsdBuild); TWN.ready = 1;
+    twPaths(); ccsSafe(pkBuild); ccsSafe(vlgBuild); ccsSafe(apBuild); ccsSafe(gymBuild); ccsSafe(cafBuild); ccsSafe(cafPlans); twLamps(); twSigns(); for (const x of [xl, xr]) for (const s of [-1, 1]) void s; TWN.R = twRoutes(); ccsSafe(rsdBuild); TWN.ready = 1;
   }
   // ---------- ทางเดินเท้าปูหินเชื่อมถนนใหญ่ หมู่บ้าน สวน ฟาร์ม สนามบอล ----------
   const twPave = () => SK.m.twPv ??= (() => { const [t, n] = skTex(1024, (c, h, S) => { const r = arRnd(88), C = [[214, 200, 176], [203, 187, 160], [222, 210, 190], [193, 178, 154], [209, 192, 168]]; c.fillStyle = "#8c8474"; c.fillRect(0, 0, S, S); h.fillStyle = "#101010"; h.fillRect(0, 0, S, S); const u = S / 8, put = (x, y, w, d) => { const b = C[r() * 5 | 0], k = .92 + r() * .14, g = 4; for (const ox of [0, -S]) for (const oy of [0, -S]) { const X1 = x + ox + g / 2, Y1 = y + oy + g / 2; c.fillStyle = skRgb(...b, k); c.beginPath(); c.roundRect(X1, Y1, w - g, d - g, 9); c.fill(); c.fillStyle = "rgba(255,255,255,.13)"; c.fillRect(X1 + 5, Y1 + 4, w - g - 10, 3); c.fillStyle = "rgba(60,48,34,.13)"; c.fillRect(X1 + 5, Y1 + d - g - 7, w - g - 10, 4); h.fillStyle = "#b8b8b8"; h.beginPath(); h.roundRect(X1 + 2, Y1 + 2, w - g - 4, d - g - 4, 9); h.fill(); } };
@@ -82,7 +82,7 @@
   function twPaths() {
     TWN.pv = []; TWN.cb = []; pkPaths(); vlgPaths(); twPath([["l", -44.5, -10.35, -44.5, -49.05]], 2.3); twPath([["l", 35.45, -30.5, 86.4, -30.5]], 2.0); twPath([["l", 61, -30.8, 61, -35.42]], 2.5);   // v376: ทางเข้ายิม
    
-    twPath([["l", 27.55, -30.5, 26.2, -30.5]], 2.0, { edge: 0 }); twPave9(); twFlat(twMerge(TWN.pv), twPave()); const m = skMat("concrete"); twFlat(twMerge(TWN.cb), m).castShadow = !1;
+    twPath([["l", 27.55, -30.5, 26.2, -30.5]], 2.0, { edge: 0 }); twPath([["l", CAF.x, CAF.z + CAF.D + .05, CAF.x, -10.55]], 3.2); twPath([["l", 60.8, -30.8, 60.8, -19.12]], 2.0); twPath([["l", 60.8, -20.1, CAF.x - CAF.W - .1, -20.1]], 1.9); /* v382: ทางเข้า Chow Cafe จากถนนใหญ่และจากทางยิม */ twPave9(); twFlat(twMerge(TWN.pv), twPave()); const m = skMat("concrete"); twFlat(twMerge(TWN.cb), m).castShadow = !1;
   }
   // ---------- เสาไฟซอย: เสาเหล็กโค้งโคมแก้ว (ชุดเดียวทำซ้ำด้วย instance) ----------
   function twLampSet(L, h = 3.1) {   // L = [x, z, หมุน]

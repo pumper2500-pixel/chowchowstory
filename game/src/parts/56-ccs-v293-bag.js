@@ -109,7 +109,7 @@
   }
   function ccsGearDesc(k) {
     let d = CCS_V280_TOOLS[k];
-    return d ? d[2] : "";
+    return d ? d[2] + (NW_TOOL[k]?.[4] > 1 ? ` · เหลือ ${nwLeft(k)} แผ่น` : "") : "";
   }
   function ccsStackName(c) {
     return c.src === "pk" ? ccsItemName(c.it.l) : c.src === "tool" ? CCS_V280_TOOLS[c.k][0] : c.src === "ing" ? ccsLootDef[c.k].n : e4(c.k);
@@ -151,7 +151,7 @@
       return (food ? "ของกิน · น้องคาบออกมาวาง แล้วก้มกินทีละคำ" : "ของเล่น · น้องคาบออกมาโยน สะบัด กัดเล่น") + (ck ? `<br><img class='ckic' src='ui/ck_tomatoegg.webp' alt=''> ใช้ทำ ${ck} ที่ครัวข้างบ้าน` : "");
     }
     if (c.src === "tool") {
-      let on = ccsTool(c.k), how = c.k === "towel" ? "กด “เช็ดตัว” ตอนตัวเปียก" : c.k === "shovel" ? "กด “ใช้” แล้วไปที่หาดทราย จะมีปุ่มขุดทราย (วันละ 3 ครั้ง)" : c.k === "torch" ? "กด “ใช้” แล้วกลางคืนจะมีแสงรอบตัวน้อง" : "กด “ใช้” เพื่อเปิด · กด “เลิกใช้” เพื่อปิด";
+      let on = ccsTool(c.k), how = c.k === "towel" ? "กด “เช็ดตัว” ตอนตัวเปียก" : NW_TOOL[c.k] && c.k !== "compass" ? "กดปุ่มด้านล่างเพื่อใช้ได้เลย" : c.k === "shovel" ? "กด “ใช้” แล้วไปที่หาดทราย จะมีปุ่มขุดทราย (วันละ 3 ครั้ง)" : c.k === "torch" ? "กด “ใช้” แล้วกลางคืนจะมีแสงรอบตัวน้อง" : "กด “ใช้” เพื่อเปิด · กด “เลิกใช้” เพื่อปิด";
       return `ของใช้ติดตัว · ${ccsGearDesc(c.k)}<br>${on ? "✅ ใช้อยู่ตอนนี้" : how}`;
     }
     if (c.src === "ing") return "ของจากชายหาด · เอาไปขายที่แผงปลาลุงทะเลริมหาด";
@@ -159,7 +159,7 @@
   }
   function ccsStackActs(c) {
     if (c.src === "pk") return `<button data-pku="1">${ccsItemKind(c.k) === "food" ? "🍽️ ให้กิน" : "🎾 ให้เล่น"}</button><button class="ghost" data-pkx="1">🗑️ ทิ้ง 1</button>`;
-    if (c.src === "tool") return c.k === "towel" ? `<button data-gear="towel">🧺 เช็ดตัว</button>` : `<button data-gear="${c.k}">${ccsTool(c.k) ? "⏹️ เลิกใช้" : "✅ ใช้"}</button>${c.k === "ring" ? '<button class="ghost" data-ringrgb="1">💡 ปรับไฟ RGB</button>' : ""}`;
+    if (c.src === "tool") return c.k === "towel" ? `<button data-gear="towel">🧺 เช็ดตัว</button>` : NW_TOOL[c.k] && c.k !== "compass" ? `<button data-gear="${c.k}">${{ wipes: "🧻 เช็ดตัว", whistle: "📣 เป่านกหวีด", ticket: "🎫 กลับบ้านเลย", salts: "🧴 ดื่มเลย" }[c.k]}</button>` : `<button data-gear="${c.k}">${ccsTool(c.k) ? "⏹️ เลิกใช้" : "✅ ใช้"}</button>${c.k === "ring" ? '<button class="ghost" data-ringrgb="1">💡 ปรับไฟ RGB</button>' : ""}`;
     if (c.src === "ing") return `<button class="ghost" data-ingx="${c.k}">🗑️ ทิ้ง 1</button>`;
     return `<button data-inv="${c.k}">${Fn === c.k ? "✋ เลิกถือ" : "✋ ถือ"}</button><button class="ghost" data-invx="${c.k}">🗑️ ทิ้ง 1</button>`;
   }
@@ -224,6 +224,7 @@
   function ccsGearUse(k, quiet) {
     let d = CCS_V280_TOOLS[k];
     if (!d || !z.tools?.[k]) return;
+    if (nwUse(k)) return;   // v382
     if (k === "towel") {
       let w = typeof ccsWet != "undefined" ? ccsWet : null;
       if (!w || w.v < 0.08) return void (ke("nope"), De("🧺 ตัวน้องแห้งอยู่แล้ว ไว้ขึ้นจากน้ำค่อยเช็ดนะ", 1800));

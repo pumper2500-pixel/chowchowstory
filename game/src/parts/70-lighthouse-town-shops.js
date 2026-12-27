@@ -2692,7 +2692,7 @@
       ccsSafe(ccsRipFeed, Math.min(0.05, e), t),
       ccsSafe(() => sE?.update(e, Le[0]?.pos ?? new H(), !Se)),
       ccsSafe(() => oi.update(t)),
-      ccsSafe(ftnTick, t, e), ccsSafe(frmTick, t, e), ccsSafe(glfTick, t, e), ccsSafe(alyTick, t, e), ccsSafe(cmpTick, t, e), ccsSafe(bchTick, t), ccsSafe(tsnTick, t, e), ccsSafe(bfkTick, t, e), ccsSafe(carTick, t, e), ccsSafe(gfkTick, t, e), ccsSafe(twnTick, t, e), ccsSafe(pkTick, t, e), ccsSafe(stdTick, t, e), ccsSafe(vlgTick, t, e), ccsSafe(apTick, t, e), ccsSafe(rsdTick, t, e), ccsSafe(gymTick, t, e), ccsSafe(brbTick, t, e), ccsSafe(refTick, t, e));
+      ccsSafe(ftnTick, t, e), ccsSafe(frmTick, t, e), ccsSafe(glfTick, t, e), ccsSafe(alyTick, t, e), ccsSafe(cmpTick, t, e), ccsSafe(bchTick, t), ccsSafe(tsnTick, t, e), ccsSafe(bfkTick, t, e), ccsSafe(carTick, t, e), ccsSafe(gfkTick, t, e), ccsSafe(twnTick, t, e), ccsSafe(pkTick, t, e), ccsSafe(stdTick, t, e), ccsSafe(vlgTick, t, e), ccsSafe(apTick, t, e), ccsSafe(rsdTick, t, e), ccsSafe(gymTick, t, e), ccsSafe(cafTick, t, e), ccsSafe(nwTick, e), ccsSafe(brbTick, t, e), ccsSafe(refTick, t, e));
     for (let s of I4) s.update(t);
     (ccsSafe(ccsV217Tick, Math.min(0.05, e), t), ccsSafe(ccsWorldTick, Math.min(0.05, e), t));   // v217
     if ((AA(t), Lk(t), !Bp && j.started)) {
@@ -2812,7 +2812,7 @@
         (1 + ccsSt("speed") * 0.0025) *
         a *
         aT();
-      j.running && j.started && (z.energy = Math.max(0, (z.energy ?? 100) - e * 0.35 * (fairOn("collar")?.9:1) * F6() * (1 - ccsSt("stam") / 200) * (ccsHG("helmet") ? 0.5 : 1) * (ccsBuffOn("stam") ? 0.65 : 1)));
+      j.running && j.started && (z.energy = Math.max(0, (z.energy ?? 100) - e * 0.35 * (fairOn("collar")?.9:1) * F6() * (1 - ccsSt("stam") / 200) * (ccsHG("helmet") ? 0.5 : 1) * (ccsBuffOn("stam") ? 0.65 : 1) * (z.saltT > 0 ? .5 : 1)));
       if(ccsLookout){
         if(Se || n.pos.distanceTo(ccsLookout.origin)>2.3) ccsLookoutExit();
         else {
