@@ -174,7 +174,7 @@
   // v380: แมวในเมือง 3 ตัว 3 สี: ส้ม · เทาลาย · ดำถุงเท้าขาว (เดิมใช้โมเดลส้มตัวเดียวกันหมด ดูเหมือนแมวซ้ำ) — ย้อมเฉพาะขนส้ม ตา จมูก และขนขาวคงเดิม
   const ccsCatTex = {};
   function ccsCatDye(rig, k) {
-    if (!(k % 3)) return; if (rig.brd) return rig.brd.dye(k % 3);   // v383
+    if (!(k % 3)) return;
     rig.root.traverse((m) => {
       if (!m.isMesh || !m.material?.map?.image) return;
       const src = m.material.map, key = src.uuid + k;
@@ -201,9 +201,9 @@
   function ccsCatMake(k) {
     let def = typeof T1 != "undefined" ? T1.find((q) => q.key === "cat") : null, rig = null;
     try {
-      rig = def?.make?.();
+      typeof vp != "undefined" && vp.pet_cat && (rig = def?.make?.());
     } catch (e) {}
-    if (rig?.root) return (rig.root.scale.multiplyScalar(1.35), ccsSafe(ccsCatDye, rig, k), { rig });
+    if (rig?.root) return (rig.root.scale.multiplyScalar(1.6), ccsSafe(ccsCatDye, rig, k), { rig });
     // แมวทำเอง (กรณีโมเดลยังไม่โหลด)
     let col = [0xf0a040, 0x8a8a8a, 0x2a2a2a][k % 3], M = new X({ color: col, roughness: 0.85 }), g = new J();
     let b = new R(new we(0.16, 12, 8), M);

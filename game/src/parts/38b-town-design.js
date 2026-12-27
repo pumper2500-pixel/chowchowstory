@@ -600,8 +600,8 @@
     for(const [index,z] of [-4.14,-2.47].entries()){
       if(a.vetPatients[index])continue;
       const cat=index===1;
-      if(!cat&&!Fc())continue;
-      const rig=cat?brdRig("cat"):ccsPuppy("orange",.52);
+      if(cat ? !vp.pet_cat : !Fc())continue;
+      const rig=cat?ccsTB("pet_cat",.36):ccsPuppy("orange",.52);
       const root=rig.root;
       root.name=cat?"Ward/pet_cat":"Ward/chow";
       if(cat){
@@ -612,9 +612,9 @@
         rig.lu.uLPose.value.set(0,1,0,0);
         rig.lu.uLHead.value.set(-.10,.29,-.08,0);
         rig.lu.uLTail.value.set(0,0,0,0);
-        rig.brd.sleep=1;for(let q=0;q<40;q++)rig.brd.pose(.05);   // v383: แมวตัวใหม่ นอนหลับตาพริ้ม
+        // Fold the upright tail over the hip on a private copy of pet_cat.
         root.traverse(mesh=>{
-          if(!0)return;
+          if(!mesh.isMesh)return;
           const geo=mesh.geometry=mesh.geometry.clone(),v=geo.attributes.position;
           for(let j=0;j<v.count;j++){
             const x=v.getX(j),y=v.getY(j),z=v.getZ(j);
@@ -661,7 +661,7 @@
     a.vetTime=(a.vetTime||0)+dt;
     const [pup,cat]=a.vetPatients;
     if(pup)pup.root.scale.y=.52*(1+.016*Math.sin(a.vetTime*2.19));
-    if(cat){cat.lu.uLPose.value.w=.028*Math.sin(a.vetTime*2.63+1.4);cat.t+=dt;cat.brd.pose(dt);}
+    if(cat)cat.lu.uLPose.value.w=.028*Math.sin(a.vetTime*2.63+1.4);
   }
   var ccsPetVend=null;
   function chowStore(g,outside){

@@ -2929,7 +2929,7 @@
         if(!rig)continue;
         rig.root.updateMatrixWorld(true);
         const height=new mt().setFromObject(rig.root,true).getSize(new H()).y||.6;
-        const size=chow?height:Math.min(.78,height);
+        const size=chow?height:breed==="bulldog"||breed==="bulldogpup"?.52:.6;
         chow||rig.root.scale.multiplyScalar(size/height);
         const pos=new H(pen.x+(index%5-2)*2.0,0,pen.z+Math.floor(index/5)*1.5-1.2);
         rig.root.position.copy(pos);rig.yaw=Math.random()*Math.PI*2;
@@ -4147,7 +4147,7 @@
         icon: "🐩",
         price: 900,
         note: "ขนหยิก ไม่ร่วง",
-        make: () => brdRig("poodle"),
+        make: () => ui("orange", 0.62, "poodle"),
       },
       {
         key: "bulldog",
@@ -4155,7 +4155,7 @@
         icon: "🐶",
         price: 900,
         note: "หน้าย่น ใจดี",
-        make: () => brdRig("bulldog"),
+        make: () => ccsTB("pet_britbull", 0.42, () => ui("orange", 0.62, "bulldog", 14859408)), // v112: บูลด็อกอังกฤษโมเดลใหม่
       },
       {
         key: "chihuahua",
@@ -4163,7 +4163,7 @@
         icon: "🐕",
         price: 700,
         note: "ตัวจิ๋ว ใจใหญ่",
-        make: () => brdRig("chihuahua"),
+        make: () => Kr("chihuahua"),
       },
       {
         key: "pitt",
@@ -4171,7 +4171,7 @@
         icon: "😁",
         price: 1e3,
         note: "ยิ้มเก่ง ชอบกอด",
-        make: () => brdRig("pitt"),
+        make: () => Kr("pitt"),
       },
       {
         key: "labrador",
@@ -4179,43 +4179,47 @@
         icon: "🦮",
         price: 1100,
         note: "ว่ายน้ำเก่ง",
-        make: () => brdRig("labrador"),
+        make: () => ccsTB("pet_labrador", 0.46, () => Kr("labrador")), // v109: โมเดลลาบราดอร์ใหม่ มีเท็กซ์เจอร์จริง
       },
       // v109: สัตว์เลี้ยงใหม่
       {
         key: "sharpei",
+        need: () => !!vp.pet_sharpei,
         name: "ชาไป่",
         icon: "🫓",
         price: 1250,
         note: "หน้าย่น ลิ้นสีม่วงเหมือนเชาเชา",
-        make: () => brdRig("sharpei"),
+        make: () => ccsTB("pet_sharpei", 0.42), // v110: ใช้โมเดลเหมือนจริง (ตัวการ์ตูนย้ายไปเป็นตุ๊กตา)
       },
 
       {
         key: "pharaoh",
+        need: () => !!vp.pet_pharaoh,
         name: "ฟาโรห์ฮาวด์",
         icon: "🏺",
         price: 1500,
         note: "หมาโบราณ ยิ้มแล้วหน้าแดง",
-        make: () => brdRig("pharaoh"),
+        make: () => ccsTB("pet_pharaoh", 0.5),
       },
 
       {
         key: "bulldogpup",
+        need: () => !!vp.pet_bulldogpup,
         name: "ลูกบูลด็อก",
         icon: "🍼",
         price: 1000,
         note: "ตัวป้อม หน้าย่น ขี้เซา",
-        make: () => brdRig("bulldogpup"),
+        make: () => ccsTB("pet_bulldogpup", 0.42),
       },
 
       {
         key: "cat",
+        need: () => !!vp.pet_cat,
         name: "แมวส้ม",
         icon: "🐈",
         price: 800,
         note: "ขี้อ้อน เดินตามน้องหมาได้",
-        make: () => brdRig("cat"),
+        make: () => ccsTB("pet_cat", 0.36),
       },
 
       {
@@ -4224,7 +4228,7 @@
         icon: "🛡",
         price: 1300,
         note: "เฝ้าบ้านเก่ง",
-        make: () => brdRig("rott"),
+        make: () => Kr("rott"),
       },
       {
         key: "doberman",
@@ -4232,7 +4236,7 @@
         icon: "⚡",
         price: 1300,
         note: "วิ่งเร็วที่สุด",
-        make: () => brdRig("doberman"),
+        make: () => Kr("doberman"),
       },
     ],
     w1 = 5,

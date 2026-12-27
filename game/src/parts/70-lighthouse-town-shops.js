@@ -1808,22 +1808,24 @@
     (await D4,
       await Promise.all([
         mp(Zt("chow"), 1.15),
+        mp(Zt("poodle"), 0.95, "poodle"),
+        mp(Zt("bulldog"), 0.78, "bulldog"),
         Ny((i) => Zt("b_" + i)),
       ])); // v134: ลบสวนสัตว์ (ฟาร์มสัตว์น่ารัก) และม้า/ม้าลาย/ยีราฟ/ลามะออกแล้ว · พื้นที่รอบ Hi เว้นว่างไว้ทำอย่างอื่น
     for (let i of NA) {
-      const bk = i.beast ?? (i.real ? i.real.slice(4) : i.key), nb9 = BRD[bk] ? bk : null;   // v383: พันธุ์ที่ปั้นใหม่
-      let e = !nb9 && (i.anim === "horse" || i.beast === "horse") && Xg("horse2");
-      if (!nb9 && !e && (i.beast ? !Kg(i.beast) : i.anim ? !Xg(i.anim) : !Fc(i.key))) continue;
-      nb9 && !CRT.g["brd_" + nb9] && (await new Promise((r) => setTimeout(r)));
-      let t = nb9
-        ? brdRig(nb9)
+      let e = (i.anim === "horse" || i.beast === "horse") && Xg("horse2");
+      if (!e && (i.beast ? !Kg(i.beast) : i.anim ? !Xg(i.anim) : !Fc(i.key))) continue;
+      let t = i.real && vp[i.real]
+        ? ccsTB(i.real, i.real === "pet_labrador" ? 0.46 : 0.42) // v113: หมาในเมืองใช้โมเดลหมาจริง
         : e
         ? Yg("horse2", i.beast ? 2 : 1.85)
         : i.beast
           ? Kr(i.beast)
           : i.anim
             ? Yg(i.anim, i.h ?? 0.8)
-            : ui("orange", 0.8, i.key, i.tint);
+            : i.key === "bulldog" && vp.pet_britbull
+              ? ccsTB("pet_britbull", 0.42)
+              : ui("orange", 0.8, i.key, i.tint);
       (ccsLifeOn(t), K.add(t.root));
       let n = new H(i.home[0], 0, i.home[1]);
       po(n) && (n.z += n.z < 0 ? -7 : 7);
