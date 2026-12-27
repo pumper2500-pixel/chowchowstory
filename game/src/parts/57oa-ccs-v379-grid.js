@@ -2,6 +2,7 @@
   //   ของทุกชิ้นเป็นช่องไอคอนเรียงกัน เดินได้ 4 ทิศ (ปุ่มทิศ/สติ๊กซ้าย · ลูกศร/WASD · เมาส์/นิ้ว) กรองและเรียงได้
   //   แถวเดิม (.row) กับปุ่มของแต่ละร้านยังอยู่ครบ ตรรกะซื้อ/ใส่จึงไม่เปลี่ยน แค่แต่งหน้าตาเป็นช่อง
   //   แถวที่ไม่ใช่ของ (มินิเกม ขายไข่ รับของฟรี งาน คอร์สฝึก) ยังเป็นแถวเต็มความกว้าง
+  const CCS_IK379 = new Set();   // คีย์ของที่ปั้นในเครื่อง (59w/59x)
   const BZ9_SVG = {
     "🧣": '<svg class="bzi" viewBox="0 0 32 32"><path d="M6 8c0-3 20-3 20 0v5c0 3-20 3-20 0z" fill="#e0564f"/><path d="M6 10c4 3 16 3 20 0" stroke="#ffd9cf" stroke-width="2" fill="none"/><path d="M17 13l8 1-2 14-7-1z" fill="#c9433d"/><path d="M17 19l7 1M16.6 23l7 1" stroke="#ffd9cf" stroke-width="2"/></svg>',
     "🕵": '<svg class="bzi" viewBox="0 0 32 32"><path d="M20 20l8 8" stroke="#8a5a2b" stroke-width="5" stroke-linecap="round"/><circle cx="13" cy="13" r="9" fill="#cdeeff" stroke="#4a5a72" stroke-width="3"/><path d="M8 11c1-3 4-4 6-4" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round"/></svg>',
@@ -177,7 +178,7 @@
     const mark = (r) => { cur = r; nav().forEach((q) => q.classList.toggle("dsel", q === r)); };
     const qMax = (r) => { if (!r?.dataset.bzq || !r.bz9?.price) return 1; const p = r.bz9.price; return Math.max(1, Math.min(20, Math.floor(z.money / p))); };
     const sel = (r, keep) => {
-      if (!r) return; mark(r); if (r.matches(".bzchip")) return void (foot.querySelector(".bzok").classList.remove("off"), (foot.querySelector(".bzokt").textContent = "เลือก"));
+      if (!r) return; bz9Mem.mv = performance.now(); mark(r); if (r.matches(".bzchip")) return void (foot.querySelector(".bzok").classList.remove("off"), (foot.querySelector(".bzokt").textContent = "เลือก"));
       let rg = r.matches("button") && r.closest("[data-rgbprev]"),   // v340: ปุ่มไฟ RGB → จอขวาค้างที่กลุ่มไฟนั้น
         fr = r.matches("button") && !rg, k = rg ? rg.dataset.rgbprev : fr ? "" : r.dataset.dk ?? "", B = r.bz9, wk = !fr && !rg ? bz9Wear(k) : null,
         nm = rg ? "💡 " + (rg.dataset.rgbname ?? "") : fr ? (r.dataset.bzn ?? r.querySelector("b,.trch")?.textContent ?? r.textContent).trim().slice(0, 40) : ccsBzTxt(r.querySelector("b")).trim(),

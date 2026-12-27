@@ -608,10 +608,11 @@
   }
   // หลังเข้าเกมสักพัก โหลดโมเดลของกินไว้ล่วงหน้าทีละชิ้นตอนเครื่องว่าง
   async function ccsShopModelWarm() {
-    for (const k of [...Object.keys(CCS_FRESH351), ...Object.keys(CCS_BZ_GLB)]) if (ccsItemKind(k)) { CCS_FRESH351[k] ? ccsFresh351(k) : await ccsShopModelLoad(k); await new Promise((r) => (window.requestIdleCallback ?? setTimeout)(r, { timeout: 600 })); }
+    for (const k of [...Object.keys(CCS_FRESH351), ...Object.keys(CCS_BZ_GLB)]) if (ccsItemKind(k) && (!CCS_IK379.has(k) || ccsPack().some((p) => p.k === k))) {   // v379: ชิ้นที่ปั้นในเครื่องสร้างตอนเปิดร้าน ไม่แย่งแรงเครื่องตอนเดินเล่น (ยกเว้นที่มีในเป้)
+      CCS_FRESH351[k] ? ccsFresh351(k) : await ccsShopModelLoad(k); await new Promise((r) => (window.requestIdleCallback ?? setTimeout)(r, { timeout: 600 })); }
   }
   // ท่าคาบของแต่ละชิ้น: กล่อง/กระป๋อง/แก้วมีฝา = คาบขวาง · จาน/ถ้วย/แก้วเปิด = คาบขอบ ตั้งตรง · ขนมปัง/ตุ๊กตา = เนื้อนิ่ม ฟันจมได้
-  const CCS_CAN_RIM = .505;
+  const CCS_CAN_RIM = .452;
   function ccsGripOf(k) {
     if (/^(dk:(soda|cola|milk|cereal|coffee|juice)|water|snack|sardine|dk:sardine)$/.test(k)) return "lay";
     if (/^(dk:(salmonpk|beefcube|hamburg|beefpot|panbeef|cake|shabu|porkpk|chkpk|wholechk|melonpan)|st:(popcorn|เรือ|ข้าวอบ|น้ำ|มะม่วงปั่น|มะพร้าวปั่น))/.test(k)) return "up";

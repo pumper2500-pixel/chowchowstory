@@ -320,6 +320,13 @@
       }).catch(() => { ccsBzGlbC.delete(n); next(); });
     };
     setTimeout(next, 350);
+    // v379: ชิ้นที่ปั้นในเครื่อง ทยอยปั้นตอนที่ผู้เล่นหยุดเลือกเกินครึ่งวินาที
+    const own = [...new Set(keys)].filter((k) => CCS_IK379.has(k) && !ccsFreshC.has(k)), mk = () => {
+      if (id !== ccsBzPrefetch.id || !js.classList.contains("on") || !own.length) return;
+      if (performance.now() - (bz9Mem.mv ?? 0) > 600) ccsFresh351(own.shift());
+      setTimeout(mk, 140);
+    };
+    setTimeout(mk, 900);
   }
   // เตรียม shader + ภาพของโมเดลให้จอเล็กทีละนิด ก่อนโชว์จริง
   async function ccsBzReady(root) { ccsBzV && (await ccsBzPrep(root)); }
