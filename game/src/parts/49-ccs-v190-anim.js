@@ -512,6 +512,7 @@
   }
   function ccsPack() {
     let p = Array.isArray(z.pack) ? z.pack : (z.pack = []);
+    z.ck379 || ((z.ck379 = 1), [z.pack, z.box?.pk].forEach((L) => Array.isArray(L) && L.forEach((it) => it && it.k === "st:ชีสเค้กสูตรน้องหมา" && ((it.k = "st:ฮอกไกโดชีสซอฟต์เค้ก"), (it.l = "ฮอกไกโดชีสซอฟต์เค้ก 🍰")))));   // v379: เปลี่ยนชื่อชีสเค้ก ของเก่าในเป้ตามไปด้วย
     return (z.tb321 || ccsTboneFix(), p);
   }
   // v321: เซฟเก่า — สเต๊กเนื้อแพ็กถาด (dk:tbone) เลิกขายแล้ว · ของที่ค้างในเป้/กล่อง → เนื้อย่างกระทะร้อน (ค่าอิ่มเท่าเดิม +90🍖)
@@ -608,7 +609,9 @@
   }
   // หลังเข้าเกมสักพัก โหลดโมเดลของกินไว้ล่วงหน้าทีละชิ้นตอนเครื่องว่าง
   async function ccsShopModelWarm() {
+    for (const n of new Set(Array.isArray(z.plush) ? z.plush : [])) { const k = "plush:" + n; while (ccsFreshPend(k) && !ccsFreshStep(k, 4)) await new Promise((r) => (window.requestIdleCallback ?? setTimeout)(r, { timeout: 900 })); }   // v379: ตุ๊กตาที่มีแล้วปั้นไว้ก่อน เข้าบ้านไม่สะดุด
     for (const k of [...Object.keys(CCS_FRESH351), ...Object.keys(CCS_BZ_GLB)]) if (ccsItemKind(k) && (!CCS_IK379.has(k) || ccsPack().some((p) => p.k === k))) {   // v379: ชิ้นที่ปั้นในเครื่องสร้างตอนเปิดร้าน ไม่แย่งแรงเครื่องตอนเดินเล่น (ยกเว้นที่มีในเป้)
+      const nap = () => new Promise((r) => (window.requestIdleCallback ?? setTimeout)(r, { timeout: 900 })); while (ccsFreshPend(k) && !ccsFreshStep(k, 4)) await nap();
       CCS_FRESH351[k] ? ccsFresh351(k) : await ccsShopModelLoad(k); await new Promise((r) => (window.requestIdleCallback ?? setTimeout)(r, { timeout: 600 })); }
   }
   // ท่าคาบของแต่ละชิ้น: กล่อง/กระป๋อง/แก้วมีฝา = คาบขวาง · จาน/ถ้วย/แก้วเปิด = คาบขอบ ตั้งตรง · ขนมปัง/ตุ๊กตา = เนื้อนิ่ม ฟันจมได้
@@ -2402,6 +2405,7 @@
   }
   // คืนฟังก์ชันสร้างโมเดลอาหารจริงของเมนูนี้ (ไม่มี → null)
   function ccsFoodFn(k) {
+    k === "dk:ribeyebd" && (k = "dk:ribeye"); k === "dk:orsoda" && (k = "dk:soda");   // v379: คีย์แยกของโมเดลร้านตลาด/ตู้กดน้ำ
     if(k==="dk:ribeye"||k==="dk:panbeef"){   // v321: dk:tbone ถูกตัดออกแล้ว · เนื้อย่างกระทะร้อนที่ท่าเรือใช้คีย์ dk:panbeef
       return ()=>ccsGrillBeef(k);   // v334: ริบอาย = เขียงไม้+โรสแมรี่ · กระทะร้อน = กระทะเหล็กบนถาดไม้ (เดิมใช้โมเดลสเต็กสำเร็จรูป 2 แบบที่หน้าตาคล้ายกันมาก)
     }

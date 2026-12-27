@@ -241,7 +241,7 @@
       const spots=[
         {at:grillFront(),open:grillHours,key:"dk:drum",name:"ซื้อไก่ย่าง"},
         {at:ni.clone().addScaledVector(new H(Math.sin(In),0,Math.cos(In)),1.5),open:breadHours,key:"dk:bread",name:"ซื้อขนมปัง"},
-        ...harbor.stalls.filter((s,i)=>i!==2&&i!==1).map((s,i)=>({at:new H(s.x,0,s.z+2.12),open:harborOpen,key:i?"water":"dk:ribeye",name:i?"สั่งน้ำปั่น":"ซื้อสเต็ก"})),
+        ...harbor.stalls.filter((s,i)=>i!==2&&i!==1).map((s,i)=>({at:new H(s.x,0,s.z+2.12),open:harborOpen,key:i?"water":"dk:ribeyebd",name:i?"สั่งน้ำปั่น":"ซื้อสเต็ก"})),
         ...ccsDrinkMachines.slice(0,2).map(m=>({at:m.front,key:"water",name:"กดน้ำดื่ม"}))
       ];
       const choices=spots.filter(s=>!s.open||s.open());

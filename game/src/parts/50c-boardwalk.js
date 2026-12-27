@@ -221,7 +221,7 @@
   const CCS_MACHINE_DRINKS=[
     {key:"water",name:"น้ำดื่มญี่ปุ่น",icon:"💧",price:15,help:"เพิ่มความชุ่มชื้น"},
     {key:"dk:milk",name:"นมสดกล่อง",icon:"🥛",price:25,help:"นมกล่องแช่เย็น"},
-    {key:"dk:soda",name:"น้ำอัดลมส้ม",icon:"🍊",price:30,help:"เครื่องดื่มเย็น"}
+    {key:"dk:soda",hold:"dk:orsoda",name:"น้ำอัดลมส้ม",icon:"🍊",price:30,help:"เครื่องดื่มเย็น"}
   ];
   function ccsBakeryDrinkMachines(rackEdge){
     for(const [i,key] of ["vend_red","vend_star"].entries()){
@@ -241,6 +241,6 @@
       if(z.money<drink.price)return;
       if(ccsHold||ccsJobHas()){De("วางของที่คาบอยู่ก่อนนะ 🐾",2100);return;}
       z.money-=drink.price;ke("coin");Ei();qs();
-      ccsHoldStart(drink.key,drink.name,true);_t(z);
+      ccsHoldStart(drink.hold??drink.key,drink.name,true);_t(z);
     });
   }

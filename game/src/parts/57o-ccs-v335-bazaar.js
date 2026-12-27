@@ -60,7 +60,7 @@
     "kibble", "can", "salmon", "chew", "chick", "dk:congee", "toy:squeak", "dk:bento", "dk:ramen", "dk:chips", "dk:bread", "dk:sushi", "dk:icecream", "dk:sandw",
     "dk:cookie", "dk:seafood", "dk:kitkat", "dk:sausage", "cab:2", "toy:rope", "brush", "hat:straw", "hat:beanie", "hat:party", "hat:crown", "hat:ribbon",
     "hat:bandana", "hat:bowtie", "hat:scarf", "hat:heartglasses", "dw:col_red", "dw:col_blue", "dw:col_pink", "dw:col_black", "dw:col_green",
-    "st:ตับไก่ย่าง", "st:อกไก่ย่าง", "st:เพรทเซลเนยสด", "st:ชีสเค้กสูตรน้องหมา", "st:วาฟเฟิล", "st:พายไก่", "st:ปลาทูนึ่ง (แกะก้าง)", "st:แซลมอนย่าง", "st:ปลานิลนึ่ง",
+    "st:ตับไก่ย่าง", "st:อกไก่ย่าง", "st:เพรทเซลเนยสด", "st:ฮอกไกโดชีสซอฟต์เค้ก", "st:วาฟเฟิล", "st:พายไก่", "st:ปลาทูนึ่ง (แกะก้าง)", "st:แซลมอนย่าง", "st:ปลานิลนึ่ง",
     "st:กุ้งลวก", "st:ซุปปลา", "market:0:0", "market:0:1", "market:0:2", "market:0:3", "market:0:4", "market:3:0", "market:3:1", "market:3:2", "market:3:3", "market:3:4", "market:3:5",
   ].forEach((k, i) => (CCS_BZ_GLB[k] = "c57/c57_" + String(i + 1).padStart(2, "0")));
   // ของที่ใช้โมเดลชิ้นเดียวกัน
@@ -251,6 +251,7 @@
   function ccsBzShow(dk, done) {
     let V = ccsBzView();
     if (V.key === dk) return done?.(!!V.obj), !!V.obj;
+    V.pend = null; if (ccsFreshPend(dk)) { V.pend = dk; V.obj && V.piv.remove(V.obj); V.obj = null; V.dirty = 4; done?.(!1); return !1; }   // v379: ยังปั้นไม่เสร็จ → โชว์รูปไอคอนก่อน แล้วสลับเป็นโมเดลเมื่อพร้อม
     V.key = dk; const tok = (V.tok = (V.tok ?? 0) + 1), none = () => { V.obj && V.piv.remove(V.obj); V.obj = null; done?.(!1); return !1; };
     let mk = ccsBzMake(dk), o = null;
     try {
@@ -260,7 +261,7 @@
     }
     o = o?.root ?? o;
     if (!o || !o.isObject3D) return none();
-    { const t = BZ9_TILT[dk]; if (t) { const a = new J(), b = new J(), c = new J(); a.rotation.y = .5 + t[1]; b.rotation.x = t[0]; c.rotation.y = -.5; a.add(o); b.add(a); c.add(b); o = c; } }   // ของแบนราบ: เอียงเข้าหาคนดูเฉพาะในเมนู ให้เห็นหน้าของชัดแบบในไอคอน
+    { const t = BZ9_TILT[dk] ?? (dk.startsWith("plush:") ? [0, -.85] : null); if (t) { const a = new J(), b = new J(), c = new J(); a.rotation.y = .5 + t[1]; b.rotation.x = t[0]; c.rotation.y = -.5; a.add(o); b.add(a); c.add(b); o = c; } }   // ของแบนราบ: เอียงเข้าหาคนดูเฉพาะในเมนู ให้เห็นหน้าของชัดแบบในไอคอน
     let holder = new J(), worn = /^wear/.test(dk) || ccsBzMans.some((m) => m.root === o);
     holder.add(o);
     holder.updateMatrixWorld(!0);
@@ -322,12 +323,13 @@
     };
     setTimeout(next, 350);
     // v379: ชิ้นที่ปั้นในเครื่อง ทยอยปั้นตอนที่ผู้เล่นหยุดเลือกเกินครึ่งวินาที
-    const own = [...new Set(keys)].filter((k) => CCS_IK379.has(k) && !ccsFreshC.has(k)), mk = () => {
-      if (id !== ccsBzPrefetch.id || !js.classList.contains("on") || !own.length) return;
-      if (performance.now() - (bz9Mem.mv ?? 0) > 600) ccsFresh351(own.shift());
-      setTimeout(mk, 140);
-    };
-    setTimeout(mk, 900);
+    ccsBzOwn = [...new Set(keys)].filter(ccsFreshPend);
+  }
+  // ปั้นทีละนิดทุกเฟรมขณะเปิดเมนู: ชิ้นที่กำลังเลือกก่อน แล้วค่อยชิ้นอื่นในร้าน
+  var ccsBzOwn = [];
+  function ccsBzPump() {
+    const V = ccsBzV, p = V?.pend; if (p) { if (ccsFreshStep(p, 9)) { V.pend = null; V.key = null; Ea.__bzRefresh?.(); } return; }
+    if (ccsBzOwn.length && performance.now() - (bz9Mem.mv ?? 0) > 180 && ccsFreshStep(ccsBzOwn[0], 4)) ccsBzOwn.shift();
   }
   // เตรียม shader + ภาพของโมเดลให้จอเล็กทีละนิด ก่อนโชว์จริง
   async function ccsBzReady(root) { ccsBzV && (await ccsBzPrep(root)); }
@@ -351,6 +353,7 @@
   function ccsBzLoop() {
     let V = ccsBzV;
     if (!V) return;
+    ccsBzPump();
     if (ccsBzWant && (performance.now() - ccsBzWant.t > 45 || !V.obj)) { const w = ccsBzWant; ccsBzWant = null; ccsBzShow(w.k, w.cb); }
     if (!js.classList.contains("on") || !js.classList.contains("bazaar") || !V.cv.isConnected) return void (V.raf = 0);
     V.raf = requestAnimationFrame(ccsBzLoop);
@@ -364,7 +367,7 @@
     V.cam.position.set(0, ly + dist * (Z ? 0.12 : V.worn || (V.key ?? "").startsWith("dog:") ? 0.27 : 0.42), dist); V.cam.lookAt(0, ly, 0);
     V.ren.render(V.sc, V.cam);
   }
-  const BZ9_TILT = { "st:อกไก่ย่าง": [.62, 0], "fair:koi": [0, 3.0] };   // [เอียง, หันหน้า]
+  const BZ9_TILT = { "st:อกไก่ย่าง": [.62, 0], "st:ฮอกไกโดชีสซอฟต์เค้ก": [.36, -.3], "st:กุ้งลวก": [.85, -.3], "dk:cookie": [.42, -.2], "dk:ribeye": [.30, 0], "dk:salmonpk": [.30, 0] };   // [เอียง, หันหน้า]
   const BZ9_ZOOM = { eyes: [1.28, .58], face: [1.28, .56], head: [1.05, .54], neck: [1.15, .52] };   // ของชิ้นเล็กบนหน้า/คอ ขยับกล้องเข้าใกล้ให้เห็นชัด
   function ccsBzKick() {
     if (!ccsBzV) return; ccsBzV.dirty = Math.max(ccsBzV.dirty ?? 0, 2); ccsBzV.raf || (ccsBzV.raf = requestAnimationFrame(ccsBzLoop));

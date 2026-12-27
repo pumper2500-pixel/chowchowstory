@@ -80,7 +80,7 @@
     "dk:chips": "mart_chips", "dk:bread": "mart_bread", "dk:milk": "mart_milk", "dk:cereal": "mart_cereal", "dk:banana": "mart_banana",
     "dk:apple": "mart_apple", "dk:sushi": "mart_sushi", "dk:beefpk": "mart_beefpk", "dk:icecream": "mart_icecream", "dk:sandw": "mart_sandw",
     "dk:melonpan": "mart_melonpan", "dk:cookie": "mart_cookie", "dk:sashimi": "mart_sashimi", "dk:seafood": "mart_seafood",
-    "dk:kitkat": "mart_kitkat", "dk:ribeye": "mart_ribeye", "dk:panbeef": "market-steak-1", "dk:salmonpk": "mart_salmonpk",
+    "dk:kitkat": "mart_kitkat", "dk:ribeye": "mart_ribeye", "dk:ribeyebd": "market-steak-0", "dk:panbeef": "market-steak-1", "dk:salmonpk": "mart_salmonpk",
     "dk:sausage": "mart_sausage", eggfresh: "mart_eggfresh",
     // ไก่ในถูกจังใช้ภาพชุดไก่ย่างป้าอู้ด
     "dk:drum": "chk_drum", "dk:roastchk": "chk_whole",
@@ -89,7 +89,7 @@
   var CCS_STALL_PIC = {
     "ไก่ย่างต้นตำรับ": "chk_whole", "น่องไก่ย่าง": "chk_drum", "สะโพกไก่ย่าง": "chk_thigh", "ปีกกลางย่าง": "chk_wing",
     "ตับไก่ย่าง": "chk_liver", "ข้าวอบไก่ย่าง": "chk_rice", "อกไก่ย่าง": "chk_breast",
-    "ขนมปังแถว": "bak_loaf", "เพรทเซลเนยสด": "bak_pretzel", "ชีสเค้กสูตรน้องหมา": "bak_cheesecake", "วาฟเฟิล": "bak_waffle", "พายไก่": "bak_pie",
+    "ขนมปังแถว": "bak_loaf", "เพรทเซลเนยสด": "bak_pretzel", "ฮอกไกโดชีสซอฟต์เค้ก": "bak_softcake", "ชีสเค้กสูตรน้องหมา": "bak_softcake", "วาฟเฟิล": "bak_waffle", "พายไก่": "bak_pie",
     "หญ้าทะเลสด": "sea_seagrass", "แซลมอนทั้งตัว (เหยื่อออร์กา)": "sea_salmonbait", "ปลาหมึกสด (เหยื่อวาฬนำร่อง)": "sea_squid",
     "หมึกยักษ์ (เหยื่อวาฬสเปิร์ม)": "sea_giant", "ปลาซาร์ดีนสด (เหยื่อโลมา)": "sea_sardine", "เรือซาชิมิ (ลวกสุกให้น้อง)": "sea_sashimi", "ปลาทูนึ่ง (แกะก้าง)": "sea_mackerel",
     "แซลมอนย่าง": "sea_grillsalmon", "ปลานิลนึ่ง": "sea_tilapia", "กุ้งลวก": "sea_shrimp", "ซุปปลา": "sea_soup",

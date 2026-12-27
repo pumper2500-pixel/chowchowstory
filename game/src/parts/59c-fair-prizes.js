@@ -122,6 +122,7 @@
 
   // ตุ๊กตาปลาคาร์ปโคฮากุ: ผ้าขาวนุ่ม ลายแดงส้มเป็นปื้น ตะเข็บรอบตัว ตาโต แก้มชมพู ปากจู๋ ครีบหางขาวพลิ้ว
   function fairKoi() {
+    if (typeof ikKoi == "function") { const g = new J(), o = ikKoi(); o.scale.setScalar(.19); o.position.y = -.82 * .19; g.add(o); g.rotation.y = Math.PI / 2; g.traverse((m) => m.isMesh && (m.castShadow = !0)); return g; }   // v379: ตัวเดียวกับในเมนู
     const g = new J(), body = new J(), RX = .118, RY = .104, RZ = .222;
     g.add(body);
     const sph = fairGeo("sph", () => new we(1, 24, 16));
