@@ -505,6 +505,8 @@
     for (let s of b.kit.sticks) s.visible = b.dr.root.visible;
     if (!near) return;
     g.updateWorldMatrix(!0, !1);
+    // v382: มือจับของจริงทุกนิ้ว (กำไมค์ · โอบคอกีตาร์/หนีบปิ๊ก · นิ้วโค้งบนคีย์ · กำไม้กลอง)
+    let HB = (rig, L) => ccsHands(rig, dt, L, { max: 0, base: rig.root.position.clone(), st: 1.08 }), dirOf = (o, x, y, z) => V(x, y, z).transformDirection(o.matrixWorld);
     let W = (x, y, z) => g.localToWorld(V(x, y, z)), tr = harborTracks[k] ?? harborTracks[0];
     // นักร้อง: มือขวากุมไมค์ มือซ้ายวาดตามทำนอง ปากขยับตามโน้ต
     let r = b.singer;
@@ -519,9 +521,8 @@
         if (lack <= 0) break;
         ccsBandMs(r, "Spine", ccsBandAX, -Math.min(0.2, lack / 0.38 + 0.004));
       }
-      ccsBandArm(r, "Right", g.localToWorld(b.mic.grip.clone().add(V(-0.012, -0.01, -0.012))), W(-0.6, -0.6, -0.2).sub(W(0, 0, 0)).normalize());
       let ph = p * Math.PI * 0.25, up = tone != null ? Math.min(1, Math.max(0, (tone + 3) / 22)) : 0.2, sp = r.root.position;
-      ccsBandArm(r, "Left", W(sp.x + 0.25 + 0.04 * Math.sin(ph), 0.19 + 0.5 + 0.13 * up * st.live + 0.03 * Math.sin(ph * 2), sp.z + 0.2), W(0.4, -0.7, -0.4).sub(W(0, 0, 0)).normalize(), 0.9);
+      HB(r, [{ s: "Right", t: g.localToWorld(b.mic.grip.clone().add(V(-0.012, -0.01, -0.012))), p: dirOf(g, -0.6, -0.6, -0.2), ax: b.mic.grille.clone().sub(b.mic.grip).normalize().transformDirection(g.matrixWorld), g: 1, r: .017 }, { s: "Left", t: W(sp.x + 0.25 + 0.04 * Math.sin(ph), 0.19 + 0.5 + 0.13 * up * st.live + 0.03 * Math.sin(ph * 2), sp.z + 0.2), p: dirOf(g, 0.4, -0.7, -0.4), n: dirOf(g, -.35, .55 + .35 * up, .55), g: .10 }]);
       let f = r.face;
       if (f) {
         f.ccsPre == null && (f.ccsPre = (f.of || "").slice(0, (f.of || "").indexOf("_Emotion_") + 9));
@@ -538,11 +539,11 @@
       gt.updateWorldMatrix(!0, !1);
       ccsBandBob(r, p, amp, "guitar", dt, p / 8 % 1 > .88 ? [.38, .32, .06] : null);   // ก่อนเปลี่ยนคอร์ดก้มมองมือซ้าย
       let sp = gt.userData.strum;
-      ccsBandArm(r, "Right", gt.localToWorld(V(sp.x - 0.015 * Math.abs(sy) * 10, sp.y + sy, sp.z + 0.012 + 0.01 * Math.sin(Math.PI * ph))), gt.localToWorld(V(0, 0.4, -0.6)).sub(gt.localToWorld(V(0, 0, 0))).normalize());
+let Rg = { s: "Right", t: gt.localToWorld(V(sp.x - 0.015 * Math.abs(sy) * 10, sp.y + sy, sp.z + 0.022 + 0.01 * Math.sin(Math.PI * ph))), p: dirOf(gt, 0, 0.4, -0.6), n: dirOf(gt, 0, 0, -1), g: .5, f: "pin" };
       let bar = Math.floor(p / 8), fr = p / 8 - bar, frets = [2, 5, 3, 7, 4, 8, 1, 6, 3, 5, 2, 7], fx = gt.userData.fx;
       let fOf = (bb) => frets[ccsBandIM(tr.roots[ccsBandIM(bb, 4)], 12)], a = fOf(bar), c = fOf(bar + 1), mv = Math.min(1, Math.max(0, (fr - 0.93) / 0.07)), xA = (fx(a - 1) + fx(a)) / 2, xC = (fx(c - 1) + fx(c)) / 2;
       let x = xA + (xC - xA) * mv * mv * (3 - 2 * mv);
-      ccsBandArm(r, "Left", gt.localToWorld(V(x, -0.034, 0.004 + 0.012 * Math.sin(Math.PI * mv))), gt.localToWorld(V(-0.3, -0.5, -0.5)).sub(gt.localToWorld(V(0, 0, 0))).normalize());
+      HB(r, [Rg, { s: "Left", t: gt.localToWorld(V(x, -0.014, 0.004 + 0.012 * Math.sin(Math.PI * mv))), p: dirOf(gt, -0.3, -0.5, -0.5), ax: dirOf(gt, 1, 0, 0), n: dirOf(gt, 0, .95, -.3), g: 1, r: .024 + .010 * Math.sin(Math.PI * mv) }]);
     }
     // คนคีย์บอร์ด: มือซ้ายกดคอร์ดเสียงต่ำทุก 2 ช่อง มือขวาตามทำนอง คีย์ที่กดยุบลงจริง
     r = b.kp;
@@ -557,8 +558,7 @@
       let pressL = Lr.dp < 0.7 ? rootK(Lr.prev) : -1, pressR = Rr.dp < 0.55 && mel(Rr.prev) != null ? Math.max(0, Math.min(36, 15 + mel(Rr.prev))) : -1;
       for (let n = 0; n < 37; n++) ccsBandKeySet(kb, n, n === pressR || (pressL >= 0 && (n === pressL || n === pressL + 4 || n === pressL + 7)) ? 0.075 : 0);
       let kx = (n) => keys[Math.max(0, Math.min(36, n))].x, ky = 0.034;
-      ccsBandArm(r, "Left", kb.localToWorld(V(kx(lk + 3), ky + 0.045 * Lr.l * amp, -0.05)), V(0.5, -0.6, -0.3).normalize());
-      ccsBandArm(r, "Right", kb.localToWorld(V(kx(rk), ky + 0.04 * Rr.l * amp, -0.045)), V(-0.5, -0.6, -0.3).normalize());
+      HB(r, [{ s: "Left", t: kb.localToWorld(V(kx(lk + 3), ky + 0.012 + 0.045 * Lr.l * amp, -0.05)), p: V(0.5, -0.6, -0.3).normalize(), n: dirOf(kb, 0, -1, .10), g: .3, f: "key" }, { s: "Right", t: kb.localToWorld(V(kx(rk), ky + 0.012 + 0.04 * Rr.l * amp, -0.045)), p: V(-0.5, -0.6, -0.3).normalize(), n: dirOf(kb, 0, -1, .10), g: .3, f: "key" }]);
     }
     // มือกลอง: นั่งเก้าอี้ เท้าซ้ายเหยียบกระเดื่อง มือขวาไฮแฮต/ไรด์ มือซ้ายสแนร์ · ทุก 8 ห้องมีฟิลทอม แล้วฟาดแคร้ช
     r = b.dr;
@@ -580,13 +580,11 @@
       let L_ = (bb) => (fill(bb) ? (ccsBandIM(bb, 8) === 5 ? "t2" : ccsBandIM(bb, 8) === 7 ? "sn" : null) : k === 5 ? ([0, 3, 6, 10, 12].includes(ccsBandIM(bb, 16)) ? "sn" : null) : k === 6 ? (ccsBandIM(bb, 8) === 4 ? "sn" : null) : ccsBandIM(bb, 4) === 2 ? "sn" : null);
       let pt = { hh: kit.hh.clone().add(V(0.02, 0.012, -0.05)), sn: kit.sn.clone().add(V(-0.01, 0.03, -0.035)), t1: kit.t1.clone().add(V(0, 0.03, -0.03)), t2: kit.t2.clone().add(V(0, 0.03, -0.03)), ft: kit.ft.clone().add(V(0.02, 0.078, -0.03)), cr: kit.cr.clone().add(V(-0.05, -0.01, -0.09)), rd: kit.rd.clone().add(V(0.05, 0.0, -0.08)) };
       let sh = { Right: V(dz.x - 0.13, 0.19 + 0.51, dz.z), Left: V(dz.x + 0.13, 0.19 + 0.51, dz.z) };
+      const DL = [];
       for (let [side, fn, si] of [["Right", RMesh_, 0], ["Left", L_, 1]]) {
         let lf = ccsBandLift(p, (bb) => !!fn(bb)), tgt = fn(lf.dn < lf.dp && lf.dn < 1.5 ? lf.next : lf.prev) ?? (side === "Right" ? (k < 2 || k === 6 ? "rd" : "hh") : "sn"), S = pt[tgt];
         let back = sh[side].clone().sub(S).setY(0).normalize(), lift = (0.03 + 0.12 * lf.l) * amp, hand = S.clone().addScaledVector(back, 0.13).add(V(0, 0.045 + lift * 0.55, 0)), tip = S.clone().add(V(0, lift * 1.25, 0));
-        ccsBandArm(r, side, g.localToWorld(hand.clone()), V(side === "Right" ? -0.6 : 0.6, -0.7, -0.2).normalize());
-        // ไม้กลองยึดกับฝ่ามือจริง แล้วชี้ไปยังจุดตี
-        let o = ccsBandFind(r), hp = (o[side + "HandProp"] ?? o[side + "Hand"]).getWorldPosition(V(0, 0, 0)), stick = kit.sticks[si];
-        (g.worldToLocal(hp), stick.position.copy(hp), stick.quaternion.setFromUnitVectors(ccsBandAY, tip.sub(hp).normalize()));
+        const stick = kit.sticks[si]; DL.push({ s: side, t: g.localToWorld(hand.clone()), p: V(side === "Right" ? -0.6 : 0.6, -0.7, -0.2).normalize(), ax: tip.clone().sub(hand).normalize().transformDirection(g.matrixWorld), n: dirOf(g, side === "Right" ? .35 : -.35, -.94, 0), g: 1, r: .0125, stick, tip });
         if (lf.dp < 0.05 && lf.prev !== (stick.userData.last ?? -1)) {
           stick.userData.last = lf.prev;
           let t = fn(lf.prev);
@@ -595,6 +593,7 @@
           t === "hh" && (kit.hhT.w = Math.max(kit.hhT.w, 0.5));
         }
       }
+      { const pm = HB(r, DL); for (const q of DL) { const hp = g.worldToLocal(pm[q.s].clone()); q.stick.position.copy(hp); q.stick.quaternion.setFromUnitVectors(ccsBandAY, q.tip.sub(hp).normalize()); } }   // ไม้กลองยึดกับฝ่ามือจริง แล้วชี้ไปยังจุดตี
       for (let c of [kit.cymCr, kit.cymRd, kit.hhT]) {
         c.w *= Math.exp(-dt * (c === kit.cymCr ? 3 : 7));
         c.o.rotation.x = c.rx + c.w * 0.16 * Math.sin(time * 19);

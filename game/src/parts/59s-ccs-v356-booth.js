@@ -57,16 +57,16 @@
   const CLK = { a: new H(), l: new H(), u: new H(0, 1, 0), f: new H(), T: new H(), P: new H(), x: new H(1, 0, 0), y: new H(0, 1, 0), z: new H(0, 0, 1) };
   function ccsClerkTick(s, dt, t, near, dog) {
     const rig = s.rig, C = s.clerk, B = ccsBandFind(rig); dt = Math.min(dt, .05);
-    if (!C.K) { rig.root.updateMatrixWorld(!0); C.K = {}; for (const n of ["LeftArm", "LeftForeArm", "RightArm", "RightForeArm", "Head", "Neck", "Spine1"]) B[n] && (C.K[n] = B[n].quaternion.clone()); ccsHeadK(rig, C.K); C.R = { x: -.21, y: C.h, z: .34 }; C.L = { x: .21, y: C.h, z: .34 }; C.act = "rest"; C.t = 1.5; C.hy = C.hx = 0; C.was = !1; }
+    if (!C.K) { rig.root.updateMatrixWorld(!0); C.K = {}; for (const n of ["LeftArm", "LeftForeArm", "RightArm", "RightForeArm", "Head", "Neck", "Spine1"]) B[n] && (C.K[n] = B[n].quaternion.clone()); ccsHeadK(rig, C.K); C.R = { x: -.21, y: C.h, z: C.z ?? .34 }; C.L = { x: .21, y: C.h, z: C.z ?? .34 }; C.act = "rest"; C.t = 1.5; C.hy = C.hx = 0; C.was = !1; }
     for (const n in C.K) B[n].quaternion.copy(C.K[n]);
     C.t -= dt; C.q = (C.q ?? 0) + dt; if (near && !C.was) { C.act = "wave"; C.t = 2.6; C.q = 0; } C.was = near;
-    if (C.t <= 0) { const n = C.act === "rest" ? (near ? (C.kind ? ["work", "wave", "work", "work"] : C.card ? ["ticket", "point", "ticket", "wave"] : ["tidy", "wave", "tidy", "point"])[(C.i = (C.i ?? -1) + 1) % 4] : (C.kind ? ["work", "work", "tidy"] : ["tidy", "point", "tidy"])[(C.i = (C.i ?? -1) + 1) % 3]) : "rest"; C.act = n; C.q = 0; C.t = { rest: 2.4 + Math.random() * 2.6, wave: 2.4, ticket: 3.4, point: 2.6, tidy: 3, work: 5.5 }[n]; }
-    const h = C.h, q = C.q, R1 = { x: -.21, y: h, z: .34 }, L1 = { x: .21, y: h, z: .34 }; let lx = 0, ly = 0;
+    if (C.t <= 0) { const n = C.act === "rest" ? (near ? (C.kind && C.tool ? ["work", "wave", "work", "work"] : C.card ? ["ticket", "point", "ticket", "wave"] : ["tidy", "wave", "tidy", "point"])[(C.i = (C.i ?? -1) + 1) % 4] : (C.kind && C.tool ? ["work", "work", "tidy"] : ["tidy", "point", "tidy"])[(C.i = (C.i ?? -1) + 1) % 3]) : "rest"; C.act = n; C.q = 0; C.t = { rest: 2.4 + Math.random() * 2.6, wave: 2.4, ticket: 3.4, point: 2.6, tidy: 3, work: 5.5 }[n]; }
+    const h = C.h, zc = C.z ?? .34, q = C.q, R1 = { x: -.21, y: h, z: zc }, L1 = { x: C.lx ?? .21, y: h, z: zc }; let lx = 0, ly = 0;
     if (C.act === "wave") { R1.x = -.44 + .11 * Math.sin(q * 8.5); R1.y = h + .56; R1.z = .20; ly = -.05; }
     if (C.act === "point") { R1.x = -.30; R1.y = h + .66 + .03 * Math.sin(q * 6); R1.z = .26; ly = -.24; }
     if (C.act === "ticket") { L1.x = .055; L1.y = h + .10; L1.z = .36; if (q < 1.2) { R1.x = -.055 - .03 * Math.sin(q * 9); R1.y = h + .10; R1.z = .36; ly = .22; } else { R1.x = -.10; R1.y = h + .14; R1.z = .60; } }
-    if (C.act === "tidy") { R1.x = -.12 + .14 * Math.sin(q * 3.4); R1.z = .37 + .05 * Math.cos(q * 3.4); ly = .16; lx = .10 * Math.sin(q * 1.7); }
-    if (C.kind && C.act !== "wave") { R1.x = -.15; R1.y = h + .10; R1.z = .32; }
+    if (C.act === "tidy") { R1.x = -.12 + .14 * Math.sin(q * 3.4); R1.z = zc + .03 + .05 * Math.cos(q * 3.4); ly = .16; lx = .10 * Math.sin(q * 1.7); }
+    if (C.kind && C.tool && C.act !== "wave") { R1.x = -.15; R1.y = h + .10; R1.z = .32; }
     if (C.act === "work") { if (C.kind === "grill") { const a = q % 1.8 / 1.8, sx = -.22 + .20 * (Math.floor(q / 1.8) % 3), dn = Math.sin(Math.min(1, a * 1.6) * Math.PI); R1.x = sx; R1.y = h + .20 - .12 * dn; R1.z = .36 + .03 * dn; C.roll = a > .30 && a < .62 ? Math.sin((a - .30) / .32 * Math.PI) * 2.4 : 0; ly = .26; lx = sx * .6; } else { const a = q * 2.1; R1.x = -.10 + .15 * Math.sin(a); R1.y = h + .12 + .05 * Math.sin(a * 2); R1.z = .38; L1.x = .14; L1.y = h + .06; L1.z = .34; ly = .20; lx = .18 * Math.sin(a); C.roll = .5 * Math.cos(a); } } else if (C.kind) C.roll = 0;
     const e = 1 - Math.exp(-dt * 8); for (const [a, b] of [[C.R, R1], [C.L, L1]]) for (const k of ["x", "y", "z"]) a[k] += (b[k] - a[k]) * e;
     let to = near && dog ? ccsWrapA(Math.atan2(dog.pos.x - s.at.x, dog.pos.z - s.at.z) - rig.yaw) : Math.sin(t * .37 + C.h * 9) * .35; to = Math.max(-.7, Math.min(.7, to)); C.hy += (to + lx - C.hy) * (1 - Math.exp(-dt * 4)); C.hx += (ly + (near ? .10 : 0) - C.hx) * (1 - Math.exp(-dt * 4));

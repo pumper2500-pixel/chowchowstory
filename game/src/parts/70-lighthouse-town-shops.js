@@ -1310,7 +1310,7 @@
     for (const [r] of WE) { try { ccsStreetView(r); } catch (e) {} await frame(); }
     // v381: วัดหมวกและเสื้อผ้าชาวเมืองทุกชิ้นไว้ก่อน เวลาคนใหม่เดินเข้ามาจะได้ประกอบร่างทันที
     if (mr()) { const L = new Set(); ko.traverse((o) => { const n = [o.name, o.parent?.name].find((q) => /^(Hat|Headphones|Pants|Shorts|Outfit|Outwear|Costume|Socks|Shoe|Gloves)_/.test(q ?? "")); n && L.add(n); }); for (const n of L) { ccsSafe(() => /^(Hat|Headphones)_/.test(n) ? ccsHatShell(n) : ccsClothCover("Body_10", n)); await breathe(); } }
-    ccsSafe(() => { let m = null; ko.traverse((o) => { !m && o.isSkinnedMesh && /^Body_/.test(o.name) && (m = o); }); m && hdGeo(m.skeleton); }); await flWarm(frame);
+    ccsSafe(() => { let m = null; ko.traverse((o) => { !m && o.isSkinnedMesh && /^Body_/.test(o.name) && (m = o); }); m && (hdGeo(m.skeleton, 0), hdGeo(m.skeleton, 1)); }); await flWarm(frame);
     label && (label.textContent = "เตรียมตู้เสื้อผ้า ");
     try { await ccsBzWarm(frame); } catch (e) { console.warn("warm wardrobe", e); }
   }
