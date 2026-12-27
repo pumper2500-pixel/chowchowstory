@@ -2808,6 +2808,8 @@ if(uDeck343.y>0.){
         : c.push(M);
     });
     for (let S of c) S.removeFromParent();
+    ccsSafe(() => ccsHairUnder(n, t));   // v380: ผมไม่ทะลุหมวก
+    ccsSafe(() => ccsBodyIn(n, t));   // v380: ตัวไม่ทะลุเสื้อผ้า
     n.updateMatrixWorld(!0);
     let l = e / 1.16;
     n.scale.setScalar(l);
@@ -3320,7 +3322,9 @@ vec3 ccsLife(vec3 p){
       let tm = u.matrixWorld.clone(),
         fm = tm.clone().invert();
       let p = (Array.isArray(u.material) ? u.material : [u.material]).map((m) => {
-        let E = m.clone();
+        // v380: โมเดลที่มาแบบไม่รับแสง (แมว) → ให้รับแสงเหมือนตัวอื่น เดิมกลางคืนสว่างเรืองอยู่ตัวเดียว
+        let E = m.isMeshBasicMaterial ? new X({ map: m.map, color: m.color, side: m.side, transparent: m.transparent, alphaTest: m.alphaTest, roughness: .93 }) : m.clone();
+        m.isMeshBasicMaterial && !u.geometry.attributes.normal && u.geometry.computeVertexNormals();
         return (
           (E.onBeforeCompile = (g) => {
             (Object.assign(g.uniforms, a, lu, { uToM: { value: tm }, uFromM: { value: fm } }),

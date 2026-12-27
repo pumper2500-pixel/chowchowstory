@@ -230,7 +230,10 @@
   }
   function ccsTownFoodLife(dt){
     if(!j.started||Se)return;
-    for(const slot of dining)ccsDiningTick(slot,dt);
+    for(const slot of dining)try{ccsDiningTick(slot,dt)}catch(e){   // v380: คนซื้อของคนเดียวพลาด → ยกเลิกเฉพาะคนนั้น ไม่ใช่ทั้งเมืองหยุด
+      ccsSafe(()=>{throw e});const t=slot.trip;slot.trip=null;slot.wait=20;
+      if(t){t.food?.removeFromParent();t.bench.who=null;t.npc.foodTrip=false;ccsSafe(()=>Qg(t.npc.rig,false));t.npc.path=[];t.npc.target.copy(t.npc.pos)}
+    }
 
   }
   function ccsDiningTick(slot,dt){

@@ -10,10 +10,14 @@
     "dk:chkpk":"boiledBird", "dk:porkpk":"pork", "dk:salmonpk":"salmon",
     "dk:wholechk":"boiledBird", "dk:roastchk":"roastBird", "dk:sausage":"sausage", "dk:cola":"cola",
   };
+  // v380: คีย์ที่แยกออกมาใน v379 (สเต็กบนเขียงของตลาดกลางคืน · น้ำส้มอัดลมของตู้กดน้ำ) ใช้สูตรเดียวกับตัวหลัก
+  const CCS_FOOD_ALIAS380 = { "dk:ribeyebd": "dk:ribeye", "dk:orsoda": "dk:soda" };
   const ccsHasMarketFood = key => Object.prototype.hasOwnProperty.call(ccsMarketRecipes,key);
   const ccsMarketFoodCache = new Map();
   function ccsMarketFood(key,cooked=false) {
-    const kind = ccsMarketRecipes[key],cacheKey=cooked?"cooked:"+kind:kind;
+    key = CCS_FOOD_ALIAS380[key] ?? key;
+    // v380: ชื่อที่ไม่มีสูตร (เมนูใหม่ที่ลืมเพิ่ม) ใช้ขนมชิ้นเล็กแทน — เดิมพังทุกเฟรมจนเกมค้างถาวร
+    const kind = ccsMarketRecipes[key] ?? (console.warn("[food] ไม่มีสูตรของ", key), "biscuit"),cacheKey=cooked?"cooked:"+kind:kind;
     if(key==="dk:sashimi"&&ccsBoardwalkModels.has("sashimi-plate"))
       return ccsFitBoardwalkArt(ccsBoardwalkModels.get("sashimi-plate"),.64);
     // Where the original menu shows a rendered asset, use that same asset in the scene.

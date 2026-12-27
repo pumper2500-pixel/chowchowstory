@@ -171,12 +171,39 @@
     );
   }
   // ---------- 🐈🐦🐢 สัตว์ในเมือง ----------
+  // v380: แมวในเมือง 3 ตัว 3 สี: ส้ม · เทาลาย · ดำถุงเท้าขาว (เดิมใช้โมเดลส้มตัวเดียวกันหมด ดูเหมือนแมวซ้ำ) — ย้อมเฉพาะขนส้ม ตา จมูก และขนขาวคงเดิม
+  const ccsCatTex = {};
+  function ccsCatDye(rig, k) {
+    if (!(k % 3)) return;
+    rig.root.traverse((m) => {
+      if (!m.isMesh || !m.material?.map?.image) return;
+      const src = m.material.map, key = src.uuid + k;
+      if (!ccsCatTex[key]) {
+        const cv = document.createElement("canvas"), w = (cv.width = src.image.width), h = (cv.height = src.image.height), g = cv.getContext("2d", { willReadFrequently: !0 });
+        g.drawImage(src.image, 0, 0); const D = g.getImageData(0, 0, w, h), d = D.data;
+        for (let i = 0; i < d.length; i += 4) {
+          const r = d[i], q = d[i + 1], b = d[i + 2], f = r >= q && q >= b - 6 ? Math.max(0, Math.min(1, (r - b - 24) / 34)) : 0; if (!f) continue;
+          const L = .3 * r + .59 * q + .11 * b, v = k % 3 === 1 ? 128 + (L - 138) * 1.75 : 34 + (L - 120) * .32, c = k % 3 === 1 ? [v * .97, v * .99, v * 1.05] : [v * 1.04, v, v * 1.02];
+          d[i] = r + (c[0] - r) * f; d[i + 1] = q + (c[1] - q) * f; d[i + 2] = b + (c[2] - b) * f;
+        }
+        g.putImageData(D, 0, 0); const t = new ut(cv); t.flipY = src.flipY; t.colorSpace = src.colorSpace; t.wrapS = src.wrapS; t.wrapT = src.wrapT; t.anisotropy = src.anisotropy; t.channel = src.channel; ccsCatTex[key] = t;
+      }
+      m.material.map = ccsCatTex[key]; m.material.needsUpdate = !0;
+    });
+  }
+  // แมวแต่ละตัวมีย่านของตัวเอง: เลือกปลายทางที่ห่างแมวตัวอื่นอย่างน้อย 16 ม.
+  function ccsCatRoam(c) {
+    for (let n = 0; n < 6; n++) {
+      ccsPickRoam(c, c.p); const e = c.roam231.at(-1) ?? c.p;
+      if (ccsAnim.cats.every((q) => q === c || Math.hypot(e.x - (q.roam231?.at(-1) ?? q.p).x, e.z - (q.roam231?.at(-1) ?? q.p).z) > 16)) return;
+    }
+  }
   function ccsCatMake(k) {
     let def = typeof T1 != "undefined" ? T1.find((q) => q.key === "cat") : null, rig = null;
     try {
       typeof vp != "undefined" && vp.pet_cat && (rig = def?.make?.());
     } catch (e) {}
-    if (rig?.root) return (rig.root.scale.multiplyScalar(1.6), { rig });
+    if (rig?.root) return (rig.root.scale.multiplyScalar(1.6), ccsSafe(ccsCatDye, rig, k), { rig });
     // แมวทำเอง (กรณีโมเดลยังไม่โหลด)
     let col = [0xf0a040, 0x8a8a8a, 0x2a2a2a][k % 3], M = new X({ color: col, roughness: 0.85 }), g = new J();
     let b = new R(new we(0.16, 12, 8), M);
@@ -252,7 +279,7 @@
             c.st="idle";c.spd=0;c.t=2+Math.random()*4;
             if(c.rig?.uni&&c.rig?.M)Io(c.rig,["sit","lie","groom","yawn"][Math.random()*4|0]);
           }else{
-            c.st="walk";ccsPickRoam(c,c.p);
+            c.st="walk";ccsCatRoam(c);
             if(c.rig?.uni&&c.rig?.M)Io(c.rig,"none");
           }
         }

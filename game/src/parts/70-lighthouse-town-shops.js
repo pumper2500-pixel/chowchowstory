@@ -1285,6 +1285,10 @@
   //   เดิมร้านของชำ (386 ภาพ 650 ชิ้น) ถูกส่งขึ้นในเฟรมเดียวตอนเดินเข้ามาในระยะ 35 ม. = ค้างครั้งแรกที่เข้าใกล้ร้าน
   async function ccsWarmShops350(label, frame) {
     label && (label.textContent = "เตรียมร้านค้า ");
+    // v380: ปั้นรถเข็นและเครื่องมือหมอครบชุดวางรอไว้ตั้งแต่หน้าโหลด (เดิมเพิ่งปั้นตอนกดตรวจครั้งแรก = ค้าง และก่อนหน้านั้นห้องตรวจโล่ง)
+    ccsClinic && ccsSafe(() => { const W = vetGear(); W.neck.visible = W.tb.visible = W.tb2.visible = !1; vetRest370(W); });
+    // ชุดอาบน้ำตัดขนก็เช่นกัน (ฝักบัว ไดร์ แปรง กรรไกร น้ำหอม)
+    ONS.a && SPA.tub && ccsSafe(() => { const W = spaKit(); spaRest(W, {}); W.fo.visible = !1; W.jet.visible = !1; W.bub.forEach((b) => (b.o.visible = !1)); });
     const done = new Set(); let t = performance.now();
     const breathe = async () => { if (performance.now() - t > 24) { await frame(); t = performance.now(); } };
     for (const s of zn) {
@@ -1301,6 +1305,8 @@
       try { dn.shadowMap.autoUpdate = !1; dn.setRenderTarget(rE ? VE : null); dn.render(K, cam); } finally { dn.setRenderTarget(null); dn.shadowMap.autoUpdate = au; add && K.remove(g); }   // v373: วาดลงเป้าแบบเดียวกับตอนเล่น (ภาพสูง) shader จะได้เป็นชุดที่ใช้จริง
     };
     for (const s of zn) if (s.inside.exit) { const e = s.inside.exit; room(s.inside.group, new H(e.x, 3.2, e.z), new H(e.x, 1, e.z - 8)); await frame(); }
+    if (ccsClinic) { const O = ccsClinic.a.origin; room(ccsClinic.a.group, new H(O.x + VET.TX + 1.6, 1.9, O.z + VET.TZ + 2.2), new H(O.x + VET.TX - .5, .7, O.z + VET.TZ - .7)); await frame(); }   // v380: มุมห้องตรวจ ให้เครื่องมืออยู่บนการ์ดจอครบ
+    if (ONS.a && SPA.w) { const O = ONS.a.origin; room(ONS.a.group, new H(O.x + SPA.X - 2.9, 1.85, O.z + SPA.Z + 1.5), new H(O.x + SPA.X, 1.1, O.z + SPA.Z + .6)); await frame(); }
     for (const [r] of WE) { try { ccsStreetView(r); } catch (e) {} await frame(); }
     label && (label.textContent = "เตรียมตู้เสื้อผ้า ");
     try { await ccsBzWarm(frame); } catch (e) { console.warn("warm wardrobe", e); }
@@ -1355,9 +1361,10 @@
         for(const side of [-1,1])for(let i=0;i<3;i++)
           pt.push({x:t.x+side*(1.56+i*.86),z:t.z+.689,hw:.43,hd:.36});
       }
+      if (t.id === "grocery" && mr()) { a.keeperParts = ["Body_10", "Ears_10", "Female_Emotion_Happy_02", "Hairstyle_Female_07", "Outwear_34", "Pants_08", "Shoe_Sneakers_02", "Hat_28"]; a.keeperH = 1.5; a.keeperFx = (r) => ccsSafe(() => ccsMartUniform(r, "ก้อย")); }   // v380: ยูนิฟอร์มร้าน
       let l = a.keeperParts && mr() ? Zr(a.keeperParts, a.keeperH ?? 1.6) : Ic({ ...zy[n], plain: !0 }); a.keeperFx?.(l);
-      if (t.id === "grocery") {   // v357: แคชเชียร์ยืนบนพื้นยก เห็นครึ่งตัวพ้นเคาน์เตอร์ (เดิมเหลือแต่หัว)
-        a.keeperSpot.y = .42; const st = new R(new ee(1.7, .42, .8), skMat("black")); st.position.set(a.keeperSpot.x, .21, a.keeperSpot.z + .1); st.castShadow = st.receiveShadow = !0; K.add(st);
+      let stf = null; if (t.id === "grocery") {   // v357: แคชเชียร์ยืนบนพื้นยก เห็นครึ่งตัวพ้นเคาน์เตอร์ (เดิมเหลือแต่หัว) · v380: พื้นยกยาวตลอดหลังเคาน์เตอร์ เดินทำงานได้
+        a.keeperSpot.y = .56; const st = new R(new ee(3.35, .56, 1.38), skMat("black")); st.position.set(a.origin.x - 8.27, .28, a.origin.z + 6.25); st.castShadow = st.receiveShadow = !0; K.add(st); a.keeperParts && (stf = ccsSafe(ccsMartStaffMake, a, l));
       }
       (l.root.position.copy(a.keeperSpot), K.add(l.root), kA(t, a));
       let h = new En(16763e3, 0, 11, 1.4);
@@ -1374,6 +1381,7 @@
           shopLight: h,
           inside: a,
           keeper: l,
+          staff: stf ?? null,
         }));
     });
     let i = new X({ color: 11565636, roughness: 0.8 }),
@@ -2625,7 +2633,9 @@
     try {
       return f(a, b);
     } catch (e) {
-      ((window.__ccsLastErr = (f.name || "?") + ": " + String(e?.stack || e).slice(0, 500)), console.error("[ccs " + f.name + "]", e));
+      window.__ccsLastErr = (f.name || "?") + ": " + String(e?.stack || e).slice(0, 500);
+      const k80 = String(e?.message) + f.name, n80 = performance.now(); if (n80 - (ccsSafe.t?.[k80] ?? -1e9) < 5e3) return; (ccsSafe.t ??= {})[k80] = n80;   // v380: พลาดซ้ำทุกเฟรม จดทุก 5 วิพอ (เขียนลงเครื่องทุกเฟรม = กระตุก)
+      console.error("[ccs " + f.name + "]", e);
       try {
         localStorage.setItem("ccs-lastErr", new Date().toISOString() + " " + window.__ccsLastErr);
       } catch {}
@@ -2660,24 +2670,25 @@
               ),
         (B3 = s));
     }
-    (aM(t, Lt.position, h0.sunDir.value, h0.top.value, h0.bottom.value, yE),
-      xA(e, Le[0]),
-      ccsPhysTick(Math.min(0.05, e), Le[0], t),
-      ccsFWTick(Math.min(0.05, e), t),
-      ccsCoasterTick(Math.min(.05,e),t),
-      harborTick(Math.min(.05,e),t),
-      ccsBoardwalkGuests(Math.min(.05,e)),
-      ccsBeachLife(Math.min(.05,e)),
-      ccsTownFoodLife(Math.min(.05,e)),
-      ccsTreeWind(t),
-      ccsVolcanoTick(Math.min(0.05, e), t),
-      ccsSeaRocksTick(Math.min(0.05, e), t),
-      ccsShoreSprayTick(Math.min(0.05, e)),
-      tl.update(e),
-      ccsWTick(e),
+    // v380: ทุกระบบของเมืองแยกกันพัง — ระบบไหนพลาด ข้ามเฉพาะระบบนั้นในเฟรมนั้น (เดิมคนซื้อสเต็กคนเดียวพลาด = กล้อง ตัวน้อง และทั้งเกมหยุด)
+    (ccsSafe(() => aM(t, Lt.position, h0.sunDir.value, h0.top.value, h0.bottom.value, yE)),
+      ccsSafe(() => xA(e, Le[0])),
+      ccsSafe(() => ccsPhysTick(Math.min(0.05, e), Le[0], t)),
+      ccsSafe(() => ccsFWTick(Math.min(0.05, e), t)),
+      ccsSafe(() => ccsCoasterTick(Math.min(.05,e),t)),
+      ccsSafe(() => harborTick(Math.min(.05,e),t)),
+      ccsSafe(() => ccsBoardwalkGuests(Math.min(.05,e))),
+      ccsSafe(() => ccsBeachLife(Math.min(.05,e))),
+      ccsSafe(() => ccsTownFoodLife(Math.min(.05,e))),
+      ccsSafe(() => ccsTreeWind(t)),
+      ccsSafe(() => ccsVolcanoTick(Math.min(0.05, e), t)),
+      ccsSafe(() => ccsSeaRocksTick(Math.min(0.05, e), t)),
+      ccsSafe(() => ccsShoreSprayTick(Math.min(0.05, e))),
+      ccsSafe(() => tl.update(e)),
+      ccsSafe(() => ccsWTick(e)),
       ccsSafe(ccsRipFeed, Math.min(0.05, e), t),
-      sE?.update(e, Le[0]?.pos ?? new H(), !Se),
-      oi.update(t),
+      ccsSafe(() => sE?.update(e, Le[0]?.pos ?? new H(), !Se)),
+      ccsSafe(() => oi.update(t)),
       ccsSafe(ftnTick, t, e), ccsSafe(frmTick, t, e), ccsSafe(glfTick, t, e), ccsSafe(alyTick, t, e), ccsSafe(cmpTick, t, e), ccsSafe(bchTick, t), ccsSafe(tsnTick, t, e), ccsSafe(bfkTick, t, e), ccsSafe(carTick, t, e), ccsSafe(gfkTick, t, e), ccsSafe(twnTick, t, e), ccsSafe(pkTick, t, e), ccsSafe(stdTick, t, e), ccsSafe(vlgTick, t, e), ccsSafe(apTick, t, e), ccsSafe(rsdTick, t, e), ccsSafe(gymTick, t, e), ccsSafe(brbTick, t, e), ccsSafe(refTick, t, e));
     for (let s of I4) s.update(t);
     (ccsSafe(ccsV217Tick, Math.min(0.05, e), t), ccsSafe(ccsWorldTick, Math.min(0.05, e), t));   // v217
@@ -2718,7 +2729,7 @@
         (a !== null || s.lift) && (s.rig.root.position.y = (a ?? s.at.y) + (s.lift ?? 0));   // v360: คนขายที่ยืนบนพื้นยก (ลุงทะเล ลุงปั้ม) — เดิมยกเฉพาะบนทางไม้ เลยจมหลังเคาน์เตอร์
       }
     }
-    for (let s of zn) { if (vetOwns(s.keeper) || spaOwns(s.keeper)) continue; s.keeper.root.position.copy(s.inside.keeperSpot); Qi(s.keeper, e, 0, s.inside.keeperYaw ?? 0);
+    for (let s of zn) { if (vetOwns(s.keeper) || spaOwns(s.keeper)) continue; if (s.staff && Se === s.inside) { ccsSafe(() => ccsMartStaffTick(s, e, t)); continue; } s.keeper.root.position.copy(s.inside.keeperSpot); Qi(s.keeper, e, 0, s.inside.keeperYaw ?? 0);
       // v357: คนขายในร้านทำท่าหลังเคาน์เตอร์เหมือนซุ้มข้างนอก (วางมือ จัดของ โบกทัก)
       if (Se === s && s.keeper.bones) { const S = s.kClerk ??= { rig: s.keeper, at: s.inside.keeperSpot, clerk: { h: .50 } }, d = Le[0]; ccsSafe(() => ccsClerkTick(S, e, t, !!d && d.pos.distanceTo(S.at) < 4.5, d)); } }
     if ((uE && Se && Se.id === "groom" && uE.userData.update?.(e), Se && Se.id === "petshop"))
@@ -2759,7 +2770,7 @@
           (o += r.ly),
           (j.yaw -= r.rx * e * 2.4),
           (j.pitch = Math.max(ccsRide ? -.95 : 0.02, Math.min(ccsRide ? 1.35 : 1.2, j.pitch + r.ry * e * 1.2)))),
-        j.sleeping && ((s = 0), (o = 0)),
+        (j.sleeping || ccsUiHold()) && ((s = 0), (o = 0)),   // v380: เปิดหน้าต่างอยู่ น้องไม่เดิน (เดิมกันแค่จอย คีย์บอร์ดหลุด)
         Oo)
       ) {
         let b = Oo,
@@ -2774,7 +2785,7 @@
         }
         ((s = 0), (o = 0));
       }
-      (ts.has("q") && (j.yaw += e * 1.8), ts.has("e") && (j.yaw -= e * 1.8));
+      ccsUiHold() || (ts.has("q") && (j.yaw += e * 1.8), ts.has("e") && (j.yaw -= e * 1.8));
       if (!j.sleeping && typeof ccsAutoMove == "function") {   // v198: น้องวิ่งไปเก็บของเล่นเอง
         let am = ccsAutoMove(n, s, o);
         am && ((s = am[0]), (o = am[1]));
@@ -2969,8 +2980,8 @@
           w = n.rig.setDirt;
         w && Math.abs(b - i4) > 0.01 && (w(b), (i4 = b));
       }
-      HT(e, n);
-      ccsFurTick(e);
+      ccsSafe(() => HT(e, n));
+      ccsSafe(ccsFurTick, e);
       let x = n;
       for (let b of Le.slice(1)) {
         if (!b.found) {
@@ -3015,7 +3026,7 @@
           b.shadow.position.set(b.pos.x, 0.06, b.pos.z),
           j.started && b.pos.distanceTo(n.pos) < 1.2 && bk(b));
       }
-      (j.tired > 0 && (j.tired -= e), gT?.render(z.tiles, i / 1e3), Rk(e), zk(e), j.started && Tk(n));
+      (j.tired > 0 && (j.tired -= e), gT?.render(z.tiles, i / 1e3), ccsSafe(Rk, e), ccsSafe(zk, e), j.started && ccsSafe(Tk, n));
       for (let b of gl) b.c.update(e);
       for (let b of El) {
         b.petT > 0 && (b.petT -= e);
@@ -3122,11 +3133,11 @@
         r4();
       }
     }
-    if ((Se && (qE -= e) < 0 && UC(), PA(e), ccsWarmShop(), ccsLighthouseTick(e), ccsDogMood(e), ccsHeldTick(), HH(e, Le[0]?.pos), eC(Math.min(0.1, e)), nP(Math.min(0.1, e)), layoutFloats348(Math.min(0.1, e)), Le[0])) {
+    if ((Se && (qE -= e) < 0 && ccsSafe(UC), ccsSafe(PA, e), ccsSafe(ccsWarmShop), ccsSafe(ccsLighthouseTick, e), ccsSafe(ccsDogMood, e), ccsSafe(ccsHeldTick), ccsSafe(HH, e, Le[0]?.pos), ccsSafe(eC, Math.min(0.1, e)), ccsSafe(nP, Math.min(0.1, e)), ccsSafe(layoutFloats348, Math.min(0.1, e)), Le[0])) {
       let s = Math.min(0.1, e);
-      (lC(s, Le[0]), pC(s, Le[0]), Q4(s, Le[0]), sT(s, Le[0]), FC(s, Le[0]), oC(s), j.started && p0());
+      (ccsSafe(lC, s, Le[0]), ccsSafe(pC, s, Le[0]), ccsSafe(Q4, s, Le[0]), ccsSafe(sT, s, Le[0]), ccsSafe(FC, s, Le[0]), ccsSafe(oC, s), j.started && ccsSafe(p0, !1));
     }
-    (nk(Math.min(0.1, e)), cityDraw(), ccsSnapTick(Math.min(0.1, e)), ccsSnapAfterRender(), ccsSoftOn(3), ccsSafe(ccsFaceRT), ccsSoftOff(), ccsFirstFrameRendered(), requestAnimationFrame(U4));
+    (ccsSafe(nk, Math.min(0.1, e)), cityDraw(), ccsSnapTick(Math.min(0.1, e)), ccsSnapAfterRender(), ccsSoftOn(3), ccsSafe(ccsFaceRT), ccsSoftOff(), ccsFirstFrameRendered(), requestAnimationFrame(U4));
   }
   // Cull complete rigs for this camera only. Restore before portraits and snapshots.
   const cityFrustum=new sr(),cityVP=new Oe(),cityBounds=new Sn(),cityHidden=[];

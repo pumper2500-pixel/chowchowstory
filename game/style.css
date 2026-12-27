@@ -903,7 +903,7 @@ body.pad #runBtn::after{content:"RT";position:absolute;top:-8px;left:-8px;width:
 
 /* v359: ตู้สติกเกอร์ */
 .stkBar{position:absolute;left:50%;bottom:26px;transform:translateX(-50%);display:flex;gap:12px;align-items:center;background:rgba(255,255,255,.92);border-radius:22px;padding:10px 14px;box-shadow:0 8px 28px rgba(120,30,80,.3);pointer-events:auto}
-.stkBar>div{display:flex;align-items:center;gap:6px}.stkBar b{min-width:138px;text-align:center;font:600 17px Mitr,sans-serif;color:#7a2a55}
+.stkBar>div{display:flex;align-items:center;gap:6px}.stkBar b:not(.xb){min-width:138px;text-align:center;font:600 17px Mitr,sans-serif;color:#7a2a55}
 .stkK{font-style:normal;font-size:15px;opacity:.95}.stkBar>div{border-radius:16px;padding:3px 6px}@keyframes stkHit{0%{background:#ffc3dd}100%{background:transparent}}.stkBar>div.hit{animation:stkHit .4s}@keyframes stkBtn{0%{transform:scale(1.16);background:#ff8fbf;color:#fff}100%{transform:none}}.stkBar button.hit{animation:stkBtn .28s}.stkGo .ky{margin-right:.35em}
 .stkBar button{border:0;border-radius:14px;background:#ffd9ea;color:#c2316a;font:600 17px Mitr,sans-serif;padding:8px 13px;cursor:pointer}.stkBar .stkGo{background:linear-gradient(#ff7fb4,#e0437f);color:#fff;padding:10px 20px}
 .stkFx{position:absolute;inset:0;pointer-events:none;display:flex;align-items:center;justify-content:center}.stkFx i{position:absolute;inset:0;background:#fff;opacity:0}.stkFx i.on{animation:stkF .55s ease-out}@keyframes stkF{0%{opacity:1}100%{opacity:0}}

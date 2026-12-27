@@ -362,11 +362,19 @@
     show && ccsVaccBook(v.s.length - 1);
     return v.s.length - 1;
   }
+  // v380: ซื้อที่เคาน์เตอร์ → ตัดไปห้องตรวจทันที ไม่ต้องเดินไปเอง · เสร็จแล้วกลับมายืนที่เดิมหน้าเคาน์เตอร์
+  const CCS_SERVICE380 = /^(bath|checkup|vaccine)$/;   // บริการ ซื้อได้ทีละครั้ง
+  function ccsVetFromShop(mode) {
+    if (!ccsInClinic() || ccsExam) return !1;
+    const p = Le[0].pos.clone(), ok = ccsSafe(vetStart, mode);
+    if (ok && ccsExam) ccsExam.back = p;
+    return !!ok;
+  }
   function ccsVaccShot() {
     if (z.vaccDay === z.day) return void De("💉 วันนี้ฉีดวัคซีนไปแล้ว พรุ่งนี้มาใหม่นะ (คืนเงินให้แล้ว)", 2400), (z.money += 60);
     z.vaccDay = z.day;
     let d = Le[0];
-    if (ccsInClinic() && ccsSafe(vetStart, "shot")) return;
+    if (ccsVetFromShop("shot")) return;
     (ccsActPose("sit", 2.2), rt("💉 ฉีดวัคซีนเรียบร้อย ไม่เจ็บเลย เก่งมาก!", d.pos.clone().setY(1.5), "cool"), ke("heart"));
     setTimeout(() => ccsVaccStamp("💉 วัคซีน"), 700);
   }

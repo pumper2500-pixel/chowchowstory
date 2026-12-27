@@ -4388,7 +4388,7 @@
       t = T1.map(
         (n, s) =>
           n.need && !n.need() ? "" :
-          `<div class="row" data-dk="dog:${n.key}"><span class="ic">${n.pic ? `<img class="shoppic" src="${ccsUiPic(n.pic)}" alt="">` : ((n.make && ccsThumb("dog:" + n.key, n.make)) || n.icon)}</span><div><b>${n.name}</b><small>${n.price} 💰 \xB7 ${n.note}</small></div><button data-dog="${s}" ${z.money < n.price || e.length >= w1 ? "disabled" : ""}>รับเลี้ยง</button></div>`,
+          `<div class="row" data-dk="dog:${n.key}"><span class="ic">${n.pic ? `<img class="shoppic" src="${ccsUiPic(n.pic)}" alt="">` : ((n.make && !ccsNamePicOf(n.name) && ccsThumb("dog:" + n.key, n.make)) || n.icon)}</span><div><b>${n.name}</b><small>${n.price} 💰 \xB7 ${n.note}</small></div><button data-dog="${s}" ${z.money < n.price || e.length >= w1 ? "disabled" : ""}>รับเลี้ยง</button></div>`,
       ).join("");
     ccsBzNext = { links: ccsBzPetLinks("adopt") };   // v335: ร้านเต็มจอ
     (Gi(
@@ -4453,7 +4453,7 @@
       document.querySelector("[data-free78]")?.addEventListener("click", () => ccsFreeTake78("santa", i.inside.keeperSpot, () => v1(i))),
       document.querySelectorAll("[data-ware]").forEach((a) =>
         a.addEventListener("click", () => {
-          let c = t[+a.dataset.ware], N = ccsBzN, one = () => P1({ key: c.key, label: c.label, price: c.price }), nm9 = ccsItemName(c.label);
+          let c = t[+a.dataset.ware], N = CCS_SERVICE380.test(c.key) ? 1 : ccsBzN, one = () => P1({ key: c.key, label: c.label, price: c.price }), nm9 = ccsItemName(c.label);
           if (a.dataset.ask) return void ccsBuyAsk(c, (how) => {
             if (N > 1) { ccsBuyHow = "pack"; try { const w = N - (how === "eat" ? 1 : 0); bz9Bought(bz9Multi(w, one), w, nm9); } finally { ccsBuyHow = null; } if (how !== "eat") return void v1(i, e); }   // v379: หลายชิ้น เข้าเป้ก่อน แล้วค่อยกินชิ้นสุดท้าย
             ccsBuyHow = how;
@@ -4463,7 +4463,8 @@
           if (N > 1) { bz9Bought(bz9Multi(N, one), N, nm9); return void v1(i, e); }
           ccsBuyHow = a.dataset.how ?? null;
           try { P1({ key: c.key, label: c.label, price: c.price }); } finally { ccsBuyHow = null; }
-          ( c.key === "bath" && ccsBath ? qs() : c.key === "mag" && ccsMagOpen ? ((ccsMagOpen = !1), ccsMagPanel(() => v1(i, e))) : v1(i, e)); // v204: อาบน้ำ → ปิดเมนูแล้วตัดไปที่อ่างเลย · v105: ซื้อแล้วอยู่หน้าเดิม (ไม่เด้งกลับหน้ารับเลี้ยง)
+          ( (c.key === "bath" && ccsBath) || ccsExam ? qs() :   // v380: ตรวจ/ฉีดวัคซีน → ปิดเมนูแล้วตัดไปห้องตรวจเลย (เดิมเมนูร้านเด้งกลับมาบังฉากหมอ)
+            c.key === "mag" && ccsMagOpen ? ((ccsMagOpen = !1), ccsMagPanel(() => v1(i, e))) : v1(i, e)); // v204: อาบน้ำ → ปิดเมนูแล้วตัดไปที่อ่างเลย · v105: ซื้อแล้วอยู่หน้าเดิม (ไม่เด้งกลับหน้ารับเลี้ยง)
         }),
       ));
   }
@@ -4647,7 +4648,7 @@
                             : e === "vitamin"
                               ? (z.energy = Math.min(100, z.energy + 30))
                               : e === "checkup"
-                                ? (z.energy = 100)
+                                ? ((z.energy = 100), ccsVetFromShop())   // v380: ซื้อแล้วคุณหมอตรวจให้จริงทันที (เดิมแค่เติมพลัง)
                                 : e === "vaccine"
                                 ? (ccsVaccShot(), 0)
                                 : e === "bath" && ccsBathStart()

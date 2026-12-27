@@ -157,7 +157,7 @@
   function ccsArcEnd(quit) {
     const A = ccsArc;
     if (!A) return;
-    ccsArc = null;
+    ccsArc = null; for (let i = 0; i < 17; i++) a6[i] = !0;   // v380: ปุ่มจอยที่ยังกดค้างตอนกดออก ไม่นับเป็นกดใหม่ในเมือง (เดิมกด Ⓐ "ออก" แล้วเมนูแคมป์ไฟเด้งซ้ำ)
     removeEventListener("keydown", A.onK, !0); removeEventListener("keyup", A.onK, !0);
     A.wrap.remove(); document.body.classList.remove("minigame");
     A.cfg.cleanup?.(A); if (A.fov0) { Lt.fov = A.fov0; Lt.updateProjectionMatrix(); }

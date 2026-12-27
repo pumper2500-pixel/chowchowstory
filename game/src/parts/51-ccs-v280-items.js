@@ -702,6 +702,11 @@
   function ccsNameKey(t) {
     return (t ?? "").replace(/×\s*\d+/g, "").replace(/\p{Extended_Pictographic}|\uFE0F|\u200D/gu, "").replace(/\s+/g, "");
   }
+  // v380: ชื่อนี้มีรูปวาดแล้วหรือยัง — มีแล้วไม่ต้องปั้นโมเดลมาถ่ายรูปย่อ (เดิมร้านสัตว์เลี้ยงปั้นหมาครบ 20 พันธุ์ตอนกดคุยครั้งแรก = ค้าง 3 วิ แล้วรูปก็ไม่ได้ใช้)
+  function ccsNamePicOf(name) {
+    ccsNamePics.map || (ccsNamePics.map = Object.fromEntries(Object.entries(CCS_NAME_PIC).map(([kk, v]) => [ccsNameKey(kk), v])));
+    const k = ccsNamePics.map[ccsNameKey(name)]; return k && ccsUiPic(k);
+  }
   function ccsNamePics(root) {
     if (!root) return;
     for (let row of root.querySelectorAll(".row")) {

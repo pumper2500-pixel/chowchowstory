@@ -4709,7 +4709,10 @@
         t !== null && (e(t), t.traverseAncestors(e));
       }
       updateMatrix() {
-        (this.matrix.compose(this.position, this.quaternion, this.scale), (this.matrixWorldNeedsUpdate = !0));
+        const p = this.position, q = this.quaternion, k = this.scale, c = this.__c78;
+        // v380: ค่าที่จำไว้ต้องตรงกับ matrix เสมอ — เดิม lookAt/getWorldPosition กลางเฟรมเขียน matrix ใหม่แต่ไม่บอกตัวจำ พอค่ากลับมาเท่าเดิมเลยข้ามการคำนวณ แล้ววาดด้วยค่ากลางเฟรม (กล้องย่างมาร์ชเมลโลว์/กอล์ฟ/ดูดาวสั่น)
+        if (c !== void 0) { c[0] = p.x; c[1] = p.y; c[2] = p.z; c[3] = q._x; c[4] = q._y; c[5] = q._z; c[6] = q._w; c[7] = k.x; c[8] = k.y; c[9] = k.z; }
+        (this.matrix.compose(p, q, k), (this.matrixWorldNeedsUpdate = !0));
       }
       updateMatrixWorld(e) {
         // v378: ของราว 90% ในเมืองอยู่นิ่ง — ถ้าตำแหน่ง/หมุน/ขนาด/แม่ ไม่เปลี่ยนจากครั้งก่อน ไม่ต้องคำนวณเมทริกซ์ซ้ำ
@@ -4718,7 +4721,7 @@
           const p = this.position, q = this.quaternion, k = this.scale; let c = this.__c78;
           if (c === void 0) { this.__c78 = c = new Float64Array(10); c[0] = NaN; this.__p78 = this.parent; }
           if (c[0] !== p.x || c[1] !== p.y || c[2] !== p.z || c[3] !== q._x || c[4] !== q._y || c[5] !== q._z || c[6] !== q._w || c[7] !== k.x || c[8] !== k.y || c[9] !== k.z) {
-            c[0] = p.x; c[1] = p.y; c[2] = p.z; c[3] = q._x; c[4] = q._y; c[5] = q._z; c[6] = q._w; c[7] = k.x; c[8] = k.y; c[9] = k.z; this.updateMatrix();
+            this.updateMatrix();
           } else if (this.__p78 !== this.parent) { this.__p78 = this.parent; this.updateMatrix(); }
         }
         if (this.matrixWorldNeedsUpdate || e) {
