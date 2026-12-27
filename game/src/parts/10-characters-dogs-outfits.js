@@ -1276,12 +1276,12 @@ ${CCS_GARB_GL}
           if (wm < 0.5) diffuseColor.rgb *= 1.0 - 0.22 * smoothstep(0.08, 0.5, wOut);              // ขอบเสื้อทอดเงาลงบนขนรอบ ๆ
         }
         #endif
-        if (uChow > .5 && vMouth < .5) {   // v377: จุดโคนหนวดเล็ก ๆ เรียงแถวบนกระพุ้งปากสองข้าง
+        if (uChow > .5 && vMouth < .5) {   // v377: จุดโคนหนวดเล็ก ๆ บนกระพุ้งปากสองข้าง · v381: เล็กลงครึ่งหนึ่ง จางลง ขนาดและระยะไม่เท่ากัน และไม่ระบายบนผิวที่เอียงจนจุดยืดเป็นขีด
           vec3 wq = (vPosM - uNose3) / vec3(uL, uH, uL); wq.x = abs(wq.x);
           if (wq.x > .030 && wq.x < .112 && wq.y < -.030 && wq.y > -.100 && wq.z > -.115) {
-            float wd = 9.;
-            for (int a = 0; a < 3; a++) for (int b = 0; b < 4; b++) { float fa = float(a), fb = float(b); vec2 c9 = vec2(.044 + .0165 * fb + .006 * mod(fa, 2.) + .0022 * sin(fa * 5. + fb * 3.), -.043 - .0165 * fa - .0022 * fb * fb * .5 + .0020 * sin(fb * 7. + fa)); wd = min(wd, length((wq.xy - c9) * vec2(1., 1.05)) / (.0024 - .00025 * fb)); }
-            diffuseColor.rgb *= 1. - .58 * (1. - smoothstep(.45, 1.3, wd));
+            float wd = 9., wi9 = 0.; vec3 wn9 = normalize(cross(dFdx(vPosM), dFdy(vPosM)));
+            for (int a = 0; a < 3; a++) for (int b = 0; b < 4; b++) { float fa = float(a), fb = float(b); float h9 = fract(sin(fa * 12.9 + fb * 78.2) * 437.5), g9 = fract(sin(fa * 39.3 + fb * 11.1) * 917.3); vec2 c9 = vec2(.044 + .0165 * fb + .006 * mod(fa, 2.) + .0052 * (h9 - .5), -.043 - .0165 * fa - .0011 * fb * fb + .0056 * (g9 - .5)); float e9 = length((wq.xy - c9) * vec2(1., 1.3)) / (.00085 + .00045 * g9 - .00010 * fb); if (e9 < wd) { wd = e9; wi9 = .26 + .20 * h9; } }
+            float fw9 = max(fwidth(wd), .001); diffuseColor.rgb *= 1. - wi9 * (1. - smoothstep(.55 - .5 * min(fw9, 1.), 1.25 + fw9, wd)) * smoothstep(.42, .72, abs(wn9.z)) / (1. + .35 * fw9 * fw9);
           }
         }
         // Only the original orange coat may receive the player's muzzle pigment.

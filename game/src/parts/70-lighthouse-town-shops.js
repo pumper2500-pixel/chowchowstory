@@ -1308,6 +1308,9 @@
     if (ccsClinic) { const O = ccsClinic.a.origin; room(ccsClinic.a.group, new H(O.x + VET.TX + 1.6, 1.9, O.z + VET.TZ + 2.2), new H(O.x + VET.TX - .5, .7, O.z + VET.TZ - .7)); await frame(); }   // v380: มุมห้องตรวจ ให้เครื่องมืออยู่บนการ์ดจอครบ
     if (ONS.a && SPA.w) { const O = ONS.a.origin; room(ONS.a.group, new H(O.x + SPA.X - 2.9, 1.85, O.z + SPA.Z + 1.5), new H(O.x + SPA.X, 1.1, O.z + SPA.Z + .6)); await frame(); }
     for (const [r] of WE) { try { ccsStreetView(r); } catch (e) {} await frame(); }
+    // v381: วัดหมวกและเสื้อผ้าชาวเมืองทุกชิ้นไว้ก่อน เวลาคนใหม่เดินเข้ามาจะได้ประกอบร่างทันที
+    if (mr()) { const L = new Set(); ko.traverse((o) => { const n = [o.name, o.parent?.name].find((q) => /^(Hat|Headphones|Pants|Shorts|Outfit|Outwear|Costume|Socks|Shoe|Gloves)_/.test(q ?? "")); n && L.add(n); }); for (const n of L) { ccsSafe(() => /^(Hat|Headphones)_/.test(n) ? ccsHatShell(n) : ccsClothCover("Body_10", n)); await breathe(); } }
+    await flWarm(frame);
     label && (label.textContent = "เตรียมตู้เสื้อผ้า ");
     try { await ccsBzWarm(frame); } catch (e) { console.warn("warm wardrobe", e); }
   }
@@ -1326,7 +1329,7 @@
     z3 = (z3 + 1) % Zc.length;
     let n = Zc[z3];
     // v350: เดิมวาดทั้งร้านซ้ำทุก 1.2 วิ (ร้านของชำ 650 ชิ้น) = กระตุกเป็นจังหวะตอนเดินผ่านหน้าร้าน → เหลือรอบละ 45 วิ
-    t && performance.now() - (n.at0 ?? 0) > 45e3 && Math.hypot(t.pos.x - n.at.x, t.pos.z - n.at.z) < 40 && x6(n);
+    t && ccsIdle78(900) && performance.now() - (n.at0 ?? 0) > 45e3 && Math.hypot(t.pos.x - n.at.x, t.pos.z - n.at.z) < 40 && x6(n);
   }
   function IA() {
     Wy.forEach((t, n) => {

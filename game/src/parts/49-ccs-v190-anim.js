@@ -612,7 +612,7 @@
     for (const n of new Set(Array.isArray(z.plush) ? z.plush : [])) { const k = "plush:" + n; while (ccsFreshPend(k) && !ccsFreshStep(k, 4)) await new Promise((r) => (window.requestIdleCallback ?? setTimeout)(r, { timeout: 900 })); }   // v379: ตุ๊กตาที่มีแล้วปั้นไว้ก่อน เข้าบ้านไม่สะดุด
     for (const k of [...Object.keys(CCS_FRESH351), ...Object.keys(CCS_BZ_GLB)]) if (ccsItemKind(k) && (!CCS_IK379.has(k) || ccsPack().some((p) => p.k === k))) {   // v379: ชิ้นที่ปั้นในเครื่องสร้างตอนเปิดร้าน ไม่แย่งแรงเครื่องตอนเดินเล่น (ยกเว้นที่มีในเป้)
       const nap = () => new Promise((r) => (window.requestIdleCallback ?? setTimeout)(r, { timeout: 900 })); while (ccsFreshPend(k) && !ccsFreshStep(k, 4)) await nap();
-      CCS_FRESH351[k] ? ccsFresh351(k) : await ccsShopModelLoad(k); await new Promise((r) => (window.requestIdleCallback ?? setTimeout)(r, { timeout: 600 })); }
+      for (let w = 0; w < 40 && !ccsIdle78(400); w++) await new Promise((r) => setTimeout(r, 250));   /* v381: รอจังหวะน้องหยุดเดิน ค่อยปั้นของในร้าน */ CCS_FRESH351[k] ? ccsFresh351(k) : await ccsShopModelLoad(k); await new Promise((r) => (window.requestIdleCallback ?? setTimeout)(r, { timeout: 600 })); }
   }
   // ท่าคาบของแต่ละชิ้น: กล่อง/กระป๋อง/แก้วมีฝา = คาบขวาง · จาน/ถ้วย/แก้วเปิด = คาบขอบ ตั้งตรง · ขนมปัง/ตุ๊กตา = เนื้อนิ่ม ฟันจมได้
   const CCS_CAN_RIM = .452;
