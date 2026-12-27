@@ -2916,6 +2916,7 @@ if(uDeck343.y>0.){
       },
     };
     b.root && (b.root.userData.ccsPeople = 1);   // v351: ชาวเมืองทุกคนใช้รูปทรง/วัสดุชุดเดียวกัน ห้ามทิ้งตามฉากมินิเกม
+    ccsSafe(hdAdd, b);   // v382: มือปั้นใหม่ตอนอยู่ใกล้
     return ((b.face = _), b);
   }
   function Zg(i, e = 2.4) {

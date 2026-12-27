@@ -1310,7 +1310,7 @@
     for (const [r] of WE) { try { ccsStreetView(r); } catch (e) {} await frame(); }
     // v381: วัดหมวกและเสื้อผ้าชาวเมืองทุกชิ้นไว้ก่อน เวลาคนใหม่เดินเข้ามาจะได้ประกอบร่างทันที
     if (mr()) { const L = new Set(); ko.traverse((o) => { const n = [o.name, o.parent?.name].find((q) => /^(Hat|Headphones|Pants|Shorts|Outfit|Outwear|Costume|Socks|Shoe|Gloves)_/.test(q ?? "")); n && L.add(n); }); for (const n of L) { ccsSafe(() => /^(Hat|Headphones)_/.test(n) ? ccsHatShell(n) : ccsClothCover("Body_10", n)); await breathe(); } }
-    await flWarm(frame);
+    ccsSafe(() => { let m = null; ko.traverse((o) => { !m && o.isSkinnedMesh && /^Body_/.test(o.name) && (m = o); }); m && hdGeo(m.skeleton); }); await flWarm(frame);
     label && (label.textContent = "เตรียมตู้เสื้อผ้า ");
     try { await ccsBzWarm(frame); } catch (e) { console.warn("warm wardrobe", e); }
   }
@@ -2692,7 +2692,7 @@
       ccsSafe(ccsRipFeed, Math.min(0.05, e), t),
       ccsSafe(() => sE?.update(e, Le[0]?.pos ?? new H(), !Se)),
       ccsSafe(() => oi.update(t)),
-      ccsSafe(ftnTick, t, e), ccsSafe(frmTick, t, e), ccsSafe(glfTick, t, e), ccsSafe(alyTick, t, e), ccsSafe(cmpTick, t, e), ccsSafe(bchTick, t), ccsSafe(tsnTick, t, e), ccsSafe(bfkTick, t, e), ccsSafe(carTick, t, e), ccsSafe(gfkTick, t, e), ccsSafe(twnTick, t, e), ccsSafe(pkTick, t, e), ccsSafe(stdTick, t, e), ccsSafe(vlgTick, t, e), ccsSafe(apTick, t, e), ccsSafe(rsdTick, t, e), ccsSafe(gymTick, t, e), ccsSafe(cafTick, t, e), ccsSafe(nwTick, e), ccsSafe(brbTick, t, e), ccsSafe(refTick, t, e));
+      ccsSafe(ftnTick, t, e), ccsSafe(frmTick, t, e), ccsSafe(glfTick, t, e), ccsSafe(alyTick, t, e), ccsSafe(cmpTick, t, e), ccsSafe(bchTick, t), ccsSafe(tsnTick, t, e), ccsSafe(bfkTick, t, e), ccsSafe(carTick, t, e), ccsSafe(gfkTick, t, e), ccsSafe(twnTick, t, e), ccsSafe(pkTick, t, e), ccsSafe(stdTick, t, e), ccsSafe(vlgTick, t, e), ccsSafe(apTick, t, e), ccsSafe(rsdTick, t, e), ccsSafe(gymTick, t, e), ccsSafe(cafTick, t, e), ccsSafe(nwTick, e), ccsSafe(hdTick, e), ccsSafe(brbTick, t, e), ccsSafe(refTick, t, e));
     for (let s of I4) s.update(t);
     (ccsSafe(ccsV217Tick, Math.min(0.05, e), t), ccsSafe(ccsWorldTick, Math.min(0.05, e), t));   // v217
     if ((AA(t), Lk(t), !Bp && j.started)) {
