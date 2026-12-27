@@ -38,26 +38,8 @@
     let t = new R(new Te( .85, .374), new be({ map: e, side: Ke, toneMapped: !1 }));
     (t.position.set(-13.41, 1.62, 15.34), (t.rotation.y = Math.PI), K.add(t));
     ccsTRSign = { cv: i, tex: e, open: null };
-    // ไฟส่องสว่างสนามฝึก 6 ต้น
-    let s = Ae(4473924, 0.5, { metalness: 0.4 }),
-      o = new be({ color: 16774368, toneMapped: !1 });
-    for (let [r, a] of [
-      [-30.6, 15.6],
-      [-5.4, 15.6],
-      [-30.6, 34],
-      [-5.4, 34],
-      [-18, 34.2],
-      [-30.8, 25],
-    ]) {
-      let c = new R(new re(0.07, 0.09, 4.6, 8), s);
-      (c.position.set(r, 2.3, a), K.add(c), pt.push({ x: r, z: a, hw: 0.15, hd: 0.15 }));
-      let l = new R(new ee(0.7, 0.16, 0.36), s);
-      (l.position.set(r + (r < -18 ? 0.3 : -0.3), 4.6, a + (a < 25 ? 0.2 : -0.2)), K.add(l));
-      let h = new R(new ee(0.6, 0.04, 0.28), o);
-      (h.position.copy(l.position).setY(4.51), K.add(h));
-      let f = new En(16774368, 0, 20, 1.2);
-      (f.position.copy(l.position).setY(4.3), K.add(f), H0.push({ l: f, on: 16 }), g1?.adopt && g1.adopt(f));
-    }
+    // v383: เสาไฟสนามรุ่นใหม่ปั้นใน 68j (acaMasts) ตรงนี้วางเฉพาะแสง
+    for (const [r, a, c, l] of ACA_MAST) { let f = new En(16774368, 0, 20, 1.2); (f.position.set(r + c * .5, 5.3, a + l * .5), K.add(f), H0.push({ l: f, on: 16 }), g1?.adopt && g1.adopt(f)); }
   }
   function ccsTRSignTick() {
     if (!ccsTRSign) return;

@@ -606,7 +606,7 @@
         }
       }),
       (Cr = xM(K, -31, 15, -5, 34.5)),
-      pt.push(...Cr.solids));
+      pt.push(...Cr.solids), ccsSafe(acaBuild));
     // v82: ต้นไม้การ์ตูน (tree_001 / fabulous_tree) → ต้นไม้จริงชุด Trees Set A
     let a = [
       [ze("tree_r1") ? "tree_r1" : "tree_001", 7],
@@ -2692,7 +2692,7 @@
       ccsSafe(ccsRipFeed, Math.min(0.05, e), t),
       ccsSafe(() => sE?.update(e, Le[0]?.pos ?? new H(), !Se)),
       ccsSafe(() => oi.update(t)),
-      ccsSafe(ftnTick, t, e), ccsSafe(frmTick, t, e), ccsSafe(glfTick, t, e), ccsSafe(alyTick, t, e), ccsSafe(cmpTick, t, e), ccsSafe(bchTick, t), ccsSafe(tsnTick, t, e), ccsSafe(bfkTick, t, e), ccsSafe(carTick, t, e), ccsSafe(gfkTick, t, e), ccsSafe(twnTick, t, e), ccsSafe(pkTick, t, e), ccsSafe(stdTick, t, e), ccsSafe(vlgTick, t, e), ccsSafe(apTick, t, e), ccsSafe(rsdTick, t, e), ccsSafe(gymTick, t, e), ccsSafe(cafTick, t, e), ccsSafe(nwTick, e), ccsSafe(hdTick, e), ccsSafe(brbTick, t, e), ccsSafe(refTick, t, e));
+      ccsSafe(ftnTick, t, e), ccsSafe(frmTick, t, e), ccsSafe(glfTick, t, e), ccsSafe(alyTick, t, e), ccsSafe(cmpTick, t, e), ccsSafe(bchTick, t), ccsSafe(tsnTick, t, e), ccsSafe(bfkTick, t, e), ccsSafe(carTick, t, e), ccsSafe(gfkTick, t, e), ccsSafe(twnTick, t, e), ccsSafe(pkTick, t, e), ccsSafe(stdTick, t, e), ccsSafe(vlgTick, t, e), ccsSafe(apTick, t, e), ccsSafe(rsdTick, t, e), ccsSafe(gymTick, t, e), ccsSafe(cafTick, t, e), ccsSafe(acaTick, e), ccsSafe(nwTick, e), ccsSafe(hdTick, e), ccsSafe(brbTick, t, e), ccsSafe(refTick, t, e));
     for (let s of I4) s.update(t);
     (ccsSafe(ccsV217Tick, Math.min(0.05, e), t), ccsSafe(ccsWorldTick, Math.min(0.05, e), t));   // v217
     if ((AA(t), Lk(t), !Bp && j.started)) {

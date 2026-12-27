@@ -80,9 +80,10 @@
       for (const g of [1, -1]) { const G = twRib(F, [[e, y - .02, 0], [e, y + .035, .05], [e + .13, y + .035, .18], [e + .13, -.02, .27]], g, 1), I = G.index.array, p = G.attributes.position.array, K1 = []; for (let q = 0; q < I.length; q += 3) { const x = (p[I[q] * 3] + p[I[q + 1] * 3] + p[I[q + 2] * 3]) / 3, z = (p[I[q] * 3 + 2] + p[I[q + 1] * 3 + 2] + p[I[q + 2] * 3 + 2]) / 3; if (!B.some((Q) => Q !== P && inP(Q, x, z, -.02))) K1.push(I[q], I[q + 1], I[q + 2]); } G.setIndex(K1); TWN.cb.push(G); } });
   }
   function twPaths() {
-    TWN.pv = []; TWN.cb = []; pkPaths(); vlgPaths(); twPath([["l", -44.5, -10.35, -44.5, -49.05]], 2.3); twPath([["l", 35.45, -30.5, 86.4, -30.5]], 2.0); twPath([["l", 61, -30.8, 61, -35.42]], 2.5);   // v376: ทางเข้ายิม
+    TWN.pv = []; TWN.cb = []; pkPaths(); vlgPaths(); twPath([["l", -44.5, -10.35, -44.5, -49.05]], 2.3); twPath([["l", 35.45, -30.5, 83.1, -30.5], ["a", 83.1, -29.3, 1.2, -Math.PI / 2, 0], ["l", 84.3, -29.3, 84.3, -10.45]], 2.0); twPath([["l", 61, -30.8, 61, -35.42]], 2.5);   // v376: ทางเข้ายิม
    
-    twPath([["l", 27.55, -30.5, 26.2, -30.5]], 2.0, { edge: 0 }); twPath([["l", CAF.x, CAF.z + CAF.D + .05, CAF.x, -10.55]], 3.2); twPath([["l", 60.8, -30.8, 60.8, -19.12]], 2.0); twPath([["l", 60.8, -20.1, CAF.x - CAF.W - .1, -20.1]], 1.9); /* v382: ทางเข้า Chow Cafe จากถนนใหญ่และจากทางยิม */ twPave9(); twFlat(twMerge(TWN.pv), twPave()); const m = skMat("concrete"); twFlat(twMerge(TWN.cb), m).castShadow = !1;
+    twPath([["l", 27.55, -30.5, 26.2, -30.5]], 2.0, { edge: 0 }); twPath([["l", -35.03, ACA.AZ, 3.6, ACA.AZ]], 2.5); hpkPaths(); twPath([["l", ACA.GX, 10.45, ACA.GX, 16.78]], 2.9);   // v383: ทางหินผ่าสนามฝึก เชื่อมทางเดินริมหาดกับสวนสัตว์
+     twPath([["l", CAF.x, CAF.z + CAF.D + .05, CAF.x, -10.55]], 3.2); twPath([["l", 60.8, -30.8, 60.8, -19.12]], 2.0); twPath([["l", 60.8, -20.1, CAF.x - CAF.W - .1, -20.1]], 1.9); /* v382: ทางเข้า Chow Cafe จากถนนใหญ่และจากทางยิม */ twPave9(); twFlat(twMerge(TWN.pv), twPave()); const m = skMat("concrete"); twFlat(twMerge(TWN.cb), m).castShadow = !1;
   }
   // ---------- เสาไฟซอย: เสาเหล็กโค้งโคมแก้ว (ชุดเดียวทำซ้ำด้วย instance) ----------
   function twLampSet(L, h = 3.1) {   // L = [x, z, หมุน]
