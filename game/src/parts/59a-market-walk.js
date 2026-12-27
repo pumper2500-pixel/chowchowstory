@@ -68,7 +68,7 @@
         }
         prev=[x,z];
       }
-      for(const z of [18,30,50]){
+      for(const z of [18,30,50]){ if(side>0&&z<38)continue; /* v383: ฝั่งนี้เป็นสนามฝึกแล้ว ต้นมะพร้าวขวางซุ้มประตู */
         const x=marketX(z)+side*3.9;
         if(ze("coconut_palm")&&ccsFree(x,z,.4,true)){
           const palm=Zp("coconut_palm",5.3+Math.sin(z));palm.position.set(x,0,z);
