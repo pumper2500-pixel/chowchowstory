@@ -255,9 +255,10 @@
     root.__descShow = null;
     // เมาส์/นิ้ว: คลิกครั้งแรก = เลือกดู · คลิกซ้ำที่ชิ้นเดิม = ซื้อ/ใส่ · ชี้เฉย ๆ ขึ้นแค่ชื่อ (เดินเมาส์ไปกดปุ่มได้โดยชิ้นที่เลือกไม่เปลี่ยน)
     const tip = el("bztip"); wrap.append(tip);
+    let pick = null;   // ชิ้นที่ผู้เล่นคลิกเลือกเอง — ชิ้นที่เมนูเลือกไว้ให้ตอนเปิด ต้องคลิกเลือกก่อนหนึ่งครั้งเสมอ ไม่ซื้อทันที
     for (let r of rows) {
       const tile = r.matches(".tile");
-      r.addEventListener("click", (e) => { if (e.target.closest("button")) return void (tile || sel(r)); colX = null; if (tile && cur === r) return void root.__bzOk(); ke("pop"); sel(r); });
+      r.addEventListener("click", (e) => { if (e.target.closest("button")) return void (tile || sel(r)); colX = null; if (tile && cur === r && pick === r) return void root.__bzOk(); pick = r; ke("pop"); sel(r); });
       tile ? (r.addEventListener("pointerenter", (e) => { if (e.pointerType !== "mouse" || list.matches(".big")) return; const b = r.getBoundingClientRect(), w = wrap.getBoundingClientRect(); tip.textContent = r.bz9.name; tip.classList.add("on"); const h = tip.offsetWidth / 2; tip.style.left = Math.max(h + 8, b.left + b.width / 2 - w.left) + "px"; tip.style.top = b.top - w.top - 6 + "px"; }), r.addEventListener("pointerleave", () => tip.classList.remove("on")))
         : r.addEventListener("pointerenter", (e) => e.pointerType === "mouse" && !grid && sel(r));
     }

@@ -91,7 +91,7 @@
       return `<div class="row ckrow${ok ? " ckok" : ""}" data-dk="ck:${r.id}"><span class="ic"><img class="shoppic" src="${ccsUiPic("ck_" + r.id)}" alt="${r.ic}"></span><div><b>${r.n}${seen ? ` <em class="jtag">ทำแล้ว ${seen}</em>` : ""}</b><small>${r.st.map((v, i) => (v ? `+${v}${"🍖 💧 💪".split(" ")[i]} ` : "")).join("")}· ${r.bd.replace(/^[^·]+?(?=\s*·|$)/, "$& นาน 15 นาที")}</small><div class="kchs">${Object.entries(r.c).map(([k, n]) => ccsIngChip(k, n)).join("")}</div></div><button data-cook="${r.id}" ${ok && !busy ? "" : "disabled"}>${ok ? "ทำเลย" : "ของไม่ครบ"}</button></div>`;
     };
     if (tab === "ing")
-      html = `<p class="note">🎒 วัตถุดิบซื้อได้ที่ร้านถูกจัง! กด 🎒 เข้าเป้ ตรงของที่มีป้าย <img class="ckic" src="ui/ck_tomatoegg.webp" alt=""></p>` + Object.entries(CCS_KITCHEN_ING).map(([k, n]) => {
+      html = `<p class="note">🎒 วัตถุดิบซื้อได้ที่ร้านถูกจัง! ซื้อแล้วเลือก "เก็บเข้าเป้"</p>` + Object.entries(CCS_KITCHEN_ING).map(([k, n]) => {
         let c = ccsPackCount(k), pic = ccsShopPic(k) ?? ({ "dk:tomato": ccsUiPic("nx_00"), "dk:yogurt": ccsUiPic("nx_01"), "dk:mushroom": ccsUiPic("nx_02") })[k];
         return `<div class="row ckrow${c ? " ckok" : ""}" data-dk="${k}"><span class="ic">${pic ? `<img class="shoppic" src="${pic}" alt="">` : n.split(" ")[0]}</span><div><b>${n.replace(/^\S+\s/, "")}</b><small>ใช้ทำ ${CCS_RECIPES.filter((r) => r.c[k]).map((r) => r.n).join(", ")}</small></div><span class="ckn">ในเป้ ${c}</span></div>`;
       }).join("");

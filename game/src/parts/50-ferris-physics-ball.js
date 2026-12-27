@@ -1093,6 +1093,7 @@
       box && Math.abs(ry) > 0.25 && (box.scrollTop += ry * 14);
       Ea.__bzTab && C0() && typeof ccsBzV != "undefined" && ccsBzV && Math.abs(t(e.axes[2] ?? 0)) > 0.25 && ((ccsBzV.yaw += t(e.axes[2] ?? 0) * 0.06), (ccsBzV.dirty = 2));   // v335: สติ๊กขวาซ้าย-ขวา หมุนโมเดล 3D
       if (Ea.__bzTab && C0()) {   // v379: ช่องไอคอน 4 ทิศ (ปุ่มทิศ + สติ๊กซ้าย กดค้างเดินต่อ) · X ถอด · Y เรียง · LT/RT จำนวน/เลื่อนหน้า
+        gr < 0 && (gr = 0);   // หน้าต่างถัดไป (กินเลย/เก็บเข้าเป้) เริ่มที่ปุ่มแรกเสมอ
         const dir = n(12) || ly < -0.6 ? "up" : n(13) || ly > 0.6 ? "down" : n(14) || lx < -0.6 ? "left" : n(15) || lx > 0.6 ? "right" : "", q = n(6) ? -1 : n(7) ? 1 : 0, R = ccsPadRep;
         if (!dir) R.d = ""; else if (R.d !== dir) (R.d = dir), (R.dt = now + 320), Ea.__bzMove(dir); else if (now > R.dt) (R.dt = now + 95), Ea.__bzMove(dir);
         if (!q) R.q = 0; else if (R.q !== q) (R.q = q), (R.qt = now + 380), Ea.__bzQty(q); else if (now > R.qt) (R.qt = now + 140), Ea.__bzQty(q);

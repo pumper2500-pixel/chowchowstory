@@ -4442,7 +4442,7 @@
           ? `<button class="catbtn" id="toCat">📖 แคตตาล็อกแต่งตัวน่ารัก (หมวก ${Qk.hat} แบบ \xB7 แว่น \xB7 หนวด)</button>`
           : "",
       r = i.def.id === "grocery" ? _T("grocery") : "",
-      tb = i.def.id === "grocery" ? ccsMiniRowsHTML() + `<p class="note ckhint">กด “ซื้อ” แล้วเลือก 🍽️ กินเลย หรือ 🎒 เก็บเข้าเป้ (ของที่มีป้าย <img class='ckic' src='ui/ck_tomatoegg.webp' alt=''> เอาไปทำอาหารที่ครัวในบ้านได้)</p>` : "";
+      tb = i.def.id === "grocery" ? ccsMiniRowsHTML() + `<p class="note ckhint">กด “ซื้อ” แล้วเลือก 🍽️ กินเลย หรือ 🎒 เก็บเข้าเป้ · ของที่ใช้ทำอาหารที่ครัวในบ้านได้ จะบอกชื่อเมนูไว้ทางขวา</p>` : "";
     ccsBzNext = { links: i.def.id === "petshop" ? ccsBzPetLinks("toys") : i.def.id === "groom" ? ccsBzGroomLinks("shop") : [] };   // v335: ร้านเต็มจอ
     (Gi(`${i.def.name} 🛍`, `<p class="note">💰 ${z.money}</p>${i.def.id === "grocery" ? ccsFreeRow78("santa") : ""}${tb}${o}${s}${r}`),
       document.querySelectorAll("[data-mini]").forEach((b) => b.addEventListener("click", () => ccsMiniStart(b.dataset.mini))),
