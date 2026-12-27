@@ -92,6 +92,7 @@
   function ccsBzMake(dk) {
     if (!dk) return null;
     dk = CCS_FRESH_SAME[dk] ?? dk;
+    if (dk.startsWith("vm:") && !CCS_FRESH351[dk]) dk = dk.slice(3);   // v379: ของตู้กดน้ำใช้โมเดลเดียวกับที่น้องคาบ
     if (CCS_FRESH351[dk]) return () => ccsFresh351(dk);   // v351: ของสดปั้นใหม่
     if (CCS_BZ_GLB[dk]) return () => ccsBzGlb(CCS_BZ_GLB[dk], dk);   // โมเดลไฟล์ที่ทำใหม่มาก่อนโมเดลจากโค้ด
     if (CCS_BZ_MK[dk]) return CCS_BZ_MK[dk];
@@ -184,8 +185,8 @@
     ren.setPixelRatio(Math.min(2, Math.max(1.5, devicePixelRatio || 1)));   // v379: ภาพนิ่ง วาดครั้งเดียว จึงใช้ความละเอียดสูงขึ้นได้
     ren.outputColorSpace = Ye;
     ren.debug.checkShaderErrors = !1;
-    ren.toneMapping = dn.toneMapping;
-    ren.toneMappingExposure = 1.1;
+    ren.toneMapping = 7;   // v379: โทนแบบภาพสินค้า สีตรงกับไอคอน (โทนฟิล์มของฉากเมืองทำสีครีม/เหลืองซีดเป็นขาว)
+    ren.toneMappingExposure = 1;
     ren.setClearColor(0, 0);
     let sc = new pc(), cam = new Tn(30, 1, 0.01, 60);
     // แสงสตูดิโอ + ห้องสะท้อนแสงนุ่ม ๆ (โลหะ/มงกุฎไม่ดำ)
@@ -204,8 +205,9 @@
       sc.environment = pm.fromScene(room, 0.035).texture;
       pm.dispose();
     } catch (e) {}
-    sc.add(new Tc(0xfff8ee, 0x6d5a48, 1.25));
-    let key = new hr(0xffffff, 2.4);
+    sc.environmentIntensity = 0.62;   // v379: แสงเดิมจ้าไป สีซีดกว่ารูปไอคอน
+    sc.add(new Tc(0xfff8ee, 0x8a705a, 0.72));
+    let key = new hr(0xfffaf2, 2.15);
     key.position.set(2.5, 4.5, 4);
     sc.add(key);
     let rim = new hr(0xcfe6ff, 1.2);
@@ -351,7 +353,7 @@
     const t = performance.now(); if (!(V.dirty > 0) && t - V.t0 < (ccsBzRgb && V.worn || /^fair:(ring|collar)/.test(V.key ?? "") ? 30 : 500)) return; V.dirty > 0 && V.dirty--; V.t0 = t;
     V.piv.rotation.y = V.yaw; V.piv.scale.setScalar(1); V.piv.position.y = 0.02;
     const Z = V.zoom, zm = Z?.[0] ?? 1, ty = Math.max(0.35, V.h * 0.5), side = (box.querySelector(".bzslots")?.offsetWidth ?? 0) * 2.1, dist = Math.max(4.1, V.h * 3.1) / Math.min(1, ((w - side) / h) * (side ? 1.8 : 0.95)) / zm, ly = Z ? V.h * Z[1] : ty * 0.92;
-    V.cam.position.set(0, ly + dist * (Z ? 0.12 : 0.27), dist); V.cam.lookAt(0, ly, 0);
+    V.cam.position.set(0, ly + dist * (Z ? 0.12 : V.worn || (V.key ?? "").startsWith("dog:") ? 0.27 : 0.42), dist); V.cam.lookAt(0, ly, 0);
     V.ren.render(V.sc, V.cam);
   }
   const BZ9_ZOOM = { eyes: [1.28, .58], face: [1.28, .56], head: [1.05, .54], neck: [1.15, .52] };   // ของชิ้นเล็กบนหน้า/คอ ขยับกล้องเข้าใกล้ให้เห็นชัด
