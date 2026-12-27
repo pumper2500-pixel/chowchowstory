@@ -10,12 +10,12 @@
   // v335: ไอคอนวาดใหม่ของเมนูร้าน (ui/bzt_*.webp แท็บ · ui/bzi_*.webp ไอคอนเล็ก)
   function ccsBzT(n) { return `<img class="bztimg" src="ui/bzt_${n}.webp" alt="">`; }
   function ccsBzI(n) { return `<img class="bzi" src="ui/${n.includes("/") ? n.slice(1) : "bzi_" + n}.webp" alt="">`; }
-  var CCS_BZ_CATPIC = { "*": "all", sell: "sell", mini: "mini", dog: "dog", seed: "seed", tool: "tool", wear: "hat", plush: "plush", toy: "toy", pet: "pet", human: "human", drink: "drink", care: "service", other: "other" };
+  var CCS_BZ_CATPIC = { "*": "all", sell: "sell", mini: "mini", dog: "dog", seed: "seed", tool: "tool", wear: "hat", plush: "plush", toy: "toy", pet: "pet", human: "human", drink: "drink", care: "service", bait: "other", fun: "mini", other: "other" };
   var CCS_BZ_STATPIC = { "🍖": "food", "💧": "water", "💪": "muscle", "⚡": "bolt", "♥": "heart", "❤": "heart", "💖": "heart", "🍀": "luck", "❄": "cold", "👃": "/ux_sniff", "⛏": "/shop_shovel", EXP: "spark", "🎟": "spark" };
   var CCS_BZ_CAT = [
     ["sell", "ขาย / แลก", "💰"], ["mini", "มินิเกม", "🎮"], ["dog", "รับเลี้ยง", "🐶"], ["seed", "เมล็ดพันธุ์", "🌱"], ["tool", "อุปกรณ์", "🧰"],
-    ["wear", "แต่งตัว", "🎩"], ["plush", "ตุ๊กตา", "🧸"], ["toy", "ของเล่น ขนม", "🦴"], ["pet", "อาหารน้อง", "🥣"], ["human", "ของกินคน", "🍱"],
-    ["drink", "เครื่องดื่ม", "🥤"], ["care", "บริการ", "✨"], ["other", "อื่น ๆ", "🛒"],
+    ["wear", "แต่งตัว", "🎩"], ["plush", "ตุ๊กตา", "🧸"], ["toy", "ของเล่น ขนม", "🦴"], ["pet", "อาหารน้อง", "🥣"], ["human", "ของฝากคน", "🍱"],
+    ["drink", "เครื่องดื่ม", "🥤"], ["care", "บริการ", "✨"], ["bait", "เหยื่อ ของฝากเพื่อนทะเล", "🐟"], ["fun", "เกมงานวัด", "🎟"], ["other", "อื่น ๆ", "🛒"],
   ];
   function ccsBzCatOf(row) {
     let k = row.dataset.dk ?? "";
@@ -28,8 +28,15 @@
     if (k.startsWith("plush:")) return "plush";
     if (k.startsWith("toy:") || k === "treat" || k === "chew" || k === "snack") return "toy";
     if (/^(bath|brush|vaccine|checkup|vitamin)$/.test(k)) return "care";
-    if (typeof s1 != "undefined" && s1[k]) return "human";
-    if (k.startsWith("dk:") || k.startsWith("st:")) return /ชา|กาแฟ|น้ำ|นม|โซดา|โกโก้|ปั่น|มะพร้าว|โคล่า/.test(row.querySelector("b")?.textContent ?? "") ? "drink" : "human";
+    // v379: ของร้านริมทาง/ตลาด (st: market: vm:) น้องเป็นคนกิน → อาหารน้อง · เหยื่อแยกหมวด · "ขนมปัง" ไม่ใช่เครื่องดื่ม ("นม" ในคำว่าขนม)
+    const dr = /^[^\u0E00-\u0E7FA-Za-z]*(น้ำ|ชา(?![มช])|กาแฟ|นม|โซดา|โกโก้|โคล่า|มะพร้าว)|ปั่น/.test(ccsBzTxt(row.querySelector("b")));
+    if (k === "catfood") return "other";
+    if (/เหยื่อ|หญ้าทะเลสด/.test(k)) return "bait";
+    if (k === "water" || k.startsWith("vm:") || k.startsWith("market:3:")) return "drink";
+    if (/^(mag|dk:plant)$/.test(k)) return "other";
+    if (k.startsWith("market:1:")) return "fun";
+    if (k.startsWith("dk:")) return dr ? "drink" : typeof s1 != "undefined" && s1[k] ? "human" : "pet";   // ของคน (หมากินไม่ได้ เป็นของฝาก) แยกจากของที่น้องกินได้
+    if (k.startsWith("st:") || k.startsWith("market:")) return dr ? "drink" : "pet";
     if (k) return "pet";
     return "other";
   }
@@ -132,6 +139,7 @@
     if (ccsBzManCoat !== coat) { ccsBzMans = []; ccsBzManCoat = coat; }
     const busy = (m) => { let o = m?.root; while (o) { if (o === V?.obj) return !0; o = o.parent; } return !1; }, n = busy(ccsBzMans[0]) ? 1 : 0;
     const m = (ccsBzMans[n] ??= ui(coat, 0.8)), o = m.root; o.removeFromParent(); o.position.set(0, 0, 0); o.updateMatrixWorld(!0);
+    if (V && !V.dogBox) { try { qk(m, {}); } catch (e) {} o.updateMatrixWorld(!0); V.dogBox = ccsBzDogBox(o); }   // v379: วัดตัวน้องตอนไม่ใส่อะไร (เดิมวัดจากชุดแรกที่เปิด ชุดผึ้งมีปีก น้องเลยตัวเล็กไปทั้งเมนู)
     return m;
   }
   function ccsBzDressed(slot, key) {
@@ -148,15 +156,8 @@
     } else if (dk === "wearrgb:collar") o.neck = "fair:collar";
     else if (dk === "act7:back") o = { ...(z.wearPrev7 ?? o) };
     else if (dk.startsWith("act7:")) o = ccsBest7(dk.slice(5)).out;   // v377: โชว์น้องใส่ชุดที่จัดให้
-    else if (dk.startsWith("wear:none:")) delete o[dk.slice(10)];
-    else if (dk.startsWith("wearset:")) {
-      let e = ccsSets.find((x) => x.id === dk.slice(8)), own = ccsOwnWear();
-      for (let p of e?.need ?? []) { let k = Array.isArray(p) ? p.find((x) => own.includes(x)) ?? p[0] : p; _n[k] && (o[_n[k].slot] = k); }
-    } else {
-      let k = dk.slice(5), sl = _n[k]?.slot;
-      sl && (o[sl] = k);
-      typeof ccsIsFull == "function" && ccsIsFull(k) && o.body === k && delete o.head;
-    }
+    else o = bz9Outfit(dk);   // v379: กติกาเดียวกับตอนกดใส่จริง
+    ccsBzRgb = /rgb|fair:(collar|ring)|RGB/i.test(dk + JSON.stringify(o));
     let r = ccsBzMannequin();
     try { qk(r, o); } catch (e) { console.warn("bz outfit", e); }
     return r;
@@ -174,13 +175,13 @@
     return ccsBzDogK;
   }
   // ---- จอ 3D ฝั่งขวา (WebGL แยกตัวเล็ก ๆ หนึ่งตัว ใช้ซ้ำทุกร้าน) ----
-  var ccsBzV = null;
+  var ccsBzV = null, ccsBzRgb = !1;   // ccsBzRgb: ชิ้นที่โชว์มีไฟ RGB → ไฟวิ่งต่อ ตัวโมเดลนิ่ง
   function ccsBzView() {
     if (ccsBzV) return ccsBzV;
     let cv = document.createElement("canvas");
     cv.className = "bzcv";
     let ren = new ih({ canvas: cv, antialias: !0, alpha: !0, powerPreference: "high-performance" });
-    ren.setPixelRatio(Math.min(devicePixelRatio || 1, 1.5));
+    ren.setPixelRatio(Math.min(2, Math.max(1.5, devicePixelRatio || 1)));   // v379: ภาพนิ่ง วาดครั้งเดียว จึงใช้ความละเอียดสูงขึ้นได้
     ren.outputColorSpace = Ye;
     ren.debug.checkShaderErrors = !1;
     ren.toneMapping = dn.toneMapping;
@@ -238,7 +239,7 @@
       ccsBzV.drag = { x: e.clientX, y0: ccsBzV.yaw };
       cv.setPointerCapture?.(e.pointerId);
     });
-    cv.addEventListener("pointermove", (e) => ccsBzV.drag && (ccsBzV.yaw = ccsBzV.drag.y0 + (e.clientX - ccsBzV.drag.x) * 0.012));
+    cv.addEventListener("pointermove", (e) => ccsBzV.drag && ((ccsBzV.yaw = ccsBzV.drag.y0 + (e.clientX - ccsBzV.drag.x) * 0.012), (ccsBzV.dirty = 2)));
     let up = () => (ccsBzV.drag = null);
     cv.addEventListener("pointerup", up);
     cv.addEventListener("pointercancel", up);
@@ -275,10 +276,10 @@
       const had = !!V.obj; V.obj && V.piv.remove(V.obj);
       V.piv.add(holder); V.obj = holder; V.h = sy * s;
       V.shadow.scale.setScalar(Math.min(1.3, Math.max(0.55, (Math.max(s3.x, s3.z) * s) / 1.2)));
-      had && worn && V.worn || (V.yaw = 0.55); V.worn = worn;   // ลองชุดต่อกัน น้องหมุนต่อเนื่องจากมุมเดิม
-      V.t0 = performance.now(); done?.(!0);
+      had && worn && V.worn || (V.yaw = 0.5); V.worn = worn;   // v379: ภาพนิ่ง มุมเฉียงหน้า · ลองชุดต่อกันใช้มุมที่พี่หมุนค้างไว้
+      V.zoom = worn ? BZ9_ZOOM[_n[dk.slice(5)]?.slot] ?? null : null; V.dirty = 4; done?.(!0);
     };
-    // ยังไม่เคยใช้ shader ชุดนี้ → เตรียมเบื้องหลัง ภาพเดิมหมุนต่อ แล้วค่อยสลับตอนพร้อม
+    // ยังไม่เคยใช้ shader ชุดนี้ → เตรียมเบื้องหลัง ภาพเดิมอยู่ต่อ แล้วค่อยสลับตอนพร้อม
     ccsBzPrep(holder).then(swap, swap);
     return !0;
   }
@@ -345,236 +346,22 @@
     V.raf = requestAnimationFrame(ccsBzLoop);
     let box = V.cv.parentElement, w = box.clientWidth, h = box.clientHeight;
     if (w < 8 || h < 8) return;
-    (w !== V.w || h !== V.hh) && ((V.w = w), (V.hh = h), V.ren.setSize(w, h, !1), (V.cam.aspect = w / h), V.cam.updateProjectionMatrix());
-    let t = performance.now();
-    V.drag || (V.yaw += 0.008);
-    V.piv.rotation.y = V.yaw;
-    // เด้งเข้าเบา ๆ ตอนเปลี่ยนชิ้น
-    let k = Math.min(1, (t - V.t0) / 260), pop = 0.82 + 0.18 * (1 - Math.pow(1 - k, 3));
-    V.piv.scale.setScalar(pop);
-    V.piv.position.y = 0.02 + Math.sin(t * 0.0018) * 0.025;
-    let ty = Math.max(0.35, V.h * 0.5), dist = Math.max(4.1, V.h * 3.1) / Math.min(1, V.cam.aspect * 0.95);
-    V.cam.position.set(0, ty + dist * 0.26, dist);
-    V.cam.lookAt(0, ty * 0.92, 0);
+    (w !== V.w || h !== V.hh) && ((V.w = w), (V.hh = h), V.ren.setSize(w, h, !1), (V.cam.aspect = w / h), V.cam.updateProjectionMatrix(), (V.dirty = 2));
+    // v379: ภาพนิ่ง — ไม่หมุนเอง ไม่ลอยขึ้นลง · วาดเฉพาะตอนเปลี่ยนชิ้น หมุนเอง (ลาก/สติ๊กขวา) หรือไฟ RGB วิ่ง · วาดเผื่อภาพโหลดช้าทุกครึ่งวินาที
+    const t = performance.now(); if (!(V.dirty > 0) && t - V.t0 < (ccsBzRgb && V.worn || /^fair:(ring|collar)/.test(V.key ?? "") ? 30 : 500)) return; V.dirty > 0 && V.dirty--; V.t0 = t;
+    V.piv.rotation.y = V.yaw; V.piv.scale.setScalar(1); V.piv.position.y = 0.02;
+    const Z = V.zoom, zm = Z?.[0] ?? 1, ty = Math.max(0.35, V.h * 0.5), side = (box.querySelector(".bzslots")?.offsetWidth ?? 0) * 2.1, dist = Math.max(4.1, V.h * 3.1) / Math.min(1, ((w - side) / h) * (side ? 1.8 : 0.95)) / zm, ly = Z ? V.h * Z[1] : ty * 0.92;
+    V.cam.position.set(0, ly + dist * (Z ? 0.12 : 0.27), dist); V.cam.lookAt(0, ly, 0);
     V.ren.render(V.sc, V.cam);
   }
+  const BZ9_ZOOM = { eyes: [1.28, .58], face: [1.28, .56], head: [1.05, .54], neck: [1.15, .52] };   // ของชิ้นเล็กบนหน้า/คอ ขยับกล้องเข้าใกล้ให้เห็นชัด
   function ccsBzKick() {
-    ccsBzV && !ccsBzV.raf && (ccsBzV.raf = requestAnimationFrame(ccsBzLoop));
+    if (!ccsBzV) return; ccsBzV.dirty = Math.max(ccsBzV.dirty ?? 0, 2); ccsBzV.raf || (ccsBzV.raf = requestAnimationFrame(ccsBzLoop));
   }
   // ---- แปลงหน้าต่างร้านเป็นแบบเต็มจอ ----
   var CCS_BZ_WSTAT = [["🍀", "โชคดี"], ["⚡", "ขาไว"], ["💪", "อึดทน"], ["💖", "เสน่ห์"], ["❄", "ทนร้อน"], ["👃", "จมูกไว"], ["⛏", "ขุดเก่ง"], ["🕵", "นักสืบ"], ["💞", "ความผูกพัน"], ["🧣", "ความอบอุ่น"]];   // v337: เพิ่ม จมูก/ขุด/นักสืบ (เดิมตกไปอยู่แถวรายละเอียด)
   var CCS_BZ_STAT = [["🍖", "อิ่ม"], ["💧", "น้ำ"], ["💪", "พลัง"], ["⚡", "พลัง"], ["♥", "ใจ"], ["❤", "ใจ"], ["💖", "ใจ"], ["EXP", "EXP"], ["🎟", "ตั๋ว"]];
-  function ccsBzWire(root, cfg) {
-    let title = yk.textContent.replace(/\s*🛍\s*$/, ""),
-      links = (cfg.links ?? []).filter(Boolean);
-    js.classList.add("bazaar");
-    js.classList.remove("hasdesc");
-    // ปุ่มลิงก์เดิมของร้าน (ไปหน้าอาหารแมว/ของเล่น/แคตตาล็อก) กลายเป็นแท็บด้านบนแทน
-    links.length && (root.querySelectorAll(".catbtn,.wtabs").forEach((b) => b.remove()), root.querySelectorAll("#catShopBack").forEach((b) => (b.style.display = "none")));   // ปุ่มย้อนกลับที่โค้ดร้านผูกไว้ → ซ่อน (ไม่ลบ)
-    let L = document.createElement("div"), list = document.createElement("div"), tabs = document.createElement("div");
-    L.className = "bzleft";
-    list.className = "bzlist";
-    tabs.className = "bztabs";
-    while (root.firstChild) list.appendChild(root.firstChild);
-    // บรรทัดบอกเงินเดิม (ย้ายไปมุมขวาบนแล้ว) → เอาออก · ถ้ามีข้อความอื่นต่อท้ายคงไว้แค่ข้อความนั้น
-    list.querySelectorAll(":scope > p.note").forEach((p) => {
-      let f = p.firstChild;
-      if (f?.nodeType !== 3 || !/💰\s*[\d,]+|[\d,]+\s*💰\s*$/.test(f.data)) return;
-      f.data = f.data.replace(/^\s*💰\s*[\d,]+\s*(\xB7\s*)?/, "").replace(/\s*(\xB7\s*)?💰\s*[\d,]+\s*$/, "").replace(/\s*\xB7\s*[\d,]+\s*💰\s*$/, "");
-      p.textContent.trim() || p.remove();
-    });
-    let rows = [...list.querySelectorAll(".row")];
-    // แถวสินค้า: ราคาย้ายไปเป็นป้ายฝั่งขวาของการ์ด
-    for (let r of rows) {
-      let sm = r.querySelector("small");
-      sm?.normalize();   // ไอคอน 3D แยกข้อความเป็นหลายท่อน → รวมก่อนตัดราคาออก
-      let tx = ccsBzTxt(sm), m = tx.match(/^\s*(\d[\d,]*)\s*💰/), btn = r.querySelector("button");   // ราคา = ตัวเลขแรกของบรรทัด (ไม่ใช่ "ได้สูงสุด 150💰")
-      r.dataset.bzcat = ccsBzCatOf(r);
-      if (m && !r.querySelector(".bzprice")) {
-        let p = document.createElement("span");
-        p.className = "bzprice";
-        p.innerHTML = `${(+m[1].replace(/,/g, "")).toLocaleString("en-US")}${ccsBzI("coin")}`;
-        btn ? r.insertBefore(p, btn) : r.appendChild(p);
-        r.dataset.bzprice = m[1];
-        let f = sm?.firstChild;
-        f?.nodeType === 3 && /^\s*\d[\d,]*\s*💰/.test(f.data) && (f.data = f.data.replace(/^\s*\d[\d,]*\s*💰\s*(\xB7\s*)?/, ""));
-      }
-      if (!r.querySelector(".ic")) {
-        let ic = document.createElement("span");
-        ic.className = "ic";
-        r.prepend(ic);
-      }
-    }
-    // v337: ปุ่มที่ไม่ได้อยู่ในแถวสินค้า (ลงทะเบียนประกวด · เลือกระดับ Lv · สั่งน้อง ฯลฯ) → เลื่อนเลือกด้วยจอยได้ด้วย (เดิมจอยไปได้แค่แถว)
-    let nav = [...list.querySelectorAll(".row, button")].filter((b) => b.matches(".row") || !b.closest(".row"));
-    nav.forEach((b) => b.matches("button") && b.classList.add("bzfree"));
-    // แท็บ: ลิงก์หน้าของร้าน (ถ้ามี) หรือแบ่งหมวดอัตโนมัติจากสินค้า
-    let mode = links.length ? "link" : "cat",
-      cats = cfg.nocat ? ["*"] : [...new Set(rows.map((r) => r.dataset.bzcat))],
-      items = mode === "link" ? links.map((x) => ({ l: x.l, ic: x.ic, on: !!x.on, go: x.go })) : [];
-    if (mode === "cat") {
-      items.push({ l: "ทั้งหมด", ic: ccsBzT("all"), id: "*" });
-      if (cats.length > 1) for (let [id, l] of CCS_BZ_CAT) cats.includes(id) && items.push({ l, ic: ccsBzT(CCS_BZ_CATPIC[id] ?? "other"), id });
-      if (!items.length) items.push({ l: "ทั้งหมด", ic: ccsBzT("all"), id: "*" });
-      let mem = ccsBzTabMem[title];
-      (items.find((x) => x.id === mem) ?? items[0]).on = !0;
-    }
-    items.length || items.push({ l: "ทั้งหมด", ic: ccsBzT("all"), on: !0 });
-    items.some((x) => x.on) || (items[0].on = !0);
-    tabs.innerHTML = `<span class="bzkey">${kyOne("lb")}</span>${items.map((x, i) => `<div class="bztab${x.on ? " on" : ""}" data-bzt="${i}" title="${x.l}"><span class="bzti">${x.ic}</span><span class="bztl">${x.l.replace(" · ผ้า","<br>ผ้า")}</span></div>`).join("")}<span class="bzkey">${kyOne("rb")}</span>`;
-    items.length <= 1 && (tabs.style.display = "none");   // v337: มีหมวดเดียว → ไม่ต้องโชว์แถบหมวด
-    L.append(tabs, list);
-    // ฝั่งขวา
-    let Rp = document.createElement("div");
-    Rp.className = "bzright";
-    Rp.innerHTML = `<div class="bzname"></div><div class="bzstage"><div class="bzpic"></div><span class="bzdrag">${ccsBzI("rotate")} ลากเพื่อหมุน</span></div><div class="bzinfo"></div><div class="bzdesc"></div>`;
-    let foot = document.createElement("div");
-    foot.className = "bzfoot";
-    foot.innerHTML = `<span class="bzhint">${kyOne("ud")} เลือก · ${kyOne("cat")} เปลี่ยนหมวด</span><div class="bzbtn bzquit">${kyOne("esc")} ปิด</div><div class="bzbtn bzok">${kyOne("ok")} <span class="bzokt">ซื้อ</span></div>`;
-    let wrap = document.createElement("div");
-    wrap.className = "bzwrap";
-    wrap.append(L, Rp);
-    root.append(wrap, foot);
-    let stage = Rp.querySelector(".bzstage"), V = ccsBzView();
-    stage.prepend(V.cv);
-    V.key = null;
-    // ทับเงิน: หัวหน้าต่าง
-    let money = document.createElement("span");
-    money.className = "bzmoney";
-    money.innerHTML = `${ccsBzI("coin")}${ccsMoneyTxt()}`;
-    yk.querySelector(".bzmoney")?.remove();
-    yk.innerHTML = `<span class="bzbag">${ccsBzI("sign")}</span>${title}`;
-    yk.parentElement.querySelector(".bzmoney")?.remove();
-    yk.after(money);
-    ccsIcoDOM(tabs);
-    let cur = null,
-      vis = () => nav.filter((r) => r.offsetParent !== null && !r.disabled),
-      sel = (r, keep) => {
-        if (!r) return;
-        cur = r;
-        nav.forEach((q) => q.classList.toggle("dsel", q === r));
-        let rg = r.matches("button") && r.closest("[data-rgbprev]"),   // v340: ปุ่มไฟ RGB → จอขวาค้างที่กลุ่มไฟนั้น
-          fr = r.matches("button") && !rg, k = rg ? rg.dataset.rgbprev : fr ? "" : r.dataset.dk ?? "",
-          nm = rg ? "💡 " + (rg.dataset.rgbname ?? "") : fr ? (r.dataset.bzn ?? r.querySelector("b,.trch")?.textContent ?? r.textContent).trim().slice(0, 40) : ccsBzTxt(r.querySelector("b")).trim(),
-          sm = fr || rg ? "" : ccsBzTxt(r.querySelector("small")),
-          btn = fr || rg ? r : r.querySelector("button"),
-          desc = fr ? r.dataset.bzd ?? r.title ?? "" : typeof ccsDescOf == "function" ? ccsDescOf(k) : "",
-          cnt = typeof ccsDescCount == "function" && k ? ccsDescCount(k) : "",
-          stats = [],
-          rest = sm;
-        // ค่าพลังของกิน: "+40🍖 +20💪" · ค่าสถานะชุดแต่งตัว: "💪+2 ❄️+1" (ไอคอนนำหน้า)
-        /(🍀|⚡|💪|💖|❄|👃|⛏|🕵|💞|🧣)\uFE0F?\+\d/u.test(rest)
-          ? (rest = rest.replace(/(🍀|⚡|💪|💖|❄|👃|⛏|🕵|💞|🧣)\uFE0F?\s?([+\-]\d+)/gu, (all, ic, v) => (stats.push([v, ic, 1]), "")))
-          : (rest = rest.replace(/[+\-]\d+\s*(🍖|💧|💪|⚡|♥|❤|💖|EXP|🎟)/gu, (all, ic) => (stats.push([all.match(/[+\-]\d+/)[0], ic]), "")));
-        rest = rest.replace(/\(\s*\)/g, "");
-        rest = rest.replace(/(\s*\xB7\s*)+/g, " · ").replace(/^\s*·\s*|\s*·\s*$/g, "").trim();
-        Rp.querySelector(".bzname").textContent = nm;
-        ccsBzAsk(k, (has) => {   // v350: ข้อความขึ้นทันที โมเดลตามมาในเฟรมถัดไป · กดเลื่อนรัว ๆ จะสร้างเฉพาะชิ้นสุดท้าย
-          if (!stage.isConnected) return;
-          stage.classList.toggle("nomodel", !has);
-          Rp.querySelector(".bzpic").innerHTML = has ? "" : r.querySelector(".ic")?.innerHTML ?? "";
-        });
-        let price = r.dataset.bzprice,
-          rowsH = [];
-        price && rowsH.push(`<div><span>${ccsBzI("coin")} ราคา</span><b>${(+price.replace(/,/g, "")).toLocaleString("en-US")} ${ccsBzI("coin")}</b></div>`);
-        stats.length && !stats[0][2] && rowsH.push(`<div><span>${ccsBzI("spark")} ${stats[0][2] ? "ค่าสถานะเมื่อใส่" : "ค่าพลังที่ได้"}</span><b class="bzstats">${stats.map(([v, ic, w]) => `<em>${CCS_BZ_STATPIC[ic] ? ccsBzI(CCS_BZ_STATPIC[ic]) : ic} ${((w ? CCS_BZ_WSTAT : CCS_BZ_STAT).find((s) => s[0] === ic) ?? ["", ""])[1]} ${v}</em>`).join("")}</b></div>`);
-        stats.length && stats[0][2] && typeof ccsFxRows7 == "function" && rowsH.push(ccsFxRows7(Object.fromEntries(stats.map(([v, ic]) => [TC.find((q) => rl[q].ic.replace("\uFE0F", "") === ic), +v]))));   // v377: บอกว่าค่าพลังนี้ใช้ทำอะไรได้จริง
-        k.startsWith("act7:") && (rest = "", 1) && rowsH.push(ccsActInfo7(k.slice(5)));
-        cnt && rowsH.push(`<div><span>${ccsBzI("bag")} มีอยู่</span><b>${cnt.replace(/^🎒\s*/, "")}</b></div>`);
-        /มีแล้ว/.test(sm) && !cnt && rowsH.push(`<div><span>${ccsBzI("bag")} มีอยู่</span><b>✅ มีแล้ว</b></div>`);
-        /มีแล้ว/.test(sm) && (rest = rest.replace(/✅?\s*มีแล้ว\s*(·\s*)?/g, "").replace(/^\s*·\s*|\s*·\s*$/g, "").trim());   // v337: "มีแล้ว" อยู่แถว "มีอยู่" แล้ว ไม่ซ้ำในรายละเอียด
-        { const kc = r.querySelector(".kchs"); kc && rowsH.push(`<div class="bzneed"><span>${ccsBzI("bag")} วัตถุดิบ</span><b>${kc.innerHTML}</b></div>`); }   // v353: เมนูครัว
-        rest && rowsH.push(`<div class="bznote"><span>${ccsBzI("pin")} รายละเอียด</span><b>${rest}</b></div>`);
-        let inf = Rp.querySelector(".bzinfo");
-        inf.innerHTML = rowsH.join("");
-        let ds = Rp.querySelector(".bzdesc");
-        ds.textContent = desc || "";
-        ds.style.display = desc ? "" : "none";
-        ccsIcoDOM(inf);
-        let ok = foot.querySelector(".bzok");
-        ok.classList.toggle("off", !btn || btn.disabled);
-        foot.querySelector(".bzokt").textContent = fr || rg ? r.dataset.bzok ?? "เลือก" : btn ? btn.textContent.trim() || "ซื้อ" : "—";
-        keep || (typeof ccsDescSel != "undefined" && (ccsDescSel[title] = k));
-        ccsBzKick();
-      },
-      selBy = (d) => {
-        let v = vis();
-        if (!v.length) return;
-        let i = v.indexOf(cur);
-        let r = v[i < 0 ? 0 : Math.max(0, Math.min(v.length - 1, i + d))];
-        sel(r);
-        r.scrollIntoView({ block: "nearest" });
-        // กรอบจอยตามแถวที่เลือก
-        let b = r.matches("button") ? r : r.querySelector("button:not([disabled])"), all = eA();
-        if (b && all.includes(b)) {
-          gr = all.indexOf(b);
-          all.forEach((x, h) => x.classList.toggle("padfocus", h === gr));
-        }
-      },
-      filter = (id) => {
-        rows.forEach((r) => (r.style.display = id === "*" || r.dataset.bzcat === id ? "" : "none"));
-        list.querySelectorAll(":scope > :not(.row)").forEach((el) => (el.style.display = id === "*" || !el.matches(".note,.catbtn,p") ? "" : el.matches(".note") ? "" : "none"));
-        list.scrollTop = 0;
-        let v = vis();
-        v.includes(cur) || sel(v[0], !0);
-        document.querySelectorAll("#panel .padfocus").forEach((b) => b.classList.remove("padfocus"));
-        gr >= 0 && ((gr = -1), ccsPadRefocus());
-      },
-      tabGo = (i) => {
-        let x = items[i];
-        if (!x || x.on) return;
-        ke("pop");
-        if (mode === "link") return void x.go?.();
-        items.forEach((y) => (y.on = y === x));
-        tabs.querySelectorAll(".bztab").forEach((t, k) => t.classList.toggle("on", k === i));
-        ccsBzTabMem[title] = x.id;
-        filter(x.id);
-      };
-    tabs.querySelectorAll("[data-bzt]").forEach((t) => t.addEventListener("click", () => tabGo(+t.dataset.bzt)));
-    root.__bzTab = (d) => {
-      let i = items.findIndex((x) => x.on), n = (i + d + items.length) % items.length;
-      items.length > 1 && tabGo(n);
-    };
-    root.__bzMove = selBy;
-    root.__bzRefresh = () => cur && sel(cur, !0);
-    ccsBzPrefetch(rows.map((r) => r.dataset.dk));
-    root.__bzOk = () => {
-      let b = cur?.matches?.("button") ? cur : cur?.querySelector("button");
-      b && !b.disabled ? b.click() : ke("nope");
-    };
-    foot.querySelector(".bzok").addEventListener("click", root.__bzOk);
-    foot.querySelector(".bzquit").addEventListener("click", () => (ke("pop"), qs()));
-    root.__descShow = (el) => {
-      let r = el?.closest?.(".row");
-      r && rows.includes(r) && (sel(r), r.scrollIntoView({ block: "nearest" }));
-    };
-    for (let r of rows) {
-      r.addEventListener("click", (e) => e.target.closest("button") || sel(r));
-      r.addEventListener("pointerenter", (e) => e.pointerType === "mouse" && sel(r));
-      r.addEventListener("focusin", () => sel(r));
-    }
-    // v340: ปุ่มไฟ RGB (แท็บไฟ RGB ในตู้เสื้อผ้า) → กด/ชี้แล้วจอขวาโชว์น้องใส่ชุดไฟกลุ่มนั้น
-    nav.forEach((b) => b.matches("button") && b.closest("[data-rgbprev]") && (b.addEventListener("click", () => sel(b, !0)), b.addEventListener("pointerenter", (e) => e.pointerType === "mouse" && cur !== b && sel(b, !0))));
-    let active = items.find((x) => x.on);
-    mode === "cat" && active?.id && active.id !== "*" ? filter(active.id) : 0;
-    let mem = typeof ccsDescSel != "undefined" ? ccsDescSel[title] : null,
-      v = vis();
-    sel(v.find((r) => r.dataset.dk && r.dataset.dk === mem) ?? v.find((r) => r.matches(".row")) ?? v[0] ?? rows[0], !0);   // v340: เปิดหน้า → เลือกแถวแรก (ไม่ใช่ปุ่ม "ถอดทั้งหมด")
-    cur?.scrollIntoView({ block: "nearest" });
-    ccsBzKick();
-  }
-  // คีย์บอร์ดตอนเปิดร้านเต็มจอ: ↑↓/W S เลือก · Q E เปลี่ยนหมวด · Enter/Space ซื้อ · Esc ปิด
-  addEventListener("keydown", (e) => {
-    if (!js.classList.contains("on") || !js.classList.contains("bazaar") || !Ea.__bzTab) return;
-    if (e.target?.tagName === "INPUT" || e.target?.tagName === "TEXTAREA" || e.target?.tagName === "SELECT") return;
-    let k = e.key, stop = () => (e.preventDefault(), e.stopImmediatePropagation());
-    if (k === "q" || k === "Q") return stop(), Ea.__bzTab(-1);
-    if (k === "e" || k === "E") return stop(), Ea.__bzTab(1);
-    if (k === "ArrowUp" || k === "w" || k === "W") return stop(), Ea.__bzMove(-1);
-    if (k === "ArrowDown" || k === "s" || k === "S") return stop(), Ea.__bzMove(1);
-    if (k === "Enter" || k === " ") return stop(), Ea.__bzOk();
-    if (k === "Escape") return stop(), ke("pop"), qs();
-  }, !0);
+  // v379: ccsBzWire (ช่องไอคอน) + คีย์บอร์ด อยู่ที่ 57oa-ccs-v379-grid.js
   // ลิงก์หน้าของร้านสัตว์เลี้ยง / อาบน้ำตัดขน (หน้าเดิมแยกกัน → รวมเป็นแท็บเดียวกันด้านบน)
   function ccsBzShop(id) {
     return zn.find((s) => s.def.id === id);

@@ -164,17 +164,12 @@
   function ccsW329Tile(k, on, sub) {
     return `<button class="wt w9t${on ? " on" : ""}" data-w9="${k}">${ccsW329Pic(k)}<small>${_n[k].name}</small>${sub ? `<em class="wst">${sub}</em>` : A0(k) ? `<em class="wst">${A0(k)}</em>` : ""}${on ? '<i class="w9on">ใส่อยู่</i>' : ""}</button>`;
   }
-  function ccsW329Wearing() {
-    let o = Ar(), full = ccsIsFull(o.body);
-    let chips = CCS_W329_SLOT.map(([s, l, ic]) => {
-      let k = o[s], inc = s === "head" && !k && full;
-      return `<div class="w9chip${k ? " has" : ""}${inc ? " inc" : ""}" data-w9go="${s === "body" && full ? "set" : s}">
-        <span class="w9ci">${k ? ccsW329Pic(k, "w9img") : inc ? ccsW329Pic(o.body, "w9img") : `<span class="wem dim">${ic}</span>`}</span>
-        <span class="w9cl"><b>${l}</b><small>${k ? _n[k].name : inc ? "รวมในชุด" : "ว่าง"}</small></span>
-        ${k ? `<button class="w9x" data-w9off="${s}" title="ถอด">✕</button>` : ""}</div>`;
-    }).join("");
-    let ring = z.fair?.ring?.on ? `<div class="w9chip has" data-w9go="fair"><span class="w9ci"><img class="w9img" src="${ccsUiPic("fair_ring")}" alt=""></span><span class="w9cl"><b>ห่วงยาง</b><small>ห่วงยาง RGB</small></span><button class="w9x" data-w9ring="1" title="ถอด">✕</button></div>` : "";
-    return `<div class="w9wear"><div class="w9wh"><b>กำลังใส่</b><button class="w9all" data-w9clear="1">ถอดทั้งหมด</button></div><div class="w9chips">${chips}${ring}</div></div>`;
+  // v379: ช่องแต่งตัวรอบตัวน้อง (ซ้าย หมวก/แว่น/หน้า · ขวา ปลอกคอ/ชุด/รองเท้า) กดแล้วไปหมวดนั้น
+  function ccsW329Slots() {
+    const o = Ar(), full = ccsIsFull(o.body), P = { head: "hat", eyes: "glasses", face: "face", neck: "neck", body: "body", feet: "feet" }, N9 = { neck: "ปลอกคอ", body: full ? "ชุด" : "เสื้อ" };
+    const one = ([s, l]) => { const k = o[s], inc = s === "head" && !k && full, on = Kh === s || (s === "body" && full && Kh === "set"); return `<div class="bzsl${k || inc ? "" : " e"}${on ? " on" : ""}" data-w9go="${s === "body" && full ? "set" : s}" title="${k ? _n[k].name : inc ? "หมวกรวมอยู่ในชุด" : "ว่าง"}"><span>${k ? ccsW329Pic(k, "w9img") : inc ? ccsW329Pic(o.body, "w9img") : ccsBzT(P[s])}</span>${inc ? "รวมในชุด" : N9[s] ?? l}</div>`; };
+    const ring = z.fair?.ring?.on ? `<div class="bzsl" data-w9ring="1" title="กดเพื่อถอดห่วงยาง"><span><img class="w9img" src="${ccsUiPic("fair_ring")}" alt=""></span>ห่วงยาง</div>` : "";
+    return `<div class="bzslots l">${CCS_W329_SLOT.slice(0, 3).map(one).join("")}${ring}</div><div class="bzslots r">${CCS_W329_SLOT.slice(3).map(one).join("")}</div>`;
   }
   // v340: ปรับไฟ RGB แยกเป็นแท็บของตัวเอง (เดิมแผงไฟต่อท้ายรายการหมวก/เสื้อ/ปลอกคอ → เลื่อนลงมาแล้วซ้อนกับรายการ
   //   และพอกดเลือกไฟ จอขวาไปโชว์หมวก/เสื้อตัวอื่นแทน) · แต่ละกลุ่มไฟมีแถวพรีวิวของตัวเอง กดปุ่มไฟแล้วจอขวาค้างที่กลุ่มนั้น
@@ -228,8 +223,7 @@
         return `<div class="row${on ? " w9won" : ""}" data-dk="${k === "hat" || k === "collar" ? "wear:fair:" + k : "fair:" + k}"><span class="ic"><img class="shoppic" src="${ccsUiPic("fair_" + k)}" alt=""></span><div><b>${name}</b><small>${on ? "✅ ใส่อยู่ · " : owned ? "" : "ยังไม่มี · "}${desc}</small></div><button data-fair="${k}" ${owned ? "" : "disabled"}>${sub}</button></div>`;
       }).join("")}
       <p class="note">🎟 สะสม ${z.marketTickets ?? 0} ใบ · ของที่ยังไม่มีแลกได้ที่ซุ้มเกมงานวัด 18–24 น. · หมวกปลาทองใส่แทนหมวก ปลอกคอ RGB ใส่แทนปลอกคอ</p>
-      ${has("collar") || has("ring") ? '<p class="note">💡 ปรับเอฟเฟกต์ไฟปลอกคอ/ห่วงยางได้ที่แท็บ "ไฟ RGB"</p>' : ""}
-      ${fairCatalog.filter((c) => has(c[0])).map((c) => `<p class="note">${c[1]}: ${c[3]}</p>`).join("")}`;
+      ${has("collar") || has("ring") ? '<p class="note">💡 ปรับเอฟเฟกต์ไฟปลอกคอ/ห่วงยางได้ที่แท็บ "ไฟ RGB"</p>' : ""}`;
     } else {
       let list = own.filter((k) => _n[k].slot === tab && !(tab === "body" && ccsIsFull(k)));
       html = `<div class="row${o[tab] ? "" : " w9won"}" data-dk="wear:none:${tab}"><span class="ic"><span class="emo">🚫</span></span><div><b>ไม่ใส่</b><small>${o[tab] ? "ถอดของช่องนี้" : "✅ ตอนนี้ว่างอยู่"}</small></div><button data-w9none="1" ${o[tab] ? "" : "disabled"}>ถอด</button></div>${list.map((k) => ccsW329Row(k, o[tab] === k)).join("")}
@@ -238,23 +232,22 @@
 `;
     }
     let st = Object.entries(cb()).filter(([, s]) => s).map(([s, v]) => `${rl[s].ic}${rl[s].n} +${v}`).join(" · ") || "ยังไม่มี", cl = Math.round(z.clean ?? 100);
-    return `${ccsW329Wearing()}
-      <div class="w9body">${html}</div>
-      <p class="note">🎽 พลังจากชุดที่ใส่: ${st}</p>${Object.entries(cb()).filter(([, v]) => v).map(([k, v]) => `<p class="note">${rl[k].ic} ${ccsFx7(k, v)}</p>`).join("")}<p class="note">🫧 ความสะอาด ${cl}%${cl < 60 ? " · ตัวเริ่มเหม็นแล้ว ไปอาบน้ำที่ร้านอาบน้ำตัดขนนะ" : ""}</p>`;
+    return `<div class="w9body">${html}</div>
+      <p class="note">🎽 พลังจากชุดที่ใส่: ${st}</p><p class="note">🫧 ความสะอาด ${cl}%${cl < 60 ? " · ตัวเริ่มเหม็นแล้ว ไปอาบน้ำที่ร้านอาบน้ำตัดขนนะ" : ""}</p>`;
   }
   function ccsW329Open() {
     ccsFairMigrate();
     x1();
     let tabs9 = ccsW329Tabs();
     tabs9.some(([s]) => s === Kh) || (Kh = "head");
-    let ls = Ea.querySelector?.(".bzlist")?.scrollTop ?? 0, same = js.classList.contains("on") && yk.textContent.includes("ตู้เสื้อผ้า");
+    let same = js.classList.contains("on") && yk.textContent.includes("ตู้เสื้อผ้า");
     // v336: แท็บช่องแต่งตัวเป็นแถบหมวดด้านบนของเมนูเต็มจอ (LB/RB · Q/E)
     let pic = { set: "care", head: "hat", eyes: "glasses", face: "face", neck: "neck", body: "body", feet: "feet", act: "mini", fair: null }, rgbPic = ccsW329RgbGroups()[0]?.[4];
-    ccsBzNext = { links: tabs9.map(([s, l]) => { let [ic, ...t] = l.split(" "); return { l: t.join(" "), ic: pic[s] ? ccsBzT(pic[s]) : `<img class="bztimg" src="${s === "rgb" && rgbPic ? rgbPic : ccsUiPic("fair_hat")}" alt="">`, on: s === Kh, go: () => ((Kh = s), ke("pop"), ccsW329Open()) }; }) };
+    const offS = (s) => { delete Ar()[s]; x1(); _t(z); ccsSetCheck(); ke("pop"); ccsW329Open(); };
+    same && bz9New || bz9NewOpen();
+    ccsBzNext = { wear: { slots: ccsW329Slots(), off: offS, clear: () => { const o = Ar(); for (const s in o) delete o[s]; x1(); _t(z); ccsSetCheck(); ke("pop"); ccsW329Open(); } }, links: tabs9.map(([s, l]) => { let [ic, ...t] = l.split(" "); return { l: t.join(" "), ic: pic[s] ? ccsBzT(pic[s]) : `<img class="bztimg" src="${s === "rgb" && rgbPic ? rgbPic : ccsUiPic("fair_hat")}" alt="">`, on: s === Kh, go: () => ((Kh = s), ke("pop"), ccsW329Open()) }; }) };
     Gi("ตู้เสื้อผ้าน้องเชา", ccsW329Body());
     uo = !0;
-    let bl = Ea.querySelector(".bzlist");
-    bl && same && (bl.scrollTop = ls);
     let redo = () => ccsW329Open(), q = (s) => Ea.querySelectorAll(s);
     q("[data-wtab]").forEach((b) => b.addEventListener("click", () => { Kh = b.dataset.wtab; ke("pop"); redo(); let c2 = Ea.closest?.(".pcard"); c2 && (c2.scrollTop = 0); }));
     q("[data-w9]").forEach((b) => b.addEventListener("click", () => { vd(b.dataset.w9, !0); ke("heart"); redo(); }));
@@ -263,7 +256,6 @@
     q("[data-w9ring]").forEach((b) => b.addEventListener("click", (ev) => { ev.stopPropagation(); fairUse("ring", redo); }));
     ccsActBind7(q, redo);
     q("[data-w9go]").forEach((b) => b.addEventListener("click", () => { Kh = b.dataset.w9go; ke("pop"); redo(); }));
-    q("[data-w9clear]").forEach((b) => b.addEventListener("click", () => { let o = Ar(); for (let s in o) delete o[s]; x1(); _t(z); ccsSetCheck(); ke("pop"); redo(); }));
     q("[data-w9set]").forEach((b) => b.addEventListener("click", () => {
       let e = ccsSets.find((x) => x.id === b.dataset.w9set), own = ccsOwnWear(), o = Ar(), got = 0;
       if (!e) return;

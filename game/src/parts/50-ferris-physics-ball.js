@@ -1063,7 +1063,7 @@
         canDown = box && box.scrollTop + box.clientHeight < box.scrollHeight - 4,
         canUp = box && box.scrollTop > 4,
         a = (c) => {
-          if (Ea.__bzTab && C0()) return void Ea.__bzMove(c);   // v335: ร้านเต็มจอ เลื่อนทีละสินค้า (รวมชิ้นที่เงินยังไม่พอ ดูรายละเอียดได้)
+          if (Ea.__bzTab && C0()) return;   // v379: ร้านเต็มจอเดิน 4 ทิศเอง (ด้านล่าง)
           if (!r.length) return;
           let nx = gr + c;
           // สุดปุ่มแล้วแต่ยังมีเนื้อหาข้างล่าง/บน (เช่นแถวที่ปุ่มกดไม่ได้) → เลื่อนหน้าแทนการวนกลับ
@@ -1091,12 +1091,18 @@
       // สติ๊กขวาขึ้น/ลง = เลื่อนหน้าเมนูอิสระ · LB/RB = เลื่อนทีละหน้า
       let ry = t(e.axes[3] ?? 0);
       box && Math.abs(ry) > 0.25 && (box.scrollTop += ry * 14);
-      Ea.__bzTab && C0() && typeof ccsBzV != "undefined" && ccsBzV && Math.abs(t(e.axes[2] ?? 0)) > 0.25 && (ccsBzV.yaw += t(e.axes[2] ?? 0) * 0.06);   // v335: สติ๊กขวาซ้าย-ขวา หมุนโมเดล 3D
+      Ea.__bzTab && C0() && typeof ccsBzV != "undefined" && ccsBzV && Math.abs(t(e.axes[2] ?? 0)) > 0.25 && ((ccsBzV.yaw += t(e.axes[2] ?? 0) * 0.06), (ccsBzV.dirty = 2));   // v335: สติ๊กขวาซ้าย-ขวา หมุนโมเดล 3D
+      if (Ea.__bzTab && C0()) {   // v379: ช่องไอคอน 4 ทิศ (ปุ่มทิศ + สติ๊กซ้าย กดค้างเดินต่อ) · X ถอด · Y เรียง · LT/RT จำนวน/เลื่อนหน้า
+        const dir = n(12) || ly < -0.6 ? "up" : n(13) || ly > 0.6 ? "down" : n(14) || lx < -0.6 ? "left" : n(15) || lx > 0.6 ? "right" : "", q = n(6) ? -1 : n(7) ? 1 : 0, R = ccsPadRep;
+        if (!dir) R.d = ""; else if (R.d !== dir) (R.d = dir), (R.dt = now + 320), Ea.__bzMove(dir); else if (now > R.dt) (R.dt = now + 95), Ea.__bzMove(dir);
+        if (!q) R.q = 0; else if (R.q !== q) (R.q = q), (R.qt = now + 380), Ea.__bzQty(q); else if (now > R.qt) (R.qt = now + 140), Ea.__bzQty(q);
+        C0() && Ea.__bzTab && (n(2) && !R.x && Ea.__bzX(), n(3) && !R.y9 && Ea.__bzY()); R.x = n(2); R.y9 = n(3);
+      }
       Ea.__bzTab && C0() ? (s(5) && Ea.__bzTab(1), s(4) && Ea.__bzTab(-1)) :   // v335: ร้านเต็มจอ LB/RB = เปลี่ยนหมวด
       box && (s(5) && box.scrollBy({ top: box.clientHeight * 0.8, behavior: "smooth" }), s(4) && box.scrollBy({ top: -box.clientHeight * 0.8, behavior: "smooth" }));
       (s(13) && a(1),
         s(12) && a(-1),
-        Ea.__bzTab && C0() ? (s(15) && Ea.__bzTab(1), s(14) && Ea.__bzTab(-1)) : rng ? ((s(15) || lx > 0.6) && nudge(1), (s(14) || lx < -0.6) && nudge(-1)) : (s(15) && a(1), s(14) && a(-1)),
+        Ea.__bzTab && C0() ? (s(15), s(14)) : rng ? ((s(15) || lx > 0.6) && nudge(1), (s(14) || lx < -0.6) && nudge(-1)) : (s(15) && a(1), s(14) && a(-1)),
         s(0) && (Ea.__bzTab && C0() ? Ea.__bzOk() : (()=>{const selected=r[gr];if(selected){selected.click();if(selected.tagName==="SELECT")selected.focus()}else if(r.length)a(1)})()),
         (s(1) || s(9)) && (ccsMoreOpen() && !C0() ? ccsMoreClose() : qs(), (gr = -1), r.forEach((l) => l.classList.remove("padfocus"))),
         s(2),

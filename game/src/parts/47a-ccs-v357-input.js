@@ -5,7 +5,7 @@
     return kyTable.t ??= {
       space: ["Space", "A"], ok: ["Enter", "A"], esc: ["Esc", "B"], act: ["F", "A"], jump: ["Space", "X"], dress: ["", "Y"], cam: ["C", "Y"],
       left: ["←", "◀"], right: ["→", "▶"], up: ["↑", "▲"], down: ["↓", "▼"], lr: ["← →", "◀ ▶"], ud: ["↑ ↓", "▲ ▼"], arrows: ["← → ↑ ↓", "L"],
-      run: ["↑", "RT"], brake: ["↓", "LT"], runT: ["Shift", "RT"], sniff: ["N", "LT"], quest: ["C", "⧉"], bag: ["B", "☰"], cat: ["Q E", "LB RB"], lb: ["Q", "LB"], rb: ["E", "RB"], zoom: ["+ −", "LB RB"], walk: ["W A S D", "L"], look: ["เมาส์ · Q E", "R"], look2: ["← → ↑ ↓ / เมาส์", "L"], aim: ["เมาส์ / ← → ↑ ↓", "L"], hold: ["คลิก / Space", "A"], item: ["1–9 / Z X", "◀ ▶"], itemx: ["กดซ้ำ", "▼"], photo: ["P", ""], poop: ["", "▲"], view: ["V", "R3"],
+      run: ["↑", "RT"], brake: ["↓", "LT"], runT: ["Shift", "RT"], sniff: ["N", "LT"], quest: ["C", "⧉"], bag: ["B", "☰"], cat: ["Q E", "LB RB"], dir: ["← ↑ ↓ →", "▲ ▼ ◀ ▶"], page: ["PgUp PgDn", "LT RT"], sort: ["R", "Y"], off: ["X", "X"], qty: ["− +", "LT RT"], qm: ["−", "LT"], qp: ["+", "RT"], rot: ["ลากเมาส์", "R"], lb: ["Q", "LB"], rb: ["E", "RB"], zoom: ["+ −", "LB RB"], walk: ["W A S D", "L"], look: ["เมาส์ · Q E", "R"], look2: ["← → ↑ ↓ / เมาส์", "L"], aim: ["เมาส์ / ← → ↑ ↓", "L"], hold: ["คลิก / Space", "A"], item: ["1–9 / Z X", "◀ ▶"], itemx: ["กดซ้ำ", "▼"], photo: ["P", ""], poop: ["", "▲"], view: ["V", "R3"],
       a: ["A", "A"], x: ["X", "X"], y: ["Y", "Y"], pkhi: ["Q W E", "↖ ▲ ↗"], pklo: ["A S D", "◀ ▼ ▶"],
     };
   }

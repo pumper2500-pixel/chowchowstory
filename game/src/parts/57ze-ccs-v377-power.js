@@ -92,7 +92,7 @@
   function ccsWear7(o) { const c = Ar(); for (const s in c) delete c[s]; Object.assign(c, o); ccsPwC7.t = -1e9; x1(); _t(z); ccsSetCheck(); }
   function ccsActTab7() {
     const cur = Ar(), sig = (o) => ["head", "eyes", "face", "neck", "body", "feet"].map((s) => o[s] ?? "").join("|"), back = z.wearPrev7;
-    return `<p class="note">แต่ละกิจกรรมใช้ค่าพลังไม่เหมือนกัน กด "จัดชุดให้" แล้วน้องจะใส่ของที่มีอยู่ซึ่งช่วยกิจกรรมนั้นได้มากที่สุด</p>${back ? `<div class="row" data-dk="act7:back"><span class="ic"><span class="emo">↩️</span></span><div><b>ใส่ชุดเดิมกลับ</b><small>ชุดที่ใส่ก่อนกดจัดชุด</small></div><button data-act7="back">ใส่คืน</button></div>` : ""}` + Object.entries(CCS_ACT7).map(([id, a]) => {
+    return `<p class="note">กด "จัดชุดให้" น้องจะใส่ของที่มีอยู่ซึ่งช่วยกิจกรรมนั้นได้มากที่สุด</p>${back ? `<div class="row" data-dk="act7:back"><span class="ic"><span class="emo">↩️</span></span><div><b>ใส่ชุดเดิมกลับ</b><small>ชุดที่ใส่ก่อนกดจัดชุด</small></div><button data-act7="back">ใส่คืน</button></div>` : ""}` + Object.entries(CCS_ACT7).map(([id, a]) => {
       const b = ccsBest7(id), on = sig(b.out) === sig(cur), now = a.s.map(([k, f]) => { const v = ccsPw7(k); return `${rl[k].ic} ${rl[k].n} +${v}`; }).join(" · ");
       return `<div class="row${on ? " w9won" : ""}" data-dk="act7:${id}"><span class="ic"><span class="emo">${a.ic}</span></span><div><b>${a.n}</b><small>${on ? "✅ ใส่ชุดนี้อยู่ · " : ""}ตอนนี้ ${now}</small></div><button data-act7="${id}" ${on || !b.pt ? "disabled" : ""}>${on ? "ใส่อยู่" : b.pt ? "จัดชุดให้" : "ยังไม่มีของ"}</button></div>`;
     }).join("");

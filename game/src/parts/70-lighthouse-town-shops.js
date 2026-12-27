@@ -1987,6 +1987,7 @@
   const toastQ348=[];
   let toastNow348=null;
   function De(i, e = 2600) {
+    if(ccsMulti79)return;
     const text=String(i);
     if(e<=1000){   // นับถอยหลัง/สั้นพิเศษ: แทนที่ข้อความปัจจุบันทันที ไม่เข้าคิว
       if(toastNow348){
@@ -2216,6 +2217,7 @@
     popsNow348.push({el:s,x:p.x,y:p.y,w:s.offsetWidth,h:s.offsetHeight,text:p.text,end:performance.now()+p.ms});
   }
   function rt(i, e, t = "") {
+    if(ccsMulti79)return;
     if(t==="zz")return think346("😴");
     if(Le[0]&&Math.hypot(e.x-Le[0].pos.x,e.z-Le[0].pos.z)<.06){
       const reaction={"😋 อร่อย!":"😋","🥤 ชื่นใจ!":"😌","🐾 สนุกจัง!":"😆","🐾 งับได้!":"😁","💕":"💕"}[i];

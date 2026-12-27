@@ -41,6 +41,7 @@
   }
   // รูปของลอยเข้าปุ่มเมนู (เป้อยู่ในเมนู ☰) ให้เห็นว่าของไปไหน
   function ccsPackFly(k) {
+    if (ccsMulti79) return;
     try {
       let to = document.getElementById("moreBtn")?.getBoundingClientRect(), src = ccsShopPic(k);
       if (!to || !src) return;

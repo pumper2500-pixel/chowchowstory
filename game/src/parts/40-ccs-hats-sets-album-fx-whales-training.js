@@ -221,8 +221,8 @@
     { id: "gamer", ic: "🎮", n: "ชุดเกมเมอร์ RGB", need: ["cc:Hat_RGB_Gamer", "dw:rgb_gamer"], st: { det: 2, charm: 2 }, d: "ไฟ RGB หมวก หูฟัง และเสื้อซิงก์เป็นเอฟเฟกต์เดียวกันทั้งชุด" },
     { id: "sleuth", ic: "🔎", n: "ชุดนักสืบ", need: ["cc:Hat_27", "dw:col_sniff", "dw:folk_flannel", "dw:kick_work"], st: { det: 3, nose: 3 }, d: "รางวัลคดีและของที่ขุดได้ดีขึ้น (พลังนักสืบ/จมูก +3)" },
   ];
-  function ccsSetHas(i) {
-    let o = Ar(), e = Object.values(o);
+  function ccsSetHas(i, o = Ar()) {
+    let e = Object.values(o);
     typeof CCS_FULL_HEAD329 != "undefined" && !o.head && CCS_FULL_HEAD329[o.body] && e.push(CCS_FULL_HEAD329[o.body]);   // v329: หมวกในตัวของชุดเต็มตัวนับเป็นหมวกเซ็ต
     return i.need.filter((t) => (Array.isArray(t) ? t.some((n) => e.includes(n)) : e.includes(t))).length;
   }
@@ -1270,7 +1270,7 @@ varying float vJz, vJx;
       <div class="trcards">${ccsStatDef.map(([n, , o, d]) => { let v = ccsSt(n); return `<button class="trcard${ccsTRSkill === n ? " on" : ""}" data-trsk="${n}" title="${d}" data-bzn="ทักษะ${o} · ${v.toFixed(1)}/100" data-bzok="ดูคอร์ส${o}"><span class="trch"><img src="ui/tr_${{ bal: "balance" }[n] ?? n}.webp" alt="">${o}</span><span class="trcv"><b>${v.toFixed(1)}</b> / 100</span><span class="trbar"><i style="width:${Math.max(1.5, v)}%"></i></span><small>${CCS_TR_SKDESC[n] ?? ""}</small></button>`; }).join("")}</div>
       <p class="trnote">ฝึกได้คอร์สละ 3 ครั้งต่อวัน · ได้ ${ccsTRStars(1, "s")} +1.5 · ${ccsTRStars(2, "s")} +3 · ${ccsTRStars(3, "s")} +5 (ยิ่งสูงยิ่งขึ้นช้า) · ค่าฝึก ×${LD.mul} · พลังที่ได้ ×${LD.gain}</p>
       <div class="trsec"><b>คอร์ส${ccsTRSkill === "*" ? "ทั้งหมด" : ""}</b><small>${nCrs} คอร์ส</small><div class="trlv">${ccsTRLvDef.map((d, u) => `<button data-trlv="${u}" class="${u === L ? "on" : ""}" data-bzn="ระดับ${d.n} (${u + 1} ดาว)" data-bzok="เลือกระดับนี้" data-bzd="ค่าฝึก ×${d.mul} · พลังที่ได้ ×${d.gain} · ต้องได้ 2 ดาวในระดับก่อนหน้าก่อนปลดล็อกคอร์ส">${ccsTRStars(u + 1)}<span>${d.n}</span></button>`).join("")}</div></div>`;
-    ccsBzNext = {};   // v336: สนามฝึกเป็นเมนูเต็มจอ
+    ccsBzNext = { list: 1 };   // v336: สนามฝึกเป็นเมนูเต็มจอ
     (Gi(
       "ครูฝึกพี่ต้น · เลือกคอร์สฝึก",
       `${head}${e}`,

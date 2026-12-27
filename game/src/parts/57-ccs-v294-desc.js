@@ -507,7 +507,7 @@
     if (typeof Pr != "undefined") for (let c of Pr) c?.rig?.poseMesh && ccsPoseDepth(c.rig.poseMesh);
   }
   // ---- v297: ซื้อของกิน → หน้าต่างเลือก "กินเลย / เก็บเข้าเป้" (ปุ่มเดียวต่อแถว ใช้จอยง่าย) ----
-  function ccsBuyAsk(w, done, back) {
+  function ccsBuyAsk(w, done, back, n = 1) {
     let m = w.label.match(/^(.*?)\s*((?:\p{Extended_Pictographic}|‍|️)+)\s*(?:\((.*)\))?\s*$/u),
       nm = m ? m[1] : w.label,
       tag = m?.[3] ?? "",
@@ -516,9 +516,9 @@
       cnt = ccsDescCount(w.key),
       ck = typeof ccsRecipesUsing == "function" ? ccsRecipesUsing(w.key) : "";
     Gi(
-      "🛒 ซื้อ" + nm,
-      `<div class="askbuy"><div class="abpic">${ic}</div><b>${nm}</b><small>${w.price} 💰${tag ? " · " + tag : ""}</small><p>${ccsDescOf(w.key)}</p>${ck ? `<small class="ckuse"><img class='ckic' src='ui/ck_tomatoegg.webp' alt=''> ใช้ทำ: ${ck}</small>` : ""}${cnt ? `<small class="abcnt">${cnt}</small>` : ""}</div>` +
-        `<div class="askbtns"><button data-abhow="eat">🍽️ กินเลย</button><button class="pk" data-abhow="pack">🎒 เก็บเข้าเป้</button><button class="ghost" data-abback="1">↩️ กลับ</button></div>`,
+      "🛒 ซื้อ" + nm + (n > 1 ? " ×" + n : ""),
+      `<div class="askbuy"><div class="abpic">${ic}</div><b>${nm}</b><small>${n > 1 ? `${n} ชิ้น รวม ${w.price * n}` : w.price} 💰${tag ? " · " + tag : ""}</small><p>${ccsDescOf(w.key)}</p>${ck ? `<small class="ckuse"><img class='ckic' src='ui/ck_tomatoegg.webp' alt=''> ใช้ทำ: ${ck}</small>` : ""}${cnt ? `<small class="abcnt">${cnt}</small>` : ""}</div>` +
+        `<div class="askbtns"><button data-abhow="eat">🍽️ กินเลย${n > 1 ? ` 1 เก็บ ${n - 1}` : ""}</button><button class="pk" data-abhow="pack">🎒 เก็บเข้าเป้${n > 1 ? "ทั้งหมด" : ""}</button><button class="ghost" data-abback="1">↩️ กลับ</button></div>`,
     );
     document.querySelectorAll("[data-abhow]").forEach((b) => b.addEventListener("click", () => done(b.dataset.abhow)));
     document.querySelector("[data-abback]")?.addEventListener("click", () => (ke("pop"), back()));
@@ -529,6 +529,7 @@
     let t = yk.textContent, same = t === ccsPadTitle;
     !same && gr >= 0 && (ccsPadMem[ccsPadTitle] = gr);   // จำปุ่มที่เลือกไว้ของหน้าต่างเดิม (กลับมาแล้วอยู่ที่เดิม)
     ccsPadTitle = t;
+    if (Ea.__bzTab) return void (gr >= 0 && (gr = 0));   // v379: ร้านเต็มจอมีกรอบเลือกของตัวเอง
     if (gr < 0 || !js.classList.contains("on")) return;
     let r = eA();
     if (!r.length) return void (gr = -1);
