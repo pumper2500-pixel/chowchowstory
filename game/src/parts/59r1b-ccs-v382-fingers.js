@@ -24,7 +24,7 @@
     const m = E.m = new mc(g, E.bd.material); m.name = "handsHD"; m.bind(E.bd.skeleton, E.bd.bindMatrix); m.castShadow = m.receiveShadow = !0; m.frustumCulled = !1; Object.assign(m.userData, E.bd.userData, { noMerge: !0 }); E.bd.parent.add(m); m.position.copy(E.bd.position); m.quaternion.copy(E.bd.quaternion); m.scale.copy(E.bd.scale); E.r = r;
   }
   function hdTick(dt) {
-    if ((HDH.t -= dt) > 0) return; HDH.t = .18; let mk = 0; const c = Lt.position, v = HDH.v ??= new H(); for (const E of HDH.L) { if (E.no) continue; const R0 = E.rig.root; if (!R0.visible || !R0.parent) continue; R0.getWorldPosition(v); const q = Math.hypot(v.x - c.x, v.y - c.y, v.z - c.z), on = q < (E.on ? 10.5 : 9.5) ? 1 : 0; if (on && !E.m) { if (mk || !HDH.g && !ccsIdle78(120) && q > 5) continue; mk = 1; ccsSafe(hdMake, E); } if (on !== E.on && E.m) { E.on = on; E.m.visible = !!on; if (on) { E.g0 = E.bd.geometry; E.r = hdBody(E.bd) ?? E.r; } E.bd.geometry = on ? E.r.g : E.g0; } }
+    if ((HDH.t -= dt) > 0) return; HDH.t = .18; let mk = 0; const c = Lt.position, v = HDH.v ??= new H(); for (const E of HDH.L) { if (E.no) continue; const R0 = E.rig.root; if (!R0.visible || !R0.parent) continue; R0.getWorldPosition(v); const q = Math.hypot(v.x - c.x, v.y - c.y, v.z - c.z), on = q < (E.on ? 14 : 13) ? 1 : 0; if (on && !E.m) { if (mk || !HDH.g && !ccsIdle78(120) && q > 5) continue; mk = 1; ccsSafe(hdMake, E); } if (on !== E.on && E.m) { E.on = on; E.m.visible = !!on; if (on) { E.g0 = E.bd.geometry; E.r = hdBody(E.bd) ?? E.r; } E.bd.geometry = on ? E.r.g : E.g0; } }
   }
   // ท่ากำตามขนาดของ: r = รัศมีของที่จับ (เมตร) · รูปแบบ: กำรอบด้าม / โอบแก้ว / แบมือรอง / นิ้วชี้จิ้ม / หนีบปลายนิ้ว
   function hdGrip(q) {
