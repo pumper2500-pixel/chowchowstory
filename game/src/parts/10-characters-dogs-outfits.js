@@ -7207,6 +7207,7 @@ function L7(i, e, t) {
   }
   var ze = (i) => !!vp[i];
   function je(i, e) {
+    typeof ikPlush == "function" && ikPlush(i);   // v379: ตุ๊กตาที่ปั้นใหม่ตามไอคอน
     let t = vp[i],
       n = new J();
     if (!t) return n;

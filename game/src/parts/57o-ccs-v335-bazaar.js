@@ -215,7 +215,7 @@
     sc.add(rim);
     // ฐานวางกลม + เงานุ่ม
     let base = new J(),
-      disc = new R(new re(1.05, 1.12, 0.12, 48), new X({ color: 0xf3dfb8, roughness: 0.75 })),
+      disc = new R(new re(1.05, 1.12, 0.12, 48), new X({ color: 0xf8ead0, roughness: 0.75 })),
       rimM = new R(new vt(1.085, 0.03, 8, 64), new X({ color: 0xc89a5c, roughness: 0.5, metalness: 0.2 }));
     disc.position.y = -0.06;
     rimM.rotation.x = Math.PI / 2;

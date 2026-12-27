@@ -418,7 +418,7 @@
       let o = je(n, s);
       return ((o.visible = !1), o.traverse((q) => q.isMesh && ((q.castShadow = !1), (q.userData.noOcc = !0))), (o.userData.noCull = !0), K.add(o), o);
     };
-    ((ccsV280.umb = mk("k_umbrella", 1.5)), (ccsV280.ring = ccsSwimTube()), (ccsV280.surf = new J()));
+    ((ccsV280.umb = ccsUmb379()), (ccsV280.ring = ccsSwimTube()), (ccsV280.surf = new J()));
     surfDeck343(ccsV280.surf);
   }
   function ccsV280Pack() {

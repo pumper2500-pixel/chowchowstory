@@ -375,7 +375,7 @@
   var RING_W = [.02, .045, .08, .12, .155, .16, .155, .12, .08, .045, .02];
   function fairRingDemo() {
     const P = fairRingParts(), g = new J(), m = new R(P.geo, P.mat);
-    m.add(P.extra.clone()); g.add(m);
+    m.add(P.extra.clone()); g.add(m); { const L = []; m.traverse((o) => o.isShaderMaterial || o.material?.isShaderMaterial ? L.push(o) : 0); L.forEach((o) => o.removeFromParent()); }   // v379: รัศมีแสงแบบบวกสีใช้บนจอใสของเมนูไม่ได้ (ขึ้นเป็นแผ่นดำ)
     // v364: จอพรีวิว/รูปในเมนูต้องมีไฟด้วย (เดิมคำนวณไฟเฉพาะตอนห่วงอยู่ในทะเล พรีวิวเลยดำ)
     const tick = () => { const t = performance.now(); if (t - (P.tk ?? 0) > 15) { P.tk = t; fairRingFx(P, t / 1e3); P.lit.value = 1.35; } };
     tick(); m.onBeforeRender = tick; return g;
