@@ -945,10 +945,10 @@ float chowFoldH(vec3 p, vec3 n3, vec3 eL, vec3 eR, out float cr, out vec2 ex){
     float dx = d.x+.002, yU = mix(-.007+17.*dx*dx, .010-3.*dx*dx-.10*dx, uChowT.w), w = 1.-smoothstep(.024,.036,abs(dx)); 
     ex.x += fz*w*(1.-uChowT.w)*exp(-pow((d.y-yU)/.0062,2.)); cr += fz*.05*w*exp(-pow((d.y-yU+.004)/.012,2.)); h -= fz*.004*w*exp(-pow((d.y-yU)/.008,2.));
     vec2 f = d/vec2(.062,.040); ex.y = max(ex.y, fz*(1.-smoothstep(.62,1.,length(f))));
-    if (uChowU.x > 0.) { vec2 k = (d-vec2(-.030,.040))/vec2(.0235,.030); float kr = length(k); h += uChowU.x*ff*.015*(1.-smoothstep(.35,1.10,kr)); float kg = exp(-pow((kr-1.08)/.17,2.))*(1.-smoothstep(.3,.9,k.y)); h -= uChowU.x*ff*.004*kg; cr += uChowU.x*ff*.55*kg; }
+    if (uChowU.x > 0.) { vec2 k = (d-vec2(-.030,.040))/vec2(.0235,.030); float kr = length(k); h += uChowU.x*ff*.011*(1.-smoothstep(.05,1.45,kr)); float kg = exp(-pow((kr-1.08)/.17,2.))*(1.-smoothstep(.3,.9,k.y)); h -= uChowU.x*ff*.0006*kg; cr += uChowU.x*ff*.07*kg; }
     if (uChowU.z > 0.) { vec2 k = (d-vec2(.018,.052))/vec2(.088,.046); float kr = length(k); h += uChowU.z*ff*.021*(1.-smoothstep(.15,1.15,kr));
-      float s = d.x*d.x*(d.x > 0. ? 3.4 : 1.2), y1 = d.y-.100+s, y2 = d.y-.148+s*1.15, wb = smoothstep(-.062,-.045,d.x)*(1.-smoothstep(.095,.14,d.x)); float b1 = exp(-pow(y1/.0075,2.))*wb, b2 = .75*exp(-pow(y2/.0075,2.))*wb; h -= uChowU.z*ff*.006*(b1+b2); h += uChowU.z*ff*.006*exp(-pow((y1-.022)/.016,2.))*wb; cr += uChowU.z*ff*.42*(b1+b2);
-      float lo = exp(-pow((d.y-.012+.9*d.x*step(0.,d.x)*.35)/.0085,2.))*smoothstep(-.055,-.035,d.x)*(1.-smoothstep(.085,.13,d.x)); h -= uChowU.z*ff*.005*lo; cr += uChowU.z*ff*.50*lo; } }
+      float s = d.x*d.x*(d.x > 0. ? 3.4 : 1.2), y1 = d.y-.100+s, y2 = d.y-.148+s*1.15, wb = smoothstep(-.062,-.045,d.x)*(1.-smoothstep(.095,.14,d.x)); float b1 = exp(-pow(y1/.0075,2.))*wb, b2 = .75*exp(-pow(y2/.0075,2.))*wb; h -= uChowU.z*ff*.0007*(b1+b2); cr += uChowU.z*ff*.05*(b1+b2);
+      float lo = exp(-pow((d.y-.012+.9*d.x*step(0.,d.x)*.35)/.0085,2.))*smoothstep(-.055,-.035,d.x)*(1.-smoothstep(.085,.13,d.x)); h -= uChowU.z*ff*.0008*lo; cr += uChowU.z*ff*.10*lo; } }
   if (uChowU.z > 0.) { float yv = p.y-(eL.y+eR.y)*.5, c0 = exp(-pow(q.x/.0125,2.))*smoothstep(-.02,.02,yv)*(1.-smoothstep(.14,.20,yv)); h -= uChowU.z*ff*.012*c0; cr += uChowU.z*ff*.36*c0; }
   return h; }
 //<F1>
@@ -1511,10 +1511,10 @@ float chowFoldH(vec3 p, vec3 n3, vec3 eL, vec3 eR, out float cr, out vec2 ex){
     float dx = d.x+.002, yU = mix(-.007+17.*dx*dx, .010-3.*dx*dx-.10*dx, uChowT.w), w = 1.-smoothstep(.024,.036,abs(dx)); 
     ex.x += fz*w*(1.-uChowT.w)*exp(-pow((d.y-yU)/.0062,2.)); cr += fz*.05*w*exp(-pow((d.y-yU+.004)/.012,2.)); h -= fz*.004*w*exp(-pow((d.y-yU)/.008,2.));
     vec2 f = d/vec2(.062,.040); ex.y = max(ex.y, fz*(1.-smoothstep(.62,1.,length(f))));
-    if (uChowU.x > 0.) { vec2 k = (d-vec2(-.030,.040))/vec2(.0235,.030); float kr = length(k); h += uChowU.x*ff*.015*(1.-smoothstep(.35,1.10,kr)); float kg = exp(-pow((kr-1.08)/.17,2.))*(1.-smoothstep(.3,.9,k.y)); h -= uChowU.x*ff*.004*kg; cr += uChowU.x*ff*.55*kg; }
+    if (uChowU.x > 0.) { vec2 k = (d-vec2(-.030,.040))/vec2(.0235,.030); float kr = length(k); h += uChowU.x*ff*.011*(1.-smoothstep(.05,1.45,kr)); float kg = exp(-pow((kr-1.08)/.17,2.))*(1.-smoothstep(.3,.9,k.y)); h -= uChowU.x*ff*.0006*kg; cr += uChowU.x*ff*.07*kg; }
     if (uChowU.z > 0.) { vec2 k = (d-vec2(.018,.052))/vec2(.088,.046); float kr = length(k); h += uChowU.z*ff*.021*(1.-smoothstep(.15,1.15,kr));
-      float s = d.x*d.x*(d.x > 0. ? 3.4 : 1.2), y1 = d.y-.100+s, y2 = d.y-.148+s*1.15, wb = smoothstep(-.062,-.045,d.x)*(1.-smoothstep(.095,.14,d.x)); float b1 = exp(-pow(y1/.0075,2.))*wb, b2 = .75*exp(-pow(y2/.0075,2.))*wb; h -= uChowU.z*ff*.006*(b1+b2); h += uChowU.z*ff*.006*exp(-pow((y1-.022)/.016,2.))*wb; cr += uChowU.z*ff*.42*(b1+b2);
-      float lo = exp(-pow((d.y-.012+.9*d.x*step(0.,d.x)*.35)/.0085,2.))*smoothstep(-.055,-.035,d.x)*(1.-smoothstep(.085,.13,d.x)); h -= uChowU.z*ff*.005*lo; cr += uChowU.z*ff*.50*lo; } }
+      float s = d.x*d.x*(d.x > 0. ? 3.4 : 1.2), y1 = d.y-.100+s, y2 = d.y-.148+s*1.15, wb = smoothstep(-.062,-.045,d.x)*(1.-smoothstep(.095,.14,d.x)); float b1 = exp(-pow(y1/.0075,2.))*wb, b2 = .75*exp(-pow(y2/.0075,2.))*wb; h -= uChowU.z*ff*.0007*(b1+b2); cr += uChowU.z*ff*.05*(b1+b2);
+      float lo = exp(-pow((d.y-.012+.9*d.x*step(0.,d.x)*.35)/.0085,2.))*smoothstep(-.055,-.035,d.x)*(1.-smoothstep(.085,.13,d.x)); h -= uChowU.z*ff*.0008*lo; cr += uChowU.z*ff*.10*lo; } }
   if (uChowU.z > 0.) { float yv = p.y-(eL.y+eR.y)*.5, c0 = exp(-pow(q.x/.0125,2.))*smoothstep(-.02,.02,yv)*(1.-smoothstep(.14,.20,yv)); h -= uChowU.z*ff*.012*c0; cr += uChowU.z*ff*.36*c0; }
   return h; }
 //<F1>
@@ -1857,7 +1857,7 @@ vec3 ccsFoldN(vec3 n, vec4 f) { float c = cos(f.x), s = sin(f.x); return vec3(n.
           * (1.0 - smoothstep(uNoseY - 0.16 * uH, uNoseY - 0.1 * uH, position.y)) * smoothstep(uNoseY - 0.62 * uH, uNoseY - 0.45 * uH, position.y)
           * (1.0 - smoothstep(0.2 * uH, 0.34 * uH, abs(position.x - uHX)));
 //<N0>
-        if (uChowT.w > 0.) { vec3 m9 = position-uNose3; float r9 = length(vec2(m9.x, m9.y+.066*uChowT.y)/(vec2(.172,.142)*uChowT.xy)); wr = max(wr, .92*smoothstep(1.03,1.22,r9)*smoothstep(.075,.12,abs(m9.x))*(1.-smoothstep(.24,.32,abs(m9.x)))*(1.-smoothstep(-.075,-.030,m9.y))*smoothstep(-.32,-.26,m9.z)); }   // แก้มรอบปากกระบอกเล็กเรียบ ไม่เห็นรอยพับปากเดิม
+        if (uChowT.w > 0.) { vec3 m9 = position-uNose3; float r9 = length(vec2(m9.x, m9.y+.066*uChowT.y)/(vec2(.172,.142)*uChowT.xy)); wr = max(wr, .92*smoothstep(1.03,1.22,r9)*smoothstep(.075,.12,abs(m9.x))*(1.-smoothstep(.24,.32,abs(m9.x)))*(1.-smoothstep(-.075,-.030,m9.y))*smoothstep(-.32,-.26,m9.z)); wr = max(wr, .85*max(0.,uChowU.z-.25)*1.33*smoothstep(1.00,1.12,r9)*smoothstep(.085,.125,abs(m9.x))*(1.-smoothstep(.25,.33,abs(m9.x)))*(1.-smoothstep(.045,.090,m9.y))*smoothstep(-.12,-.06,m9.y)*smoothstep(-.34,-.28,m9.z)); }   // แก้มรอบปากกระบอกเล็กเรียบ ไม่เห็นรอยพับปากเดิม
 //<N1>
         if (wr > 0.0) {
           vec3 nb = dot(ccsNO, ccsNO) > 0.5 ? ccsNO : objectNormal;
