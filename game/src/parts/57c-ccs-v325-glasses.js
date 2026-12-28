@@ -83,7 +83,7 @@
       ww = w * (st === "wrap" ? 1.14 : 1),
       h = w * asp,
       off = Math.max(0.012 * sc, (2 * (ww + rim) + 0.024 * sc - dx) / 2),   // ตาชิดกัน → ขยับเลนส์ออกนอก ให้มีที่สำหรับสะพานจมูก
-      zf = Math.max(Math.max(A.z, B.z) + 0.088 * sc + .6 * Math.max(0, (i.uni?.uChowShape ?? i.ud?.uChowShape)?.value?.w ?? 0) + .024 * ((i.uni?.uChowFold ?? i.ud?.uChowFold)?.value ?? 0), gz != null ? gz + 0.03 * sc : -9),   // หน้าเลนส์อยู่หน้าผิวหน้า/ขนจริง
+      zf = Math.max(Math.max(A.z, B.z) + 0.088 * sc + .6 * Math.max(0, (i.uni?.uChowShape ?? i.ud?.uChowShape)?.value?.w ?? 0) + .020 * ((i.uni?.uChowFold ?? i.ud?.uChowFold)?.value ?? 0), gz != null ? gz + 0.03 * sc : -9),   // หน้าเลนส์อยู่หน้าผิวหน้า/ขนจริง
       wrapA = st === "wrap" ? 0.34 : st === "mono" ? 0.08 : 0.16,
       fmat = new Kn({ color: D.f, roughness: D.fr, metalness: D.fm, clearcoat: 1, clearcoatRoughness: .06 }), gl9 = new X({ color: 0xffffff, transparent: !0, opacity: .30, roughness: .1, depthWrite: !1, side: Ke }),
       lmat = D.l != null ? new X({ color: D.l, roughness: 0.05, metalness: 0.3, transparent: !0, opacity: D.o, side: Ke, depthWrite: D.o > 0.85, vertexColors: !0 }) : null,
