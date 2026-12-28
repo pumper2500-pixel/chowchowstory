@@ -62,7 +62,7 @@
     return L;
   }
   function phoTick(t, dt) {
-    const d = Le[0]; if (!d || !j.started) return; for (const r of [...PHO.on]) { const P = r.pho, n = P.E.n; if (n) n.wait = Math.max(n.wait ?? 0, P.tot - P.t + .3); if (Se || !r.root.visible || !r.root.parent || (r.umb?.k ?? 0) > .06 || P.E.S && P.E.S.rig !== r || performance.now() - (P.at0 ??= performance.now()) > 2e5) phoStop(r); }
+    const d = Le[0]; if (!d || !j.started) return; for (const r of [...PHO.on]) { const P = r.pho, n = P.E.n; if (n) n.wait = Math.max(n.wait ?? 0, P.tot - P.t + .3); if (Se || !r.root.visible || !r.root.parent || (r.umb?.k ?? 0) > .06 || P.E.S && P.E.S.rig !== r || performance.now() - (P.at0 ??= performance.now()) > 14e3) phoStop(r); }
     if (Se || ccsArc || (PHO.t -= dt) > 0) return; PHO.t = .8 + Math.random() * .7; const Q = phoScene(), c = Lt.position, now = performance.now(), hot = Q.some((q) => q.k === "wear" || q.k === "sky"), C = []; if (PHO.on.length >= (hot ? 4 : 3)) return;
     const ok = (r) => r?.root?.visible && r.root.parent && !r.pho && !r.quad && !r.sit?.on && !r.ccsHeld && !((r.umb?.k ?? 0) > .05) && (PHO.cd.get(r) ?? 0) < now && r.root.position.distanceTo(c) < 30;
     for (const n of wi.concat(Nn)) { if (n.rsIn || n.boardwalk || n.beachVisit || n.foodTrip || n.fadeOut !== void 0 || n.yieldT || n.sitT > 0 || n.seat !== void 0 || n.leave || n.shop && n.shop.stage !== "go" || Math.abs(n.pos.z) < vn + .7 || !ok(n.rig)) continue; C.push({ rig: n.rig, n }); }
