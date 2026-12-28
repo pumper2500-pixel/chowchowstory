@@ -949,7 +949,7 @@ float chowFoldH(vec3 p, vec3 n3, vec3 eL, vec3 eR, out float cr, out vec2 ex){
     if (uChowU.z > 0.) { vec2 k = (d-vec2(.018,.052))/vec2(.088,.046); float kr = length(k); h += uChowU.z*ff*.021*(1.-smoothstep(.15,1.15,kr));
       float s = d.x*d.x*(d.x > 0. ? 3.4 : 1.2), y1 = d.y-.100+s, y2 = d.y-.148+s*1.15, wb = smoothstep(-.062,-.045,d.x)*(1.-smoothstep(.095,.14,d.x)); float b1 = exp(-pow(y1/.0075,2.))*wb, b2 = .75*exp(-pow(y2/.0075,2.))*wb; h -= uChowU.z*ff*.0007*(b1+b2); cr += uChowU.z*ff*.05*(b1+b2);
       float lo = exp(-pow((d.y-.012+.9*d.x*step(0.,d.x)*.35)/.0085,2.))*smoothstep(-.055,-.035,d.x)*(1.-smoothstep(.085,.13,d.x)); h -= uChowU.z*ff*.0008*lo; cr += uChowU.z*ff*.10*lo; } }
-  if (uChowU.z > 0.) { float yv = p.y-(eL.y+eR.y)*.5, c0 = exp(-pow(q.x/.0125,2.))*smoothstep(-.02,.02,yv)*(1.-smoothstep(.14,.20,yv)); h -= uChowU.z*ff*.012*c0; cr += uChowU.z*ff*.36*c0; }
+  if (uChowU.z > 0.) { float yv = p.y-(eL.y+eR.y)*.5, c0 = exp(-pow(q.x/.0125,2.))*smoothstep(-.02,.02,yv)*(1.-smoothstep(.14,.20,yv)); h -= uChowU.z*ff*.0008*c0; cr += uChowU.z*ff*.02*c0; }
   return h; }
 //<F1>
 
@@ -1515,7 +1515,7 @@ float chowFoldH(vec3 p, vec3 n3, vec3 eL, vec3 eR, out float cr, out vec2 ex){
     if (uChowU.z > 0.) { vec2 k = (d-vec2(.018,.052))/vec2(.088,.046); float kr = length(k); h += uChowU.z*ff*.021*(1.-smoothstep(.15,1.15,kr));
       float s = d.x*d.x*(d.x > 0. ? 3.4 : 1.2), y1 = d.y-.100+s, y2 = d.y-.148+s*1.15, wb = smoothstep(-.062,-.045,d.x)*(1.-smoothstep(.095,.14,d.x)); float b1 = exp(-pow(y1/.0075,2.))*wb, b2 = .75*exp(-pow(y2/.0075,2.))*wb; h -= uChowU.z*ff*.0007*(b1+b2); cr += uChowU.z*ff*.05*(b1+b2);
       float lo = exp(-pow((d.y-.012+.9*d.x*step(0.,d.x)*.35)/.0085,2.))*smoothstep(-.055,-.035,d.x)*(1.-smoothstep(.085,.13,d.x)); h -= uChowU.z*ff*.0008*lo; cr += uChowU.z*ff*.10*lo; } }
-  if (uChowU.z > 0.) { float yv = p.y-(eL.y+eR.y)*.5, c0 = exp(-pow(q.x/.0125,2.))*smoothstep(-.02,.02,yv)*(1.-smoothstep(.14,.20,yv)); h -= uChowU.z*ff*.012*c0; cr += uChowU.z*ff*.36*c0; }
+  if (uChowU.z > 0.) { float yv = p.y-(eL.y+eR.y)*.5, c0 = exp(-pow(q.x/.0125,2.))*smoothstep(-.02,.02,yv)*(1.-smoothstep(.14,.20,yv)); h -= uChowU.z*ff*.0008*c0; cr += uChowU.z*ff*.02*c0; }
   return h; }
 //<F1>
 mat2 napRot(float a){float s=sin(a),c=cos(a);return mat2(c,s,-s,c);}
