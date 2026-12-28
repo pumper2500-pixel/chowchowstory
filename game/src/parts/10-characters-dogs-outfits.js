@@ -3057,36 +3057,7 @@ if(uDeck343.y>0.){
       n
     );
   }
-  var Oy = {
-      rott: {
-        rot: [0, Math.PI, 0],
-        h: 1.55,
-        legTop: 0.42,
-        pat: 0,
-        name: "ร็อตไวเลอร์",
-      },
-      doberman: {
-        rot: [-Math.PI / 2, 0, 0],
-        h: 1.65,
-        legTop: 0.45,
-        pat: 0,
-        name: "โดเบอร์แมน",
-      },
-      pitt: { rot: [0, 0, 0], h: 0.62, legTop: 0.38, pat: 1, name: "พิทบูล" },
-      labrador: {
-        rot: [-Math.PI / 2, 0, 0],
-        h: 0.8,
-        legTop: 0.42,
-        pat: 2,
-        name: "ลาบราดอร์",
-      },
-      chihuahua: {
-        rot: [-Math.PI / 2, 0, 0],
-        h: 0.34,
-        legTop: 0.4,
-        pat: 3,
-        name: "ชิวาวา",
-      },
+  var Oy = {   // v386: ร็อตไวเลอร์ โดเบอร์แมน พิทบูล ลาบราดอร์ ชิวาวา ปั้นใหม่แล้ว (68m) ไม่โหลดไฟล์เดิม
       redpanda: {
         rot: [-Math.PI / 2, 0, 0],
         h: 0.5,

@@ -1276,8 +1276,8 @@
     try {
       e === "chow" && Fc()
         ? (n = ui(t, 0.36))
-        : e === "poodle" && Fc("poodle")
-          ? (n = ui("orange", 0.42, "poodle"))
+        : BRD[e === "poodle" ? e : t]
+          ? ((n = brdRig(e === "poodle" ? e : t)), n.root.scale.multiplyScalar(0.36 / Math.max(.6, n.height)), (n.height *= 0.36 / Math.max(.6, n.height)))
           : e === "beast" && Kg(t) && ((n = Kr(t)), n.root.scale.multiplyScalar(0.36));
     } catch {
       n = null;
