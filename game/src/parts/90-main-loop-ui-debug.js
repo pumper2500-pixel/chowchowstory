@@ -2609,7 +2609,8 @@
     let ax = new H(0, 0, 1).applyAxisAngle(new H(1, 0, 0), CCS_COLTILT).applyQuaternion(f.quaternion).normalize();
     (u.uColN.value.set(ax.x, ax.y, ax.z, hw), u.uColC.value.copy(f.position));
   }
-  function qk(i, e) {
+  function qk(i, e) { try { return ccsQk0(i, e); } finally { i.ccsHd9 = !!(e?.head || i.ccsTgHood || i.ccsHatEar); chowHat9(i); } }   // v385: ใส่หมวก → หัวกลับทรงเดิมใต้หมวก (หน้า H I J)
+  function ccsQk0(i, e) {
     i.ccsTgHood = 0; i.ccsNC7 = 0;
     let t = i.slots;
     if (!t) return;

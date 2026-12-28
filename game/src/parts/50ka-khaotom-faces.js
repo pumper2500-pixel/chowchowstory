@@ -25,12 +25,21 @@
     const u=rig?.uni;
     if(!u?.uChowShape)return;
     const [, ,shape,eyes,jowl,fold,fT,fU,fW]=chowProfile(id);
+    rig.ccsHd8=null;
     if(rig===Le[0]?.rig)chowInkApply(rig);
     u.uChowShape.value.set(...shape);
     u.uChowJowl?.value.set(...(jowl??[0,.81,.085,0]));
     u.uChowEyes.value.set(...eyes);
     u.uChowFold && (u.uChowFold.value=fold??0);
     u.uChowT && (u.uChowT.value.set(...(fT??[1,1,1,0])),u.uChowU.value.set(...(fU??[0,1,0,0])),u.uChowW.value.set(...(fW??[0,0,0,0])));
+    chowHat9(rig);
+  }
+  // หน้า H I J มีหูกางและกะโหลกสูงกว่าเดิม: ตอนใส่หมวก/ฮู้ดใช้ทรงหัวเดิม หมวกจึงไม่ทะลุ
+  function chowHat9(rig){
+    const u=rig?.uni;
+    if(!u?.uChowU)return;
+    if(!rig.ccsHd9){if(rig.ccsHd8){u.uChowU.value.w=rig.ccsHd8[0];u.uChowW.value.y=rig.ccsHd8[1];rig.ccsHd8=null}return}
+    if(u.uChowU.value.w>0||u.uChowW.value.y>0){rig.ccsHd8=[u.uChowU.value.w,u.uChowW.value.y];u.uChowU.value.w=u.uChowW.value.y=0}
   }
   function chowInit(save,source){
     // Autosaves (including coat changes) can happen before the first Start.
