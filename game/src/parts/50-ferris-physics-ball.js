@@ -1018,7 +1018,7 @@
       if(step){
         const idx=chowFaces.indexOf(chowProfile(z.chowFace));
         const host=it("chowStartFace");
-        host.querySelectorAll("[data-chow-face]")[(idx+step+6)%6].click();
+        host.querySelectorAll("[data-chow-face]")[(idx+step+chowFaces.length)%chowFaces.length].click();
         host.scrollIntoView({block:"nearest"});
       }
       if(s(0))it("start").click();

@@ -4,8 +4,9 @@
     ["B","แก้มกลม", [.115,-.015,.025,-.028], [0,0]],
     ["C","ตาใส", [-.028,0,0,0], [.011,.009]],
     ["D","หูตั้ง", [-.115,.065,-.12,.04], [.006,.005]],
-    ["E","หน้าย่น", [.10,-.02,.10,.012], [0,0], [.012,.82,.080,0], 1],
-    ["F","หมีน้อย", [.091,-.021,-.055,-.015], [.009,.008]]
+    ["E","ปากอิ่ม", [0,0,.36,.025], [0,0], [.027,.835,.080,.018]],
+    ["F","หมีน้อย", [.091,-.021,-.055,-.015], [.009,.008]],
+    ["G","หน้าย่น", [.10,-.02,.10,.012], [0,0], [.012,.82,.080,0], 1]   // v385: ตามคลิปน้องที่พี่ปั๊มส่ง
   ];
   function chowProfile(id){
     return chowFaces.find(row=>row[0]===id) || chowFaces[4];
@@ -115,7 +116,7 @@
       '<div style="display:grid;grid-template-columns:32% 1fr;gap:8px;align-items:center;margin:6px 0">'+
       '<canvas width="240" height="240" aria-label="ตัวอย่างใบหน้า" style="position:static;width:100%;height:auto;border-radius:18px;border:2px solid #664427"></canvas>'+
       '<div role="group" aria-label="เลือกใบหน้า" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px">'+
-      chowFaces.map(([id,name])=>'<button type="button" data-chow-face="'+id+'" style="cursor:pointer;font:600 13px Mitr,sans-serif;color:#432912;border:2px solid;border-radius:12px;padding:6px 0">'+id+' '+name+'</button>').join("")+
+      chowFaces.map(([id,name],i)=>'<button type="button" data-chow-face="'+id+'" style="'+(i%2===0&&i===chowFaces.length-1?'grid-column:span 2;':'')+'cursor:pointer;font:600 13px Mitr,sans-serif;color:#432912;border:2px solid;border-radius:12px;padding:6px 0">'+id+' '+name+'</button>').join("")+
       '</div></div><div style="font-size:12px;line-height:1.5;margin-bottom:8px">'+
       (WA?"แอดมินเปลี่ยนหน้าได้ตลอด · บันทึกทันที":"เลือกครั้งเดียว · กดออกเดินเพื่อยืนยัน")+'</div>';
     host.insertAdjacentHTML("beforeend",'<div data-ink-panel style="padding:6px 0"><b>สีดำบนหน้า · เฉพาะสีต้นฉบับ</b>'+

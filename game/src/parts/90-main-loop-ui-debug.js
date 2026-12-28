@@ -4458,7 +4458,7 @@
             if (N > 1) { ccsBuyHow = "pack"; try { const w = N - (how === "eat" ? 1 : 0); bz9Bought(bz9Multi(w, one), w, nm9); } finally { ccsBuyHow = null; } if (how !== "eat") return void v1(i, e); }   // v379: หลายชิ้น เข้าเป้ก่อน แล้วค่อยกินชิ้นสุดท้าย
             ccsBuyHow = how;
             try { one(); } finally { ccsBuyHow = null; }
-            v1(i, e);
+            SV.on ? qs() : v1(i, e);   // v385: เข้าฉากทำอาหารแล้วปิดหน้าร้านเลย (เดิมหน้าร้านเต็มจอเปิดกลับมาข้างหลังฉาก เกมเลยหยุดวาดเมือง ภาพค้างนิ่งหลังกดซื้อ)
           }, () => v1(i, e), N);
           if (N > 1) { bz9Bought(bz9Multi(N, one), N, nm9); return void v1(i, e); }
           ccsBuyHow = a.dataset.how ?? null;

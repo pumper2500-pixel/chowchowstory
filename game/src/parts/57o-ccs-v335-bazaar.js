@@ -306,7 +306,7 @@
     if (ccsBzV?.key === k) (cb(!!ccsBzV.obj), (ccsBzWant = null));
   }
   // หน้าร้าน/ตู้เสื้อผ้าเต็มจอกำลังบังฉากอยู่
-  function ccsBzCover() { return !!ccsBzV?.raf && js.classList.contains("bazaar") && js.classList.contains("on"); }
+  function ccsBzCover() { return !SV.on && !!ccsBzV?.raf && js.classList.contains("bazaar") && js.classList.contains("on"); }
   // โหลดไฟล์โมเดลของสินค้าในหน้านี้ไว้ก่อนทีละชิ้นตอนเครื่องว่าง → กดดูแล้วขึ้นเลย
   function ccsBzPrefetch(keys) {
     const q = [...new Set(keys.map((k) => CCS_BZ_GLB[k]).filter((n) => n && !ccsBzGlbC.has(n)))], id = (ccsBzPrefetch.id = (ccsBzPrefetch.id ?? 0) + 1);

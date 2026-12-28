@@ -21,8 +21,6 @@
       c.restore();
     }); T.anisotropy = 8;
     const m = new R(new Te(E - W, S - N).rotateX(-Math.PI / 2), new X({ map: T, roughness: .93 })); m.position.set((W + E) / 2, .035, (N + S) / 2); m.receiveShadow = !0; m.userData.noMerge = m.userData.noOcc = !0; m.name = "acaGround"; grSoft(m); ACA.g.add(m);
-    // ตรากลางสนาม
-    const e = new R(new gt(1.95, 72).rotateX(-Math.PI / 2), new X({ map: ccsArcTex(1024, 1024, (c, a) => acaCrest(c, a / 2, a / 2, a / 2)), roughness: .62 })); e.material.polygonOffset = !0; e.material.polygonOffsetFactor = -2; e.material.polygonOffsetUnits = -6; e.position.set(ACA.GX, .066, ACA.AZ); e.receiveShadow = !0; e.renderOrder = 2; e.userData.noMerge = e.userData.noOcc = !0; ACA.g.add(e);
   }
   // ผิวยางเม็ดกันลื่นของแผ่นปีน (สีละผืน)
   const acaGrip = (k, r, g, b) => SK.m["acG" + k] ??= (() => { const [t, n] = skTex(512, (c, h, S) => { const q = arRnd(k.length * 77 + r); c.fillStyle = skRgb(r, g, b); c.fillRect(0, 0, S, S); for (let i = 0; i < 9000; i++) { const x = q() * S, y = q() * S, v = q(), s = 2 + q() * 4; c.fillStyle = v < .5 ? "rgba(0,0,0,.16)" : "rgba(255,255,255,.17)"; c.fillRect(x, y, s, s); const d = v * 255 | 0; h.fillStyle = `rgba(${d},${d},${d},.6)`; h.fillRect(x, y, s, s); } }, 1.8), m = new X({ map: t, normalMap: n, roughness: .9 }); m.userData.s = 1 / .8; return m; })();
@@ -116,7 +114,7 @@
     const x = ACA.GX;
     // ราวอุปกรณ์ใกล้ซุ้มครูฝึก: ห่วง กรวย ลูกบอล
     { const X1 = -10.4, Z1 = 15.05; for (const s of [-1, 1]) { k.box(.07, 1.30, .07, "walnut", X1 + s * .85, .68, Z1, { b: .012 }); k.box(.10, .06, .50, "walnut", X1 + s * .85, .06, Z1, { b: .012 }); } for (const y of [.62, 1.28]) k.box(1.86, .06, .06, "walnut", X1, y, Z1, { b: .012 }); ["redP", "yel", "sky", "grnP", "org"].forEach((c, i) => k.tor(.24, .022, c, X1 - .60 + i * .30, 1.02, Z1 + .05 + i * .012, { n: 36 })); k.box(1.70, .06, .40, "oak", X1, .30, Z1, { b: .012 }); for (let i = 0; i < 4; i++) k.on(k.grp(X1 - .60 + i * .26, .33, Z1), () => { k.box(.20, .018, .20, "org", 0, .009, 0, { b: .006 }); k.lathe([[.075, .018], [.045, .12], [.020, .22], [0, .225]], "org", 0, 0, 0, { n: 18 }); k.lathe([[.058, .078], [.047, .115]], "whtP", 0, .001, 0, { n: 18 }); }); for (const [a, c] of [[.42, "redP"], [.66, "yel"]]) k.ball(.105, c, X1 + a, .44, Z1, { n: 20 }); pt.push({ x: X1, z: Z1, hw: .92, hd: .24 }); }
-    // กระถางดอกไม้รอบตรากลางสนาม
+    // กระถางดอกไม้ข้างทางเดินกลางสนาม (v385: เอาตราที่พื้นออก)
     for (const [a, b] of [[-2.75, -1.62], [2.75, -1.62], [-2.75, 1.62], [2.75, 1.62]]) { const X1 = x + a, Z1 = ACA.AZ + b; k.lathe([[0, 0], [.30, 0], [.34, .03], [.42, .34], [.44, .38], [.39, .38], [.37, .33], [0, .32]], "terra", X1, .035, Z1, { n: 36 }); skBush(ACA.g, X1, .33, Z1, .52, [["f_orange", "f_ivory"], ["f_yellow", "f_orange"], ["f_pink", "f_white"], ["f_blue", "f_white"]][(a > 0 ? 1 : 0) + (b > 0 ? 2 : 0)]); pt.push({ x: X1, z: Z1, hw: .36, hd: .36 }); }
   }
   // ธงราวสามเหลี่ยมเหนือสนาม

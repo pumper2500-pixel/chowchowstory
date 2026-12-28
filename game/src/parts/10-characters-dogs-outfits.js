@@ -929,7 +929,7 @@ varying float vFm, vRear;
 #endif
 uniform float uPov; uniform vec4 uPovB; uniform vec4 uEyeDrop; uniform vec3 uMuzzleInk; uniform float uRecolor, uChow, uNoseY, uNoseZ, uH, uL, uHip, uZF, uZB, uZMid, uTailZ, uTailY, uTailY1, uPat, uShoeOn, uShoeStyle, uDirt, uWet, uWetY, uShellK, uFurDen, uFurFlat; uniform vec3 uDark, uLight, uShirt, uShirt2, uShoe, uNose3, uEyeL, uEyeR; varying float vCav; uniform vec3 uWrk; varying vec3 vPosM; varying float vMouth; varying vec4 vFix; varying float vJawS; varying vec3 vN0; varying float vFill376; float ccsMI = 0.0, ccsPadM = 0.0, ccsPadW = 0.0; vec2 ccsPadD = vec2(0.0); float browShV = 0.0;
 uniform float uJaw; uniform vec4 uGarm, uGarmB, uGarmC; uniform vec4 uHatCut, uColN, uHbN; uniform vec3 uHatC, uLidC, uColC, uHbC; uniform float uHatHole, uBlink, uChinK, uChinF; uniform float uHatSec[16];
-uniform float uChowFold; vec2 chowFD = vec2(0.); // v385: หน้า E ย่นพับแบบเชาเชาหน้าหมี — สันจมูกพับสองชั้นรอบปากกระบอกสั้น เปลือกตาอูมปิดตาครึ่งหนึ่ง (h = ความสูงผิว · cr = ร่องพับ)
+uniform float uChowFold; vec2 chowFD = vec2(0.); // v385: หน้า G ย่นพับแบบเชาเชาหน้าหมี — สันจมูกพับสองชั้นรอบปากกระบอกสั้น เปลือกตาอูมปิดตาครึ่งหนึ่ง (h = ความสูงผิว · cr = ร่องพับ)
 float chowFoldH(vec3 p, vec3 n3, vec3 eL, vec3 eR, out float cr){
   vec2 q = p.xy - n3.xy; float fz = smoothstep(n3.z-.215, n3.z-.12, p.z), ax = abs(q.x), h = 0.; cr = 0.;
   vec2 c = vec2(q.x, q.y+.026); float wob = .035*sin(q.y*46.+1.)*smoothstep(.03,.09,ax);
@@ -1470,7 +1470,7 @@ attribute float aT;
 varying float vFm, vRear;
 #endif
 uniform vec4 uChowJowl; uniform vec4 uBodyDNA, uChowShape; uniform vec2 uChowEyes; uniform float uChowFold;
-// v385: หน้า E ย่นพับแบบเชาเชาหน้าหมี — สันจมูกพับสองชั้นรอบปากกระบอกสั้น เปลือกตาอูมปิดตาครึ่งหนึ่ง (h = ความสูงผิว · cr = ร่องพับ)
+// v385: หน้า G ย่นพับแบบเชาเชาหน้าหมี — สันจมูกพับสองชั้นรอบปากกระบอกสั้น เปลือกตาอูมปิดตาครึ่งหนึ่ง (h = ความสูงผิว · cr = ร่องพับ)
 float chowFoldH(vec3 p, vec3 n3, vec3 eL, vec3 eR, out float cr){
   vec2 q = p.xy - n3.xy; float fz = smoothstep(n3.z-.215, n3.z-.12, p.z), ax = abs(q.x), h = 0.; cr = 0.;
   vec2 c = vec2(q.x, q.y+.026); float wob = .035*sin(q.y*46.+1.)*smoothstep(.03,.09,ax);
