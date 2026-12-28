@@ -509,6 +509,7 @@
   }
   // ---- v297: ซื้อของกิน → หน้าต่างเลือก "กินเลย / เก็บเข้าเป้" (ปุ่มเดียวต่อแถว ใช้จอยง่าย) ----
   function ccsBuyAsk(w, done, back, n = 1) {
+    Se && NW_WARM.has(w.key) && !SV.on && ccsSafe(svPrep, w.key);   // v384: เปิดหน้าต่างถามปุ๊บ เริ่มเตรียมอาหารรอไว้เลย
     let m = w.label.match(/^(.*?)\s*((?:\p{Extended_Pictographic}|‍|️)+)\s*(?:\((.*)\))?\s*$/u),
       nm = m ? m[1] : w.label,
       tag = m?.[3] ?? "",

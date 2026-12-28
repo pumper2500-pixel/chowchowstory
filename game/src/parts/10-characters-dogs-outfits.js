@@ -116,7 +116,7 @@ float ccsWearM(vec3 p, float b) {
         a.set(h.on && !c?.on ? "walk" : a.mood, Math.max(t, h.on ? 0.6 : 0)),
         ccsMixLod(i, a, e),
         c && A7(i, c, e),
-        typeof ccsUmbHold == "function" && ccsUmbHold(i, e));   // v331: ฝนตกกางร่ม
+        typeof ccsUmbHold == "function" && ccsUmbHold(i, e), i.pho && ccsSafe(phoPose, i, e));   // v331: ฝนตกกางร่ม · v384: ยกมือถือถ่ายรูป
       return;
     }
     if (i.quad) {

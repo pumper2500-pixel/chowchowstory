@@ -49,11 +49,11 @@
     if (!ac || (typeof z != "undefined" && z.mute)) return;
     if (!ccsFWNoise) { let b = ac.createBuffer(1, ac.sampleRate * 1.5, ac.sampleRate), d = b.getChannelData(0); for (let k = 0; k < d.length; k++) d[k] = Math.random() * 2 - 1; ccsFWNoise = b; }
     let t0 = ac.currentTime + (kind === "boom" || kind === "crackle" ? Math.min(0.6, dist / 343) : 0), vol = Math.max(0.05, Math.min(1, 45 / Math.max(20, dist))) * big;
-    if (kind === "launch") {   // เสียงหวีดจรวดขึ้น
-      let o = ac.createOscillator(), g = ac.createGain();
-      o.type = "sine"; o.frequency.setValueAtTime(900 + Math.random() * 300, t0); o.frequency.exponentialRampToValueAtTime(2400 + Math.random() * 600, t0 + 1.1);
-      g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(0.025 * vol, t0 + 0.15); g.gain.exponentialRampToValueAtTime(0.0001, t0 + 1.2);
-      o.connect(g).connect(ac.destination); o.start(t0); o.stop(t0 + 1.25);
+    if (kind === "launch") {   // จรวดขึ้น: ลมพุ่งทุ้มเบา ๆ (v384: เลิกใช้เสียงหวีดแหลม)
+      let n = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain();
+      n.buffer = ccsFWNoise; n.playbackRate.value = 0.5 + Math.random() * 0.15; f.type = "bandpass"; f.Q.value = 0.8; f.frequency.setValueAtTime(260, t0); f.frequency.exponentialRampToValueAtTime(620, t0 + 0.9);
+      g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(0.05 * vol, t0 + 0.12); g.gain.exponentialRampToValueAtTime(0.0001, t0 + 1.0);
+      n.connect(f).connect(g).connect(ac.destination); n.start(t0, Math.random() * 0.3, 1.05);
       return;
     }
     let s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain();
@@ -217,7 +217,10 @@
       (z.nyReal ??= {})[key] = 1; ccsFWStartCd(60 - now.getSeconds() - now.getMilliseconds() / 1000, 1);
     }
     if (!F || (F.id !== "newyear" && F.id !== "cny")) { S.cd && !S.cd.real && ((S.cd = null), ccsFWHud("")); return; }
-    // นับถอยหลังเที่ยงคืนในเกม (ทุกคืนช่วงเทศกาลปีใหม่)
+    // v384: ปีใหม่ยิงพลุเฉพาะคืน 31 ธ.ค. กับ 1 ม.ค. ตามวันที่จริง · ตรุษจีนเฉพาะวันตรุษจีน
+    let md = now.getMonth() * 100 + now.getDate(), fwDay = /[?&]fest=/.test(location.search) || (F.id === "newyear" ? md === 1131 || md === 1 : F.r && Math.abs(now - F.r[0] - 3.5 * 864e5) <= 432e5);
+    if (!fwDay) { S.cd && !S.cd.real && ((S.cd = null), ccsFWHud("")); if (!S.cd) return; }
+    // นับถอยหลังเที่ยงคืนในเกม (เฉพาะคืนที่มีพลุ)
     if (F.id === "newyear" && !S.cd && !S.fin && j.time > 1 - 10.5 / 900 && S.cdDay !== z.day) { S.cdDay = z.day; ccsFWStartCd((1 - j.time) * 900); }
     if (S.cd) {
       let c = S.cd; c.left -= dt;
@@ -234,7 +237,7 @@
     // คืนปกติช่วงเทศกาล: พลุสุ่มทั้งคืน
     if (!out || S.fin || !(j.time > 0.8 || j.time < 0.15)) return;
     S.t -= dt;
-    if (S.t < 0) { S.t = 1.4 + Math.random() * 2.6; ccsFWRandom(Math.random() < 0.3 ? 2 : 1); }
+    if (S.t < 0) { S.t = 4 + Math.random() * 6; ccsFWRandom(Math.random() < 0.3 ? 2 : 1); }
   }
   // ดูพลุนับถอยหลังกลางแจ้ง: ได้เงิน + หมวกปาร์ตี้ปีใหม่ (ครั้งแรก) + รูปลงอัลบั้ม
   function ccsNYReward() {

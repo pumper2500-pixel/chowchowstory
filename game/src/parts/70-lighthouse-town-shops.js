@@ -1305,6 +1305,7 @@
       try { dn.shadowMap.autoUpdate = !1; dn.setRenderTarget(rE ? VE : null); dn.render(K, cam); } finally { dn.setRenderTarget(null); dn.shadowMap.autoUpdate = au; add && K.remove(g); }   // v373: วาดลงเป้าแบบเดียวกับตอนเล่น (ภาพสูง) shader จะได้เป็นชุดที่ใช้จริง
     };
     for (const s of zn) if (s.inside.exit) { const e = s.inside.exit; room(s.inside.group, new H(e.x, 3.2, e.z), new H(e.x, 1, e.z - 8)); await frame(); }
+    { const g9 = zn.find((q) => q.staff?.W?.ov), W = g9?.staff.W; if (W) { const O = g9.inside.origin, st = W.ov.st; st.visible = !0; for (const n of ["sc", "tr", "bl", "b1", "cb", "pn"]) W[n] && ((W[n].v9 = W[n].visible), (W[n].visible = !0)); ccsSafe(() => room(g9.inside.group, new H(O.x + NWM.x + .1, 1.55, O.z + Jr.counter.z + 1.0), new H(O.x + NWM.x, 1.05, O.z + NWM.z))); st.visible = !1; for (const n of ["sc", "tr", "bl", "b1", "cb", "pn"]) W[n] && (W[n].visible = W[n].v9); await frame(); } }   // v384: มุมหน้าไมโครเวฟ (ไอน้ำ แสงสแกน) ให้พร้อมตั้งแต่หน้าโหลด
     if (ccsClinic) { const O = ccsClinic.a.origin; room(ccsClinic.a.group, new H(O.x + VET.TX + 1.6, 1.9, O.z + VET.TZ + 2.2), new H(O.x + VET.TX - .5, .7, O.z + VET.TZ - .7)); await frame(); }   // v380: มุมห้องตรวจ ให้เครื่องมืออยู่บนการ์ดจอครบ
     if (ONS.a && SPA.w) { const O = ONS.a.origin; room(ONS.a.group, new H(O.x + SPA.X - 2.9, 1.85, O.z + SPA.Z + 1.5), new H(O.x + SPA.X, 1.1, O.z + SPA.Z + .6)); await frame(); }
     for (const [r] of WE) { try { ccsStreetView(r); } catch (e) {} await frame(); }
@@ -2692,7 +2693,7 @@
       ccsSafe(ccsRipFeed, Math.min(0.05, e), t),
       ccsSafe(() => sE?.update(e, Le[0]?.pos ?? new H(), !Se)),
       ccsSafe(() => oi.update(t)),
-      ccsSafe(ftnTick, t, e), ccsSafe(frmTick, t, e), ccsSafe(glfTick, t, e), ccsSafe(alyTick, t, e), ccsSafe(cmpTick, t, e), ccsSafe(bchTick, t), ccsSafe(tsnTick, t, e), ccsSafe(hpTick, t, e), ccsSafe(bfkTick, t, e), ccsSafe(carTick, t, e), ccsSafe(gfkTick, t, e), ccsSafe(twnTick, t, e), ccsSafe(pkTick, t, e), ccsSafe(stdTick, t, e), ccsSafe(vlgTick, t, e), ccsSafe(apTick, t, e), ccsSafe(rsdTick, t, e), ccsSafe(gymTick, t, e), ccsSafe(cafTick, t, e), ccsSafe(acaTick, e), ccsSafe(nwTick, e), ccsSafe(hdTick, e), ccsSafe(brbTick, t, e), ccsSafe(refTick, t, e));
+      ccsSafe(ftnTick, t, e), ccsSafe(frmTick, t, e), ccsSafe(glfTick, t, e), ccsSafe(alyTick, t, e), ccsSafe(cmpTick, t, e), ccsSafe(bchTick, t), ccsSafe(tsnTick, t, e), ccsSafe(hpTick, t, e), ccsSafe(bfkTick, t, e), ccsSafe(carTick, t, e), ccsSafe(gfkTick, t, e), ccsSafe(twnTick, t, e), ccsSafe(pkTick, t, e), ccsSafe(stdTick, t, e), ccsSafe(vlgTick, t, e), ccsSafe(apTick, t, e), ccsSafe(rsdTick, t, e), ccsSafe(gymTick, t, e), ccsSafe(cafTick, t, e), ccsSafe(acaTick, e), ccsSafe(nwTick, e), ccsSafe(hdTick, e), ccsSafe(brbTick, t, e), ccsSafe(refTick, t, e), ccsSafe(phoTick, t, e));
     for (let s of I4) s.update(t);
     (ccsSafe(ccsV217Tick, Math.min(0.05, e), t), ccsSafe(ccsWorldTick, Math.min(0.05, e), t));   // v217
     if ((AA(t), Lk(t), !Bp && j.started)) {
