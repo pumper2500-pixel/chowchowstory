@@ -736,7 +736,7 @@
       pot(5.22,3.69,.14,.455,.135,edge).rotation.x=Math.PI/2;paw(5.22,3.69,.23,.88,cream);
       b(0,.024,1.28,2,.039,.83,cream);
       const rug=new J();rug.rotation.x=-Math.PI/2;rug.position.set(0,.049,1.28);g.add(rug);vetKit(rug).paw(0,0,0,.82,oak);
-      if(outside&&ze("vend_red")){
+      if(outside&&!1){
         const vm=je("vend_red",1.95);vm.position.set(-3.99,0,1.01);g.add(vm);
         ccsPetVend={g,model:vm,x:-3.99,z:1.01};
       }else if(!outside){

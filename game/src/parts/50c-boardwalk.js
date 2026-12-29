@@ -175,72 +175,22 @@
     }
   }
   var ccsDrinkMachines=[],vendingGlow=[], vendingLamps=[];
-  function streetVending(){
-    const lit=new Map();
-    if(ccsPetVend){
-      const {g,model,x,z}=ccsPetVend;g.updateMatrixWorld(true);
-      const pos=g.localToWorld(new H(x,0,z)),front=g.localToWorld(new H(x,0,z+1.1));
-      pt.push({x:pos.x,z:pos.z,hw:.62,hd:.62});
-      ccsDrinkMachines.push({model,pos,front});ccsPetVend=null;
-    }
-    for(const [i,anchor] of [-47,-18,null,48].entries()){
-      if(anchor===null)continue; // v320: ตู้หน้าประตูร้านสัตว์เลี้ยงเอาออก (ขวางประตู)
-      const side=i%2?1:-1;
-      for(const offset of [0,2,-2,4,-4,6,-6,8,-8,10,-10]){
-        const x=anchor+offset,z=side*(Mt-.68), yaw=side>0?Math.PI:0;
-        if(!ccsFree(x,z,.81,true)||!ccsFree(x,z-side*1.1,.44,true))continue;
-        const key=i%2?"vend_star":"vend_red";
-        if(!ze(key))break;
-        const model=je(key,1.95);
-        model.rotation.y=yaw;model.position.set(x,b4(x,z),z);K.add(model);
-        pt.push({x,z,hw:.62,hd:.44});
-        ccsDrinkMachines.push({pos:model.position,front:new H(x,0,z-side*1.1),model});break;
-      }
-    }
-    function light(m){
-      if(!m?.map||!m.emissive)return m;
-      if(!lit.has(m)){
-        const n=m.clone();n.emissiveMap=n.map;n.emissive.set(0xfff4dd);n.emissiveIntensity=.036;
-        lit.set(m,n);vendingGlow.push(n);
-      }
-      return lit.get(m);
-    }
-    for(const machine of ccsDrinkMachines){
-      const direction = machine.front.clone().sub(machine.pos).setY(0).normalize();
-      const lamp = new En(0xfff3db, 1.8, 5, 1.5);
-      lamp.position.copy(machine.pos).addScaledVector(direction,.85);
-      lamp.position.y += 1.65;
-      K.add(lamp);
-      if(g1) g1.adopt(lamp);
-      vendingLamps.push(lamp);
-    }
-    for(const machine of ccsDrinkMachines)machine.model?.traverse(o=>{
-      if(o.isMesh)o.material=Array.isArray(o.material)?o.material.map(light):light(o.material);
-    });
-  }
+  function streetVending(){ ccsSafe(vdInstall); }   // v388: ตู้ชุดใหม่ อยู่ไฟล์ 63g
   const CCS_MACHINE_DRINKS=[
     {key:"water",name:"น้ำดื่มญี่ปุ่น",icon:"💧",price:15,help:"เพิ่มความชุ่มชื้น"},
     {key:"dk:milk",name:"นมสดกล่อง",icon:"🥛",price:25,help:"นมกล่องแช่เย็น"},
     {key:"dk:soda",hold:"dk:orsoda",name:"น้ำอัดลมส้ม",icon:"🍊",price:30,help:"เครื่องดื่มเย็น"}
   ];
-  function ccsBakeryDrinkMachines(rackEdge){
-    for(const [i,key] of ["vend_red","vend_star"].entries()){
-      if(!ze(key))continue;
-      const pos=new H(ni.x-.38,0,Math.min(ni.z-4.62,rackEdge-1.15)-i*1.48), model=je(key,1.95);
-      model.position.copy(pos);model.rotation.y=In;K.add(model);
-      pt.push({x:pos.x,z:pos.z,hw:.43,hd:.53});
-      ccsDrinkMachines.push({model,pos,front:pos.clone().add(new H(-.95,0,0))});
-    }
-  }
   function ccsDrinkMachineMenu(){
     ccsBzNext={};   // v335: ร้านเต็มจอ
-    Gi("ตู้กดน้ำญี่ปุ่น",`<p class="note">💰 ${z.money}</p>${CCS_MACHINE_DRINKS.map((drink,i)=>
+    Gi("🥤 ตู้กดน้ำ",`<p class="note">💰 ${z.money}</p>${CCS_MACHINE_DRINKS.map((drink,i)=>
       `<div class="row" data-dk="vm:${drink.key}"><span class="ic">${drink.icon}</span><div><b>${drink.name}</b><small>${drink.price} 💰 · ${drink.help}</small></div><button data-vend="${i}" ${z.money<drink.price?"disabled":""}>หยอดเหรียญ</button></div>`).join("")}`);
     document.querySelectorAll("[data-vend]").forEach(button=>button.onclick=()=>{
       const drink=CCS_MACHINE_DRINKS[+button.dataset.vend];
       if(z.money<drink.price)return;
       if(ccsHold||ccsJobHas()){De("วางของที่คาบอยู่ก่อนนะ 🐾",2100);return;}
       z.money-=drink.price;ke("coin");Ei();qs();
-      ccsHoldStart(drink.hold??drink.key,drink.name,true);_t(z);
+      _t(z);const p=Le[0].pos,M=VD.L.reduce((a,b)=>b.front.distanceTo(p)<(a?.front.distanceTo(p)??1e9)?b:a,null);
+      if(!(M&&M.front.distanceTo(p)<4&&ccsSafe(vdStart,M,drink)))ccsHoldStart(drink.hold??drink.key,drink.name,true);   // v388: ฉากหยอดเหรียญ แล้วค่อยคาบ
     });
   }

@@ -983,7 +983,7 @@
           ),
       );
     if(!Se&&ccsDrinkMachines.some(machine=>e.distanceTo(machine.front)<1.05))
-      return nt("🥤 หยอดเหรียญตู้กดน้ำญี่ปุ่น",ccsDrinkMachineMenu);
+      return nt("🥤 ตู้กดน้ำ: หยอดเหรียญ",ccsDrinkMachineMenu);
     if (z.rst > 0 && grillHours() && (e.distanceTo(grillFront()) < 1.8 || e.distanceTo(fn) < 2)) return nt("🍗 รับไก่ย่างจากเล้าเรา", hnRoast);
     if (e.distanceTo(grillFront()) < 1.8 || e.distanceTo(fn) < 2)
       return nt(
