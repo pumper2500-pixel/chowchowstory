@@ -148,7 +148,7 @@
   function ccsStackHow(c) {
     if (c.src === "pk") {
       let food = ccsItemKind(c.k) === "food", ck = ccsRecipesUsing(c.k);
-      return (food ? "ของกิน · น้องคาบออกมาวาง แล้วก้มกินทีละคำ" : "ของเล่น · น้องคาบออกมาโยน สะบัด กัดเล่น") + (ck ? `<br><img class='ckic' src='ui/ck_tomatoegg.webp' alt=''> ใช้ทำ ${ck} ที่ครัวข้างบ้าน` : "");
+      return (s1[c.k] ? "อาหารของคน น้องกินไม่ได้ · หยิบแล้วเดินไปให้ชาวเมือง" : food ? "ของกิน · น้องคาบออกมาวาง แล้วก้มกินทีละคำ" : "ของเล่น · น้องคาบออกมาโยน สะบัด กัดเล่น") + (ck ? `<br><img class='ckic' src='ui/ck_tomatoegg.webp' alt=''> ใช้ทำ ${ck} ที่ครัวข้างบ้าน` : "");
     }
     if (c.src === "tool") {
       let on = ccsTool(c.k), how = c.k === "towel" ? "กด “เช็ดตัว” ตอนตัวเปียก" : NW_TOOL[c.k] && c.k !== "compass" ? "กดปุ่มด้านล่างเพื่อใช้ได้เลย" : c.k === "shovel" ? "กด “ใช้” แล้วไปที่หาดทราย จะมีปุ่มขุดทราย (วันละ 3 ครั้ง)" : c.k === "torch" ? "กด “ใช้” แล้วกลางคืนจะมีแสงรอบตัวน้อง" : "กด “ใช้” เพื่อเปิด · กด “เลิกใช้” เพื่อปิด";
@@ -165,7 +165,7 @@
     const t = o6[k]; if (t) return [["🍖", t[0]], ["💧", t[1]], ["💪", t[2]]].filter((e) => e[1]).map((e) => "+" + e[1] + e[0]); const M = bag9Eff.m ??= (() => { const m = {}; for (const id of ["grocery", "petshop"]) for (const w of ccsSafe(g4, id) || []) { const q = /\(([^)]*\+\d[^)]*)\)/.exec(w.label ?? ""); if (q) m[w.key] = q[1].split(/\s+(?=\+)/); } return m; })(); return M[k] ?? [];
   }
   function bag9Stat(c) {   // ป้ายสั้น ๆ: ได้อะไร ขายได้เท่าไร
-    const L = []; if (c.src === "pk") { L.push(...bag9Eff(c.k)); if (!L.length) L.push(bag9Cat(c) === "food" ? "ของกิน" : "ของเล่น"); ccsRecipesUsing(c.k) && L.push("🍳 ทำอาหารได้"); }
+    const L = []; if (c.src === "pk") { s1[c.k] ? L.push("🎁 ของฝากชาวเมือง") : L.push(...bag9Eff(c.k)); if (!L.length) L.push(bag9Cat(c) === "food" ? "ของกิน" : "ของเล่น"); ccsRecipesUsing(c.k) && L.push("🍳 ทำอาหารได้"); }
     else if (c.src === "tool") L.push(ccsTool(c.k) ? "✅ ใช้อยู่" : "ของใช้ติดตัว"); else if (c.src === "inv") { const s = ti(c.k)?.sell; c.k.startsWith("seed") ? L.push("🌱 เอาไปปลูก") : s > 0 && L.push(`ขายได้ ${s} 💰`, `รวม ${s * c.n} 💰`); } else L.push("🐚 จากชายหาด", "ขายที่แผงลุงทะเล"); return L.map((e) => `<i>${e}</i>`).join("");
   }
   function bag9Main(c) {   // ปุ่มหลักของแต่ละอย่าง: [ข้อความ, ทำอะไร]

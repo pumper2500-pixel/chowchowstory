@@ -1086,3 +1086,4 @@ body.pad #runBtn::after{content:"RT";position:absolute;top:-8px;left:-8px;width:
 .adS.on{opacity:.88;transform:rotate(-14deg) scale(1);transition:transform .16s ease-in,opacity .1s}
 .adQ{text-align:center}.adQ p{margin:10px 0 6px;font-size:14.5px}.adQ .arcBtns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}.adQ .arcPad{display:block;margin-top:5px;font-size:12px;opacity:.75}
 @media (max-width:520px){.adP{width:84px;height:78px}.adS{right:6px;top:44px}.adS i{font-size:26px}.adS em{font-size:9px;padding:0 4px}.adI>b{font-size:17px}.adI{font-size:13px}}
+@media (max-width:480px){.b9bar span{display:none}}
