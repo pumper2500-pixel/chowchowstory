@@ -4261,7 +4261,7 @@
         ));
       return;
     }
-    ((z.money -= i.price), e.push(i.key), BE(i.key), (((z.compMode ??= [])[e.length - 1] = "f")), setTimeout(() => ccsCompChoose(Pr.length - 1), 450));   // v203: เลือกเดินตาม/เฝ้าบ้าน
+    ((z.money -= i.price), e.push(i.key), BE(i.key), (((z.compMode ??= [])[e.length - 1] = "f")), 0);
     (ke("catch"),
       De(
         `🐾 ${i.name} มาเป็นเพื่อนแล้ว! จะเดินตามไปทุกที่เลย`,
@@ -4270,11 +4270,14 @@
       (j.score += 50),
       Ei(),
       _t(z));
+    // v388: ฉากรับเลี้ยง (ถ้าเริ่มไม่ได้ ใช้หน้าต่างเลือกแบบเดิม)
+    const n9 = Pr.length - 1; if (Pr[n9]?.sale?.key === i.key && ccsSafe(adStart, n9)) return qs(), !0; setTimeout(() => ccsCompChoose(n9), 450);
   }
   function HT(i, e) {
     if (Se) {
       Vs.length = 0;
       Pr.forEach((t,n)=>{
+        if(t.ad388)return;   // v388: อยู่ในฉากรับเลี้ยง
         if(ccsCompCanAppear(n))ccsCompHomeTick(t,n,i);
         else t.rig.root.visible=false;
       });   // v203: เพื่อนที่เฝ้าบ้านอยู่ในบ้าน · v204: ตัวที่เดินตามเข้าบ้านด้วย
@@ -4375,7 +4378,7 @@
     ),
       document.querySelectorAll("[data-dog]").forEach((n) =>
         n.addEventListener("click", () => {
-          (Jk(T1[+n.dataset.dog]), gb(i));
+          Jk(T1[+n.dataset.dog]) || gb(i);
         }),
       ),
       document.querySelectorAll("[data-cmode]").forEach((n) => n.addEventListener("click", () => (ccsCompSet(+n.dataset.cmode, ccsCompMode(+n.dataset.cmode) === "h" ? "f" : "h"), gb(i)))),

@@ -169,7 +169,7 @@
     else if (c.src === "tool") L.push(ccsTool(c.k) ? "✅ ใช้อยู่" : "ของใช้ติดตัว"); else if (c.src === "inv") { const s = ti(c.k)?.sell; c.k.startsWith("seed") ? L.push("🌱 เอาไปปลูก") : s > 0 && L.push(`ขายได้ ${s} 💰`, `รวม ${s * c.n} 💰`); } else L.push("🐚 จากชายหาด", "ขายที่แผงลุงทะเล"); return L.map((e) => `<i>${e}</i>`).join("");
   }
   function bag9Main(c) {   // ปุ่มหลักของแต่ละอย่าง: [ข้อความ, ทำอะไร]
-    if (c.src === "pk") return [bag9Cat(c) === "food" ? "🍽️ ให้น้องกิน" : "🎾 เอาออกมาเล่น", () => { if (ccsHold) return De("น้องคาบของอยู่ รอให้กิน/เล่นเสร็จก่อนนะ", 1800); const it = ccsPack().splice(c.ix[0], 1)[0]; it && (qs(), ccsPackUI(), _t(z), ccsHoldStart(it.k, it.l, !0, it)); }];
+    if (c.src === "pk") return [s1[c.k] ? "🎁 หยิบเป็นของฝาก" : bag9Cat(c) === "food" ? "🍽️ ให้น้องกิน" : "🎾 เอาออกมาเล่น", () => { if (ccsHold) return De("น้องคาบของอยู่ รอให้กิน/เล่นเสร็จก่อนนะ", 1800); const it = ccsPack().splice(c.ix[0], 1)[0]; it && (qs(), ccsPackUI(), _t(z), ccsHoldStart(it.k, it.l, !0, it)); }];
     if (c.src === "tool") return [c.k === "towel" ? "🧺 เช็ดตัว" : NW_TOOL[c.k] && c.k !== "compass" ? { wipes: "🧻 เช็ดตัว", whistle: "📣 เป่านกหวีด", ticket: "🎫 กลับบ้านเลย", salts: "🧴 ดื่มเลย" }[c.k] ?? "ใช้เลย" : ccsTool(c.k) ? "⏹ เลิกใช้" : "✅ ใช้", () => ccsGearUse(c.k)];
     if (c.src === "inv") return [Fn === c.k ? "✋ เลิกถือ" : c.k.startsWith("seed") ? "🌱 ถือไปปลูก" : "✋ ถือไปขาย / ให้เพื่อน", () => { Fn = Fn === c.k ? "" : c.k; Ei(); ke("pop"); Fn ? (qs(), De(`${zE(c.k)} ถือ${e4(c.k)} ×${z.inv[c.k]} · ${c.k.startsWith("seed") ? "เดินไปที่แปลงผัก แล้วกดปลูก" : "เดินไปที่ลังส่งของหรือเพื่อน แล้วกดปุ่มใช้"}`, 2600)) : ccsPackMenu(); }];
     return null;

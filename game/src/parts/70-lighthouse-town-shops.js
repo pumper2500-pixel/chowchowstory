@@ -1400,6 +1400,7 @@
       document.body.classList.toggle("indoors", !!i),
       (qE = 0));
     Pr.forEach((companion,index)=>{
+      if(companion.ad388)return;
       if(!ccsAtHome())ccsCompLeaveHome(companion);
       if(!ccsCompCanAppear(index))companion.rig.root.visible=false;
     });
