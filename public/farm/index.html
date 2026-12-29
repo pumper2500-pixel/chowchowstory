@@ -5099,7 +5099,7 @@ float chowFoldH(vec3 p, vec3 n3, vec3 eL, vec3 eR, out float cr, out vec2 ex){
   h += fw*.046*uChowT.z*pow(max(0.,1.-r2*r2),.80) + .007*fw*topS*lowF*smoothstep(1.02,1.16,r2)*(1.-smoothstep(1.16,1.40,r2))*smoothstep(.03,.09,ax) - .0060*g1 - .006*g2; cr += .44*g1 + .30*g2;
   float cm9 = 0.; if (uChowT.w > 0.) { float yL = -.100-.015*smoothstep(.03,.09,ax); cm9 = smoothstep(yL, yL-.026, q.y)*fw; h *= 1.-.96*cm9; cr *= 1.-cm9; cr += .55*cm9*(1.-smoothstep(.0,.050,yL-.018-q.y))*(1.-smoothstep(.125*uChowT.x,.175*uChowT.x,ax)); }   // \u0E43\u0E15\u0E49\u0E01\u0E23\u0E30\u0E1E\u0E38\u0E49\u0E07\u0E1B\u0E32\u0E01: \u0E04\u0E32\u0E07\u0E44\u0E21\u0E48\u0E1B\u0E48\u0E2D\u0E07\u0E15\u0E32\u0E21 \u0E41\u0E25\u0E30\u0E21\u0E35\u0E40\u0E07\u0E32\u0E01\u0E23\u0E30\u0E1E\u0E38\u0E49\u0E07\u0E17\u0E2D\u0E14\u0E25\u0E07\u0E21\u0E32
   if (uChowW.w > 0.) { float r3 = length(vec2(q.x, q.y+.075*uChowT.y)/(vec2(.225,.190)*uChowT.xy)), g3 = uChowW.w*exp(-pow((r3-1.)/.050,2.))*fw*smoothstep(-.13,-.05,q.y)*smoothstep(.06,.12,ax)*(1.-smoothstep(.02,.07,q.y)); h -= .006*g3; cr += .34*g3; }
-  for (int e = 0; e < 2; e++) { vec3 ey = e==0 ? eL : eR; vec2 d = p.xy-ey.xy; d.x *= sign(ey.x);
+  if (uChowA < .5) for (int e = 0; e < 2; e++) { vec3 ey = e==0 ? eL : eR; vec2 d = p.xy-ey.xy; d.x *= sign(ey.x);   // \u0E15\u0E32\u0E41\u0E1A\u0E1A A: \u0E44\u0E21\u0E48\u0E21\u0E35\u0E2A\u0E31\u0E19\u0E04\u0E34\u0E49\u0E27\u0E01\u0E31\u0E1A\u0E40\u0E1B\u0E25\u0E37\u0E2D\u0E01\u0E15\u0E32\u0E19\u0E39\u0E19 \u0E08\u0E36\u0E07\u0E44\u0E21\u0E48\u0E40\u0E01\u0E34\u0E14\u0E23\u0E48\u0E2D\u0E07\u0E04\u0E34\u0E49\u0E27
     vec2 u = (d-vec2(-.006,.021))/vec2(.044,.030); h += fz*.011*(1.-.6*uChowT.w)*exp(-pow(dot(u,u),1.3));
     float dx = d.x+.002, yU = mix(-.007+17.*dx*dx, .010-3.*dx*dx-.10*dx, uChowT.w), w = 1.-smoothstep(.024,.036,abs(dx)); 
     ex.x += fz*w*(1.-uChowT.w)*exp(-pow((d.y-yU)/.0062,2.)); cr += fz*.05*w*exp(-pow((d.y-yU+.004)/.012,2.)); h -= fz*.004*w*exp(-pow((d.y-yU)/.008,2.));
@@ -5307,7 +5307,7 @@ ${pmt}
           float sideMask = smoothstep(.019,.046,lipX)*zone*darkEdge*smoothstep(1.0,1.58,uJaw)*(1.0-smoothstep(.0,.5,vMouth));
           diffuseColor.rgb = mix(diffuseColor.rgb,max(diffuseColor.rgb,edgeCoat),.30*sideMask);
         }
-        cF9 = uChow > .5 && uChowFold > 0. ? uChowFold*(1.-chowEyA(vPosM, uEyeL, uEyeR)) : 0.;
+        cF9 = uChow > .5 && uChowFold > 0. ? uChowFold*(1.-chowEyA(vPosM, uEyeL, uEyeR)) : 0.; float cFb = cF9*(1.-uChowA*smoothstep(-.012,.016,vPosM.y-.5*(uEyeL.y+uEyeR.y)));   // \u0E40\u0E2B\u0E19\u0E37\u0E2D\u0E15\u0E32\u0E43\u0E0A\u0E49\u0E1C\u0E34\u0E27\u0E2B\u0E19\u0E49\u0E32\u0E1C\u0E32\u0E01\u0E41\u0E1A\u0E1A A \u0E17\u0E31\u0E49\u0E07\u0E1C\u0E37\u0E19
         if (uChow > 0.5 && uEyeL.y > -5.0) {   // v152: \u0E23\u0E2D\u0E22\u0E22\u0E48\u0E19\u0E2B\u0E19\u0E49\u0E32\u0E40\u0E0A\u0E32\u0E40\u0E0A\u0E32 \u2014 \u0E23\u0E48\u0E2D\u0E07\u0E40\u0E2B\u0E19\u0E37\u0E2D\u0E15\u0E32, \u0E23\u0E48\u0E2D\u0E07\u0E02\u0E21\u0E27\u0E14\u0E01\u0E25\u0E32\u0E07\u0E2B\u0E19\u0E49\u0E32\u0E1C\u0E32\u0E01, \u0E23\u0E2D\u0E22\u0E1E\u0E31\u0E1A\u0E2B\u0E19\u0E49\u0E32\u0E1C\u0E32\u0E01, \u0E23\u0E48\u0E2D\u0E07\u0E41\u0E01\u0E49\u0E21\u0E23\u0E2D\u0E1A\u0E1B\u0E32\u0E01
           vec3 em = (uEyeL + uEyeR) * 0.5; float cr = 0.0, fr = step(em.z - 0.08 * uL, vPosM.z);
           for (int e = 0; e < 2; e++) {   // v156: \u0E23\u0E48\u0E2D\u0E07\u0E43\u0E15\u0E49\u0E04\u0E34\u0E49\u0E27\u0E42\u0E04\u0E49\u0E07\u0E15\u0E32\u0E21\u0E41\u0E19\u0E27\u0E04\u0E34\u0E49\u0E27
@@ -5343,10 +5343,10 @@ ${pmt}
             float bz = 0.0;
             for (int e = 0; e < 2; e++) { vec3 ey = e == 0 ? uEyeL : uEyeR; vec2 q = (vPosM.xy - (ey.xy + vec2(0.012 * uH * sign(ey.x - uNose3.x), 0.016 * uH))) / vec2(0.08 * uH, 0.036 * uH); bz = max(bz, exp(-dot(q, q))); }   // v198: \u0E15\u0E32\u0E21\u0E41\u0E19\u0E27\u0E04\u0E34\u0E49\u0E27\u0E17\u0E35\u0E48\u0E25\u0E32\u0E14\u0E25\u0E07\u0E2B\u0E32\u0E07\u0E15\u0E32
             float lc = dot(diffuseColor.rgb, vec3(0.3, 0.59, 0.11)), tl = min(lc, 0.21);   // v198: \u0E08\u0E38\u0E14\u0E2A\u0E35\u0E2D\u0E48\u0E2D\u0E19\u0E1A\u0E19\u0E04\u0E34\u0E49\u0E27\u0E02\u0E2D\u0E07\u0E42\u0E21\u0E40\u0E14\u0E25\u0E01\u0E25\u0E37\u0E19\u0E44\u0E1B\u0E01\u0E31\u0E1A\u0E02\u0E19\u0E23\u0E2D\u0E1A \u0E46
-            diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * (tl / max(lc, 1e-3)), bz * fr * (1.0 - cF9));
-            browShV = bz * fr * (1.0 - cF9);
+            diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * (tl / max(lc, 1e-3)), bz * fr * (1.0 - cFb));
+            browShV = bz * fr * (1.0 - cFb);
           }
-          diffuseColor.rgb *= 1.0 - 0.7 * (1.0 - 0.92 * cF9) * clamp(cr * fr, 0.0, 1.0);   // v191: \u0E22\u0E48\u0E19\u0E0A\u0E31\u0E14\u0E02\u0E36\u0E49\u0E19\u0E40\u0E25\u0E47\u0E01\u0E19\u0E49\u0E2D\u0E22
+          diffuseColor.rgb *= 1.0 - 0.7 * (1.0 - 0.92 * cFb) * clamp(cr * fr, 0.0, 1.0);   // v191: \u0E22\u0E48\u0E19\u0E0A\u0E31\u0E14\u0E02\u0E36\u0E49\u0E19\u0E40\u0E25\u0E47\u0E01\u0E19\u0E49\u0E2D\u0E22
         }
         if (uChow > 0.5 && uEyeL.y > -5.0 && uBlink > 0.003) {   // v188: \u0E40\u0E1B\u0E25\u0E37\u0E2D\u0E01\u0E15\u0E32 \u2014 \u0E01\u0E30\u0E1E\u0E23\u0E34\u0E1A/\u0E2B\u0E23\u0E35\u0E48\u0E15\u0E32/\u0E2B\u0E25\u0E31\u0E1A\u0E15\u0E32\u0E15\u0E2D\u0E19\u0E19\u0E2D\u0E19 (\u0E40\u0E1B\u0E25\u0E37\u0E2D\u0E01\u0E15\u0E32\u0E2A\u0E35\u0E02\u0E19\u0E40\u0E25\u0E37\u0E48\u0E2D\u0E19\u0E25\u0E07\u0E21\u0E32\u0E1B\u0E34\u0E14 + \u0E02\u0E2D\u0E1A\u0E02\u0E19\u0E15\u0E32\u0E40\u0E02\u0E49\u0E21)
           vec3 lb = uRecolor > 0.5 ? mix(uDark, uLight, 0.4) * 0.62 : uLidC;   // v279: \u0E02\u0E19\u0E2A\u0E35\u0E2D\u0E48\u0E2D\u0E19 (\u0E04\u0E23\u0E35\u0E21) \u0E40\u0E1B\u0E25\u0E37\u0E2D\u0E01\u0E15\u0E32\u0E42\u0E17\u0E19\u0E40\u0E07\u0E32\u0E40\u0E14\u0E35\u0E22\u0E27\u0E01\u0E31\u0E1A\u0E02\u0E19\u0E23\u0E2D\u0E1A\u0E15\u0E32
@@ -5467,7 +5467,7 @@ ${pmt}
             vec3 chn = mix(uRecolor > .5 ? mix(uDark, uLight, .55) : uLidC, vec3(.86,.76,.62), .35)*mix(.62,.26,step(.01,uChowT.w)); float l9 = dot(diffuseColor.rgb,vec3(.3,.59,.11)), t9 = dot(chn,vec3(.3,.59,.11)); diffuseColor.rgb = mix(diffuseColor.rgb, chn, jc*(1.-smoothstep(.70*t9,1.15*t9,l9))*.95); }
           diffuseColor.rgb *= mix(vec3(1.), vec3(.60,.50,.44), cF9*clamp(cr0,0.,1.));
           diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.040,.024,.020), cF9*clamp(ex0.x,0.,1.)*.94);
-          if (uChowT.w > 0.) for (int e = 0; e < 2; e++) { vec3 ey = e==0 ? uEyeL : uEyeR; vec2 d = vPosM.xy-ey.xy; float sg = sign(ey.x), ez = smoothstep(uNose3.z-.215,uNose3.z-.12,vPosM.z)*cF9; d.x *= sg; float op = max(.10,(1.-uBlink))*uChowT.w;   // \u0E15\u0E32\u0E2B\u0E23\u0E35\u0E48: \u0E25\u0E39\u0E01\u0E15\u0E32\u0E40\u0E02\u0E49\u0E21\u0E40\u0E07\u0E32 \u0E02\u0E2D\u0E1A\u0E15\u0E32 \u0E41\u0E25\u0E30\u0E1B\u0E23\u0E30\u0E01\u0E32\u0E22\u0E15\u0E32
+          if (uChowT.w > 0. && uChowA < .5) for (int e = 0; e < 2; e++) { vec3 ey = e==0 ? uEyeL : uEyeR; vec2 d = vPosM.xy-ey.xy; float sg = sign(ey.x), ez = smoothstep(uNose3.z-.215,uNose3.z-.12,vPosM.z)*cF9; d.x *= sg; float op = max(.10,(1.-uBlink))*uChowT.w;   // \u0E15\u0E32\u0E2B\u0E23\u0E35\u0E48: \u0E25\u0E39\u0E01\u0E15\u0E32\u0E40\u0E02\u0E49\u0E21\u0E40\u0E07\u0E32 \u0E02\u0E2D\u0E1A\u0E15\u0E32 \u0E41\u0E25\u0E30\u0E1B\u0E23\u0E30\u0E01\u0E32\u0E22\u0E15\u0E32
             vec2 u = (d-vec2(-.003,.003-.10*d.x))/vec2(.0128+.0030*uChowT.w,.0128*op); float r = length(u), a9 = fwidth(r)+.02, inn = 1.-smoothstep(1.-a9,1.+a9,r), rim = exp(-pow((r-1.05)/.26,2.))*(1.-(.45+.55*uChowU.z)*step(u.y,0.));
             diffuseColor.rgb *= 1.-.38*ez*exp(-pow(max(0.,r-1.)/.75,2.)); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.050,.030,.024), ez*rim*.80);
             vec3 ball = mix(vec3(.016,.010,.008), vec3(.120,.055,.026), smoothstep(-.2,-1.,u.y)*.8); vec2 g = (vec2(d.x*sg,d.y)-vec2(.0036,.0034+.0042*op))/vec2(.0027,.0027*min(1.,op+.35)); ball += vec3(.70)*(1.-smoothstep(.35,1.,length(g)))*step(uBlink,.5);
@@ -5654,7 +5654,7 @@ float chowFoldH(vec3 p, vec3 n3, vec3 eL, vec3 eR, out float cr, out vec2 ex){
   h += fw*.046*uChowT.z*pow(max(0.,1.-r2*r2),.80) + .007*fw*topS*lowF*smoothstep(1.02,1.16,r2)*(1.-smoothstep(1.16,1.40,r2))*smoothstep(.03,.09,ax) - .0060*g1 - .006*g2; cr += .44*g1 + .30*g2;
   float cm9 = 0.; if (uChowT.w > 0.) { float yL = -.100-.015*smoothstep(.03,.09,ax); cm9 = smoothstep(yL, yL-.026, q.y)*fw; h *= 1.-.96*cm9; cr *= 1.-cm9; cr += .55*cm9*(1.-smoothstep(.0,.050,yL-.018-q.y))*(1.-smoothstep(.125*uChowT.x,.175*uChowT.x,ax)); }   // \u0E43\u0E15\u0E49\u0E01\u0E23\u0E30\u0E1E\u0E38\u0E49\u0E07\u0E1B\u0E32\u0E01: \u0E04\u0E32\u0E07\u0E44\u0E21\u0E48\u0E1B\u0E48\u0E2D\u0E07\u0E15\u0E32\u0E21 \u0E41\u0E25\u0E30\u0E21\u0E35\u0E40\u0E07\u0E32\u0E01\u0E23\u0E30\u0E1E\u0E38\u0E49\u0E07\u0E17\u0E2D\u0E14\u0E25\u0E07\u0E21\u0E32
   if (uChowW.w > 0.) { float r3 = length(vec2(q.x, q.y+.075*uChowT.y)/(vec2(.225,.190)*uChowT.xy)), g3 = uChowW.w*exp(-pow((r3-1.)/.050,2.))*fw*smoothstep(-.13,-.05,q.y)*smoothstep(.06,.12,ax)*(1.-smoothstep(.02,.07,q.y)); h -= .006*g3; cr += .34*g3; }
-  for (int e = 0; e < 2; e++) { vec3 ey = e==0 ? eL : eR; vec2 d = p.xy-ey.xy; d.x *= sign(ey.x);
+  if (uChowA < .5) for (int e = 0; e < 2; e++) { vec3 ey = e==0 ? eL : eR; vec2 d = p.xy-ey.xy; d.x *= sign(ey.x);   // \u0E15\u0E32\u0E41\u0E1A\u0E1A A: \u0E44\u0E21\u0E48\u0E21\u0E35\u0E2A\u0E31\u0E19\u0E04\u0E34\u0E49\u0E27\u0E01\u0E31\u0E1A\u0E40\u0E1B\u0E25\u0E37\u0E2D\u0E01\u0E15\u0E32\u0E19\u0E39\u0E19 \u0E08\u0E36\u0E07\u0E44\u0E21\u0E48\u0E40\u0E01\u0E34\u0E14\u0E23\u0E48\u0E2D\u0E07\u0E04\u0E34\u0E49\u0E27
     vec2 u = (d-vec2(-.006,.021))/vec2(.044,.030); h += fz*.011*(1.-.6*uChowT.w)*exp(-pow(dot(u,u),1.3));
     float dx = d.x+.002, yU = mix(-.007+17.*dx*dx, .010-3.*dx*dx-.10*dx, uChowT.w), w = 1.-smoothstep(.024,.036,abs(dx)); 
     ex.x += fz*w*(1.-uChowT.w)*exp(-pow((d.y-yU)/.0062,2.)); cr += fz*.05*w*exp(-pow((d.y-yU+.004)/.012,2.)); h -= fz*.004*w*exp(-pow((d.y-yU)/.008,2.));
@@ -5865,7 +5865,7 @@ vec3 ccsFoldN(vec3 n, vec4 f) { float c = cos(f.x), s = sin(f.x); return vec3(n.
           if (uChowT.w > 0.) { float a9 = abs(nz.x), yL = -.100-.015*smoothstep(.03,.09,a9), cm9 = smoothstep(yL, yL-.026, nz.y), sh9 = 1.-smoothstep(.0,.4,uJaw);
             float hg = smoothstep(-.025,-.100,nz.y)*(1.-cm9)*(.35+.65*smoothstep(.012,.060,a9))*(1.-smoothstep(.120*mS.x,.185*mS.x,a9))*zf*(1.-aMouth); off.y -= cF9*hg*(.012+.115*(mS.y-.78)); off.z += cF9*hg*.016;
             off += cF9*sh9*cm9*zf*(1.-smoothstep(-.17,-.20,nz.y))*(1.-smoothstep(.10,.16,a9))*(1.-aMouth)*vec3(0.,.014,-.030);
-            for (int e = 0; e < 2; e++) { vec3 ey = e==0 ? uEyeL : uEyeR; vec2 dE = pt.xy-ey.xy; float mE = (1.-smoothstep(.95,1.55,length((dE-vec2(0.,.003))/vec2(.0175,.0066+.0072*uChowT.w+.0045*uChowU.z))))*step(ey.z-.03,pt.z)*step(pt.z,ey.z+.07); off.z += cF9*mE*(ey.z+mix(.046,.029,uChowT.w)+.013*uChowU.z-pt.z); } }
+            if (uChowA < .5) for (int e = 0; e < 2; e++) { vec3 ey = e==0 ? uEyeL : uEyeR; vec2 dE = pt.xy-ey.xy; float mE = (1.-smoothstep(.95,1.55,length((dE-vec2(0.,.003))/vec2(.0175,.0066+.0072*uChowT.w+.0045*uChowU.z))))*step(ey.z-.03,pt.z)*step(pt.z,ey.z+.07); off.z += cF9*mE*(ey.z+mix(.046,.029,uChowT.w)+.013*uChowU.z-pt.z); } }
           float nk0 = 1.-smoothstep(.7,1.35,length((nz-vec3(0.,.012,0.))/vec3(.052,.050,.075))); off -= cF9*nk0*.16*(nz-vec3(0.,.010,-.03));
           { float cw = (1.-smoothstep(-.058,-.018,nz.y))*smoothstep(-.24,-.19,nz.y)*(1.-smoothstep(.045,.125,abs(nz.x)))*smoothstep(uNose3.z-.13,uNose3.z-.07,pt.z)*(1.-smoothstep(.0,.5,uJaw)); off.x -= cF9*cw*.84*nz.x; off.y += cF9*cw*.010*(1.-smoothstep(.0,.05,abs(nz.x))); }
 //<V1>
