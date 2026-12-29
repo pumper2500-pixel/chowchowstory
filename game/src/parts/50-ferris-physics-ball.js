@@ -887,7 +887,9 @@
         .map((n) => n.pos),
     ], tw = t = t.concat(rsdPeople().map((A) => A.pos), RSD.hold);   // v375: คนในหมู่บ้าน + จุดที่ต้องเว้นให้รถถอยเข้าบ้าน
     t = t.filter((n) => Math.abs(n.z) < vn - 0.05);
+    TWN.ck = (TWN.ck ?? 0) + i;
     for (let n of cl) {
+      twJam(n, i);
       if (n.res && rsdDrive(n, i, e, tw)) continue;
       if (n.rt && twDrive(n, i, e, tw)) continue;   // v375: รถที่เลี้ยวเข้าซอยแล้ว วิ่งตามแนวถนนวน
       n.twT > 0 && (n.twT -= i); const twx = n.pos.x;
@@ -948,13 +950,15 @@
             d = h.pos.z - n.pos.z,
             u = f * s + d * o,
             p = Math.abs(-f * o + d * s);
-          if (u > 0 && u < 7 && p < 1.5) {
+          if (u > 0 && u < 7 && p < 1.5 && !(n.ghT > 0)) {
             r = !0;
+            n.bk = h;
             break;
           }
         }
       let l = r ? 0 : QE;
       n.res && (l = Math.min(l, rsdMain(n)));
+      l = Math.min(l, twYield(n));
       {
         let h = db().car;
         if (h !== "green") {
