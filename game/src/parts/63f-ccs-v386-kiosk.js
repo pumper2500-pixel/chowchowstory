@@ -64,7 +64,7 @@
     Gi("🥩 ตู้เนื้อสดญี่ปุ่น", '<p class="note">💰 ' + z.money + " · กดซื้อแล้วไปย่างที่กองไฟทันที น้องกินเองจนหมด</p>" + ["yaki", "drum", "kobe", "mats", "omi", "kago"].map((k) => { const d = MEAT[k]; return `<div class="row" data-dk="meat:${k}"><span class="ic">${pic(k)}</span><div><b>${d.n} (สด)</b><small>${d.p} 💰 · +${d.fd}🍖 · ${d.t}</small></div><button data-mt="${k}" ${z.money < d.p ? "disabled" : ""}>หยอดเหรียญ</button></div>`; }).join(""));
     Ea.querySelectorAll("[data-mt]").forEach((b) => (b.onclick = () => mkBuy(b.dataset.mt)));
   }
-  const MT_PIC = {};   // ไอคอนที่พี่ปั๊มออกแบบ: ใส่ชื่อไฟล์ใน ui/ ตรงนี้ (ยังไม่มี = ใช้ภาพจากโมเดล)
+  const MT_PIC = { yaki: "meat_yaki", drum: "meat_drum", kobe: "meat_kobe", mats: "meat_mats", omi: "meat_omi", kago: "meat_kago" };   // ไอคอนที่พี่ปั๊มออกแบบ
   function mkBuy(k) { const d = MEAT[k]; if (ccsHold || ccsJobHas()) return void De("วางของที่คาบอยู่ก่อนนะ 🐾", 2100); if (z.money < d.p) return ke("nope"), void De("เงินไม่พอ ต้องใช้ " + d.p + " 💰", 1800); z.money -= d.p; ke("coin"); Ei(); _t(z); qs(); bbqStart(k); }
   function mkAction(d) { if (!MK.g || Se || ccsArc) return null; const f = mkW(0, 0, MK.fz + .75); return Math.abs(d.pos.x - f.x) < 1.7 && Math.abs(d.pos.z - f.z) < 1.35 ? ["🥩 ตู้เนื้อสดญี่ปุ่น: หยอดเหรียญ", mkMenu] : null; }
 
