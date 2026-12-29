@@ -813,7 +813,7 @@ vObj = position;`,
         uAmp: { value: 0 },
         uWag: { value: 0 },
         uJaw: { value: 1 }, uBite: { value: new Kt(0, 0, 0, 0) },
-        uBodyDNA: {value:new Kt(0,0,0,0)}, uChowShape: { value: new Kt(0,0,0,0) }, uChowJowl: { value: new Kt(0,.81,.085,0) }, uChowEyes: { value: new me(0,0) }, uChowFold: { value: 0 }, uChowT: { value: new Kt(1,1,1,0) }, uChowU: { value: new Kt(0,1,0,0) }, uChowW: { value: new Kt(0,0,0,0) },
+        uBodyDNA: {value:new Kt(0,0,0,0)}, uChowShape: { value: new Kt(0,0,0,0) }, uChowJowl: { value: new Kt(0,.81,.085,0) }, uChowEyes: { value: new me(0,0) }, uChowFold: { value: 0 }, uChowA: { value: 0 }, uChowT: { value: new Kt(1,1,1,0) }, uChowU: { value: new Kt(0,1,0,0) }, uChowW: { value: new Kt(0,0,0,0) },
         uHeadY: { value: 0 },
         uHeadX: { value: 0 },
         uHeadZ: { value: 0 },
@@ -929,8 +929,10 @@ varying float vFm, vRear;
 #endif
 uniform float uPov; uniform vec4 uPovB; uniform vec4 uEyeDrop; uniform vec3 uMuzzleInk; uniform float uRecolor, uChow, uNoseY, uNoseZ, uH, uL, uHip, uZF, uZB, uZMid, uTailZ, uTailY, uTailY1, uPat, uShoeOn, uShoeStyle, uDirt, uWet, uWetY, uShellK, uFurDen, uFurFlat; uniform vec3 uDark, uLight, uShirt, uShirt2, uShoe, uNose3, uEyeL, uEyeR; varying float vCav; uniform vec3 uWrk; varying vec3 vPosM; varying float vMouth; varying vec4 vFix; varying float vJawS; varying vec3 vN0; varying float vFill376; float ccsMI = 0.0, ccsPadM = 0.0, ccsPadW = 0.0; vec2 ccsPadD = vec2(0.0); float browShV = 0.0;
 uniform float uJaw; uniform vec4 uGarm, uGarmB, uGarmC; uniform vec4 uHatCut, uColN, uHbN; uniform vec3 uHatC, uLidC, uColC, uHbC; uniform float uHatHole, uBlink, uChinK, uChinF; uniform float uHatSec[16];
-uniform float uChowFold; uniform vec4 uChowT, uChowU, uChowW; vec2 chowFD = vec2(0.); // v385: หน้า G ย่นพับแบบเชาเชาหน้าหมี — สันจมูกพับสองชั้นรอบปากกระบอกสั้น เปลือกตาอูมปิดตาครึ่งหนึ่ง (h = ความสูงผิว · cr = ร่องพับ)
+uniform float uChowFold, uChowA; uniform vec4 uChowT, uChowU, uChowW; vec2 chowFD = vec2(0.); // v385: หน้า G ย่นพับแบบเชาเชาหน้าหมี — สันจมูกพับสองชั้นรอบปากกระบอกสั้น เปลือกตาอูมปิดตาครึ่งหนึ่ง (h = ความสูงผิว · cr = ร่องพับ)
 //<F0>
+float cF9 = 0.;   // น้ำหนักรอยพับของจุดนี้ (หน้า H J: รอบดวงตาเป็น 0 = ใช้ตาแบบหน้า A)
+float chowEyA(vec3 p, vec3 eL, vec3 eR){ float m = 0.; for (int e = 0; e < 2; e++) { vec3 ey = e==0 ? eL : eR; vec2 d = p.xy-ey.xy; d.x *= sign(ey.x); m = max(m, 1.-smoothstep(.62,1.12,length((d-vec2(.004,.006))/vec2(.064,.043)))); } return uChowA*m*smoothstep(.40,.46,p.z); }
 float chowFoldH(vec3 p, vec3 n3, vec3 eL, vec3 eR, out float cr, out vec2 ex){
   vec2 q = p.xy - n3.xy; float ax = abs(q.x), h = 0.; cr = 0.; ex = vec2(0.);
   float fw = smoothstep(n3.z-.31, n3.z-.19, p.z), fz = smoothstep(n3.z-.215, n3.z-.12, p.z), ff = smoothstep(n3.z-.30, n3.z-.20, p.z);
@@ -1151,6 +1153,7 @@ ${CCS_GARB_GL}
           float sideMask = smoothstep(.019,.046,lipX)*zone*darkEdge*smoothstep(1.0,1.58,uJaw)*(1.0-smoothstep(.0,.5,vMouth));
           diffuseColor.rgb = mix(diffuseColor.rgb,max(diffuseColor.rgb,edgeCoat),.30*sideMask);
         }
+        cF9 = uChow > .5 && uChowFold > 0. ? uChowFold*(1.-chowEyA(vPosM, uEyeL, uEyeR)) : 0.;
         if (uChow > 0.5 && uEyeL.y > -5.0) {   // v152: รอยย่นหน้าเชาเชา — ร่องเหนือตา, ร่องขมวดกลางหน้าผาก, รอยพับหน้าผาก, ร่องแก้มรอบปาก
           vec3 em = (uEyeL + uEyeR) * 0.5; float cr = 0.0, fr = step(em.z - 0.08 * uL, vPosM.z);
           for (int e = 0; e < 2; e++) {   // v156: ร่องใต้คิ้วโค้งตามแนวคิ้ว
@@ -1179,17 +1182,17 @@ ${CCS_GARB_GL}
             float dw = abs(wr - 1.0), ln = (0.75 * exp(-pow(dw / max(0.007, aa * 0.9), 2.0)) + 0.25 * exp(-pow(dw / 0.03, 2.0)))   // v179: เส้นบางมาก แกนเข้มบาง + เงานุ่มจาง ๆ รอบ ๆ (เหมือนรอยพับจริง) * smoothstep(0.02 * uH, 0.032 * uH, abs(q.x))
               * smoothstep(-0.006 * uH, 0.01 * uH, q.y) * (1.0 - smoothstep(0.045 * uH, 0.06 * uH, q.y)) * smoothstep(0.018 * uH, 0.03 * uH, eyeD)
               * smoothstep(em.z - 0.11 * uH, em.z - 0.05 * uH, vPosM.z);
-            cr += (1.0 - uChowFold) * ln;   // v191: รอยพับเหนือจมูกชัดขึ้น
+            cr += (1.0 - cF9) * ln;   // v191: รอยพับเหนือจมูกชัดขึ้น
           }   // v172: เงาในร่องรอยพับรอบปากกระบอก/สันจมูก
           cr += 0.0 * exp(-ring * ring) * smoothstep(uNose3.y + 0.03 * uH, uNose3.y - 0.01 * uH, vPosM.y) * smoothstep(0.02 * uH, 0.05 * uH, abs(vPosM.x - uNose3.x)) * step(uNose3.z - 0.12 * uL, vPosM.z);
           { // v160: สันคิ้ว — ไม่มีจุดสว่าง/เงาวาว (กดสีที่สว่างเกินให้เท่าขนรอบ ๆ)
             float bz = 0.0;
             for (int e = 0; e < 2; e++) { vec3 ey = e == 0 ? uEyeL : uEyeR; vec2 q = (vPosM.xy - (ey.xy + vec2(0.012 * uH * sign(ey.x - uNose3.x), 0.016 * uH))) / vec2(0.08 * uH, 0.036 * uH); bz = max(bz, exp(-dot(q, q))); }   // v198: ตามแนวคิ้วที่ลาดลงหางตา
             float lc = dot(diffuseColor.rgb, vec3(0.3, 0.59, 0.11)), tl = min(lc, 0.21);   // v198: จุดสีอ่อนบนคิ้วของโมเดลกลืนไปกับขนรอบ ๆ
-            diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * (tl / max(lc, 1e-3)), bz * fr * (1.0 - uChowFold));
-            browShV = bz * fr * (1.0 - uChowFold);
+            diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * (tl / max(lc, 1e-3)), bz * fr * (1.0 - cF9));
+            browShV = bz * fr * (1.0 - cF9);
           }
-          diffuseColor.rgb *= 1.0 - 0.7 * (1.0 - 0.92 * uChowFold) * clamp(cr * fr, 0.0, 1.0);   // v191: ย่นชัดขึ้นเล็กน้อย
+          diffuseColor.rgb *= 1.0 - 0.7 * (1.0 - 0.92 * cF9) * clamp(cr * fr, 0.0, 1.0);   // v191: ย่นชัดขึ้นเล็กน้อย
         }
         if (uChow > 0.5 && uEyeL.y > -5.0 && uBlink > 0.003) {   // v188: เปลือกตา — กะพริบ/หรี่ตา/หลับตาตอนนอน (เปลือกตาสีขนเลื่อนลงมาปิด + ขอบขนตาเข้ม)
           vec3 lb = uRecolor > 0.5 ? mix(uDark, uLight, 0.4) * 0.62 : uLidC;   // v279: ขนสีอ่อน (ครีม) เปลือกตาโทนเงาเดียวกับขนรอบตา
@@ -1302,27 +1305,27 @@ ${CCS_GARB_GL}
         #endif
         if (uChow > .5 && uChowFold > 0. && vPosM.z > .36 && vPosM.y > .60) {
 //<P0>
-          float cr0; vec2 ex0; float h0 = chowFoldH(vPosM, uNose3, uEyeL, uEyeR, cr0, ex0); h0 *= uChowFold;
+          float cr0; vec2 ex0; float h0 = chowFoldH(vPosM, uNose3, uEyeL, uEyeR, cr0, ex0); h0 *= cF9;
           chowFD = vec2(dFdx(h0), dFdy(h0)) / vec2(max(length(dFdx(vViewPosition)), 1e-6), max(length(dFdy(vViewPosition)), 1e-6));
-          vec3 lid9 = (uRecolor > .5 ? mix(uDark, uLight, .40) : uLidC)*mix(vec3(.80,.74,.70), uRecolor > .5 ? vec3(.86,.86,.88) : vec3(.60,.58,.62), step(.01,uChowT.w)); browShV = max(browShV, uChowFold*ex0.y);
-          { float l9 = dot(diffuseColor.rgb,vec3(.3,.59,.11)), t9 = dot(lid9,vec3(.3,.59,.11)); diffuseColor.rgb = mix(diffuseColor.rgb, lid9, uChowFold*ex0.y*(.35+.65*(1.-smoothstep(.45*t9,.95*t9,l9)))); }
-          { vec3 nq = vPosM-uNose3; float jc = uChowFold*step(uRecolor,.5)*(1.-smoothstep(.0,.25,uJaw))*smoothstep(-.10,-.135,nq.y)*smoothstep(-.30,-.24,nq.y)*(1.-smoothstep(.15,.20,abs(nq.x)))*smoothstep(uNose3.z-.31,uNose3.z-.22,vPosM.z);
+          vec3 lid9 = (uRecolor > .5 ? mix(uDark, uLight, .40) : uLidC)*mix(vec3(.80,.74,.70), uRecolor > .5 ? vec3(.86,.86,.88) : vec3(.60,.58,.62), step(.01,uChowT.w)); browShV = max(browShV, cF9*ex0.y);
+          { float l9 = dot(diffuseColor.rgb,vec3(.3,.59,.11)), t9 = dot(lid9,vec3(.3,.59,.11)); diffuseColor.rgb = mix(diffuseColor.rgb, lid9, cF9*ex0.y*(.35+.65*(1.-smoothstep(.45*t9,.95*t9,l9)))); }
+          { vec3 nq = vPosM-uNose3; float jc = cF9*step(uRecolor,.5)*(1.-smoothstep(.0,.25,uJaw))*smoothstep(-.10,-.135,nq.y)*smoothstep(-.30,-.24,nq.y)*(1.-smoothstep(.15,.20,abs(nq.x)))*smoothstep(uNose3.z-.31,uNose3.z-.22,vPosM.z);
             vec3 chn = mix(uRecolor > .5 ? mix(uDark, uLight, .55) : uLidC, vec3(.86,.76,.62), .35)*mix(.62,.26,step(.01,uChowT.w)); float l9 = dot(diffuseColor.rgb,vec3(.3,.59,.11)), t9 = dot(chn,vec3(.3,.59,.11)); diffuseColor.rgb = mix(diffuseColor.rgb, chn, jc*(1.-smoothstep(.70*t9,1.15*t9,l9))*.95); }
-          diffuseColor.rgb *= mix(vec3(1.), vec3(.60,.50,.44), uChowFold*clamp(cr0,0.,1.));
-          diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.040,.024,.020), uChowFold*clamp(ex0.x,0.,1.)*.94);
-          if (uChowT.w > 0.) for (int e = 0; e < 2; e++) { vec3 ey = e==0 ? uEyeL : uEyeR; vec2 d = vPosM.xy-ey.xy; float sg = sign(ey.x), ez = smoothstep(uNose3.z-.215,uNose3.z-.12,vPosM.z)*uChowFold; d.x *= sg; float op = max(.10,(1.-uBlink))*uChowT.w;   // ตาหรี่: ลูกตาเข้มเงา ขอบตา และประกายตา
+          diffuseColor.rgb *= mix(vec3(1.), vec3(.60,.50,.44), cF9*clamp(cr0,0.,1.));
+          diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.040,.024,.020), cF9*clamp(ex0.x,0.,1.)*.94);
+          if (uChowT.w > 0.) for (int e = 0; e < 2; e++) { vec3 ey = e==0 ? uEyeL : uEyeR; vec2 d = vPosM.xy-ey.xy; float sg = sign(ey.x), ez = smoothstep(uNose3.z-.215,uNose3.z-.12,vPosM.z)*cF9; d.x *= sg; float op = max(.10,(1.-uBlink))*uChowT.w;   // ตาหรี่: ลูกตาเข้มเงา ขอบตา และประกายตา
             vec2 u = (d-vec2(-.003,.003-.10*d.x))/vec2(.0128+.0030*uChowT.w,.0128*op); float r = length(u), a9 = fwidth(r)+.02, inn = 1.-smoothstep(1.-a9,1.+a9,r), rim = exp(-pow((r-1.05)/.26,2.))*(1.-(.45+.55*uChowU.z)*step(u.y,0.));
             diffuseColor.rgb *= 1.-.38*ez*exp(-pow(max(0.,r-1.)/.75,2.)); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.050,.030,.024), ez*rim*.80);
             vec3 ball = mix(vec3(.016,.010,.008), vec3(.120,.055,.026), smoothstep(-.2,-1.,u.y)*.8); vec2 g = (vec2(d.x*sg,d.y)-vec2(.0036,.0034+.0042*op))/vec2(.0027,.0027*min(1.,op+.35)); ball += vec3(.70)*(1.-smoothstep(.35,1.,length(g)))*step(uBlink,.5);
             diffuseColor.rgb = mix(diffuseColor.rgb, ball, ez*inn); }
           if (uChowT.w > 0.) { vec3 m9 = vPosM-uNose3, coat9 = mix(uRecolor > .5 ? mix(uDark, uLight, .55) : uLidC, vec3(.86,.76,.62), uRecolor > .5 ? 0. : .30)*.80; float r9 = length(vec2(m9.x,m9.y+.066*uChowT.y)/(vec2(.172,.142)*uChowT.xy)), l9 = dot(diffuseColor.rgb,vec3(.3,.59,.11)), t9 = dot(coat9,vec3(.3,.59,.11));   // เงามุมปากเดิมนอกปากกระบอกกลืนกับขน
-            float o9 = smoothstep(1.02,1.14,r9)*(1.-smoothstep(-.05,-.01,m9.y))*smoothstep(-.30,-.24,m9.y)*(1.-smoothstep(.27,.33,abs(m9.x)))*smoothstep(uNose3.z-.33,uNose3.z-.24,vPosM.z)*(1.-smoothstep(.0,.25,uJaw)); diffuseColor.rgb = mix(diffuseColor.rgb, coat9, uChowFold*o9*(1.-smoothstep(.75*t9,1.1*t9,l9)));
+            float o9 = smoothstep(1.02,1.14,r9)*(1.-smoothstep(-.05,-.01,m9.y))*smoothstep(-.30,-.24,m9.y)*(1.-smoothstep(.27,.33,abs(m9.x)))*smoothstep(uNose3.z-.33,uNose3.z-.24,vPosM.z)*(1.-smoothstep(.0,.25,uJaw)); diffuseColor.rgb = mix(diffuseColor.rgb, coat9, cF9*o9*(1.-smoothstep(.75*t9,1.1*t9,l9)));
             vec2 er = vec2(abs(vPosM.x)-.143, vPosM.y-1.098)/vec2(.036,.030); diffuseColor.rgb *= mix(vec3(1.), vec3(.62,.50,.42), min(1.,uChowU.w)*(1.-smoothstep(.45,1.15,length(er)))*smoothstep(.47,.50,vPosM.z)); }
-          if (uChowW.z > 0.) { vec2 m9 = vPosM.xy-uNose3.xy; float r9 = length(vec2(m9.x,m9.y+.070*uChowT.y)/(vec2(.120,.105)*uChowT.xy)), ln9 = exp(-pow(m9.x/.034,2.)); float gk = uChowW.z*(1.-smoothstep(.35,1.10,r9))*(1.-smoothstep(-.03,.01,m9.y))*(.45+.55*ln9)*smoothstep(uNose3.z-.24,uNose3.z-.15,vPosM.z)*uChowFold; diffuseColor.rgb *= mix(vec3(1.), vec3(.50,.47,.50), gk); }
-          if (uChowT.w > 0.) { vec3 m9 = vPosM-uNose3; float a9 = abs(m9.x), sh9 = 1.-smoothstep(.0,.25,uJaw), ph = exp(-pow(m9.x/.0085,2.))*smoothstep(-.030,-.045,m9.y)*(1.-smoothstep(-.098,-.120,m9.y))*sh9, gp = (1.-smoothstep(.018,.036,a9))*smoothstep(-.050,-.070,m9.y)*(1.-smoothstep(-.150,-.172,m9.y))*sh9; diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.060,.040,.038), uChowFold*max(ph*.85,gp*.9)); }   // ร่องกลางปากเข้ม ไม่เห็นเนื้อในปากสีส้ม
+          if (uChowW.z > 0.) { vec2 m9 = vPosM.xy-uNose3.xy; float r9 = length(vec2(m9.x,m9.y+.070*uChowT.y)/(vec2(.120,.105)*uChowT.xy)), ln9 = exp(-pow(m9.x/.034,2.)); float gk = uChowW.z*(1.-smoothstep(.35,1.10,r9))*(1.-smoothstep(-.03,.01,m9.y))*(.45+.55*ln9)*smoothstep(uNose3.z-.24,uNose3.z-.15,vPosM.z)*cF9; diffuseColor.rgb *= mix(vec3(1.), vec3(.50,.47,.50), gk); }
+          if (uChowT.w > 0.) { vec3 m9 = vPosM-uNose3; float a9 = abs(m9.x), sh9 = 1.-smoothstep(.0,.25,uJaw), ph = exp(-pow(m9.x/.0085,2.))*smoothstep(-.030,-.045,m9.y)*(1.-smoothstep(-.098,-.120,m9.y))*sh9, gp = (1.-smoothstep(.018,.036,a9))*smoothstep(-.050,-.070,m9.y)*(1.-smoothstep(-.150,-.172,m9.y))*sh9; diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.060,.040,.038), cF9*max(ph*.85,gp*.9)); }   // ร่องกลางปากเข้ม ไม่เห็นเนื้อในปากสีส้ม
           float nk1 = 1.-smoothstep(.80,1.02,length((vPosM-uNose3-vec3(0.,.012,0.))/vec3(.056,.050,.075))), nl = dot(diffuseColor.rgb,vec3(.3,.59,.11));
-          diffuseColor.rgb = mix(diffuseColor.rgb, mix(vec3(.17,.078,.074),vec3(.24,.112,.104),step(.01,uChowT.w))*(.40+4.*nl), uChowFold*nk1*(1.-smoothstep(.10,.22,nl))*.85*smoothstep(.22,.29,dot(uRecolor > .5 ? mix(uDark, uLight, .5) : uLidC, vec3(.3,.59,.11))));
-          if (uChowT.w > 0.) { vec2 m9 = vPosM.xy-uNose3.xy; float nr = exp(-pow((abs(m9.x)-.0215)/.0085,2.)-pow((m9.y-.015+.30*(abs(m9.x)-.0215))/.0075,2.)), nh = exp(-pow(m9.x/.030,2.)-pow((m9.y-.028)/.009,2.)); diffuseColor.rgb *= mix(vec3(1.),vec3(.08,.06,.07),uChowFold*nk1*nr); diffuseColor.rgb += uChowFold*nk1*nh*vec3(.10,.060,.056); }   // รูจมูก และแสงบนสันจมูก
+          diffuseColor.rgb = mix(diffuseColor.rgb, mix(vec3(.17,.078,.074),vec3(.24,.112,.104),step(.01,uChowT.w))*(.40+4.*nl), cF9*nk1*(1.-smoothstep(.10,.22,nl))*.85*smoothstep(.22,.29,dot(uRecolor > .5 ? mix(uDark, uLight, .5) : uLidC, vec3(.3,.59,.11))));
+          if (uChowT.w > 0.) { vec2 m9 = vPosM.xy-uNose3.xy; float nr = exp(-pow((abs(m9.x)-.0215)/.0085,2.)-pow((m9.y-.015+.30*(abs(m9.x)-.0215))/.0075,2.)), nh = exp(-pow(m9.x/.030,2.)-pow((m9.y-.028)/.009,2.)); diffuseColor.rgb *= mix(vec3(1.),vec3(.08,.06,.07),cF9*nk1*nr); diffuseColor.rgb += cF9*nk1*nh*vec3(.10,.060,.056); }   // รูจมูก และแสงบนสันจมูก
 //<P1>
         }
         if (uChow > .5 && vMouth < .5) {   // v377: จุดโคนหนวดเล็ก ๆ บนกระพุ้งปากสองข้าง · v381: เล็กลงครึ่งหนึ่ง จางลง ขนาดและระยะไม่เท่ากัน และไม่ระบายบนผิวที่เอียงจนจุดยืดเป็นขีด
@@ -1494,9 +1497,11 @@ attribute float aT;
 #ifdef FUR_SHELL
 varying float vFm, vRear;
 #endif
-uniform vec4 uChowJowl; uniform vec4 uBodyDNA, uChowShape; uniform vec2 uChowEyes; uniform float uChowFold; uniform vec4 uChowT, uChowU, uChowW;
+uniform vec4 uChowJowl; uniform vec4 uBodyDNA, uChowShape; uniform vec2 uChowEyes; uniform float uChowFold, uChowA; uniform vec4 uChowT, uChowU, uChowW;
 // v385: หน้า G ย่นพับแบบเชาเชาหน้าหมี — สันจมูกพับสองชั้นรอบปากกระบอกสั้น เปลือกตาอูมปิดตาครึ่งหนึ่ง (h = ความสูงผิว · cr = ร่องพับ)
 //<F0>
+float cF9 = 0.;   // น้ำหนักรอยพับของจุดนี้ (หน้า H J: รอบดวงตาเป็น 0 = ใช้ตาแบบหน้า A)
+float chowEyA(vec3 p, vec3 eL, vec3 eR){ float m = 0.; for (int e = 0; e < 2; e++) { vec3 ey = e==0 ? eL : eR; vec2 d = p.xy-ey.xy; d.x *= sign(ey.x); m = max(m, 1.-smoothstep(.62,1.12,length((d-vec2(.004,.006))/vec2(.064,.043)))); } return uChowA*m*smoothstep(.40,.46,p.z); }
 float chowFoldH(vec3 p, vec3 n3, vec3 eL, vec3 eR, out float cr, out vec2 ex){
   vec2 q = p.xy - n3.xy; float ax = abs(q.x), h = 0.; cr = 0.; ex = vec2(0.);
   float fw = smoothstep(n3.z-.31, n3.z-.19, p.z), fz = smoothstep(n3.z-.215, n3.z-.12, p.z), ff = smoothstep(n3.z-.30, n3.z-.20, p.z);
@@ -1715,16 +1720,17 @@ vec3 ccsFoldN(vec3 n, vec4 f) { float c = cos(f.x), s = sin(f.x); return vec3(n.
 //<E1>
         if (uChowFold > 0. && position.z > .36 && position.y > .60) {
 //<V0>
+          cF9 = uChowFold*(1.-chowEyA(position, uEyeL, uEyeR));
           vec3 pt = position, nz = pt-uNose3; float cr0; vec2 ex0; float h0 = chowFoldH(pt, uNose3, uEyeL, uEyeR, cr0, ex0); vec2 mS = uChowT.xy;
           float zf = smoothstep(uNose3.z-.31, uNose3.z-.19, pt.z), r8 = length(vec2(nz.x, nz.y+.066*mS.y)/(vec2(.195,.215)*mS)), mk = zf*(1.-smoothstep(.55,1.15,r8));
-          off += uChowFold*h0*normalize(vec3(nz.x*1.6, (nz.y+.04)*1.2, max(.10, nz.z+.26)));
-          off.x -= uChowFold*mk*.05*nz.x; off.y += uChowFold*mk*(.22+.55*(mS.y-1.))*min(0., nz.y+.01)*smoothstep(-.210,-.130,nz.y)*(1.-.95*smoothstep(.07*mS.x,.15*mS.x,abs(nz.x))); off.z -= uChowFold*(1.-smoothstep(.0,.3,uJaw))*(1.-aMouth)*.022*smoothstep(-.135,-.165,nz.y)*smoothstep(-.30,-.23,nz.y)*(1.-smoothstep(.13,.20,abs(nz.x)))*zf;
+          off += cF9*h0*normalize(vec3(nz.x*1.6, (nz.y+.04)*1.2, max(.10, nz.z+.26)));
+          off.x -= cF9*mk*.05*nz.x; off.y += cF9*mk*(.22+.55*(mS.y-1.))*min(0., nz.y+.01)*smoothstep(-.210,-.130,nz.y)*(1.-.95*smoothstep(.07*mS.x,.15*mS.x,abs(nz.x))); off.z -= cF9*(1.-smoothstep(.0,.3,uJaw))*(1.-aMouth)*.022*smoothstep(-.135,-.165,nz.y)*smoothstep(-.30,-.23,nz.y)*(1.-smoothstep(.13,.20,abs(nz.x)))*zf;
           if (uChowT.w > 0.) { float a9 = abs(nz.x), yL = -.100-.015*smoothstep(.03,.09,a9), cm9 = smoothstep(yL, yL-.026, nz.y), sh9 = 1.-smoothstep(.0,.4,uJaw);
-            float hg = smoothstep(-.025,-.100,nz.y)*(1.-cm9)*(.35+.65*smoothstep(.012,.060,a9))*(1.-smoothstep(.120*mS.x,.185*mS.x,a9))*zf*(1.-aMouth); off.y -= uChowFold*hg*(.012+.115*(mS.y-.78)); off.z += uChowFold*hg*.016;
-            off += uChowFold*sh9*cm9*zf*(1.-smoothstep(-.17,-.20,nz.y))*(1.-smoothstep(.10,.16,a9))*(1.-aMouth)*vec3(0.,.014,-.030);
-            for (int e = 0; e < 2; e++) { vec3 ey = e==0 ? uEyeL : uEyeR; vec2 dE = pt.xy-ey.xy; float mE = (1.-smoothstep(.95,1.55,length((dE-vec2(0.,.003))/vec2(.0175,.0066+.0072*uChowT.w+.0045*uChowU.z))))*step(ey.z-.03,pt.z)*step(pt.z,ey.z+.07); off.z += uChowFold*mE*(ey.z+mix(.046,.029,uChowT.w)+.013*uChowU.z-pt.z); } }
-          float nk0 = 1.-smoothstep(.7,1.35,length((nz-vec3(0.,.012,0.))/vec3(.052,.050,.075))); off -= uChowFold*nk0*.16*(nz-vec3(0.,.010,-.03));
-          { float cw = (1.-smoothstep(-.058,-.018,nz.y))*smoothstep(-.24,-.19,nz.y)*(1.-smoothstep(.045,.125,abs(nz.x)))*smoothstep(uNose3.z-.13,uNose3.z-.07,pt.z)*(1.-smoothstep(.0,.5,uJaw)); off.x -= uChowFold*cw*.84*nz.x; off.y += uChowFold*cw*.010*(1.-smoothstep(.0,.05,abs(nz.x))); }
+            float hg = smoothstep(-.025,-.100,nz.y)*(1.-cm9)*(.35+.65*smoothstep(.012,.060,a9))*(1.-smoothstep(.120*mS.x,.185*mS.x,a9))*zf*(1.-aMouth); off.y -= cF9*hg*(.012+.115*(mS.y-.78)); off.z += cF9*hg*.016;
+            off += cF9*sh9*cm9*zf*(1.-smoothstep(-.17,-.20,nz.y))*(1.-smoothstep(.10,.16,a9))*(1.-aMouth)*vec3(0.,.014,-.030);
+            for (int e = 0; e < 2; e++) { vec3 ey = e==0 ? uEyeL : uEyeR; vec2 dE = pt.xy-ey.xy; float mE = (1.-smoothstep(.95,1.55,length((dE-vec2(0.,.003))/vec2(.0175,.0066+.0072*uChowT.w+.0045*uChowU.z))))*step(ey.z-.03,pt.z)*step(pt.z,ey.z+.07); off.z += cF9*mE*(ey.z+mix(.046,.029,uChowT.w)+.013*uChowU.z-pt.z); } }
+          float nk0 = 1.-smoothstep(.7,1.35,length((nz-vec3(0.,.012,0.))/vec3(.052,.050,.075))); off -= cF9*nk0*.16*(nz-vec3(0.,.010,-.03));
+          { float cw = (1.-smoothstep(-.058,-.018,nz.y))*smoothstep(-.24,-.19,nz.y)*(1.-smoothstep(.045,.125,abs(nz.x)))*smoothstep(uNose3.z-.13,uNose3.z-.07,pt.z)*(1.-smoothstep(.0,.5,uJaw)); off.x -= cF9*cw*.84*nz.x; off.y += cF9*cw*.010*(1.-smoothstep(.0,.05,abs(nz.x))); }
 //<V1>
         }
         #endif
