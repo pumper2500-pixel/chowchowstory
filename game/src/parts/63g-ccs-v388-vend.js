@@ -2,8 +2,8 @@
   const VD = { W: 1.16, H: 1.92, F: .36, y: .07, row: [["water", 1.415], ["dk:milk", 1.145], ["dk:soda", .885]], col: 6, L: [], T: {}, BAY: [-.16, .235, .20], COIN: [.375, .60, .40] };
   // [x, z, หันหน้า, ลาย, ไม่มีถัง] — จุดวางเช็คกับของรอบข้างแล้วทุกจุด
   const VD_PI = Math.PI, VD_AT = [
-    [-66, 10.92, VD_PI, "b"], [-11.5, 10.92, VD_PI, "r"], [13.5, 10.92, VD_PI, "b"], [53, 10.92, VD_PI, "r"], [94.5, 10.92, VD_PI, "b"],
-    [-40, -10.92, 0, "g"], [-5.5, -10.92, 0, "r"], [42.5, -10.92, 0, "r"], [62, -10.92, 0, "g"], [98, -10.92, 0, "b"],
+    [-66, 10.92, VD_PI, "b"], [-11.5, 10.92, VD_PI, "r"], [15.1, 10.92, VD_PI, "b"], [53, 10.92, VD_PI, "r"], [94.5, 10.92, VD_PI, "b"],
+    [-40, -10.92, 0, "g"], [-5.5, -10.92, 0, "r"], [42.5, -10.92, 0, "r"], [68, -10.92, 0, "g"], [98, -10.92, 0, "g"],
     [-96.47, -27, VD_PI / 2, "g"], [-40.3, -57.47, 0, "g"], [-7.3, -57.47, 0, "g"], [10, -57.47, 0, "r"], [8, -48.53, VD_PI, "g"], [27.03, -27, VD_PI / 2, "r"], [35.97, -44, -VD_PI / 2, "g"],
     [23, 50.55, 0, "b"], [2.47, 57.38, -VD_PI / 2, "b", 1], [2.47, 56.14, -VD_PI / 2, "r", 1], [-91.6, 26, VD_PI / 2, "g"]
   ];
@@ -57,7 +57,7 @@
     const G = new J(), k = skKit(G), o = VD_LV[lv], { W, H: H1, F } = VD, Z0 = -F, D = F * 2, S = [1024, 1024], P2 = [2048, 1024], body = vdM("b" + lv, () => new X({ color: o.b, roughness: lv === "g" ? .62 : .24, metalness: .08, envMap: arCupEnv(), envMapIntensity: lv === "g" ? .25 : .7, defines: vdNW })), inn = vdM("in", () => new X({ color: 0xf6f9fb, roughness: .5, emissive: 0xeaf4ff, emissiveIntensity: .12, defines: vdNW }));
     // แท่นหิน
     k.box(bin ? 1.92 : 1.28, .10, .90, "slate", bin ? .24 : 0, .02, -.02, { b: .012 });
-    const y0 = VD.y + .055, sh = H1 - .055; for (const x of [-.46, .46]) for (const z1 of [Z0 + .10, F - .10]) k.cyl(.038, .055, "black", x, VD.y + .0275, z1, { n: 12 });
+    VD.lit?.some((e) => e[0] === inn) || (VD.lit ??= []).push([inn, .12]); const y0 = VD.y + .055, sh = H1 - .055; for (const x of [-.46, .46]) for (const z1 of [Z0 + .10, F - .10]) k.cyl(.038, .055, "black", x, VD.y + .0275, z1, { n: 12 });
     for (const s of [-1, 1]) k.box(.035, sh, D, body, s * (W / 2 - .0175), y0 + sh / 2, 0, { b: .010 }); k.box(W, .04, D, body, 0, y0 + sh - .02, 0, { b: .012 }); k.box(W, sh, .03, body, 0, y0 + sh / 2, Z0 + .015, { b: 0 }); k.box(W, .10, D - .04, "black", 0, y0 + .05, -.01, { b: .006 });
     const fp = (x0, ya, x1, yb, m = body, z1 = F - .018) => k.box(x1 - x0, yb - ya, .036, m, (x0 + x1) / 2, (ya + yb) / 2, z1, { b: .006 }), WY0 = .885, WY1 = 1.705; fp(-.56, WY1, .56, y0 + sh - .01); fp(-.56, WY0 - .03, -.53, WY1); fp(.53, WY0 - .03, .56, WY1); fp(-.56, .43, .56, WY0 - .03); fp(-.56, y0 + .02, -.47, .43); fp(.15, y0 + .02, .56, .43); fp(-.47, y0 + .02, .15, .185);
     // ช่องโชว์ขาวสว่าง ชั้นวาง แถบไฟ กระจก
@@ -86,7 +86,7 @@
       const [fx, fz] = at(0, 1.05), [lx, lz] = at(0, .95), lamp = new En(0xf2f8ff, 1.8, 5, 1.5); lamp.position.set(lx, 1.45, lz); K.add(lamp); g1 && g1.adopt(lamp); vendingLamps.push(lamp); const M = { pos: new H(x, 0, z1), front: new H(fx, 0, fz), model: g, yaw, lv, nb }; ccsDrinkMachines.push(M); VD.L.push(M);
     }
   }
-  function vdTick() { const n = Math.max(0, Math.min(1, ccsNightS)); if (VD.nk !== n) { VD.nk = n; for (const [m, e] of VD.lit ?? []) m.emissiveIntensity = e + .50 * n; } }
+  function vdTick() { const n = Math.max(0, Math.min(1, ccsNightS)); if (VD.nk !== n) { VD.nk = n; for (const [m, e] of VD.lit ?? []) m.emissiveIntensity = e + .95 * n; } }
   // ---------- ฉากกดน้ำ: หยอดเหรียญ → กดปุ่ม → ของตกลงช่อง → ฝาเปิด → น้องคาบไป ----------
   const VD_FULL = { water: "water", "dk:milk": "dk:milk", "dk:soda": "dk:orsoda" };
   function vdPick(k) { const id = VD_FULL[k], o = CCS_FRESH351[id] ? CCS_FRESH351[id]() : IKS[id]?.() ?? new J(), b = new mt().setFromObject(o), s = b.getSize(new H()), c = b.getCenter(new H()), g = new J(), q = (k === "water" ? .225 : k === "dk:milk" ? .20 : .168) / s.y; o.scale.multiplyScalar(q); o.position.set(-c.x * q, -c.y * q, -c.z * q); g.add(o); g.traverse((e) => { e.userData.noMerge = e.userData.noOcc = !0; e.castShadow = !0; }); return g; }
