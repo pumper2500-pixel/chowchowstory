@@ -233,6 +233,7 @@
   // v112: ทางเท้าใหม่จากโมเดล Sidewalk (บล็อกปูถนน + แถบอิฐแดง + ขอบคันหิน + รางหินคิวบ์)
   var ccsOldSW;
   function ccsSidewalk() {
+    if (ccsSafe(rdBuild) || RD.g?.parent) return;   // v387: ถนนกับฟุตบาทชุดใหม่ (ของเดิมด้านล่างใช้เฉพาะตอนสร้างไม่สำเร็จ)
     let i = vp.sidewalk_tex,
       e = null;
     if ((i?.traverse((d) => d.isMesh && !e && (e = d.material)), !e?.map)) return;
@@ -2690,7 +2691,7 @@
       ccsSafe(ccsRipFeed, Math.min(0.05, e), t),
       ccsSafe(() => sE?.update(e, Le[0]?.pos ?? new H(), !Se)),
       ccsSafe(() => oi.update(t)),
-      ccsSafe(ftnTick, t, e), ccsSafe(frmTick, t, e), ccsSafe(glfTick, t, e), ccsSafe(alyTick, t, e), ccsSafe(cmpTick, t, e), ccsSafe(bchTick, t), ccsSafe(tsnTick, t, e), ccsSafe(hpTick, t, e), ccsSafe(bfkTick, t, e), ccsSafe(carTick, t, e), ccsSafe(gfkTick, t, e), ccsSafe(twnTick, t, e), ccsSafe(pkTick, t, e), ccsSafe(stdTick, t, e), ccsSafe(vlgTick, t, e), ccsSafe(apTick, t, e), ccsSafe(rsdTick, t, e), ccsSafe(gymTick, t, e), ccsSafe(cafTick, t, e), ccsSafe(acaTick, e), ccsSafe(nwTick, e), ccsSafe(hdTick, e), ccsSafe(brbTick, t, e), ccsSafe(refTick, t, e), ccsSafe(phoTick, t, e));
+      ccsSafe(ftnTick, t, e), ccsSafe(frmTick, t, e), ccsSafe(glfTick, t, e), ccsSafe(alyTick, t, e), ccsSafe(cmpTick, t, e), ccsSafe(bchTick, t), ccsSafe(tsnTick, t, e), ccsSafe(hpTick, t, e), ccsSafe(bfkTick, t, e), ccsSafe(carTick, t, e), ccsSafe(gfkTick, t, e), ccsSafe(twnTick, t, e), ccsSafe(pkTick, t, e), ccsSafe(stdTick, t, e), ccsSafe(vlgTick, t, e), ccsSafe(apTick, t, e), ccsSafe(rsdTick, t, e), ccsSafe(gymTick, t, e), ccsSafe(cafTick, t, e), ccsSafe(rdTick), ccsSafe(acaTick, e), ccsSafe(nwTick, e), ccsSafe(hdTick, e), ccsSafe(brbTick, t, e), ccsSafe(refTick, t, e), ccsSafe(phoTick, t, e));
     for (let s of I4) s.update(t);
     (ccsSafe(ccsV217Tick, Math.min(0.05, e), t), ccsSafe(ccsWorldTick, Math.min(0.05, e), t));   // v217
     if ((AA(t), Lk(t), !Bp && j.started)) {

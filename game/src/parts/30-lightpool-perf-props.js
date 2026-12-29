@@ -911,7 +911,7 @@
           g === "z" && (b.rotation.z = Math.PI / 2),
           b.position.set(m, 0.03, E),
           (b.receiveShadow = !0),
-          K.add(b));
+          K.add(b), (ccsOldSW = ccsOldSW || []).push(b));
       };
     a(340, vn * 2, 0, 0, "x", !0);   // v375: ถนนซอยเดิมสองเส้น (x=30 และ x=-46) เลิกใช้ — ถนนวนใหม่อยู่ใน 68a
     {
@@ -927,13 +927,13 @@
           new Te(el + 0.4, vn * 2 - 0.25),
           new bt({ color: 9342606, polygonOffset: !0, polygonOffsetFactor: -1 }),
         );
-      ((g.rotation.x = -Math.PI / 2), g.position.set(b0, 0.04, 0), (g.receiveShadow = !0), K.add(g));
+      ((g.rotation.x = -Math.PI / 2), g.position.set(b0, 0.04, 0), (g.receiveShadow = !0), K.add(g), ccsOldSW.push(g));
       let y = new R(new Te(el, vn * 2 - 0.3), E);
-      ((y.rotation.x = -Math.PI / 2), y.position.set(b0, 0.046, 0), (y.receiveShadow = !0), K.add(y));
+      ((y.rotation.x = -Math.PI / 2), y.position.set(b0, 0.046, 0), (y.receiveShadow = !0), K.add(y), ccsOldSW.push(y));
       let x = new bt({ color: 16053488, polygonOffset: !0, polygonOffsetFactor: -3 });
       for (let b of [-1, 1]) {
         let w = new R(new Te(0.35, vn - 0.3), x);
-        ((w.rotation.x = -Math.PI / 2), w.position.set(b0 + b * (el / 2 + 1.3), 0.047, -b * (vn / 2)), K.add(w));
+        ((w.rotation.x = -Math.PI / 2), w.position.set(b0 + b * (el / 2 + 1.3), 0.047, -b * (vn / 2)), K.add(w), ccsOldSW.push(w));
       }
     }
     let c = (() => {
