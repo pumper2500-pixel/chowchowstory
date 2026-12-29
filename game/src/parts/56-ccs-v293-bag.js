@@ -128,7 +128,7 @@
     if (c.src === "pk") return ccsLookHTML(c.k, c.it);
     if (c.src === "tool") return `<span class="emo">${CCS_V280_TOOLS[c.k][1]}</span>`;
     if (c.src === "ing") return `<span class="emo">${ccsLootDef[c.k].ic}</span>`;
-    return `<span class="emo">${zE(c.k)}${c.k.startsWith("seed") ? (so(c.k.split(":")[1])?.icon ?? "") : ""}</span>`;
+    return `<span class="emo${c.k.startsWith("seed") ? " duo" : ""}">${zE(c.k)}${c.k.startsWith("seed") ? (so(c.k.split(":")[1])?.icon ?? "") : ""}</span>`;
   }
   function ccsPackCell(c) {
     return (
@@ -157,68 +157,50 @@
     if (c.src === "ing") return "ของจากชายหาด · เอาไปขายที่แผงปลาลุงทะเลริมหาด";
     return Fn === c.k ? "✋ กำลังถืออยู่ · เดินไปที่ลังส่งของ/เพื่อน/แปลงผัก แล้วกดปุ่มใช้" : c.k.startsWith("seed") ? "เมล็ดพันธุ์ · ถือไปปลูกที่แปลงผัก" : "ของสะสม/ของขาย · ถือไปส่งขายที่ลังส่งของ หรือให้เพื่อน";
   }
-  function ccsStackActs(c) {
-    if (c.src === "pk") return `<button data-pku="1">${ccsItemKind(c.k) === "food" ? "🍽️ ให้กิน" : "🎾 ให้เล่น"}</button><button class="ghost" data-pkx="1">🗑️ ทิ้ง 1</button>`;
-    if (c.src === "tool") return c.k === "towel" ? `<button data-gear="towel">🧺 เช็ดตัว</button>` : NW_TOOL[c.k] && c.k !== "compass" ? `<button data-gear="${c.k}">${{ wipes: "🧻 เช็ดตัว", whistle: "📣 เป่านกหวีด", ticket: "🎫 กลับบ้านเลย", salts: "🧴 ดื่มเลย" }[c.k]}</button>` : `<button data-gear="${c.k}">${ccsTool(c.k) ? "⏹️ เลิกใช้" : "✅ ใช้"}</button>${c.k === "ring" ? '<button class="ghost" data-ringrgb="1">💡 ปรับไฟ RGB</button>' : ""}`;
-    if (c.src === "ing") return `<button class="ghost" data-ingx="${c.k}">🗑️ ทิ้ง 1</button>`;
-    return `<button data-inv="${c.k}">${Fn === c.k ? "✋ เลิกถือ" : "✋ ถือ"}</button><button class="ghost" data-invx="${c.k}">🗑️ ทิ้ง 1</button>`;
+  // ===== v388: หน้าเป้ใหม่ — เห็นชื่อของทุกช่อง แยกหมวด ปุ่มใช้อยู่ข้าง ๆ เสมอ (ไม่ต้องเลื่อนหา) · แตะซ้ำ/ดับเบิลคลิก/Enter = ใช้เลย =====
+  const BAG9 = { cat: "all", key: "", del: 0, side: "bag" }, BAG9_CAT = [["all", "ทั้งหมด", "🎒"], ["food", "ของกิน", "🍖"], ["toy", "ของเล่น", "🎾"], ["tool", "ของใช้", "🧰"], ["sell", "ขาย · ปลูก", "💰"]];
+  const bag9Cat = (c) => c.src === "pk" ? ccsItemKind(c.k) === "food" ? "food" : "toy" : c.src === "tool" ? "tool" : "sell", bag9Key = (c) => c.src + ":" + c.k;
+  const bag9Sort = (st) => { const o = { food: 0, toy: 1, tool: 2, sell: 3 }; return st.map((c, i) => [o[bag9Cat(c)], c.k.startsWith("seed") ? 1 : 0, i, c]).sort((a, b) => a[0] - b[0] || a[1] - b[1] || a[2] - b[2]).map((e) => e[3]); };
+  function bag9Eff(k) {   // ค่าที่ได้จากของกิน/ของเล่น อ่านจากตารางเดียวกับร้านค้า
+    const t = o6[k]; if (t) return [["🍖", t[0]], ["💧", t[1]], ["💪", t[2]]].filter((e) => e[1]).map((e) => "+" + e[1] + e[0]); const M = bag9Eff.m ??= (() => { const m = {}; for (const id of ["grocery", "petshop"]) for (const w of ccsSafe(g4, id) || []) { const q = /\(([^)]*\+\d[^)]*)\)/.exec(w.label ?? ""); if (q) m[w.key] = q[1].split(/\s+(?=\+)/); } return m; })(); return M[k] ?? [];
   }
-  function ccsBagHead() {
-    let big = !!z.tools?.bigpack;
-    return `<div class="baghead"><img src="ui/${big ? "bag_big" : "bag_small"}.webp" alt=""><div><b>${big ? "เป้ใบใหญ่" : "กระเป๋าเป้"}</b><small>ใช้ไป ${ccsBagUsed()}/${ccsBagCap()} ช่อง${big ? "" : " · ซื้อเป้ใบใหญ่ที่ร้านถูกจัง! ได้ 12 ช่อง"}</small></div></div>`;
+  function bag9Stat(c) {   // ป้ายสั้น ๆ: ได้อะไร ขายได้เท่าไร
+    const L = []; if (c.src === "pk") { L.push(...bag9Eff(c.k)); if (!L.length) L.push(bag9Cat(c) === "food" ? "ของกิน" : "ของเล่น"); ccsRecipesUsing(c.k) && L.push("🍳 ทำอาหารได้"); }
+    else if (c.src === "tool") L.push(ccsTool(c.k) ? "✅ ใช้อยู่" : "ของใช้ติดตัว"); else if (c.src === "inv") { const s = ti(c.k)?.sell; c.k.startsWith("seed") ? L.push("🌱 เอาไปปลูก") : s > 0 && L.push(`ขายได้ ${s} 💰`, `รวม ${s * c.n} 💰`); } else L.push("🐚 จากชายหาด", "ขายที่แผงลุงทะเล"); return L.map((e) => `<i>${e}</i>`).join("");
   }
-  function ccsGridHTML(st, cap, sel, side) {
-    let total = Math.max(cap, st.length);
-    return Array.from({ length: total }, (_, i) =>
-      st[i]
-        ? `<button class="slot2${i === sel ? " sel" : ""}${i >= cap ? " over" : ""}" data-sl="${i}" data-side="${side}" aria-label="${ccsStackName(st[i])}">${ccsPackCell(st[i])}</button>`
-        : '<div class="slot2 blank"></div>',
-    ).join("");
+  function bag9Main(c) {   // ปุ่มหลักของแต่ละอย่าง: [ข้อความ, ทำอะไร]
+    if (c.src === "pk") return [bag9Cat(c) === "food" ? "🍽️ ให้น้องกิน" : "🎾 เอาออกมาเล่น", () => { if (ccsHold) return De("น้องคาบของอยู่ รอให้กิน/เล่นเสร็จก่อนนะ", 1800); const it = ccsPack().splice(c.ix[0], 1)[0]; it && (qs(), ccsPackUI(), _t(z), ccsHoldStart(it.k, it.l, !0, it)); }];
+    if (c.src === "tool") return [c.k === "towel" ? "🧺 เช็ดตัว" : NW_TOOL[c.k] && c.k !== "compass" ? { wipes: "🧻 เช็ดตัว", whistle: "📣 เป่านกหวีด", ticket: "🎫 กลับบ้านเลย", salts: "🧴 ดื่มเลย" }[c.k] ?? "ใช้เลย" : ccsTool(c.k) ? "⏹ เลิกใช้" : "✅ ใช้", () => ccsGearUse(c.k)];
+    if (c.src === "inv") return [Fn === c.k ? "✋ เลิกถือ" : c.k.startsWith("seed") ? "🌱 ถือไปปลูก" : "✋ ถือไปขาย / ให้เพื่อน", () => { Fn = Fn === c.k ? "" : c.k; Ei(); ke("pop"); Fn ? (qs(), De(`${zE(c.k)} ถือ${e4(c.k)} ×${z.inv[c.k]} · ${c.k.startsWith("seed") ? "เดินไปที่แปลงผัก แล้วกดปลูก" : "เดินไปที่ลังส่งของหรือเพื่อน แล้วกดปุ่มใช้"}`, 2600)) : ccsPackMenu(); }];
+    return null;
   }
-  function ccsInfoHTML(c, acts) {
-    if (!c) return "";
-    let n = c.n > 1 ? ` ×${c.n}` : "";
-    return `<div class="pkinfo"><div class="big">${ccsStackIcon(c)}</div><div><b>${ccsStackName(c)}${n}</b><small>${ccsStackDesc(c)}</small><div class="acts">${acts}</div></div></div>`;
+  function bag9Drop(c, all) {
+    const n = all ? c.n : 1; if (c.src === "pk") [...c.ix].sort((a, b) => b - a).slice(0, n).forEach((i) => ccsPack().splice(i, 1)); else if (c.src !== "tool") { const o = z[c.src]; o[c.k] -= n; o[c.k] > 0 || (delete o[c.k], Fn === c.k && (Fn = "")); } BAG9.del = 0; ke("pop"); ccsPackUI(); Ei(); _t(z); ccsPackMenu();
   }
+  const bag9Cell = (c, i, sel, side = "bag") => `<button class="b9c${sel ? " sel" : ""} k-${bag9Cat(c)}" data-b9="${i}" data-side="${side}"><span class="pc">${ccsPackCell(c)}</span><em>${ccsStackName(c)}</em></button>`;
+  const bag9Bar = (n, cap) => `<div class="b9bar${n >= cap ? " full" : ""}"><span><u style="width:${Math.min(100, n / cap * 100)}%"></u></span><b>${n}/${cap} ช่อง${n > cap ? " · ล้น" : n === cap ? " · เต็ม" : ""}</b></div>`;
+  function bag9Near(L, i, d, box) {   // เลื่อนช่องที่เลือกตามทิศจริงบนจอ
+    const E = [...box.querySelectorAll("[data-b9]")], a = E[i]?.getBoundingClientRect(); if (!a) return 0; let b = i, bd = 1e9; const cx = a.x + a.width / 2, cy = a.y + a.height / 2; E.forEach((e, q) => { if (q === i) return; const r = e.getBoundingClientRect(), x = r.x + r.width / 2 - cx, y = r.y + r.height / 2 - cy, f = d === "left" ? -x : d === "right" ? x : d === "up" ? -y : y, s = Math.abs(d === "left" || d === "right" ? y : x); if (f > 8 && f + s * 2.6 < bd) { bd = f + s * 2.6; b = q; } }); return b;
+  }
+  function bag9Wire(o) {   // จอย + คีย์บอร์ดชุดเดียวกันทั้งเป้และกล่อง
+    js.classList.add("bag9"); Ea.__bzTab = o.tab; Ea.__bzMove = (d) => o.move(d === 1 ? "down" : d === -1 ? "up" : d); Ea.__bzOk = o.ok; Ea.__bzX = o.x ?? (() => {}); Ea.__bzY = o.y ?? (() => {}); Ea.__bzQty = () => {}; bag9Wire.o = o;
+    Ea.querySelector(".b9c.sel")?.scrollIntoView({ block: "nearest" });
+  }
+  addEventListener("keydown", (e) => {
+    if (!C0() || !js.classList.contains("bag9") || !bag9Wire.o || e.ctrlKey || e.metaKey || e.altKey) return; const o = bag9Wire.o, k = e.key.toLowerCase(), d = { arrowleft: "left", arrowright: "right", arrowup: "up", arrowdown: "down", a: "left", d: "right", w: "up", s: "down" }[k];
+    if (d) o.move(d); else if (k === "enter" || k === " " || k === "f") { if (e.repeat) return; o.ok(); } else if (k === "x" || k === "delete") o.x?.(); else if (k === "q" || k === "e" || k === "tab") o.tab(k === "q" || e.shiftKey && k === "tab" ? -1 : 1); else if (k === "b" || k === "escape") qs(); else return; e.preventDefault(); e.stopImmediatePropagation();
+  }, !0);
   function ccsPackMenu(sel) {
-    ccsBagMigrate();
-    let p = ccsPack(), st = ccsPackStacks(), cap = ccsBagCap();
-    sel !== void 0 && (ccsBagSel = sel);
-    ccsBagSel = Math.max(0, Math.min(st.length - 1, ccsBagSel));
-    let c = st[ccsBagSel];
-    Gi(
-      "🎒 กระเป๋าเป้น้อง",
-      ccsBagHead() +
-        `<div class="packgrid c4">${ccsGridHTML(st, cap, ccsBagSel, "bag")}</div>` +
-        (c ? ccsInfoHTML(c, ccsStackActs(c)) : '<div class="empty">เป้ว่าง · ซื้อของแล้วกด 🎒 เข้าเป้ จับแมลง หรือเก็บไข่ไก่</div>') +
-        `<p class="note">[[item]] เลือกของที่ถือได้เร็ว · [[itemx]] เลิกถือ · 📦 ฝากของได้ที่กล่องเก็บของในบ้าน</p>`,
-    );
-    document.querySelectorAll("[data-sl]").forEach((b) => b.addEventListener("click", () => (ke("pop"), ccsPackMenu(+b.dataset.sl), document.querySelector(`[data-sl="${ccsBagSel}"]`)?.focus())));
-    document.querySelector("[data-pku]")?.addEventListener("click", () => {
-      if (ccsHold) return void De("น้องคาบของอยู่ รอให้กิน/เล่นเสร็จก่อนนะ", 1800);
-      let it = c && p.splice(c.ix[0], 1)[0];
-      it && (qs(), ccsPackUI(), _t(z), ccsHoldStart(it.k, it.l, !0, it));
-    });
-    document.querySelector("[data-pkx]")?.addEventListener("click", () => {
-      c && (p.splice(c.ix[0], 1), ke("pop"), ccsPackUI(), _t(z), ccsPackMenu());
-    });
-    document.querySelector("[data-invx]")?.addEventListener("click", (e) => {
-      let k = e.currentTarget.dataset.invx;
-      z.inv[k] > 0 && ((z.inv[k] -= 1), z.inv[k] || (delete z.inv[k], Fn === k && (Fn = "")), ke("pop"), Ei(), _t(z), ccsPackMenu());
-    });
-    document.querySelector("[data-ingx]")?.addEventListener("click", (e) => {
-      let k = e.currentTarget.dataset.ingx;
-      z.ing[k] > 0 && ((z.ing[k] -= 1), z.ing[k] || delete z.ing[k], ke("pop"), _t(z), ccsPackMenu());
-    });
-    document.querySelector("[data-gear]")?.addEventListener("click", (e) => ccsGearUse(e.currentTarget.dataset.gear));
-    document.querySelector("[data-ringrgb]")?.addEventListener("click", () => { ke("pop"); Kh = "rgb"; ccsW329Open(); });
-    document.querySelectorAll("[data-inv]").forEach((b) =>
-      b.addEventListener("click", () => {
-        let k = b.dataset.inv;
-        ((Fn = Fn === k ? "" : k), Ei(), ke("pop"));
-        Fn ? (qs(), De(`${zE(k)} ถือ${e4(k)} ×${z.inv[k]} · เดินไปที่ลังส่งของ/เพื่อน/แปลงผัก แล้วกดปุ่มใช้`, 2400)) : ccsPackMenu();
-      }),
-    );
+    ccsBagMigrate(); const all = bag9Sort(ccsPackStacks()), cap = ccsBagCap(), cnt = (id) => id === "all" ? all.length : all.filter((c) => bag9Cat(c) === id).length; if (typeof sel === "number" && all[sel]) BAG9.key = bag9Key(all[sel]); if (BAG9.cat !== "all" && !cnt(BAG9.cat)) BAG9.cat = "all";
+    const L = BAG9.cat === "all" ? all : all.filter((c) => bag9Cat(c) === BAG9.cat); let i = L.findIndex((c) => bag9Key(c) === BAG9.key); if (i < 0) i = Math.max(0, Math.min(L.length - 1, BAG9.i ?? 0)); BAG9.i = i; const c = L[i]; BAG9.key = c ? bag9Key(c) : ""; const M = c && bag9Main(c), home = ccsAtHome(), big = !!z.tools?.bigpack;
+    Gi("🎒 กระเป๋าเป้น้อง", `<div class="b9top"><div class="b9tabs">${BAG9_CAT.map(([id, n, ic]) => `<button data-b9t="${id}" class="${BAG9.cat === id ? "on" : ""}" ${cnt(id) ? "" : "disabled"}><span class="emo">${ic}</span>${n}<b>${cnt(id)}</b></button>`).join("")}</div>${bag9Bar(all.length, cap)}</div>
+      <div class="b9main"><div class="b9grid">${L.map((q, n) => bag9Cell(q, n, n === i)).join("")}${BAG9.cat === "all" ? '<div class="b9c blank"></div>'.repeat(Math.max(0, cap - all.length)) : ""}${all.length ? "" : '<p class="b9empty">เป้ยังว่างอยู่<br><small>ซื้อของแล้วกด “เข้าเป้” จับแมลง หรือเก็บไข่ไก่ ของจะมาอยู่ตรงนี้</small></p>'}</div>
+      <div class="b9info">${c ? `<div class="b9pic">${ccsStackIcon(c)}</div><div class="b9tx"><h3>${ccsStackName(c)}${c.n > 1 ? ` <small>×${c.n}</small>` : ""}</h3><div class="b9st">${bag9Stat(c)}</div><p>${ccsStackDesc(c)}</p></div><div class="b9act">${M ? `<button class="go" data-b9go>${M[0]}</button>` : ""}${c.src === "tool" && c.k === "ring" ? '<button class="sub" data-ringrgb="1">🎨 เปลี่ยนไฟห่วงยาง</button>' : ""}${home ? '<button class="sub" data-b9box>📦 ฝากเข้ากล่อง</button>' : ""}${c.src !== "tool" ? `<button class="sub del" data-b9x="1">${BAG9.del === 1 ? "แตะอีกครั้งเพื่อทิ้ง" : "🗑️ ทิ้ง 1"}</button>${c.n > 1 ? `<button class="sub del" data-b9x="2">${BAG9.del === 2 ? "แตะอีกครั้ง ทิ้งหมด" : "ทิ้งทั้ง " + c.n}</button>` : ""}` : ""}</div>` : ""}</div></div>
+      <div class="b9foot">${c ? "[[dir]] เลือก · [[ok]] ใช้เลย · [[x]] ทิ้ง · [[cat]] เปลี่ยนหมวด · แตะซ้ำที่ของ = ใช้เลย" : ""}${big ? "" : " · ซื้อเป้ใบใหญ่ที่ร้านถูกจัง ได้ 12 ช่อง"}</div>`);
+    const pick = (n) => { BAG9.key = bag9Key(L[n]); BAG9.i = n; BAG9.del = 0; ke("pop"); ccsPackMenu(); }, go = () => { M && M[1](); }, drop = (m) => { if (!c || c.src === "tool") return; if (BAG9.del === m) return bag9Drop(c, m === 2); BAG9.del = m; ke("nope"); ccsPackMenu(); }, tab = (d) => { const A = BAG9_CAT.map((q) => q[0]).filter(cnt), q = A.indexOf(BAG9.cat); if (A.length < 2) return; BAG9.cat = A[(q + d + A.length) % A.length]; BAG9.key = ""; BAG9.i = 0; BAG9.del = 0; ke("pop"); ccsPackMenu(); };
+    Ea.querySelectorAll("[data-b9]").forEach((b) => (b.onclick = () => (+b.dataset.b9 === i ? go() : pick(+b.dataset.b9)))); Ea.querySelectorAll("[data-b9t]").forEach((b) => (b.onclick = () => { BAG9.cat = b.dataset.b9t; BAG9.key = ""; BAG9.i = 0; BAG9.del = 0; ke("pop"); ccsPackMenu(); })); const q1 = Ea.querySelector("[data-b9go]"); q1 && (q1.onclick = go); Ea.querySelectorAll("[data-b9x]").forEach((b) => (b.onclick = () => drop(+b.dataset.b9x))); const q2 = Ea.querySelector("[data-ringrgb]"); q2 && (q2.onclick = () => { ke("pop"); Kh = "rgb"; ccsW329Open(); });
+    const q3 = Ea.querySelector("[data-b9box]"); q3 && (q3.onclick = () => { const xs = ccsBoxStacks(); if (!xs.some((s) => s.src === c.src && s.k === c.k) && xs.length >= CCS_BOX_MAX) return ke("nope"), De(`📦 กล่องเต็ม (${CCS_BOX_MAX} ช่อง)`, 1800); ccsStackMove(c, "bag"); ke("pop"); De(`📦 ฝาก${ccsStackName(c)}เข้ากล่องแล้ว`, 1500); ccsPackMenu(); });
+    bag9Wire({ tab, ok: go, x: () => drop(1), move: (d) => { if (!L.length) return; const n = bag9Near(L, i, d, Ea.querySelector(".b9grid")); n !== i && pick(n); } });
   }
   // กดใช้ของใช้ติดตัวจากในเป้
   function ccsGearUse(k, quiet) {
@@ -253,35 +235,14 @@
   function ccsBoxNear(e) {
     return Rn?.ccsBox && Math.hypot(e.x - (Rn.ccsBox.pos.x + 0.9), e.z - Rn.ccsBox.pos.z) < 1.3;
   }
-  function ccsBoxMenu(side, i) {
-    ccsBagMigrate();
-    side && (ccsBoxSel = { side, i: i ?? 0 });
-    let bs = ccsPackStacks(), xs = ccsBoxStacks(), cap = ccsBagCap(),
-      L = ccsBoxSel.side === "bag" ? bs : xs;
-    ccsBoxSel.i = Math.max(0, Math.min(L.length - 1, ccsBoxSel.i));
-    let c = L[ccsBoxSel.i],
-      act = !c ? "" : ccsBoxSel.side === "bag"
-        ? `<button data-mv="1">📦 เก็บเข้ากล่อง</button>`
-        : `<button data-mv="1">🎒 หยิบใส่เป้</button>`;
-    Gi(
-      "📦 กล่องเก็บของ",
-      ccsBagHead() +
-        `<div class="packgrid c4">${ccsGridHTML(bs, cap, ccsBoxSel.side === "bag" ? ccsBoxSel.i : -1, "bag")}</div>` +
-        `<div class="baghead box"><span class="emo">📦</span><div><b>กล่องเก็บของในบ้าน</b><small>ใช้ไป ${xs.length}/${CCS_BOX_MAX} ช่อง · แตะของแล้วกดย้ายทั้งช่อง</small></div></div>` +
-        `<div class="packgrid c5">${ccsGridHTML(xs, CCS_BOX_MAX, ccsBoxSel.side === "box" ? ccsBoxSel.i : -1, "box")}</div>` +
-        (c ? ccsInfoHTML(c, act) : '<div class="empty">แตะของในเป้หรือในกล่องเพื่อย้าย</div>'),
-    );
-    (js.classList.add("boxm"), ccsBoxLid(!0));   // v371: ฝาหีบเปิดระหว่างดูของ
-    document.querySelectorAll("[data-sl]").forEach((b) => b.addEventListener("click", () => (ke("pop"), ccsBoxMenu(b.dataset.side, +b.dataset.sl), document.querySelector(`[data-side="${ccsBoxSel.side}"][data-sl="${ccsBoxSel.i}"]`)?.focus())));
-    document.querySelector("[data-mv]")?.addEventListener("click", () => {
-      if (!c) return;
-      if (ccsBoxSel.side === "bag") {
-        let has = xs.some((s) => s.src === c.src && s.k === c.k);
-        if (!has && xs.length >= CCS_BOX_MAX) return void (ke("nope"), De(`📦 กล่องเต็ม (${CCS_BOX_MAX} ช่อง)`, 1800));
-        if (c.src === "tool" && c.k === "ring" && ccsTool("ring") && j.wade > 0.3) return void (ke("nope"), De("🛟 ขึ้นจากน้ำก่อนค่อยเก็บห่วงยางนะ", 1800));
-      } else if (!ccsBagRoom(c.src, c.k)) return void ccsBagFullMsg(!0);
-      (ccsStackMove(c, ccsBoxSel.side), ke("pop"), ccsBoxMenu());
-    });
+  function ccsBoxMenu(side, i) {   // v388: เป้ซ้าย กล่องขวา แตะซ้ำ = ย้ายเลย
+    ccsBagMigrate(); side && (ccsBoxSel = { side, i: i ?? 0 }); const bs = bag9Sort(ccsPackStacks()), xs = bag9Sort(ccsBoxStacks()), cap = ccsBagCap(); let S = ccsBoxSel; if (!(S.side === "bag" ? bs : xs).length && (S.side === "bag" ? xs : bs).length) S = ccsBoxSel = { side: S.side === "bag" ? "box" : "bag", i: 0 }; const L = S.side === "bag" ? bs : xs; S.i = Math.max(0, Math.min(L.length - 1, S.i)); const c = L[S.i];
+    const col = (id, t, st, max) => `<div class="b9col"><div class="b9h"><b>${t}</b>${bag9Bar(st.length, max)}</div><div class="b9grid">${st.map((q, n) => bag9Cell(q, n, S.side === id && n === S.i, id)).join("")}${'<div class="b9c blank"></div>'.repeat(Math.max(0, max - st.length))}</div></div>`;
+    Gi("📦 กล่องเก็บของ", `<div class="b9main two">${col("bag", "🎒 ในเป้", bs, cap)}${col("box", "📦 ในกล่อง", xs, CCS_BOX_MAX)}</div><div class="b9info strip">${c ? `<div class="b9pic">${ccsStackIcon(c)}</div><div class="b9tx"><h3>${ccsStackName(c)}${c.n > 1 ? ` <small>×${c.n}</small>` : ""}</h3><div class="b9st">${bag9Stat(c)}</div></div><div class="b9act"><button class="go" data-b9go>${S.side === "bag" ? "ฝากเข้ากล่อง ➜" : "⬅ หยิบใส่เป้"}</button></div>` : '<p class="b9empty">ยังไม่มีของให้ย้าย</p>'}</div><div class="b9foot">[[dir]] เลือก · [[ok]] ย้าย · [[cat]] สลับเป้กับกล่อง · แตะซ้ำที่ของ = ย้ายเลย</div>`);
+    js.classList.add("boxm"); ccsBoxLid(!0);   // v371: ฝาหีบเปิดระหว่างดูของ
+    const mv = () => { if (!c) return; if (S.side === "bag") { if (!xs.some((s) => s.src === c.src && s.k === c.k) && xs.length >= CCS_BOX_MAX) return ke("nope"), De(`📦 กล่องเต็ม (${CCS_BOX_MAX} ช่อง)`, 1800); if (c.src === "tool" && c.k === "ring" && ccsTool("ring") && j.wade > .3) return ke("nope"), De("🛟 ขึ้นจากน้ำก่อนค่อยเก็บห่วงยางนะ", 1800); } else if (!ccsBagRoom(c.src, c.k)) return ccsBagFullMsg(!0); ccsStackMove(c, S.side); ke("pop"); ccsBoxMenu(); };
+    const E = [...Ea.querySelectorAll("[data-b9]")], cur = E.findIndex((b) => b.dataset.side === S.side && +b.dataset.b9 === S.i); E.forEach((b) => (b.onclick = () => { if (b === E[cur]) return mv(); ke("pop"); ccsBoxMenu(b.dataset.side, +b.dataset.b9); })); const g = Ea.querySelector("[data-b9go]"); g && (g.onclick = mv);
+    bag9Wire({ tab: () => { const o = S.side === "bag" ? "box" : "bag"; (o === "bag" ? bs : xs).length && (ke("pop"), ccsBoxMenu(o, 0)); }, ok: mv, move: (d) => { if (cur < 0) return; const n = bag9Near(E, cur, d, Ea); n !== cur && (ke("pop"), ccsBoxMenu(E[n].dataset.side, +E[n].dataset.b9)); } });
   }
   // v364: ห่วงยางวิเศษ (ถูกจังมาร์ท) + ห่วงยางเรืองแสง (งานวัด) = ชิ้นเดียวกัน "ห่วงยาง RGB" · ใครมีอันไหนอยู่แล้วได้อันใหม่เลย
   function ccsRingOne() {

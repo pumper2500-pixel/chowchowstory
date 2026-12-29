@@ -1316,7 +1316,7 @@
     (sb(),
       e.includes("wtabs") || (js.classList.remove("dress"), (uo = !1)),
       (yk.textContent = i), ccsIcoDOM(yk),
-      yk.parentElement.querySelector(".bzmoney")?.remove(), js.classList.remove("bazaar", "plb", "boxm", "hen", "gdm"), (Ea.__bzTab = null),   // v335: ร้านเต็มจอ
+      yk.parentElement.querySelector(".bzmoney")?.remove(), js.classList.remove("bazaar", "plb", "boxm", "hen", "gdm", "bag9"), (Ea.__bzTab = null),   // v335: ร้านเต็มจอ
       (Ea.innerHTML = kyH(e)), ccsIcoDOM(Ea), ccsNamePics(Ea),
       js.classList.add("on"),
       ((b) => ((ccsBzNext = null), b ? ccsBzWire(Ea, b) : ccsDescWire(Ea)))(ccsBzNext), ccsBtnTemplate350(Ea), ccsPadRefocus());   // v294: กล่องบรรยายสินค้าล่างเมนู · v297: กรอบจอยตามหน้าต่างใหม่
