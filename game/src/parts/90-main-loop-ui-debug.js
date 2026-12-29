@@ -1052,26 +1052,7 @@
         return f.busy()
           ? nt("🕹 กำลังคีบ…", null, !0)
           : f.prizes.length
-            ? nt(`🕹 เล่นตู้คีบ 20💰 · วันนี้: ${ccsClawPair().map((u) => Rp[u] ?? u).join(" + ")} (เหลือ ${f.prizes.length})`, () => {
-                if (z.money < 20) {
-                  (De(
-                    "เงินไม่พอ ต้องมี 20 💰",
-                    1800,
-                  ),
-                    ke("nope"));
-                  return;
-                }
-                ((z.money -= 20),
-                  ke("coin"),
-                  Ei(),
-                  (Oo = { k: h, t: 30, dropped: !1, yaw0: j.yaw }),
-                  ccsPw7("luck") && ccsChip7("claw"),
-                  f.steer(f.pos().x, f.pos().y),
-                  De(
-                    "🕹 [[arrows]] เล็งกรงเล็บ · [[look]] หมุนดูด้านข้าง · [[act]] ปล่อยคีบ · [[esc]] ยกเลิก คืนเงิน (30 วิ)",
-                    3600,
-                  ));
-              })
+            ? nt(`🧸 ตู้คีบตุ๊กตา 20💰 · วันนี้: ${ccsClawPair().map((u) => Rp[u] ?? u).join(" + ")} (เหลือ ${f.prizes.length})`, () => clStart(h))
             : nt(
                 "🧸 ตู้ว่างแล้ว พรุ่งนี้มาใหม่",
                 null,

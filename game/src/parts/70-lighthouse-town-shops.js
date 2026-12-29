@@ -857,53 +857,11 @@
     }
   }
   function wA() {
-    if (!ze("Toy_Claw_01")) return;
-    let i = [
-        [16777215, 16766624],
-        [16754904, 16751317],
-        [10476799, 10151679],
-        [12121520, 12124104],
-        [13809919, 13215999],
-        [16769658, 16773280],
-      ],
-      e = (i.splice(1), i.length), // v97: เหลือตู้เดียว
-      t = 1.75,
-      n = -36 - ((e - 1) * t) / 2,
-      s = -Mt - 1,
-      o = new R(new Te(e * t + 1.4, 3.2), new bt({ color: 16181247 }));
-    ((o.rotation.x = -Math.PI / 2),
-      o.position.set(-36, 0.02, s - 0.4),
-      (o.receiveShadow = !0),
-      K.add(o),
-      i.forEach(([r, a], c) => {
-        let l = n + c * t,
-          h = h3(1.15);
-        (h.group.position.set(l, 0, s),
-          K.add(h.group),
-          c > 0 &&
-            h.group.traverse((d) => {
-              let u = d;
-              if (!u.isMesh) return;
-              let m = (Array.isArray(u.material) ? u.material : [u.material]).map((E) => {
-                if (!/^(Colorset_01|Color_Glossy|Color)$/.test(E.name)) return E;
-                let g = E.clone();
-                return (g.color.setHex(r), g);
-              });
-              u.material = Array.isArray(u.material) ? m : m[0];
-            }));
-        if (c % 2 === 0) { // v99: เอาแถบขาว (หลอดไฟ) กลางตู้ออก
-          let d = new En(a, 2.2, 3.4, 1.5); // v97: ไฟในตู้อ่อนลง (เดิมสว่างจ้า)
-          (d.position.set(t / 2 / 1.15, 1.7, 0.1), h.group.add(d));
-        }
-        {
-          // v87: ไฟส่องหน้าตู้คีบตอนกลางคืน (สปอตไลต์ติดชายคา + แสงตกพื้น)
-          let d = new En(16773336, 0, 7, 1.3);
-          (d.position.set(l, 2.7, s + 1.3), K.add(d), H0.push({ l: d, on: 3.5 }), pd(l, s + 1.1, 2.2));
-        }
-        (gl.push({ c: h, pos: new H(l, 0, s), front: new H(l, 0, s + 1.35) }),
-          pt.push({ x: l, z: s + 0.1, hw: 0.8, hd: 0.72 }));
-      }),
-      H1());
+    // v388: ตู้คีบใหม่ (63h) ตั้งบนแท่นหลังแนวฟุตบาท แนวเดียวกับตู้กดน้ำ
+    const l = -36, s = -11.24, h = h3(); h.group.position.set(l, 0, s); K.add(h.group);
+    { const d = new En(0xfff0f6, 0, 7, 1.3); d.position.set(l, 2.5, s + 1.6); K.add(d); H0.push({ l: d, on: 3.5 }); pd(l, s + 1.6, 2.2); }
+    gl.push({ c: h, pos: new H(l, 0, s), front: new H(l, 0, s + 1.45) }); pt.push({ x: l, z: s + .06, hw: .66, hd: .66 });
+    H1();
   }
   var I4 = [],
     Hr = new H(37.5, 0, 12.6),
