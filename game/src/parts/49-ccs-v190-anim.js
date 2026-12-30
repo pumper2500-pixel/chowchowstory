@@ -910,16 +910,28 @@
       dx = w.position.x - d.pos.x,
       dz = w.position.z - d.pos.z,
       far = Math.hypot(dx, dz);
+    // v390: คำสุดท้ายหมดจานแล้ว เดินต่อได้เลย (เดิมยังนับเวลาต่ออีก .65 วิ พอหยุดเดินน้องโดนดึงกลับไปก้มกินจานเปล่า หันกลับ 180 องศาในเฟรมเดียว)
+    if ((h.nb ?? 0) >= 6) { if (mv || h.away) return (ccsHoldEnd(), !0); return !1; }
+    if (h.back) {   // v390: เดินกลับมาหาจานเอง (ccsAutoMove พาเดิน) แล้วค่อย ๆ หันหน้าเข้าจาน
+      h.back.t += e;
+      const B = h.back, L = Math.hypot(B.x - d.pos.x, B.z - d.pos.z), yw = Math.atan2(dx, dz);
+      if (L > .14 && B.t < 1.8) return !0;
+      const df = ccsWrapA(yw - (r.yaw ?? 0)), st = Math.max(-e * 7, Math.min(e * 7, df));
+      B.on = 1; d.spd = 0; d.dir = r.yaw = (r.yaw ?? 0) + st;
+      const k = Math.min(1, e * 10); d.pos.x += (B.x - d.pos.x) * k; d.pos.z += (B.z - d.pos.z) * k;
+      if (Math.abs(df) > .06 || L > .03 && B.t < 3) return !0;
+      h.back = null; h.away = 0; ccsActPose("eatfloor", 99);
+      return !0;
+    }
     if (mv || gp(r) !== "eatfloor") {
       if (!h.away) ((h.away = 1), (h.awayT = 0));
       h.awayT += e;
-      if (mv) return !0;
+      if (mv) return ((h.stopT = 0), !0);
       if (far > 4 * sc) return (ccsHoldEnd(), !0);
       if (far > 1.1 * sc) return (h.awayT > 1.2 && !h.awayMsg && ((h.awayMsg = 1), De("🍽️ น้องยังกินไม่หมด · เดินกลับไปหยุดข้างอาหาร น้องจะกินต่อจนหมดจาน", 2400)), !0);
-      let yw = Math.atan2(dx, dz),
-        fw = 0.58 * sc;
-      ((d.pos.x = w.position.x - Math.sin(yw) * fw), (d.pos.z = w.position.z - Math.cos(yw) * fw), (d.dir = yw), (r.yaw = yw), (d.spd = 0));
-      ((h.away = 0), ccsActPose("eatfloor", 99));
+      if ((h.stopT = (h.stopT ?? 0) + e) < .3) return !0;
+      const L = Math.max(far, .05), fw = .58 * sc;
+      h.back = { x: w.position.x - dx / L * fw, z: w.position.z - dz / L * fw, t: 0 };
       return !0;
     }
     return !1;
@@ -1043,12 +1055,12 @@
       ccsHomeToys = [];
       z.homeToys = (z.homeToys ?? []).filter((rec) => ccsMenuLook(rec.k, rec).t === "model" || /^(plush:|toy:|chew$|cab:)/.test(rec.k));   // v203: ของที่เคยวางเป็นแผ่นการ์ด (ไม่มีโมเดล) เอาออก
       for (let rec of z.homeToys) {
-        rec.s15 || ((rec.s15 = 1), (rec.s *= 1.15), (rec.y = +(rec.y * 1.15).toFixed(3)));   // v203: ของเล่นเดิมในบ้านใหญ่ขึ้น 15%
         let src = ccsItemSrc(rec.k, rec);
         src.updateMatrixWorld(!0);
         let bx = new mt().setFromObject(src), c = bx.getCenter(new H()),
           w = new J();
-        if (CCS_BZ_GLB[rec.k] && !rec.g) { const q = bx.getSize(new H()); (rec.s = +((0.24 * 1.38 * 1.15) / Math.max(q.x, q.y, q.z, 1e-3)).toFixed(4)), (rec.g = 1); }   // v351: เซฟเก่าจำขนาดของโมเดลเดิมไว้ → คิดใหม่ตามโมเดลร้าน
+        // v390: คิดขนาดจากโมเดลปัจจุบันทุกครั้งที่เข้าเกม (เดิมใช้ตัวคูณที่เซฟไว้ตอนยังเป็นโมเดลเก่า พอเปลี่ยนโมเดลแล้วลูกบอลกลายเป็นยักษ์คับบ้าน)
+        { const q = bx.getSize(new H()); rec.s = +((0.24 * 1.15 * ccsHoldBig(rec.k, rec.l)) / Math.max(q.x, q.y, q.z, 1e-3)).toFixed(4); rec.y = +(q.y * .5 * rec.s + .008).toFixed(3); rec.s15 = rec.g = 1; }
         (src.position.sub(c), w.add(src), w.scale.setScalar(rec.s), w.position.set(rec.x, rec.y, rec.z), (w.rotation.y = rec.r), w.traverse((o) => o.isMesh && ((o.castShadow = !0), (o.userData.noOcc = !0))), K.add(w));
         ccsHomeToys.push({ ...rec, w, cd: 0 });
       }
@@ -1320,6 +1332,12 @@
     if (pa) return pa;
     let tg = typeof ccsTagMove == "function" ? ccsTagMove(n, s, o) : null;   // v214: ไล่จับกับเพื่อน — น้องวิ่งเอง
     if (tg) return tg;   // v203: ดวลจุดโทษ — กดทิศทางไว้เล็ง/เลือกทางรับเท่านั้น ตัวน้องไม่เดิน/ไม่หันตาม
+    const hb = ccsHold?.back;   // v390: เดินกลับไปกินต่อ · ผู้เล่นกดเดินเมื่อไหร่ก็เลิกทันที
+    if (hb) {
+      if (Math.hypot(s, o) > .15) return ((ccsHold.back = null), null);
+      const dx = hb.x - n.pos.x, dz = hb.z - n.pos.z, L = Math.hypot(dx, dz); if (hb.on || L < .14) return [0, 0];
+      const k = Math.min(.55, .2 + L * .5), yw = j.yaw ?? 0; return [(dx * Math.cos(yw) - dz * Math.sin(yw)) / L * k, -(-dx * Math.sin(yw) - dz * Math.cos(yw)) / L * k];
+    }
     let p = ccsPlay;
     if (!p) return null;
     if (Math.hypot(s, o) > 0.15) {

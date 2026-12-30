@@ -205,7 +205,7 @@ dialog.sheet::backdrop{background:rgba(20,16,12,.6)}
   html{background:#FFE7B0 radial-gradient(#F2C46B 1.5px,transparent 1.5px) 0 0/22px 22px}
   body{background:transparent}
   .app{max-width:720px;border-left:3px solid var(--ink);border-right:3px solid var(--ink);box-shadow:0 0 0 8px rgba(36,28,21,.06);min-height:100vh}
-  .nav{left:50%;right:auto;width:720px;translate:-50% 0;border-radius:22px 22px 0 0;border:3px solid var(--ink);border-bottom:none}
+  .nav{left:50%;right:auto;width:min(720px,100%);translate:-50% 0;border-radius:22px 22px 0 0;border:3px solid var(--ink);border-bottom:none}
   .nav div{max-width:none}
 }
 

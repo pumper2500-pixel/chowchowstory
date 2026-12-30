@@ -1929,6 +1929,24 @@ vec3 ccsFoldN(vec3 n, vec4 f) { float c = cos(f.x), s = sin(f.x); return vec3(n.
             float ch = (1.0 - smoothstep(0.12 * uL, 0.2 * uL, abs(mqV.x))) * smoothstep(-0.27 * uH, -0.2 * uH, mqV.y) * (1.0 - smoothstep(-0.15 * uH, -0.125 * uH, mqV.y)) * smoothstep(-0.28 * uL, -0.2 * uL, mqV.z) * (1.0 - lbW);
             transformed += vec3(0.0, 0.036 * uH * (1.0 - 0.35 * smoothstep(0.03 * uL, 0.14 * uL, abs(mqV.x))), 0.02 * uL) * ch * cf;   // v209: คางยกต่ำกว่าขอบแก้มย้อย → เห็นขอบโค้งของแก้มย้อย   // คางยกขึ้นมาชนแก้มย้อย
           }
+          if (uChowFold > 0. && uChowT.w < .001 && aMouth < .5) {   // v390: คางหน้า G — ปั้นให้เป็นก้อนโค้งมนรับใต้แก้มย้อยสองข้าง (เดิมริมปากล่างแคบ โผล่ลงมาเป็นมุมแหลมกลางปาก)
+            vec3 cC = uNose3 + vec3(0., -.170, -.112), cR = vec3(.108, .063, .105);
+            vec3 qB = (mqV-vec3(0.,-.122,-.090))/vec3(.105,.046,.085); float ny9 = normalize(normal).y;
+            float cwN = uChowFold * (1.-smoothstep(.04,.30,uJaw)) * (1.-smoothstep(.105,.150,abs(mqV.x))) * max(1.-smoothstep(-.128,-.116,mqV.y), (1.-smoothstep(-.092,-.080,mqV.y))*smoothstep(-.35,-.05,ny9)) * smoothstep(-.205,-.170,mqV.y) * smoothstep(-.260,-.190,mqV.z);
+            if (cwN > .001) {
+              float fS = 0.;
+              #ifdef FUR_SHELL
+              fS = ccsFl376;
+              #endif
+              float l9 = max(length(qB), 1e-3); vec3 u9 = qB/l9, n9 = normalize(u9/cR);
+              vec3 t9 = cC + cR*u9*mix(min(l9,.80), 1., smoothstep(.50,.75,l9)) + n9*fS;
+              transformed = mix(transformed, t9, cwN);
+              vec3 nb = dot(ccsNO, ccsNO) > 0.5 ? ccsNO : objectNormal; ccsNO = normalize(mix(nb, normalize(vec3(n9.x*.75, n9.y*.45+.12, max(n9.z,.55))), cwN));   // ขนใต้คางรับแสงนุ่มเหมือนแผงคอ ไม่มืดเขียว
+              #ifndef FLAT_SHADED
+              vNormal = normalize(normalMatrix * ccsNO);
+              #endif
+            }
+          }
           if (uMuz > 0.001) {   // v205: ท่าปกติหุบปาก → โครงจมูก/ปาก/แก้มย้อยใหญ่ขึ้น (หน้าไม่เล็กแหลม) · อ้าปาก/ท่าอื่น = เดิม
             vec3 mC = uNose3 + vec3(0.0, -0.1 * uH, -0.13 * uL);
             vec3 mr = (position - mC) / vec3(0.24 * uL, 0.17 * uH, 0.2 * uL);
@@ -2884,13 +2902,22 @@ if(uDeck343.y>0.){
     _7 = new H(0, 1, 0),
     By = 0,
     vh = null;
+  // v390: ท่าเดินวนรอบ เฟรมสุดท้ายไม่ตรงกับเฟรมแรก (แขนซ้ายห่างกัน 30 องศา) แขนชาวเมืองเลยกระตุกทุกก้าวที่วนรอบ → ค่อย ๆ เกลี่ยช่วงท้ายให้ต่อกับต้นพอดี
+  function ccsLoopQ(ts, o, D) {
+    const N = ts.length; if (N < 2) return [ts, o]; const t = Array.from(ts), v = Array.from(o), q = new At(), a = new At().fromArray(v, 0), b = new At().fromArray(v, N * 4 - 4); if (a.dot(b) < 0) a.set(-a.x, -a.y, -a.z, -a.w); if (2 * Math.acos(Math.min(1, a.dot(b))) < .01) return [ts, o];
+    const put = (T, x) => { t.push(T); v.push(x.x, x.y, x.z, x.w); }, tl = t[N - 1];
+    if (tl < D - .05) { const t0 = Math.max(tl, D - 1.2); t0 > tl + .02 && put(t0, b); for (let k = 1; k <= 8; k++) { const u = k / 8; put(t0 + (D - t0) * u, q.slerpQuaternions(b, a, u * u * (3 - 2 * u))); } return [t, v]; }   // ช่วงท้ายค้างท่าเดิมไว้ → ใช้ช่วงนั้นค่อย ๆ กลับไปท่าแรก
+    const d = b.clone().invert().multiply(a), id = new At(), e = new At(), t0 = tl - Math.min(1.2, tl * .45);
+    for (let i = 1; i < N; i++) { const u = (t[i] - t0) / (tl - t0); u > 0 && q.fromArray(o, i * 4).multiply(e.slerpQuaternions(id, d, u * u * (3 - 2 * u))).normalize().toArray(v, i * 4); }
+    return [t, v];
+  }
   function S7() {
     if (vh) return vh;
     vh = {};
     for (let [i, e] of Object.entries(xy)) {
       let t = [];
       for (let [n, [s, o]] of Object.entries(e.t))
-        if (n.endsWith(".quaternion")) t.push(new Fs(n, s, o));
+        if (n.endsWith(".quaternion")) t.push(new Fs(n, ...(i === "jump" ? [s, o] : ccsLoopQ(s, o, e.d))));
         else {
           let r = o.slice();
           for (let a = 0; a < r.length; a += 3) ((r[a] = o[0]), (r[a + 2] = o[2]));
