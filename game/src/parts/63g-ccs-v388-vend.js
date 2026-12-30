@@ -83,10 +83,10 @@
     for (const [x, z1, yaw, lv, nb] of VD_AT) {
       const key = lv + (nb ? "n" : ""), T = VD.T[key] ??= vdMake(lv, 0, !nb), g = T.parent ? T.clone() : T, c = Math.cos(yaw), s = Math.sin(yaw), at = (a, b) => [x + a * c + b * s, z1 - a * s + b * c]; g.position.set(x, 0, z1); g.rotation.set(0, yaw, 0); g.traverse((o) => { o.userData.noMerge = !0; }); g.name = "vend388"; K.add(g);
       const solid = (a, b, hw, hd) => { const [px, pz] = at(a, b), q = Math.abs(s) > .7; pt.push({ x: px, z: pz, hw: q ? hd : hw, hd: q ? hw : hd }); }; solid(0, 0, VD.W / 2, VD.F); nb || solid(.87, -.06, .21, .22);
-      const [fx, fz] = at(0, 1.05), [lx, lz] = at(0, .95), lamp = new En(0xf2f8ff, 1.8, 5, 1.5); lamp.position.set(lx, 1.45, lz); K.add(lamp); g1 && g1.adopt(lamp); vendingLamps.push(lamp); const M = { pos: new H(x, 0, z1), front: new H(fx, 0, fz), model: g, yaw, lv, nb }; ccsDrinkMachines.push(M); VD.L.push(M);
+      const [fx, fz] = at(0, 1.05), [lx, lz] = at(0, 1.35), lamp = new En(0xf2f8ff, 1.8, 5, 1.5); lamp.position.set(lx, 1.15, lz); K.add(lamp); g1 && g1.adopt(lamp); vendingLamps.push(lamp); const M = { pos: new H(x, 0, z1), front: new H(fx, 0, fz), model: g, yaw, lv, nb }; ccsDrinkMachines.push(M); VD.L.push(M);
     }
   }
-  function vdTick() { const n = Math.max(0, Math.min(1, ccsNightS)); if (VD.nk !== n) { VD.nk = n; for (const [m, e] of VD.lit ?? []) m.emissiveIntensity = e + .95 * n; } }
+  function vdTick() { const n = Math.max(0, Math.min(1, ccsNightS)); if (VD.nk !== n) { VD.nk = n; for (const [m, e] of VD.lit ?? []) m.emissiveIntensity = e * (1 + .9 * n) + .10 * n; } }
   // ---------- ฉากกดน้ำ: หยอดเหรียญ → กดปุ่ม → ของตกลงช่อง → ฝาเปิด → น้องคาบไป ----------
   Ip["food:dk:orsoda"] ??= { name: "น้ำอัดลมส้ม", icon: "🍊", sell: 0, giftable: !0 };   // v389: เดิมไม่มีชื่อ แถบของที่ถือขึ้นเป็นรหัส
   const VD_FULL = { water: "water", "dk:milk": "dk:milk", "dk:soda": "dk:orsoda" };

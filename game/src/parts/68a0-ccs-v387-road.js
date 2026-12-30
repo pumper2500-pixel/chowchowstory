@@ -68,7 +68,7 @@ vec3 rdMark(vec2 p){   // x = สีขาว, y = สีเหลือง, z =
     const kb = rdBag(), kr = rdBag(), tl = rdBag(), bd = rdBag(), tc = rdBag(), W = vn + Xc + .05, LN = [];
     for (const [d, a, b] of [[1, -170, 170], [-1, -170, -97.9], [-1, -86.1, 25.6], [-1, 37.4, 170]]) {
       const cut = [a, ...[-12, -2.4, 2.4, 12].filter((x) => x > a && x < b), b]; for (let i = 0; i < cut.length - 1; i++) { const m = (cut[i] + cut[i + 1]) / 2, R2 = Math.abs(m) > 2.4 && Math.abs(m) < 12 ? kr : kb; for (let q = 0; q < RD_KP.length - 1; q++) { const [z0, y0, v0] = RD_KP[q], [z1, y1, v1] = RD_KP[q + 1]; rdStrip(R2, cut[i], cut[i + 1], d, vn + z0, y0, v0, vn + z1, y1, v1, 4); } }
-      rdStrip(bd, a, b, d, 6.72, .066, .01, 6.92, .066, .99, 1.332); rdStrip(bd, a, b, d, W - .2, .066, .01, W, .066, .99, 1.332); rdStrip(bd, a, b, d, W, .066, .5, W + .001, -.02, .5, 1.332);
+      rdStrip(bd, a, b, d, 6.72, .066, .01, 6.92, .066, .99, 1.332); rdStrip(bd, a, b, d, W - .2, .066, .01, W - .014, .066, .97, 1.332); rdStrip(bd, a, b, d, W - .014, .066, .97, W, .056, .90, 1.332); rdStrip(bd, a, b, d, W, .056, .90, W + .022, -.02, .60, 1.332);   // v391: ขอบนอกลบมุมกว้างขึ้น ไม่มีร่องดำบางกว่าพิกเซลที่ระยิบตอนเดิน
       const t0 = 8.60, t1 = 8.933, cx9 = [a, ...[-2.664, 2.664].filter((x) => x > a && x < b), b];   // v389: ริมถนนเป็นเลนจักรยาน 1.3 ม. แถบนำทางขยับเข้ามาฝั่งคนเดิน
       for (let i = 0; i < cx9.length - 1; i++) { const x0 = cx9[i], x1 = cx9[i + 1], zb = Math.abs((x0 + x1) / 2) < 2 ? (rdStrip(tl, x0, x1, d, 6.92, .066, 0, 8.22, .066, RD_TU(8.22), RD.M), 1) : (LN.push([x0, x1, d]), 0); void zb; } rdStrip(tl, a, b, d, 8.22, .066, RD_TU(8.22), t0, .066, RD_TU(t0), RD.M); rdStrip(tl, a, b, d, t1, .066, RD_TU(t1), W - .2, .066, RD_TU(W - .2), RD.M);
       // แถบเบรลล์: ตรงทางม้าลายเป็นปุ่มกลม
@@ -88,13 +88,13 @@ vec3 rdMark(vec2 p){   // x = สีขาว, y = สีเหลือง, z =
   const rdTick = () => { const k = RD.night.value = Math.max(0, Math.min(1, ccsNightS)); for (const m of [RD.am, RD.rm]) if (m) { m.emissiveIntensity = k * .85; const w = ccsRL.wet; m.roughness = .9 - .52 * w; m.color.setScalar(1 - .30 * w); } };   // กลางคืนยกความสว่างผิวถนนให้ยังเห็นน้องกับเลนชัด
   // ---------- ฟุตบาทถนนวน ใช้กระเบื้องชุดเดียวกัน ----------
   function rdLoop(A, sw) {   // แถบตามแนวถนนวนสองข้าง: รางน้ำ+คันหิน · แถบดินเผา · กระเบื้องสองแถว
-    for (const s of [1, -1]) { for (let q = 0; q < RD_KP.length - 1; q++) sw.kb.push(twRib(A, [RD_KP[q], RD_KP[q + 1]].map(([z, y, v]) => [2.6 + z, y, v]), s, .25)); sw.bd.push(twRib(A, [[3.12, .066, .01], [3.24, .066, .99]], s, .7508), twRib(A, [[3.906, .066, .01], [4.0, .066, .99], [4.0, -.02, .99]], s, .7508)); sw.tl.push(twRib(A, [[3.24, .066, 0], [3.906, .066, .25]], s, 1 / RD.M)); }
+    for (const s of [1, -1]) { for (let q = 0; q < RD_KP.length - 1; q++) sw.kb.push(twRib(A, [RD_KP[q], RD_KP[q + 1]].map(([z, y, v]) => [2.6 + z, y, v]), s, .25)); sw.bd.push(twRib(A, [[3.12, .066, .01], [3.24, .066, .99]], s, .7508), twRib(A, [[3.906, .066, .01], [3.988, .066, .95], [4.0, .056, .90], [4.02, -.02, .60]], s, .7508)); sw.tl.push(twRib(A, [[3.24, .066, 0], [3.906, .066, .25]], s, 1 / RD.M)); }
   }
   function rdMouth(x, za, mr, sw) {   // มุมโค้งปากซอย: กระเบื้องลายต่อเนื่องกับฟุตบาทใหญ่ (คิดลายจากพิกัดจริง)
     for (const s of [1, -1]) {
       const cx = x + s * (2.9 + mr), C = twLine([["a", cx, za, mr, Math.PI / 2, s > 0 ? Math.PI : 0]], .3), q = Math.sign(C[0].nz * (za - C[0].z)) || 1; for (let i = 0; i < RD_KP.length - 1; i++) sw.kb.push(twRib(C, [RD_KP[i], RD_KP[i + 1]].map(([z, y, v]) => [z - .3, y + (z < .2 ? .005 : 0), v]), q, .25)); sw.bd.push(twRib(C, [[.22, .066, .01], [.42, .066, .99]], q, .7508));
       const r = mr - .42, P = []; for (let i = 0; i <= 14; i++) { const a = Math.PI / 2 * i / 14; P.push([cx - s * Math.sin(a) * r, za + Math.cos(a) * r]); } const Z1 = -(vn + Xc + .05 - .2); P.push([x + s * 3.32, Z1], [cx, Z1]); const G = twPoly(P, .066, 1), p = G.attributes.position, u = G.attributes.uv; for (let i = 0; i < p.count; i++) u.setXY(i, p.getX(i) / RD.M, RD_TU(-p.getZ(i))); sw.tl.push(G);
-      const R1 = twLine([["l", x + s * 3.12, Z1, cx, Z1]], 1), q2 = Math.sign(R1[0].nz * -1) || 1; sw.bd.push(twRib(R1, [[0, .066, .01], [.2, .066, .99], [.2, -.02, .99]], q2, .7508));
+      const R1 = twLine([["l", x + s * 3.12, Z1, cx, Z1]], 1), q2 = Math.sign(R1[0].nz * -1) || 1; sw.bd.push(twRib(R1, [[0, .066, .01], [.186, .066, .97], [.2, .056, .90], [.222, -.02, .60]], q2, .7508));
       const R2 = twLine([["l", x + s * 3.22, za, x + s * 3.22, Z1]], .5), q3 = Math.sign(R2[0].nx * s) || 1; sw.bd.push(twRib(R2, [[-.1, .066, .01], [.1, .066, .99]], q3, .7508));
     }
   }

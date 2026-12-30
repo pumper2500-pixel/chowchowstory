@@ -479,7 +479,7 @@
     ((S.td += ((c.tdroop ?? 1) - S.td) * Math.min(1, e * 10)), (S.ts += ((c.tside ?? 0) - S.ts) * Math.min(1, e * 14)));
     let dbg = i.ccsTgDbg;   // [ยาว, งอ, ข้าง, อ้าปาก, จุดเริ่มงอ] สำหรับปรับลิ้น
     dbg ? ((s.uJaw.value = dbg[3]), ccsTongue(i, dbg[0], dbg[1], dbg[2], 0, dbg[4])) : i.chowF && (S.lkT>0||i.ccsCarryM) && ccsTongue(i, l.tng ?? 0, S.td, S.ts, c.tcurl ?? 0, S.lkT > 0 ? CCS_LICK[4] : void 0);
-    if (s.uBite) { const b = i.ccsCarryM?.userData.bite; b ? s.uBite.value.copy(b) : (s.uBite.value.z = 0); }   // v351: ริมฝีปากบนวางทับของที่คาบ
+    if (s.uBite) { const b = i.ccsCarryM?.userData.bite; b ? (s.uBite.value.copy(b), (s.uBiteC.value = i.ccsCarryM.userData.biteC ?? 0)) : (s.uBite.value.z = 0); }   // v351: ริมฝีปากบนวางทับของที่คาบ
     i.ccsCarryM && (s.uJaw.value = (i.ccsCarryJ ?? 0.5) + ((i.ccsPlayFx?.chomp ?? 0) > 0 ? 0.28 * Math.max(0, Math.sin(i.t * 8.5)) : 0));   // v198: นอนเคี้ยวของเล่น (งับ ๆ) · v196: คาบอยู่ → งับค้างไว้ (เดิน/วิ่งก็ไม่อ้าหุบ)
     // เสียง (เฉพาะน้องของผู้เล่น)
     if (P && typeof ccsDogSay == "function") {
@@ -745,7 +745,7 @@
         if (top < -8 || bot > 8) continue; const t = top - bot, yt = nY + Math.min(C.maxY, C.flewY + .30 * t / q) * q; let J1 = .22; while (J1 < 1.02 && lip(J1)[0] > yt - t) J1 += .01;
         const L = lip(J1), over = Math.max(0, L[0] - (yt - t)) / q; let hit = 0; const dy = Math.min(L[0], yt - t) - bot, dz = L[1] - s - zc; for (let i = 0; i < X1.length; i += 3) { const y1 = Y1[i] + dy, z1 = Z1[i] + dz; if (y1 < L[0] - .045 * q && z1 < nZ + C.chestZ * q) hit++; if (y1 > nY - .075 * q && z1 < nZ + .22 * q) hit += z1 < nZ + .05 * q ? 3 : 1; }
         const score = over * 26 + tl * .16 + Math.abs(s0 - (soft || src.userData.round ? .10 : .07)) * 2 + J1 * .16 + hit / X1.length * 6 + Math.max(0, (za - zm) / Math.max(xa * 2, .01) - 1.05) * .45 + (yw ? .035 : 0) + (yw === Math.PI ? .015 : 0) + (rl ? .02 : 0) + Math.max(0, top - Math.max(...b1.slice(3, 7), ...b2.slice(3, 7))) / q * 4;
-        if (!best || score < best.score) best = { score, over, rot: rot.clone(), t, bot, zc, s, J: J1, yt, t1: t1 < -8 ? top : t1, t2: t2 < -8 ? top : t2, wx, top, front, tl, yw, hit };
+        if (!best || score < best.score) best = { pf: b1.map((y, i) => Math.max(y, b2[i])), hw, score, over, rot: rot.clone(), t, bot, zc, s, J: J1, yt, t1: t1 < -8 ? top : t1, t2: t2 < -8 ? top : t2, wx, top, front, tl, yw, hit };
       }
     }
     if (!best) return { T: new Oe().makeTranslation(0, r.M.noseY - .1 * r.M.H, r.M.noseZ - .04 * r.M.L).multiply(new Oe().makeScale(...[0, 1, 2].map(() => size / Math.max(sz.x, sz.y, sz.z, .02)))), J: .4, lip: new Kt(0, 0, 0, 0), fit: null };   // ไม่มีผิวให้วัด (โมเดลยังไม่มา): ไม่ให้เกมหยุด
@@ -754,8 +754,10 @@
     // ตอนวาด ของจะหมุนไปกับขากรรไกรล่าง → หมุนกลับไว้ก่อน ให้ลงตำแหน่งที่คำนวณพอดี
     const T = new Oe().makeTranslation(0, pvY + C.fixY * q, pvZ + C.fixZ * q).multiply(new Oe().makeRotationX(a)).multiply(new Oe().makeTranslation(0, dy - pvY, dz - pvZ)).multiply(best.rot).multiply(new Oe().makeTranslation(-c.x * 0, 0, 0)).multiply(new Oe().makeScale(k, k, k)).multiply(new Oe().makeTranslation(-c.x, -c.y, -c.z));
     const zb = dz + best.zc, sl = Math.max(-.4, Math.min(1.6, (best.t2 - best.t1) / (best.front * .5)));
-    return { T, J: J1, lip: new Kt(best.t1 + dy - .003, sl, best.wx, zb + best.front * .25), fit: best };
+    return { T, J: J1, lip: new Kt(best.t1 + dy - .003, sl, best.wx, zb + best.front * .25), fit: best, C: ccsBiteArc(best) };
   }
+  // v391: ผิวบนของชิ้นที่คาบลาดลงข้างแค่ไหน (ขนมปังกลมลาดมาก แท่งยาวแทบไม่ลาด) → ริมฝีปากบนโค้งตาม ไม่เป็นขอบตรงสี่เหลี่ยม
+  function ccsBiteArc(b) { const n = b.pf.length, c = Math.max(...b.pf.slice(n / 2 - 1, n / 2 + 1)); let d = 0, m = 0; b.pf.forEach((y, i) => { const x = Math.abs((i + .5) / n * 2 - 1) * b.hw; if (y < -8 || x < b.wx * .55 || x > b.wx) return; d += Math.max(0, c - y) / (x / b.wx) ** 2; m++; }); return Math.max(.018, Math.min(.085, m ? d / m : .03)); }
   function ccsBakeMouth(r, src, size) {
     let pm = r.poseMesh,
       M = r.M,
@@ -783,7 +785,7 @@
         m = new R(geo, ccsCarryMat(sm, pm));
       ((m.frustumCulled = !1), (m.castShadow = !1), g.add(m));
     });
-    r.ccsCarryJ = B.J; g.userData.bite = B.lip;
+    r.ccsCarryJ = B.J; g.userData.bite = B.lip; g.userData.biteC = B.C ?? 0;
     return ((g.name = "ccsCarry"), pm.add(g), g);
   }
   function ccsHoldStart(k, l, fx, ex) {

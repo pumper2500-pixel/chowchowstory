@@ -31,6 +31,7 @@
     u.uChowJowl?.value.set(...(jowl??[0,.81,.085,0]));
     u.uChowEyes.value.set(...eyes);
     u.uChowFold && (u.uChowFold.value=fold??0);
+    fold && rig.faceI && ccsLipAttr(rig);   // v391: แยกริมฝีปากบนออกจากคาง (ทำครั้งเดียว ทุกตัวใช้โมเดลร่วมกัน)
     u.uChowA && (u.uChowA.value=eA??0);   // H J ใช้ตาแบบหน้า A
     u.uChowT && (u.uChowT.value.set(...(fT??[1,1,1,0])),u.uChowU.value.set(...(fU??[0,1,0,0])),u.uChowW.value.set(...(fW??[0,0,0,0])));
     chowHat9(rig);

@@ -22,27 +22,27 @@
       fragmentShader: `varying vec2 vP,vS;varying vec3 vL,vR;varying vec4 vA,vB;uniform float uN,uT;uniform vec3 uTop,uBot,uSun;
       float h(float n){return fract(sin(n*127.1+11.7)*43758.5453);}vec3 hue(float s){vec3 a=vec3(.93,.88,.78),b=vec3(.80,.87,.84),c=vec3(.93,.82,.76),d=vec3(.84,.85,.92);return s<.25?a:s<.5?b:s<.75?c:d;}
       float bx(vec2 p,vec2 c,vec2 r){vec2 q=abs(p-c)-r;return 1.-smoothstep(-.012,.012,max(q.x,q.y));}
-      void main(){float s=vA.x,on=vA.y,cl=vA.z,ty=vA.w;vec3 d=normalize(vL);d.z=min(d.z,-.05);vec2 p=vP;float rw=max(vS.x*.5+.55,1.35),fl=-vB.x,ce=fl+2.45,D=vB.y;
-        vec3 o=vec3(p,0.);float tx=((d.x>0.?rw:-rw)-p.x)/(abs(d.x)<1e-4?1e-4:d.x),tyy=((d.y>0.?ce:fl)-p.y)/(abs(d.y)<1e-4?1e-4:d.y),tz=-D/d.z,t=min(tz,min(tx,tyy));vec3 q=o+d*t;vec3 wall=hue(h(s)),c;
+      void main(){float s=floor(vA.x*100.+.5)*.01,on=vA.y,cl=vA.z,ty=vA.w;vec3 d=normalize(vL);d.z=min(d.z,-.05);vec2 p=vP;float rw=max(vS.x*.5+.55,1.35),fl=-vB.x,ce=fl+2.45,D=vB.y;
+        vec3 o=vec3(p,0.);float tx=((d.x>0.?rw:-rw)-p.x)/(abs(d.x)<1e-4?(d.x<0.?-1e-4:1e-4):d.x),tyy=((d.y>0.?ce:fl)-p.y)/(abs(d.y)<1e-4?(d.y<0.?-1e-4:1e-4):d.y),tz=-D/d.z,t=min(tz,min(tx,tyy));vec3 q=o+d*t;vec3 wall=hue(h(s)),c;
         if(t==tz){c=wall;vec2 a=vec2(q.x,q.y-fl);float k=h(s+3.);
           // ภาพติดผนัง ชั้นหนังสือ โซฟา/หัวเตียง/ตู้ครัว
-          c=mix(c,vec3(.36,.24,.15),bx(a,vec2(-.2+k*.5,1.62),vec2(.36,.27)));c=mix(c,mix(vec3(.92,.90,.82),vec3(h(s+5.),.55,h(s+7.)),.45),bx(a,vec2(-.2+k*.5,1.62),vec2(.31,.22)));
-          if(ty<1.){c=mix(c,vec3(.42+.3*h(s+9.),.40,.38+.25*h(s+8.)),bx(a,vec2(.1,.42),vec2(.86,.40)));c=mix(c,vec3(.92,.82,.62),bx(a,vec2(-.4,.72),vec2(.17,.14)));}
+          if(vB.w<.5)c=mix(c,vec3(.36,.24,.15),bx(a,vec2(-.2+k*.5,1.62),vec2(.36,.27)));if(vB.w<.5)c=mix(c,mix(vec3(.92,.90,.82),vec3(h(s+5.),.55,h(s+7.)),.45),bx(a,vec2(-.2+k*.5,1.62),vec2(.31,.22)));
+          if(vB.w>.5){}else if(ty<1.){c=mix(c,vec3(.42+.3*h(s+9.),.40,.38+.25*h(s+8.)),bx(a,vec2(.1,.42),vec2(.86,.40)));c=mix(c,vec3(.92,.82,.62),bx(a,vec2(-.4,.72),vec2(.17,.14)));}
           else if(ty<2.){c=mix(c,vec3(.93,.92,.88),bx(a,vec2(0.,.45),vec2(1.5,.45)));c=mix(c,vec3(.35,.30,.27),bx(a,vec2(0.,.92),vec2(1.5,.03)));c=mix(c,vec3(.90,.89,.85),bx(a,vec2(-.6,1.95),vec2(.7,.33)));c=mix(c,vec3(.70,.72,.74),bx(a,vec2(.85,.95),vec2(.36,.9)));}
           else {c=mix(c,vec3(.52,.36,.24),bx(a,vec2(0.,.62),vec2(.95,.55)));c=mix(c,vec3(.96,.95,.92),bx(a,vec2(0.,.42),vec2(.88,.24)));}}
-        else if(t==tx){c=wall*.90;vec2 a=vec2(q.z,q.y-fl);float k=h(s+(d.x>0.?21.:22.));if(k>.45){float b=bx(a,vec2(-D*.62,1.05),vec2(.42,1.0));c=mix(c,vec3(.45,.31,.20),b);float r=fract(a.y*2.6),bk=h(floor(a.x*15.)+floor(a.y*2.6)*7.+s);c=mix(c,vec3(.35+.6*bk,.30+.5*h(bk*9.),.28+.5*h(bk*5.)),b*step(.14,r)*step(r,.80)*step(abs(a.x+D*.62),.38));}}
+        else if(t==tx){c=wall*.90;vec2 a=vec2(q.z,q.y-fl);float k=h(s+(d.x>0.?21.:22.));if(k>.45&&vB.w<.5){float b=bx(a,vec2(-D*.62,1.05),vec2(.42,1.0));c=mix(c,vec3(.45,.31,.20),b);float r=fract(a.y*2.6),bk=h(floor(a.x*15.)+floor(a.y*2.6)*7.+s);c=mix(c,vec3(.35+.6*bk,.30+.5*h(bk*9.),.28+.5*h(bk*5.)),b*step(.14,r)*step(r,.80)*step(abs(a.x+D*.62),.38));}}
         else if(d.y<0.){vec2 a=q.xz*3.2;float b=h(floor(a.x)+3.*floor(a.y*.3+h(floor(a.x))*2.));c=vec3(.50,.34,.21)*(.82+.3*b);float r=length((q.xz-vec2(0.,-D*.5))/vec2(1.,.7));c=mix(c,mix(vec3(.75,.35,.30),vec3(.35,.5,.62),h(s+15.)),smoothstep(.93,.90,r)*.85);}
         else c=vec3(.94,.93,.90);
         // โคมในห้อง + แสงวันจากหน้าต่าง
         vec3 L=vec3((h(s+31.)-.5)*rw,fl+1.95,-D*.52);float ld=length(q-L);vec3 warm=mix(vec3(1.,.80,.52),vec3(1.,.90,.74),h(s+33.));float dep=-q.z/D;
-        vec3 day=vec3(.80,.88,.98)*(.34*exp(-dep*1.5)+.07)*(1.-.93*uN);c=pow(c,vec3(1.6));vec3 lit=c*(day+warm*on*(.40+1.05/(1.+ld*ld*.75)));
+        vec3 day=vec3(.80,.88,.98)*(mix(.34,.62,vB.w)*exp(-dep*1.3)+mix(.07,.15,vB.w))*(1.-.93*uN);c=pow(c,vec3(1.6));vec3 lit=c*(day+warm*on*(.40+1.05/(1.+ld*ld*.75)));
         {float tl=clamp(dot(L-o,d),0.,t);float g=length(o+d*tl-L);lit+=warm*on*(smoothstep(.17,.13,g)*1.6+.10*exp(-g*g*5.));}
         // ผ้าม่านสองข้าง + ม่านโปร่งปิดตอนค่ำ เห็นเงาคนเดิน
         float u=p.x/vS.x,ed=.5-abs(u),w=mix(.11+.05*h(s+41.),.52,cl),fo=.5+.5*sin((p.x+.03*sin(p.y*2.))*38.+s*9.);vec3 cc=mix(vec3(.97,.94,.86),mix(vec3(.55,.68,.70),vec3(.88,.62,.52),h(s+43.)),step(.5,h(s+45.))*.75);float cm=smoothstep(w+.004,w-.004,ed);vec3 cu=pow(cc,vec3(1.5))*(.62+.42*fo)*(vec3(.80,.88,.98)*.42*(1.-.93*uN)+warm*on*(.62+.30*exp(-length(p-L.xy)*.9)));
         if(cl>.5&&on>.05){float per=17.+11.*h(s+51.),ph=fract(uT/per+h(s+53.)),mv=(ph<.34?ph/.34:2.)*2.-1.,xx=mv*(vS.x*.5+.5)*(h(s+55.)>.5?1.:-1.),y0=fl+1.0;vec2 b=vec2(p.x-xx,p.y-y0);float hd=smoothstep(.150,.105,length((b-vec2(0.,.52+.012*sin(uT*7.)))*vec2(1.,.92))),bd=smoothstep(.27,.20,length(b*vec2(1.05,.42)));cu*=1.-.55*max(hd,bd)*step(ph,.34);}
         lit=mix(lit,cu,cm);
         // กระจก: สะท้อนท้องฟ้า แดดแวบ
-        float F=.045+.95*pow(1.-clamp(abs(d.z),0.,1.),5.);vec3 sky=mix(uBot,uTop,clamp(vR.y*1.4+.25,0.,1.));sky=mix(sky,vec3(.30,.42,.24)*(.4+.6*(1.-uN)),smoothstep(.10,-.06,vR.y));lit=mix(lit,sky,clamp(F+.13*(1.-uN),0.,.75)*(1.-.55*on*uN));lit+=vec3(1.,.95,.82)*pow(max(dot(vR,normalize(uSun)),0.),420.)*2.2*(1.-uN);gl_FragColor=vec4(lit,1.);
+        float F=.045+.95*pow(1.-clamp(abs(d.z),0.,1.),5.);vec3 sky=mix(uBot,uTop,clamp(vR.y*1.4+.25,0.,1.));sky=mix(sky,vec3(.30,.42,.24)*(.4+.6*(1.-uN)),smoothstep(.10,-.06,vR.y));lit=mix(lit,sky,clamp(F+mix(.13,.05,vB.w)*(1.-uN),0.,.75)*(1.-.55*on*uN));lit+=vec3(1.,.95,.82)*pow(max(dot(vR,normalize(uSun)),0.),420.)*2.2*(1.-uN);gl_FragColor=vec4(lit,1.);
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
       }` });
