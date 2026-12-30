@@ -380,8 +380,9 @@
     for (let q = 0; q < d.length; q++) {
       if (!(q & 127)) yield;
       const u = d[q], x = n + ((u % i) + .5) * t, z = s + (Math.floor(u / i) + .5) * t, az = Math.abs(z);
+      if (bkCell(x, z)) continue;
       if (z > -17 ? Math.abs(x) < 66 && z < 56 : wk && (wk[u] ||= twWalk(x, z) ? 1 : -1) > 0) reach.push(u);
-      az > vn + 0.6 && az < Mt - 0.4 && Math.abs(x) < 64 && side.push(u);
+      az > 8.5 && az < Mt - 0.4 && Math.abs(x) < 64 && side.push(u);
     }
     qt.walk = o; qt.reach = reach; qt.side = side; qt.np = np78; qt.ready = !0;
     window.__nav = { reach: reach.length, side: side.length, seed: l };
@@ -396,12 +397,14 @@
       }
     return -1;
   }
+  const bkCell = (x, z) => { const a = Math.abs(z); return a > 6.8 && a < 8.3 && Math.abs(x) > 2.6 && !(z < 0 && (Math.abs(x + 92) < 6 || Math.abs(x - 31.5) < 6)); };
   var uk = (i, e) => {
-      let t = i.distanceTo(e),
+      let t = i.distanceTo(e), bl = 0,
         n = Math.ceil(t / 0.2);
       for (let s = 1; s < n; s++) {
         let o = s / n;
         if (!IE(i.x + (e.x - i.x) * o, i.z + (e.z - i.z) * o)) return !1;
+        if (bkCell(i.x + (e.x - i.x) * o, i.z + (e.z - i.z) * o) && ++bl > 12) return !1;
       }
       return !0;
     },
@@ -483,7 +486,7 @@
           if (S < 0 || M < 0 || S >= t || M >= qt.h) continue;
           let T = M * t + S;
           if (!qt.walk[T] || l0[T] === o * 2 + 1 || (_ && v && (!qt.walk[w * t + S] || !qt.walk[M * t + b]))) continue;
-          let A = Wc[x] + (_ && v ? 1.414 : 1);
+          let A = Wc[x] + (_ && v ? 1.414 : 1) * (bkCell(qt.x0 + (S + .5) * qt.s, qt.z0 + (M + .5) * qt.s) ? 3.5 : 1);   // v389: คนเดินเลี่ยงเลนจักรยาน ข้ามได้แต่ไม่เดินยาวในเลน
           (l0[T] === o * 2 && Wc[T] <= A) || ((l0[T] = o * 2), (Wc[T] = A), (Wp[T] = x), f(T, A + c(T)));
         }
     }

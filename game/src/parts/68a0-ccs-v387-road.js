@@ -65,15 +65,17 @@ vec3 rdMark(vec2 p){   // x = สีขาว, y = สีเหลือง, z =
     // ผิวถนน
     { const B = rdBag(); rdStrip(B, -170, 170, 1, -vn, .03, 0, vn, .03, 0, 5.24); for (let i = 0; i < 4; i++) { B.u[i * 2 + 1] = B.p[i * 3 + 2] / 5.24; } add(rdGeo(B), rdRoadMat()); }
     // ฟุตบาท
-    const kb = rdBag(), kr = rdBag(), tl = rdBag(), bd = rdBag(), tc = rdBag(), W = vn + Xc + .05;
+    const kb = rdBag(), kr = rdBag(), tl = rdBag(), bd = rdBag(), tc = rdBag(), W = vn + Xc + .05, LN = [];
     for (const [d, a, b] of [[1, -170, 170], [-1, -170, -97.9], [-1, -86.1, 25.6], [-1, 37.4, 170]]) {
       const cut = [a, ...[-12, -2.4, 2.4, 12].filter((x) => x > a && x < b), b]; for (let i = 0; i < cut.length - 1; i++) { const m = (cut[i] + cut[i + 1]) / 2, R2 = Math.abs(m) > 2.4 && Math.abs(m) < 12 ? kr : kb; for (let q = 0; q < RD_KP.length - 1; q++) { const [z0, y0, v0] = RD_KP[q], [z1, y1, v1] = RD_KP[q + 1]; rdStrip(R2, cut[i], cut[i + 1], d, vn + z0, y0, v0, vn + z1, y1, v1, 4); } }
       rdStrip(bd, a, b, d, 6.72, .066, .01, 6.92, .066, .99, 1.332); rdStrip(bd, a, b, d, W - .2, .066, .01, W, .066, .99, 1.332); rdStrip(bd, a, b, d, W, .066, .5, W + .001, -.02, .5, 1.332);
-      const t0 = 7.586, t1 = 7.919; rdStrip(tl, a, b, d, 6.92, .066, 0, t0, .066, RD_TU(t0), RD.M); rdStrip(tl, a, b, d, t1, .066, RD_TU(t1), W - .2, .066, RD_TU(W - .2), RD.M);
+      const t0 = 8.60, t1 = 8.933, cx9 = [a, ...[-2.664, 2.664].filter((x) => x > a && x < b), b];   // v389: ริมถนนเป็นเลนจักรยาน 1.3 ม. แถบนำทางขยับเข้ามาฝั่งคนเดิน
+      for (let i = 0; i < cx9.length - 1; i++) { const x0 = cx9[i], x1 = cx9[i + 1], zb = Math.abs((x0 + x1) / 2) < 2 ? (rdStrip(tl, x0, x1, d, 6.92, .066, 0, 8.22, .066, RD_TU(8.22), RD.M), 1) : (LN.push([x0, x1, d]), 0); void zb; } rdStrip(tl, a, b, d, 8.22, .066, RD_TU(8.22), t0, .066, RD_TU(t0), RD.M); rdStrip(tl, a, b, d, t1, .066, RD_TU(t1), W - .2, .066, RD_TU(W - .2), RD.M);
       // แถบเบรลล์: ตรงทางม้าลายเป็นปุ่มกลม
       const ct = [a, ...[-2.664, 2.664].filter((x) => x > a && x < b), b]; for (let i = 0; i < ct.length - 1; i++) { const dot = Math.abs((ct[i] + ct[i + 1]) / 2) < 2; rdStrip(tc, ct[i], ct[i + 1], d, t0, .0665, dot ? .004 : .504, t1, .0665, dot ? .496 : .996, .666); }
     }
-    for (const s of [1, -1]) rdStrip(tc, -2.664, 2.664, s, 6.92, .0668, .004, 7.253, .0668, .496, .666);
+    for (const s of [1, -1]) { rdStrip(tc, -2.664, 2.664, s, 6.92, .0668, .004, 7.253, .0668, .496, .666); for (let i = 0; i < 4; i++) rdStrip(tc, -.333, .333, s, 7.253 + i * .3367, .0668, .504, 7.253 + (i + 1) * .3367, .0668, .996, .666); }
+    ccsSafe(bkLane, LN, add);
     RD.B = { kb, tl, bd }; add(rdGeo(kb), rdKerbMat()); add(rdGeo(kr), rdKerbMat(1)); add(rdGeo(tl), rdTileMat()); add(rdGeo(bd), rdBandMat()); add(rdGeo(tc), rdTactMat());
     // ลูกศรบอกทิศ: ตรง / ตรง+เลี้ยวขวา / ตรง+เลี้ยวซ้าย
     { const T = ccsArcTex(1024, 1024, (c, w, h) => { c.clearRect(0, 0, w, h); c.fillStyle = "#f1f1ec"; const A = (P) => { c.beginPath(); P.forEach((p, i) => i ? c.lineTo(...p) : c.moveTo(...p)); c.closePath(); c.fill(); }; for (const [o, t] of [[0, 0], [512, 1]]) { const m = o + (t ? 190 : 256); A([[m - 34, 1000], [m - 34, 330], [m - 104, 330], [m, 24], [m + 104, 330], [m + 34, 330], [m + 34, 1000]]); if (t) { A([[m + 20, 800], [m + 20, 690], [m + 150, 560], [m + 150, 455], [m + 300, 610], [m + 150, 765], [m + 150, 672]]); } } }); T.anisotropy = 8;

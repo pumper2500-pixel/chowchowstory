@@ -890,6 +890,7 @@
     TWN.ck = (TWN.ck ?? 0) + i;
     for (let n of cl) {
       twJam(n, i);
+      if (n.bike) continue;   // v389: จักรยานขับเองในไฟล์ 68j
       if (n.res && rsdDrive(n, i, e, tw)) continue;
       if (n.rt && twDrive(n, i, e, tw)) continue;   // v375: รถที่เลี้ยวเข้าซอยแล้ว วิ่งตามแนวถนนวน
       n.twT > 0 && (n.twT -= i); const twx = n.pos.x;

@@ -1978,7 +1978,8 @@
       (l[0] === "bark" || l[0] === "howl") && i !== Le[0]?.rig && i.root?.visible && typeof ccsBarkAt == "function" && ccsBarkAt(i.root.getWorldPosition(new H()).setY(0.5), (i.height ?? 0.6) * (i.root.scale.y || 1), 1 + (Math.random() < 0.5 ? 1 : 0));   // v204: เพื่อน/ลูกหมาเห่ามีเสียงเหมือนตัวหลัก
     }
   }
-  var ns = vn + Xc * 0.5,
+  var ns = vn + Xc * 0.5 + .9,   // v389: กลางทางเดินฝั่งคน (ริมถนน 1.3 ม. เป็นเลนจักรยาน)
+   
     kE = [b0],
     vs = { T: 60, carGreen: 38, carYellow: 41, walk0: 42, walk1: 57 },
     dT = 0,
