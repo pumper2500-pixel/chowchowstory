@@ -79,6 +79,7 @@
   }
   function ccsFinishRideVisit(guest){
     const {npc}=guest;
+    if(npc.rsd){visRideEnd(npc.rsd,guest.pos);return;}   // v389: คนที่ขับรถมาเที่ยว กลับไปทำตามแผนของตัวเอง
     const history=ccsRideHistory.get(npc);
     history.readyAt=ccsRideClock+95+Math.random()*55;
     npc.boardwalk=false;
@@ -103,6 +104,7 @@
       if(!owner)continue;
       const isCoaster=owner===ccsCoaster, gate=isCoaster?owner.gate:owner.gate.clone().add(new H(0,0,2.8));
       if(!owner.guest){
+        if(owner.resv){owner.guestTimer=3;continue;}
         owner.guestTimer=(owner.guestTimer??(isCoaster?12:24))-dt;
         if(owner.guestTimer>0)continue;
         const visitor=ccsPickRideGuest(gate);
@@ -112,6 +114,7 @@
         owner.guest={rig:npc.rig,npc,pos:npc.pos,gate,goal:gate,roam231:route,phase:"walk",elapsed:0,walkTime:0};
       }
       const g=owner.guest;
+      if(g.npc?.rsd&&g.phase==="leave"){ccsFinishRideVisit(g);owner.guest=null;owner.guestTimer=6;continue;}
       if(g.phase==="aboard"){
         if(!isCoaster){
           g.elapsed+=Math.max(0,owner.spd??owner.w)*dt;

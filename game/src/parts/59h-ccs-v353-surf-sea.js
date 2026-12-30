@@ -312,10 +312,14 @@
     // เงาน้องบนผิวน้ำตอนลอย: รู้ว่าจะลงตรงไหน และสูงแค่ไหน
     A.shd = bayAdd(A, new gt(1, 28).rotateX(-Math.PI / 2), bayMat({ uA: { value: 0 } }, `varying vec2 vP;void main(){vP=position.xz;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);gl_Position.z-=.0014*gl_Position.w;}`, `precision highp float;varying vec2 vP;uniform float uA;void main(){float d=length(vP);gl_FragColor=vec4(0.,.06,.10,uA*smoothstep(1.,.25,d));}`, { transparent: !0, depthWrite: !1 }), 3); A.shd.visible = !1;
     // รอยฟองหลังบอร์ด (ยึดกับน้ำจริง ลอยขึ้นลงตามคลื่น)
-    const Wk = A.wk = { n: 90, h: [], next: 0 }, wp = new Float32Array(Wk.n * 9), wa = new Float32Array(Wk.n * 9), wi2 = []; for (let i = 0; i < Wk.n - 1; i++) for (const k of [0, 1]) { const a = i * 3 + k; wi2.push(a, a + 1, a + 3, a + 1, a + 4, a + 3); }
+    A.wk = seaWakeNew(A, 90);
+  }
+  function seaWakeNew(A, n) {
+    const Wk = { n, h: [], next: 0 }, wp = new Float32Array(Wk.n * 9), wa = new Float32Array(Wk.n * 9), wi2 = []; for (let i = 0; i < Wk.n - 1; i++) for (const k of [0, 1]) { const a = i * 3 + k; wi2.push(a, a + 1, a + 3, a + 1, a + 4, a + 3); }
     const wg = new qe(); wg.setAttribute("position", new Je(wp, 3)); wg.setAttribute("aW", new Je(wa, 3)); wg.setIndex(wi2); Wk.p = wp; Wk.a = wa; Wk.g = wg;
     Wk.m = bayAdd(A, wg, bayMat(A.U, `attribute vec3 aW;varying vec3 vW;void main(){vW=aW;gl_Position=projectionMatrix*viewMatrix*vec4(position,1.);gl_Position.z-=.0012*gl_Position.w;}`,
       BAY_COMMON + `varying vec3 vW;void main(){float e=1.-abs(vW.y);float f=texture2D(uW,vec2(vW.z/4.2,vW.y*.33)).b*.6+texture2D(uW,vec2(vW.z/1.2,vW.y*.9+.3)).b*.5;float ed=.30+.70*pow(1.-e,1.5),a=smoothstep(1.02-vW.x*.52,1.28-vW.x*.40,f*(.70+.35*ed)+e*.42)*smoothstep(0.,.35,vW.x);if(a<.01)discard;gl_FragColor=vec4(bayOut(mix(vec3(.45,.86,.88),vec3(.97,1.03,1.02),smoothstep(.2,.9,a*f*1.6))),a*.88);}`, { transparent: !0, depthWrite: !1, side: Ke }), 3);
+    return Wk;
   }
   function bayDrop(A, p, vx, vy, vz, life, size) {
     const D = A.dr, i = D.i = (D.i + 1) % D.N, v = D.v[i];
@@ -359,9 +363,9 @@
         const h = new Tc(0xcfeaff, 0x1f7f86, 2.1), d = new hr(0xfff0d6, 3.4); d.position.copy(BAY_SUN).multiplyScalar(30); A.scene.add(h, d, d.target); const f = new hr(0xc4eee6, 1.5); f.position.set(-7, 3, 5); A.scene.add(f, f.target);
         bayLoad().then(async (img) => {
           if (ccsArc !== A) return; bayScenery(A, img); seaScenery(A); seaRings(A);
-          A.board = new J(); surfDeck343(A.board); A.board.visible = !0; A.scene.add(A.board);
+          A.board = new J(); surfDeck343(A.board); A.board.visible = !0; A.scene.add(A.board); ccsSafe(wvInit, A);
           const root = dog.root; A.dog = dog; A.home = { parent: root.parent, vis: root.visible, pos: root.position.clone(), quat: root.quaternion.clone(), surfing: dog.surfing343 }; root.visible = !0; A.scene.add(root);
-          seaSpawn(A, 1); seaPose(A, .016); dn.compile(A.scene, A.cam); await arShaders(5000); if (ccsArc !== A) return;
+          seaSpawn(A, 1); seaPose(A, .016); ccsSafe(wvTick, A, .016); dn.compile(A.scene, A.cam); await arShaders(5000); if (ccsArc !== A) return;
           A.ready = !0; A.warm = 3; A.cut = !0;
           bayTip(A, matchMedia("(pointer:coarse)").matches ? "<b>แตะค้างแล้วลาก</b> บังคับทิศ · ลากขึ้น = เร่ง · <b>แตะสั้น ๆ</b> = กระโดด" : "[[lr]] เลี้ยว · [[run]] เร่ง · [[brake]] เบรก/เลี้ยวแคบ · [[space]] กระโดด<br>พุ่งขึ้นหน้าคลื่นเร็ว ๆ แล้วน้องจะลอยเอง · กลางอากาศ [[lr]] หมุน · [[ud]] ตีลังกา · [[space]] ค้าง จับกระดาน · [[cam]] สลับกล้อง", 11000);
         }).catch((e) => { console.error("[surf]", e); window.__ccsLastErr = String(e?.stack || e); if (ccsArc !== A) return; ccsArcEnd(); De("🌊 โหลดฉากทะเลไม่สำเร็จ ลองใหม่อีกครั้งนะ", 2600); });
@@ -370,7 +374,7 @@
       cleanup(A) {
         removeEventListener("keydown", A.onC, !0); removeEventListener("keyup", A.onC, !0); clearTimeout(A.tipT); bayAudio(A, !1);
         if (A.home) { const { parent, vis, pos, quat, surfing } = A.home, root = A.dog.root, u = A.dog.uni; (parent ?? K).add(root); root.visible = vis; root.position.copy(pos); root.quaternion.copy(quat); A.dog.surfing343 = surfing; u.uDeck343.value.set(0, 0); u.uHeadX.value = u.uHeadY.value = u.uHeadZ.value = 0; }
-        for (const t of A.tex ?? []) t.dispose();
+        for (const t of A.tex ?? []) t.dispose(); ccsSafe(wvEnd, A);
       },
     });
     if (ccsArc) { const A = ccsArc; A.onDown = () => { A.tap = A.usePtr ? performance.now() : 0; }; A.onUp = () => { if (A.tap && performance.now() - A.tap < 220) A.press[" "] = 1; A.tap = 0; }; }
@@ -392,7 +396,7 @@
     const r = A.r, W = A.W; if (!A.ready) return; if (A.warm > 0) { if (--A.warm === 0) { A.wrap.querySelector(".bayFade")?.classList.add("off"); A.clock = 0; } dt = Math.min(dt, .016); }
     dt = Math.min(dt, .05); A.clock += dt; const [ix, iy, hold] = A.done ? [0, 0, !1] : seaInput(A), hop = !A.done && A.press[" "]; A.press = {}; A.slow = Math.max(0, (A.slow ?? 0) - dt); const sdt = dt * (A.slow > 0 ? .45 : 1), n = Math.max(1, Math.ceil(sdt / .0085)), h = sdt / n;
     for (let i = 0; i < n; i++) { W.px = r.p.x; W.pz = r.p.z; W.vx = r.v.x; seaWaves(A, h); W.D = Math.max(215, Math.min(470, W.D - (r.dead ? 0 : r.v.z) * h)); W.D += (330 - W.D) * h * .02; seaMove(A, h, ix, iy, hold, hop && !i); }
-    W.first = 0; W.px = r.p.x; W.pz = r.p.z; seaWaves(A, 0); seaPose(A, dt); seaRules(A, dt);
+    W.first = 0; W.px = r.p.x; W.pz = r.p.z; seaWaves(A, 0); seaPose(A, dt); ccsSafe(wvTick, A, dt); seaRules(A, dt);
   }
   // ----- ฟิสิกส์: แรงโน้มถ่วง + แรงดันจากผิวน้ำที่เคลื่อนเข้าฝั่ง + ใบครีบบังคับทิศ -----
   function seaMove(A, h, ix, iy, hold, hop) {
@@ -467,7 +471,8 @@
     if (r.tq > .01) { const w = o.w, dir = Math.sign(sx * fr) || 1; let cx = -dir * 5.4; for (let i = 0; i < 6 && seaS(w, p.x + cx) < -9; i++) cx *= .82; const cs = seaS(w, p.x + cx), a = o.a, zz = (-.9 + .10 * Math.max(0, cs)) * a, k = seaSm(0, 1, r.tq), wz = o.zc + seaBend(p.x + cx) + zz - p.z; V.e.set(cx, 2.35 * a + .25 * Math.max(0, p.y - 1.5), wz); V.c.lerp(V.e, k); V.e.set(dir * 5, 1.5 + p.y * .55, o.zc + seaBend(p.x + dir * 5) - p.z + Math.min(3.6, .2 + .10 * Math.max(0, seaS(w, p.x + dir * 5))) * a); V.l.lerp(V.e, k * .8); }
     // ชดเชยการเลื่อนจุดกำเนิดตามตัวน้อง (กล้องอยู่ในพิกัดน้อง) → หน่วงเฉพาะมุม
     const kc = A.cut || it < 1 ? 1 : 1 - Math.exp(-dt * 7.5); r.co ??= V.c.clone().setY(V.c.y - p.y); V.e.copy(V.c).setY(V.c.y - p.y); r.co.lerp(V.e, kc); r.cl ??= V.l.clone().setY(V.l.y - p.y); V.e.copy(V.l).setY(V.l.y - p.y); r.cl.lerp(V.e, kc); r.py ??= p.y; r.py = A.cut ? p.y : r.py + (p.y - r.py) * (1 - Math.exp(-dt * (r.g ? 9 : 14)));
-    C.position.set(r.co.x, r.co.y + r.py, r.co.z); V.l.set(r.cl.x, r.cl.y + r.py, r.cl.z); const co = seaPose.o ??= {}; seaAt(W, p.x + C.position.x, p.z + C.position.z, co); const lo = co.y + (tb > .3 ? .55 : 1.0); let need = Math.max(0, lo - C.position.y); if (!r.dead && r.tq < .4) for (const f of [.3, .55, .78]) { const q = seaAt(W, p.x + C.position.x * (1 - f), p.z + C.position.z * (1 - f), seaPose.o2 ??= {}), ly = C.position.y + (p.y + .9 - C.position.y) * f; need = Math.max(need, Math.min(9, (q.y + .25 - ly) / (1 - f))); }   // คลื่นบังน้อง → ยกกล้องข้าม r.cu = A.cut ? need : (r.cu ?? 0) + (need - (r.cu ?? 0)) * (1 - Math.exp(-dt * (need > (r.cu ?? 0) ? 9 : 3))); C.position.y += Math.max(r.cu, Math.max(0, lo - C.position.y) - .6);
+    C.position.set(r.co.x, r.co.y + r.py, r.co.z); V.l.set(r.cl.x, r.cl.y + r.py, r.cl.z); const co = seaPose.o ??= {}; seaAt(W, p.x + C.position.x, p.z + C.position.z, co); const lo = co.y + (tb > .3 ? .55 : 1.0); let need = Math.max(0, lo - C.position.y); if (!r.dead && r.tq < .4) for (const f of [.3, .55, .78]) { const q = seaAt(W, p.x + C.position.x * (1 - f), p.z + C.position.z * (1 - f), seaPose.o2 ??= {}), ly = C.position.y + (p.y + .9 - C.position.y) * f; need = Math.max(need, Math.min(9, (q.y + .25 - ly) / (1 - f))); }   // คลื่นบังน้อง → ยกกล้องข้าม
+    r.cu = A.cut ? need : (r.cu ?? 0) + (need - (r.cu ?? 0)) * (1 - Math.exp(-dt * (need > (r.cu ?? 0) ? 9 : 3))); C.position.y += Math.max(r.cu, Math.max(0, lo - C.position.y) - .6);
     if (r.tq > .4 && !co.back) C.position.y = Math.min(C.position.y, Math.max(co.y + .6, 5.4 * co.a));
     A.shake = Math.max(0, (A.shake ?? 0) - dt * 2.4); if (A.shake) { const q = A.shake * A.shake * .5; C.position.x += (Math.random() - .5) * q; C.position.y += (Math.random() - .5) * q; } A.cut = !1; C.lookAt(V.l); C.rotateZ(-r.lean * .10 * fr * (r.g ? 1 : .3)); const fov = (C.aspect < 1 ? 80 : 62) + Math.min(16, Math.max(0, sp - 10) * .95) + 9 * tb; C.fov += (fov - C.fov) * Math.min(1, dt * 4); C.updateProjectionMatrix(); C.updateMatrixWorld(); A.uPx.value = dn.domElement.height / (2 * Math.tan(C.fov * Math.PI / 360));
     const L = BAY_HILL[2], k0 = Math.floor((p.x - 900) / L); for (const m of A.hills) m.position.set((k0 + m.userData.k) * L - p.x, 1.5, W.D + 78); A.isle.position.set(1700 - (p.x * .10) % 260, -6, -820); seaRingTick(A, dt); bayAudio(A, !0);
@@ -475,9 +480,10 @@
   function seaDrops(A, dt) { const D = A.dr, dx = A.r.p.x - (A.dx ?? A.r.p.x), dz = A.r.p.z - (A.dz ?? A.r.p.z); A.dx = A.r.p.x; A.dz = A.r.p.z;
     for (let i = 0; i < D.N; i++) { const v = D.v[i], k = i * 3; if (v.t >= v.l) { D.da[k] = 0; continue; } v.t += dt; const dg = Math.exp(-dt * 1.5); v.x *= dg; v.z *= dg; v.y = v.y * Math.exp(-dt * .9) - 6.5 * dt; D.dp[k] += v.x * dt - dx; D.dp[k + 1] += v.y * dt; D.dp[k + 2] += v.z * dt - dz; const t = Math.min(1, v.t / v.l); D.da[k] = Math.min(1, t * 14) * Math.pow(1 - t, 1.15) * .86; D.da[k + 2] = D.da[k + 2] % 1 + Math.floor(t * 63); D.da[k + 1] = v.s * (.8 + 3.0 * Math.sqrt(t)); }
     D.dg.attributes.position.needsUpdate = D.dg.attributes.aA.needsUpdate = !0; }
-  function seaWake(A, dt, f) {
-    const K2 = A.wk, r = A.r, h = K2.h, p = r.p, W = A.W; if (!r.dead && (K2.next -= dt) <= 0) { K2.next = .05; h.unshift({ x: p.x - f.x * .5, z: p.z - f.z * .5, nx: f.z, nz: -f.x, t: 0, a: r.g ? 1 : 0, c: Math.min(1, Math.abs(r.turn) * .4), d: (K2.d = (K2.d ?? 0) + r.sp * .05) }); if (h.length > K2.n - 1) h.pop(); }
-    const o = seaWake.o ??= {}; for (let i = 0; i < K2.n; i++) { const e = i ? h[Math.min(i - 1, h.length - 1)] : { x: p.x, z: p.z, nx: f.z, nz: -f.x, t: 0, a: r.g ? 1 : 0, c: 0, d: K2.d ?? 0 }, q = i * 9; if (!e || i > h.length) { K2.a[q] = K2.a[q + 3] = K2.a[q + 6] = 0; continue; } if (i) e.t += dt; const w = .20 + Math.min(1.9, e.t * (.75 + .9 * e.c)), al = r.dead ? 0 : e.a * Math.max(0, 1 - e.t / 4.3); for (let k = 0; k < 3; k++) { const x = e.x + e.nx * (k - 1) * w, z = e.z + e.nz * (k - 1) * w; al > 0 && seaAt(W, x, z, o); K2.p[q + k * 3] = x - p.x + (o.nx || 0) * .03; K2.p[q + k * 3 + 1] = (o.y || 0) + .03; K2.p[q + k * 3 + 2] = z - p.z + (o.nz || 0) * .03; K2.a[q + k * 3] = al; K2.a[q + k * 3 + 1] = k - 1; K2.a[q + k * 3 + 2] = e.d; } }
+  function seaWake(A, dt, f, K2 = A.wk, r = A.r) {
+    const h = K2.h, p = r.p, og = A.r.p, W = A.W; if (!r.dead && (K2.next -= dt) <= 0) { K2.next = .05; h.unshift({ x: p.x - f.x * .5, z: p.z - f.z * .5, nx: f.z, nz: -f.x, t: 0, a: r.g ? 1 : 0, c: Math.min(1, Math.abs(r.turn) * .4), d: (K2.d = (K2.d ?? 0) + r.sp * .05) }); if (h.length > K2.n - 1) h.pop(); }
+    const o = seaWake.o ??= {}; for (let i = 0; i < K2.n; i++) { const e = i ? h[Math.min(i - 1, h.length - 1)] : { x: p.x, z: p.z, nx: f.z, nz: -f.x, t: 0, a: r.g ? 1 : 0, c: 0, d: K2.d ?? 0 }, q = i * 9; if (!e || i > h.length) { K2.a[q] = K2.a[q + 3] = K2.a[q + 6] = 0; for (let k = 0; k < 9; k++) K2.p[q + k] = K2.p[q - 9 + k]; continue; }   // v389: จุดที่ยังไม่ใช้ เกาะจุดก่อนหน้าไว้ ไม่ลากเป็นเส้นยาวขึ้นฟ้าหลังขึ้นบอร์ดใหม่
+      if (i) e.t += dt; const w = .20 + Math.min(1.9, e.t * (.75 + .9 * e.c)), al = r.dead ? 0 : e.a * Math.max(0, 1 - e.t / 4.3); for (let k = 0; k < 3; k++) { const x = e.x + e.nx * (k - 1) * w, z = e.z + e.nz * (k - 1) * w; al > 0 && seaAt(W, x, z, o); K2.p[q + k * 3] = x - og.x + (o.nx || 0) * .03; K2.p[q + k * 3 + 1] = (o.y || 0) + .03; K2.p[q + k * 3 + 2] = z - og.z + (o.nz || 0) * .03; K2.a[q + k * 3] = al; K2.a[q + k * 3 + 1] = k - 1; K2.a[q + k * 3 + 2] = e.d; } }
     K2.g.attributes.position.needsUpdate = K2.g.attributes.aW.needsUpdate = !0;
   }
   // ----- ห่วงทองลอยเหนือยอดคลื่น: พุ่งขึ้นไปลอด -----
