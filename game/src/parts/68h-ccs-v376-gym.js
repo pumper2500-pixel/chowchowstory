@@ -143,7 +143,7 @@ float gb(vec2 p,vec2 c,vec2 b,float r){vec2 q=abs(p-c)-b+r;return length(max(q,0
   function gyRig(A) {   // วัดสะโพก–เข่า–ข้อเท้าของแต่ละคนครั้งเดียว
     const r = A.rig; if (r.gy) return r.gy; const B = ccsBandFind(r), G = { f: {} }; const p = r.root.position.clone(), q = r.root.quaternion.clone(); for (const n in A.K1) B[n] && B[n].quaternion.copy(A.K1[n]); A.hb && A.hb.position.copy(A.h0); r.root.position.set(0, 0, 0); r.root.quaternion.identity(); r.root.updateMatrixWorld(!0); const iv = r.root.matrixWorld.clone().invert(), w = (b) => b.getWorldPosition(new H()).applyMatrix4(iv);
     for (const s of ["Left", "Right"]) { const h = w(B[s + "UpLeg"]), k = w(B[s + "Leg"]), a = w(B[s + "Foot"]), pq = B[s + "Foot"].parent.getWorldQuaternion(new At()); G[s] = { h, k, a, l1: Math.hypot(k.y - h.y, k.z - h.z), l2: Math.hypot(a.y - k.y, a.z - k.z), r1: Math.atan2(k.z - h.z, h.y - k.y), r2: Math.atan2(a.z - k.z, k.y - a.y) }; G.f[s] = { b: B[s + "Foot"], q: B[s + "Foot"].quaternion.clone(), pq, pi: pq.clone().invert() }; }
-    r.root.position.copy(p); r.root.quaternion.copy(q); G.hy = (G.Left.h.y + G.Right.h.y) / 2; return r.gy = G;
+    r.root.position.copy(p); r.root.quaternion.copy(q); G.hy = (G.Left.h.y + G.Right.h.y) / 2 * r.root.scale.y; return r.gy = G;
   }
   const gyT = { m: new Oe(), v: new H(), q: new At(), q2: new At() };
   function gyFeet(A) { const G = A.rig?.gy; if (G) for (const s in G.f) G.f[s].b.quaternion.copy(G.f[s].q); }
