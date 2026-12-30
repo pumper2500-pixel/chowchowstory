@@ -4,6 +4,9 @@
   var CCS_LICK = [1.45, -5, 0.6, 0.25, 0.148],   // v191: เลียจมูก [ยาวสุด, งอขึ้น, ส่าย, อ้าปาก, จุดเริ่มงอ×L]
     ccsAnimV = null,
     ccsTgM = null;
+  // v394: หน้าแก้มอูม (G–J) ลิ้นยื่นพ้นริมฝีปากบนก่อนแล้วค่อยงอขึ้นเลียจมูก (เดิมงอขึ้นตรงแนวจมูก ซึ่งยังอยู่ในเนื้อแก้มย้อย ลิ้นจึงทะลุแก้ม)
+  var CCS_LICK_F = [1.5, .155];
+  function ccsLickZ(i) { return (i.uni?.uChowFold?.value ?? 0) > .5 ? CCS_LICK_F[1] : CCS_LICK[4]; }
   function ccsAV() {
     return ccsAnimV ?? (ccsAnimV = { a: new Oe(), b: new Oe(), m: new Oe(), v: new H(), w: new H(), q: new H() });
   }
@@ -197,6 +200,7 @@
       T = i.ccsTg = { m, g, NU, NV, k: "", x0: fe ? (fe[0][0] + fe[1][0]) / 2 : 0, y0: M.noseY - 0.101 * M.H, z0: M.noseZ - 0.157 * M.L, L: M.L };
     }
     T.m.visible = out > 0.02;
+    i.uni.uTgLick && (i.uni.uTgLick.value = droop < -3 ? 1 : 0);
     let k = [out, droop, side, curl, zq ?? -1,reach,lift].map((v) => Math.round(v * 150)).join();
     if (!T.m.visible || k === T.k) return;
     T.k = k;
@@ -299,7 +303,7 @@
       S.lkT -= e;
       let k = 1 - Math.max(0, S.lkT) / 1.35, fd9 = (i.uni?.uChowFold?.value ?? 0) > .5, J9 = fd9 ? .66 : .42,   // v392: ปากอ้าก่อน ลิ้นค่อยออก เลียจมูก เก็บลิ้น แล้วค่อยหุบ
         jb = Math.min(1, Math.sin(k * Math.PI) * 1.9), b = Math.pow(Math.max(0, Math.sin(Math.max(0, Math.min(1, (k - .14) / .72)) * Math.PI)), .8);
-      ((c.tng = Math.max(c.tng, CCS_LICK[0] * b)), (c.tdroop = CCS_LICK[1]), (c.tside = Math.sin(k * Math.PI * 2) * CCS_LICK[2] * S.lkS), (c.jaw = Math.max(c.jaw, J9 * jb)), (S.lkJ = J9 * jb));
+      ((c.tng = Math.max(c.tng, (fd9 ? CCS_LICK_F[0] : CCS_LICK[0]) * b)), (c.tdroop = CCS_LICK[1]), (c.tside = Math.sin(k * Math.PI * 2) * CCS_LICK[2] * S.lkS), (c.jaw = Math.max(c.jaw, J9 * jb)), (S.lkJ = J9 * jb));
     }
     // หันมองกล้อง (น้องของผู้เล่น ตอนยืนว่าง) เป็นพัก ๆ
     if (P && w === "none" && !t && typeof Lt != "undefined" && Lt) {
@@ -478,7 +482,7 @@
     a.want!=="yawn" && l.tng > 0.02 && (s.uJaw.value = S.lkT > 0 ? Math.max(s.uJaw.value * 0.5, S.lkJ ?? 0.3) : Math.max(s.uJaw.value, Math.min(0.95, 0.3 + 0.55 * l.tng)));
     ((S.td += ((c.tdroop ?? 1) - S.td) * Math.min(1, e * 10)), (S.ts += ((c.tside ?? 0) - S.ts) * Math.min(1, e * 14)));
     let dbg = i.ccsTgDbg;   // [ยาว, งอ, ข้าง, อ้าปาก, จุดเริ่มงอ] สำหรับปรับลิ้น
-    dbg ? ((s.uJaw.value = dbg[3]), ccsTongue(i, dbg[0], dbg[1], dbg[2], 0, dbg[4])) : i.chowF && (S.lkT>0||i.ccsCarryM) && ccsTongue(i, l.tng ?? 0, S.td, S.ts, c.tcurl ?? 0, S.lkT > 0 ? CCS_LICK[4] : void 0);
+    dbg ? ((s.uJaw.value = dbg[3]), ccsTongue(i, dbg[0], dbg[1], dbg[2], 0, dbg[4])) : i.chowF && (S.lkT>0||i.ccsCarryM) && ccsTongue(i, l.tng ?? 0, S.td, S.ts, c.tcurl ?? 0, S.lkT > 0 ? ccsLickZ(i) : void 0);
     if (s.uBite) { const b = i.ccsCarryM?.userData.bite; b ? (s.uBite.value.copy(b), (s.uBiteC.value = i.ccsCarryM.userData.biteC ?? 0)) : (s.uBite.value.z = 0); }   // v351: ริมฝีปากบนวางทับของที่คาบ
     i.ccsCarryM && (s.uJaw.value = (i.ccsCarryJ ?? 0.5) + ((i.ccsPlayFx?.chomp ?? 0) > 0 ? 0.28 * Math.max(0, Math.sin(i.t * 8.5)) : 0));   // v198: นอนเคี้ยวของเล่น (งับ ๆ) · v196: คาบอยู่ → งับค้างไว้ (เดิน/วิ่งก็ไม่อ้าหุบ)
     // เสียง (เฉพาะน้องของผู้เล่น)

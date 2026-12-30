@@ -37,7 +37,7 @@
     switch (k) {
       case "charm": return `ลดราคาทุกร้าน ${Math.min(30, 4 * v)}% · เงินกิจกรรมและทิป +${CCS_CHARM7(v)}%`;
       case "luck": return `ทำกิจกรรมจบ มีโอกาส ${CCS_LUCK7(v)}% ได้เงินคูณสอง`;
-      case "warm": return `กลางคืนและฝนตก พลังลดช้าลง ${Math.min(50, 10 * v)}%` + (v >= CCS_WARM7 ? " · น้องไม่หนาวสั่น" : "");
+      case "warm": return `กลางคืนและฝนตก พลังลดช้าลง ${Math.min(50, 10 * v)}%` ;
       case "speed": return `เดินและวิ่งเร็วขึ้น ${Math.min(50, 5 * v)}%`;
       case "stam": return `พลังลดช้าลง ${Math.min(60, 8 * v)}%`;
       case "heat": return `อุ้งเท้าร้อนช้าลง ${Math.min(100, 34 * v)}%`;
@@ -109,14 +109,9 @@
   function ccsIsCold7() { return !Se && j.started && !ccsArc && !j.sleeping && (yE > .4 || co.cur.r > .3) && ccsPw7("warm") < CCS_WARM7; }
   // v380: เอียงตามจังหวะสั่นเท่านั้น แล้วคืนตรงเสมอ (เดิมบวกมุมสะสมทุกเฟรมไม่เคยคืน อยู่กลางคืนนาน ๆ น้องเอียงค้างทั้งเกม)
   function ccsColdLean(d, v) { const h = d.rig.slots?.head?.parent; if (!h) return; const u = h.userData, o = u.cold80 ?? 0; if (v === o) return; h.rotation.z += v - o; u.cold80 = v; }
-  function ccsColdTick7(dt, d) {
-    const C = ccsCold7, cold = ccsIsCold7() && !(typeof ccsMini != "undefined" && ccsMini) && !ccsSoc && !FRM.on && !(typeof ringRun != "undefined" && ringRun); C.a += ((cold && C.on > 0 ? 1 : 0) - C.a) * (1 - Math.exp(-dt * 6));
-    if (cold) {
-      if (C.on > 0) { C.on -= dt; if (C.on <= 0) C.t = 7 + Math.random() * 8; }
-      else if ((C.t -= dt) <= 0) { C.on = 1.7; if (C.day !== z.day) { C.day = z.day; Ln(d.pos.clone(), "บรื๋อออ หนาวจัง"); De("🧣 " + (co.cur.r > .3 ? "ฝนตก" : "กลางคืน") + "อากาศเย็น น้องหนาวสั่น พลังลดไวขึ้น · ใส่ของที่มีค่าอบอุ่นรวม 2 แต้มขึ้นไป เช่น หมวกไหมพรม ผ้าพันคอ เสื้อขนเป็ด", 5200); } }
-    } else C.on = 0;
-    if (C.a > .02) { C.k += dt; const r = d.rig.root, s = C.a * (d.spd > .4 ? .5 : 1), y = d.rig.yaw ?? d.dir ?? 0, q = Math.sin(C.k * 78) * .007 * s; r.position.x += Math.cos(y) * q; r.position.z -= Math.sin(y) * q; ccsColdLean(d, Math.sin(C.k * 66) * .022 * s); } else ccsColdLean(d, 0);
-  }
+  // v394: เชาเชาขนสองชั้นหนา ทนหนาวแต่ขี้ร้อน → เลิกหนาวสั่น เลิกข้อความหนาว และเลิกพลังลดไวตอนกลางคืน/ฝน
+  //        เหลือแค่คืนหัวให้ตรง เผื่อเซฟจากเวอร์ชันก่อนค้างมุมเอียงไว้
+  function ccsColdTick7(dt, d) { ccsCold7.a = ccsCold7.on = 0; ccsColdLean(d, 0); }
   // ---------- ของกันหนาวเดิมมีค่า "ทนร้อน" ผิดความหมาย → เปลี่ยนเป็นอบอุ่น ----------
   if (typeof CCS_STAT327 != "undefined") {
     Object.assign(CCS_STAT327, {

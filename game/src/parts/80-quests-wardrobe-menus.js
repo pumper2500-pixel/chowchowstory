@@ -678,7 +678,7 @@
       warm: {
         ic: "🧣",
         n: "ความอบอุ่น",
-        d: "รวม 2 แต้ม กลางคืนและฝนตกน้องไม่หนาวสั่น \xB7 พลังลดช้าลง 10%/แต้ม",
+        d: "กลางคืนและฝนตก พลังลดช้าลง 10%/แต้ม",
       },
     },
     wC = {
@@ -748,7 +748,7 @@
     return (U3.t !== TE && (U3 = { t: TE, speed: fs("speed"), stam: fs("stam"), warm: fs("warm") }), U3[i]);
   }
   var aT = () => 1 + 0.05 * Math.min(10, rT("speed")),
-    F6 = () => Math.max(0.4, 1 - 0.08 * rT("stam")) * (!Se && (yE > .4 || co.cur.r > .3) ? (rT("warm") < CCS_WARM7 ? 1.25 : Math.max(.5, 1 - .1 * rT("warm"))) : 1),
+    F6 = () => Math.max(0.4, 1 - 0.08 * rT("stam")) * (!Se && (yE > .4 || co.cur.r > .3) ? Math.max(.5, 1 - .1 * rT("warm")) : 1),
     vC = () => Math.max(0, 1 - 0.34 * fs("heat")),
     RC = () => Math.min(0.3, 0.04 * fs("charm"));
   function p1(i, e = "") {
