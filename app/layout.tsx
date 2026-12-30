@@ -6,7 +6,7 @@ import { SITE_NAME, SITE_URL } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: { default: "ChowChowStory", template: "%s · ChowChowStory" },
-  description: "ChowChowStory Live Simulator เกมเลี้ยงน้องเชาเชา 3D เล่นฟรีบนเว็บ ทั้งมือถือ แท็บเล็ต และคอม",
+  description: "ChowChowStory Live Simulator เกมเลี้ยงน้องเชาเชา 3D เล่นฟรีบนเว็บด้วยคอมพิวเตอร์",
   icons: { icon: "/icon-512.png", apple: "/icon-512.png" },
   manifest: "/manifest.webmanifest",
   metadataBase: new URL(SITE_URL),

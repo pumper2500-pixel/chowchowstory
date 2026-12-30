@@ -88,6 +88,7 @@
   }
   function vdTick() { const n = Math.max(0, Math.min(1, ccsNightS)); if (VD.nk !== n) { VD.nk = n; for (const [m, e] of VD.lit ?? []) m.emissiveIntensity = e + .95 * n; } }
   // ---------- ฉากกดน้ำ: หยอดเหรียญ → กดปุ่ม → ของตกลงช่อง → ฝาเปิด → น้องคาบไป ----------
+  Ip["food:dk:orsoda"] ??= { name: "น้ำอัดลมส้ม", icon: "🍊", sell: 0, giftable: !0 };   // v389: เดิมไม่มีชื่อ แถบของที่ถือขึ้นเป็นรหัส
   const VD_FULL = { water: "water", "dk:milk": "dk:milk", "dk:soda": "dk:orsoda" };
   function vdPick(k) { const id = VD_FULL[k], o = CCS_FRESH351[id] ? CCS_FRESH351[id]() : IKS[id]?.() ?? new J(), b = new mt().setFromObject(o), s = b.getSize(new H()), c = b.getCenter(new H()), g = new J(), q = (k === "water" ? .225 : k === "dk:milk" ? .20 : .168) / s.y; o.scale.multiplyScalar(q); o.position.set(-c.x * q, -c.y * q, -c.z * q); g.add(o); g.traverse((e) => { e.userData.noMerge = e.userData.noOcc = !0; e.castShadow = !0; }); return g; }
   // เพื่อนที่เดินตามมานั่งรอข้างตู้ ไม่ยืนบังกล้อง

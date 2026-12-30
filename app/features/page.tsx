@@ -3,6 +3,8 @@ import Link from "next/link";
 import { GameFooter } from "@/components/Chrome";
 import { PLAY_HREF } from "@/lib/site";
 import FeatIcon from "@/components/FeatIcon";
+import GamePic from "@/components/GamePic";
+import { NEW } from "@/lib/gallery";
 
 export const metadata: Metadata = {
   title: "ระบบและกิจกรรมในเกม",
@@ -69,15 +71,15 @@ const PLAY = [
   { i: "rgb-lights", t: "ไฟ RGB 20 แบบ", d: "ปลอกคอ RGB และห่วงยางเรืองแสงเลือกเอฟเฟกต์ได้ 20 แบบ เช่น Breath Wave Ripple Rainbow Comet Meteor Neon พร้อมสีหลัก 8 สี" },
   { i: "hats-costumes", t: "หมวกและชุดสมจริง", d: "หมวกโมเดลใหม่ทำตามแบบ เช่น ฉลามอ้าปากมีฟัน ฟักทองเรืองแสง กล่องลังกระดาษ นักบินหนัง ชุดไดโนมีฮู้ดหัวไดโน หนามหลังกับหาง ฮู้ดดี้มีฮู้ดหูหมี ชุดมวยไทยมีตัวหนังสือ \"มวยไทย\"" },
   { i: "gear-stats", t: "ค่าพลังของใส่ทุกชิ้น", d: "ของสวมใส่ทุกชิ้นมีค่าพลังของตัวเองตามหน้าที่ของชิ้นนั้น เช่น จมูกไว ขุดเก่ง นักสืบ โชคดี ขาไว อึดทน เสน่ห์ และทนร้อน ดูค่าได้ในตู้เสื้อผ้า" },
-  { i: "backpack", t: "กระเป๋าเป้", d: "เก็บของกินและของเล่นไว้ใช้ทีหลัง" },
+  { i: "backpack", t: "กระเป๋าเป้", d: "แบ่งหมวดของกิน ของเล่น ของใช้ แตะซ้ำที่ของคือใช้เลย ใช้คีย์บอร์ดหรือจอยได้ครบ" },
   { i: "toys", t: "ของเล่น", d: "คาบ โยน และไล่เก็บ ลูกบอลกลิ้งตามจริง" },
   { i: "football", t: "ฟุตบอล 2v2 และดวลจุดโทษ", d: "แข่งฟุตบอลกับเพื่อนเชา 2 ต่อ 2 และมินิเกมยิงรับลูกโทษ" },
   { i: "open-air-gym", t: "ยิมกลางแจ้ง CHOW FIT", d: "ชาวเมืองมายกบาร์เบล วิ่งลู่วิ่ง ปั่นจักรยาน ชกกระสอบทราย และสะบัดเชือกกันทั้งวัน น้องก็มีลู่วิ่งของตัวเอง" },
   { i: "rare-finds", t: "ของหายาก", d: "เปลือกหอยยามเช้า หิ่งห้อยกลางคืน เศษสายรุ้งหลังฝน ดาวตก เก็บลงสมุดสะสม" },
-  { i: "claw-machine", t: "ตู้คีบตุ๊กตา", d: "ลองฝีมือคีบตุ๊กตาในตู้" },
+  { i: "claw-machine", t: "ตู้คีบตุ๊กตา", d: "ก้ามสามขาคีบด้วยแรงจริง ตุ๊กตาล้มทับกันจริง ได้หรือหลุดขึ้นกับจุดที่เล็ง" },
   { i: "goldfish-scoop", t: "ตักปลาที่ซุ้มงานวัด", d: "ใช้ที่ตักกระดาษตักปลาคาร์ปกับปลาทองที่ว่ายตัวโค้ง หางพลิ้ว กระดาษเปียกแล้วหย่อนและขาดเป็นรูเหมือนจริง" },
   { i: "live-band", t: "วงคลื่นครามเล่นสด", d: "เวทีใหม่มีไฟวิ่งและสปอตไลต์ตามเพลง มือกลอง มือกีตาร์ คีย์บอร์ด และนักร้องเล่นตามจังหวะเพลงจริงบนเวทีตลาด" },
-  { i: "training-field", t: "สนามฝึก", d: "ฝึกทักษะ เพิ่มพลังของน้อง" },
+  { i: "training-field", t: "สนามฝึก", d: "Chow Academy บนสนามหญ้า มีอุโมงค์ ห่วง และสะพาน ฝึกแล้วค่าพลังของน้องเพิ่ม" },
   { i: "sniff-dig", t: "ดมกลิ่นขุดสมบัติ", d: "ให้น้องดมกลิ่นตามรอย แล้วขุดหาของมีค่าที่ซ่อนอยู่" },
   { i: "bake-treats", t: "ทำขนมให้น้อง", d: "เก็บวัตถุดิบที่เกยตื้นริมหาด ผสมเป็นขนม กินแล้วได้พลังพิเศษชั่วคราว" },
   { i: "chicken-coop", t: "เล้าไก่", d: "ซื้อลูกไก่จากร้านมาเลี้ยงในเล้าหน้าบ้าน" },
@@ -136,10 +138,21 @@ export default function Features() {
   return (
     <div className="gx">
       <header className="gx-ph"><p className="gx-eb">เกี่ยวกับเกม</p><h1>ระบบและกิจกรรมในเกม</h1><p className="gx-lead">ทุกอย่างที่น้องเชาเชาทำได้ใน ChowChowStory Live Simulator</p></header>
+      <section className="gx-sec">
+        <h2>เพิ่มเข้ามาช่วงนี้</h2>
+        <div className="hm-new">
+          {NEW.map((h, i) => (
+            <article key={h.f}>
+              <GamePic f={h.f} alt="" sizes={i < 2 ? "(min-width:960px) 570px, 100vw" : "(min-width:960px) 280px, (min-width:600px) 50vw, 38vw"} />
+              <div><Link href={`/updates/#${h.v}`} aria-label={`อ่านรายละเอียด ${h.v}`}>{h.v}</Link><h3>{h.t}</h3><p>{h.d}</p></div>
+            </article>
+          ))}
+        </div>
+      </section>
       <section className="gx-sec"><h2>โลกของเกม</h2><Grid list={WORLD} /></section>
       <section className="gx-sec"><h2>เที่ยวรอบเมือง</h2><Grid list={TOWN} /></section>
       <section className="gx-sec"><h2>ชีวิตประจำวันของน้อง</h2><Grid list={LIFE} /></section>
-      <section className="gx-sec" id="contest"><h2>สนามแข่งและรางวัล <small className="gx-newtag">ใหม่ v351</small></h2><p className="gx-lead">ลงแข่งที่ซุ้มลงทะเบียนของพี่ต้น เปิด 08:00–19:00 น. ในเกม</p><Grid list={CONTEST} /></section>
+      <section className="gx-sec" id="contest"><h2>สนามแข่งและรางวัล</h2><p className="gx-lead">ลงแข่งที่ซุ้มลงทะเบียนของพี่ต้น เปิด 08:00–19:00 น. ในเกม</p><Grid list={CONTEST} /></section>
       <section className="gx-sec" id="activities"><h2>กิจกรรมในเกม</h2><Grid list={PLAY} /></section>
       <section className="gx-sec" id="genetics"><h2>ชมรมเชาเชาและพันธุกรรม</h2><Grid list={CLUB} /></section>
       <section className="gx-sec"><h2>สถานที่และระบบอื่น ๆ</h2><Grid list={MORE} /></section>
