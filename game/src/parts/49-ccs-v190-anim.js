@@ -294,12 +294,12 @@
       ((c.jaw = Math.max(c.jaw, 0.76 + (.12+.12*Math.sin(i.t*10.4+.18*Math.sin(i.t*2.1))) * k)), (c.tng = Math.max(c.tng, 0.85 * k)), (c.tdroop = 0.7));
     } else t && S.pant > 0.35 && (c.tng = Math.max(c.tng, 0.55 * S.pant));
     // เลียปาก/จมูกเป็นพัก ๆ ตอนอยู่เฉย
-    calm && S.pant < 0.3 && !i.ccsSleep && !(P && ccsScenePose() !== null) && (S.lk -= e) < 0 && ((S.lkT = 0.9), (S.lk = 6 + Math.random() * 10), (S.lkS = Math.random() < 0.5 ? -1 : 1));
+    calm && S.pant < 0.3 && !i.ccsSleep && !(P && ccsScenePose() !== null) && (S.lk -= e) < 0 && ((S.lkT = 1.35), (S.lk = 6 + Math.random() * 10), (S.lkS = Math.random() < 0.5 ? -1 : 1));
     if (S.lkT > 0) {
       S.lkT -= e;
-      let k = 1 - Math.max(0, S.lkT) / 0.9,
-        b = Math.sin(k * Math.PI);
-      ((c.tng = Math.max(c.tng, CCS_LICK[0] * b)), (c.tdroop = CCS_LICK[1]), (c.tside = Math.sin(k * Math.PI * 2) * CCS_LICK[2] * S.lkS), (c.jaw = Math.max(c.jaw, CCS_LICK[3] * b)), (S.lkJ = CCS_LICK[3] * b));
+      let k = 1 - Math.max(0, S.lkT) / 1.35, fd9 = (i.uni?.uChowFold?.value ?? 0) > .5, J9 = fd9 ? .66 : .42,   // v392: ปากอ้าก่อน ลิ้นค่อยออก เลียจมูก เก็บลิ้น แล้วค่อยหุบ
+        jb = Math.min(1, Math.sin(k * Math.PI) * 1.9), b = Math.pow(Math.max(0, Math.sin(Math.max(0, Math.min(1, (k - .14) / .72)) * Math.PI)), .8);
+      ((c.tng = Math.max(c.tng, CCS_LICK[0] * b)), (c.tdroop = CCS_LICK[1]), (c.tside = Math.sin(k * Math.PI * 2) * CCS_LICK[2] * S.lkS), (c.jaw = Math.max(c.jaw, J9 * jb)), (S.lkJ = J9 * jb));
     }
     // หันมองกล้อง (น้องของผู้เล่น ตอนยืนว่าง) เป็นพัก ๆ
     if (P && w === "none" && !t && typeof Lt != "undefined" && Lt) {
@@ -617,7 +617,7 @@
   // ท่าคาบของแต่ละชิ้น: กล่อง/กระป๋อง/แก้วมีฝา = คาบขวาง · จาน/ถ้วย/แก้วเปิด = คาบขอบ ตั้งตรง · ขนมปัง/ตุ๊กตา = เนื้อนิ่ม ฟันจมได้
   const CCS_CAN_RIM = .452;
   function ccsGripOf(k) {
-    if (/^(dk:(soda|cola|milk|cereal|coffee|juice)|water|snack|sardine|dk:sardine)$/.test(k)) return "lay";
+    if (/^(dk:(soda|orsoda|cola|milk|cereal|coffee|juice|banana)|water|snack|sardine|dk:sardine)$/.test(k)) return "lay";
     if (/^(dk:(salmonpk|beefcube|hamburg|beefpot|panbeef|cake|shabu|porkpk|chkpk|wholechk|melonpan)|st:(popcorn|เรือ|ข้าวอบ|น้ำ|มะม่วงปั่น|มะพร้าวปั่น))/.test(k)) return "up";
     return "";
   }
@@ -628,6 +628,7 @@
       o.userData.cut351 = 1; o.updateMatrixWorld(!0); const b = new mt().setFromObject(o), lim = b.min.y + (b.max.y - b.min.y) * CCS_CAN_RIM, v = new H();
       o.traverse((m) => { if (!m.isMesh) return; const G = m.geometry.clone(), p = G.attributes.position, ix = G.index?.array; if (!ix) return; const hi = new Uint8Array(p.count); for (let i = 0; i < p.count; i++) hi[i] = v.fromBufferAttribute(p, i).applyMatrix4(m.matrixWorld).y > lim ? 1 : 0; const out = []; for (let i = 0; i < ix.length; i += 3) hi[ix[i]] || hi[ix[i + 1]] || hi[ix[i + 2]] || out.push(ix[i], ix[i + 1], ix[i + 2]); if (!out.length) return void (m.visible = !1, m.scale.setScalar(1e-4)); const np = p.clone(), c0 = out[0]; for (let i = 0; i < p.count; i++) hi[i] && np.setXYZ(i, p.getX(c0), p.getY(c0), p.getZ(c0)); G.setIndex(out); G.setAttribute("position", np); G.boundingBox = G.boundingSphere = null; m.geometry = G; });
     }
+    if (o && k === "snack" && o.children.length > 2) { const q = new J(), L = [...o.children]; L.forEach((c, i) => { c.removeFromParent(); i < 2 && q.add(c); }); q.quaternion.setFromEuler(new Yn(-.42, -.25, -.26)).invert(); o.add(q); }   // v392: คาบแค่ซองขนม (สองชิ้นแรก) ตั้งตรง ไม่มีขนมชิ้นลอยอยู่ข้างซอง
     if (o && o.getObjectByName?.("ccsCoaster")) { const q = []; o.traverse((m) => m.name === "ccsCoaster" && q.push(m)); q.forEach((m) => m.removeFromParent()); } if (o && !o.userData.card) { g && (o.userData.grip = g); /^dk:(apple|tomato|banana)$/.test(k) && (o.userData.round = 1); /ขนมปัง|^dk:(bread|melonpan|sandw|cookie|apple|banana)$|^(plush|toy):|^chew$/.test(k) && (o.userData.soft = 1); }
     return o;
   }
@@ -703,7 +704,7 @@
   const CCS_BITE = { lipY: -.1535, lipZ: -.022, flewY: -.141, maxY: -.090, frontZ: .030, chestZ: -.085, jRest: 0, fixY: .0301, fixZ: -.0219 };   // fix = ชดเชยที่ตัวน้องพองขนออกจากโครง
   // แยกว่าผิวไหนเป็นริมฝีปากบน/แก้มย้อย ผิวไหนเป็นคางล่าง: วัดระยะเดินบนผิวจากปลายจมูกเทียบกับปลายคาง (ทำครั้งเดียวต่อโมเดล)
   function ccsLipAttr(r) {
-    const G = r.poseMesh.geometry; if (G.attributes.aLip) return; const p = G.attributes.position, am = G.attributes.aMouth, ix = G.index?.array, q = r.M.H / 1.15, nY = r.M.noseY, nZ = r.M.noseZ, N = p.count, lip = new Float32Array(N), id = new Int32Array(N).fill(-1), map = new Map(), V = [];
+    const G = r.poseMesh.geometry; if (G.attributes.aLip || !G.attributes.aMouth) return; const p = G.attributes.position, am = G.attributes.aMouth, ix = G.index?.array, q = r.M.H / 1.15, nY = r.M.noseY, nZ = r.M.noseZ, N = p.count, lip = new Float32Array(N), id = new Int32Array(N).fill(-1), map = new Map(), V = [];
     if (ix && am) {
       for (let i = 0; i < N; i++) { const x = p.getX(i), y = p.getY(i), z1 = p.getZ(i); if (z1 < nZ - .44 * q || y < nY - .39 * q || y > nY + .09 * q || Math.abs(x) > .34 * q) continue; const k = Math.round(x * 5e3) + "," + Math.round(y * 5e3) + "," + Math.round(z1 * 5e3); let v = map.get(k); if (v === undefined) { map.set(k, v = V.length); V.push([x, y, z1, am.getX(i)]); } id[i] = v; }
       const adj = V.map(() => new Set()); for (let t = 0; t < ix.length; t += 3) { const a = id[ix[t]], b = id[ix[t + 1]], c = id[ix[t + 2]]; if (a < 0 || b < 0 || c < 0) continue; adj[a].add(b).add(c); adj[b].add(a).add(c); adj[c].add(a).add(b); }
