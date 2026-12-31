@@ -177,6 +177,7 @@
     const color=z.coat==="black"?"black":z.coat==="cream"?"cream":"red";
     if(dogs[0]?.color!==color)dogs[0]={...chowFounder(0,"chow_"+color),nature:dogs[0]?.nature??"ใจเย็น"};
     dogs[0].face=chowProfile(z.chowFace)[0];
+    for(const d of Object.values(dogs)){if(d?.face)d.face=chowProfile(d.face)[0];if(d?.eyes)d.eyes=chowProfile(d.eyes)[0];}   // v395: หน้า H I J ถูกเอาออก ลูกหมาในคลับที่เคยได้หน้าเหล่านั้นเป็นหน้า G
     const list=[dogs[0]];
     (z.comps||[]).forEach((key,i)=>{
       if(/^chow_(?:(?:tiny|adult)_)?(red|cream|black)$/.test(key))

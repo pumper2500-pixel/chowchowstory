@@ -298,11 +298,12 @@
       ((c.jaw = Math.max(c.jaw, 0.76 + (.12+.12*Math.sin(i.t*10.4+.18*Math.sin(i.t*2.1))) * k)), (c.tng = Math.max(c.tng, 0.85 * k)), (c.tdroop = 0.7));
     } else t && S.pant > 0.35 && (c.tng = Math.max(c.tng, 0.55 * S.pant));
     // เลียปาก/จมูกเป็นพัก ๆ ตอนอยู่เฉย
-    calm && S.pant < 0.3 && !i.ccsSleep && !(P && ccsScenePose() !== null) && (S.lk -= e) < 0 && ((S.lkT = 1.35), (S.lk = 6 + Math.random() * 10), (S.lkS = Math.random() < 0.5 ? -1 : 1));
+    calm && S.pant < 0.3 && !i.ccsSleep && !(P && ccsScenePose() !== null) && (S.lk -= e) < 0 && ((S.lkT = (i.uni?.uChowFold?.value ?? 0) > .5 ? 1.35 : 0.9), (S.lk = 6 + Math.random() * 10), (S.lkS = Math.random() < 0.5 ? -1 : 1));
     if (S.lkT > 0) {
       S.lkT -= e;
-      let k = 1 - Math.max(0, S.lkT) / 1.35, fd9 = (i.uni?.uChowFold?.value ?? 0) > .5, J9 = fd9 ? .66 : .42,   // v392: ปากอ้าก่อน ลิ้นค่อยออก เลียจมูก เก็บลิ้น แล้วค่อยหุบ
-        jb = Math.min(1, Math.sin(k * Math.PI) * 1.9), b = Math.pow(Math.max(0, Math.sin(Math.max(0, Math.min(1, (k - .14) / .72)) * Math.PI)), .8);
+      // v395: หน้า A–F เลียจมูกแบบ v386 (ลิ้นกับปากขยับพร้อมกัน ปากอ้าน้อย) ตามที่พี่ปั๊มเลือก · หน้า G ใช้แบบ v392
+      let fd9 = (i.uni?.uChowFold?.value ?? 0) > .5, k = 1 - Math.max(0, S.lkT) / (fd9 ? 1.35 : 0.9), J9 = fd9 ? .66 : CCS_LICK[3],   // v392: ปากอ้าก่อน ลิ้นค่อยออก เลียจมูก เก็บลิ้น แล้วค่อยหุบ
+        jb = fd9 ? Math.min(1, Math.sin(k * Math.PI) * 1.9) : Math.sin(k * Math.PI), b = fd9 ? Math.pow(Math.max(0, Math.sin(Math.max(0, Math.min(1, (k - .14) / .72)) * Math.PI)), .8) : Math.sin(k * Math.PI);
       ((c.tng = Math.max(c.tng, (fd9 ? CCS_LICK_F[0] : CCS_LICK[0]) * b)), (c.tdroop = CCS_LICK[1]), (c.tside = Math.sin(k * Math.PI * 2) * CCS_LICK[2] * S.lkS), (c.jaw = Math.max(c.jaw, J9 * jb)), (S.lkJ = J9 * jb));
     }
     // หันมองกล้อง (น้องของผู้เล่น ตอนยืนว่าง) เป็นพัก ๆ
