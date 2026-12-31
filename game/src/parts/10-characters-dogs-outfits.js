@@ -1469,7 +1469,8 @@ ${CCS_GARB_GL}
           #endif
           float fz = 1.0 - smoothstep(0.16 * uL, 0.3 * uL, distance(vPosM.yz, vec2(uNoseY, uNoseZ)));   // โซนหน้า (ตา จมูก ปาก)
           if (vPosM.y < uHip * 0.07 && vFill376 < .25) discard;
-          if (vJawS > 0.15 && vN0.y > .42) discard;   // v193: ไม่มีขนบนผนังปากตอนหาว
+          if (vJawS > 0.15 && vN0.y > .42) discard;
+          { vec3 g8 = vPosM-uNose3; if (uChowFold > .5 && vLip9 < .5 && uJaw < .3 && uBite.z < .001 && abs(g8.x) < .17 && abs(normalize(vN0).x) < .5 && g8.y < -.065 && g8.y > -.16 && g8.z > -.34) discard; }   // v395: หน้า G หุบปาก ริมปากล่างที่พับซ่อนใต้ซุ้มกลางไม่มีขนงอก (เดิมขนสีครีมของมันโผล่เป็นสามเหลี่ยมซีดใต้ซุ้ม)   // v193: ไม่มีขนบนผนังปากตอนหาว
           if (uPat > 0.5 && ccsWearM(vPosM, 0.006) > 0.5) discard;   // v188: ใต้เสื้อไม่มีขน — ส่วนที่ไม่ได้ใส่เสื้อ (หัว ขา หาง แผงคอ) ขนฟูครบเหมือนตอนไม่ใส่
           #ifndef CCS_TAIL
           if (uColN.w > 0.0) { vec3 cv = vPosM - uColC; float ax = dot(cv, uColN.xyz); if (abs(ax) < uColN.w && length(cv - ax * uColN.xyz) < 0.6 * uH) discard; }   // v190: ขนแหวกใต้ปลอกคอ เห็นปลอกคอชัด
@@ -1497,7 +1498,7 @@ ${CCS_GARB_GL}
               "#include <emissivemap_fragment>",
               `#include <emissivemap_fragment>
       totalEmissiveRadiance += ccsLidE;`,
-            ).replace("#include <opaque_fragment>", "outgoingLight *= mix(1.0, .20, clamp(ccsMI, 0.0, 1.0));   // ในช่องปาก: แสงสะท้อนเข้าไม่ถึง\n#include <opaque_fragment>").replace(
+            ).replace("#include <opaque_fragment>", "outgoingLight *= mix(1.0, .20, clamp(ccsMI, 0.0, 1.0));   // ในช่องปาก: แสงสะท้อนเข้าไม่ถึง\n{ vec3 g8 = vPosM-uNose3; float k8 = uChowFold*step(uJaw,.3)*step(uBite.z,.001)*(1.-smoothstep(.5,.65,vLip9))*(1.-smoothstep(.045,.075,abs(g8.x)))*smoothstep(-.19,-.17,g8.y)*(1.-smoothstep(-.045,-.03,g8.y))*smoothstep(-.36,-.32,g8.z), f8 = 1.-smoothstep(.35,.6,abs(normalize(vN0).x)); outgoingLight = mix(outgoingLight, vec3(.018,.012,.012), k8*f8); float w8 = uChowFold*step(uJaw,.3)*step(uBite.z,.001)*(1.-smoothstep(.5,.65,vLip9))*smoothstep(.045,.075,abs(g8.x))*(1.-smoothstep(.095,.12,abs(g8.x)))*smoothstep(-.17,-.15,g8.y)*(1.-smoothstep(-.045,-.03,g8.y))*smoothstep(-.36,-.32,g8.z); outgoingLight *= 1.-.85*w8; }   // v395: หน้า G หุบปาก ใต้ซุ้มกลางเป็นช่องเงามืดแบบหน้าอื่น และใต้แก้มอูมเป็นเงานุ่ม (เดิมริมปากล่างที่พับอยู่ถูกระบายครีมสว่าง เห็นเป็นเศษสามเหลี่ยมขอบแข็ง)\n#include <opaque_fragment>").replace(
               "#include <normal_fragment_maps>",
               `#include <normal_fragment_maps>
       if (ccsPadW > 0.001) normal = normalize(mix(normal, ccsBumpN(-vViewPosition, normal, ccsPadD, faceDirection), ccsPadW));
