@@ -227,7 +227,7 @@
     // v277: ไฟวาบแบบพอดี — จุดไฟสว่างขึ้นเป็นดวงเล็ก ๆ ตอนลำแสงผ่านตา มีแฉกบาง ๆ เฉพาะกลางคืน · กลางวันหมอกแค่วาบจาง ๆ ไม่ฟุ้งทั้งหอ
     const flash = alignment**90, wide = alignment**12, dark = Math.max(0, Math.min(1, (night-.15)/.6));
     const fk = flash*(.25+.75*dark);
-    ccsLH.beamM.opacity = active*(.14+.22*mist)*(1+.6*wide);
+    ccsLH.beamM.opacity = active*(.14+.22*mist)*(1+.6*wide)*(.30+.70*dark)*(1.-.70*Math.min(1,Math.max(0,(sun+.30)/.28)));   // v395: ตอนฟ้ายังสว่าง (เย็น เช้ามืด ฝนกลางวัน) ลำแสงจางลง ไม่เป็นกรวยขาวทึบ เพราะลำแสงจะเห็นชัดเฉพาะตอนฟ้ามืด
     ccsLH.glow.visible = active>.03 && !Se;
     ccsLH.glow.material.opacity = Math.min(.95, active*(.55+.40*fk));
     ccsLH.glow.scale.setScalar(5.5+2.5*dark+1.5*wide+(4+5*dark)*fk);   // v395: วงแสงรอบตะเกียงใหญ่และสว่างขึ้นตอนค่ำ เห็นเป็นดวงไฟจริงจากไกล ๆ
