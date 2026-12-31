@@ -631,7 +631,7 @@ vec4 ripS(vec2 xz){
         varying vec2 vBase;
         varying float vH; varying vec2 vRoll;
         uniform float uLowQ, uMoonK;
-        uniform vec3 uStrike;
+        uniform vec3 uStrike, uLH, uLHd;
         uniform vec3 uMoon;
         uniform float uNight, storm, rain, daylight, cloudCover;
         uniform sampler2D cloudDensity;
@@ -937,6 +937,13 @@ vec4 ripS(vec2 xz){
             color+=vec3(.52,.69,1.)*uStrike.z*(.09+.24*foam+
               smoothstep(.92,1.,-stripe)*(.32+1.25*fresnel));
           }
+          if(uLH.z>.001){   // v395: ลำแสงประภาคารกวาดผ่านผิวน้ำจริง (ผืนน้ำเป็นเชดเดอร์ไม่รับไฟสปอต จึงคำนวณแสงตรงนี้)
+            vec2 ld=world.xz-uLH.xy; float lr=max(.01,length(ld));
+            float lperp=abs(ld.x*uLHd.y-ld.y*uLHd.x), lw=1.2+.055*lr;
+            float lq=1.-smoothstep(0.,lw,lperp); float lband=lq*lq*smoothstep(3.,14.,lr)*(1.-smoothstep(60.,175.,lr));
+            float lpool=1.-smoothstep(4.,38.,lr);
+            color+=vec3(1.,.93,.78)*uLH.z*(lband*(.07+.30*fresnel+.45*foam+.6*glitter)+lpool*.05);
+          }
           gl_FragColor = vec4(color, max(opacity*coverage,max(damp*filmA,stain*.9)));
           #include <tonemapping_fragment>
           #include <colorspace_fragment>
@@ -944,7 +951,9 @@ vec4 ripS(vec2 xz){
     });
     ccsFFT = ccsFFTInit(dn, highQuality ? 128 : 64);
     ccsCoastBuild(null);
+    globalThis.ccsLHU = globalThis.ccsLHU || { a: { value: new H(0, 0, 0) }, d: { value: new H(1, 0, 0) } };
     Object.assign(uniforms, {
+      uLH: globalThis.ccsLHU.a, uLHd: globalThis.ccsLHU.d,
       ...ccsHor.sea, uClk: h0.clock, ...ccsFoam351(),
       uLowQ: { value: highQuality ? 0 : 1 }, uMoon: ccsMoonU.dir, uMoonK: ccsMoonU.k, uFFTon: { value: ccsFFT ? 1 : 0 }, uFL: { value: ccsFFT ? ccsFFT.L : new H(1, 1, 1) },
       uFd0: { value: ccsFFT?.disp[0] ?? null }, uFd1: { value: ccsFFT?.disp[1] ?? null }, uFd2: { value: ccsFFT?.disp[2] ?? null },

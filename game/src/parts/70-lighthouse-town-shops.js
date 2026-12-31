@@ -176,19 +176,28 @@
     ((c.width = 4), (c.height = 128));
     let l = c.getContext("2d"),
       h = l.createLinearGradient(0, 0, 0, 128);
-    (h.addColorStop(0, "#ffffff"), h.addColorStop(0.3, "#4a4a4a"), h.addColorStop(0.72, "#000000"), h.addColorStop(1, "#000000"), (l.fillStyle = h), l.fillRect(0, 0, 4, 128));
+    (h.addColorStop(0, "#ffffff"), h.addColorStop(0.08, "#d8d8d8"), h.addColorStop(0.3, "#707070"), h.addColorStop(0.6, "#2a2a2a"), h.addColorStop(0.85, "#0a0a0a"), h.addColorStop(1, "#000000"), (l.fillStyle = h), l.fillRect(0, 0, 4, 128));   // v395: ลำแสงจางลงเรื่อย ๆ จนหายไปเองที่ปลาย (เดิมดับห้วน ๆ ที่ 72% ของความยาว)
     let f = new X({ color: 16775880, emissive: 16775880, emissiveIntensity: 1, alphaMap: new ut(c), transparent: !0, opacity: 0, depthWrite: !1, blending: $i, side: Ke, fog: !1, toneMapped: !1 }),
       g = new J();
     g.position.set(0, a, 0);
     for (let d of [1, -1]) {
-      let u = new re(0.21, 3.75, 84, 18, 1, true);
-      u.translate(0, -42, 0);
+      let u = new re(0.24, 7.0, 160, 18, 1, true);   // v395: ลำแสงยาว 160 ม. (เดิม 84 ม.) ปลายกว้างขึ้นแบบลำไฟจริง
+      u.translate(0, -80, 0);
       let p = new R(u, f);
-      ((p.rotation.z = (d * Math.PI) / 2), (p.rotation.y = d * 0.10), (p.userData.noOcc = !0), (p.frustumCulled = !1), g.add(p));
+      ((p.rotation.z = (d * Math.PI) / 2), (p.rotation.y = d * 0.10), (p.userData.noOcc = !0), (p.frustumCulled = !1), (p.renderOrder = 3), g.add(p));
     }
     i.add(g);
     let y = new zi(new vi({ map: CC, color: 16771776, transparent: !0, opacity: 0.9, depthWrite: !1, blending: $i, fog: !1 }));
-    (y.scale.setScalar(7), y.position.set(0, a, 0), (y.userData.noOcc = !0), i.add(y));
+    (y.scale.setScalar(7), y.position.set(0, a, 0), (y.userData.noOcc = !0), (y.renderOrder = 3), i.add(y));   // v395: วาดหลังผิวทะเล (ทะเล renderOrder 2) — เดิมทะเลวาดทับวงแสงครึ่งล่าง วงแสงเลยถูกตัดแบนตรงเส้นขอบน้ำ
+    // v395: ไฟประภาคารส่องโดนของจริง — ไฟสปอตสองดวงหมุนตามลำแสง ส่องน้ำ หน้าผา หิน ตลอดทาง (ภาพต่ำ/มือถือไม่ใช้ เพื่อไม่ให้เครื่องหน่วง)
+    if (!(typeof ccsGroundLite == "function" && ccsGroundLite())) {
+      ccsLH.spots = [];
+      for (const d of [1, -1]) {
+        const sp = new wc(0xfff4d6, 0, 260, 0.075, 0.75, 0.6), tg = new Wt();
+        sp.position.set(0, a, 0); tg.position.set(d * 120 * Math.cos(0.10), -14, -120 * Math.sin(0.10));
+        sp.target = tg; g.add(tg); i.add(sp); ccsLH.spots.push({ sp, tg, d });
+      }
+    }
     y.material.toneMapped = !1;
     // v273: แฉกแสงแนวนอนตอนลำแสงกวาดผ่าน (เหมือนไฟประภาคารจริงที่วาบเข้าตา)
     {
@@ -197,7 +206,7 @@
       fg.addColorStop(0, "rgba(255,255,240,1)"); fg.addColorStop(.12, "rgba(255,246,200,.75)"); fg.addColorStop(.45, "rgba(255,230,160,.18)"); fg.addColorStop(1, "rgba(255,220,150,0)");
       fx.setTransform(1, 0, 0, .25, 0, 24); fx.fillStyle = fg; fx.fillRect(0, -96, 256, 256);
       const fl = new zi(new vi({ map: new ut(fc), color: 16775880, transparent: !0, opacity: 0, depthWrite: !1, blending: $i, fog: !1, toneMapped: !1 }));
-      (fl.position.set(0, a, 0), (fl.userData.noOcc = !0), (fl.userData.noCull = !0), (fl.visible = !1), i.add(fl), (ccsLH.flare = fl));
+      (fl.position.set(0, a, 0), (fl.userData.noOcc = !0), (fl.userData.noCull = !0), (fl.visible = !1), (fl.renderOrder = 3), i.add(fl), (ccsLH.flare = fl));
     }
     ((ccsLH.g = i), (ccsLH.beam = g), (ccsLH.beamM = f), (ccsLH.glow = y), (window.__ccsLH = ccsLH));
   }
@@ -220,13 +229,15 @@
     const fk = flash*(.25+.75*dark);
     ccsLH.beamM.opacity = active*(.14+.22*mist)*(1+.6*wide);
     ccsLH.glow.visible = active>.03 && !Se;
-    ccsLH.glow.material.opacity = Math.min(.95, active*(.35+.55*fk));
-    ccsLH.glow.scale.setScalar(3.2+1.2*wide+(4+5*dark)*fk);
+    ccsLH.glow.material.opacity = Math.min(.95, active*(.55+.40*fk));
+    ccsLH.glow.scale.setScalar(5.5+2.5*dark+1.5*wide+(4+5*dark)*fk);   // v395: วงแสงรอบตะเกียงใหญ่และสว่างขึ้นตอนค่ำ เห็นเป็นดวงไฟจริงจากไกล ๆ
     if (ccsLH.flare) {
       ccsLH.flare.visible = ccsLH.glow.visible && fk > .05 && dark > .2;
       ccsLH.flare.material.opacity = Math.min(.7, active*fk*.8);
       ccsLH.flare.scale.set(4+14*fk, (4+14*fk)*.14, 1);
     }
+    if (ccsLH.spots) for (const o of ccsLH.spots) { o.sp.intensity = ccsLH.beam.visible ? active*(5.5+3*mist) : 0; }
+    if (globalThis.ccsLHU) { const u = globalThis.ccsLHU, aa = Math.PI/2+br+.1; u.a.value.set(ccsLH.g.position.x, ccsLH.g.position.z, ccsLH.beam.visible && !Se ? active*(.55+.45*mist)*(.4+.6*dark) : 0); u.d.value.set(Math.sin(aa), Math.cos(aa), 0); }   // v395: ส่งทิศลำแสงให้ผืนน้ำ เพื่อให้เห็นแสงกวาดบนน้ำ
     ccsLH.lampM.emissiveIntensity = active*(1.2+2.2*fk);
     ccsLH.windowM.emissiveIntensity = night*.9;
   }
