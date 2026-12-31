@@ -1758,8 +1758,8 @@ vec3 ccsFoldN(vec3 n, vec4 f) { float c = cos(f.x), s = sin(f.x); return vec3(n.
           }
           // v395: หน้า G หุบปาก ขอบล่างของริมฝีปากบนเป็นสองพูโค้งซ้ายขวา ตรงกลางใต้จมูกและมุมปากยกขึ้น ขอบหยักนิด ๆ ไม่เท่ากันแบบเชาเชาจริง (เดิมขอบล่างเป็นเส้นตรงแบนเหมือนกล่อง)
           //        ยกขึ้นอย่างเดียว ไม่ดึงลง ปากจึงไม่ยาวขึ้น ความอูมเท่าเดิม · ใช้ตำแหน่งหลังแก้มสองข้างถูกบีบเข้าหากันแล้ว (nz.x + off.x) เพราะผิวที่เห็นตรงกลางมาจากแก้มที่ถูกบีบเข้ามา
-      /* v395: หน้า G หุบปาก ยกตรงกลางให้มีรอยแยกเล็ก ๆ ใต้จมูก และยกเฉพาะส่วนปาก (ตัดที่ระดับคางและด้านหลัง) ขนอกใต้ปากเลยไม่ถูกดึงขึ้นเป็นสองโหนกที่มุมปาก */
-          { float a7 = abs(nz.x + off.x), cl7 = cF9*(1.-smoothstep(.0,.30,uJaw))*smoothstep(uNose3.z-.46,uNose3.z-.34,pt.z), bd7 = smoothstep(-.08,-.16,nz.y)*(1.-smoothstep(-.29,-.36,nz.y)), lf7 = .15*exp(-pow(a7/.046,2.)) + .22*exp(-pow(a7/.020,2.)) + .15*smoothstep(.090,.175,a7)*(1.-smoothstep(.22,.28,a7)) + .006*sin(a7*70.+1.3)*smoothstep(.05,.08,a7)*(1.-smoothstep(.11,.14,a7)); off.y += cl7*bd7*lf7; off.z -= cl7*bd7*.30*lf7;
+      /* v395: หน้า G หุบปาก ยกตรงกลางให้มีรอยแยกเล็ก ๆ ใต้จมูก ยกเฉพาะผิวริมฝีปากบน (aLip) ขนคางและขนอกจึงไม่ถูกดึงขึ้นเป็นโหนกหรือริ้วยืดใต้ปาก */
+          { float a7 = abs(nz.x + off.x), cl7 = cF9*(1.-smoothstep(.0,.30,uJaw))*smoothstep(uNose3.z-.46,uNose3.z-.34,pt.z)*aLip, bd7 = smoothstep(-.08,-.16,nz.y)*(1.-smoothstep(-.29,-.36,nz.y)), lf7 = .15*exp(-pow(a7/.046,2.)) + .22*exp(-pow(a7/.020,2.)) + .15*smoothstep(.090,.175,a7)*(1.-smoothstep(.22,.28,a7)) + .006*sin(a7*70.+1.3)*smoothstep(.05,.08,a7)*(1.-smoothstep(.11,.14,a7)); off.y += cl7*bd7*lf7; off.z -= cl7*bd7*.30*lf7;
           }
 //<V1>
         }
@@ -2006,7 +2006,7 @@ vec3 ccsFoldN(vec3 n, vec4 f) { float c = cos(f.x), s = sin(f.x); return vec3(n.
             float hq = uH/1.15; yt = mix(yt, uNoseY + ccsLipY(ax/hq)*hq, rs); mx = mix(mx, 1. - smoothstep(.155*hq, .205*hq, ax), rs); am = max(rs, step(.5,uChowFold)*smoothstep(.06,.50,uJaw)); }   // v392: ปากหุบมาตรฐาน — ร่องใต้จมูกสั้น ริมฝีปากบนโค้งลงสองข้างแล้วเชิดขึ้นที่มุม เห็นคางเล็ก ๆ ตรงกลาง
           float D = clamp(yt - (uNoseY + ye*uH/1.15 + transformed.y - position.y), bt ? -mix(.045,.110,uChowFold)*uH : -mix(.02,.06,rs)*uH, .11*uH), w = aLip*f*zq*mx*am*mix(1., smoothstep(.050,.105,ax/(uH/1.15)), rs*(1.-step(.5,uChowFold))*(1.-step(.001,uBite.z)));   /* v395: หน้า A–F ตอนหุบ ไม่ดัดริมฝีปากช่วงกลาง หน้าตรงจึงยังเห็นช่องใต้จมูกแบบ v386 */
           transformed.y += D*w; transformed.z += .20*max(0.,D)*w;
-          if (!bt) { float rt9 = (transformed.y - uNoseY)/uH*1.15, ch9 = rs*(1.-step(.5,uChowFold))*(1.-aLip)*smoothstep(-.13,-.19,rt9)*(1.-smoothstep(-.34,-.42,rt9))*(1.-smoothstep(.17,.23,abs(transformed.x-uHX)/uL))*smoothstep(uNoseZ-.36*uL,uNoseZ-.22*uL,transformed.z); ch9 *= smoothstep(.005,.020,uChowJowl.x); transformed.z -= .085*uL*ch9; transformed.y += .010*uH*ch9; }   /* v395: หน้า E (ปากอิ่ม) ตอนหุบ คางล่างที่ยื่นพ้นริมฝีปากบนตอนมองข้าง ถอยเข้าไปอยู่หลังริมฝีปาก · หน้าอื่นไม่ต้องถอย (ถอยแล้วเห็นรอยแตกใต้ปากตอนมองหน้าตรง) */
+          if (!bt) { float rt9 = (transformed.y - uNoseY)/uH*1.15, ch9 = rs*(1.-step(.5,uChowFold))*(1.-aLip)*smoothstep(-.12,-.17,rt9)*(1.-smoothstep(-.21,-.26,rt9))*(1.-smoothstep(.17,.23,abs(transformed.x-uHX)/uL))*smoothstep(uNoseZ-.30*uL,uNoseZ-.20*uL,transformed.z); ch9 *= smoothstep(.005,.020,uChowJowl.x); transformed.z -= .015*uL*ch9; transformed.y += .040*uH*ch9; }   /* v395: หน้า E (ปากอิ่ม) ตอนหุบ ยกริมฝีปากล่างขึ้นไปซ่อนใต้ริมฝีปากบน ยกเฉพาะแถบริมฝีปาก ใต้คางกับคอจึงสั้นโค้งมนเหมือนหน้าอื่น (รอบก่อนดันคางถอยไปทั้งแถบ ใต้คางเลยเป็นขอบแบนยาวและคอเว้าลึก) */
         }
         vMd = vec3(transformed.xy - uNose3.xy, aLip);
         #endif
