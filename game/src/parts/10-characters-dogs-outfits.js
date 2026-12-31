@@ -1756,6 +1756,9 @@ vec3 ccsFoldN(vec3 n, vec4 f) { float c = cos(f.x), s = sin(f.x); return vec3(n.
             float rg9 = (1.-aMouth)*smoothstep(-.30,-.20,nz.z)*(1.-smoothstep(.04,.08,nz.y))*smoothstep(-.34,-.26,nz.y);
             off.z -= uChowFold*rg9*max(0., sm9);
           }
+          // v395: หน้า G หุบปาก ขอบล่างของริมฝีปากบนโค้งลงเป็นสองพูซ้ายขวา มีรอยเว้าขึ้นตรงกลางใต้จมูก ขอบหยักนิด ๆ ไม่เท่ากันแบบเชาเชาจริง (เดิมเป็นเส้นตรงแบนเหมือนกล่อง) ความอูมเท่าเดิม
+          { float a7 = abs(nz.x), cl7 = cF9*(1.-aMouth)*(1.-smoothstep(.0,.30,uJaw))*zf, bd7 = smoothstep(-.040,-.115,nz.y)*(1.-smoothstep(-.24,-.30,nz.y)), sc7 = .046*pow(sin(min(a7/.155,1.)*3.1416),1.1) - .030*exp(-pow(a7/.030,2.)) + .004*sin(a7*80.+1.3)*smoothstep(.03,.07,a7); off.y -= cl7*bd7*sc7*(1.-smoothstep(.15,.21,a7)); off.z -= cl7*bd7*.25*max(0.,sc7);
+          }
 //<V1>
         }
         #endif
