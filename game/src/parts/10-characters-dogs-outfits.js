@@ -1847,6 +1847,8 @@ vec3 ccsFoldN(vec3 n, vec4 f) { float c = cos(f.x), s = sin(f.x); return vec3(n.
         }
         // Taper neighbouring hairs at their roots so they cannot cross the sole.
         fm *= mix(1.,smoothstep(.095,.195,position.y/uHip),uChow);
+        { float e8 = step(.001,uChowJowl.x)*(1.-step(.5,uChowFold))*uChow, r8=(position.y-uNoseY)/uH*1.15, x8=abs(position.x-uHX)/uL, z8=(position.z-uNoseZ)/uL;   /* v395: หน้า E ผิวใต้กระพุ้งปากที่หันลงอยู่ในเงา ชั้นขนของมันยื่นลงมาทับคางเป็นจุดดำ จึงไม่ปลูกขนบนผิวส่วนนี้ */
+          fm *= 1.-e8*smoothstep(-.10,-.40,normal.y)*smoothstep(-.28,-.24,r8)*(1.-smoothstep(.02,.08,r8))*(1.-smoothstep(.18,.26,x8))*smoothstep(-.50,-.42,z8); }
         vFm = fm;
         if (uRestMix>0. && uNap344==3.) {   // v376: นอนตะแคง ขนหลังข้อเท้าหนาขึ้น เติมช่องเว้าให้เต็ม
           float zf376 = position.z>-.08 ? (position.x>0.?.308:.268) : (position.x>0.?-.399:-.456);

@@ -6066,6 +6066,8 @@ vec3 ccsFoldN(vec3 n, vec4 f) { float c = cos(f.x), s = sin(f.x); return vec3(n.
         }
         // Taper neighbouring hairs at their roots so they cannot cross the sole.
         fm *= mix(1.,smoothstep(.095,.195,position.y/uHip),uChow);
+        { float e8 = step(.001,uChowJowl.x)*(1.-step(.5,uChowFold))*uChow, r8=(position.y-uNoseY)/uH*1.15, x8=abs(position.x-uHX)/uL, z8=(position.z-uNoseZ)/uL;   /* v395: \u0E2B\u0E19\u0E49\u0E32 E \u0E1C\u0E34\u0E27\u0E43\u0E15\u0E49\u0E01\u0E23\u0E30\u0E1E\u0E38\u0E49\u0E07\u0E1B\u0E32\u0E01\u0E17\u0E35\u0E48\u0E2B\u0E31\u0E19\u0E25\u0E07\u0E2D\u0E22\u0E39\u0E48\u0E43\u0E19\u0E40\u0E07\u0E32 \u0E0A\u0E31\u0E49\u0E19\u0E02\u0E19\u0E02\u0E2D\u0E07\u0E21\u0E31\u0E19\u0E22\u0E37\u0E48\u0E19\u0E25\u0E07\u0E21\u0E32\u0E17\u0E31\u0E1A\u0E04\u0E32\u0E07\u0E40\u0E1B\u0E47\u0E19\u0E08\u0E38\u0E14\u0E14\u0E33 \u0E08\u0E36\u0E07\u0E44\u0E21\u0E48\u0E1B\u0E25\u0E39\u0E01\u0E02\u0E19\u0E1A\u0E19\u0E1C\u0E34\u0E27\u0E2A\u0E48\u0E27\u0E19\u0E19\u0E35\u0E49 */
+          fm *= 1.-e8*smoothstep(-.10,-.40,normal.y)*smoothstep(-.28,-.24,r8)*(1.-smoothstep(.02,.08,r8))*(1.-smoothstep(.18,.26,x8))*smoothstep(-.50,-.42,z8); }
         vFm = fm;
         if (uRestMix>0. && uNap344==3.) {   // v376: \u0E19\u0E2D\u0E19\u0E15\u0E30\u0E41\u0E04\u0E07 \u0E02\u0E19\u0E2B\u0E25\u0E31\u0E07\u0E02\u0E49\u0E2D\u0E40\u0E17\u0E49\u0E32\u0E2B\u0E19\u0E32\u0E02\u0E36\u0E49\u0E19 \u0E40\u0E15\u0E34\u0E21\u0E0A\u0E48\u0E2D\u0E07\u0E40\u0E27\u0E49\u0E32\u0E43\u0E2B\u0E49\u0E40\u0E15\u0E47\u0E21
           float zf376 = position.z>-.08 ? (position.x>0.?.308:.268) : (position.x>0.?-.399:-.456);
