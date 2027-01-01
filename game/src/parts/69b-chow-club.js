@@ -82,6 +82,8 @@
     return loci;
   }
   function chowEnsureDNA(d){
+    // Older companions retain a stable appearance after reload.
+    d.look396=chowLook396(d.look396);
     d.rareLine??=chowSpecial(d.color);
     d.loci??=chowLoci(d.color);
     // A stable seed makes migration repeatable even before the next save.
@@ -166,7 +168,8 @@
   function chowFounder(id,key){
     const color=key.split("_").pop(),adult=!id||key.includes("_adult_");
     const face=id?chowPick(chowFaces)[0]:z.chowFace;
-    return {id,sex:id?(Object.keys(chowClub().dogs).length%2):0,face,color,parents:[],generation:1,
+    const look396=id?chowLooks396.map(([,options])=>Math.floor(Math.random()*options.length)):chowLook396(z.look396);
+    return {id,look396,sex:id?(Object.keys(chowClub().dogs).length%2):0,face,color,parents:[],generation:1,
       born:chowDay()-(adult?26:key.includes("_tiny_")?3:9),
       coat:color==="cream"?"cc":chowPick(["Cc","CC"]),
       dark:color==="black"?chowPick(["Bb","BB"]):"bb",
@@ -174,9 +177,10 @@
   }
   function chowRoster(){
     const club=chowClub(),dogs=club.dogs;
-    const color=z.coat==="black"?"black":z.coat==="cream"?"cream":"red";
+    const color=Object.hasOwn(chowColors,z.coat)?z.coat:"red";
     if(dogs[0]?.color!==color)dogs[0]={...chowFounder(0,"chow_"+color),nature:dogs[0]?.nature??"ใจเย็น"};
     dogs[0].face=chowProfile(z.chowFace)[0];
+    dogs[0].look396=chowLook396(z.look396);
     for(const d of Object.values(dogs)){if(d?.face)d.face=chowProfile(d.face)[0];if(d?.eyes)d.eyes=chowProfile(d.eyes)[0];}   // v395: หน้า H I J ถูกเอาออก ลูกหมาในคลับที่เคยได้หน้าเหล่านั้นเป็นหน้า G
     const list=[dogs[0]];
     (z.comps||[]).forEach((key,i)=>{
@@ -192,7 +196,7 @@
     const coat=gene("coat"),dark=gene("dark");
     const dna=chowBreedGenes(a,b,chowColorOf(coat,dark));
     const inherit=k=>chowPick([a[k],b[k]]);
-    return {id,coat,dark,...dna,face:inherit("face"),eyes:chowPick([a.eyes||a.face,b.eyes||b.face]),
+    return {id,coat,dark,...dna,look396:chowCross396(a,b),face:inherit("face"),eyes:chowPick([a.eyes||a.face,b.eyes||b.face]),
       sex:Math.random()<.5?0:1,born:chowDay(),generation:1+Math.max(a.generation,b.generation),
       parents:[a.id,b.id],nature:inherit("nature"),bond:60};
   }
@@ -232,7 +236,7 @@
   }
   function chowGrow(d,rig){
     if(!d||!rig)return;
-    chowApply(rig,d.face);
+    chowApply(rig,d.face,d.look396);
     if(chowSpecial(d.color))rig.setCoat(d.color);
     if(d.eyes&&rig.uni?.uChowEyes)rig.uni.uChowEyes.value.set(...chowProfile(d.eyes)[3]);
     const age=chowAge(d);
@@ -304,7 +308,7 @@
   function chowGeneIcon(d,x,y,size){
     const body=d.body||{fur:1,build:1,ear:1,leg:1};
     const ink=d.id===0&&d.color==="red"&&typeof chowInkValues==="function"?chowInkValues():[0,0,0];
-    const key=encodeURIComponent(JSON.stringify([d.color,d.face,d.eyes||d.face,body,ink,d.id!=null&&chowAge(d)>=26]));
+    const key=encodeURIComponent(JSON.stringify([d.color,d.face,d.eyes||d.face,body,ink,d.id!=null&&chowAge(d)>=26,d.look396]));
     return `<svg x="${x}" y="${y}" width="${size}" height="${size}" viewBox="0 0 160 160" aria-hidden="true"><circle cx="80" cy="80" r="80" fill="#f8e3c1"/><image data-chow-head="${key}" width="160" height="160"/></svg>`;
   }
   function chowHeads(){
@@ -318,10 +322,10 @@
         const key=el.getAttribute("data-chow-head");
         if(!chowHeadCache.has(key)){
           if(drew){chowHeadFrame=requestAnimationFrame(()=>{chowHeadFrame=0;chowHeads()});return}
-          const [coat,face,eyes,body,ink,adult]=JSON.parse(decodeURIComponent(key));
+          const [coat,face,eyes,body,ink,adult,look]=JSON.parse(decodeURIComponent(key));
           const canvas=document.createElement("canvas");
           canvas.width=canvas.height=160;
-          chowDrawPup(canvas,coat,face,eyes,0,body,{ink,adult});
+          chowDrawPup(canvas,coat,face,eyes,0,body,{ink,adult},look);
           const ctx=canvas.getContext("2d");
           ctx.globalCompositeOperation="destination-in";
           ctx.beginPath();ctx.arc(80,80,80,0,Math.PI*2);ctx.fill();
@@ -350,7 +354,7 @@
   }
   // A single cached puppy in a separate scene. Render only on interaction.
   let chowPupStage;
-  function chowDrawPup(canvas,color,face,eyes,yaw,body,head=null){
+  function chowDrawPup(canvas,color,face,eyes,yaw,body,head=null,look=null){
     if(!head&&!canvas.isConnected)return;
     if(!Fc())throw Error("Chow model unavailable");
     if(!chowPupStage){
@@ -391,7 +395,7 @@
       }
       chowPupStage.color=color;
     }
-    chowApply(rig,face);rig.uni.uChowEyes.value.set(...chowProfile(eyes)[3]);
+    chowApply(rig,face,look);rig.uni.uChowEyes.value.set(...chowProfile(eyes)[3]);
     chowBuild(rig,body,.42);rig.root.rotation.y=yaw;
     const old=dn.getRenderTarget(),auto=dn.autoClear;
     try{
@@ -407,6 +411,7 @@
     const faces=[...new Set([a.face,b.face])],eyes=[a.eyes||a.face,b.eyes||b.face];
     if(String(chowProfile(eyes[0])[3])===String(chowProfile(eyes[1])[3]))eyes.pop();
     let yaw=.36,color=colors[0],face=faces[0],eye=eyes[0],canvas,frame=0,drag=null;
+    let look=only?a.look396:chowCross396(a,b);
     let body=only?a.body:chowCrossBody(a,b);
     function update(){
       if(!canvas?.isConnected||frame)return;
@@ -414,11 +419,12 @@
         frame=0;if(!canvas.isConnected)return;
         const note=canvas.parentElement.querySelector("strong");
         try{
-          chowDrawPup(canvas,color,face,eye,yaw,body);
-          note.textContent=chowColors[color]+" · หน้า "+face+" "+chowProfile(face)[1]+" · ตา "+eye+" · "+((Math.round(yaw*180/Math.PI)%360+360)%360)+"° · "+chowTraits(body);
+          chowDrawPup(canvas,color,face,eye,yaw,body,null,look);
+          note.textContent=chowColors[color]+" · หน้า "+face+" "+chowProfile(face)[1]+" · ตา "+eye+" · "+((Math.round(yaw*180/Math.PI)%360+360)%360)+"° · "+chowDescription396(look)+" · "+chowTraits(body);
         }catch(err){note.textContent="เปิดโมเดลไม่ได้ · ตรวจสอบ WebGL 2";console.warn(err)}
       });
     }
+    actions.pLook=()=>{look=chowCross396(a,b);face=chowPick(faces);eye=chowPick(eyes);update()};
     actions.pBody=()=>{body=chowCrossBody(a,b);update()};
     actions.pLeft=()=>{yaw-=Math.PI/4;update()};
     actions.pRight=()=>{yaw+=Math.PI/4;update()};
@@ -432,7 +438,7 @@
     return {
       html:'<div class="geneBox"><b>ลองดูลูกเชาเชา · 360°</b><canvas width="448" height="448" tabindex="0" aria-label="ลากเพื่อหมุนลูกเชาเชา หรือใช้ลูกศรซ้ายขวา" style="display:block;position:static;width:min(100%,310px);height:auto;touch-action:none;cursor:grab;margin:6px auto;border-radius:18px"></canvas><strong style="display:block" aria-live="polite">กำลังเตรียมโมเดล…</strong><small>ลากซ้ายขวาเพื่อหมุน · ภาพจำลอง ไม่มีผลต่อการสุ่มลูก</small>'+
         chowButton("pLeft","↶ 45°")+chowButton("pFront","หน้าตรง")+chowButton("pRight","45° ↷")+"<br>"+buttons+"<br>"+
-        (only?"":chowButton("pBody","ลองรูปร่างลูกอีกแบบ"))+(faces.length>1?chowButton("pFace","สลับหน้า"):"")+(eyes.length>1?chowButton("pEye","สลับตา"):"")+"</div>",
+        (only?"":chowButton("pLook","สุ่มตัวอย่างหน้าลูก")+chowButton("pBody","ลองรูปร่างลูกอีกแบบ"))+(faces.length>1?chowButton("pFace","สลับหน้า"):"")+(eyes.length>1?chowButton("pEye","สลับตา"):"")+"</div>",
       mount(){
         canvas=Ea.querySelector(".genePane canvas");
         canvas.onpointerdown=e=>{
@@ -472,8 +478,8 @@
       viewer=chowPupView(a,b,actions);html+=chowChart(a,b)+viewer.html;
       const split=(x,y)=>x===y?x+" 100%":x+" 50% · "+y+" 50%";
       const face=d=>d.face+" "+chowProfile(d.face)[1];
-      const eyes=d=>({A:"ปกติ",B:"ปกติ",C:"ตาใส",D:"เปิดเล็กน้อย",E:"ปกติ",F:"กลมใส"})[d.eyes||d.face];
-      html+='<div class="geneBox"><b>ลูกอาจได้ลักษณะไหนบ้าง</b><br>หน้า · '+split(face(a),face(b))+'<br>ตา · '+split(eyes(a),eyes(b))+'<br>นิสัย · '+split(a.nature,b.nature)+'<small>สุ่มแต่ละลักษณะแยกกัน ภาพลูกแสดงเฉพาะสีขน</small></div>';
+      const eyes=d=>({A:"ปกติ",B:"ปกติ",C:"ตาใส",D:"เปิดเล็กน้อย",E:"ปกติ",F:"กลมใส",G:"หมีง่วง"})[d.eyes||d.face];
+      html+='<div class="geneBox"><b>ลูกอาจได้ลักษณะไหนบ้าง</b><br>หน้า · '+split(face(a),face(b))+chowLooks396.map(([name,opts],i)=>"<br>"+name+" · "+split(opts[a.look396[i]],opts[b.look396[i]])).join("")+'<br>ตา · '+split(eyes(a),eyes(b))+'<br>นิสัย · '+split(a.nature,b.nature)+'<small>แต่ละลักษณะสุ่มจากพ่อหรือแม่อย่างละครึ่ง สีขนใช้ยีนสีและสีแฝง ภาพเป็นตัวอย่าง ผลจริงสุ่มตอนเกิด</small></div>';
       }else{
         html+=`<div class="geneBox"><div class="kPair">${[a,b].map(d=>'<div>'+chowGeneIcon(d,0,0,72)+'<br><b>'+chowName(d)+'</b><small>'+chowColors[d.color]+' · '+(chowTested(d)?"ตรวจแล้ว":"รอตรวจ")+'</small></div>').join("<b>×</b>")}</div>
         <div class="kNote">ตรวจ DNA ของ${[a,b].filter(d=>!chowTested(d)).map(chowName).join(" และ ")} ที่โต๊ะคุณหมอในคลินิก เพื่อดูโอกาสสีขนและพรีวิวลูก 3D</div></div>`;
@@ -492,7 +498,7 @@
       actions["node"+d.id]=()=>chowTree(d.id);
       if(chowTested(d))actions["result"+d.id]=()=>chowReport(d.id,false);
       const lineage=d.parents.map(k=>chowName(c.dogs[k])).join(" × ");
-      html+='<div class="geneBox geneRow">'+chowGeneIcon(d,0,0,76)+'<div><b>'+chowName(d)+(d.sex?" ♀":" ♂")+" · "+chowStage(d)+" · รุ่น "+d.generation+'</b><br>'+chowColors[d.color]+" · หน้า "+d.face+" · ตา "+(d.eyes||d.face)+" · "+d.nature+"<br>"+chowTraits(d.body)+chowButton("node"+d.id,"ดูสายเลือด")+'<small>ผูกพัน '+d.bond+'/100 · '+(chowTested(d)?chowButton("result"+d.id,"ผล DNA"):"ยังไม่ได้ตรวจ DNA")+'</small><progress max="100" value="'+d.bond+'"></progress>'+(lineage?"<small>พ่อแม่ "+lineage+"</small>":"")+(chowAge(d)<26?"<small>โตอีก "+(26-chowAge(d))+" วัน</small>":"")+"</div></div>";
+      html+='<div class="geneBox geneRow">'+chowGeneIcon(d,0,0,76)+'<div><b>'+chowName(d)+(d.sex?" ♀":" ♂")+" · "+chowStage(d)+" · รุ่น "+d.generation+'</b><br>'+chowColors[d.color]+" · หน้า "+d.face+" · ตา "+(d.eyes||d.face)+" · "+d.nature+"<br>"+chowDescription396(d.look396)+"<br>"+chowTraits(d.body)+chowButton("node"+d.id,"ดูสายเลือด")+'<small>ผูกพัน '+d.bond+'/100 · '+(chowTested(d)?chowButton("result"+d.id,"ผล DNA"):"ยังไม่ได้ตรวจ DNA")+'</small><progress max="100" value="'+d.bond+'"></progress>'+(lineage?"<small>พ่อแม่ "+lineage+"</small>":"")+(chowAge(d)<26?"<small>โตอีก "+(26-chowAge(d))+" วัน</small>":"")+"</div></div>";
     }
     chowPage("ครอบครัวเชาเชา",html+"</section>",actions);
     viewer?.mount();
@@ -632,7 +638,7 @@
       };
     }else{
       const hidden=chowRecipes.filter(([,,k])=>k!==d.color&&d.loci[k]>0).map(([,,k])=>chowColors[k]+" ×"+d.loci[k]);
-      html+=`<div class="kPaper"><b>ผลตรวจพันธุกรรมในเกม</b><div class="kLab"><div>ยีนสีครีม<code>${d.coat}</code>${d.coat==="cc"?"แสดงสีครีม":d.coat.includes("c")?"มียีนครีมแฝง":"ไม่มียีนครีม"}</div><div>ยีนสีเข้ม<code>${d.dark}</code>${d.dark.includes("B")?"มียีนสีดำ":"พื้นสีส้มแดง"}</div></div><small>ถ้าเป็น cc ขนจะเป็นสีครีม แม้มียีนสีดำ</small></div>
+      html+=`<div class="kPaper"><b>ผลตรวจพันธุกรรมในเกม</b><p>หน้า ${d.face} · ${chowDescription396(d.look396)}</p><div class="kLab"><div>ยีนสีครีม<code>${d.coat}</code>${d.coat==="cc"?"แสดงสีครีม":d.coat.includes("c")?"มียีนครีมแฝง":"ไม่มียีนครีม"}</div><div>ยีนสีเข้ม<code>${d.dark}</code>${d.dark.includes("B")?"มียีนสีดำ":"พื้นสีส้มแดง"}</div></div><small>ถ้าเป็น cc ขนจะเป็นสีครีม แม้มียีนสีดำ</small></div>
       <div class="kPaper"><b>ยีนสีพิเศษที่แฝงอยู่</b>${hidden.length?hidden.map(t=>'<span class="kTag">'+t+'</span>').join(" "):"ไม่พบสีแฝง"}<small>ตัวเลขคือจำนวนสำเนายีนที่พบในเกม</small></div>
       <div class="kNote">บันทึกผลแล้ว · เมื่อตรวจครบทั้งคู่ เปิดเมนูครอบครัวเพื่อดูโอกาสสีขนลูก</div><button class="kPrimary" data-club="family">ดูครอบครัว</button>`;
     }
@@ -654,4 +660,15 @@
     const b=document.createElement("button");b.className="chip btn";b.id="chowClubBtn";
     b.textContent="🐾 ชมรมเชาเชา";b.onclick=()=>{ccsMoreClose();chowHome()};
     it("more").prepend(b);
+    if(WA){
+      const edit=document.createElement("button");
+      edit.className="chip btn";edit.textContent="ปรับหน้าข้าวต้ม";
+      edit.onclick=()=>{
+        if(!WA)return;
+        ccsMoreClose();
+        Gi("ปรับหน้าข้าวต้ม",'<section id="chowAdmin396"></section>');
+        chowPicker(Ea.querySelector("#chowAdmin396"));
+      };
+      b.after(edit);
+    }
   }

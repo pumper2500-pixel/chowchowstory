@@ -20,10 +20,63 @@
   function chowInkApply(rig){
     rig?.ud?.uMuzzleInk?.value.set(...chowInkValues().map(v=>v/100));
   }
-  function chowApply(rig,id){
+  // Stored as small indices, independent of localized labels.
+  const chowLooks396=[
+    ["ทรงจมูก",["เล็กมน","รีอิ่ม","กว้างมน","ปลายเรียว","แบนกว้าง"]],
+    ["สีจมูก",["น้ำตาลเข้ม","น้ำตาลอมชมพู","ดำธรรมชาติ","น้ำตาลแดงสองโทน","ดำอมเทา"]],
+    ["ทรงปาก",["ตามใบหน้า","โค้งมน","กระชับ"]],
+    ["รอยดำ",["จางแนวกลาง","เข้มเต็มปาก","แผ่ออกด้านข้าง","แคบแนวตั้ง","ฟุ้งใต้จมูก"]]
+  ];
+  function chowLook396(values){
+    return chowLooks396.map(([,names],i)=>{
+      const v=values?.[i];
+      return Number.isInteger(v)&&v>=0&&v<names.length?v:[0,2,0,0][i];
+    });
+  }
+  function chowCross396(a,b){
+    const other=chowLook396(b.look396);
+    return chowLook396(a.look396).map((v,i)=>Math.random()<.5?v:other[i]);
+  }
+  function chowDescription396(look){
+    return chowLook396(look).map((v,i)=>chowLooks396[i][0]+" "+chowLooks396[i][1][v]).join(" · ");
+  }
+  function chowForm396(host){
+    const values=chowLook396(z.look396);
+    const choices=chowLooks396.map(([name,options],i)=>[name,options,values[i]]);
+    if(WA)choices.push(["สีขน",Object.values(o0).map(v=>v.name),Object.keys(o0).indexOf(z.coat||"orange")]);
+    host.insertAdjacentHTML("beforeend",choices.map(([name,options,v],i)=>
+      '<label style="display:flex;align-items:center;justify-content:space-between;margin:5px 0">'+name+
+      '<select data-look396="'+i+'" style="font:inherit;width:65%;padding:5px;border-radius:9px;background:#fff;color:#422">'+
+      options.map((t,j)=>'<option value="'+j+'" '+(j===v?'selected':'')+'>'+t+'</option>').join("")+'</select></label>').join(""));
+  }
+  function chowEdit396(host,input){
+    if(!chowCanPick())return;
+    const i=Number(input.dataset.look396),v=Number(input.value);
+    if(!Number.isInteger(v)||v<0)return;
+    if(i===4){
+      if(!WA||!Object.keys(o0)[v])return;
+      z.coat=Object.keys(o0)[v];
+      Le[0]?.rig?.setCoat(z.coat);
+    }else{
+      if(!Number.isInteger(i)||!chowLooks396[i]?.[1][v])return;
+      z.look396=chowLook396(z.look396);
+      z.look396[i]=v;
+    }
+    chowApply(Le[0]?.rig,z.chowFace);
+    _t(z);
+    chowRefresh(host);
+  }
+  function chowApply(rig,id,look=rig===Le[0]?.rig?z.look396:null){
     const u=rig?.uni;
     if(!u?.uChowShape)return;
     const [, ,shape,eyes,jowl,fold,fT,fU,fW,eA]=chowProfile(id);
+    const [nose,pigment,mouth,pattern]=chowLook396(look);
+    if(rig.ud?.uVariant){
+      rig.ud.uVariant.value=look||fold?nose:-1;
+      rig.ud.uPigment.value=pigment;
+      rig.ud.uPattern.value=pattern;
+    }
+    if(u.uLip396)u.uLip396.value=mouth;
     rig.ccsHd8=null;
     if(rig===Le[0]?.rig)chowInkApply(rig);
     u.uChowShape.value.set(...shape);
@@ -45,6 +98,7 @@
   function chowInit(save,source){
     // Autosaves (including coat changes) can happen before the first Start.
     if(source==="fresh")save.chowFacePending=true;
+    if(save.chowFacePending||save.look396)save.look396=chowLook396(save.look396);
     save.chowFace=chowProfile(save.chowFace)[0];
   }
   function chowCanPick(){
@@ -53,6 +107,7 @@
   function chowSelect(id){
     if(!chowCanPick() || chowProfile(id)[0]!==id)return false;
     z.chowFace=id;
+    z.look396=chowLook396(z.look396);
     chowApply(Le[0]?.rig,id);
     _t(z);
     return true;
@@ -88,7 +143,7 @@
   function chowPortrait(canvas,id,pose=-1){
     if(!canvas.isConnected || !chowStudioGet())return;
     const {scene,camera,rig,target,size,pixels}=chowStudio;
-    rig.setCoat(z.coat??"orange");chowApply(rig,id);chowInkApply(rig);
+    rig.setCoat(z.coat??"orange");chowApply(rig,id,z.look396);chowInkApply(rig);
     if(pose>=0){
       camera.position.set(0,.81,2.96);camera.lookAt(0,.5,0);
       rig.root.rotation.y=pose===0?.6:0;
@@ -112,6 +167,8 @@
   }
   function chowRefresh(host){
     if(!host)return;
+    const coatSelect=host.querySelector('[data-look396="4"]');
+    if(coatSelect)coatSelect.selectedIndex=Object.keys(o0).indexOf(z.coat||"orange");
     const ink=host.querySelector("[data-ink-panel]");
     if(ink)ink.hidden=(z.coat??"orange")!=="orange";
     const [id,label]=chowProfile(z.chowFace);
@@ -138,6 +195,7 @@
       ["จมูก","รอบปาก","ปากล่าง"].map((name,i)=>'<label style="display:flex;gap:6px;align-items:center">'+name+
         '<input style="flex:1;min-width:50px" data-ink="'+i+'" type="range" min="0" max="100" value="'+chowInkValues()[i]+'"><output>'+chowInkValues()[i]+'%</output></label>').join("")+
       '<button type="button" data-ink-reset>คืนสีเดิม</button></div>');
+    chowForm396(host);
     host.oninput=e=>{
       if(!e.target.matches("[data-ink]")||!chowCanPick()||(z.coat??"orange")!=="orange")return;
       z.chowInk=chowInkValues();
@@ -145,7 +203,7 @@
       e.target.nextElementSibling.textContent=e.target.value+"%";
       chowInkApply(Le[0]?.rig);chowRefresh(host);
     };
-    host.onchange=e=>{if(e.target.matches("[data-ink]")&&chowCanPick())_t(z)};
+    host.onchange=e=>{if(e.target.matches("[data-look396]"))return chowEdit396(host,e.target);if(e.target.matches("[data-ink]")&&chowCanPick())_t(z)};
     host.onclick=e=>{
       if(e.target.closest("[data-ink-reset]")&&chowCanPick()&&(z.coat??"orange")==="orange"){
         z.chowInk=[0,0,0];chowInkApply(Le[0]?.rig);_t(z);chowPicker(host);return;

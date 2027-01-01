@@ -5413,7 +5413,7 @@
           blue: "#7d8696",
         },
         o = () => {
-          ["white", "red", "blue"].includes(z.coat) && ((z.coat = "orange"), Le[0]?.rig?.setCoat?.("orange"));   // v202: เหลือแค่ ส้มแดง / ครีม / ดำ
+          (chowCanPick() && !WA && ["white", "red", "blue"].includes(z.coat)) && ((z.coat = "orange"), Le[0]?.rig?.setCoat?.("orange"));   // v202: เหลือแค่ ส้มแดง / ครีม / ดำ
           n.innerHTML = Object.entries(o0)
             .filter(([r]) => r === "orange" || r === "cream" || r === "black")
             .map(
@@ -5437,13 +5437,15 @@
       (o(),
         n.addEventListener("click", (r) => {
           let a = r.target.closest("button");
-          if (!a||!["orange","cream","black"].includes(a.dataset.k)) return;
+          if (!chowCanPick()||!a||!["orange","cream","black"].includes(a.dataset.k)) return;
           ((z.coat = a.dataset.k), _t(z), o(), Le[0]?.rig?.setCoat?.(z.coat));
           chowRefresh(document.getElementById("chowStartFace"));
         }));
     }
     chowClubButton();
+    if(!chowCanPick())it("coats").hidden=true;
     chowStartPicker();
+    if(Le[0]?.rig)chowApply(Le[0].rig,z.chowFace,z.look396);
     it("start").addEventListener("click", () => {
       if(it("start").disabled||j.started)return;
       chowConfirm();

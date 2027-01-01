@@ -168,7 +168,53 @@
     return m;
   }
   const ccsTgSec = (ca, sa, h, tq) => sa > 0 ? h * (Math.pow(sa, .72) - .62 * Math.exp(-46 * ca * ca) * tq * sa - .20 * (1 - ca * ca) * tq * sa) : h * (sa * .92 - .20 * Math.exp(-60 * ca * ca) * -sa);   // หน้าตัดลิ้น: หลังลิ้นโค้งมีร่องกลาง ใต้ลิ้นมีสันเอ็น
-  function ccsTongue(i, out, droop, side, curl, zq, reach=0) {
+  // Head-space path for G. Lip clearance, upward roll, then a soft sweep across the nose.
+  function ccsLickG(k, sign) {
+    const b=chowEase(.10,.49,k)*(1-chowEase(.54,.87,k));
+    return {phase:k,jaw:.52*chowEase(0,.28,k)*(1-chowEase(.62,1,k)),
+            out:CCS_LICK_F[0]*b, side:sign*(.94-1.64*chowEase(.36,.70,k))};
+  }
+  function ccsCurveG(i,T,out,side,pant) {
+    const A=T.g.attributes.position.array, {NU,NV}=T, [nx,ny,nz]=i.faceI.n;
+    const reach=Math.min(1,out/CCS_LICK_F[0]), L=pant ? .118+.182*out : .056+.332*reach;
+    let tx,ty,tz;
+    const slope=(a,b,t)=>{const h=Math.min(1,Math.max(0,(t-a)/(b-a)));return 2*h*(1-h)/(b-a)};
+    for(let u=0;u<NU;u++){
+      const f=1-Math.pow(1-u/(NU-1),1.55), d=L*f;
+      // Cubic centreline follows the lower lip, rounds the muzzle and rolls back onto the nose.
+      // Sample the same path in reverse while retracting, preserving the local cross section.
+      const t=f*(.083+.917*reach), b=1-t, pathT=t;
+      const lower=chowEase(.04,.32,t)*(1-chowEase(.41,.83,t));
+      const cy=pant ? -.175-.091*chowEase(.158,.292,d)
+                    : -.174*b*b*b - .181*3*b*b*t - .105*3*b*t*t + .034*t*t*t - .018*lower;
+      const cz=pant ? -.157+d-.045*chowEase(.156,.314,d)
+                    : -.143*b*b*b + .064*3*b*b*t + .086*3*b*t*t + .032*t*t*t - .003*lower - .011*chowEase(.44,.92,t);
+      const bend=slope(.04,.32,t)-slope(.41,.83,t);
+      const dy=-.007*b*b+.152*b*t+.139*t*t-.018*bend;
+      const dz=.207*b*b+.044*b*t-.054*t*t-.003*bend-.011*slope(.44,.92,t);
+      const a=pant ? -1.34*chowEase(.131,.266,d) : Math.atan2(dy,dz);
+      const cx=pant ? .011*chowEase(.14,.28,d) : .022*side*chowEase(.30,.99,t);
+      const roll=chowEase(.10,.225,d);
+      const rim=pant ? Math.max(0,1-(L-d)/Math.min(L*.42,.059))
+                     : Math.max(0,1-(1-f)*(.083+.917*reach)/.183);
+      const tip=Math.sqrt(Math.max(.0001,1-rim*rim));
+      // Reduce the lick cross section only. Keep both lip and nose contacts fixed.
+      const sectionScale=pant ? 1 : .80;
+      const w=sectionScale*(pant ? .050+.018*roll : .049+.039*chowEase(.04,.30,t))*tip;
+      const thick=sectionScale*(pant ? .0215 : .024)*(1-.20*f)*tip;
+      tx=nx+cx;ty=ny+cy;tz=nz+cz;
+      for(let v=0;v<NV;v++){
+        const t=v*2*Math.PI/NV,c=Math.cos(t),s=Math.sin(t),o=3*(u*NV+v);
+        const height=ccsTgSec(c,s,thick,tip*.60)+.16*thick*c*c
+                     +(pant ? 0 : .012*sectionScale*tip*c*c*chowEase(.58,.92,pathT));
+        A[o]=tx+w*c;A[o+1]=ty+height*Math.cos(a)-(pant ? .004*c*c*tip : .013*lower*c*c*tip);A[o+2]=tz-height*Math.sin(a);
+      }
+    }
+    A.set([tx,ty,tz],NU*NV*3);
+    T.g.attributes.position.needsUpdate=true;
+    T.g.computeVertexNormals();
+  }
+  function ccsTongue(i, out, droop, side, curl, zq, reach=0, pantG=false) {
     if (i.ccsTgHood && (droop > 0 || reach > 0)) (droop = .12), (out = Math.min(out, .3)), (reach = 0);
     const lift = reach;
     let pm = i.poseMesh,
@@ -200,11 +246,13 @@
       T = i.ccsTg = { m, g, NU, NV, k: "", x0: fe ? (fe[0][0] + fe[1][0]) / 2 : 0, y0: M.noseY - 0.101 * M.H, z0: M.noseZ - 0.157 * M.L, L: M.L };
     }
     T.m.visible = out > 0.02;
-    i.uni.uTgLick && (i.uni.uTgLick.value = droop < -3 ? 1 : 0);
-    let k = [out, droop, side, curl, zq ?? -1,reach,lift].map((v) => Math.round(v * 150)).join();
+    i.uni.uTgLick && (i.uni.uTgLick.value = (droop < -3 || pantG) ? 1 : 0);
+    const lickG = (droop < -3 || pantG) && i.uni.uChowFold?.value > .5 && i.faceI?.n;
+    let k = [out, droop, side, curl, zq ?? -1,reach,lift,lickG ? (pantG ? 2 : 1) : 0].map((v) => Math.round(v * 150)).join();
     if (!T.m.visible || k === T.k) return;
     T.k = k;
     T.m.material.color.setScalar(1 - .22 * lift);   // หาว: ลิ้นอยู่ในเงาปาก
+    if (lickG) return ccsCurveG(i,T,out,side,pantG);
     let A = T.g.attributes.position.array,
       L = T.L,
       NU = T.NU,
@@ -293,18 +341,26 @@
     ((c.tdroop = c.tdroop ?? 1), (c.tside = 0));
     // หอบ: วิ่งมานาน ๆ แล้วหยุด → อ้าปากหอบ แลบลิ้นม่วง (ค่อย ๆ หายเหนื่อย)
     t && g && (g.gal ?? 0) > 0.25 ? (S.pant = Math.min(1, S.pant + e * 0.07 * g.gal)) : (S.pant = Math.max(0, S.pant - e * (t ? 0.02 : 0.04)));   // v193: หอบเฉพาะหลังวิ่งเร็ว · เดิน/ยืนเฉย ๆ ปากปิด ไม่แลบลิ้น
+    S.pantG=false;
     if (S.pant > 0.2 && (calm || w === "happy")) {
+      S.pantG=(i.uni?.uChowFold?.value??0)>.5;
       let k = Math.min(1, (S.pant - 0.2) * 2);
       ((c.jaw = Math.max(c.jaw, 0.76 + (.12+.12*Math.sin(i.t*10.4+.18*Math.sin(i.t*2.1))) * k)), (c.tng = Math.max(c.tng, 0.85 * k)), (c.tdroop = 0.7));
     } else t && S.pant > 0.35 && (c.tng = Math.max(c.tng, 0.55 * S.pant));
     // เลียปาก/จมูกเป็นพัก ๆ ตอนอยู่เฉย
-    calm && S.pant < 0.3 && !i.ccsSleep && !(P && ccsScenePose() !== null) && (S.lk -= e) < 0 && ((S.lkT = (i.uni?.uChowFold?.value ?? 0) > .5 ? 1.35 : 0.9), (S.lk = 6 + Math.random() * 10), (S.lkS = Math.random() < 0.5 ? -1 : 1));
+    calm && S.pant < 0.3 && !i.ccsSleep && !(P && ccsScenePose() !== null) && (S.lk -= e) < 0 && ((S.lkT = (i.uni?.uChowFold?.value ?? 0) > .5 ? .89 : 0.9), (S.lk = 6 + Math.random() * 10), (S.lkS = Math.random() < 0.5 ? -1 : 1));
     if (S.lkT > 0) {
       S.lkT -= e;
       // v395: หน้า A–F เลียจมูกแบบ v386 (ลิ้นกับปากขยับพร้อมกัน ปากอ้าน้อย) ตามที่พี่ปั๊มเลือก · หน้า G ใช้แบบ v392
-      let fd9 = (i.uni?.uChowFold?.value ?? 0) > .5, k = 1 - Math.max(0, S.lkT) / (fd9 ? 1.35 : 0.9), J9 = fd9 ? .66 : CCS_LICK[3],   // v392: ปากอ้าก่อน ลิ้นค่อยออก เลียจมูก เก็บลิ้น แล้วค่อยหุบ
-        jb = fd9 ? Math.min(1, Math.sin(k * Math.PI) * 1.9) : Math.sin(k * Math.PI), b = fd9 ? Math.pow(Math.max(0, Math.sin(Math.max(0, Math.min(1, (k - .14) / .72)) * Math.PI)), .8) : Math.sin(k * Math.PI);
-      ((c.tng = Math.max(c.tng, (fd9 ? CCS_LICK_F[0] : CCS_LICK[0]) * b)), (c.tdroop = CCS_LICK[1]), (c.tside = Math.sin(k * Math.PI * 2) * CCS_LICK[2] * S.lkS), (c.jaw = Math.max(c.jaw, J9 * jb)), (S.lkJ = J9 * jb));
+      const fd9=(i.uni?.uChowFold?.value??0)>.5;
+      const k=1-Math.max(0,S.lkT)/(fd9 ? .89 : .9);
+      const b=Math.sin(k*Math.PI);
+      const pose=fd9 ? ccsLickG(k,S.lkS) : {jaw:CCS_LICK[3]*b, out:CCS_LICK[0]*b, side:Math.sin(k*Math.PI*2)*CCS_LICK[2]*S.lkS};
+      c.tng=Math.max(c.tng,pose.out);
+      c.tdroop=CCS_LICK[1]; c.tside=pose.side;
+      c.jaw=Math.max(c.jaw,pose.jaw); S.lkJ=pose.jaw;
+      S.lickG=fd9?pose:null;
+      if (fd9) { S.pantG=false; if(S.lkT<=0){ S.td=.7; S.ts=0; } }
     }
     // หันมองกล้อง (น้องของผู้เล่น ตอนยืนว่าง) เป็นพัก ๆ
     if (P && w === "none" && !t && typeof Lt != "undefined" && Lt) {
@@ -483,7 +539,9 @@
     a.want!=="yawn" && l.tng > 0.02 && (s.uJaw.value = S.lkT > 0 ? Math.max(s.uJaw.value * 0.5, S.lkJ ?? 0.3) : Math.max(s.uJaw.value, Math.min(0.95, 0.3 + 0.55 * l.tng)));
     ((S.td += ((c.tdroop ?? 1) - S.td) * Math.min(1, e * 10)), (S.ts += ((c.tside ?? 0) - S.ts) * Math.min(1, e * 14)));
     let dbg = i.ccsTgDbg;   // [ยาว, งอ, ข้าง, อ้าปาก, จุดเริ่มงอ] สำหรับปรับลิ้น
-    dbg ? ((s.uJaw.value = dbg[3]), ccsTongue(i, dbg[0], dbg[1], dbg[2], 0, dbg[4])) : i.chowF && (S.lkT>0||i.ccsCarryM) && ccsTongue(i, l.tng ?? 0, S.td, S.ts, c.tcurl ?? 0, S.lkT > 0 ? ccsLickZ(i) : void 0);
+    dbg ? ((s.uJaw.value = dbg[3]), ccsTongue(i, dbg[0], dbg[1], dbg[2], 0, dbg[4])) : i.chowF && (S.lkT>0||i.ccsCarryM) && (S.lkT>0 && S.lickG && s.uChowFold?.value>.5
+      ? ccsTongue(i,S.lickG.out,CCS_LICK[1],S.lickG.side,0,ccsLickZ(i))
+      : ccsTongue(i, l.tng ?? 0, S.td, S.ts, c.tcurl ?? 0, S.lkT > 0 ? ccsLickZ(i) : void 0));
     if (s.uBite) { const b = i.ccsCarryM?.userData.bite; b ? (s.uBite.value.copy(b), (s.uBiteC.value = i.ccsCarryM.userData.biteC ?? 0)) : (s.uBite.value.z = 0); }   // v351: ริมฝีปากบนวางทับของที่คาบ
     i.ccsCarryM && (s.uJaw.value = (i.ccsCarryJ ?? 0.5) + ((i.ccsPlayFx?.chomp ?? 0) > 0 ? 0.28 * Math.max(0, Math.sin(i.t * 8.5)) : 0));   // v198: นอนเคี้ยวของเล่น (งับ ๆ) · v196: คาบอยู่ → งับค้างไว้ (เดิน/วิ่งก็ไม่อ้าหุบ)
     // เสียง (เฉพาะน้องของผู้เล่น)
