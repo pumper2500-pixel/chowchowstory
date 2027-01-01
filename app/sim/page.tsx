@@ -1,4 +1,5 @@
 "use client";
+import { GAME_VERSION } from "@/lib/updates";
 import { useOwner } from "@/lib/use-owner";
 
 
@@ -34,7 +35,7 @@ export default function SimPage() {
   const canTest = status === "ok";
   const admin = canTest && requested === true;
   const switchMode = () => location.replace(admin ? "/sim/" : "/sim/?admin=1");
-  const src = cur.src;
+  const src = cur.id === "farm" ? `${cur.src}?v=${GAME_VERSION}` : cur.src;
   // ส่งขอบรอยบาก (safe area) ให้เกมใน iframe — ใน iframe อ่านค่าเองไม่ได้ เกมเต็มจอแล้ว HUD จะได้ไม่จมใต้รอยบาก
   const frame = useRef<HTMLIFrameElement | null>(null);
   const bindFrame = useCallback((node: HTMLIFrameElement | null) => {
