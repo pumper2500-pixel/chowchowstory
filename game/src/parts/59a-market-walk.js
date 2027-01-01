@@ -118,7 +118,7 @@
     ccsSafe(bkyTick,time,dt);ccsSafe(useaTick,time,dt);
     ccsHoursGoodsTick();   // v325: ร้านปิด = เก็บของ (ข้าวอบไก่ · ขนมลุงปั้ม)
     for(const {board,open,rig} of promenade.boards){
-      board.visible=!open();if(rig)harborFade(rig,!board.visible,dt);
+      board.visible=!open();if(rig)harborFade(rig,rig===md&&BKY.door?bkDoorTick(!board.visible,dt,time):!board.visible,dt);
     }
     const night = 1-h0.daylight.value;
     for(const lamp of vendingLamps)lamp.intensity=.42*(.5+2.6*night);
