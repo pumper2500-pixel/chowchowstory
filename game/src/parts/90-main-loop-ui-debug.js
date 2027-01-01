@@ -635,49 +635,9 @@
       (z.hunger = Math.max(0, Math.min(100, (z.hunger ?? 100) + i))),
       (z.thirst = Math.max(0, Math.min(100, (z.thirst ?? 100) + e))));
   }
-  function bk(i) {
-    ((i.alive = !1),
-      (i.sp.visible = i.shadow.visible = !1),
-      (i.respawn = i.kind === "bowl" ? 12 : 20 + Math.random() * 20));
-    let e = i.pos.clone();
-    switch (i.kind) {
-      case "food": {
-        let t = pi[i.food];
-        if (t.stamina < 0) {
-          (rt(
-            `${t.icon}🚫 เก็บทิ้งแล้ว ปลอดภัย!`,
-            e,
-            "bad",
-          ),
-            (j.score += t.score),
-            De(`🐾 ${t.note}`, 3200),
-            ke("nope"));
-          break;
-        }
-        ((j.score += t.score),
-          (z.energy = Math.min(100, z.energy + t.stamina)),
-          mi(
-            t.water && t.stamina < 4 ? t.stamina : t.stamina * 3,
-            t.water ?? (t.name.includes("แตงโม") ? 15 : 0),
-          ),
-          rt(`${t.icon} +${t.stamina}💪 อร่อย!`, e),
-          Math.random() < 0.6 && De(`🐾 ${t.name}: ${t.note}`, 3e3),
-          ke("pop"),
-          ccsActPose("eat", 1.5));
-        break;
-      }
-      case "bone":
-        ((j.score += 5), (j.bones += 1), rt("+1 🦴", e), ccsCarry(4));   // v191: คาบกระดูกไว้แล้ววางลง
-        break;
-      case "poop":
-        break;
-      case "bowl":
-        ((z.energy = Math.min(100, z.energy + 10)),
-          mi(0, 40),
-          rt("ดื่มน้ำ +40💧", e, "cool"),
-          ccsActPose("drink", 2.2));
-        break;
-    }
+  function bk(i) {   // เก็บกระดูก (ของชิ้นเดียวที่เกิดเองตามพื้น)
+    ((i.alive = !1), (i.sp.visible = i.shadow.visible = !1), (i.respawn = 20 + Math.random() * 20));
+    ((j.score += 5), (j.bones += 1), rt("+1 🦴", i.pos.clone()), ccsCarry(4));   // v191: คาบกระดูกไว้แล้ววางลง
   }
   var gT,
     ET = !0,
@@ -4976,7 +4936,6 @@
           bn(Zt("r109")),
           bn(Zt("r111")),
           bn(Zt("r112")),
-          $g(Zt("horse2")),
           QM(Zt("fish"), null),   // v295: โลมาตัวเก่าที่กระโดดวนเอาออก (ใช้ฝูงโลมาปากขวดตัวใหม่ในระบบวาฬแทน)
           ccsCoastalDecorLoad(),
         ];
@@ -4985,7 +4944,6 @@
           ccsLoading(5 + Math.floor(++finished * 68 / assets.length));
         })));
       })(),
-      nM(ze, je),
       (sE = e6(K, tl)),
       IA(),
       wA(),
@@ -5223,7 +5181,7 @@
         compPlay: () => { let c = ccsCompNear(Le[0], 3); c && ccsCompPlay(c); return !!c; },
         compMode: (n, m) => ccsCompSet(n, m),
         kick: () => (Le[0].rig.ccsHit = { k: "kick", t: 0.45, d: 0.45, side: 1 }),
-        foodPick: () => z4.filter((b) => b.kind === "food").map((b) => ({ n: pi[b.food].name, real: !!b.sp.userData.real, p: b.pos.toArray().map((v) => +v.toFixed(1)) })),
+        groundItems: () => z4.map((b) => b.pos.toArray().map((v) => +v.toFixed(1))),
         seaItems: () => (ccsSea ?? []).map((o) => ({ k: o.t?.k, p: o.g.position.toArray().map((v) => +v.toFixed(2)), w: o.wait })),
         sleepSt: () => ({ side: Le[0].rig.ccsSleepSide, hug: !!ccsHug, sleeping: j.sleeping, se: Se === Rn, gp: typeof gp, want: gp?.(Le[0].rig), exit: !!Rn?.exit }),
         packAdd: (k) => (ccsPack().push({ k, l: ccsPackFind(k)?.label ?? k }), ccsPackVis(), ccsPackUI()),

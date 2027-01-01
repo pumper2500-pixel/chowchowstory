@@ -8,17 +8,41 @@
     kago: { n: "เนื้อคาโกชิม่า", jp: "鹿児島牛", en: "KAGOSHIMA BEEF", ic: "🥩", p: 150, fd: 34, t: "สไลซ์ยากินิกุ 4 ชิ้นเรียงซ้อน สีแดงสด สุกไว หอมมัน", h: .042, s: .330, at: [[-.265, 0, .04], [-.085, .01, -.05], [.095, -.005, .05], [.275, .01, -.03]], dk: [[-.40, .06, .0, .045], [-.17, .02, .02, .045], [.06, -.02, -.02, .045], [.29, -.06, .02, .045]], w: [.2075, .350, .042, 71], b: 1 },
   };
   const mtTex = (n, srgb = 1) => MTK.t[n] ??= (() => { const t = new ut(), im = new Image(); t.colorSpace = srgb ? Ye : ""; t.wrapS = t.wrapT = 1000; t.anisotropy = 8; im.onload = () => { t.image = im; t.needsUpdate = !0; for (const f of MTK.on ?? []) f(n, im); }; im.src = "meat/" + n + ".webp"; return t; })();
-  // วัสดุเนื้อ: U.t/U.b = ความสุกด้านบน/ล่าง (0 ดิบ · 1 สุกพอดี · เกินนั้นเกรียม)
+  // วัสดุเนื้อ: U.t/U.b = ความสุกด้านบน/ล่าง (v401: 0 ดิบ · .4 แรร์ · .65 มีเดียม · .9 เวลดัน · 1.2 เกรียม · 1.5 ไหม้เป็นถ่าน)
+  // U.c/U.cd = รอยกัด (ตัดเนื้อทิ้งตามแกน x ของชิ้น เห็นเนื้อในตามความสุกจริง) · U.e = ไฟคุในรอยแตกของเนื้อไหม้
+  const MT_LV = [0, .28, .52, .78, 1.05, 1.35, 1.7];   // ขอบของแต่ละระดับ: ดิบ | แรร์ | มีเดียม | เวลดัน | เกรียม | ไหม้
+  const mtLv = (q) => { let i = 0; while (i < 5 && q >= MT_LV[i + 1]) i++; return i; };
+  const MT_NM = { beef: ["ดิบ", "แรร์", "มีเดียม", "เวลดัน", "เกรียม", "ไหม้"], chick: ["ดิบ", "ยังแดงข้างใน", "สุกฉ่ำ", "หนังกรอบ", "เกรียม", "ไหม้"] };
+  const mtNm = (k, i) => MT_NM[k === "yaki" || k === "drum" ? "chick" : "beef"][i];
+  const MT_GL = `float mtH(vec3 p){return fract(sin(dot(p,vec3(127.1,311.7,74.7)))*43758.5453);}
+float mtN(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(mix(mtH(i),mtH(i+vec3(1,0,0)),f.x),mix(mtH(i+vec3(0,1,0)),mtH(i+vec3(1,1,0)),f.x),f.y),mix(mix(mtH(i+vec3(0,0,1)),mtH(i+vec3(1,0,1)),f.x),mix(mtH(i+vec3(0,1,1)),mtH(i+vec3(1,1,1)),f.x),f.y),f.z);}
+vec3 mtIn(float k,vec3 p){float g=mtN(vec3(p.x*9.,p.y*26.,p.z*13.))*.6+mtN(vec3(p.x*20.,p.y*70.,p.z*34.))*.4;vec3 r,m,w;
+if(uIn<.5){r=mix(vec3(.36,.018,.022),vec3(.56,.075,.070),g);m=mix(vec3(.58,.130,.105),vec3(.74,.27,.21),g);w=mix(vec3(.215,.118,.078),vec3(.36,.225,.150),g);}
+else if(uIn<1.5){r=mix(vec3(.66,.235,.195),vec3(.78,.36,.30),g);m=mix(vec3(.76,.44,.35),vec3(.84,.56,.45),g);w=mix(vec3(.72,.56,.39),vec3(.86,.74,.56),g);}
+else{r=mix(vec3(.50,.66,.24),vec3(.70,.80,.42),g);m=r*.96;w=mix(vec3(.52,.55,.20),vec3(.68,.66,.32),g);}
+vec3 c=mix(mix(r,m,smoothstep(.18,.50,k)),w,smoothstep(.50,.86,k));return mix(c,vec3(.020,.016,.014),smoothstep(1.02,1.30,k+(g-.5)*.2));}`;
   function mtMat(n, h, U, o = {}) {
-    const m = new X({ map: mtTex(n + "_r"), bumpMap: mtTex(n + "_r"), bumpScale: o.bp ?? .8, roughness: o.r ?? .34, envMap: arCupEnv(), envMapIntensity: .38, defines: { CCS_NOWET: "" } }), c = mtTex(n + "_c"), H1 = { value: h };
+    const m = new X({ map: mtTex(n + "_r"), bumpMap: mtTex(n + "_r"), bumpScale: o.bp ?? .8, roughness: o.r ?? .34, envMap: arCupEnv(), envMapIntensity: .38, defines: { CCS_NOWET: "" } }), c = mtTex(n + "_c"), H1 = { value: h }, IN = { value: /^zu/.test(n) ? 2 : /^(chick|skin)/.test(n) ? 1 : 0 };
+    if (U.cut) { m.side = Ke; m.shadowSide = 1; } m.userData.mt = n;
     m.onBeforeCompile = (s) => {
-      Object.assign(s.uniforms, { uCk: { value: c }, uTp: U.t, uBt: U.b, uHh: H1 }); s.vertexShader = s.vertexShader.replace("#include <common>", "#include <common>\nvarying vec2 vMy;uniform float uHh;").replace("#include <begin_vertex>", "#include <begin_vertex>\nvMy=vec2(position.y/uHh,normal.y);");
-      s.fragmentShader = s.fragmentShader.replace("#include <common>", "#include <common>\nvarying vec2 vMy;uniform float uTp,uBt;uniform sampler2D uCk;float gMk;").replace("#include <map_fragment>", `#include <map_fragment>
-        {float sy=clamp(vMy.x,0.,1.),sd=1.-smoothstep(.35,.80,abs(vMy.y)),k=mix(vMy.y>0.?uTp:uBt,max(uBt*(1.12-sy*.75),uTp*(.37+sy*.75)),sd);vec3 ck=texture2D(uCk,vMapUv).rgb,rw=pow(diffuseColor.rgb,vec3(1.10,1.14,1.14));
-        float lu=dot(rw,vec3(.35,.5,.15))+.05;vec3 gy=mix(rw,rw*.22+vec3(lu)*vec3(.66,.46,.33)+vec3(.05,.025,.01),smoothstep(0.,.42,k));float w=smoothstep(.16,.74,k+(lu-.45)*.12);diffuseColor.rgb=mix(gy,ck,w);diffuseColor.rgb*=1.-.86*smoothstep(.92,1.35,k);gMk=k;}`).replace("#include <roughnessmap_fragment>", "#include <roughnessmap_fragment>\nroughnessFactor=mix(roughnessFactor,.30,smoothstep(.1,.5,gMk));roughnessFactor=mix(roughnessFactor,.8,smoothstep(.95,1.3,gMk));");
-    }; m.customProgramCacheKey = () => "mtk1"; return m;
+      Object.assign(s.uniforms, { uCk: { value: c }, uTp: U.t, uBt: U.b, uHh: H1, uCut: U.c, uCd: U.cd, uEm: U.e, uIn: IN }); s.vertexShader = s.vertexShader.replace("#include <common>", "#include <common>\nvarying vec2 vMy;varying vec3 vMp,vMc,vMn;uniform float uHh,uCd;").replace("#include <begin_vertex>", "#include <begin_vertex>\nvMy=vec2(position.y/uHh,normal.y);vMp=position;vMc=(inverse(modelMatrix)*vec4(cameraPosition,1.)).xyz;vMn=normalMatrix*vec3(uCd,0.,0.);");
+      s.fragmentShader = s.fragmentShader.replace("#include <common>", "#include <common>\nvarying vec2 vMy;varying vec3 vMp,vMc,vMn;uniform float uTp,uBt,uHh,uCut,uCd,uEm,uIn;uniform sampler2D uCk;float gMk,gCh,gEb;\n" + MT_GL).replace("#include <map_fragment>", `#include <map_fragment>
+        gMk=0.;gCh=0.;gEb=0.;
+        if(uCut<8.){float bz=abs(fract(vMp.z/.19+.5)-.5)*2.,by=abs(clamp(vMy.x,0.,1.)-.5)*2.;if(uCd*vMp.x-.055*(1.-sqrt(max(0.,1.-.92*bz*bz)))-.020*by*by-.012*mtN(vMp*30.)>uCut)discard;}
+        if(!gl_FrontFacing){vec3 rd=vMp-vMc;vec3 q=vMc+rd*((uCut*uCd-vMc.x)/(abs(rd.x)<1e-4?1e-4:rd.x));float y=clamp(q.y/uHh,0.,1.),b=uBt*(1.-smoothstep(0.,.10+.62*min(uBt,1.2),y)),t=uTp*(1.-smoothstep(0.,.10+.62*min(uTp,1.2),1.-y));diffuseColor.rgb=mtIn(max(max(b,t),.62*min(uBt,uTp)+.16*(uBt+uTp)),q);gMk=.35;}
+        else{float sy=clamp(vMy.x,0.,1.),sd=1.-smoothstep(.35,.80,abs(vMy.y)),kw=max(uBt*(1.12-sy*.75),uTp*(.37+sy*.75)),k=mix(vMy.y>0.?uTp:uBt,kw+(max(uBt,uTp)*.97-kw)*smoothstep(.80,1.40,max(uBt,uTp)),sd);vec3 ck=texture2D(uCk,vMapUv).rgb,rw=pow(diffuseColor.rgb,vec3(1.10,1.14,1.14));
+        float n1=mtN(vMp*8.),n2=mtN(vMp*23.+3.),n3=mtN(vMp*61.),lu=dot(rw,vec3(.35,.5,.15))+.05,mk=1.-smoothstep(.045,.16,dot(ck,vec3(.35,.5,.15)));
+        // แรร์: ผิวตึงสีน้ำตาลอมชมพู เริ่มเห็นรอยตะแกรงจาง ๆ
+        vec3 se=mix(rw,rw*.34+vec3(lu)*(uIn>.5?vec3(.98,.80,.60):vec3(.56,.30,.185))+vec3(.045,.016,.006),smoothstep(.04,.36,k+(n1-.5)*.14));se*=1.-.62*mk*smoothstep(.22,.46,k);
+        // มีเดียม: เหลืองทองขึ้นเป็นหย่อม รอยตะแกรงชัด · เวลดัน: น้ำตาลเข้มทั้งชิ้น
+        float w=smoothstep(.38,.66,k+(lu-.40)*.10+(n1*.6+n2*.4-.5)*.26);vec3 gd=ck*(uIn>.5?1.08:1.16)+vec3(.022,.010,.002);gd=mix(gd,ck*(uIn>.5?vec3(.62,.44,.30):vec3(.50,.37,.29))*(.72+.56*n2)+vec3(.006,.002,0.),smoothstep(.70,.94,k+(n1-.5)*.12));
+        vec3 cl=mix(se,gd,w);
+        // เกรียม: ดำลามเป็นหย่อมจากรอยตะแกรง → ไหม้: ถ่านแตกลายงา ขอบรอยแตกเป็นขี้เถ้า ข้างในยังแดงคุ
+        gCh=smoothstep(.0,.20,k-1.15+(n1*.60+n2*.40-.40)*.80+mk*.20);float cr=pow(1.-abs(mtN(vMp*10.+n2*.8)-.5)*2.,20.)+.35*pow(1.-abs(mtN(vMp*24.+7.)-.5)*2.,18.),bu=smoothstep(1.25,1.5,k);
+        vec3 cb=mix(vec3(.0105,.0092,.0088),vec3(.034,.030,.028),n3)+vec3(.23,.215,.20)*smoothstep(.44,.78,n2*.65+n3*.35)*bu*.60*max(0.,vMy.y*.5+.5);cb=mix(cb,vec3(.0035),min(1.,cr)*.85);gEb=min(1.,cr)*bu*gCh;cl=mix(cl,cb,gCh);diffuseColor.rgb=cl;gMk=k;}`).replace("#include <roughnessmap_fragment>", "#include <roughnessmap_fragment>\nroughnessFactor=mix(roughnessFactor,.27,smoothstep(.1,.5,gMk));roughnessFactor=mix(roughnessFactor,.46,smoothstep(.85,1.1,gMk));roughnessFactor=mix(roughnessFactor,.96,gCh);if(!gl_FrontFacing)roughnessFactor=.42;").replace("#include <normal_fragment_maps>", "#include <normal_fragment_maps>\nif(!gl_FrontFacing)normal=normalize(vMn);").replace("#include <emissivemap_fragment>", "#include <emissivemap_fragment>\ntotalEmissiveRadiance+=vec3(1.25,.17,.015)*gEb*uEm*(.25+.75*mtN(vMp*6.+2.));");
+    }; m.customProgramCacheKey = () => "mtk401"; return m;
   }
-  const mtU = (t = 0, b = 0) => ({ t: { value: t }, b: { value: b } });
+  const mtU = (t = 0, b = 0) => ({ t: { value: t }, b: { value: b }, c: { value: 9 }, cd: { value: 1 }, e: { value: 0 } });
   const MTK_R = {"kobe": "443f3a363432302f2f2f303235373a3e404446484a4b4d4e5053565a6067717c8892989996918b85807a75706c686562605e5d5d5d5d5e5f616264656869665e5449413c383736353637393c40464c5562768da0a7a49c938980766c6259524b", "mats": "443e393532302f2e2e2e2e2f31333537393c3e4144484d52585c61666b6f72747676767573716f6d6d6c6c6a69676564626160605f5e5f5f6060606060606265696b69645e595654535355595e646b74808f9ea8aaa59c92887f756c635a524a", "omi": "5248403a3a3d43494f565b5e5e5f6060605f5e5f60606061626262615e5c5c5c5e616467696a6b6b69686767676664615e5b58544f4b48464441403e3e3f4041424345484c5053565a5f64686d71767a7d7e7f807f7d7c7a7875726e6a655f59", "omj": "605c5a585755514d48444240403e3e3d3e3f4145494d5154585c61666a6d707376777776767676757574716e6a67625e595553514e4b4744424241414141424345484b4e5153565b5f6366686c6f727372727272706f6d6d6c6c6a6765646362", "kago": "5f5f606162626264676b70777f8989898a7e746b645e5a565453535354565a5e646c747f8c9ca2958980786e665f595552504e4c4a4a4a4c4e51565c636c76838a7f766f69645f5c5a5a5a5b5d60656b7279828e9baba294898079716b666360"}, MTK_D = { omj: [.314, .317] };   // ขอบชิ้นเนื้อ 96 ทิศ วัดจากภาพไอคอนของพี่ปั๊ม
   const mtPol = (k, a) => { const R9 = (MTK.r ??= {})[k] ??= MTK_R[k].match(/../g).map((e) => parseInt(e, 16) / 250 + .6), q = ((a / 6.283185) % 1 + 1) % 1 * 96, i = Math.floor(q), f = q - i; return R9[i % 96] * (1 - f) + R9[(i + 1) % 96] * f; };
   // ชิ้นเนื้อตัดขวาง: หน้าบน/ล่างใช้ลายหินอ่อน ด้านข้างใช้ลายชั้นเนื้อ (ภาพเดียวกันแบ่งส่วน)
@@ -62,7 +86,7 @@
   }
   const MTK_F = '"Yu Mincho","Hiragino Mincho ProN","Noto Serif JP","Noto Serif CJK JP","MS PMincho",serif';
   // ชุดสำหรับย่าง: ทุกชิ้นพลิกพร้อมกัน ความสุกอยู่ที่ U
-  function mtCook(k) { const U = mtU(), g = new J(), d = MEAT[k], L = d.at.map(([x, w, ry], i) => { const p = new J(), f = new J(), q = mtPiece(k, i, U); p.position.set(x, 0, w); p.rotation.y = ry; const h = d.h * d.s; q.position.y = -h / 2; f.position.y = h / 2; f.add(q); p.add(f); g.add(p); return { p, f, y: h / 2 }; }); K.add(g); return { g, L, U, h: d.h * d.s }; }
+  function mtCook(k) { const U = mtU(), g = new J(), d = MEAT[k], L = d.at.map(([x, w, ry], i) => { const u = { t: U.t, b: U.b, e: U.e, c: { value: 9 }, cd: { value: 1 }, cut: 1 }, p = new J(), f = new J(), q = mtPiece(k, i, u), ms = [], ex = []; p.position.set(x, 0, w); p.rotation.y = ry; const h = d.h * d.s; q.position.y = -h / 2; f.position.y = h / 2; f.add(q); p.add(f); g.add(p); let x0 = 9, x1 = -9; q.traverse((e) => { if (!e.isMesh) return; if (!e.material.userData.mt) return void (e.material === MTK.m.tie && ex.push(e)); ms.push(e); e.geometry.computeBoundingBox(); x0 = Math.min(x0, e.geometry.boundingBox.min.x); x1 = Math.max(x1, e.geometry.boundingBox.max.x); }); return { p, f, q, y: h / 2, u, ms, ex, x0, x1 }; }); K.add(g); return { g, L, U, h: d.h * d.s }; }
 
   // ---------- กองไฟแคมป์ใหม่: หินแม่น้ำเปื้อนเขม่า ฟืนไหม้มีรอยแตกแดง กองถ่านคุ เปลวไฟมีมวลจริง ----------
   function cmFireG(cx, cz, g) {

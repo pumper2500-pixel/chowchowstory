@@ -12,6 +12,7 @@
   }
   function ccsArcStart(cfg) {
     if (ccsArc || (typeof ccsMini != "undefined" && ccsMini)) return null;
+    ts.clear(); On.x = On.y = 0;   // v401: ปุ่มเดินที่กดค้างมาก่อนเข้าฉาก ฉากกลืนจังหวะปล่อยปุ่มไป เกมเลยนึกว่ายังเดินอยู่ตลอด (น้องลุกยืนทั้งที่กำลังกิน และออกมาแล้วเดินเอง)
     qs?.(); { const r = Le[0]?.rig, o = r && B6.get(r); if (r && !j.sleeping) { r.restCmd343 = null; restEnd343(r); o && ((o.auto377 = 0), (o.nap345 = !1)); } }   // v377: ตื่นเต็มตาก่อนเริ่มทุกกิจกรรม
     const wrap = document.createElement("div");
     wrap.id = "miniGame"; wrap.className = "arc3d";
@@ -156,7 +157,7 @@
   }
   function ccsArcEnd(quit) {
     const A = ccsArc;
-    if (!A) return;
+    if (!A || quit && !A.done && A.cfg.hold?.(A)) return;   // v401: ฉากที่ยังออกไม่ได้ (น้องกำลังกิน) จำไว้แล้วออกให้เองตอนจบ
     ccsArc = null; for (let i = 0; i < 17; i++) a6[i] = !0;   // v380: ปุ่มจอยที่ยังกดค้างตอนกดออก ไม่นับเป็นกดใหม่ในเมือง (เดิมกด Ⓐ "ออก" แล้วเมนูแคมป์ไฟเด้งซ้ำ)
     removeEventListener("keydown", A.onK, !0); removeEventListener("keyup", A.onK, !0);
     A.wrap.remove(); document.body.classList.remove("minigame");
@@ -169,7 +170,7 @@
       for (const c of o.children) drop(c);
     };
     drop(A.scene);
-    quit && !A.done && De("ออกจากเกมแล้ว", 1500);
+    quit && !A.done && De(A.byeT ?? "ออกจากเกมแล้ว", A.byeT ? 2200 : 1500);
   }
   function ccsArcLights(scene, sky, ground, hemi, dir, dirPos) {
     scene.add(new Tc(sky, ground, hemi));

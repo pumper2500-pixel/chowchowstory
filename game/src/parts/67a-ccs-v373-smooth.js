@@ -1,6 +1,6 @@
   // ===== v373: ฉากบริการนิ่งและลื่น =====
   // ท่าของน้องระหว่างฉาก: คืนชื่อท่าที่ฉากต้องการ หรือ null = เล่นตามปกติ (นิสัยอยู่เฉยทำงานได้)
-  function ccsScenePose() { if (SV.on) return "none"; if (ccsExam?.vet) return "none"; if (ccsBath?.spa) return ccsBath.pose ?? "none"; return null; }
+  function ccsScenePose() { if (SV.on) return "none"; if (ccsExam?.vet) return "none"; if (ccsBath?.spa) return ccsBath.pose ?? "none"; if (ccsArc?.sp) return ccsArc.sp; return null; }
   // น้องยืนบนโต๊ะหรือในอ่าง: ความสูงมาจากฉาก ไม่ใช่การกระโดด (เดิมแรงโน้มถ่วงดึงลงแล้วฉากดึงกลับ ตัวเลยสั่นทุกเฟรม)
   const ccsOnStage = () => !!(ccsExam || ccsBath);
   // ภาพไม่ค้างรอการ์ดจอ: ระหว่างวาดเมือง ของที่ shader ยังไม่เสร็จจะโผล่เมื่อพร้อม (ตัวจัดการอยู่ใน renderBufferDirect ส่วน 00) · slot = ชุดไฟของกล้อง (0 เมือง · 3 กล้องหน้าน้อง)

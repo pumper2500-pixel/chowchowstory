@@ -1930,6 +1930,7 @@ varying float vJz, vJx;
     }
     (z.potty ?? 0) >= 100 &&
       !Se &&
+      !ccsArc &&   // v401: อั้นไว้ก่อนระหว่างฉากกิจกรรม เช่นกำลังกินเนื้อย่าง จบฉากแล้วค่อยไป
       !ho &&
       !j.sleeping &&
       (ccsSandNear(e.pos) && (ccsBoxSave().n[ccsSandNear(e.pos).def.id] ?? 0) < CCS_SAND_MAX ? ccsBoxUse(ccsSandNear(e.pos)) : M4(e, 1),

@@ -1278,7 +1278,7 @@
         ? (n = ui(t, 0.36))
         : BRD[e === "poodle" ? e : t]
           ? ((n = brdRig(e === "poodle" ? e : t)), n.root.scale.multiplyScalar(0.36 / Math.max(.6, n.height)), (n.height *= 0.36 / Math.max(.6, n.height)))
-          : e === "beast" && Kg(t) && ((n = Kr(t)), n.root.scale.multiplyScalar(0.36));
+          : null;
     } catch {
       n = null;
     }

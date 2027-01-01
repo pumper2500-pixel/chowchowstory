@@ -2456,36 +2456,13 @@
     for (let q = 0; q < 22; q++) { let a = (q / 22) * Math.PI * 2, k2 = new R(new we(0.018, 8, 6), crust); k2.scale.set(1, 0.7, 1.2); k2.position.set(Math.cos(a) * 0.15, 0.07, Math.sin(a) * 0.15); o.add(k2); }
     return o;
   }
-  // ของกินที่เก็บได้ในฉาก → โมเดลจริงในเกม (ไม่มีก็ปั้นใหม่)
-  var CCS_PICKREAL = { "ปลาย่าง": () => ccsFishModel("mackerel"), "น่องไก่": () => ccsM("leg_0"), "สเต๊กติดกระดูก": () => ccsM("deli_35"), "ไส้กรอก": () => ccsM("sasuage_003"), "ปลาแซลมอนย่าง": ccsSalmonModel, "ไข่ต้ม": () => ccsM("egg_001"), "ข้าวไข่": () => ccsM("dk_bento"), "ฟักทองนึ่ง": () => ccsM("Pumpkin_Quarter"), "แอปเปิ้ล": () => ccsM("dk_apple"), "แตงโม": () => ccsM("watermelon_003"), "ช็อกโกแลต": () => ccsM("bar_001") },
-    ccsPickSz = {},
-    ccsPickT = 0;
-  function ccsPickModel(t) {
-    let f = CCS_PICKREAL[t.name];
-    if (!f) return null;
-    let o = null;
-    try { o = f(); } catch (e) {}
-    if (!o) return null;
-    let sz = (ccsPickSz[t.name] ??= (() => { let q = t.ccsMake0 ? t.ccsMake0() : null; if (!q) return 0.35; q.updateMatrixWorld(!0); let s2 = new mt().setFromObject(q).getSize(new H()); return Math.max(s2.x, s2.y, s2.z) || 0.35; })());
-    o.updateMatrixWorld(!0);
-    let bb = new mt().setFromObject(o), s3 = bb.getSize(new H()), c = bb.getCenter(new H()), k = (sz * 1.15) / Math.max(s3.x, s3.y, s3.z, 1e-3), g = new J();
-    (o.position.sub(new H(c.x, bb.min.y, c.z)), g.add(o), (o.parent.scale.setScalar(k)));
-    let w = new J();
-    return (w.add(g), (w.userData.real = 1), w);
-  }
-  function ccsPickTick(e) {   // เปลี่ยนโมเดลของกินในฉากเป็นของจริงเมื่อโหลดโมเดลเสร็จ
-    if ((ccsPickT -= e) > 0 || typeof z4 == "undefined" || typeof pi == "undefined") return;
+  var ccsPickT = 0;
+  function ccsPickTick(e) {
+    if ((ccsPickT -= e) > 0) return;
     ccsPickT = 2;
     // v203: หมาตัวอื่น (เพื่อน/หมาในเมือง/ในร้าน) วาดหลังเงาเอ็กซเรย์ของน้อง → ยืนบังกันแล้วไม่ขึ้นเงาสีส้มซ้อนทับตัวเพื่อน
     for (let L of [typeof Pr != "undefined" ? Pr : [], typeof El != "undefined" ? El : [], typeof wT != "undefined" ? wT : []])
       for (let q of L) q.rig?.root && !q.rig.ro3 && ((q.rig.ro3 = 1), q.rig.root.traverse((m) => m.isMesh && (m.renderOrder = 3)));
-    for (let t of pi) if (!t.ccsMake0) ((t.ccsMake0 = t.make), (t.make = () => ccsPickModel(t) ?? t.ccsMake0()));
-    for (let b of z4) {
-      if (b.kind !== "food" || b.sp.userData.real) continue;
-      let n = ccsPickModel(pi[b.food]);
-      if (!n) continue;
-      (n.scale.setScalar(1.5), n.position.copy(b.sp.position), (n.rotation.y = b.sp.rotation.y), (n.visible = b.sp.visible), K.remove(b.sp), K.add(n), (b.sp = n));
-    }
   }
   // คืนฟังก์ชันสร้างโมเดลอาหารจริงของเมนูนี้ (ไม่มี → null)
   function ccsFoodFn(k) {

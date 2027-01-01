@@ -61,7 +61,7 @@
   function mkMenu() {
     for (const k of MK.K) { CCS_BZ_MK["meat:" + k] ??= () => { const g = mtPack(k, MK.U0, 0); return g; }; } for (const k of MK.K) BZ9_TILT["meat:" + k] = [.42, -.35];
     ccsBzNext = {}; const pic = (k) => MT_PIC[k] ? `<img class="shoppic" src="${ccsUiPic(MT_PIC[k])}" alt="">` : ccsThumb("meat:" + k, () => { const g = new J(), o = mtPack(k, MK.U0, 0); o.rotation.x = .62; o.rotation.y = 0; g.add(o); return g; });
-    Gi("🥩 ตู้เนื้อสดญี่ปุ่น", '<p class="note">💰 ' + z.money + " · กดซื้อแล้วไปย่างที่กองไฟทันที น้องกินเองจนหมด</p>" + ["yaki", "drum", "kobe", "mats", "omi", "kago"].map((k) => { const d = MEAT[k]; return `<div class="row" data-dk="meat:${k}"><span class="ic">${pic(k)}</span><div><b>${d.n} (สด)</b><small>${d.p} 💰 · +${d.fd}🍖 · ${d.t}</small></div><button data-mt="${k}" ${z.money < d.p ? "disabled" : ""}>หยอดเหรียญ</button></div>`; }).join(""));
+    Gi("🥩 ตู้เนื้อสดญี่ปุ่น", '<p class="note">💰 ' + z.money + " · กดซื้อแล้วไปย่างที่กองไฟทันที ย่างให้ตรงระดับที่น้องอยากกิน ระวังไหม้ ไหม้แล้วน้องไม่กิน</p>" + ["yaki", "drum", "kobe", "mats", "omi", "kago"].map((k) => { const d = MEAT[k]; return `<div class="row" data-dk="meat:${k}"><span class="ic">${pic(k)}</span><div><b>${d.n} (สด)${z.bbqBest?.[k] ? " " + "⭐".repeat(z.bbqBest[k]) : ""}</b><small>${d.p} 💰 · +${d.fd}🍖 · ${d.t}</small></div><button data-mt="${k}" ${z.money < d.p ? "disabled" : ""}>หยอดเหรียญ</button></div>`; }).join(""));
     Ea.querySelectorAll("[data-mt]").forEach((b) => (b.onclick = () => mkBuy(b.dataset.mt)));
   }
   const MT_PIC = { yaki: "meat_yaki", drum: "meat_drum", kobe: "meat_kobe", mats: "meat_mats", omi: "meat_omi", kago: "meat_kago" };   // ไอคอนที่พี่ปั๊มออกแบบ

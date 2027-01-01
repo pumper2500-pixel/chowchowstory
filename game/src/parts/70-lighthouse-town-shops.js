@@ -1617,35 +1617,6 @@
         ],
       },
       {
-        key: "a7",
-        anim: "pinguin",
-        h: 0.75,
-        name: "ปิงปอง",
-        kind: "เพนกวิน",
-        home: [6, 64],
-        speed: 1.2,
-        roam: 4,
-        lines: [
-          "ร้อนจัง ขอไปแช่น้ำก่อน 🐧",
-          "ปิงปองมากับเรือเมื่อวาน",
-          "ปลาสดอยู่ท่าเรือนะ",
-        ],
-      },
-      {
-        key: "a8",
-        anim: "pinguin",
-        h: 0.65,
-        name: "ปิงปิง",
-        kind: "เพนกวิน",
-        home: [-6, 63],
-        speed: 1.2,
-        roam: 4,
-        lines: [
-          "🐧💙",
-          "เดินเตาะแตะแต่ไม่ช้านะ!",
-        ],
-      },
-      {
         key: "a9",
         anim: "deer",
         h: 1.5,
@@ -1657,20 +1628,6 @@
         lines: [
           "ชู่… อย่าส่งเสียงดัง ป่าเงียบดีนะ",
           "ใบไม้ตรงนี้อร่อย 🌿",
-        ],
-      },
-      {
-        key: "a10",
-        anim: "horse",
-        h: 1.9,
-        name: "เจ้าโพนี่",
-        kind: "ม้า",
-        home: [-30, 48],
-        speed: 1.8,
-        roam: 8,
-        lines: [
-          "ฮี้~ หญ้าแถวบ่อนี่หวานดี",
-          "อยากขี่หลังเล่นไหม? ล้อเล่น 🐴",
         ],
       },
       {
@@ -1745,55 +1702,20 @@
           "อย่าเหยียบหนูนะ",
         ],
       },
-      {
-        key: "b6",
-        beast: "redpanda",
-        name: "ส้มจี๊ด",
-        kind: "แพนด้าแดง",
-        home: [-50, 54],
-        speed: 1.4,
-        roam: 6,
-        lines: [
-          "ชอบปีนต้นไม้ที่สุด 🌳",
-          "หางฟูไหมล่ะ",
-          "กินหน่อไม้อร่อย",
-        ],
-      },
-      {
-        key: "b7",
-        beast: "redpanda",
-        name: "ส้มโอ้",
-        kind: "แพนด้าแดง",
-        home: [12, 36],
-        speed: 1.4,
-        roam: 6,
-        lines: [
-          "งีบใต้ต้นไม้ดีที่สุด 💤",
-          "เดินช้า ๆ ไม่ต้องรีบ",
-        ],
-      },
     ],
-    El = [];
+    El = [];   // v401: เอาเพนกวิน 2 ตัว ม้า 1 ตัว แพนด้าแดง 2 ตัวที่เดินในเมืองออก (เหลือหมา แมว กวางน้อยในป่า)
   var UA = (i) => new X({ color: i, roughness: 0.6 });
   async function VA() {
     (await D4,
-      await Promise.all([
-        mp(Zt("chow"), 1.15),
-        Ny((i) => Zt("b_" + i)),
-      ])); // v134: ลบสวนสัตว์ (ฟาร์มสัตว์น่ารัก) และม้า/ม้าลาย/ยีราฟ/ลามะออกแล้ว · พื้นที่รอบ Hi เว้นว่างไว้ทำอย่างอื่น
+      await mp(Zt("chow"), 1.15)); // v134: ลบสวนสัตว์ (ฟาร์มสัตว์น่ารัก) และม้า/ม้าลาย/ยีราฟ/ลามะออกแล้ว · พื้นที่รอบ Hi เว้นว่างไว้ทำอย่างอื่น
     for (let i of NA) {
       const bk = i.real ? i.real.slice(4) : i.beast ?? i.key, nb9 = BRD[bk] ? bk : null;   // v386: พันธุ์ที่ปั้นใหม่
-      let e = !nb9 && (i.anim === "horse" || i.beast === "horse") && Xg("horse2");
-      if (!nb9 && !e && (i.beast ? !Kg(i.beast) : i.anim ? !Xg(i.anim) : !Fc(i.key))) continue;
+      if (!nb9 && (i.beast || (i.anim ? !Xg(i.anim) : !Fc(i.key)))) continue;
       let t = nb9
         ? brdRig(nb9)
-        : e
-        ? Yg("horse2", i.beast ? 2 : 1.85)
-        : i.beast
-          ? Kr(i.beast)
-          : i.anim
-            ? Yg(i.anim, i.h ?? 0.8)
-            : ui("orange", 0.8, i.key, i.tint);
+        : i.anim
+          ? Yg(i.anim, i.h ?? 0.8)
+          : ui("orange", 0.8, i.key, i.tint);
       (ccsLifeOn(t), K.add(t.root));
       let n = new H(i.home[0], 0, i.home[1]);
       po(n) && (n.z += n.z < 0 ? -7 : 7);
@@ -1848,18 +1770,7 @@
           name: EE(),
         });
       }
-    for (let i = 0; i < 44; i++) T6(i < 34 ? "food" : "bone");
-    for (let [i, e] of [
-      [-33, -Mt - 0.2],
-      [12, -Mt - 0.2],
-      [44, Mt + 1.2],
-      [-43, 31],
-      [37.2, -27.5],
-      [-2, 30],
-      [5, 54],
-      [54.5, -14],
-    ])
-      T6("bowl", new H(i, 0, e));
+    for (let i = 0; i < 10; i++) ccsBoneSpawn();   // v401: ของที่เกิดเองตามพื้นในเมืองเหลือแค่กระดูก 10 ชิ้น (ของกิน 34 ชิ้นกับขวดน้ำ 8 จุดเอาออกแล้ว ซื้อกินหรือหยิบจากเป้แทน)
   }
   function P0() {
     for (let i = 0; i < 40; i++) {
@@ -1870,12 +1781,10 @@
     }
     return new H(0, 0, 2);
   }
-  function T6(i, e) {
-    let t = i === "food" ? iM() : void 0,
-      n = i === "food" ? pi[t].make() : i === "bone" ? eM() : i === "poop" ? l3() : tM();
-    (n.scale.setScalar(i === "bowl" ? 1.15 : 1.5), K.add(n));
-    let s = e ?? P0();
-    z4.push({ sp: n, shadow: zA(i === "bowl" ? 0.5 : 0.4), pos: s, kind: i, food: t, alive: !0, respawn: 0 });
+  function ccsBoneSpawn() {
+    let n = eM();
+    (n.scale.setScalar(1.5), K.add(n));
+    z4.push({ sp: n, shadow: zA(0.4), pos: P0(), alive: !0, respawn: 0 });
   }
   var CCS_SEA_Z = 22.6;   // v202: เดินลงทะเลได้ไกลสุดเท่าปลายสะพาน (เดิม 5.2)
   function vr(i, e) {
@@ -2723,7 +2632,7 @@
       (nl.ship.rotation.z = Math.sin(t * 0.6) * 0.02),
       Le[0] && ccsSunFollow(Le[0].pos),
       G4(j.time % 1),
-      Se && ((x0.intensity = Math.max(x0.intensity, 1.45)), x0.color.setHex(14478591), x0.groundColor.setHex(8034908), (ii.intensity = Se.id === "home" ? 0 : Math.max(ii.intensity, 0.9))));   // v369: ในบ้านปิดแดด (หลังคาไม้มีร่อง แดดลอดเป็นแถบวิ่งบนพื้นตามเวลาและตามตัวน้อง)
+      Se && ((x0.intensity = Math.max(x0.intensity, 1.45)), x0.color.setHex(14478591), x0.groundColor.setHex(8034908), (ii.intensity = Se.id === "home" ? 0 : Math.max(ii.intensity, 0.9)), Se.id === "clinic" && ((x0.intensity = CLN9.h), (ii.intensity = CLN9.s))));   // v369: ในบ้านปิดแดด (หลังคาไม้มีร่อง แดดลอดเป็นแถบวิ่งบนพื้นตามเวลาและตามตัวน้อง)
     let n = Le[0];
     if (n) {
       restTick343(n,e);
@@ -2932,9 +2841,9 @@
             M = z.potty ?? 0,
             T =
               _ < 20
-                ? "💧 น้องกระหายน้ำ! ไปดื่มที่ชามน้ำ บ่อน้ำ หรือซื้อน้ำที่ Petshop"
+                ? "💧 น้องกระหายน้ำ! ไปดื่มที่บ่อน้ำพุ ชามน้ำในบ้าน หรือซื้อจากตู้กดน้ำ"
                 : v < 20
-                  ? "🍖 น้องหิวแล้ว! เก็บอาหาร ซื้อที่ Petshop หรือไก่ย่างป้าแจ๋ว"
+                  ? "🍖 น้องหิวแล้ว! หยิบของกินในเป้ กินข้าวที่ชามในบ้าน หรือซื้อที่ร้านถูกจังกับไก่ย่างป้าอู้ด"
                   : S < 15
                     ? "😪 น้องง่วงมาก กลับบ้านไปนอนที่เบาะก่อนนะ"
                     : M > 75
@@ -2986,14 +2895,11 @@
       }
       for (let b of z4) {
         if (!b.alive) {
-          ((b.respawn -= e),
-            b.respawn <= 0 &&
-              ((b.alive = !0), (b.sp.visible = b.shadow.visible = !0), b.kind !== "bowl" && b.pos.copy(P0())));
+          ((b.respawn -= e), b.respawn <= 0 && ((b.alive = !0), (b.sp.visible = b.shadow.visible = !0), b.pos.copy(P0())));
           continue;
         }
-        let w = b.kind === "food" || b.kind === "bone";
-        (b.sp.position.set(b.pos.x, w ? 0.12 + Math.abs(Math.sin(i / 500 + b.pos.x)) * 0.12 : 0.02, b.pos.z),
-          w && (b.sp.rotation.y = i / 1400 + b.pos.z),
+        (b.sp.position.set(b.pos.x, 0.12 + Math.abs(Math.sin(i / 500 + b.pos.x)) * 0.12, b.pos.z),
+          (b.sp.rotation.y = i / 1400 + b.pos.z),
           b.shadow.position.set(b.pos.x, 0.06, b.pos.z),
           j.started && b.pos.distanceTo(n.pos) < 1.2 && bk(b));
       }
@@ -3001,8 +2907,7 @@
       for (let b of gl) b.c.update(e);
       for (let b of El) {
         b.petT > 0 && (b.petT -= e);
-        if(!Se&&b.def.beast!=="redpanda"&&
-          !["a7","a8","a9","a10"].includes(b.def.key)){
+        if(!Se&&b.def.key!=="a9"){
           ccsRoamDog(b,n,e);
           continue;
         }
@@ -3108,7 +3013,7 @@
       let s = Math.min(0.1, e);
       (ccsSafe(lC, s, Le[0]), ccsSafe(pC, s, Le[0]), ccsSafe(Q4, s, Le[0]), ccsSafe(sT, s, Le[0]), ccsSafe(FC, s, Le[0]), ccsSafe(oC, s), j.started && ccsSafe(p0, !1));
     }
-    (ccsSafe(nk, Math.min(0.1, e)), cityDraw(), ccsSnapTick(Math.min(0.1, e)), ccsSnapAfterRender(), ccsSoftOn(3), ccsSafe(ccsFaceRT), ccsSoftOff(), ccsFirstFrameRendered(), requestAnimationFrame(U4));
+    (ccsSafe(nk, Math.min(0.1, e)), ccsSafe(ccsCine), cityDraw(), ccsSnapTick(Math.min(0.1, e)), ccsSnapAfterRender(), ccsSoftOn(3), ccsSafe(ccsFaceRT), ccsSoftOff(), ccsFirstFrameRendered(), requestAnimationFrame(U4));
   }
   // Cull complete rigs for this camera only. Restore before portraits and snapshots.
   const cityFrustum=new sr(),cityVP=new Oe(),cityBounds=new Sn(),cityHidden=[];
