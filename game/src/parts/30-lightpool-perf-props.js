@@ -238,7 +238,7 @@
       r = [],
       a = (f) => {
         ((f.cx = -150 + Math.random() * 300),
-          (f.cz = n + 40 + Math.random() * 45),
+          (f.cz = n + 55 + Math.random() * 32),
           (f.rx = 18 + Math.random() * 22),
           (f.rz = 8 + Math.random() * 12),
           (f.ang = Math.random() * 6.28),
@@ -300,7 +300,8 @@
           if (m.life <= 0) {
             if (((m.wait -= f), m.wait > 0)) continue;
             let w = d.z > n - 25 ? d.x + (Math.random() - 0.5) * 40 : -140 + Math.random() * 280;
-            (m.home.set(w, 0, n + 5 + Math.random() * 10),
+            (m.side402=w < -1 ? -1 : 1,
+              m.home.set(m.side402<0?Math.min(-9,w):Math.max(7,w), 0, n + 5 + Math.random() * 10),
               E.copy(m.home),
               (m.yaw = Math.random() < 0.5 ? Math.PI / 2 : -Math.PI / 2),
               (m.yaw += (Math.random() - 0.5) * 0.8),
@@ -323,7 +324,12 @@
             m.yaw += b * Math.min(1, f * 1.2);
           }
           ((E.x += Math.sin(m.yaw) * m.spd * f), (E.z += Math.cos(m.yaw) * m.spd * f), (E.z = Math.max(n + 3.2, E.z)));
-          if(pierClear(E,.32))m.yaw+=Math.PI;
+          // Turn before the pier wings; never bounce between two neighbouring piles.
+          const edge=m.side402<0?-6:4;
+          if((E.x-edge)*m.side402<2.3){
+            m.yaw+=ccsWrapA(m.side402*Math.PI/2-m.yaw)*Math.min(1,f*3);
+            E.x=edge+m.side402*Math.max(.01,(E.x-edge)*m.side402);
+          }
           let x = Math.max(Lc(E.z) + 0.2, t - 0.42) + Math.sin(p * 0.002 + m.home.x) * 0.03;
           ((E.y = x - (1 - y) * 1.2),
             m.a.root.scale.setScalar(Math.max(0.05, g * (0.4 + 0.6 * y))),
@@ -339,7 +345,7 @@
             let y = Math.min(n + 16, Math.max(n + 2.5, d.z + 4 + Math.random() * 10)),
               x = d.x + (Math.random() - 0.5) * 18 + E * 1.2,
               b = ((Math.random() < 0.5 ? 1 : -1) * Math.PI) / 2 + (Math.random() - 0.5) * 0.9;
-            if(Math.abs(x)<8.3)continue;
+            if(Math.abs(x)<9)continue;
             (g.from.set(x, t - 0.25, y + E * 0.6),
               g.dir.set(Math.sin(b), 0, Math.cos(b)),
               (g.dist = 1.8 + Math.random() * 1.6),

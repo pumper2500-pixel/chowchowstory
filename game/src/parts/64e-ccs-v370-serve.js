@@ -23,7 +23,7 @@
     if (b.mart) { const C = b.mart.L[0]; C.x = NWM.x + .02; C.z = Jr.counter.z + .80; C.yaw = Math.PI; const p9 = b.mart.a.group.localToWorld(new H(C.x, C.y, C.z)), r9 = b.rig.root; r9.parent && r9.parent !== K && r9.parent.worldToLocal(p9); r9.position.copy(p9); r9.rotation.set(0, Math.PI, 0); b.rig.root.updateWorldMatrix(!0, !1); }   // v382: แคชเชียร์ไปยืนหน้าไมโครเวฟก่อนตัดภาพ
     bkDoorSnap(b.rig); const kind = svKind(b), M1 = SV_MAKE[kind], how = typeof ccsBuyHow != "undefined" ? ccsBuyHow : null, rp = b.rig.root.getWorldPosition(new H()), yw = kind === "bakery" ? BKY.C?.y0 ?? b.s?.yaw ?? 0 : (() => { const q = b.rig.root.getWorldQuaternion(new At()); return b.s?.yaw ?? 2 * Math.atan2(q.y, q.w); })(); if (kind === "bakery" && !BKY.C || kind === "ramen" && !RMN.w?.C || kind === "sea" && !SFB.C) return !1;
     if (b.s?.at && kind === "chicken") rp.set(b.s.at.x, rp.y, b.s.at.z); if (kind === "coco" && COCO.h0) b.rig.root.parent.localToWorld(rp.copy(COCO.h0)); if (kind === "grill" && GRL.h0) b.rig.root.parent.localToWorld(rp.copy(GRL.h0));   /* v401: จุดยืนตั้งต้นจริง (มือเอื้อมไกลทำให้ตัวเลื่อนอยู่) */ if (kind === "ramen") { rp.set(RMN.at.x, RMN.at.y, RMN.at.z); } if (kind === "cafe") rp.set(cfX(.2), CAF.PY, cfZ(CAF.w.cz - .92)); if (kind === "bakery" && b.s) rp.set(b.s.at.x, rp.y, b.s.at.z); const g = SV.g ??= new J(); K.add(g); g.position.copy(rp); g.rotation.set(0, yw, 0); g.updateMatrixWorld(!0);
-    const S = SV.on = { p0: b.rig.root.position.clone(), r0: b.rig.root.rotation.y, y0: b.rig.yaw, e: b, kind, k, l, ex, how, i: -1, q: 0, t: 0, st: "make", rate: 1.18, g, yw, pos: d.pos.clone(), dir: d.dir, sv: null, a: { first: !0, id: /^st:/.test(k) ? (CCS_HARBOR_DRINK.find((x) => "st:" + x[1] === k) ?? [0])[0] : 0 } };
+    const S = SV.on = { p0: b.rig.root.position.clone(), r0: b.rig.root.rotation.y, y0: b.rig.yaw, e: b, kind, k, l, ex, how, i: -1, q: 0, t: 0, st: "make", rate: 1.18, g, yw, pos: d.pos.clone(), dir: d.dir, entryYaw: d.rig.yaw, player: d, sv: null, a: { first: !0, id: /^st:/.test(k) ? (CCS_HARBOR_DRINK.find((x) => "st:" + x[1] === k) ?? [0])[0] : 0 } };
     if (kind === "ramen") { const C = RMN.w.C, n = "st:" + 0, rk = RMN_K.find((x) => "st:" + x[0] === k)?.[7] ?? "chashu"; void n; S.sv = { i: C.i, q: C.q }; RMN.w.force = rmwMine(rk); } S.eat = (how ? how === "eat" : !0) && !ccsHold && !(typeof ccsJobHas == "function" && ccsJobHas()); svItem(S); ccsSafe(ckStart, S); try { ccsSfx("cine_ding", { v: .7 }) || ke("coin"); } catch {} setTimeout(() => ke("pop"), 170); svBars(1, l); d.vel?.set?.(0, 0, 0); return !0;
   }
   // โมเดลของที่สั่ง ขนาดจริงพอดีมือ
@@ -81,7 +81,7 @@
       const rd = !S.eat || S.q > 5 || (ccsPre?.k === S.k ? (S.ready ||= ccsPre.ok()) : !0); if (S.q > 2.0 && rd) { if (!S.eat) return svEnd(!1); S.st = "take"; S.q = 0; S.cut = !0; }
     }
     if (S.st === "take") { S.rc && ckEnd(S);   // ตัดภาพมาใกล้ปากน้อง: ของอยู่ในปากแล้วจริง (ชิ้นที่วัดพอดีปาก) กล้องจ่อที่ของ
-      if (!S.given) { S.given = 1; if (it1) it1.visible = !1; if (SV.tray) SV.tray.visible = !1; const H1 = S.how; SV.go = !0; try { const o = typeof ccsBuyHow != "undefined" ? ccsBuyHow : null; ccsBuyHow = H1; ccsDogItemBuy(S.k, S.l, S.ex); ccsBuyHow = o; } finally { SV.go = !1; } wkS("bite", .6); ccsDogSay?.("happy"); svSay("ขอบคุณค้าบ! 🐾"); if (!ccsHold) return svEnd(!1); }
+      if (!S.given) { S.given = 1; if (it1) it1.visible = !1; if (SV.tray) SV.tray.visible = !1; const H1 = S.how; SV.go = !0; try { const o = ccsBuyHow; try { ccsBuyHow = H1; ccsDogItemBuy(S.k, S.l, S.ex); } finally { ccsBuyHow = o; } } finally { SV.go = !1; } wkS("bite", .6); ccsDogSay?.("happy"); svSay("ขอบคุณค้าบ! 🐾"); if (!ccsHold) return svEnd(!1); }
       if (S.tk === undefined) {   // v384: ในร้านมีชั้นวางของ เลือกทิศที่กล้องไม่ชนชั้นวาง (เดิมหันหาแคชเชียร์อย่างเดียว ยืนหลังชั้นแล้วกล้องไปอยู่ในกล่องขนม)
         S.tk = fw; if (Se) { const hit = (x, z, r) => { const B = Se.bounds; if (B && (x < B.x0 + .1 || x > B.x1 - .1 || z < B.z0 + .1 || z > B.z1 - .1)) return 1; for (const q of Se.solids) if (Math.abs(x - q.x) < (q.hw ?? .3) + r && Math.abs(z - q.z) < (q.hd ?? .3) + r) return 1; return 0; }; let bs = 1e9; for (let i = 0; i < 16; i++) for (const sg of [1, -1]) { const y = fw + i * Math.PI / 8, sx = Math.sin(y), cz = Math.cos(y); let n = i ? .05 + .02 * Math.min(i, 16 - i) : 0; for (const u of [.35, .7, 1]) n += hit(d.pos.x + sx * (.62 + .84 * u) - cz * sg * .84 * u, d.pos.z + cz * (.62 + .84 * u) + sx * sg * .84 * u, u > .9 ? .22 : .12); n += hit(d.pos.x + sx * .62, d.pos.z + cz * .62, .1); if (n < bs) { bs = n; S.tk = y; S.sd = sg; } } }
       }
@@ -93,6 +93,21 @@
       if (S.q > 1.9) svEnd(!1);
     }
   }
+  function svRelease402(S) {
+    const d = Le[0];
+    if (S.kind !== "grill" || !d || d !== S.player) return;
+    const r = d.rig;
+    const yaw = Number.isFinite(S.entryYaw) ? S.entryYaw : (S.dir ?? 0);
+    d.dir = r.yaw = yaw;
+    r.root.rotation.y = yaw;
+    d.spd = 0;
+    d.vel?.set?.(0,0,0);
+    c0.set(0,0,0);
+    r.ccsBack = false;
+    r.ccsBkT = 0;
+    if (r.gait) Object.assign(r.gait, {amp:0,gal:0});
+    if (r.ccsA) Object.assign(r.ccsA, {yaw0:yaw,turn:0,brake:0,amp0:0,stB:0,stum:0,px:d.pos.x,pz:d.pos.z});
+  }
   function svEnd(bad) {
-    const S = SV.on; if (!S) return; S.rc && ckEnd(S); SV.on = null; S.over = 1; if (!S.given) { SV.go = !0; try { ccsDogItemBuy(S.k, S.l, S.ex); } finally { SV.go = !1; } } void bad; if (S.item) K.remove(S.item); if (S.P) { S.P.dead = 1; SV.pp = null; } SV.tray?.removeFromParent(); for (const m of S.hid ?? []) m.visible = !0; for (const o of S.hc ?? []) o.visible = !0; ccsPreDrop(); if (S.hb0) { const hb = ccsBandFind(S.e.rig).Head; hb && hb.scale.setScalar(S.hb0); } if (S.nr0 !== undefined) { Lt.near = S.nr0; Lt.updateProjectionMatrix(); } if (S.fov0) { Lt.fov = S.fov0; Lt.updateProjectionMatrix(); } { const R0 = S.e.rig.root; R0.position.copy(S.p0); R0.rotation.set(0, S.r0, 0); S.e.rig.yaw = S.y0; S.e.rig.ccsHK?.sh.set(0, 0, 0); } if (S.kind === "ramen") { const W = RMN.w; W.force && (W.force.b.visible = !1); W.force = null; W.C.i = S.sv.i; W.C.q = S.sv.q; W.C.bx = 0; } if (S.kind === "coco") { COCO.st = "idle"; COCO.idle = 3; COCO.q = 0; COCO.done1 = 0; COCO.B.set(0); COCO.srv.visible = !1; } if (S.kind === "chicken") { CHK.st = "rest"; CHK.q = 0; } if (S.kind === "grill") { GRL.st = "rest"; GRL.q = 0; } svBars(0); _t(z);
+    const S = SV.on; if (!S) return; S.rc && ckEnd(S); SV.on = null; svRelease402(S); S.over = 1; if (!S.given) { SV.go = !0; try { ccsDogItemBuy(S.k, S.l, S.ex); } finally { SV.go = !1; } } void bad; if (S.item) K.remove(S.item); if (S.P) { S.P.dead = 1; SV.pp = null; } SV.tray?.removeFromParent(); for (const m of S.hid ?? []) m.visible = !0; for (const o of S.hc ?? []) o.visible = !0; ccsPreDrop(); if (S.hb0) { const hb = ccsBandFind(S.e.rig).Head; hb && hb.scale.setScalar(S.hb0); } if (S.nr0 !== undefined) { Lt.near = S.nr0; Lt.updateProjectionMatrix(); } if (S.fov0) { Lt.fov = S.fov0; Lt.updateProjectionMatrix(); } { const R0 = S.e.rig.root; R0.position.copy(S.p0); R0.rotation.set(0, S.r0, 0); S.e.rig.yaw = S.y0; S.e.rig.ccsHK?.sh.set(0, 0, 0); } if (S.kind === "ramen") { const W = RMN.w; W.force && (W.force.b.visible = !1); W.force = null; W.C.i = S.sv.i; W.C.q = S.sv.q; W.C.bx = 0; } if (S.kind === "coco") { COCO.st = "idle"; COCO.idle = 3; COCO.q = 0; COCO.done1 = 0; COCO.B.set(0); COCO.srv.visible = !1; } if (S.kind === "chicken") { CHK.st = "rest"; CHK.q = 0; } if (S.kind === "grill") { GRL.st = "rest"; GRL.q = 0; } svBars(0); _t(z);
   }

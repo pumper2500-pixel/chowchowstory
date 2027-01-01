@@ -39,7 +39,28 @@
     variants.forEach((variant, index) => {
       const points = groups[index];
       if (!points.length) return;
-      const flowers = new di(variant.geometry, variant.material, points.length);
+      // Check the lawn mask at the root and the edges, in world space, after paving has loaded.
+      const lawnMaterial = src => {
+        const mat=src.clone();
+        mat.customProgramCacheKey=()=>"meadow-lawn402";
+        mat.onBeforeCompile=shader=>{
+          shader.uniforms.meadowA=grU.gM1;shader.uniforms.meadowB=grU.gM2;
+          shader.vertexShader="uniform sampler2D meadowA,meadowB;\n"+shader.vertexShader.replace("#include <project_vertex>",`
+            #include <project_vertex>
+            vec2 root402=(modelMatrix*instanceMatrix[3]).xz;
+            float lawn402=1.;
+            for(int j402=0;j402<5;j402++){
+              vec2 p402=root402+(j402==0?vec2(0.):vec2(j402<3?.24:-.24,mod(float(j402),2.)>.5?.24:-.24));
+              vec2 uv402=(p402-vec2(${grs.X0}.0,${grs.Z0}.0))/vec2(${grs.X1-grs.X0}.0,${grs.Z1-grs.Z0}.0);
+              lawn402=min(lawn402,max(textureLod(meadowA,uv402,0.).r,textureLod(meadowB,uv402,0.).r));
+            }
+            if(lawn402<.82)gl_Position=vec4(2.,2.,2.,1.);
+          `);
+        };
+        return mat;
+      };
+      const flowers = new di(variant.geometry, Array.isArray(variant.material)?variant.material.map(lawnMaterial):lawnMaterial(variant.material), points.length);
+      flowers.userData.grassOK=true;
       flowers.name = variant.name;
       points.forEach((point, instance) => {
         transform.position.set(point.x, 0.012, point.z);
@@ -54,7 +75,7 @@
     K.add(meadow);
   }
 
-  const ccsPorpoiseRanges = [[8, 40], [-45, -8], [-38, -11]];
+  const ccsPorpoiseRanges = [[11, 40], [-45, -13], [-38, -15]];
   let ccsPorpoises = [];
   let ccsPorpoiseRequest = null;
   let ccsPorpoiseRetryAt = 0;

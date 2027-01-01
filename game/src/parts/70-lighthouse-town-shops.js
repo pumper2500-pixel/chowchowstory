@@ -1716,11 +1716,14 @@
         : i.anim
           ? Yg(i.anim, i.h ?? 0.8)
           : ui("orange", 0.8, i.key, i.tint);
-      (ccsLifeOn(t), K.add(t.root));
+      ccsLifeOn(t);
       let n = new H(i.home[0], 0, i.home[1]);
       po(n) && (n.z += n.z < 0 ? -7 : 7);
       for (let s = 0; s < 60 && (ri(n, 0.9) || po(n)); s++)
         n.set(i.home[0] + Math.cos(s) * s * 0.5, 0, i.home[1] + Math.sin(s) * s * 0.5);
+      // A distant animal can skip its first roam update.
+      t.root.position.copy(n);
+      K.add(t.root);
       El.push({ rig: t, pos: n, home: n.clone(), target: n.clone(), wait: 1, def: i, petT: 0, spd: 0 });
     }
     for (let i = 0; i < 1; i++) {
@@ -2670,6 +2673,8 @@
         let am = ccsAutoMove(n, s, o);
         am && ((s = am[0]), (o = am[1]));
       }
+      const serving402 = SV.on?.kind === "grill";
+      if (serving402) { s = o = 0; c0.set(0,0,0); }
       let a = Math.min(1, Math.hypot(s, o)),
         c = z.train?.lvl ?? 1,
         l = (z.hunger ?? 100) < 15 || (z.thirst ?? 100) < 15,
@@ -2698,7 +2703,7 @@
           c0.set(0,0,0);
         }
       }
-      let u = !ccsLookout && j.started && a > 0.08 && !ho && !ccsCoaster?.riding,
+      let u = !serving402 && !ccsLookout && j.started && a > 0.08 && !ho && !ccsCoaster?.riding,
         p = j.jy > 0.42;
       (u ? O3.copy(S6).multiplyScalar(s).addScaledVector(_6, -o).normalize().multiplyScalar(d) : O3.set(0, 0, 0),
         ho || !j.started ? c0.set(0, 0, 0) : c0.lerp(O3, 1 - Math.exp(-e * (u ? 9 : 11))));
@@ -2909,6 +2914,11 @@
         b.petT > 0 && (b.petT -= e);
         if(!Se&&b.def.key!=="a9"){
           ccsRoamDog(b,n,e);
+          if (b.def.anim === "kitty") {
+            // Keep the visible rig with the simulation, including LOD-skipped frames.
+            const p = b.rig.root.position;
+            if (Math.hypot(p.x-b.pos.x,p.z-b.pos.z) > .5) p.copy(b.pos);
+          }
           continue;
         }
         let w = b.pos.distanceTo(n.pos) < 3;
