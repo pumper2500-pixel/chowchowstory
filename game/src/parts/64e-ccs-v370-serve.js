@@ -41,7 +41,7 @@
       } catch (e) { console.warn("prep", k, e); Q.ok = 1; }
     })(); return Q;
   }
-  function svItem(S) { S.P = svPrep(S.k, S.kind === "ramen" ? .33 : S.kind === "coco" ? .26 : .30); }
+  function svItem(S) { S.P = svPrep(S.k, S.kind === "ramen" ? .33 : S.kind === "coco" ? .26 : S.kind === "cafe" ? .24 : .30); }
   function svGot(S) { if (S.item || !S.P?.ok) return !!S.P?.ok; const Q = S.P; if (Q.o) { S.item = Q.o; S.hw = Q.hw; S.hh = Q.hh; } return !0; }
   // v373: ถาดไม้เสิร์ฟ มือจับขอบถาดสองข้างจริง ของทุกชนิดวางบนถาดพอดี (เดิมมือประคองของแต่ละขนาด บางชิ้นลอยหรือจมมือ)
   const SV_OX = { ramen: -.52, coco: -.05, cafe: -1.25 };   // ยืนยกถาดตรงช่วงเคาน์เตอร์ที่ว่าง ไม่ชนหม้อ
