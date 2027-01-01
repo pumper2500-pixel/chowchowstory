@@ -157,17 +157,12 @@
     _t(z);
   }
   function ccsRarePanel() {
-    let L = ccsLife(), n = CCS_RARE.filter((q) => L.rare[q.id]).length,
-      F = ccsFestList(),
-      fs = F.map((f) => {
-        let s = L.fest[f.id] ?? {};
-        return `<div class="rcell${s.done ? " got" : ""}"><b>${s.done ? f.ic : "❔"}</b><small>${f.n}</small><small>${s.done ? "✅ ครบแล้ว" : `${s.days ?? 0}/3 วัน`}</small></div>`;
-      }).join("");
+    let L = ccsLife(), n = CCS_RARE.filter((q) => L.rare[q.id]).length;
     Gi(
       "🐚 สมุดของหายาก",
       `<p class="note">ของหายากโผล่ตามเวลาและอากาศ มีประกายวิบวับให้เห็น · เปิด 👃 ดมกลิ่นจะเห็นชัดขึ้น · เก็บครั้งแรก 50💰 ครบทุกชิ้น 500💰</p>
       <h4 class="qh">ของหายาก ${n}/${CCS_RARE.length}</h4><div class="rgrid">${CCS_RARE.map((q) => `<div class="rcell${L.rare[q.id] ? " got" : ""}"><b>${L.rare[q.id] ? ccsRarePic(q) : "❔"}</b><small>${L.rare[q.id] ? q.n : "???"}</small><small>${L.rare[q.id] ? `×${L.rare[q.id]}` : q.h}</small></div>`).join("")}</div>
-      <h4 class="qh">🏮 ของเทศกาล (เก็บครบ 3 วันในช่วงเทศกาล)</h4><div class="rgrid">${fs}</div>`,
+`,
     );
   }
   // ---------- 🐈🐦🐢 สัตว์ในเมือง ----------
@@ -769,220 +764,11 @@
     }
     if (t >= 6.8) ((ccsSoc = null), ccsSocCleanup(S), Io(d.rig, "none"), ccsCrowdTick(0));
   }
-  // ---------- 🏮 ปฏิทินเทศกาล ----------
-  var CCS_FEST = [
-      { id: "newyear", ic: "🎆", n: "ปีใหม่", a: "12-31", b: "01-05", g: ["#141a4a", "#3d2a7d"], deco: "🎆", tok: "🎊", tn: "ประทัดนำโชค", say: "🎊 สวัสดีปีใหม่", d: "พลุคืน 31 ธ.ค. และ 1 ม.ค. · อวยพรปีใหม่ชาวเมือง" },
-      { id: "cny", ic: "🧧", n: "ตรุษจีน", lunar: ["2026-02-17", "2027-02-06", "2028-01-26", "2029-02-13", "2030-02-03"], pre: 3, post: 7, g: ["#c8102e", "#6e0a19"], deco: "🏮", tok: "🧧", tn: "อั่งเปา", say: "🧧 ซินเจียยู่อี่", d: "โคมแดงทั่วเมือง · อวยพรรับอั่งเปา" },
-      { id: "valentine", ic: "💝", n: "วาเลนไทน์", a: "02-10", b: "02-15", g: ["#ffd6e6", "#ff6f9f"], deco: "💝", tok: "💌", tn: "การ์ดหัวใจ", say: "💌 ให้การ์ดหัวใจ", d: "ลูกโป่งหัวใจ · ส่งการ์ดให้ชาวเมือง" },
-      { id: "songkran", ic: "💦", n: "สงกรานต์", a: "04-10", b: "04-17", g: ["#c9efff", "#2f96e0"], deco: "💦", tok: "🌼", tn: "พวงมาลัย", say: "💦 สาดน้ำสงกรานต์", d: "สาดน้ำคลายร้อนกับชาวเมือง" },
-      { id: "halloween", ic: "🎃", n: "ฮาโลวีน", a: "10-20", b: "11-01", g: ["#2b1740", "#ff7a1a"], deco: "🦇", tok: "🍬", tn: "ลูกอม", say: "🍬 Trick or treat!", d: "ฟักทองเรืองแสง · ขอขนมชาวเมือง" },
-      { id: "loy", ic: "🪷", n: "ลอยกระทง", lunar: ["2026-11-24", "2027-11-13", "2028-11-01", "2029-11-20", "2030-11-09"], pre: 5, post: 3, g: ["#0b1d4a", "#d79a2a"], deco: "🪷", tok: "🪷", tn: "กลีบบัว", say: "🪷 ลอยกระทง", d: "กระทงลอยในทะเล · ลอยกระทงที่ชายหาดขอพร" },
-      { id: "xmas", ic: "🎄", n: "คริสต์มาส", a: "12-01", b: "12-27", g: ["#1f6b3a", "#0c3a20"], deco: "❄️", tok: "🎁", tn: "กล่องของขวัญ", say: "🎄 สุขสันต์วันคริสต์มาส", d: "ต้นคริสต์มาสกลางเมือง หิมะโปรย · อวยพรชาวเมือง" },
-    ];
-  function ccsFestRange(F, now = new Date()) {
-    let y = now.getFullYear(), mk = (yy, md) => new Date(yy, +md.slice(0, 2) - 1, +md.slice(3, 5));
-    if (F.lunar) {
-      for (let s of F.lunar) {
-        let d = new Date(+s.slice(0, 4), +s.slice(5, 7) - 1, +s.slice(8, 10)), a = new Date(d), b = new Date(d);
-        (a.setDate(a.getDate() - F.pre), b.setDate(b.getDate() + F.post), b.setHours(23, 59, 59));
-        if (b >= new Date(now.getFullYear(), now.getMonth(), now.getDate()) - 0) return [a, b];
-      }
-      return null;
-    }
-    let a = mk(y, F.a), b = mk(y, F.b);
-    b < a && (now.getMonth() < 6 ? a.setFullYear(y - 1) : b.setFullYear(y + 1));
-    b.setHours(23, 59, 59);
-    if (b < now) ((a = mk(y + 1, F.a)), (b = mk(y + (F.b < F.a ? 2 : 1), F.b)), b.setHours(23, 59, 59));
-    return [a, b];
-  }
-  function ccsFestList() {
-    let now = new Date(), pv = (location.search.match(/[?&]fest=(\w+)/) ?? [])[1];
-    return CCS_FEST.map((F) => {
-      let r = ccsFestRange(F, now), on = pv ? pv === F.id : !!r && r[0] <= now && now <= r[1];
-      return { ...F, r, now: on };
-    });
-  }
-  var ccsFestC = null, ccsFestCT = 0;
-  function ccsFestNow() {
-    let t = performance.now();
-    if (t - ccsFestCT > 30000 || ccsFestC === null) ((ccsFestCT = t), (ccsFestC = ccsFestList().find((f) => f.now) ?? 0));
-    return ccsFestC || null;
-  }
-  function ccsFestState(F) {
-    let L = ccsLife(), s = (L.fest[F.id] ??= { days: 0 }), today = ccsDayKey();
-    s.day !== today && ((s.day = today), (s.got = 0), (s.greet = {}), (s.loy = 0), (s.cnt = 0));
-    return s;
-  }
-  function ccsFestPanel() {
-    let F = ccsFestNow(), list = ccsFestList(), L = ccsLife(),
-      fmt = (d) => d?.toLocaleDateString("th-TH", { day: "numeric", month: "short" }) ?? "-",
-      cur = F ? ccsFestState(F) : null;
-    Gi(
-      "🏮 ปฏิทินเทศกาล",
-      `${F ? `<div class="festnow" style="background:linear-gradient(135deg,${F.g.join(",")})"><b>${F.ic} ตอนนี้: เทศกาล${F.n}</b><small>${F.d}</small><small>วันนี้เก็บ ${F.tok} ${F.tn} ${cur.got}/5 · สะสมแล้ว ${cur.days}/3 วัน${cur.done ? " ✅ ครบแล้ว" : ""}</small></div>
-      <p class="note">ตามหา ${F.tok} ${F.tn} 5 ชิ้นที่ซ่อนอยู่ในเมืองทุกวัน (มีประกายสีทอง) · ${F.say} ชาวเมืองได้ของขวัญ · เก็บครบ 3 วันได้ฉาก ${F.ic} ที่ตู้สติกเกอร์ถาวร + 300💰</p>` : `<p class="note">ตอนนี้ยังไม่มีเทศกาล เทศกาลถัดไปดูได้ด้านล่าง (ตามวันที่จริง)</p>`}
-      ${list
-        .sort((a, b) => (a.r?.[0] ?? 0) - (b.r?.[0] ?? 0))
-        .map((f) => `<div class="row lrow${f.now ? " done" : ""}"><span class="ic">${f.ic}</span><div class="nm"><b>${f.n}${f.now ? " · กำลังจัด!" : ""}</b><small>${fmt(f.r?.[0])} – ${fmt(f.r?.[1])} · ${f.d}</small></div><span class="ptag">${L.fest[f.id]?.done ? "✅" : `${L.fest[f.id]?.days ?? 0}/3`}</span></div>`)
-        .join("")}`,
-    );
-  }
-  function ccsFestTokSpawn(F) {
-    let s = ccsFestState(F);
-    ccsFestTok?.items?.forEach((o) => K.remove(o.g));
-    ccsFestTok = { id: F.id, day: s.day, items: [] };
-    let seed = ccsHash(s.day + F.id);
-    for (let k = 0; k < 5 - s.got; k++) {
-      let p = null;
-      for (let q = 0; q < 40 && !p; q++) {
-        seed = Math.imul(seed ^ (seed >>> 15), 2246822519) >>> 0;
-        let a = (seed % 6283) / 1000, r = 8 + ((seed >>> 12) % 46), x = Math.cos(a) * r, zq = Math.sin(a) * r;
-        Math.abs(zq) > (Mt ?? 4) + 1.5 && ccsFree(x, zq, 0.6) && (p = new H(x, 0, zq));
-      }
-      if (!p) continue;
-      let g = new J(), c = document.createElement("canvas");
-      ((c.width = c.height = 128), (c.getContext("2d").font = "100px Mitr,sans-serif"), (c.getContext("2d").textAlign = "center"), c.getContext("2d").fillText(F.tok, 64, 104));
-      let tx = new ut(c);
-      tx.colorSpace = Ye;
-      let sp = new R(new Te(0.8, 0.8), new be({ map: tx, transparent: !0, side: Ke, depthWrite: !1 }));
-      ((sp.position.y = 0.6), g.add(sp));
-      let ring = new R(new Te(1.1, 1.1), new be({ map: ccsSoft(), color: 0xffd35a, transparent: !0, opacity: 0.6, depthWrite: !1 }));
-      ((ring.rotation.x = -Math.PI / 2), (ring.position.y = 0.03), g.add(ring));
-      (g.position.copy(p), K.add(g), ccsFestTok.items.push({ g, p, sp }));
-    }
-  }
-  function ccsFestDecoBuild(F) {
-    ccsFestDeco && (ccsDisposeChristmas(ccsFestDeco), ccsFestDeco.g.parent?.remove(ccsFestDeco.g), ccsFestDeco.snow && K.remove(ccsFestDeco.snow), ccsFestDeco.extra?.forEach((o) => K.remove(o)), ccsFestDeco.sol && pt.includes(ccsFestDeco.sol) && pt.splice(pt.indexOf(ccsFestDeco.sol), 1));
-    let g = new J(), D = { id: F.id, g, lights: [], fx: [] };
-    // จุดตั้งของตกแต่งหลัก: สนามหญ้าโล่งระหว่างเมืองกับชายหาด (ทางเดินไปทะเล)
-    let c = new H(-17, 0, 53.5);
-    for (let q = 0; q < 12 && !ccsFree(c.x, c.z, 2.2); q++) c.x += 1.5;
-    let add = (m, x, y, zq) => (m.position.set(c.x + x, y, c.z + zq), g.add(m), m);
-    if (F.id === "xmas") {
-      ccsBuildChristmasTree(D, c);
-      ccsBuildChristmasSnow(D);
-      D.artCenter=c.clone();
-      ccsWinterProps(D);
-    } else if (F.id === "halloween") {
-      for (let k = 0; k < 7; k++) {
-        let a = (k / 7) * Math.PI * 2, p = add(new R(new we(0.4, 14, 10), new X({ color: 0xff7a1a, roughness: 0.6, emissive: 0xff5a00, emissiveIntensity: 0.5 })), Math.cos(a) * 2.6, 0.32, Math.sin(a) * 2.6);
-        p.scale.set(1, 0.8, 1);
-        add(new R(new re(0.04, 0.05, 0.18, 6), new X({ color: 0x3a6b1a })), Math.cos(a) * 2.6, 0.7, Math.sin(a) * 2.6);
-        D.lights.push(p);
-      }
-    } else if (F.id === "loy" || F.id === "songkran" || F.id === "valentine" || F.id === "cny" || F.id === "newyear") {
-      let col = { loy: 0xffd36a, songkran: 0x4ab8ff, valentine: 0xff5a8f, cny: 0xe0202a, newyear: 0xffd84a }[F.id];
-      for (let k = 0; k < 8; k++) {
-        let a = (k / 8) * Math.PI * 2, h = 2.2 + (k % 2) * 0.5;
-        let s = add(new R(new re(0.012, 0.012, h, 4), new X({ color: 0xdddddd })), Math.cos(a) * 2.4, h / 2, Math.sin(a) * 2.4);
-        let bl = add(new R(F.id === "cny" ? new re(0.28, 0.28, 0.42, 12) : new we(0.32, 14, 10), new X({ color: col, roughness: 0.4, emissive: col, emissiveIntensity: 0.35 })), Math.cos(a) * 2.4, h + 0.25, Math.sin(a) * 2.4);
-        D.lights.push(bl);
-        D.fx.push((t) => (bl.position.y = h + 0.25 + Math.sin(t * 1.5 + k) * 0.08));
-      }
-      if (F.id === "loy") {
-        // กระทงลอยในทะเลหน้าสะพาน
-        for (let k = 0; k < 9; k++) {
-          let kg = new J(), base = new R(new re(0.28, 0.22, 0.12, 10), new X({ color: 0x5aa040, roughness: 0.7 }));
-          kg.add(base);
-          for (let q = 0; q < 6; q++) {
-            let pt2 = new R(new re(0.001, 0.09, 0.2, 4), new X({ color: 0xffb0d0, roughness: 0.6 }));
-            (pt2.position.set(Math.cos(q) * 0.14, 0.14, Math.sin(q) * 0.14), kg.add(pt2));
-          }
-          let fl = new R(new we(0.04, 6, 4), new be({ color: 0xffe08a }));
-          ((fl.position.y = 0.3), kg.add(fl));
-          kg.position.set(-8 + k * 2.2 + Math.random(), Ph + 0.02, Rt + 2 + Math.random() * 6);
-          K.add(kg);
-          D.fx.push((t) => ((kg.position.x += Math.sin(t * 0.3 + k) * 0.002), (kg.position.y = Ph + 0.04 + Math.sin(t * 1.2 + k) * 0.03)));
-          (D.extra ??= []).push(kg);
-        }
-      }
-    }
-    g.traverse((o) => o.isMesh && !o.userData.noFestivalShadow && (o.castShadow = !0));
-    K.add(g);
-    ccsFestDeco = D;
-  }
-  // v332: พลุชุดใหม่อยู่ใน 57m (ccsFW*) · ตรงนี้แค่จัดตารางยิง
-  function ccsFireworkTick(dt) {
-    typeof ccsFWShowTick == "function" && ccsFWShowTick(dt);
-  }
-  function ccsFireworkFx(dt) {}
-  function ccsFestTick(dt, time) {
-    let F = ccsFestNow();
-    if (!F) {
-      ccsFestDeco && (ccsDisposeChristmas(ccsFestDeco), ccsFestDeco.g.parent?.remove(ccsFestDeco.g), ccsFestDeco.snow && K.remove(ccsFestDeco.snow), ccsFestDeco.extra?.forEach((o) => K.remove(o)), ccsFestDeco.sol && pt.includes(ccsFestDeco.sol) && pt.splice(pt.indexOf(ccsFestDeco.sol), 1), (ccsFestDeco = null));
-      ccsFestTok && (ccsFestTok.items.forEach((o) => K.remove(o.g)), (ccsFestTok = null));
-      return;
-    }
-    ccsFestDeco?.id !== F.id && ccsFestDecoBuild(F);
-    let s = ccsFestState(F);
-    (!ccsFestTok || ccsFestTok.id !== F.id || ccsFestTok.day !== s.day) && ccsFestTokSpawn(F);
-    let D = ccsFestDeco, out = !Se;
-    D.g.visible = out;
-    D.fx.forEach((f) => f(time));
-    if (D.snow) ccsChristmasSnowTick(D, dt, time, out);
-    for (let o of ccsFestTok?.items ?? []) ((o.g.visible = out), (o.sp.rotation.y = time * 1.6), (o.sp.position.y = 0.6 + Math.sin(time * 2.4 + o.p.x) * 0.08));
-    ccsFireworkTick(dt);
-    ccsFireworkFx(dt);
-  }
-  function ccsFestAct(d) {
-    let F = ccsFestNow();
-    if (!F || Se) return !1;
-    let s = ccsFestState(F), mul = ccsSetOn("winter") ? 1.5 : 1;
-    // เก็บของเทศกาล
-    for (let o of ccsFestTok?.items ?? []) {
-      if (o.p.distanceTo(d.pos) > 1.3) continue;
-      return (
-        nt(`${F.tok} เก็บ${F.tn}`, () => {
-          (K.remove(o.g), ccsFestTok.items.splice(ccsFestTok.items.indexOf(o), 1), (s.got = Math.min(5, s.got + 1)));
-          let m = Math.round(15 * mul);
-          ((z.money += m), Ei(), ke("coin"), ccsSparkle(o.p, 10), rt(`${F.tok} ${s.got}/5 +${m}💰`, o.p.clone().setY(1.3), "big"), ccsDailyEv("fest"));
-          if (s.got >= 5) {
-            let b = Math.round(60 * mul);
-            ((z.money += b), Ei(), (s.days = Math.min(3, (s.days ?? 0) + 1)), ke("heart"));
-            let fin = s.days >= 3 && !s.done;
-            fin && ((s.done = 1), (z.money += Math.round(300 * mul)), Ei());
-            De(fin ? `🏆 เก็บ${F.tn}ครบ 3 วัน! ได้ฉาก ${F.ic} ที่ตู้สติกเกอร์ถาวร และ ${Math.round(300 * mul)}💰` : `${F.ic} เก็บ${F.tn}ครบ 5 ชิ้นวันนี้! +${b}💰 (สะสม ${s.days}/3 วัน)`, 3800);
-          }
-          _t(z);
-        }),
-        !0
-      );
-    }
-    // ลอยกระทงที่ชายหาด (วันละครั้ง)
-    if (F.id === "loy" && !s.loy && d.pos.z > Rt - 4.5 && d.pos.z < Rt + 1)
-      return (
-        nt("🪷 ลอยกระทงขอพร", () => {
-          s.loy = 1;
-          let kg = new J(), base = new R(new re(0.24, 0.2, 0.1, 10), new X({ color: 0x5aa040 })), fl = new R(new we(0.04, 6, 4), new be({ color: 0xffe08a }));
-          ((fl.position.y = 0.2), kg.add(base), kg.add(fl), kg.position.set(d.pos.x, Ph + 0.04, Rt + 0.5), K.add(kg), Yp.push({ o: kg, t: 30 }));
-          (ccsFestDeco.fx.push((t) => (kg.position.z += 0.004)), ccsActPose("bow", 2.4), ke("sparkle"), ccsSparkle(kg.position, 12));
-          let m = Math.round(50 * mul);
-          ((z.money += m), Ei(), rt(`🪷 ขอให้มีความสุข +${m}💰`, d.pos.clone().setY(1.6), "big"), ccsDailyEv("fest"), _t(z));
-        }),
-        !0
-      );
-    // อวยพรชาวเมือง (คนละครั้งต่อวัน)
-    let best = null, bd = 2.4;
-    for (let w of typeof wi != "undefined" ? wi : []) {
-      let q = Math.hypot(w.pos.x - d.pos.x, w.pos.z - d.pos.z);
-      q < bd && ((bd = q), (best = w));
-    }
-    if (best) {
-      let k = wi.indexOf(best);
-      if ((s.greet ??= {})[k]) return !1;
-      return (
-        nt(`${F.say} ${es[k]?.name ?? "ชาวเมือง"}`, () => {
-          s.greet[k] = 1;
-          let m = Math.round((10 + Math.random() * 15) * mul);
-          ((z.money += m), Ei(), ke("heart"), ccsActPose(F.id === "songkran" ? "shake" : "happy", 1.8), rt(`${F.ic} ขอบใจจ้า! +${m}💰`, best.pos.clone().setY(2), "big"), ccsDailyEv("fest"), ccsDailyEv("greet"), _t(z));
-          F.id === "songkran" && typeof tl != "undefined" && tl.burst?.(best.pos.clone().setY(1.2), dE(best.pos), 0.8);
-        }),
-        !0
-      );
-    }
-    return !1;
-  }
-  // ---------- รวม ----------
+  // Keep compatibility for optional integrations and old saved inventories.
+  function ccsFestNow(){return null}
+  function ccsFestList(){return []}
+  function ccsFireworkTick(){}
+  function ccsFireworkFx(){}
   function ccsWorldTick(dt, time) {
     if (!Le[0]) return;
     ccsRareTick(dt, time);
@@ -990,7 +776,7 @@
     ccsStarFxTick(dt);
     ccsAnimTick(dt, time);
     ccsSocTick(dt);
-    ccsFestTick(dt, time);
+
     typeof ccsRainLifeTick == "function" && ccsRainLifeTick(dt, time);   // v332: แอ่งน้ำ กบ หอยทาก ภารกิจหน้าฝน
   }
   function ccsWorldAct(d) {
@@ -1006,7 +792,7 @@
       );
     }
     if (ccsAnimAct(d)) return !0;
-    if (ccsFestAct(d)) return !0;
+
     if (typeof ccsRainAct == "function" && ccsRainAct(d)) return !0;
     // v282: แข่ง 2v2 เลือกได้ที่ซุ้มพี่บอล (ข้างสนามกลาง) แทนกดบนสนาม
     return !1;

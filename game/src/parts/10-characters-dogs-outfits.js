@@ -881,7 +881,7 @@ vObj = position;`,
         uBlink: { value: 0 },                     // v188: เปลือกตา 0 = ลืม · 1 = หลับ
         uEyeDrop: { value: new Kt(0, 0, 0, 0) },   // v351: หยดน้ำฝนไหลผ่านตา (ข้าง, ความคืบหน้า, เปิด, เวลา)
         uLidC: { value: new ae(13140540) },
-        uPigment:{value:0},uPattern:{value:0},uVariant: {value:-1}, uMuzzleInk: { value: new H() },
+        uPigment:{value:0},uMark397:{value:1},uPattern:{value:0},uVariant: {value:-1}, uMuzzleInk: { value: new H() },
         uChinK: { value: 1 },
         uEarA: { value: new Kt(0, 0, 0, 0) },     // v188: หู (ก้ม/เอียง) ซ้าย xy · ขวา zw
         uEarC0: { value: new H(...(s.geo?.userData?.ccsEarC?.[0] ?? [0, -9, 0])) },
@@ -927,7 +927,7 @@ vObj = position;`,
 #ifdef FUR_SHELL
 varying float vFm, vRear;
 #endif
-uniform float uPov; uniform vec4 uPovB; uniform vec4 uEyeDrop; uniform float uVariant,uPattern,uPigment; uniform vec3 uMuzzleInk; uniform float uRecolor, uChow, uNoseY, uNoseZ, uH, uL, uHip, uZF, uZB, uZMid, uTailZ, uTailY, uTailY1, uPat, uShoeOn, uShoeStyle, uDirt, uWet, uWetY, uShellK, uFurDen, uFurFlat; uniform vec3 uDark, uLight, uShirt, uShirt2, uShoe, uNose3, uEyeL, uEyeR; varying float vCav; uniform vec3 uWrk; varying vec3 vPosM; varying float vMouth; varying float vLip9; varying vec4 vFix; varying float vJawS; varying vec3 vN0; varying float vFill376; float ccsMI = 0.0, ccsPadM = 0.0, ccsPadW = 0.0; vec2 ccsPadD = vec2(0.0); float browShV = 0.0;
+uniform float uPov; uniform vec4 uPovB; uniform vec4 uEyeDrop; uniform float uVariant,uPattern,uMark397,uPigment; uniform vec3 uMuzzleInk; uniform float uRecolor, uChow, uNoseY, uNoseZ, uH, uL, uHip, uZF, uZB, uZMid, uTailZ, uTailY, uTailY1, uPat, uShoeOn, uShoeStyle, uDirt, uWet, uWetY, uShellK, uFurDen, uFurFlat; uniform vec3 uDark, uLight, uShirt, uShirt2, uShoe, uNose3, uEyeL, uEyeR; varying float vCav; uniform vec3 uWrk; varying vec3 vPosM; varying float vMouth; varying float vLip9; varying vec4 vFix; varying float vJawS; varying vec3 vN0; varying float vFill376; float ccsMI = 0.0, ccsPadM = 0.0, ccsPadW = 0.0; vec2 ccsPadD = vec2(0.0); float browShV = 0.0;
 uniform float uJaw; uniform vec4 uBite; uniform vec4 uGarm, uGarmB, uGarmC; uniform vec4 uHatCut, uColN, uHbN; uniform vec3 uHatC, uLidC, uColC, uHbC; uniform float uHatHole, uBlink, uChinK, uChinF; uniform float uHatSec[16];
 uniform float uChowFold, uChowA; uniform vec4 uChowT, uChowU, uChowW; vec2 chowFD = vec2(0.); // v385: หน้า G ย่นพับแบบเชาเชาหน้าหมี — สันจมูกพับสองชั้นรอบปากกระบอกสั้น เปลือกตาอูมปิดตาครึ่งหนึ่ง (h = ความสูงผิว · cr = ร่องพับ)
 //<F0>
@@ -1361,7 +1361,7 @@ ${CCS_GARB_GL}
           }
         }
         // Keep the G silhouette. Restore E's nose leather and smoky muzzle pigment.
-        if (uVariant>=0. && uChow>.5 && vMouth<.5) {
+        if (uVariant>=0. && uChow>.5 && vMouth<.5 && vPosM.z>uNose3.z-.21) {
           vec3 q=vPosM-uNose3;
           float xg=abs(q.x);
           float depth=smoothstep(-.110,-.030,q.z);
@@ -1383,7 +1383,7 @@ ${CCS_GARB_GL}
           vec3 adjacent=uRecolor>.5 ? mix(uDark,uLight,.38) : vec3(.275,.204,.165);
           vec3 fill=adjacent*(.88+.16*vnoise(vPosM*340.));
           float line=1.-smoothstep(.0025,.0095,gx);
-          shade=mix(shade,mix(fill,vec3(.020,.013,.011),line),zone);
+          if(uChowFold>.5) shade=mix(shade,mix(fill,vec3(.020,.013,.011),line),zone);
           // Short pigmented hairs beside the philtrum. Rest coordinates lock grain to the coat.
           if (gx<.166 && gy>-.048 && gy<.194 && depth>0.) {
             float fall=smoothstep(.012,.162,gy);
@@ -1400,7 +1400,7 @@ ${CCS_GARB_GL}
             }
             float ink=mask*clamp((pup?.49:rose?1.04:.88)+.62*(strand-.5)+.23*(scatter-.5),.35,.97);
             vec3 charcoal=min(shade,(rose?vec3(.012,.011,.017):vec3(.023,.020,.020))+.024*shade);
-            shade=mix(shade,charcoal,ink*depth*(1.-line)*(1.-ccsMI)*(1.-leather));
+            shade=mix(shade,charcoal,uMark397*ink*depth*(1.-line)*(1.-ccsMI)*(1.-leather));
           }
           float grain=vnoise(q*675.);
           float bridge=smoothstep(-.012,.049,q.y);
@@ -1414,7 +1414,10 @@ ${CCS_GARB_GL}
           leatherE*=1.-.48*(1.-smoothstep(.001,.004,xg))*(1.-smoothstep(.011,.035,q.y));
           leatherE*=1.-.39*smoothstep(.75,1.,r);
           shade=mix(shade,adjacent,.77*(1.-leather)*(1.-smoothstep(1.,1.5,r))*smoothstep(-.006,.012,q.y));
-          diffuseColor.rgb=mix(shade,leatherE,leather*depth);
+          // Keep A-F lip material and the inside of the mouth intact.
+          float noseZone397=smoothstep(-.19,-.11,q.z);
+          if(uChowFold<.5) noseZone397*=1.-smoothstep(.05,.086,-q.y);
+          diffuseColor.rgb=mix(diffuseColor.rgb,mix(shade,leatherE,leather*depth),noseZone397);
         }
         // Only the original orange coat may receive the player's muzzle pigment.
         if(uChow>.5 && uRecolor<.5 && vMouth<.5 && dot(uMuzzleInk,uMuzzleInk)>0.){
@@ -1861,6 +1864,14 @@ vec3 ccsFoldN(vec3 n, vec4 f) { float c = cos(f.x), s = sin(f.x); return vec3(n.
         // Limit the forward stretch on quiet breaths, preserve active sniff pulses.
         float nasalReach346=mix(.0065,.009,smoothstep(.88,1.48,uNasal344));
         transformed+=inhale344*vec3(.054*nd344.x,.010*uH,nasalReach346*uL);
+        // Shared rounded G profile. The five leather outlines stay independent.
+        if(uChowFold>.5 && uChow>.5 && aMouth<.5 && uBite.z<.001){
+          vec3 p397=(transformed-uNose3)*1.15/uH;
+          float w397=smoothstep(-.092,-.022,p397.z)*(1.-smoothstep(.068,.142,abs(p397.x)))
+             *smoothstep(-.116,-.048,p397.y)*(1.-smoothstep(.052,.108,p397.y));
+          float arc397=.028-.113*(1.-sqrt(max(.01,1.-pow(abs(p397.y+.042)/.177,2.)-pow(abs(p397.x)/.239,2.))));
+          transformed.z+=w397*(arc397-p397.z+.003*uNasal344)*uH/1.15;
+        }
         #ifndef CCS_WHISK
         if (uPat > 0.5) transformed += normalize(normal) * (0.014 * uH) * ccsWearM(position, 0.02);   // v188: เสื้อหนาคลุมทับขน (ไม่แปะติดผิวเหมือนทาสี)   // v145: ฟูถึงฝ่าเท้า (เดิมขอบล่างไม่ฟู → เห็นเป็นขอบสีส้มสว่างใต้เท้า)
         if (uPat > 0.5) {   // v325: ทุกชุด   // v323: ชุดใหม่ผ้าพลิ้ว — ชายผ้าโบกเข้าออกตามจังหวะก้าว กระเพื่อมขึ้นลง ลู่ไปหลังตามความเร็ว และไหวเบา ๆ ตอนยืน (เฉพาะช่วงใกล้ชายเสื้อ)

@@ -46,7 +46,6 @@
       { id: "dig", ev: "dig", n: 1, t: "ขุดของที่ฝังดิน", ic: "⛏", m: 40 },
       { id: "greet", ev: "greet", n: 3, t: "ทักทายชาวเมือง", ic: "👋", m: 40 },
       { id: "whale", ev: "whalefeed", n: 1, t: "ป้อนอาหารวาฬ", ic: "🐋", m: 50 },
-      { id: "fest", ev: "fest", n: 3, t: "เก็บของเทศกาล", ic: "🎁", m: 70, fest: 1 },
     ],
     CCS_STREAK = [30, 50, 80, 100, 150, 200, 500],
     CCS_DLY_PIC = { tag: "dly_tag", sniff: "dly_tag", fest: "dly_fest", trick: "trick_wave", lesson: "trick_stand" },   // v298: รูปวาดภารกิจรายวัน
@@ -125,14 +124,24 @@
   }
   function ccsDailyRoll() {
     let L = ccsLife(), today = ccsDayKey();
-    if (L.daily?.d === today) return;
+    if (L.daily?.d === today) {
+      // Preserve paid rewards and progress on the other two tasks.
+      const old=L.daily.list?.find(q=>q.id==="fest");
+      if(old){
+        const other=CCS_DAILY.find(q=>!q.comp&&!q.trick&&!q.fest&&!L.daily.list.some(x=>x.id===q.id));
+        if(other){
+          old.id=other.id;
+          old.got=old.c||old.got>=3?other.n:0;
+          _t(z);
+        }
+      }
+      return;
+    }
     let hasComp = typeof Pr != "undefined" && Pr.length > 0,
       hasTrick = CCS_TRICKS.some((t) => (L.tricks[t.id] ?? 0) > 0),
-      fest = typeof ccsFestNow == "function" && ccsFestNow(),
-      pool = CCS_DAILY.filter((q) => (!q.comp || hasComp) && (!q.trick || hasTrick) && (!q.fest || fest)),
+      pool = CCS_DAILY.filter((q) => (!q.comp || hasComp) && (!q.trick || hasTrick)),
       seed = ccsHash(today + (z.name ?? "")),
       list = [];
-    fest && list.push("fest");
     for (let k = 0; list.length < 3 && k < 60; k++) {
       let q = pool[(seed + k * 7919 + ((seed >>> (k % 24)) & 15)) % pool.length];
       q && !list.includes(q.id) && list.push(q.id);
@@ -166,7 +175,7 @@
     }
     let m = D.list[k], def = CCS_DAILY.find((q) => q.id === m?.id);
     if (!m || !def || m.c || m.got < def.n) return;
-    let pay = Math.round(def.m * (ccsSetOn("winter") && def.fest ? 1.5 : 1));
+    let pay = Math.round(def.m);
     ((m.c = 1), (z.money += pay), Ei(), ke("coin"), ccsBondAdd(4, "daily"), rt(`${def.ic} +${pay}💰`, Le[0].pos.clone().setY(2), "big"), _t(z), ccsPay7("daily", pay));
   }
   function ccsDailyPanel() {
@@ -490,7 +499,7 @@
       { id: "dino", ic: "🦖", n: "ชุดไดโนน้อย", need: ["dw:folk_dino", "dw:kick_frog"], st: { charm: 2, nose: 1 }, d: "สัตว์ในเมืองชอบมาก ของฝากจากสัตว์ ×2 · เต่าทะเลเดินตาม" },
       { id: "bee", ic: "🐝", n: "ชุดผึ้งน้อย", need: ["dw:folk_bee", "dw:shoe_yellow"], st: { luck: 2, nose: 1 }, d: "เจอของหายากบ่อยขึ้น 2 เท่า" },
       { id: "heart", ic: "🎀", n: "ชุดคู่หูหัวใจ", need: ["dw:dots_pink", "dw:shoe_pink", "dw:col_pink"], st: { charm: 3 }, d: "ได้ความผูกพัน ×1.5" },
-      { id: "winter", ic: "🧥", n: "ชุดฤดูหนาว", need: ["dw:folk_puffer", "dw:kick_work"], st: { stam: 2, warm: 1 }, d: "รางวัลเทศกาลและภารกิจเทศกาล ×1.5" },
+      { id: "winter", ic: "🧥", n: "ชุดฤดูหนาว", need: ["dw:folk_puffer", "dw:kick_work"], st: { stam: 2, warm: 1 }, d: "เพิ่มพลังงานและความอบอุ่น" },
     ),
     ccsSets.forEach((s) => s.id === "sailor" && !/ว่ายน้ำ/.test(s.d) && (s.d += " · ว่ายน้ำเร็วขึ้น 20%")));
   function ccsLifeSpd() {
@@ -509,5 +518,4 @@
     on("teachBtn", () => ccsTeachPanel());
     on("dailyBtn", () => ccsDailyPanel());
     on("rareBtn", () => typeof ccsRarePanel == "function" && ccsRarePanel());
-    on("festBtn", () => typeof ccsFestPanel == "function" && ccsFestPanel());
   }

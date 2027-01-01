@@ -1006,10 +1006,85 @@
     let root = ccsMoreOpen() && !C0() ? document.getElementById("more") : js;
     return Array.from(root.querySelectorAll('button:not([disabled]), input[type=range], [role=button], select')).filter((i) => i.offsetParent !== null);
   }
+  const pad397={index:-1,dir:0,next:0};
+  function close397(){
+    pad397.popup?.remove();
+    pad397.popup=pad397.owner=null;
+  }
+  function choose397(el,index){
+    if(index<0||el.selectedIndex===index)return;
+    el.selectedIndex=index;
+    for(const name of ["input","change"])el.dispatchEvent(new Event(name,{bubbles:true}));
+  }
+  function open397(el){
+    const opts=Array.from(el.options).filter(o=>!o.matches(":disabled")&&!o.hidden&&!o.closest("optgroup[hidden]"));
+    if(!opts.length)return;
+    const p=document.createElement("div");
+    p.style.cssText="position:fixed;inset:0;z-index:2147483647;background:#120e0b88;display:grid;place-items:center;font:600 17px Mitr,sans-serif;color:#432912";
+    p.innerHTML='<div style="background:#fffbf2;border-radius:20px;padding:16px;width:min(310px,80vw)"><div style="overflow:auto;max-height:58vh"></div><center style="margin-top:12px">A เลือก · B ยกเลิก</center></div>';
+    const list=p.firstChild.firstChild;
+    p.onclick=e=>{if(e.target===p)close397()};
+    for(const o of opts){
+      const row=document.createElement("div");
+      row.textContent=o.label;row.style.cssText="padding:8px 14px;border-radius:10px;cursor:pointer";
+      row.onclick=()=>{close397();choose397(el,o.index)};
+      list.append(row);
+    }
+    document.body.append(p);
+    let k=Math.max(0,opts.findIndex(o=>o.selected));
+    Object.assign(pad397,{popup:p,owner:el,ok:()=>list.children[k].click(),move:d=>{
+      k=(k+d+opts.length)%opts.length;
+      Array.from(list.children).forEach((r,i)=>{r.style.background=i===k?"#18584d":"transparent";r.style.color=i===k?"white":"inherit"});
+      list.children[k].scrollIntoView({block:"nearest"});
+    }});
+    pad397.move(0);
+  }
+  function padForm397(e,n,s,start,rows){
+    const P=pad397;
+    let i=start?P.index:gr;
+    const cur=rows[i],range=cur?.type==="range",sel=cur?.tagName==="SELECT";
+    const x=n(14)||e.axes[0]<-.6?-1:n(15)||e.axes[0]>.6?1:0;
+    const y=n(12)||e.axes[1]<-.6?-1:n(13)||e.axes[1]>.6?1:0;
+    if(!start&&!P.popup&&!sel&&!(range&&x&&!y)){P.dir=0;return false}
+    const a=s(0),b=s(1),menu=s(9),now=performance.now();
+    [12,13,14,15].forEach(s);
+    const dir=y*2||x,first=dir!==P.dir,step=dir&&(first||now>=P.next);
+    if(step)P.next=now+(first?325:range?68:160);
+    P.dir=dir;
+    if(P.popup){
+      if(!rows.includes(P.owner)||b||menu)close397();
+      else if(a)P.ok();
+      else if(step)P.move(y||x);
+      return true;
+    }
+    if(!start&&(b||menu)){ccsMoreOpen()&&!C0()?ccsMoreClose():qs();gr=-1;return true}
+    if(!rows.length)return true;
+    const focus=k=>{
+      k=(k+rows.length)%rows.length;
+      if(start)P.index=k;else gr=k;
+      rows.forEach((r,j)=>r.classList.toggle("padfocus",j===k));
+      rows[k].scrollIntoView({block:"nearest"});
+    };
+    if(start&&menu){it("start").click();return true}
+    if(!cur){if(step||a)focus((y||x)<0?rows.length-1:0);return true}
+    if(a){if(sel)open397(cur);else if(!range)cur.click()}
+    else if(step){
+      if(y)focus(i+y);
+      else if(range){
+        const old=cur.value;
+        if(x>0)cur.stepUp();else cur.stepDown();
+        if(old!==cur.value)for(const name of ["input","change"])cur.dispatchEvent(new Event(name,{bubbles:true}));
+      }else if(sel){
+        const opts=Array.from(cur.options).filter(o=>!o.matches(":disabled")&&!o.hidden&&!o.closest("optgroup[hidden]"));
+        if(opts.length)choose397(cur,opts[(opts.findIndex(o=>o.selected)+x+opts.length)%opts.length].index);
+      }else focus(i+x);
+    }
+    return true;
+  }
   function tA() {
     let i = navigator.getGamepads ? navigator.getGamepads() : [],
       e = Array.from(i ?? []).find((r) => r && r.connected);
-    if (!e) return ((xE = !1), null);
+    if (!e) return (close397(),(xE = !1), null);
     if ((typeof ccsMini != "undefined" && ccsMini) || ccsArc) return ((xE = !1), null); // v282: มินิเกมอ่านจอยเอง
     let t = (r) => (Math.abs(r) < 0.18 ? 0 : r),
       n = (r) => !!e.buttons[r]?.pressed,
@@ -1019,16 +1094,11 @@
         return ((a6[r] = a), a && !c);
       };
     if (!j.started && chowCanPick() && document.getElementById("chowStartFace")) {
-      const step = Number(s(15))-Number(s(14))+2*(Number(s(13))-Number(s(12)));
-      if(step){
-        const idx=chowFaces.indexOf(chowProfile(z.chowFace));
-        const host=it("chowStartFace");
-        host.querySelectorAll("[data-chow-face]")[(idx+step+chowFaces.length)%chowFaces.length].click();
-        host.scrollIntoView({block:"nearest"});
-      }
-      if(s(0))it("start").click();
+      const rows=Array.from(it("menu").querySelectorAll("button,summary,input[type=range],select")).filter(el=>!el.disabled&&el.getClientRects().length);
+      padForm397(e,n,s,true,rows);
       return null;
     }
+    if(pad397.popup&&!C0()&&!ccsMoreOpen())close397();
     if (ho?.tr) {
       // v117: สนามฝึก: Ⓐ = กด, ◀ ▶ / สติ๊กซ้าย = เลี้ยว/ทรงตัว
       let r = t(e.axes[0] ?? 0);
@@ -1048,7 +1118,8 @@
         s(0) && (ccsPK.ph === "power" ? ccsPKInput("K") : ccsPK.ph === "aim" ? ccsPKInput(document.querySelector("[data-pk].on")?.dataset.pk ?? "C") : 0),
         (s(1) || s(9)) && qs());
     } else if (C0() || ccsMoreOpen()) {
-      let r = eA();
+      let r = eA().filter(el=>!el.disabled);
+      if(!(Ea.__bzTab && C0())&&padForm397(e,n,s,false,r))return null;
       if(gr < 0 && r.length && Ea.querySelector("[data-harbor-music]")){
         const first=r.findIndex(b=>Ea.contains(b));
         gr=first<0?0:first;

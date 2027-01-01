@@ -31,14 +31,15 @@
     return chowLooks396.map(([,names],i)=>{
       const v=values?.[i];
       return Number.isInteger(v)&&v>=0&&v<names.length?v:[0,2,0,0][i];
-    });
+    }).concat(Math.max(1,Math.min(100,Math.round(Number(values?.[4])||100))));
   }
   function chowCross396(a,b){
     const other=chowLook396(b.look396);
-    return chowLook396(a.look396).map((v,i)=>Math.random()<.5?v:other[i]);
+    const fromA=Math.random()<.5;
+    return chowLook396(a.look396).map((v,i)=>(i>=3?fromA:Math.random()<.5)?v:other[i]);
   }
   function chowDescription396(look){
-    return chowLook396(look).map((v,i)=>chowLooks396[i][0]+" "+chowLooks396[i][1][v]).join(" · ");
+    return chowLook396(look).map((v,i)=>i===4?v+"%":chowLooks396[i][0]+" "+chowLooks396[i][1][v]).join(" · ");
   }
   function chowForm396(host){
     const values=chowLook396(z.look396);
@@ -70,11 +71,12 @@
     const u=rig?.uni;
     if(!u?.uChowShape)return;
     const [, ,shape,eyes,jowl,fold,fT,fU,fW,eA]=chowProfile(id);
-    const [nose,pigment,mouth,pattern]=chowLook396(look);
+    const [nose,pigment,mouth,pattern,opacity]=chowLook396(look);
     if(rig.ud?.uVariant){
       rig.ud.uVariant.value=look||fold?nose:-1;
       rig.ud.uPigment.value=pigment;
       rig.ud.uPattern.value=pattern;
+      rig.ud.uMark397.value=opacity/100;
     }
     if(u.uLip396)u.uLip396.value=mouth;
     rig.ccsHd8=null;
@@ -196,14 +198,22 @@
         '<input style="flex:1;min-width:50px" data-ink="'+i+'" type="range" min="0" max="100" value="'+chowInkValues()[i]+'"><output>'+chowInkValues()[i]+'%</output></label>').join("")+
       '<button type="button" data-ink-reset>คืนสีเดิม</button></div>');
     chowForm396(host);
+    host.insertAdjacentHTML("beforeend",'<label style="display:flex;gap:8px;align-items:center;padding:8px 0">ความเข้มรอยดำ<input data-mark397 type="range" min="1" max="100" step="1" style="min-width:55px;flex:1;accent-color:#196350" value="'+chowLook396(z.look396)[4]+'"><output style="min-width:4em">'+chowLook396(z.look396)[4]+'%</output></label><small>🎮 ↑↓ เลื่อน · ←→ ปรับ · A เลือก · B ยกเลิก</small>');
     host.oninput=e=>{
+      if(e.target.matches("[data-mark397]")&&chowCanPick()){
+        z.look396=chowLook396(z.look396);
+        z.look396[4]=e.target.valueAsNumber;
+        e.target.nextElementSibling.textContent=e.target.value+"%";
+        chowApply(Le[0]?.rig,z.chowFace,z.look396);
+        chowRefresh(host);return;
+      }
       if(!e.target.matches("[data-ink]")||!chowCanPick()||(z.coat??"orange")!=="orange")return;
       z.chowInk=chowInkValues();
       z.chowInk[+e.target.dataset.ink]=+e.target.value;
       e.target.nextElementSibling.textContent=e.target.value+"%";
       chowInkApply(Le[0]?.rig);chowRefresh(host);
     };
-    host.onchange=e=>{if(e.target.matches("[data-look396]"))return chowEdit396(host,e.target);if(e.target.matches("[data-ink]")&&chowCanPick())_t(z)};
+    host.onchange=e=>{if(e.target.matches("[data-mark397]")&&chowCanPick())return _t(z);if(e.target.matches("[data-look396]"))return chowEdit396(host,e.target);if(e.target.matches("[data-ink]")&&chowCanPick())_t(z)};
     host.onclick=e=>{
       if(e.target.closest("[data-ink-reset]")&&chowCanPick()&&(z.coat??"orange")==="orange"){
         z.chowInk=[0,0,0];chowInkApply(Le[0]?.rig);_t(z);chowPicker(host);return;
