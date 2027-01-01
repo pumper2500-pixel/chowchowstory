@@ -2583,7 +2583,7 @@
     }
     (FA?.update(t, e), ed?.update(t, e), Cr && Le[0] && Cr.update(Le[0].pos));
     for (let s of y0) {
-      if (!s.rig || (s.rig===md&&!breadHours()) || (s.rig===nA&&!grillHours()) || (s.rig===harbor.uncle&&!seaShopOpen()) || !s.rig.root.visible) continue;
+      if (!s.rig || (s.rig===md&&(BKY.walk||!breadHours())) || (s.rig===nA&&!grillHours()) || (s.rig===harbor.uncle&&!seaShopOpen()) || !s.rig.root.visible) continue;
       let o = Le[0],
         r = !Se && !!o && o.pos.distanceTo(s.at) < 9;
       if (
