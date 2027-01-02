@@ -56,6 +56,21 @@
     ccsWShake(p, h, yaw ?? 0, amt);   // v182: หยดน้ำ GPU (ลูกกลม low-poly แบบเดิมถูกลบแล้ว)
   }
   function ccsShakeFxTick(e) {}
+  // A water contact arms one exit. Keep it separate from the timed rain shakes.
+  function wetContact403(level) {
+    const w=ccsWet;
+    w.exitWet=Math.max(w.exitWet||0,Math.min(1,level));
+    w.outT=0;
+    w.lockWet=0;
+  }
+  function soak403(){
+    wetContact403(1);
+    ccsWet.v=ccsWet.flat=1;
+    ccsWet.y=1.25;
+  }
+  function wetBusy403(r){
+    return j.sleeping || j.restOutside343 || r.restCmd343 || uo || ccsActing() || ccsScenePose()!==null;
+  }
   function ccsWetTick(e, n) {
     if (!n || !n.rig) return;
     ccsShakeFxTick(e);
@@ -64,6 +79,8 @@
       hgt = Math.max(0.3, rg.height ?? 0.8),
       lvl = 0,
       sw = null;
+    w.lockWet=Math.max(0,(w.lockWet||0)-e);
+    if (!j.started) { w.exitWet=w.lockWet=0; }
     ((w.msgT -= e), (w.hopT -= e), (w.shakeT -= e));
     if (j.started) {
       // 1) คลื่นซัดหาด (เฉพาะบนทรายริมทะเล ไม่ใช่บนท่าเรือ)
@@ -98,6 +115,7 @@
         if(w.v>.34)w.flat=Math.max(w.flat,w.v);
       }
       if (lvl > 0) {
+        wetContact403(lvl);
         ((w.y = Math.max(w.y, lvl)), (w.v = Math.min(1, w.v + e * 3)), (w.src = lvl), (w.outT = 0));
         lvl > 0.3 && (w.flat = 1);   // v144: ลงน้ำถึงตัว → ขนลีบ (จนกว่าจะสะบัดตัว)
         w.y > 0.45 && (w.shakes = 0);
@@ -112,13 +130,26 @@
         // v332: เปียกฝนแล้วเข้าที่ร่ม/หลังคา/ในบ้าน → หยุดสะบัดขนไล่น้ำ 1 ครั้ง
         w.wasRain && !rain && w.v > .2 && (w.shelterShake = 1);
         w.wasRain = rain;
-        const needsShake=(w.y>.38 && w.v>(rain?.52:.28)) || (w.shelterShake && !rain);
-        const canShake= w.outT>.5 && w.shakeT<0 && n.spd<.25 && j.jy<=.001 &&
-          !j.sleeping && !ho && !ccsRide && !ccsCoaster?.riding && !ccsHold;
-        if(needsShake&&canShake){ccsDoShake(n); w.shelterShake = 0; rain && (w.shakeT = 15);}   // v332: ยืนกลางฝนสะบัดห่าง ๆ (เดิมทุก 2.6 วิ) เก็บไว้สะบัดจริงจังตอนเข้าที่ร่ม
+        // Wait for continuous dry ground to ignore brief gaps in shore foam.
+        // A new exit must work even while running or inside the prior cooldown.
+        if(w.exitWet && w.outT>=.18 && j.jy<=.001 && !Se && !wetBusy403(rg)){
+          w.v=Math.max(w.v,.25+.65*w.exitWet);
+          w.y=Math.max(w.y,w.exitWet);
+          w.exitWet=0;
+          w.lockWet=1.12;
+          n.spd=0;
+          ccsDoShake(n);
+          w.shelterShake=0;
+          if(rain)w.shakeT=15;
+        }else if(!w.exitWet && (rain && w.v>.52 || w.shelterShake && !rain) &&
+          w.outT>.5 && w.shakeT<0 && n.spd<.25 && j.jy<=.001 && !wetBusy403(rg)){
+          ccsDoShake(n);w.shelterShake=0;if(rain)w.shakeT=15;
+        }
       }
     } else w.prevIn = 0;
-    if (ccsShakeStart(rg) && w.v > .04 && !(j.wade > .1)) {
+    const startedShake=ccsShakeStart(rg);
+    if (startedShake && w.v>0 && j.wade<=.1) {
+      if(lvl===0 && w.exitWet && j.jy<=.001){w.exitWet=0;w.lockWet=1.12;}
       ccsShakeDrops(rg.root.position, hgt, rg.yaw, Math.min(1, .4 + .75 * w.v)); kp(_i(), .12 + .16 * w.v); w.v *= .62; w.flat = 0;
     }
     let vv = Math.round(w.v * 50) / 50,
@@ -137,6 +168,7 @@
     let w = ccsWet;
     ((w.shakes++), (w.shakeT = 2.6), Io(n.rig, "shake"), n.rig.pose && (n.rig.pose.t = 0), (n.rig.shk368 = null));   // v144: สะบัดแล้วขนฟูกลับมา
     let o = B6.get(n.rig);
+    if(!o)B6.set(n.rig,o={it:0,end:1.25,next:4});
     o && ((o.it = 0), (o.end = 1.25));
     w.shakes === 1 && w.msgT < 0 && ((w.msgT = 30), rt("🐕💦 สะบัดน้ำ!", n.pos.clone().setY(1.4)));
   }

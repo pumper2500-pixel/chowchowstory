@@ -172,7 +172,7 @@
     const coatSelect=host.querySelector('[data-look396="4"]');
     if(coatSelect)coatSelect.selectedIndex=Object.keys(o0).indexOf(z.coat||"orange");
     const ink=host.querySelector("[data-ink-panel]");
-    if(ink)ink.hidden=(z.coat??"orange")!=="orange";
+    if(ink)ink.hidden=false;
     const [id,label]=chowProfile(z.chowFace);
     host.querySelector("strong").textContent=id+" · "+label;
     for(const btn of host.querySelectorAll("[data-chow-face]")){
@@ -193,7 +193,7 @@
       chowFaces.map(([id,name],i)=>'<button type="button" data-chow-face="'+id+'" style="'+(i%2===0&&i===chowFaces.length-1?'grid-column:span 2;':'')+'cursor:pointer;font:600 13px Mitr,sans-serif;color:#432912;border:2px solid;border-radius:12px;padding:6px 0">'+id+' '+name+'</button>').join("")+
       '</div></div><div style="font-size:12px;line-height:1.5;margin-bottom:8px">'+
       (WA?"แอดมินเปลี่ยนหน้าได้ตลอด · บันทึกทันที":"เลือกครั้งเดียว · กดออกเดินเพื่อยืนยัน")+'</div>';
-    host.insertAdjacentHTML("beforeend",'<div data-ink-panel style="padding:6px 0"><b>สีดำบนหน้า · เฉพาะสีต้นฉบับ</b>'+
+    host.insertAdjacentHTML("beforeend",'<div data-ink-panel style="padding:6px 0"><b>สีดำบนหน้า · ทุกสีขน</b>'+
       ["จมูก","รอบปาก","ปากล่าง"].map((name,i)=>'<label style="display:flex;gap:6px;align-items:center">'+name+
         '<input style="flex:1;min-width:50px" data-ink="'+i+'" type="range" min="0" max="100" value="'+chowInkValues()[i]+'"><output>'+chowInkValues()[i]+'%</output></label>').join("")+
       '<button type="button" data-ink-reset>คืนสีเดิม</button></div>');
@@ -207,7 +207,7 @@
         chowApply(Le[0]?.rig,z.chowFace,z.look396);
         chowRefresh(host);return;
       }
-      if(!e.target.matches("[data-ink]")||!chowCanPick()||(z.coat??"orange")!=="orange")return;
+      if(!e.target.matches("[data-ink]")||!chowCanPick())return;
       z.chowInk=chowInkValues();
       z.chowInk[+e.target.dataset.ink]=+e.target.value;
       e.target.nextElementSibling.textContent=e.target.value+"%";
@@ -215,7 +215,7 @@
     };
     host.onchange=e=>{if(e.target.matches("[data-mark397]")&&chowCanPick())return _t(z);if(e.target.matches("[data-look396]"))return chowEdit396(host,e.target);if(e.target.matches("[data-ink]")&&chowCanPick())_t(z)};
     host.onclick=e=>{
-      if(e.target.closest("[data-ink-reset]")&&chowCanPick()&&(z.coat??"orange")==="orange"){
+      if(e.target.closest("[data-ink-reset]")&&chowCanPick()){
         z.chowInk=[0,0,0];chowInkApply(Le[0]?.rig);_t(z);chowPicker(host);return;
       }
       const btn=e.target.closest("[data-chow-face]");

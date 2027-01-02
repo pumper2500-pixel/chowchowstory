@@ -40,7 +40,10 @@ vec3 rdMark(vec2 p){   // x = สีขาว, y = สีเหลือง, z =
   }
   // แถบขอบ: กระเบื้องดินเผาแผ่นยาวสลับเม็ดครีม (u ตามยาว 1.332 ม. · v เต็มความกว้างแถบ)
   function rdBandMat() {
-    return RD.bm ??= (() => { const T = skTex(512, (c, h, S) => { const r = arRnd(71); c.fillStyle = "#6e5a4c"; c.fillRect(0, 0, S, S); h.fillStyle = "#3c3c3c"; h.fillRect(0, 0, S, S); const w = S / 4; for (let i = 0; i < 4; i++) { const v = .94 + r() * .1; for (const [a, b, col] of [[i * w + 3, w * .72, [170, 92, 64]], [i * w + w * .72 + 9, w * .28 - 12, [214, 201, 176]]]) { c.fillStyle = skRgb(...col, v); c.fillRect(a, 12, b, S - 24); h.fillStyle = "#c8c8c8"; h.fillRect(a, 12, b, S - 24); } } for (let i = 0; i < 1600; i++) { c.fillStyle = r() < .5 ? "rgba(90,44,30,.12)" : "rgba(255,236,214,.14)"; c.fillRect(r() * S, r() * S, 2, 3); } }, 1.4), m = new X({ map: T[0], normalMap: T[1], normalScale: new me(.6, .6), roughness: .62, metalness: 0 }); m.name = "rdBand"; return m; })();
+    return RD.bm ??= (() => { const T = skTex(512, (c, h, S) => { const r = arRnd(71); c.fillStyle = "#6e5a4c"; c.fillRect(0, 0, S, S); h.fillStyle = "#3c3c3c"; h.fillRect(0, 0, S, S); const w = S / 4; for (let i = 0; i < 4; i++) { const v = .94 + r() * .1; for (const [a, b, col] of [[i * w + 3, w * .72, [170, 92, 64]], [i * w + w * .72 + 9, w * .28 - 12, [214, 201, 176]]]) { c.fillStyle = skRgb(...col, v); c.fillRect(a, 12, b, S - 24); h.fillStyle = "#c8c8c8"; h.fillRect(a, 12, b, S - 24); } } for (let i = 0; i < 1600; i++) { c.fillStyle = r() < .5 ? "rgba(90,44,30,.12)" : "rgba(255,236,214,.14)"; c.fillRect(r() * S, r() * S, 2, 3); } }, 1.4), m = new X({ map: T[0], normalMap: T[1], normalScale: new me(.6, .6), roughness: .62, metalness: 0 }); m.name = "rdBand";
+    for(const t of [T[0],T[1]])if(t){t.generateMipmaps=true;t.minFilter=1008;t.anisotropy=8;t.needsUpdate=true;}
+    m.normalScale.set(.16,.16); m.roughness=.93;
+    m.polygonOffset=true;m.polygonOffsetFactor=-1;m.polygonOffsetUnits=-2; return m; })();
   }
   // แผ่นนำทางสีเหลือง: ปุ่มยาวตามทางเดิน (ช่องบน) กับปุ่มกลมเตือนหยุด (ช่องล่าง)
   function rdTactMat() {

@@ -1792,7 +1792,7 @@
   var CCS_SEA_Z = 22.6;   // v202: เดินลงทะเลได้ไกลสุดเท่าปลายสะพาน (เดิม 5.2)
   function vr(i, e) {
     let t = 0;
-    for (let n of cl) {
+    for (let n of city404.cars.length ? cl.concat(city404.cars) : cl) {
       if (!n.o.visible) continue;
       let s = i.x - n.pos.x,
         o = i.z - n.pos.z,
@@ -2446,6 +2446,12 @@
       for (let g of Zc) g.done = !1;
     }
     for (let g of zn) {
+      if(!day403(g.def.id)){
+        g.glassM.emissiveIntensity=g.shopLight.intensity=0;
+        g.lampM.emissiveIntensity=u?.25:0;
+        for(const y of g.nightM)y.m.emissiveIntensity=0;
+        continue;
+      }
       ((g.glassM.emissiveIntensity = u ? 0.9 : 0), (g.lampM.emissiveIntensity = u ? 2.5 : 0.2));
       for (let y of g.nightM) y.m.emissiveIntensity = u ? y.night : y.day;
       g.shopLight.intensity = u ? 9 : 0;
@@ -2585,7 +2591,9 @@
       Bp(e, Math.pow(o, 1.6));
     }
     (FA?.update(t, e), ed?.update(t, e), Cr && Le[0] && Cr.update(Le[0].pos));
+    if(j.started){ccsSafe(town403,e);ccsSafe(serviceTick404,e)}
     for (let s of y0) {
+      if(s.rig?.trip403)continue;
       if (!s.rig || (s.rig===md&&(BKY.walk||!breadHours())) || (s.rig===nA&&!grillHours()) || (s.rig===harbor.uncle&&!seaShopOpen()) || !s.rig.root.visible) continue;
       let o = Le[0],
         r = !Se && !!o && o.pos.distanceTo(s.at) < 9;
@@ -2612,7 +2620,7 @@
         (a !== null || s.lift) && (s.rig.root.position.y = (a ?? s.at.y) + (s.lift ?? 0));   // v360: คนขายที่ยืนบนพื้นยก (ลุงทะเล ลุงปั้ม) — เดิมยกเฉพาะบนทางไม้ เลยจมหลังเคาน์เตอร์
       }
     }
-    for (let s of zn) { if (vetOwns(s.keeper) || spaOwns(s.keeper)) continue; if (s.staff && Se === s.inside) { ccsSafe(() => ccsMartStaffTick(s, e, t)); continue; } s.keeper.root.position.copy(s.inside.keeperSpot); Qi(s.keeper, e, 0, s.inside.keeperYaw ?? 0);
+    for (let s of zn) { if (s.keeper.trip403 || vetOwns(s.keeper) || spaOwns(s.keeper)) continue; if (s.staff && Se === s.inside) { ccsSafe(() => ccsMartStaffTick(s, e, t)); continue; } s.keeper.root.position.copy(s.inside.keeperSpot); Qi(s.keeper, e, 0, s.inside.keeperYaw ?? 0);
       // v357: คนขายในร้านทำท่าหลังเคาน์เตอร์เหมือนซุ้มข้างนอก (วางมือ จัดของ โบกทัก)
       if (Se === s && s.keeper.bones) { const S = s.kClerk ??= { rig: s.keeper, at: s.inside.keeperSpot, clerk: { h: .50 } }, d = Le[0]; ccsSafe(() => ccsClerkTick(S, e, t, !!d && d.pos.distanceTo(S.at) < 4.5, d)); } }
     if ((uE && Se && Se.id === "groom" && uE.userData.update?.(e), Se && Se.id === "petshop"))
@@ -2674,7 +2682,9 @@
         am && ((s = am[0]), (o = am[1]));
       }
       const serving402 = SV.on?.kind === "grill";
-      if (serving402) { s = o = 0; c0.set(0,0,0); }
+      const shaking403=ccsWet.lockWet>0 && gp(n.rig)==="shake" && !wetBusy403(n.rig);
+      if(shaking403){Ed=false;j.running=false;}
+      if (serving402 || shaking403) { s = o = 0; c0.set(0,0,0); }
       let a = Math.min(1, Math.hypot(s, o)),
         c = z.train?.lvl ?? 1,
         l = (z.hunger ?? 100) < 15 || (z.thirst ?? 100) < 15,

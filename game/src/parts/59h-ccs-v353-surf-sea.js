@@ -342,6 +342,7 @@
     { k: "combo", n: "ทำคอมโบ ×4", g: 4, u: "" }, { k: "ring", n: "ลอดห่วงทอง 4 วง", g: 4, u: "" }, { k: "air", n: "ลอยค้าง 3 วินาที", g: 3, u: "วิ" }, { k: "grab", n: "จับกระดานกลางอากาศ 2 วินาที", g: 2, u: "วิ" }, { k: "v", n: "ความเร็ว 85 กม./ชม.", g: 85, u: "" }, { k: "trick", n: "ลงท่าสวย ๆ 8 ท่า", g: 8, u: "" },
   ];
   function baySurfGame() {
+    if(!z.surfTicket403)return De("ซื้อตั๋วที่ซุ้มสีเขียวบนสนามหญ้าก่อนนะ",3000);
     const dog = Le[0]?.rig; if (!dog) return;
     ccsArcStart({
       title: "🌊 อ่าวคลื่นใหญ่", fov: 64, aimSpeed: 0, help: "",
@@ -366,12 +367,13 @@
           A.board = new J(); surfDeck343(A.board); A.board.visible = !0; A.scene.add(A.board); ccsSafe(wvInit, A);
           const root = dog.root; A.dog = dog; A.home = { parent: root.parent, vis: root.visible, pos: root.position.clone(), quat: root.quaternion.clone(), surfing: dog.surfing343 }; root.visible = !0; A.scene.add(root);
           seaSpawn(A, 1); seaPose(A, .016); ccsSafe(wvTick, A, .016); dn.compile(A.scene, A.cam); await arShaders(5000); if (ccsArc !== A) return;
-          A.ready = !0; A.warm = 3; A.cut = !0;
+          z.surfTicket403=false; _t(z); A.ready = !0; A.warm = 3; A.cut = !0;
           bayTip(A, matchMedia("(pointer:coarse)").matches ? "<b>แตะค้างแล้วลาก</b> บังคับทิศ · ลากขึ้น = เร่ง · <b>แตะสั้น ๆ</b> = กระโดด" : "[[lr]] เลี้ยว · [[run]] เร่ง · [[brake]] เบรก/เลี้ยวแคบ · [[space]] กระโดด<br>พุ่งขึ้นหน้าคลื่นเร็ว ๆ แล้วน้องจะลอยเอง · กลางอากาศ [[lr]] หมุน · [[ud]] ตีลังกา · [[space]] ค้าง จับกระดาน · [[cam]] สลับกล้อง", 11000);
         }).catch((e) => { console.error("[surf]", e); window.__ccsLastErr = String(e?.stack || e); if (ccsArc !== A) return; ccsArcEnd(); De("🌊 โหลดฉากทะเลไม่สำเร็จ ลองใหม่อีกครั้งนะ", 2600); });
       },
       step: seaStep,
       cleanup(A) {
+        if(A.ready && A.clock>0)soak403();
         removeEventListener("keydown", A.onC, !0); removeEventListener("keyup", A.onC, !0); clearTimeout(A.tipT); bayAudio(A, !1);
         if (A.home) { const { parent, vis, pos, quat, surfing } = A.home, root = A.dog.root, u = A.dog.uni; (parent ?? K).add(root); root.visible = vis; root.position.copy(pos); root.quaternion.copy(quat); A.dog.surfing343 = surfing; u.uDeck343.value.set(0, 0); u.uHeadX.value = u.uHeadY.value = u.uHeadZ.value = 0; }
         for (const t of A.tex ?? []) t.dispose(); ccsSafe(wvEnd, A);
@@ -518,7 +520,7 @@
   }
   function bayFinish(A) {
     const b = A.b, sc = Math.floor(A.score), rec = z.surfSea ??= { best: 0, day: -1 }, nb = sc > rec.best; if (nb) rec.best = sc; const q = A.quest.filter((e) => e.ok).length, ok = sc >= BAY_GOAL, pay = ok && rec.day !== z.day, coin = 150 + q * 50; if (pay) { rec.day = z.day; z.money += coin; ccsPay7("surf", coin, 2); Ei(); ke("coin"); } _t(z);
-    ccsArcFinish(A, ok ? "🏄 เจ้าแห่งคลื่นยักษ์!" : "🌊 คลื่นวันนี้สุดยอด!", ["คะแนน <em>" + sc.toLocaleString("en-US") + "</em>" + (nb ? " · 🏆 สถิติใหม่!" : " · สถิติ " + rec.best.toLocaleString("en-US")), "🚀 สูงสุด " + b.h.toFixed(1) + " ม. · 🔄 " + b.spin + "° · 🌀 อุโมงค์ " + b.tube.toFixed(1) + " วิ · 🏅 " + b.ring + " ห่วง", "🎯 ภารกิจสำเร็จ " + q + "/3 · คอมโบสูงสุด ×" + Math.max(1, b.combo), pay ? "ได้รางวัลวันนี้ " + coin + "💰" : ok ? "วันนี้รับรางวัลไปแล้ว เล่นเอาสนุกได้" : "ทำให้ได้ " + BAY_GOAL.toLocaleString("en-US") + " คะแนนเพื่อรับ 150💰 และภารกิจละ 50💰 (วันละครั้ง)"], ["เล่นอีกรอบ", baySurfGame]);
+    ccsArcFinish(A, ok ? "🏄 เจ้าแห่งคลื่นยักษ์!" : "🌊 คลื่นวันนี้สุดยอด!", ["คะแนน <em>" + sc.toLocaleString("en-US") + "</em>" + (nb ? " · 🏆 สถิติใหม่!" : " · สถิติ " + rec.best.toLocaleString("en-US")), "🚀 สูงสุด " + b.h.toFixed(1) + " ม. · 🔄 " + b.spin + "° · 🌀 อุโมงค์ " + b.tube.toFixed(1) + " วิ · 🏅 " + b.ring + " ห่วง", "🎯 ภารกิจสำเร็จ " + q + "/3 · คอมโบสูงสุด ×" + Math.max(1, b.combo), pay ? "ได้รางวัลวันนี้ " + coin + "💰" : ok ? "วันนี้รับรางวัลไปแล้ว เล่นเอาสนุกได้" : "ทำให้ได้ " + BAY_GOAL.toLocaleString("en-US") + " คะแนนเพื่อรับ 150💰 และภารกิจละ 50💰 (วันละครั้ง)"], null);
   }
 
   function bayTip(A, html, ms) { const h = A.wrap.querySelector(".mgHelp"); h.innerHTML = '<div class="mgTip">' + kyH(html) + "</div>"; clearTimeout(A.tipT); A.tipT = setTimeout(() => h.querySelector(".mgTip")?.classList.add("fade"), ms); }
@@ -528,6 +530,7 @@
   const BAY_RACK = { x: 5.0, z: Rt - 5.5 };
   function bayRack() {
     if (bayRack.g) return;
+    ccsSafe(surfBuild403);
     const g = bayRack.g = new J(), wood = ccsArcMat(0x8a5c36, .78), dark = ccsArcMat(0x5d3a22, .8);
     const bar = (w, h, d, x, y, zz, rx = 0, rz = 0, m = wood) => { const b = ccsArcMesh(g, new ee(w, h, d), m, x, y, zz); b.rotation.set(rx, 0, rz); return b; };
     for (const x of [-1.15, 1.15]) { bar(.11, 2.5, .11, x, 1.2, 0, 0, 0, dark); bar(.07, .95, .07, x, .42, .28, -.62); }
@@ -562,6 +565,7 @@
   }
   function bayAction(p) {
     if (Se || j.sleeping || ho || ccsLookout) return !1;
+    if(Math.hypot(p.x-surfBooth403.x,p.z-surfBooth403.z)<2.3){nt(day403("surf")?"🎟 ซื้อตั๋วเซิร์ฟ 50 เหรียญ":"ปิดซุ้ม · 08:00–24:00",surfBuy403);return true;}
     if (Math.hypot(p.x - BAY_RACK.x, p.z - BAY_RACK.z) < 2.3) { bayLoad().catch(() => {}); nt("🏄 โต้คลื่นที่อ่าวคลื่นใหญ่", baySurfGame); return !0; }
     if (surf343.active && surfReady343(p)) { nt("🌊 ไปอ่าวคลื่นใหญ่", baySurfGame); return !0; }
     return !1;

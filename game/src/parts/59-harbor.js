@@ -12,6 +12,7 @@
   function harborOpen(){const hour=(j.time%1)*24;return hour>=18}
   function seaShopOpen(){const h=(j.time%1)*24;return h>=9&&h<18}
   function harborFade(rig,on,dt){
+    if(rig?.trip403)return;
     if(!rig)return;
     const root=rig.root,target=Number(on);
     if(rig.marketAlpha===target)return;
@@ -389,7 +390,7 @@
         m.emissive.copy(m.color);m.emissiveIntensity=open?.68+1.62*Math.pow(.5+.5*Math.sin(time*9-k),4):0;
       });
       harbor.notes.forEach((rig,i)=>{
-        if(!rig.root.visible)return;
+        if(rig.trip403||!rig.root.visible)return;
         Qi(rig,dt,0,0);
         if(rig.selW&&Le[0]&&Le[0].pos.distanceTo(harbor.base)<42)ccsSafe(()=>svHook(rig)||rig.selW(rig,svRate(rig,dt),time));   // v357: ท่าทำงานของคนขาย
         if(i>=2&&i<6){

@@ -814,6 +814,7 @@
         f = zn.find((d) => d.inside === h);
       if (e.distanceTo(h.exit) < 1.4)
         return nt("🚪 ออกจากร้าน", () => TT(f));
+      if(f&&!day403(f.def.id))return nt("ปิดร้าน · ออกจากร้าน",()=>TT(f));
       for (let d of h.wares)
         if (!1 && e.distanceTo(d.pos) < 1.15) { // v286: ปิดการซื้อจากชั้นวาง → ซื้อจากเมนูเจ้าของร้านอย่างเดียว
           let u = d.key.startsWith("hat:") && (z.hats ?? []).includes(d.key.slice(4));
@@ -874,7 +875,7 @@
     if (!Se && HA(e)) return;
     if (typeof ccsWorldAct == "function" && ccsWorldAct(i)) return;   // v217: ของหายาก สัตว์ในเมือง ของเทศกาล ป้ายฟุตบอล   // v217: งานรับ/ส่งพัสดุหน้าร้าน มาก่อนปุ่มเข้าร้าน (เดิมปุ่มเข้าร้านทับ วางพัสดุไม่ได้)
     for (let h of zn)
-      if (e.distanceTo(h.door) < 2) return nt(`🚪 เข้า${h.def.name}`, () => MT(h));
+      if (day403(h.def.id) && e.distanceTo(h.door) < 2) return nt(`🚪 เข้า${h.def.name}`, () => MT(h));
     {
       let h = -1,
         f = 1.3;
@@ -994,20 +995,20 @@
           );
     }
     if (ccsCoaster?.riding) return nt("🎢 กำลังนั่งรถไฟเหาะ…", null, !0);
-    if (ccsCoaster && !Se && e.distanceTo(ccsCoaster.gate)<2.3) return ccsCoaster.auto ? nt("🎢 รอรถกลับสถานี",null,!0) : nt("🎢 ขึ้นรถไฟเหาะ 50💰", ccsCoasterStart);
-    if (ccsHowl && !Se && !ccsRide && e.distanceTo(ccsHowl.gate) < 2.2) return nt("🎢 ขึ้น SKY HOWL รถไฟเหาะห้อยขา " + RC_PRICE + "💰", rcBuy);
+    if (day403("rides") && ccsCoaster && !Se && e.distanceTo(ccsCoaster.gate)<2.3) return ccsCoaster.auto ? nt("🎢 รอรถกลับสถานี",null,!0) : nt("🎢 ขึ้นรถไฟเหาะ 50💰", ccsCoasterStart);
+    if (day403("rides") && ccsHowl && !Se && !ccsRide && e.distanceTo(ccsHowl.gate) < 2.2) return nt("🎢 ขึ้น SKY HOWL รถไฟเหาะห้อยขา " + RC_PRICE + "💰", rcBuy);
     if (SV.on) return nt("⏩ ข้าม", svSkip);
     if (ccsBath?.spa) return nt("⏩ ข้าม", spaSkip);
     if (ccsBath?.ons) return nt("🐾 ขึ้นจากอ่าง", onsStop);
     if (ccsRide) return nt(ccsRide.k >= 0 ? "🎡 กำลังชมวิว… [[look]] หมุน · [[zoom]] ซูม" : "🎡 กำลังขึ้นกระเช้า…", null, !0);
-    if (ccsFW && !Se && e.distanceTo(ccsFW.gate) < 2.2)
+    if (day403("rides") && ccsFW && !Se && e.distanceTo(ccsFW.gate) < 2.2)
       return nt("🎡 ขึ้นชิงช้าสวรรค์ชมวิว 50💰", ccsRideStart);
     if(ccsPierEnd(e))return nt("🐳 ให้อาหาร / เล่นกับสัตว์ทะเล",ccsWhaleMenu);
     if ((ccsTRMakeNpc(), ccsTRNpc && !Se && !ho && e.distanceTo(ccsTRNpc.pos) < 2))
       return nt(ccsTROpen() ? "🏅 พี่ต้น · ประกวด / เลือกคอร์สฝึก" : "🔒 สนามฝึกปิดแล้ว (เปิด 08:00-19:00)", ccsTROpen() ? ccsTRMenu : null, !ccsTROpen());
     if (ccsPK) return nt(`⚽ ดวลจุดโทษ ${ccsPK.me.filter(Boolean).length}:${ccsPK.cpu.filter(Boolean).length}`, null, !0);
     if (ccsPKNpc && !Se && !ccsSoc && ccsFBNear(e)) return nt("⚽ คุยกับพี่บอล · ดวลจุดโทษ / แข่ง 2 vs 2", ccsFBMenu); // v282: ซุ้มพี่บอล
-    if (ccsBooth && !Se && e.distanceTo(ccsBooth.front) < 1.6)
+    if (day403("rides") && ccsBooth && !Se && e.distanceTo(ccsBooth.front) < 1.6)
       return nt("🎟 ซื้อตั๋วชิงช้าสวรรค์ 50💰 แล้วขึ้นเลย", ccsRideStart);
     for (let h of gl)
       if (e.distanceTo(h.front) < 1.3) {
@@ -1471,6 +1472,7 @@
     };
   }
   function MT(i) {
+    if(!day403(i.def.id))return De("ปิดร้าน · เปิดอีกครั้ง 08:00 น.",3000);
     i.inside.refreshPetStock?.();
     ((rn.rebuild = 0), (rn.t = 0), Sd(i.inside));
     let e = Le[0];
@@ -4354,6 +4356,7 @@
     "dk:sausage": "🌭", "dk:roastchk": "🐔",
   };
   function v1(i, e = !1) {
+    if(!day403(i.def.id))return De("ปิดร้านแล้ว",2500);
     if (i.def.id === "petshop" && !e) return gb(i);
     let t = g4(i.def.id),
       n = z.hats ?? [],

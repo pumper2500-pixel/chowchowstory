@@ -753,7 +753,7 @@
   }
   function ccsWhStep(w, dt, tx, tz, spd) {
     const leader=w.pod.m[0]===w, feeding=leader&&["come","beg"].includes(w.pod.mode);
-    const floor=Rt+23.4+w.size*.56+(feeding?.12:4);
+    const floor=Rt+23.4+w.size*.66+(feeding?2.4:6);
     // Use the same clearance for the target, steering and final position.
     tz=Math.max(tz,floor);
     const lead=2.2+w.spd*(w.k==="sperm"?4.4:1.7);
@@ -791,7 +791,7 @@
     return n;
   }
   function ccsWhFeedPt() {
-    return new H(0, 0, Rt + 28.5);
+    return new H(0, 0, Rt + 33.5);
   }
   function ccsWhaleTick(dt) {
     if ((ccsWhaleInit(), !ccsWh || window.__whPause)) return;
@@ -858,7 +858,7 @@
         } else if (t.mode === "beg") {
           // ลูกฝูงว่ายวนรอบ ๆ ด้านหลังจ่าฝูง
           let l = ccsWhT * 0.25 + (o * Math.PI * 2) / t.m.length;
-          ((a = Math.sin(l) * 6.5), (c = Rt + 32 + Math.cos(l) * 3.5));
+          ((a = Math.sin(l) * 6.5), (c = Rt + 38 + Math.cos(l) * 3.5));
         } else {
           let l = Math.cos(n.yaw),
             h = Math.sin(n.yaw);
@@ -937,7 +937,16 @@
         o.chomp > 0 && (o.chomp -= dt);
         // ไม่จมลงต่ำกว่าพื้นทะเล (น้ำตื้นจะว่ายเลียดผิวน้ำเห็นครีบหลัง)
         o.y = Math.max(o.y, Lc(o.pos.z) + o.size * 0.15);
-        { const pushedW = pierClear(o.pos, Math.max(.4, o.size * .51)), escW = typeof ccsSeaUnstick == "function" && ccsSeaUnstick(o, o.pos, pushedW, dt, o === t.m[0] ? t.tgt : null);
+        { const safeZ=Rt+25.8+o.size*.66;
+          if(o.pos.z<safeZ){
+            o.pos.z=safeZ;
+            if(!o.beg && Math.cos(o.yaw)<0){
+              const side=o.bankSide??=(o.pos.x<0?-1:1);
+              o.yaw+=side*Math.min(.12,dt*1.8);
+              o.spd=Math.min(o.spd,1.25);
+            }
+          }
+          const pushedW = pierClear(o.pos, o.size*.66+2.4), escW = typeof ccsSeaUnstick == "function" && ccsSeaUnstick(o, o.pos, pushedW, dt, o === t.m[0] ? t.tgt : null);
           escW && t.mode !== "hunt" && t.tgt && t.tgt.set(escW.x, t.tgt.y ?? 0, escW.z); }   // v334: ติดสะพาน → ทั้งฝูงเปลี่ยนเป้าไปน้ำโล่ง
         ccsWake(o, dt);
         let d = (o.y - r) / Math.max(1e-4, dt);
@@ -977,7 +986,7 @@
   }
   function ccsBegPt(n) {
     let i = Le[0]?.pos;
-    return new H(Math.max(-0.9, Math.min(0.9, i ? i.x : 0)), 0, Rt + 23.65 + n.size * .56);
+    return new H(Math.max(-0.9, Math.min(0.9, i ? i.x : 0)), 0, Rt + 25.9 + n.size * .66);
   }
   function ccsWhHead(o) {
     return (o.a.root.updateMatrixWorld(!0), o.a.root.localToWorld(new H(0, -0.05 * o.size, 0.44 * o.size)));

@@ -182,6 +182,7 @@ ${SW_WAVE}
       const T = [0, .95, .62, .46][q.tk], u = Math.min(1, q.t / T), e = arEase(u); y = SW.y - SW_SINK - .10 * Math.sin(u * Math.PI); sd = .92; sp = 2.2; yaw = q.dir * (Math.PI / 2 - Math.PI * e); if (q.x * q.dir < SW.L - .5) q.x = Math.min(SW.L - .5, q.x * q.dir + dt * 2.6 * (1 - u)) * q.dir; pit = .12 * Math.sin(u * Math.PI); q.w *= Math.exp(-dt * 2);
       if (u >= 1) { q.lap++; q.dir *= -1; q.st = "swim"; q.t = 0; q.v = C.vm * [0, .55, 1.12, 1.36][q.tk]; q.tn = 0; q.foam = .8; q.sink = .5; swSplash(A, q.x, zz, q.me ? 60 : 30, 1.5); arSplash(q.me ? .5 : .12); yaw = q.dir * Math.PI / 2; if (q.me) { q.used = Math.round(q.bp); q.chk = Math.floor(q.bp) + 1; } }
     } else if (q.st === "fin") { y = SW.y - SW_SINK; sd = .92; sp = .4; yaw = q.dir * Math.PI / 2; q.w *= Math.exp(-dt); if (!q.me) q.v = 0; }
+    if(q.me && sd>.15 && q.st!=="block")soak403();
     q.y = y; if (q.st === "block") q.y = .455; D.set(q.x, q.dir, q.st === "block" || q.st === "dive" ? 0 : Math.max(q.w, .18), q.foam); rig.ccsSwimD = sd; if (rig.ccsA && sd) rig.ccsA.sw = Math.max(rig.ccsA.sw, Math.min(1, rig.ccsA.sw + dt * 6)); rig.ccsJy = jy; rig.ccsJv = jv; rig.root.position.set(q.x, y + jy, zz); rig.yaw = yaw; Qi(rig, dt, sp, yaw); rig.root.rotation.set(-pit, yaw, sd ? .05 * Math.sin(A.clock * 5 + q.ph) : 0);
   }
   function swCam(A, dt) {

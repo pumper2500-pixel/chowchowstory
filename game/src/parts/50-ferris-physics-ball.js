@@ -885,7 +885,7 @@
       ...Le.slice(1)
         .filter((n) => n.found)
         .map((n) => n.pos),
-    ], tw = t = t.concat(rsdPeople().map((A) => A.pos), RSD.hold);   // v375: คนในหมู่บ้าน + จุดที่ต้องเว้นให้รถถอยเข้าบ้าน
+    ], tw = t = t.concat(rsdPeople().map((A) => A.pos), RSD.hold, city404.cars.map(v=>v.pos),city404.onFoot??[]);   // v375: คนในหมู่บ้าน + จุดที่ต้องเว้นให้รถถอยเข้าบ้าน
     t = t.filter((n) => Math.abs(n.z) < vn - 0.05);
     TWN.ck = (TWN.ck ?? 0) + i;
     for (let n of cl) {

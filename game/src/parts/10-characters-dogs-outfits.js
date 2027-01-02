@@ -1420,7 +1420,7 @@ ${CCS_GARB_GL}
           diffuseColor.rgb=mix(diffuseColor.rgb,mix(shade,leatherE,leather*depth),noseZone397);
         }
         // Only the original orange coat may receive the player's muzzle pigment.
-        if(uChow>.5 && uRecolor<.5 && vMouth<.5 && dot(uMuzzleInk,uMuzzleInk)>0.){
+        if(uChow>.5 && vMouth<.5 && dot(uMuzzleInk,uMuzzleInk)>0.){
           vec3 mp=(vPosM-uNose3)/vec3(uL,uH,uL);
           float front=smoothstep(-.151,-.066,mp.z);
           float nose=1.-smoothstep(.72,1.06,length(mp/vec3(.046,.041,.057)));
