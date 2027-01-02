@@ -36,7 +36,14 @@
     let e = new ut(i);
     e.colorSpace = "srgb";
     let t = new R(new Te( .85, .374), new be({ map: e, side: Ke, toneMapped: !1 }));
-    (t.position.set(-13.41, 1.62, 15.34), (t.rotation.y = Math.PI), K.add(t));
+    const trainerBoard=new J();
+    trainerBoard.position.set(-13.41,1.62,15.34);
+    trainerBoard.rotation.y=Math.PI;
+    trainerBoard.add(tt(.93,.45,.06,Ae(0x533425,.8),0,0,0));
+    stand405(trainerBoard,.93,.45,.06);
+    t.position.z=.034;
+    trainerBoard.add(t);
+    K.add(trainerBoard);
     ccsTRSign = { cv: i, tex: e, open: null };
     // v383: เสาไฟสนามรุ่นใหม่ปั้นใน 68j (acaMasts) ตรงนี้วางเฉพาะแสง
     for (const [r, a, c, l] of ACA_MAST) { let f = new En(16774368, 0, 20, 1.2); (f.position.set(r + c * .5, 5.3, a + l * .5), K.add(f), H0.push({ l: f, on: 16 }), g1?.adopt && g1.adopt(f)); }

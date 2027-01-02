@@ -358,7 +358,7 @@
       box(board,1.44,.55,.055,wood,0,0,0);
       ccsDesignSign(board,"CLOSED",1.37,.304,0,.087,.032,0x992e25,0xfff3d2);
       ccsDesignSign(board,i===4?"09:00 – 18:00":"18:00 – 24:00",1.37,.17,0,-.15,.032,0x57291a,0xffefb9);
-      for(const x of [-.56,.56])box(board,.039,i<2?.71:.97,.045,wood,x,i<2?-.51:-.73,0);
+      stand405(board,1.44,.55,.055);
       return board;
     });
   }

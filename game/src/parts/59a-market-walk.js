@@ -7,7 +7,8 @@
     return -36.5+14.45*t*t*(3-2*t);
   }
   function marketReserve(p){
-    return (p.z>9&&p.z<62&&Math.abs(p.x-marketX(p.z))<2.55)||
+    return (p.x>6.8&&p.x<13.2&&p.z>52&&p.z<62.8)||
+      (p.z>9&&p.z<62&&Math.abs(p.x-marketX(p.z))<2.55)||
       (p.x>-34&&p.x<4.6&&p.z>54&&p.z<67);
   }
   function marketWalk(){
@@ -98,7 +99,7 @@
     }
     for(const [at,yaw,hours,open,rig] of [[ni,In,"07:00 – 18:00",breadHours,md],[fn,Math.PI/2,"10:00 – 22:00",grillHours,nA]]){
       const board=new J();K.add(board);board.position.copy(at).setY(at===ni?1.33:1.16);board.position.x+=Math.sin(yaw)*(at===ni?.74:.96);board.rotation.y=yaw;
-      for(const x of [-.68,.68])board.add(tt(.055,.56,.12,Ae(dark,.8),x,-.24,-.055));
+      stand405(board,1.62,.62,.078);
       board.add(tt(1.62,.62,.078,Ae(dark,.77),0,0,0));
       ccsDesignSign(board,"CLOSED",1.53,.32,0,.109,.045,0x962e24,ivory);
       ccsDesignSign(board,hours,1.53,.19,0,-.16,.045,dark,ivory);

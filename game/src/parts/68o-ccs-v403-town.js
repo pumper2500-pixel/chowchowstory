@@ -9,12 +9,23 @@
     const [a,b]=pair;
     return a<b?h>=a&&h<b:h>=a||h<b;
   }
+  // Back posts overlap the panel and reach the ground, even at uneven counters.
+  function stand405(board,width,height,depth){
+    const wood=Ae(0x533425,.81), trim=Ae(0xb18a50,.62);
+    const floor=-board.position.y, top=height*.34, back=-depth/2-.035;
+    for(const x of [-width*.39,width*.39]){
+      board.add(tt(.083,top-floor,.095,wood,x,(top+floor)/2,back));
+      board.add(tt(.16,.09,.37,wood,x,floor+.035,back));
+      board.add(tt(.095,.045,.105,trim,x,-height/2-.06,back));
+    }
+  }
   function board403(owner,key,at,yaw=0){
     if(!at)return;
     if(!owner.closed403){
       const b=owner.closed403=new J(),fmt=n=>String(Math.floor(n)).padStart(2,"0")+(n%1?":30":":00");
-      b.position.set(at.x+.25*Math.sin(yaw),1.38,at.z+.25*Math.cos(yaw));b.rotation.y=yaw;
+      b.position.set(at.x+.25*Math.sin(yaw),1.04,at.z+.25*Math.cos(yaw));b.rotation.y=yaw;
       b.add(tt(1.62,.62,.078,Ae(0x382321,.77),0,0,0));
+      stand405(b,1.62,.62,.078);
       ccsDesignSign(b,"ปิดร้าน",1.53,.32,0,.109,.045,0x962e24,0xffefcb);
       ccsDesignSign(b,shifts403[key].map(fmt).join(" – "),1.53,.19,0,-.16,.045,0x382321,0xffefcb);
       K.add(b);
@@ -29,6 +40,7 @@
     if(working){
       if(r.trip403){
         s.parent.add(obj);obj.position.copy(s.p);obj.quaternion.copy(s.q);obj.scale.copy(s.scale);
+        if(key==="surf")r.yaw=obj.rotation.y=Math.PI;
         obj.visible=true;r.trip403=false;s.state="work";
       }
       return;
@@ -58,26 +70,166 @@
     obj.rotation.set(0,yaw,0);if(!Se)Qi(r,dt,1.65,yaw);
   }
   const farm403=[[94,-14],[94,-18],[102,-28],[102,-42.4],[109,-42.4],[109,-46,4],[109,-42.4],[116,-42.4],[116,-44,3],[116,-42.4],[102,-42.4],[102,-29,4],[94,-18]];
-  const camp403=[[-69,16,3],[-71.9,16],[-72,19,4],[-72,21.8],[-72,22.6,3],[-72,20],[-74,18,4],[-72,16],[-69,15.6]];
+  // Safe lane between the eastern tent, log seats and the campfire.
+  const rangerLane405=[[-69,15.8],[-71.8,15.8],[-71.9,18.8],[-68.16,18.8],[-68.77,24.81],[-68.16,26.5],[-68.51,28.60],[-67.98,15.8],[-67.98,17.92]];
+  const rangerJobs405={
+    logs:[0,0,6],welcome:[1,Math.PI,5],sweep:[2,0,8],
+    lamp:[3,Math.PI/2,5],seat:[4,-Math.PI/2,6],table:[6,Math.PI/2-.5,8],
+    rest:[5,-Math.PI/2,7]
+  };
+  function rangerKit405(r){
+    const s={node:0,route:[0],speed:0,t:0,job:"logs",recent:[],pause:0,base:[],leaves:[],props:{},p:new H(),v:new H()};
+    const part=(parent,w,h,d,c,x,y,z1)=>{
+      const b=tt(w,h,d,Ae(c,.8),x,y,z1);parent.add(b);return b;
+    };
+    for(const key of ["sweep","cloth","cup","logs"]){
+      const g=s.props[key]=new J();r.root.add(g);g.visible=false;
+    }
+    const {sweep,cloth,cup,logs}=s.props;
+    part(sweep,.033,1.16,.033,0x905333,0,.58,0);
+    part(sweep,.39,.14,.085,0xd2a35b,0,.07,0);
+    part(sweep,.4,.045,.09,0x75421f,0,.154,0);
+    part(cloth,.21,.036,.17,0x7acac3,0,0,0);
+    part(cup,.116,.146,.116,0x26777b,0,0,0);
+    part(cup,.126,.014,.126,0xffefcd,0,.068,0);
+    const log=new R(new re(.085,.085,.68,12),Ae(0xaa6638,.85));
+    log.rotation.z=Math.PI/2;logs.add(log);
+    for(let i=0;i<8;i++){
+      const b=part(K,.095,.014,.052,i%2?0xc69838:0x916b24,-72,.055,19.3);
+      b.rotation.y=i;b.position.set(-71.9+.32*Math.cos(i*2),.055,19.32+.12*Math.sin(i*3));s.leaves.push(b);
+    }
+    // Lantern on a short timber bollard at the tent approach.
+    part(K,.105,.95,.105,0x704126,-67.63,.475,18.8);
+    s.light=part(K,.2,.27,.2,0xffdd96,-67.63,1.07,18.8);
+    s.light.material=s.light.material.clone();s.light.material.emissive.setHex(0xffae40);
+    part(K,.27,.06,.27,0x493323,-67.63,1.225,18.8);
+    pt.push({x:-67.63,z:18.8,hw:.13,hd:.13});
+    return s;
+  }
+  function rangerNext405(s){
+    const hour=j.time%1*24,rain=co.cur.r>.12,night=hour>=18||hour<6;
+    s.recent.unshift(s.job);s.recent.length=Math.min(3,s.recent.length);
+    const choices=Object.keys(rangerJobs405).filter(k=>!s.recent.includes(k)&&
+      (k!=="sweep"||s.leaves.some(b=>b.visible))&&!(rain&&["sweep","table","seat"].includes(k))&&(k!=="lamp"||night||hour<8||rain));
+    s.job=choices[Math.floor(Math.random()*choices.length)]??"welcome";
+    if(!!s.lit!==night&&!s.recent.includes("lamp"))s.job="lamp";
+    const dest=rangerJobs405[s.job][0],step=Math.sign(dest-s.node);
+    // Bypass the entrance when approaching the woodpile along the tent side.
+    if(s.node===0&&dest>=3)s.route.push(7,8,3);
+    if(dest===0&&s.node>=3){
+      for(let i=s.node;i>3;)s.route.push(--i);
+      s.route.push(8,7,0);
+    }else{
+      for(let i=s.route.at(-1)??s.node;i!==dest;){i+=step;s.route.push(i)}
+    }
+    s.t=0;
+  }
+  function ranger405(dt){
+    const r=CMP.rig,p=CMP.npc;if(!r||!p||Se)return;
+    r.trip403=true;
+    const s=r.ranger405??=rangerKit405(r),o=r.root,player=Le[0]?.pos;
+    dt=Math.min(.1,dt);
+    // Restore the unmodified mixer pose before layering the next task.
+    for(const [b,q] of s.base)b.quaternion.copy(q);
+    s.base.length=0;
+    for(const g of Object.values(s.props))g.visible=false;
+    const hour=j.time%1*24,night=hour>=18||hour<6;
+    s.light.material.emissiveIntensity=s.lit?1.25:0;
+    s.pause-=dt;
+    if(s.job!=="sweep"&&co.cur.r<.12){
+      s.nextLeaf=(s.nextLeaf??12)-dt;
+      if(s.nextLeaf<=0){
+        const i=s.leaves.findIndex(b=>!b.visible);
+        if(i>=0){
+          const leaf=s.leaves[i];leaf.visible=true;
+          leaf.position.set(-71.9+.32*Math.cos(i*2),.055,19.32+.12*Math.sin(i*3));
+        }
+        s.nextLeaf=4+Math.random()*4;
+      }
+    }
+    if(!player)s.greet=0;
+    if(player&&s.pause<=0&&s.route.length&&Math.hypot(player.x-p.x,player.z-p.z)<2.3){
+      s.greet=2.9;s.pause=34;
+    }
+    const greeting=s.greet>0,job=greeting?"welcome":s.job;
+    const [,face,length]=rangerJobs405[job];
+    let yaw=face,working=!s.route.length||greeting;
+    if(greeting){s.greet-=dt;yaw=Math.atan2(player.x-p.x,player.z-p.z)}
+    if(!working){
+      const [x,z1]=rangerLane405[s.route[0]],dx=x-p.x,dz=z1-p.z,d=Math.hypot(dx,dz);
+      yaw=Math.atan2(dx,dz);
+      const turn=Math.max(0,Math.cos(yaw-r.yaw)),speed=Math.min(1.32,d*3+.16)*turn;
+      s.speed+=(speed-s.speed)*(1-Math.exp(-8*dt));
+      if(d<.035){s.node=s.route.shift();s.speed=0}
+      else p.addScaledVector(s.v.set(dx,0,dz),Math.min(1,s.speed*dt/d));
+    }else s.speed=0;
+    o.position.copy(p);Qi(r,dt,s.speed,yaw);
+    if(!working)return;
+    const t=greeting?2.9-s.greet:(s.t+=dt),dur=greeting?2.9:length;
+    const ease=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)};
+    const w=ease(t/.68)*ease((dur-t)/.68),wave=Math.sin(t*4.3),reach=.5-.5*Math.cos(t*3.1);
+    const bones=ccsBandFind(r);
+    for(const b of [bones.LeftArm,bones.RightArm,bones.LeftForeArm,bones.RightForeArm,bones.Head,bones.Spine1])
+      if(b)s.base.push([b,b.quaternion.clone()]);
+    const bend=job==="table"||job==="seat"||job==="logs";
+    if(bones.Spine1)bones.Spine1.rotateX(w*(bend?.62+.09*reach:job==="sweep"?.17:.035));
+    if(bones.Head)bones.Head.rotateX(w*(bend?.18:job==="welcome"?wave*.06:.1));
+    o.updateMatrixWorld(true);
+    const hand=(side,x,y,z1)=>{
+      const target=o.localToWorld(s.p.set(x,y,z1)),pole=s.v.set(side==="Right"?-.65:.65,-1,-.38).applyQuaternion(o.quaternion);
+      ccsBandArm(r,side,target,pole,w);
+      const b=bones[side+"HandProp"]??bones[side+"Hand"];
+      return b?o.worldToLocal(b.getWorldPosition(s.p)):s.p.set(x,y,z1);
+    };
+    const right=(x,y,z1)=>hand("Right",x,y,z1);
+    if(job==="sweep"){
+      const b=s.props.sweep;b.visible=w>.01;
+      const tip=.37*wave,grip=right(-.11+tip*.36,.7,.33);
+      b.position.set(tip,.047,.51+.09*reach);
+      b.quaternion.setFromUnitVectors(s.v.set(0,1,0),grip.sub(b.position).normalize());
+      const top=s.p.set(0,.91,0).applyQuaternion(b.quaternion).add(b.position);
+      hand("Left",top.x,top.y,top.z);
+      s.leaves.forEach((leaf,i)=>{
+        const f=ease((t-1-i*.54)/1.2);if(f>=1)leaf.visible=false;
+        leaf.position.set(-71.9+.32*Math.cos(i*2)+.61*f,.055+.095*Math.sin(Math.PI*f),19.32+.12*Math.sin(i*3)+.19*f);
+      });
+    }else if(job==="table"||job==="seat"){
+      const h=job==="table"?.666:.537,d=job==="table"?.55:.5;
+      const cloth=s.props.cloth;cloth.visible=w>.01;
+      const swipe=-.08+.16*wave;
+      cloth.position.copy(right(swipe,h+.055,d+.06*reach));
+      cloth.position.lerp(s.p.set(swipe,h,d+.06*reach),w);
+      hand("Left",.23,.78,.31);
+    }else if(job==="logs"){
+      const log=s.props.logs;log.visible=w>.01;
+      const lift=.16*reach;
+      log.position.copy(right(-.21,.62+lift,.41));
+      log.position.add(hand("Left",.21,.62+lift,.41)).multiplyScalar(.5);
+      log.rotation.y=.16*wave;
+    }else if(job==="lamp"){
+      right(-.06,1.02+.07*wave,.43);
+      if(t>2)s.lit=night;
+    }else if(job==="rest"){
+      const cup=s.props.cup;cup.visible=w>.01;
+      const sip=ease((t-1.3)/1.5)*ease((dur-1.3-t)/1.5);
+      cup.position.copy(right(-.22+.16*sip,.81+.4*sip,.3));
+      cup.rotation.x=-.61*sip;
+    }else right(-.37+.12*wave,1.27+.06*reach,.19);
+    for(const g of Object.values(s.props))if(g.visible)g.scale.setScalar(Math.min(1,w*3));
+    if(!greeting&&t>=dur)rangerNext405(s);
+  }
   function duty403(r,at,path,dt){
     if(!r||!at)return;
     r.trip403=true;
     const o=r.root,s=r.duty403??={i:0,t:0,yaw:0};
     const [x,z1,wait=0]=path[s.i],dx=x-at.x,dz=z1-at.z,l=Math.hypot(dx,dz);
     if(!s.tool){
-      const broom=path===camp403,tool=s.tool=new J();
+      const tool=s.tool=new J();
       tool.add(tt(.035,1.08,.035,Ae(0x925322,.8),0,0,0));
-      tool.add(tt(broom?.39:.22,.17,.12,Ae(broom?0xd9aa58:0x757984,.85),0,-.53,0));
+      tool.add(tt(.22,.17,.12,Ae(0x757984,.85),0,-.53,0));
       o.add(tool);tool.position.set(.31,.62,.27);
     }
-    if(path===camp403){
-      const leaves=s.leaves??=Array.from({length:7},(_,i)=>{
-        const leaf=tt(.095,.014,.045,Ae(i%2?0xc69838:0x916b24,.9),-72+.37*Math.cos(i*2),.061,19.4+.21*Math.sin(i*3));
-        leaf.rotation.y=i;K.add(leaf);return leaf;
-      });
-      if(s.i===2&&s.t>0)for(let i=0;i<leaves.length;i++)leaves[i].visible=s.t<(i+1)*.45;
-      if(s.i===7)for(const leaf of leaves)leaf.visible=true;
-    }else{
+    {
       if(!s.sack){
         const sack=s.sack=tt(.37,.32,.29,Ae(0xd7ae69,.88),0,.72,.32);o.add(sack);sack.visible=false;
         const trough=new J();K.add(trough);trough.position.set(102.95,0,-29);
@@ -116,30 +268,76 @@
     shift403(harbor.uncle,"sea",null,5,dt);
     harbor.notes.forEach((r,i)=>shift403(r,"night",null,i,dt));
     shift403(md,"bread",ni,6,dt);shift403(nA,"grill",fn,7,dt);
-    duty403(FRM.worker,FRM.npcAt,farm403,dt);duty403(CMP.rig,CMP.npc,camp403,dt);
+    duty403(FRM.worker,FRM.npcAt,farm403,dt);ranger405(dt);
   }
   const surfBooth403={x:8.6,z:Rt-10.6};
   function surfBuild403(){
-    const {x,z:z1}=surfBooth403,g=new J();K.add(g);g.position.set(x,0,z1);
-    const box=(w,h,d,c,a,b,e)=>g.add(tt(w,h,d,Ae(c,.72),a,b,e));
-    box(2.4,.1,1.86,0x945c39,0,.05,0);
-    for(const a of [-1,1])for(const e of [-.75,.75])box(.11,2.35,.11,0x895837,a,1.2,e);
-    box(2,.86,.28,0x167878,0,.49,-.73);
-    box(2.28,.09,.59,0xeab978,0,.96,-.74);
-    for(let i=-5;i<=5;i++)box(.25,.17,2.24,i%2?0xffefe0:0x109698,i*.25,2.37,0);
-    box(2.38,.5,.12,0x164657,0,2.16,-1.1);
-    ccsDesignSign(g,"อ่าวคลื่นใหญ่ • ตั๋วเซิร์ฟ 50",2.32,.42,0,2.16,-1.17,0x164657,0xffefbe,Math.PI);
-    for(let i=0;i<5;i++)box(.24,.012,.13,0xffbe55,.72,1.02+i*.014,-.74);
-    pt.push({x,z:z1,hw:1.21,hd:.97});
-    const r=Ic(Sh[1]),at=new H(x,.1,z1);
-    K.add(r.root);r.root.position.copy(at);r.root.rotation.y=Math.PI;
-    y0.push({rig:r,at,yaw:Math.PI,t:5,moodT:3,happy:true,lines:["รับตั๋วแล้วไปเลือกบอร์ดที่ชายหาดได้เลย"]});
+    const {x,z:cz}=surfBooth403,g=new J(),parts=[],oak=0x985833,cream=0xffebc7,sea=0x137779,walnut=0x573326;
+    g.position.set(x,0,cz);
+    // Find the first raised paving across the approach before adding our own tiles.
+    let edge=54;
+    for(let p=cz-2.9;p>cz-12;p-=.125){
+      if([-.56,0,.56].every(a=>ccsSurfY(x+a,p)>.012)){edge=p;break}
+    }
+    const box=(w,h,d,c,a,b,e,rx=0,rz=0)=>parts.push([w,h,d,c,a,b,e,rx,rz]);
+    const start=edge-cz,end=-1.05,rows=Math.ceil((end-start)/.46),step=(end-start)/rows;
+    for(let i=0;i<rows;i++){
+      const apron=i>=rows-Math.ceil(1.75/step),n=apron?12:5;
+      for(let k=0;k<n;k++)box(.425,.059,step-.009,[0xd4b394,0xe5caac,0xeed5b6][(i*5+k*7)%3],(k-2)*.434,.009,start+(i+.5)*step);
+      for(const a of [-1.14,(n-3)*.434+.27])box(.1,.064,step-.006,0xae694b,a,.009,start+(i+.5)*step);
+    }
+    // Solid subbase masks grass between paving joints.
+    g.add(tt(2.32,.045,end-start,Ae(0x967864,.92),0,0,(start+end)/2));
+    g.add(tt(3.04,.044,1.74,Ae(0x967864,.92),2.68,0,end-.87));
+    box(2.86,.14,2.1,oak,0,.07,0);
+    box(2.56,.19,1.53,walnut,0,.235,.23);
+    box(2.63,2.12,.12,cream,0,1.19,.93);
+    for(const s of [-1,1]){
+      for(const a of [-.9,.9]){
+        box(.135,2.3,.135,oak,s*1.3,1.25,a);
+        box(.18,.24,.18,walnut,s*1.3,.23,a);
+      }
+      box(.105,.73,1.86,cream,s*1.3,.51,0);
+      box(.15,.075,1.94,oak,s*1.3,.91,0);
+      box(.14,1.25,.07,oak,s*.98,1.53,.82);
+      box(.13,.12,2.69,walnut,s*1.47,2.3,0);
+      const angle=-s*.49;
+      box(1.8,.099,2.69,oak,s*.785,2.75,0,0,angle);
+      for(let i=0;i<15;i++)box(1.8,.126,.151,[0xc66240,0xb95136,0xd77a4d][i%3],s*.81,2.83,i*.18-1.26,0,angle);
+      box(1.82,.14,.11,cream,s*.8,2.77,-1.395,0,angle);
+      box(.05,.46,.05,walnut,s*1.14,2.08,-1.12);
+      box(.16,.21,.16,0xffce75,s*1.14,1.86,-1.12);
+      for(const b of [1.74,1.98])box(.21,.04,.21,walnut,s*1.14,b,-1.12);
+    }
+    box(.2,.15,2.84,0x9e442c,0,3.275,0);
+    for(let i=0;i<10;i++)box(2.92-.285*i,.082,.15,cream,0,2.375+.08*i,-1.19);
+    box(2.88,.15,2.64,oak,0,2.3,0);
+    box(2.21,.48,.11,sea,0,2.45,-1.36);
+    ccsDesignSign(g,"ตั๋วโต้คลื่น",2.09,.39,0,2.45,-1.422,sea,cream,Math.PI);
+    for(let i=-6;i<=6;i++)box(.19,.68,.16,i%2?0x188384:sea,i*.196,.5,-.91);
+    box(2.84,.095,.52,oak,0,.885,-.89);
+    box(2.73,.095,.18,walnut,0,.19,-.92);
+    box(1.69,.41,.1,walnut,0,.54,-1.025);
+    ccsDesignSign(g,"50 เหรียญ • 08:00–24:00",1.6,.34,0,.54,-1.082,walnut,cream,Math.PI);
+    for(let i=0;i<5;i++)box(.25,.016,.15,0xfabe59,.73,.94+i*.016,-.91);
+    box(.34,.15,.25,walnut,-.78,1.007,-.85);
+    box(.29,.19,.05,0x203c45,-.78,1.15,-.84,-.24);
+    const batch=new di(new ee(),Ae(0xffffff,.79),parts.length),o=new J();
+    parts.forEach(([w,h,d,c,a,b,e,rx,rz],i)=>{
+      o.position.set(a,b,e);o.rotation.set(rx,0,rz);o.scale.set(w,h,d);o.updateMatrix();
+      batch.setMatrixAt(i,o.matrix);batch.setColorAt(i,new ae(c));
+    });
+    batch.castShadow=batch.receiveShadow=true;g.add(batch);K.add(g);
+    pt.push({x,z:cz,hw:1.43,hd:1.14});
+    const r=Ic(Sh[1]),at=new H(x,.33,cz-.17);
+    K.add(r.root);r.root.position.copy(at);r.yaw=r.root.rotation.y=Math.PI;
+    y0.push({rig:r,at,yaw:Math.PI,frontOnly:true,t:5,moodT:3,happy:true,lines:["รับตั๋วแล้วเลือกบอร์ดข้างซุ้มได้เลย"]});
     surfBooth403.rig=r;
   }
   function surfBuy403(){
-    if(z.surfTicket403)return De("มีตั๋วแล้ว ไปที่ชั้นบอร์ดริมหาดได้เลย",3000);
+    if(z.surfTicket403)return De("มีตั๋วแล้ว ไปที่ชั้นบอร์ดข้างซุ้มได้เลย",3000);
     if(!day403("surf")||z.money<50)return De("ซุ้มเปิด 08:00–24:00 · ตั๋ว 50 เหรียญ",3000);
-    z.money-=50;z.surfTicket403=true;Ei();_t(z);ke("coin");De("🎟 รับตั๋วแล้ว ไปเลือกบอร์ดริมหาด",3000);
+    z.money-=50;z.surfTicket403=true;Ei();_t(z);ke("coin");De("🎟 รับตั๋วแล้ว ไปเลือกบอร์ดข้างซุ้ม",3000);
   }
   // Reuse each worker's rig outdoors and at the counter. Each cashier needs
   // their own hand targets and bone bindings; only the equipment is shared.

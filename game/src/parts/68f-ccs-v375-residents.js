@@ -44,10 +44,32 @@
     [0, "น้ำหวาน", 2026, 1.38, [[11.2, "ride", 0], [14.4, "ride", 0], [16.2, "cafe", 2], [18.0, "ride", 1], [20.4, "work"]], { out: 1, car: 5, col: [0x8fb8d8, 0xf1e8d2] }],
   ];
   const rsW = (x, z1, ry, a, b) => [x + a * Math.cos(ry) + b * Math.sin(ry), z1 - a * Math.sin(ry) + b * Math.cos(ry)];
+  // Use the walkway beyond the landing, keeping the whole broom arc inside the gate.
+  function yard405(A){
+    const D=A.dr,g=A.g;
+    if(!g?.gate)return [D.x,D.z];
+    const [x,z1]=g.gate,dx=x-D.x,dz=z1-D.z,d=Math.hypot(dx,dz);
+    const u=Math.max(0,Math.min(.72,1.06/Math.max(.01,d)));
+    return [D.x+dx*u,D.z+dz*u];
+  }
+  function broom405(T,C,V,y,wave){
+    // The model's bristle rim is 1 unit below its origin with a radius of .085.
+    const grip=C.pL.clone(),axis=wave?V(0,1,-.10):grip.clone().sub(C.pR);
+    if(axis.y<=.001)axis.copy(V(0,1,-.1));
+    axis.normalize();
+    const slope=Math.hypot(axis.x,axis.z);
+    if(slope>.49){axis.x*=.49/slope;axis.z*=.49/slope;axis.y=Math.sqrt(1-.49*.49)}
+    const ground=y+.085*Math.hypot(axis.x,axis.z);
+    T.quaternion.setFromUnitVectors(CLK.y,axis);
+    T.position.copy(grip).addScaledVector(axis,1-(grip.y-ground)/axis.y);
+  }
   function rsdSpot(A, k, i) {   // จุดหมายของกิจกรรม: ตำแหน่ง ทิศ ทางเข้า และท่า
     const D = A.dr, sit = (x, z1, y, yaw, kind, pr, says, o = {}) => ({ x, z: z1, y, yaw, sit: [kind, 0, y, 0, yaw], pr, says, front: rsW(x, z1, yaw, 0, o.f ?? .75), ...o });
     if (k === "keep") return { m: "keep", keep: 1, x: 20.9, z: 16.2, y: .036, yaw: -2.2, front: [20.7, 16.9] };
-    if (k === "broom") { const [x, z1] = A.g ? [A.g.step.x ?? A.g.step[0], A.g.step[1]] : [D.x, D.z]; return { m: "broom", x, z: z1, y: .035, yaw: D.ry + .5, loc: 1, path: [], says: RSD_SAY.broom }; }
+    if (k === "broom") {
+      const [x,z1]=yard405(A);
+      return {m:"broom",x,z:z1,y:.035,yaw:D.ry,loc:1,path:[],says:RSD_SAY.broom};
+    }
     if (k === "water") { const [x, z1] = VLG.beds[[0, 1, 5, 3][i]], up = z1 < -31; return { m: "water", x: x + .2, z: z1 + (up ? 1.04 : -1.04), y: .045, yaw: up ? Math.PI : 0, says: RSD_SAY.garden }; }
     if (k === "table") { const [x, z1] = VLG.table, [a, s] = [[-.5, -1], [.45, 1], [.6, -1]][i]; return sit(x + a, z1 + s * .72, .47, s > 0 ? Math.PI : 0, "sit", i === 1 ? "coco" : "book", RSD_SAY.sit, { f: -.65 }); }
     if (k === "rock") { const ry = Math.PI, hx = -67.6 + 1.35, hz = -43.6 + 1.35, a = [1.75, 2.75][i], [x, z1] = rsW(hx, hz, ry, a, 2.84); return sit(x, z1, .75, ry + .15 * (a - 2.2), "sit", i ? "coco" : "book", RSD_SAY.sit, { loc: 1, f: .62, fy: .30, path: [[D.x, D.z, .30], [...rsW(hx, hz, ry, 1.05, 3.05), .30]] }); }
@@ -120,25 +142,106 @@
   function rsdMain(n) { if (n.want !== "home" || n.k !== "m" || n.dir > 0 || Math.abs(n.pos.z + 4.65) > .3) return 9; const d = n.pos.x - n.ex; if (d < -.6 || d > 16) { d < -.6 && (n.by = 0); return 9; } if (n.by) return 9; n.hp = { x: n.ex + 13, z: n.zl }; if (d < .3) { n.m = "back"; n.s = n.E.L; n.q = 0; return 0; } return d * .8 + .1; }
   function rsdEdge(n) { n.m = "away"; n.o.visible = !1; n.rt = null; if (n.want === "edge") { n.res.at = "away"; } }
   // ---------- ตัวละครประจำตัว + สลับท่าแบบนุ่ม ----------
+  function measure405(r,B){
+    if(!["Left","Right"].every(side=>B[side+"UpLeg"]&&B[side+"Leg"]&&B[side+"Foot"]))return;
+    const a=new H(),b=new H(),q=r.root.getWorldQuaternion(new At()).invert();
+    const fit=r.limb405={thigh:0,sole:0};
+    for(const side of ["Left","Right"]){
+      B[side+"UpLeg"].getWorldPosition(a);B[side+"Leg"].getWorldPosition(b);
+      fit.thigh+=a.distanceTo(b)*.5;
+      const f=B[side+"Foot"];
+      fit.sole+=.5*r.root.worldToLocal(f.getWorldPosition(a)).y;
+      fit[side]=f.getWorldQuaternion(new At()).premultiply(q);
+    }
+  }
   function rsdRig(A) {
-    if (A.keep && !ko) return; const rig = A.keep ? kprRig() : Zr(A.look ? A.look.split(" ") : Hh(A.seed, !0), A.h); rig.person.set("idle", 0); rig.person.mixer.update(.4); const B = ccsBandFind(rig), K1 = {}; for (const n of ["LeftArm", "LeftForeArm", "RightArm", "RightForeArm", "LeftUpLeg", "LeftLeg", "RightUpLeg", "RightLeg", "Head", "Neck", "Spine1"]) B[n] && (K1[n] = B[n].quaternion.clone()); ccsHeadK(rig, K1); rig.bfk = { K1 }; A.K1 = K1; A.rig = rig; A.B0 = []; rig.root.traverse((o) => { o.isBone && !/Hand/.test(o.name) && A.B0.push([o, o.quaternion.clone(), o.position.clone()]); if (o.isBone && o.name === "Hips") { A.hb = o; A.h0 = o.position.clone(); } }); A.rs = 1; rig.root.userData.ccsPeople = 1; rig.root.traverse((m) => { m.userData.noMerge = !0; if (m.isMesh) { m.castShadow = m.receiveShadow = !0; m.frustumCulled = !1; } }); rig.root.visible = !1; K.add(rig.root);
+    if (A.keep && !ko) return; const rig = A.keep ? kprRig() : Zr(A.look ? A.look.split(" ") : Hh(A.seed, !0), A.h); rig.person.set("idle", 0); rig.person.mixer.update(.4); const B = ccsBandFind(rig), K1 = {}; for (const n of ["LeftArm", "LeftForeArm", "RightArm", "RightForeArm", "LeftUpLeg", "LeftLeg", "RightUpLeg", "RightLeg", "Head", "Neck", "Spine1"]) B[n] && (K1[n] = B[n].quaternion.clone()); measure405(rig,B); ccsHeadK(rig, K1); rig.bfk = { K1 }; A.K1 = K1; A.rig = rig; A.B0 = []; rig.root.traverse((o) => { o.isBone && !/Hand/.test(o.name) && A.B0.push([o, o.quaternion.clone(), o.position.clone()]); if (o.isBone && o.name === "Hips") { A.hb = o; A.h0 = o.position.clone(); } }); A.rs = 1; rig.root.userData.ccsPeople = 1; rig.root.traverse((m) => { m.userData.noMerge = !0; if (m.isMesh) { m.castShadow = m.receiveShadow = !0; m.frustumCulled = !1; } }); rig.root.visible = !1; K.add(rig.root);
   }
   function rsdSnap(A, T = .5) { const r = A.rig; if (!r?.root.visible) return; const B = ccsBandFind(r), S = { p: r.root.position.clone(), q: r.root.quaternion.clone(), b: {}, t: 0, T, h: A.hb?.position.clone() }; for (const n in A.K1) B[n] && (S.b[n] = B[n].quaternion.clone()); A.bl = S; }
   function rsdBlend(A, dt) { const S = A.bl, r = A.rig; if (!S || !r) return; S.t += dt; const u = S.t / S.T; if (u >= 1) { A.bl = null; return; } const e = u * u * (3 - 2 * u), B = ccsBandFind(r); r.root.rotation.order = "YXZ"; /* v376: ลำดับแกนเดิม (XYZ) อ่านมุมหลังเบลนด์กลับมาเป็นพลิกตัว → เดินถอยหลัง */ r.root.position.lerpVectors(S.p, r.root.position.clone(), e); r.root.quaternion.copy(S.q.clone().slerp(r.root.quaternion, e)); for (const n in S.b) B[n] && B[n].quaternion.copy(S.b[n].clone().slerp(B[n].quaternion, e)); if (S.h) A.hb.position.lerpVectors(S.h, A.hb.position.clone(), e); }
   function rsdRest(A) { const r = A.rig; if (!r) return; r.ccsHK && gfkRest({ rig: r }); gyFeet(A); for (const [b, q, p] of A.B0 ?? []) { b.quaternion.copy(q); b.position.copy(p); } /* v385: คืนกระดูกทุกชิ้น สะโพก/หลัง/ไหล่ที่บิดค้างจากท่าเดินไม่ติดไปท่านั่ง */ A.hb && A.hb.position.copy(A.h0); /* v376: คืนความสูงสะโพกจากท่าเดิน/วิ่ง */ const B = ccsBandFind(r); for (const n in A.K1) B[n] && B[n].quaternion.copy(A.K1[n]); r.root.rotation.set(0, A.yaw, 0, "YXZ"); r.yaw = A.yaw; }
   // ---------- เส้นทางเดิน ----------
-  function rsdOut(A) { const D = A.dr, g = A.g, L = [[D.in.x, D.in.z, D.y, 1], [D.x, D.z, D.y, 1]]; if (D.lob) L.push([D.x, -57.5, .046], [D.x, -56.5]); else L.push([...g.step, .035], [...g.gate, .03], [...g.pave]); return L; }
+  function rsdOut(A) { const D = A.dr, g = A.g, L = [[D.in.x, D.in.z, D.y, 1], [D.x, D.z, D.y, 1]]; if (D.lob) L.push([D.x, -57.5, .046], [D.x, -56.5]); else L.push([...yard405(A), .035], [...g.gate, .03], [...g.pave]); return L; }
   function rsdPath(A, to) {   // to = {in:1} | จุดกิจกรรม | {car:[x,z]}
     const D = A.dr, F = A.loc, out = rsdOut(A), rev = (L) => L.slice().reverse(), tail = to.in ? null : [...(to.path ?? []), ...(to.front ? [[...to.front, to.fy]] : [])], home = F?.in || F?.loc, tl = to.in || to.loc || to.car && A.at === "home"; let a = []; const back = F && !F.in ? [...(F.front ? [[...F.front, F.fy]] : []), ...rev(F.path ?? [])] : [];
     if (F?.balc) { if (to.in) return [...back, [F.balc[0], F.balc[1], F.balc[2], 0, 1]]; a = back; } if (to.balc) return [[to.balc[0], to.balc[1], to.balc[2], 0, 1], ...tail, [to.x, to.z, to.y]];
-    if (home && tl) { a = F.in ? [out[0], out[1]] : [...back, out[1]]; if (F.loc && to.loc && F.path?.length === 0) a = back; if (to.in) return [...(F.loc ? [...back] : []), out[1], out[0]]; if (to.car) return [...(F.in ? a : back), [...A.g.step, .035], [...rsFront(A), .035], [...to.car, .035]]; return [...a, ...tail, [to.x, to.z, to.y]]; }
-    a = F?.in ? out : F?.loc ? [...back, ...(F.path?.length ? [] : []), out[2], out[3], out[4]].filter(Boolean) : back; const b = to.in ? rev(out) : to.loc ? [...rev(out).slice(0, 3), ...(to.m === "broom" ? [] : [out[1]]), ...tail, [to.x, to.z, to.y]] : to.car ? [[...to.car]] : [...tail, [to.x, to.z, to.y]]; const p0 = a.length ? a[a.length - 1] : [A.pos.x, A.pos.z], p1 = b[0], n = dl(new H(p0[0], 0, p0[1]), new H(p1[0], 0, p1[1])) ?? []; return [...a, ...(to.gym ? n : n.slice(0, -1)).map((p) => [p.x, p.z]), ...b];
+    if (home && tl) { a = F.in ? [out[0], out[1]] : [...back, out[1]]; if (F.loc && to.loc && F.path?.length === 0) a = back; if (to.in) return [...(F.loc ? [...back] : []), out[1], out[0]]; if (to.car) return [...(F.in ? a : back), [...yard405(A), .035], [...rsFront(A), .035], [...to.car, .035]]; return [...a, ...tail, [to.x, to.z, to.y]]; }
+    a = F?.in ? out : F?.loc ? [...back, ...(F.path?.length ? [] : []), out[2], out[3], out[4]].filter(Boolean) : back; const b = to.in ? rev(out) : to.loc ? [...rev(out).slice(0, 3), ...(to.m === "broom" ? [] : [out[1]]), ...tail, [to.x, to.z, to.y]] : to.car ? [[...to.car]] : [...tail, [to.x, to.z, to.y]]; const p0 = a.length ? a[a.length - 1] : [A.pos.x, A.pos.z], p1 = b[0], start = new H(p0[0],0,p0[1]), goal = new H(p1[0],0,p1[1]);
+    return [...a,...rsLink405(start,goal,!!to.gym),...b];
+  }
+  function rsLink405(start,goal,exact){
+    if(start.distanceToSquared(goal)<.0001)return [];
+    const path=dl(start,goal);
+    // Keep the final nav cell. Never replace a missing path with a line through a house.
+    if(!path?.length){
+      const wait=[start.x,start.z];wait.retry405={goal,exact,time:1};
+      return [wait];
+    }
+    const points=path.map(p=>[p.x,p.z]);
+    if(!exact&&path.at(-1).distanceToSquared(goal)<.0001)points.pop();
+    return points;
   }
   function rsdWalk(A, dt, d) {   // คืน true เมื่อถึงปลายทาง
-    const w = A.wp[0]; if (!w) return !0; const dx = w[0] - A.pos.x, dz = w[1] - A.pos.z, l = Math.hypot(dx, dz), door = w[3] && A.lw?.[3] || w[3] && A.wp.length === 1 || A.lw?.[3] && A.lw === A.first; if (w[3] || A.lw?.[3]) { for (const i of A.dr.n) VLG.dt[i] = 1; if (door && VLG.da[A.dr.n[0]] < .75) { A.sp = 0; return !1; } }
-    if (d && Math.hypot(d.pos.x - A.pos.x - dx / (l || 1) * .5, d.pos.z - A.pos.z - dz / (l || 1) * .5) < .75 && (A.hd = (A.hd ?? 0) + dt) < 2.5) { A.sp = 0; return !1; } if ((A.hd ?? 0) > 0) A.hd = Math.max(0, A.hd - dt * .5);
+    const w = A.wp[0]; if (!w) return !0;
+    if(w.retry405){
+      A.sp=0;
+      const retry=w.retry405;
+      if((retry.time-=dt)<=0)A.wp.splice(0,1,...rsLink405(new H(A.pos.x,0,A.pos.z),retry.goal,retry.exact));
+      return false;
+    }
+    const dx = w[0] - A.pos.x, dz = w[1] - A.pos.z, l = Math.hypot(dx, dz), door = w[3] && A.lw?.[3] || w[3] && A.wp.length === 1 || A.lw?.[3] && A.lw === A.first; if (w[3] || A.lw?.[3]) { for (const i of A.dr.n) VLG.dt[i] = 1; if (door && VLG.da[A.dr.n[0]] < .75) { A.sp = 0; return !1; } }
+    if(l>.001&&A.pos.x< -40&&A.pos.x> -92&&A.pos.z< -10&&A.pos.z> -73){
+      const ux=dx/l,uz=dz/l;
+      const ahead=p=>{
+        const x=p.x-A.pos.x,z1=p.z-A.pos.z,f=x*ux+z1*uz;
+        return f>0&&f<Math.min(1.08,l+.26)&&Math.abs(x*uz-z1*ux)<.49;
+      };
+      const other=RSD.A.find(b=>b!==A&&/^(walk|roam|do)$/.test(b.st)&&ahead(b.pos));
+      const player=d&&ahead(d.pos);
+      if(other||player){
+        const p=player?d.pos:other.pos;
+        const opposing=other&&(other.vel.x*ux+other.vel.z*uz<-.1);
+        const canPass=player||other.st==="do"||opposing||other.sp===0;
+        if(canPass&&!w[3]&&!A.lw?.[3]&&!w.pass405&&l>1.45){
+          for(const side of [1,-1]){
+            const lateral=(p.x-A.pos.x)*uz-(p.z-A.pos.z)*ux;
+            if(side*lateral>.08)continue;
+            const a=new H(A.pos.x+uz*.69*side,0,A.pos.z-ux*.69*side);
+            const b=a.clone().addScaledVector(new H(ux,0,uz),Math.min(l,1.62));
+            if(!uk(A.pos,a)||!uk(a,b)||!uk(b,new H(w[0],0,w[1])))continue;
+            A.wp.unshift(...[a,b].map(v=>Object.assign([v.x,v.z],{pass405:true})));
+            A.sp=0;return false;
+          }
+        }
+        if(Math.hypot(p.x-A.pos.x,p.z-A.pos.z)<.66){A.sp=0;return false}
+      }
+    }
+    if (d && !w.pass405 && Math.hypot(d.pos.x - A.pos.x - dx / (l || 1) * .5, d.pos.z - A.pos.z - dz / (l || 1) * .5) < .75 && (A.hd = (A.hd ?? 0) + dt) < 2.5) { A.sp = 0; return !1; } if ((A.hd ?? 0) > 0) A.hd = Math.max(0, A.hd - dt * .5);
     if (Math.abs(A.pos.x) < 3 && Math.abs(A.pos.z) > vn + .05 && Math.abs(A.pos.z) < vn + 1 && dz * A.pos.z < 0 && l > 1.5 && !ccsCrossingOpen(A.v) && (A.cw = (A.cw ?? 0) + dt) < 75) { A.sp = 0; return !1; } A.cw = 0;   // v389: รอไฟเขียวคนข้ามเหมือนคนอื่น
-    if (l < .12) { A.lw = w; A.wp.shift(); return !A.wp.length; } const s = Math.min(l, A.v * dt); A.sp = A.v; A.pos.x += dx / l * s; A.pos.z += dz / l * s; A.vel.set(dx / l * A.v, 0, dz / l * A.v); const y = w[2] ?? ccsSurfY(A.pos.x, A.pos.z); A.pos.y += (y - A.pos.y) * Math.min(1, s / Math.max(.08, l > .9 ? .9 : l) * 1.1); A.yaw += ccsWrapA(Math.atan2(dx, dz) - A.yaw) * Math.min(1, dt * 7); return !1;
+    const speed=Math.max(.01,A.v),step=Math.min(l,speed*Math.min(.05,dt));
+    const nearDoor=w[3]||A.lw?.[3];
+    if(l>.0001){
+      A.pos.x+=dx/l*step;A.pos.z+=dz/l*step;
+      A.vel.set(dx/l*speed,0,dz/l*speed);
+      A.yaw+=ccsWrapA(Math.atan2(dx,dz)-A.yaw)*Math.min(1,dt*7);
+    }
+    let y=w[2]??ccsSurfY(A.pos.x,A.pos.z);
+    if(nearDoor&&A.dr&&!A.dr.lob&&!w[4]&&!A.lw?.[4]){
+      const D=A.dr,along=(A.pos.x-D.x)*Math.sin(D.ry)+(A.pos.z-D.z)*Math.cos(D.ry);
+      const edge=({1:.50,5:.60,6:.65,7:.45,9:.30})[D.no]??.25;
+      const u=Math.max(0,Math.min(1,(along-edge)/.39));
+      y=D.y+(.035-D.y)*u;
+      if(D.no===4&&along>-.85)y=Math.max(.035,Math.min(D.y,.72-(along+.53)*.6));
+      if(D.no===9&&along>-.13)y=.36+(.035-.36)*u;
+      if(along>-.70&&[1,5,6,7].includes(D.no))y=.29+(.035-.29)*u;
+    }
+    const rise=Math.min(.05,dt)*2.1;
+    A.pos.y+=Math.max(-rise,Math.min(rise,y-A.pos.y));
+    A.sp=l>.001?speed:0;
+    if(l<=step+.0001&&Math.abs(y-A.pos.y)<.002){
+      A.lw=w;A.wp.shift();return !A.wp.length;
+    }
+    return false;
   }
   // ---------- ขึ้น/ลงรถ ----------
   const rsSide = (A) => { const n = A.car; return rsW(n.pos.x, n.pos.z, n.o.rotation.y, -(n.hw + .50), (A.door?.zr ?? -.3) - .34); };   // v376: ยืนหลังบานประตู (ฝั่งท้ายรถ) บานเปิดไม่ชนตัว
@@ -177,7 +280,7 @@
   }
   function rsdSeatIn(A) { const r = A.rig, n = A.car; if (!r) return; if (r.root.parent !== n.o) { r.root.removeFromParent(); n.o.add(r.root); } r.root.scale.setScalar(1); r.root.position.copy(A.sq); r.root.rotation.set(0, 0, 0); r.ccsHK && gfkRest({ rig: r }); n.folk = [r]; carPose(r, n.o, 1, 0, 0, null); }
   function rsdTick(t, dt) {
-    const d = Le[0]; if (!d || !RSD.ready || !VLG.wi || !mr() || !qt.ready) return; dt = Math.min(dt, .05); const h = j.time % 1 * 24, rain = (co?.cur?.r ?? 0) > .28, jump = RSD.h === undefined || Math.abs(h - RSD.h) > .4 && Math.abs(h - RSD.h) < 23.6; RSD.h = h; RSD.clk = t; if (jump) { rsdJump(h, rain); KPR.sync = 1; } RSD.t += dt; const night = yE > .5; let made = 0; for (const k in RSD.occ) RSD.occ[k] = 0; RSD.hold = []; VLG.dt.fill(0);
+    const d = Le[0]; if (!d || !RSD.ready || !VLG.wi || !mr() || !qt.ready) return; dt = Math.min(dt, .05); const h = j.time % 1 * 24, rain = (co?.cur?.r ?? 0) > .28, jump = RSD.h === undefined; RSD.h = h; RSD.clk = t; if (jump) { rsdJump(h, rain); KPR.sync = 1; } RSD.t += dt; const night = yE > .5; let made = 0; for (const k in RSD.occ) RSD.occ[k] = 0; RSD.hold = []; VLG.dt.fill(0);
     for (const A of RSD.A) {
       const n = A.car; if (!A.dr.lob) RSD.occ[A.dr.id] = (RSD.occ[A.dr.id] ?? 0) + (A.st === "in" ? 1 : 0); const cx = A.st === "car" || /board/.test(A.st) ? n.pos : A.pos, q = A.d = Math.hypot(cx.x - d.pos.x, cx.z - d.pos.z); A.vis = !Se && q < 74 && A.st !== "in"; if (A.vis && !A.rig && !made && RSD.t > .25) { made = 1; RSD.t = 0; ccsSafe(rsdRig, A); }
       if (n) { if (n.hp && n.m !== "home") { n.hp.o = n; RSD.hold.push(n.hp); } if (n.m === "home") n.hp = null; const D = A.door; if (D) { D.a += (D.to - D.a) * Math.min(1, dt * 5.5); D.g.rotation.y = D.a * 1.12; } n.bm.visible = night && n.folk.length > 0; n.hl0.intensity = night && n.folk.length ? 10 : 0; }
@@ -187,7 +290,7 @@
       if (A.st === "unboard") { if (rsdBoard(A, dt, !1)) { rsdFree(A); A.loc = null; if (A.at === "lot") { if (w[0] !== "town" && rsLot(A, w)) { A.st = "roam"; A.roam = RSD_TOWN; A.wp = [[n.pos.x - 1.35, -16.2]]; A.ps = 0; A.key = "_"; A.lw = null; A.first = null; } else if (w[0] === "town") { A.st = "roam"; A.roam = RSD_TOWN; A.wp = [[n.pos.x - 1.35, -11.4], [n.pos.x - 1.35, -9.6]]; A.lw = null; A.first = null; } else { A.st = "board"; A.bt = 0; } } else { const S0 = A.g.step; A.st = "walk"; A.wp = [[...rsFront(A), .035], [...S0, .035], [A.dr.x, A.dr.z, A.dr.y, 1], [A.dr.in.x, A.dr.in.z, A.dr.y, 1]]; A.nx = "in"; A.lw = null; A.first = null; A.key = "in"; } } continue; }
       if (A.st === "bike") { bkStep(A, dt, d); continue; }
       if (A.st === "board") { A.tg && cafDrop(A); if (rsdBoard(A, dt, !0)) { A.st = "car"; n.folk = A.rig ? [A.rig] : []; if (A.rig) { A.rig.root.position.copy(A.sq); A.rig.root.rotation.set(0, 0, 0); A.rig.root.scale.setScalar(1); } if (A.at === "home") { n.m = "out"; n.s = 0; } else { n.m = "lotout"; n.s = RSL.P[n.bay].out.L; } A.at = "road"; } continue; }
-      if (chg && !A.rg && !(A.keep && kprBusy(A)) && !(A.st === "walk" && (A.nx === "board" || A.nx === "bkgo" || A.key === "_in")) && (!RSD.busy || t - RSD.busy > .12)) { RSD.busy = t; rsdGo(A, w); }
+      if (chg && !(A.st==="walk"&&!A.wp[0]?.retry405&&(A.lw?.[3]||A.wp[0]?.[3]||A.wp[0]?.[4]||A.wp[0]?.[2]!==undefined&&A.dr?.no<=12&&Math.hypot(A.pos.x-A.dr.x,A.pos.z-A.dr.z)<4)) && !A.rg && !(A.keep && kprBusy(A)) && !(A.st === "walk" && (A.nx === "board" || A.nx === "bkgo" || A.key === "_in")) && (!RSD.busy || t - RSD.busy > .12)) { RSD.busy = t; rsdGo(A, w); }
       if (A.st === "in") { A.tg && cafDrop(A); if (A.rig) A.rig.root.visible = !1; continue; } const r = A.rig, see = A.vis && r && (q < 9 || (folSp.center.set(A.pos.x, A.pos.y + .8, A.pos.z), folSp.radius = 1.6, folFr.intersectsSphere(folSp))); if (r) r.root.visible = A.vis && (see || q < 16 || !!A.bl);   // v376: คนที่อยู่นอกจอไม่ต้องวาด
       if (A.st === "walk" || A.st === "roam") {
         let done = !1; if (A.st === "roam" && (A.ps = (A.ps ?? 0) - dt) > 0) A.sp = 0; else if (rsdWalk(A, dt, d)) { if (A.st === "roam") { A.ps = 2 + Math.random() * 4; rsdRoam(A, A.roam ?? RSD_WALK); } else done = !0; } if (done) { if (A.nx === "in") { A.st = "in"; A.loc = { in: 1 }; A.pos.set(A.dr.in.x, A.dr.y, A.dr.in.z); if (r) r.root.visible = !1; } else if (A.nx === "do") { rsdSnap(A); rsdDo(A, A.to); } else if (A.nx === "roam") { A.st = "roam"; A.ps = 0; A.loc = null; A.wp = []; } else if (A.nx === "bkgo") bkBegin(A); else { A.st = "board"; A.bt = 0; } continue; }
@@ -205,15 +308,15 @@
   // คนยืนทำงาน: มือจับเครื่องมือจริง
   function rsdWork(S, d, t, dt) {
     const q = S.d, C = S.C, r = S.rig; if (q > 30 && (S.sk = (S.sk ?? 0) + 1) % 3) return; if (q > 30) dt *= 3; const y = S.yaw, c = Math.cos(y), s = Math.sin(y), near = Math.hypot(d.pos.x - S.x, d.pos.z - S.z) < 5.2; if (near && !S.near) S.wv = 2.4; S.near = near; S.wv = Math.max(0, S.wv - dt); S.say -= dt; if (near && S.say < 0 && !js.classList.contains("on")) { S.say = 13 + Math.random() * 10; Ln(new H(S.x, S.ly ?? 1.85, S.z), ccsWearTalk(S.says[Math.random() * S.says.length | 0])); }
-    const cyc = t * .22 + S.ph, side = S.m === "water" || S.m === "broom" ? .55 * Math.sin(cyc) : S.m === "bwater" ? .35 * Math.sin(cyc * .8) : 0, X1 = S.x + side * c, Z1 = S.z - side * s, P = (x, h, z1) => new H(C.bx + x * c + z1 * s, S.y + h, C.bz - x * s + z1 * c), V = (x, h, z1) => new H(x * c + z1 * s, h, -x * s + z1 * c); let R1, L1, aR = null, aL = null, nR = null, nL = null, gR = .6, gL = .1, lx = .3 * Math.sin(t * .3 + S.ph), hx = .1, ln = .03; const yd = near ? Math.max(-1, Math.min(1, ccsWrapA(Math.atan2(d.pos.x - S.x, d.pos.z - S.z) - y))) : null;
+    const cyc = t * .22 + S.ph, side = S.m === "broom" ? .115 * Math.sin(cyc) : S.m === "water" ? .55 * Math.sin(cyc) : S.m === "bwater" ? .35 * Math.sin(cyc * .8) : 0, X1 = S.x + side * c, Z1 = S.z - side * s, P = (x, h, z1) => new H(C.bx + x * c + z1 * s, S.y + h, C.bz - x * s + z1 * c), V = (x, h, z1) => new H(x * c + z1 * s, h, -x * s + z1 * c); let R1, L1, aR = null, aL = null, nR = null, nL = null, gR = .6, gL = .1, lx = .3 * Math.sin(t * .3 + S.ph), hx = .1, ln = .03; const yd = near ? Math.max(-1, Math.min(1, ccsWrapA(Math.atan2(d.pos.x - S.x, d.pos.z - S.z) - y))) : null;
     if (S.m === "water" || S.m === "bwater") { const lo = S.m === "water" ? -.10 : .06; R1 = P(-.12, .80 + lo, .30); L1 = P(.24, .72, .06); aR = V(0, .25, 1); gR = 1; hx = .42; ln = S.m === "water" ? .24 : .08; lx = .12 * Math.sin(t * .8); }
-    else if (S.m === "broom") { const sw = Math.sin(t * 2.4 + S.ph); L1 = P(.05 + sw * .05, 1.02, .24); R1 = P(-.05 + sw * .13, .74, .32); aR = aL = V(-sw * .20, 1, -.20).normalize(); gR = gL = 1; hx = .36; ln = .14; lx = sw * .15; }
+    else if (S.m === "broom") { const sw = Math.sin(t * 2.4 + S.ph); L1 = P(.05 + sw * .05, 1.02*S.h/1.5, .24); R1 = P(-.025 + sw * .13, .74*S.h/1.5, .32); aR = aL = V(-sw * .20, 1, -.20).normalize(); gR = gL = 1; hx = .36; ln = .14; lx = sw * .15; }
     else if (S.m === "bbq") { const u = t * .5 + S.ph, f = Math.max(0, Math.sin(u)), g2 = f * f; const cp = S.spot?.camp; R1 = P(-.12 + .10 * Math.sin(u * 3) * g2, (cp ? .765 : 1.02) - .02 * g2, (cp ? .36 : .28) + (cp ? .06 : .12) * g2); L1 = cp ? P(.24, .60, .10) : P(.22, .80, .10); aR = cp ? V(0, .26, -.96).normalize() : V(0, .7, -.6).normalize(); gR = 1; hx = .30; ln = .08; }
     else if (S.m === "stand") { const u = Math.sin(t * .6 + S.ph) * .01; R1 = P(-.045, .86 + u, .235); L1 = P(.045, .88 + u, .245); nR = V(.4, 0, -1); nL = V(-.4, 0, -1); gR = gL = .25; lx = .5 * Math.sin(t * .21 + S.ph); hx = -.02; ln = .0; }
     else { const u = Math.sin(t * .5 + S.ph) * .03; R1 = P(-.24 + u, .955, .33); L1 = P(.24 + u, .955, .33); nR = nL = V(0, -1, 0); gR = gL = .5; ln = .10; lx = .6 * Math.sin(t * .17 + S.ph); hx = .16; }
     if (yd != null) { lx = yd; if (S.y > 1) hx = .5; } if (S.wv > 0) { const w1 = .09 * Math.sin(t * 10); if (S.m === "broom") { R1 = P(-.32 + w1, 1.42, .16); aR = null; nR = V(0, 0, 1); gR = 0; } else { L1 = P(.32 + w1, 1.42, .16); nL = V(0, 0, 1); gL = 0; } }
     wkPose(C, r, dt, t, { R: R1, L: L1, aR, aL, nR, nL, gR, gL, look: [lx, hx], ln, bx: X1, bz: Z1, yaw: y, bs: 3, max: 0, st: 1.3, hd: S.m === "broom" ? 20 : 9 }); r.face?.update?.(dt);
-    const T = S.tool; if (!T) return; if (S.m === "broom") { const g = S.wv > 0 ? C.pL.clone() : C.pL.clone().lerp(C.pR, .5), ax = S.wv > 0 ? V(0, 1, -.1).normalize() : C.pL.clone().sub(C.pR).normalize(); T.quaternion.setFromUnitVectors(CLK.y, ax); T.position.copy(g).addScaledVector(ax, S.wv > 0 ? -.10 : -.16); } else if (S.m === "bbq") { T.quaternion.setFromUnitVectors(new H(0, -1, 0), V(0, -.55, .85).normalize()); T.position.copy(C.pR); } else { const tip = .42 + .22 * Math.sin(t * 1.1 + S.ph); T.rotation.set(S.wv > 0 ? .1 : tip, y, 0, "YXZ"); T.position.copy(C.pR).add(V(0, -.075, .0)); rsdDrip(S, T, S.wv <= 0 && tip > .34, t); }
+    const T = S.tool; if (!T) return; if (S.m === "broom") { broom405(T,C,V,S.y,S.wv>0); } else if (S.m === "bbq") { T.quaternion.setFromUnitVectors(new H(0, -1, 0), V(0, -.55, .85).normalize()); T.position.copy(C.pR); } else { const tip = .42 + .22 * Math.sin(t * 1.1 + S.ph); T.rotation.set(S.wv > 0 ? .1 : tip, y, 0, "YXZ"); T.position.copy(C.pR).add(V(0, -.075, .0)); rsdDrip(S, T, S.wv <= 0 && tip > .34, t); }
   }
   // สายน้ำจากฝักบัว
   function rsdDrip(S, T, on, t) {

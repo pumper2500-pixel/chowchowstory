@@ -33,7 +33,7 @@
   const IND_K = {
     sofa(k) { const F = indTint("sofa", 0xffffff), F2 = indTint("cush", 0xffffff), Z = -2.30;
       k.box(1.62, .20, .74, F, -.20, .25, Z + .06, { b: .04 }); for (const s of [-1, 1]) k.box(.72, .15, .62, F, -.20 + s * .37, .40, Z + .10, { b: .055 }); k.box(1.62, .52, .20, F, -.20, .60, Z - .26, { b: .07, r: [-.10, 0, 0] }); for (const s of [-1, 1]) { k.box(.17, .40, .76, F, -.20 + s * .86, .40, Z + .06, { b: .06 }); for (const e of [-.26, .36]) k.cyl(.022, .15, "walnut", -.20 + s * .78, .075, Z + e, { n: 10 }); } k.box(.38, .36, .13, F2, -.80, .60, Z - .08, { b: .06, r: [-.25, .25, .12] }); k.box(.36, .34, .12, "cream", .36, .59, Z - .08, { b: .055, r: [-.25, -.3, -.1] });
-      k.cyl(.40, .035, "oak", -.10, .36, -1.42, { n: 40 }); for (let i = 0; i < 3; i++) { const a = i * 2.094 + .4; k.cyl(.018, .37, "walnut", -.10 + Math.cos(a) * .24, .18, -1.42 + Math.sin(a) * .24, { n: 8, r: [Math.sin(a) * .16, 0, -Math.cos(a) * .16] }); } indBooks(k, .10, .377, -1.50, .12, 5); k.lathe([[0, 0], [.07, 0], [.10, .05], [.09, .05], [0, .012]], "ceram", -.32, .377, -1.36, { n: 24 }); for (const [a, b, c] of [[-.34, -1.37, "org"], [-.29, -1.34, "org"], [-.31, -1.40, "yel"]]) k.ball(.030, c, a, .415, b, { n: 14 });
+      k.cyl(.34, .035, "oak", -.10, .36, -1.001, { n: 40 }); for (let i = 0; i < 3; i++) { const a = i * 2.094 + .4; k.cyl(.018, .37, "walnut", -.10 + Math.cos(a) * .24, .18, -1.001 + Math.sin(a) * .24, { n: 8, r: [Math.sin(a) * .16, 0, -Math.cos(a) * .16] }); } indBooks(k, .10, .377, -1.08, .12, 5); k.lathe([[0, 0], [.07, 0], [.10, .05], [.09, .05], [0, .012]], "ceram", -.32, .377, -.94, { n: 24 }); for (const [a, b, c] of [[-.34, -.95, "org"], [-.29, -.92, "org"], [-.31, -.98, "yel"]]) k.ball(.030, c, a, .415, b, { n: 14 });
       // ชั้นหนังสือ
       k.box(.74, 1.72, .04, "walnut", 1.00, .88, -2.62, { b: .004 }); for (const s of [-1, 1]) k.box(.03, 1.74, .28, "walnut", 1.00 + s * .37, .87, -2.50, { b: .004 }); for (let i = 0; i < 6; i++) k.box(.72, .025, .27, "walnut", 1.00, .05 + i * .335, -2.50, { b: .003 }); for (let i = 0; i < 5; i++) { indBooks(k, .90 + (i % 2) * .16, .065 + i * .335, -2.49, .40, 11 + i); i % 2 ? k.lathe([[0, 0], [.045, 0], [.06, .07], [.035, .13], [.03, .13], [0, .02]], ["ceram", "sky", "mint"][i % 3], .74, .065 + i * .335, -2.48, { n: 18 }) : k.box(.10, .13, .02, "brass", 1.26, .135 + i * .335, -2.46, { b: .004, r: [-.15, 0, 0] }); }
       k.box(.78, .54, .025, "walnut", -.22, 1.52, -2.68, { b: .005 }); k.box(.70, .46, .012, "cream", -.22, 1.52, -2.665, { b: 0 }); for (const [x, y, q, c] of [[-.40, 1.50, .09, "org"], [-.16, 1.55, .12, F2], [.04, 1.47, .07, "mint"]]) k.ball(q, c, x, y, -2.662, { n: 20, s: [1, 1, .05] });
@@ -348,6 +348,10 @@
   // ของในมือ
   function indProps(S) {
     const mk = (f) => { const o = new J(), k = skKit(o); f(k, o); k.done(); indSkin(o, S); o.visible = !1; K.add(o); return o; }, P = S.pr = {};
+    P.rest405=mk(k=>{
+      k.box(.51,.12,.245,"oak",0,.94,0,{b:.012});
+      for(const x of [-.202,.202])k.box(.052,.88,.212,"walnut",x,.44,0);
+    });
     // Book coordinates: +Z faces the reader, +X is the reader's right.
     function printPage(k,side,z,cover){
       const tilt=cover?-.22*side:0;
@@ -398,16 +402,52 @@
   function indWho(S) {
     const L = indHome(S.R.hs).filter((A) => ![...IND.rigs.values()].some((p) => p.A === A && p.s && p.s !== S)); L.sort((a, b) => (S.ty === 1 ? !!a.kid - !!b.kid : 0) || a.n - b.n); const A = L[(S.ty === 1 ? 0 : S.R.id % Math.max(1, L.length))]; if (!A || S.ty === 1 && A.kid) return;
     let p = IND.rigs.get(A.n); if (!p) { if (IND.rigs.size > 5) for (const [n, q] of IND.rigs) if (!q.s) { q.rig.root.removeFromParent(); IND.rigs.delete(n); break; } const o = { look: A.look, seed: A.seed, h: A.h, n: A.n, dr: A.dr, yaw: 0 }; rsdRig(o); p = { A, rig: o.rig, K1: o.K1, hb: o.hb, B0: o.B0, h0: o.h0 }; IND.rigs.set(A.n, p); }
-    p.s = S; S.p = p; S.R.rl = 2; indSkin(p.rig.root, S); p.rig.root.visible = !0; const st = IND_ST[S.v]; p.C = wkInit(p.rig, S.g, { bx: st[0], bz: st[1], y: 0, yaw: st[2] }); p.i = 0; p.q = S.t % 6; p.out = 0; p.sit = IND_SIT[S.v] ? 1 : 0; p.bl = null; p.first = 1;
+    p.chair405=null;p.s = S; S.p = p; S.R.rl = 2; indSkin(p.rig.root, S); p.rig.root.visible = !0; const st = IND_ST[S.v]; p.C = wkInit(p.rig, S.g, { bx: st[0], bz: st[1], y: 0, yaw: st[2] }); p.i = 0; p.q = S.t % 6; p.out = 0; p.sit = IND_SIT[S.v] ? 1 : 0; p.bl = null; p.first = 1;
   }
   // แต่ละแบบห้อง: ลำดับกิจกรรม [ชื่อ, วินาที] · จุดนั่ง/ยืน
   const IND_T = { dining:[["eat",12],["drink",6]], library:[["read",18],["drink",6],["read",12]], journal:[["write",12],["think",5],["write",9]], pottery:[["throw",8]], florist:[["arrange",8]], sofa: [["read", 15], ["drink", 6], ["read", 12], ["shelf", 7]], tv: [["play", 13], ["cheer", 3.2], ["play", 10], ["drink", 6]], desk: [["type", 10], ["think", 4.5], ["type", 9], ["drink", 6]], piano: [["keys", 16], ["think", 3], ["keys", 12]], island: [["cook", 8], ["chop", 9], ["stir", 9], ["fridge", 6.5]], bake: [["knead", 10], ["roll", 9], ["look", 3.5]], plant: [["water", 9], ["stretch", 5], ["look", 6]], paint: [["paint", 13], ["look", 3.5]] };
+  // Cushion top and distance from the authored hip anchor to its front edge.
+  const seatEdge405={library:[.49,.295],journal:[.49,.295],sofa:[.475,.25],
+    tv:[.55,.38],desk:[.475,.22],piano:[.485,.19],dining:[.476,.205]};
+  function chair405(v,scale,r){
+    const q=IND_SIT[v].slice(),[top,edge]=seatEdge405[v];
+    const thigh=r.limb405?.thigh??.205*scale;
+    const forward=Math.max(0,edge+.068-thigh);
+    q[0]+=Math.sin(q[3])*forward;q[2]+=Math.cos(q[3])*forward;
+    q[1]=top+.072*scale;
+    return q;
+  }
+  // Keep thighs parallel to the cushion and shoes level even during torso gestures.
+  function seatFeet405(S,r,Q,yaw){
+    const B=ccsBandFind(r),fit=r.limb405;if(!fit)return;
+    const forward=new H(Math.sin(yaw),0,Math.cos(yaw));
+    const down=new H(0,-1,0),hip=new H(),knee=new H(),ankle=new H(),dir=new H();
+    const level=new At().setFromAxisAngle(CLK.y,yaw),parent=new At();
+    let bottom=Infinity;
+    for(const side of ["Left","Right"]){
+      const a=B[side+"UpLeg"],b=B[side+"Leg"],f=B[side+"Foot"];
+      a.getWorldPosition(hip);b.getWorldPosition(knee);
+      ccsBandRot(a,dir.subVectors(knee,hip),forward);
+      b.getWorldPosition(knee);f.getWorldPosition(ankle);
+      ccsBandRot(b,dir.subVectors(ankle,knee),down);
+      f.parent.getWorldQuaternion(parent);
+      f.quaternion.copy(parent.invert()).multiply(level).multiply(fit[side]);
+      f.getWorldPosition(ankle);
+      bottom=Math.min(bottom,ankle.y-S.g.position.y-fit.sole);
+    }
+    if(bottom<.035)return;
+    // A low wooden foot support matches the actual shin length of this resident.
+    const rest=S.pr.rest405;
+    rest.scale.y=bottom;
+    rest.position.set(Q[0],0,Q[2]).applyMatrix4(S.g.matrixWorld).addScaledVector(forward,fit.thigh+.078);
+    rest.rotation.y=yaw;rest.visible=true;
+  }
   const IND_SIT = { dining:[-.777,.495,-1.30,Math.PI/2,0,-1.31,1.43], library:[-.210,.51,-1.726,.42,-.08,-1.30,1.40],journal:[0,.51,-1.82,-.48,.03,-1.32,1.5], sofa: [-.50, .50, -2.12, 0, -.10, -1.42, 1.46], tv: [.50, .45, -1.72, -Math.PI / 2, -.20, -1.28, 1.20], desk: [.34, .52, -1.72, Math.PI / 2, 0, -1.50, 1.52], piano: [-.36, .53, -1.72, -Math.PI / 2, .02, -1.46, 1.50] }, IND_ST = { dining:[-.8,-1.3,Math.PI/2], library:[-.23,-1.32,0],journal:[0,-1.77,0],pottery:[0,-1.78,0],florist:[0,-1.78,0], sofa: [-.5, -1.86, 0], tv: [.05, -1.30, 0], desk: [.34, -1.15, 0], piano: [-.20, -1.20, 0], island: [-.30, -1.74, 0], bake: [0, -1.74, 0], plant: [0, -.78, 0], paint: [.02, -.86, Math.PI / 2] };
   function indAct(S, d, t, dt) {
     const p = S.p, r = p.rig, C = p.C, v = S.v, T = IND_T[v], fl = S.fl, y9 = S.w.ry, W = (x, y, z1) => new H(x, y, z1).applyMatrix4(S.g.matrixWorld), pr = S.pr, H9 = p.A.h / 1.4, A = Math.sin, e = wkE; p.q += dt; const home = p.A.st === "in" && !p.A.lob && p.A.dr?.id===S.R.hs; if (!home && !p.out) { p.out = 1; p.q = 0; if (p.sit) { rsdSnap(p, .5); [C.bx, C.bz] = IND_ST[v]; } p.sit = 0; }
-    if (!p.out && p.q > T[p.i][1]) { p.i = (p.i + 1) % T.length; p.q = 0; const s0 = p.sit; p.sit = IND_SIT[v] && T[p.i][0] !== "shelf" ? 1 : 0; if (s0 !== p.sit) { rsdSnap(p, .6); if (!s0) [C.bx, C.bz] = IND_ST[v]; } }
-    const a = p.out ? "out" : T[p.i][0], q = p.q, L = a === "out" ? 3 : T[p.i][1]; for (const n of ["pen398","stem398","book", "page", "mug", "knife", "carrot", "spoon", "can", "pad", "pin", "dough", "brush", "pal"]) pr[n] && (pr[n].visible = !1);
-    const near = Math.hypot(d.pos.x - S.w.x, d.pos.z - S.w.z) < 5, Q = IND_SIT[v], fy = p.sit ? Q[3] : 0, yd = near ? (() => { const u = S.g.worldToLocal(new H(d.pos.x, d.pos.y + .6, d.pos.z)), o = p.sit ? Q : [C.bx, 0, C.bz]; return Math.max(-1, Math.min(1, ccsWrapA(Math.atan2(u.x - o[0], u.z - o[2]) - fy))); })() : 0;
+    if (!p.out && p.q > T[p.i][1]) { p.i = (p.i + 1) % T.length; p.q = 0; const s0 = p.sit; p.sit = IND_SIT[v] && T[p.i][0] !== "shelf" ? 1 : 0; if (s0 !== p.sit) { rsdSnap(p, .6); if (s0) { C.bx=-.50;C.bz=-1.56; } } }
+    const a = p.out ? "out" : T[p.i][0], q = p.q, L = a === "out" ? 3 : T[p.i][1]; for (const n of ["rest405","pen398","stem398","book", "page", "mug", "knife", "carrot", "spoon", "can", "pad", "pin", "dough", "brush", "pal"]) pr[n] && (pr[n].visible = !1);
+    const near = Math.hypot(d.pos.x - S.w.x, d.pos.z - S.w.z) < 5, Q = p.sit ? (p.chair405??=chair405(v,H9,r)) : IND_SIT[v], fy = p.sit ? Q[3] : 0, yd = near ? (() => { const u = S.g.worldToLocal(new H(d.pos.x, d.pos.y + .6, d.pos.z)), o = p.sit ? Q : [C.bx, 0, C.bz]; return Math.max(-1, Math.min(1, ccsWrapA(Math.atan2(u.x - o[0], u.z - o[2]) - fy))); })() : 0;
     if (p.sit) {   // ท่านั่ง: อ่านหนังสือ เล่นเกม พิมพ์งาน เล่นเปียโน จิบชา
       const cy = Math.cos(fy), sy = A(fy), F = (x, y, z1) => W(Q[0] + x * cy + z1 * sy, y, Q[2] - x * sy + z1 * cy), Y = y9 + fy; let Rh = F(-.13, .72 * H9, .22), Lh = F(.13, .72 * H9, .22), hy = 0, hx = .1, g = .5, pt9 = Q[4], bk = null; const by = Q[1] + .36 * H9, bz = .30 * H9, br = .01 * A(t * 1.3), gl = near ? e(L - 3, L - 2.2, q) * (1 - e(L - .7, L, q)) * yd : 0;   // เหลือบมองน้องเป็นพัก ๆ
       const sip = a === "drink" ? e(1.2, 2.0, q) * (1 - e(3.6, 4.4, q)) : 0;
@@ -442,7 +482,22 @@
       else if (a === "keys") { const k1 = Math.max(0, A(t * 8.5)), k2 = Math.max(0, A(t * 4.2 + 1)); Rh = F(-.20 + .12 * A(t * .9), .70 + .03 * k1, .405); Lh = F(.20 + .10 * A(t * .7 + 2), .70 + .03 * k2, .405); hy = .15 * A(t * .9) + gl; hx = .20 + .06 * A(t * 2.1); pt9 += .05 * A(t * 1.05); g = .3; }
       else if (a === "think") { const u = e(.2, .9, q) * (1 - e(L - .8, L - .1, q)); Rh = F(-.13 + .08 * u, by - .10 + .42 * H9 * u, bz - .10 * u); Lh = F(.12, by - .10, bz - .02); hy = .25 * A(q * .9) * u + gl; hx = .02; }
       if (v === "sofa" && a === "drink") bk = [F(.16, Q[1] + .10, .20), 0, 1];
-      rsdSeat(r, W(Q[0], Q[1], Q[2]), pt9, Y, Q[5], Q[6], Rh, Lh, dt, hy, hx, g); rsdBlend(p, dt);
+      rsdSeat(r, W(Q[0], Q[1], Q[2]), pt9, Y, -1.55-pt9, 1.42, Rh, Lh, dt, hy, hx, g); rsdBlend(p, dt);
+      if(!p.bl)seatFeet405(S,r,Q,Y);
+      // Follow the final hand transforms, including reach limits and pose blending.
+      const bones=ccsBandFind(r);
+      if(bones.RightHandProp&&bones.LeftHandProp){
+        const dr=bones.RightHandProp.getWorldPosition(new H()).sub(Rh);
+        const dl=bones.LeftHandProp.getWorldPosition(new H()).sub(Lh);
+        if(a==="drink")pr.mug.position.add(dr);
+        if(a==="eat")pr.spoon.position.add(dr);
+        if(a==="write")pr.pen398.position.add(dr);
+        if(a==="play"||a==="cheer"){
+          const oneHand=a==="cheer"&&e(0,.35,q)*(1-e(2.5,3.1,q))>.1;
+          pr.pad.position.add(oneHand?dr:dr.lerp(dl,.5));
+        }
+        if(a==="read"&&bk)bk[0].add(dl);
+      }
       if(bk){
         const b=pr.book;b.visible=true;b.position.copy(bk[0]);
         b.rotation.set(bk[2]?-1.45:-.75,Y+Math.PI,0,"YXZ");
@@ -455,7 +510,7 @@
       }
       if(v==="library"&&a==="drink"){pr.book.visible=true;pr.book.position.copy(F(-.03,.643,.22));pr.book.rotation.set(-1.48,Y+Math.PI,0,"YXZ")}
       if(v==="library"&&a!=="drink"){pr.mug.visible=true;pr.mug.position.copy(W(.529,.511,-1.64));pr.mug.rotation.set(0,y9,0)}
-      if (v === "sofa" && a !== "drink") { pr.mug.visible = !0; pr.mug.position.copy(W(.10, .378, -1.24)); pr.mug.rotation.set(0, y9, 0); } if (S.tv = v === "tv" || v === "desk") indTvGo(S, t, v === "tv"); return;
+      if (v === "sofa" && a !== "drink") { pr.mug.visible = !0; pr.mug.position.copy(W(.10, .378, -.82)); pr.mug.rotation.set(0, y9, 0); } if (S.tv = v === "tv" || v === "desk") indTvGo(S, t, v === "tv"); return;
     }
     let R1 = new H(C.bx - .24, .72 * H9, C.bz + .12), L1 = new H(C.bx + .24, .72 * H9, C.bz + .12), aR = null, aL = null, nR = null, nL = null, gR = .2, gL = .2, lk = [0, .05], ln = .02, bx = C.bx, bz = C.bz, yw = 0, bs = 5, fw = 0, hd = 13, sl = fl - S.w.h / 2;
     if (a === "out") { bx = S.rw + .8; bz = Math.max(-1.75, Math.min(-.9, IND_ST[v][1])); yw = Math.PI / 2; bs = 1.5; fw = 1; if (C.bx > S.rw + .45 || q > 5) { r.root.visible = !1; p.s = null; S.p = null; S.R.rl = 1; S.dr = 0; return; } }
@@ -480,7 +535,8 @@
       R1=new H(x-.025,h+.147,-1.34);L1=new H(.218,.875,-1.35);
       aR=new H(-.22*(1-u),1,0).normalize();gR=.87;gL=.52;ln=.09;lk=[x*.84,.32-.22*up];
     }
-    else if (a === "shelf") { const g = q < 4.8, c = Math.hypot(C.bx - (g ? .92 : -.5), C.bz - (g ? -2.02 : -1.80)) > .25; bx = g ? .92 : -.5; bz = g ? -2.02 : -1.80; yw = g ? (c ? Math.PI / 2 : Math.PI) : c ? -Math.PI / 2 : 0; bs = 2.4; fw = 1; if (g && q > 1.5) { fw = 0; const u = e(1.6, 2.4, q) * (1 - e(3.6, 4.4, q)); R1 = new H(1.06, .75 + .45 * u, -2.12 - .16 * u); L1 = new H(.76, .78, -2.16); gR = .5; lk = [.1, -.05]; pr.book.visible = q > 2.6; } else pr.book.visible = !g; }
+    else if (a === "shelf") { const g = q < 4.8, c = Math.hypot(C.bx - (g ? .92 : -.5), C.bz - (g ? -2.02 : -1.56)) > .25; bx = g ? .92 : -.5; bz = (g ? C.bx<.78 : C.bz< -1.65) ? -1.56 : g ? -2.02 : -1.56;
+      if(!g&&C.bz< -1.65)bx=.92; yw = g ? (c ? Math.PI / 2 : Math.PI) : c ? -Math.PI / 2 : 0; bs = 2.4; fw = 1; if (g && q > 1.5) { fw = 0; const u = e(1.6, 2.4, q) * (1 - e(3.6, 4.4, q)); R1 = new H(1.06, .75 + .45 * u, -2.12 - .16 * u); L1 = new H(.76, .78, -2.16); gR = .5; lk = [.1, -.05]; pr.book.visible = q > 2.6; } else pr.book.visible = !g; }
     else if (a === "chop") { const top = .86 - IND_LO, c = Math.abs(A(q * 7.5)), s1 = (q * .5 % 1) * .06; bx = -.30; bz = -1.74; R1 = new H(-.36 + s1, top + .075 + .055 * c, -1.36); L1 = new H(-.20, top + .055, -1.30); aR = new H(0, -.10, 1).normalize(); nR = new H(.9, -.2, 0).normalize(); nL = new H(0, -1, .1).normalize(); gR = 1; gL = .55; lk = [yd * .5, .40]; ln = .10; pr.knife.visible = pr.carrot.visible = !0; hd = 22; }
     else if (a === "stir") { bx = .28; bz = -1.74; const w = q * 3.4, ts = e(5.6, 6.3, q) * (1 - e(7.4, 8.1, q)); R1 = new H(.36 + .055 * Math.cos(w) * (1 - ts) - .10 * ts, 1.13 - IND_LO + .20 * ts, -1.24 + .055 * A(w) * (1 - ts) - .16 * ts); L1 = new H(.53, 1.00 - IND_LO, -1.24); aR = new H(.05 * Math.cos(w), 1, .15 - .6 * ts).normalize(); gR = 1; gL = .7; lk = [yd * .5, .34 - .25 * ts]; ln = .08; pr.spoon.visible = !0; hd = 20; }
     else if (a === "fridge") { const g = q < 4.6; bx = g ? .58 : -.30; bz = g ? -1.86 : -1.74; bs = 3; const c = Math.hypot(C.bx - bx, C.bz - bz) > .22; yw = g ? (c ? Math.PI / 2 : Math.PI - .35) : c ? -Math.PI / 2 : 0; fw = c ? 1 : 0; S.dr = e(1.5, 2.2, q) * (1 - e(3.7, 4.4, q)); if (g && q > 1.0) { R1 = new H(.78 + .20 * S.dr, 1.02, -2.02 + .25 * S.dr); L1 = new H(.50, .80, -2.00); gR = .9; lk = [.1, .1]; } }
@@ -491,6 +547,9 @@
     else if (a === "stretch") { bx = 0; bz = -.86; const u = e(.3, 1.3, q) * (1 - e(3.6, 4.6, q)), s1 = .10 * A(q * 1.6) * u; R1 = new H(bx - .24 + .16 * u + s1, .72 * H9 + .78 * u, bz + .10); L1 = new H(bx + .24 - .16 * u + s1, .72 * H9 + .78 * u, bz + .10); nR = new H(.2, 0, 1); nL = new H(-.2, 0, 1); lk = [0, -.16 * u]; ln = -.05 * u; }
     else { [bx, bz, yw] = IND_ST[v]; if (v === "plant") bz = -.72; if (v === "paint") yw = .5; const wv = near ? e(.3, .7, q) * (1 - e(L - .7, L - .1, q)) : 0, h0 = v === "plant" ? sl + .10 : v === "bake" ? .92 - IND_LO : .74 * H9, c = Math.cos(yw), s1 = A(yw), Pt = (x, y, z1) => new H(bx + x * c + z1 * s1, y, bz - x * s1 + z1 * c); R1 = Pt(-.22, h0, v === "paint" ? .12 : .30); L1 = Pt(.26 + .08 * A(t * 10) * wv, h0 + (1.32 * H9 - h0) * wv, .28 - .12 * wv); nR = new H(0, -1, 0); nL = wv > .3 ? new H(s1, 0, c) : null; gR = .3; gL = .05; lk = [near ? yd - yw * .6 : .4 * A(t * .5), .16]; ln = .05; if (v === "paint") { pr.brush.visible = !0; aR = new H(.2, .95, .1).normalize(); gR = .9; nR = null; } if (v === "bake") { const D = pr.dough; D.visible = !0; D.position.set(0, .832 - IND_LO, -1.22).applyMatrix4(S.g.matrixWorld); D.rotation.set(0, y9, 0); D.scale.set(1.8, .18, 1.6); } }
     wkPose(C, r, dt, t, { R: R1, L: L1, aR, aL, nR, nL, gR, gL, look: lk, ln, bx, bz, yaw: yw, bs, ys: 8, max: .06, st: 1.25, hd, fwR: fw, fwL: fw }); r.face?.update?.(dt); rsdBlend(p, dt); S.tv = 0;
+    const hands405=ccsBandFind(r);
+    if(hands405.RightHandProp)S.g.worldToLocal(hands405.RightHandProp.getWorldPosition(C.pR));
+    if(hands405.LeftHandProp)S.g.worldToLocal(hands405.LeftHandProp.getWorldPosition(C.pL));
     const at = (o, u) => o.position.copy(u).applyMatrix4(S.g.matrixWorld), al = (o) => o.quaternion.setFromUnitVectors(CLK.y, (aR ?? CLK.y).clone().transformDirection(S.g.matrixWorld)); if (pr.knife.visible) { at(pr.knife, C.pR); pr.knife.rotation.set(.12, y9, 0, "YXZ"); at(pr.carrot, new H(-.24, .895 - IND_LO, -1.27)); pr.carrot.rotation.set(0, y9, 0); } if (pr.spoon.visible) { at(pr.spoon, C.pR); al(pr.spoon); } if (pr.brush.visible) { at(pr.brush, C.pR); al(pr.brush); } if (pr.pal.visible) { at(pr.pal, C.pL.clone().add(new H(.02, .035, .02))); pr.pal.rotation.set(0, y9, 0); } if (a === "roll") { pr.pin.visible = !0; at(pr.pin, C.pR.clone().add(C.pL).multiplyScalar(.5)); pr.pin.rotation.set(0, y9, 0, "YXZ"); pr.pin.rotateX(A(q * 3.2) * 3); } if (pr.book.visible) { at(pr.book, C.pR.clone().add(new H(0, .02, 0))); pr.book.rotation.set(-.3, y9 + C.yw + Math.PI, 0, "YXZ"); }
     if (pr.can?.visible) { pr.can.rotation.set(.34 + .14 * A(t * 1.1), y9, 0, "YXZ"); at(pr.can, C.pR.clone().add(new H(0, -.075, 0))); }
   }

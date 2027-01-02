@@ -1792,7 +1792,7 @@
   var CCS_SEA_Z = 22.6;   // v202: เดินลงทะเลได้ไกลสุดเท่าปลายสะพาน (เดิม 5.2)
   function vr(i, e) {
     let t = 0;
-    for (let n of city404.cars.length ? cl.concat(city404.cars) : cl) {
+    for (let n of cl) {
       if (!n.o.visible) continue;
       let s = i.x - n.pos.x,
         o = i.z - n.pos.z,
@@ -2591,7 +2591,7 @@
       Bp(e, Math.pow(o, 1.6));
     }
     (FA?.update(t, e), ed?.update(t, e), Cr && Le[0] && Cr.update(Le[0].pos));
-    if(j.started){ccsSafe(town403,e);ccsSafe(serviceTick404,e)}
+    if(j.started)ccsSafe(town403,e);
     for (let s of y0) {
       if(s.rig?.trip403)continue;
       if (!s.rig || (s.rig===md&&(BKY.walk||!breadHours())) || (s.rig===nA&&!grillHours()) || (s.rig===harbor.uncle&&!seaShopOpen()) || !s.rig.root.visible) continue;
@@ -2612,7 +2612,7 @@
           (s.happy = !0),
           (s.moodT = 3),
           (s.t = 7 + Math.random() * 7 + (Math.random() < 0.3 ? 6 : 0))),
-        Qi(s.rig, e, 0, r && o && !s.clerk ? Math.atan2(o.pos.x - s.at.x, o.pos.z - s.at.z) : s.yaw),
+        Qi(s.rig, e, 0, r && o && !s.clerk && !s.frontOnly ? Math.atan2(o.pos.x - s.at.x, o.pos.z - s.at.z) : s.yaw),
         s.clerk && !Se && o && o.pos.distanceTo(s.at) < 45 && ccsSafe(() => { svHook(s.rig, s) || (s.clerk.work ?? ccsClerkTick)(s, svRate(s.rig, e), t, r && SV.on?.e.rig !== s.rig, o); s.clerk.fx?.(t); }),   // v356
         s.deck || s.lift)
       ) {
@@ -2682,9 +2682,7 @@
         am && ((s = am[0]), (o = am[1]));
       }
       const serving402 = SV.on?.kind === "grill";
-      const shaking403=ccsWet.lockWet>0 && gp(n.rig)==="shake" && !wetBusy403(n.rig);
-      if(shaking403){Ed=false;j.running=false;}
-      if (serving402 || shaking403) { s = o = 0; c0.set(0,0,0); }
+      if (serving402) { s = o = 0; c0.set(0,0,0); }
       let a = Math.min(1, Math.hypot(s, o)),
         c = z.train?.lvl ?? 1,
         l = (z.hunger ?? 100) < 15 || (z.thirst ?? 100) < 15,
