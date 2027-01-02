@@ -111,7 +111,7 @@
     const breathSpace = isSperm ? 5.8 : o.k === "dolphin" ? 1.7 : o.k === "pilot" ? 2.4 : 3.1;
     if (pod.mode !== "hunt" && o.y > info.y[0]-.27 && (o.breathIn ?? 0) <= 0) {
       o.breathIn = breathSpace + .24*Math.sin(o.size*7);
-      const [side, forward] = style.breath, p = ccsWhPos(o,forward*2);
+      o.a.blow = 1; const [side, forward] = style.breath, p = ccsWhPos(o,forward*2);
       p.x += Math.cos(o.yaw)*side*o.size;
       p.z -= Math.sin(o.yaw)*side*o.size;
       ccsSpout(p.setY(Ph + (isSperm ? .53 : .25)), style.gust * o.size/5, isSperm ? o.yaw : null);

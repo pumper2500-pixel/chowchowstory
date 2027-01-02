@@ -108,4 +108,5 @@
     oven("อบจนไส้เซ็ตตัว ขอบกรอบ", (c, x, y, z1) => pie(c, x, y, z1, { crust: 1, rim: "rimG", fill: "fillP" }), 1),
     { t: 2.0, cam: C(.34, 1.12, 1.06, WX, .59, Z, 27), say: "บีบครีมนมแพะเป็นดอก ๆ", look: [0, .37], bx: WX - .03, f(c, q) { pie(c, WX, Y, Z, { crust: 1, rim: "rimG", fill: "fillP" }); const D = [[0, 0], [.055, .03], [-.055, .03]], P = .62, i = Math.min(2, Math.floor(q / P)), f = (q - i * P) / P; D.forEach(([x, z1], j) => { const s = j < i ? 1 : j === i ? c.E(.15, .7, f) : 0; s > .05 && c.put("dollop" + (j ? "#" + (j + 1) : ""), WX + x, Y + .030, Z + z1, j, s * (j ? .9 : 1.5)); }); const [x, z1] = D[i]; c.tool("R", "pipbag", [WX + x, Y + .034 + .032 * c.E(.15, .7, f) + .03 * c.E(.75, .9, f), Z + z1], [-.15, 0, 0], { g: .7, pl: [-.8, -.4, -.3] }); c.L1(WX + .145, Y + .035, Z - .03, { n: [-1, -.3, .1], g: .3, r: .02 }); } },
     done("พายฟักทองของหนูฟรีวันนี้", { t: 1.3 }) ] };
+  CK.bk = { Y, WX, Z, C, OX, OY, dough, gold, hid, B, plate, puff, oven, done, LS: (n, k) => Array.from({ length: k }, (_, i) => n + (i ? "#" + (i + 1) : "")) };   // v406: ชุดเดียวกันใช้ต่อในเมนูใหม่ 5 อย่าง (64k2)
   })();

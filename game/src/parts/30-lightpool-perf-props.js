@@ -330,6 +330,7 @@
             m.yaw+=ccsWrapA(m.side402*Math.PI/2-m.yaw)*Math.min(1,f*3);
             E.x=edge+m.side402*Math.max(.01,(E.x-edge)*m.side402);
           }
+          if (ccsEbb.k.value > 0) E.z = Math.max(n + 3.2 + ccsEbb.ls.value * 1.05, E.z);
           let x = Math.max(Lc(E.z) + 0.2, t - 0.42) + Math.sin(p * 0.002 + m.home.x) * 0.03;
           ((E.y = x - (1 - y) * 1.2),
             m.a.root.scale.setScalar(Math.max(0.05, g * (0.4 + 0.6 * y))),

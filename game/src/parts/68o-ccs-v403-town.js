@@ -11,6 +11,7 @@
   }
   // Back posts overlap the panel and reach the ground, even at uneven counters.
   function stand405(board,width,height,depth){
+    board.name="closed406";
     const wood=Ae(0x533425,.81), trim=Ae(0xb18a50,.62);
     const floor=-board.position.y, top=height*.34, back=-depth/2-.035;
     for(const x of [-width*.39,width*.39]){
@@ -19,11 +20,13 @@
       board.add(tt(.095,.045,.105,trim,x,-height/2-.06,back));
     }
   }
+  // v406: จุดตั้งป้ายปิดร้าน = หน้าร้านฝั่งที่คนเดินเข้ามา หันหน้าออกหาคน
+  //   เดิมใช้จุดยืนคนขายหรือจุดสั่งของเป็นที่ตั้งป้าย ป้ายคาเฟ่เลยหันเข้าเคาน์เตอร์ ป้ายซุ้มเครื่องเล่นไปอยู่ในตัวซุ้ม
   function board403(owner,key,at,yaw=0){
     if(!at)return;
     if(!owner.closed403){
       const b=owner.closed403=new J(),fmt=n=>String(Math.floor(n)).padStart(2,"0")+(n%1?":30":":00");
-      b.position.set(at.x+.25*Math.sin(yaw),1.04,at.z+.25*Math.cos(yaw));b.rotation.y=yaw;
+      b.position.set(at.x,1.04,at.z);b.rotation.y=yaw;
       b.add(tt(1.62,.62,.078,Ae(0x382321,.77),0,0,0));
       stand405(b,1.62,.62,.078);
       ccsDesignSign(b,"ปิดร้าน",1.53,.32,0,.109,.045,0x962e24,0xffefcb);
@@ -32,22 +35,31 @@
     }
     owner.closed403.visible=!Se&&!day403(key);
   }
+  // v406: ทิศประจำจุดทำงานของคนขายคนนั้น (ซุ้มนอกบ้าน = ทะเบียนคนขาย · ในร้าน = ทิศหลังเคาน์เตอร์)
+  function face406(r){
+    const stall=y0.find(s=>s.rig===r);
+    if(stall)return stall.yaw;
+    const shop=zn.find(s=>s.keeper===r);
+    return shop?shop.inside.keeperYaw??0:r.yaw??0;
+  }
   // Keep the original skeleton and local transform when returning to the counter.
   function shift403(r,key,door,id,dt){
     if(!r?.root?.parent)return;
     const obj=r.root,h=Math.round(j.time%1*24*1e9)/1e9%24,[a,b]=shifts403[key],before=(a-h+24)%24,after=(h-b+24)%24;
-    const working=day403(key,h),s=r.shift403??={parent:obj.parent,p:obj.position.clone(),q:obj.quaternion.clone(),scale:obj.scale.clone()};
+    const working=day403(key,h),s=r.shift403??={parent:obj.parent,p:obj.position.clone(),q:obj.quaternion.clone(),yaw:face406(r),scale:obj.scale.clone()};
     if(working){
       if(r.trip403){
-        s.parent.add(obj);obj.position.copy(s.p);obj.quaternion.copy(s.q);obj.scale.copy(s.scale);
-        if(key==="surf")r.yaw=obj.rotation.y=Math.PI;
+        s.parent.add(obj);obj.position.copy(s.p);obj.scale.copy(s.scale);
+        // v406: ตั้งทิศด้วยมุมหันตรง ๆ ไม่คืนจากควอเทอร์เนียน — หัน 180° จะถูกแปลงเป็นมุม (180°,0°,180°)
+        //   พอระบบท่ายืนตั้งเฉพาะแกนตั้งทับลงไป คนขายเลยกลับหลังหันเข้าร้าน
+        r.yaw=s.yaw;obj.rotation.set(0,s.yaw,0);
         obj.visible=true;r.trip403=false;s.state="work";
       }
       return;
     }
     if(!r.trip403){
       if(r.marketParts)harborFade(r,true,2);
-      s.p.copy(obj.position);s.q.copy(obj.quaternion);
+      if(!s.at)s.p.copy(obj.position);s.yaw=face406(r);
       s.dest=door?.clone()??obj.getWorldPosition(new H());s.dest.y=0;
       K.attach(obj);r.trip403=true;
     }
@@ -69,7 +81,7 @@
     obj.position.set(p.x+(q.x-p.x)*u,.035,p.z+(q.z-p.z)*u);
     obj.rotation.set(0,yaw,0);if(!Se)Qi(r,dt,1.65,yaw);
   }
-  const farm403=[[94,-14],[94,-18],[102,-28],[102,-42.4],[109,-42.4],[109,-46,4],[109,-42.4],[116,-42.4],[116,-44,3],[116,-42.4],[102,-42.4],[102,-29,4],[94,-18]];
+  const farm403=[[94,-14],[94,-18],[101.6,-28],[101.6,-41.5],[109,-41.5],[109,-44.6,4],[109,-41.5],[115.3,-41.5],[115.3,-43.9,3],[115.3,-41.5],[101.6,-41.5],[101.8,-29,4],[94,-18]];
   // Safe lane between the eastern tent, log seats and the campfire.
   const rangerLane405=[[-69,15.8],[-71.8,15.8],[-71.9,18.8],[-68.16,18.8],[-68.77,24.81],[-68.16,26.5],[-68.51,28.60],[-67.98,15.8],[-67.98,17.92]];
   const rangerJobs405={
@@ -233,9 +245,9 @@
       if(!s.sack){
         const sack=s.sack=tt(.37,.32,.29,Ae(0xd7ae69,.88),0,.72,.32);o.add(sack);sack.visible=false;
         const trough=new J();K.add(trough);trough.position.set(102.95,0,-29);
-        trough.add(tt(.68,.38,1.58,Ae(0x83492c,.8),0,.19,0));
-        s.feed=tt(.58,.22,1.46,Ae(0xd6ac4b,.92),0,.32,0);trough.add(s.feed);
-        pt.push({x:102.95,z:-29,hw:.35,hd:.8});
+        frmTrough(trough);
+        s.feed=tt(.34,.16,1.72,bnM.grain,0,.34,0);trough.add(s.feed);
+        pt.push({x:102.95,z:-29,hw:.35,hd:1.0});
       }
       if(s.i===8&&s.t>1)s.sack.visible=true;
       if(s.i===11&&s.t>0){
@@ -253,16 +265,19 @@
   }
   function town403(dt){
     for(const shop of zn)if(shifts403[shop.def.id]){
-      board403(shop,shop.def.id,shop.door);
+      board403(shop,shop.def.id,{x:shop.door.x,z:shop.door.z+.35});
       shift403(shop.keeper,shop.def.id,shop.door,1,dt);
     }
-    board403(GLF,"golf",GLF.at,Math.PI/2);shift403(GLF.worker,"golf",GLF.at,5,dt);
+    if(GLF.at)board403(GLF,"golf",{x:87.75,z:13.62},Math.PI/2);shift403(GLF.worker,"golf",GLF.at,5,dt);
     for(const s of y0)if(s.booth403){
-      board403(s,"rides",s.at,s.yaw);shift403(s.rig,"rides",s.at,s.yaw?2:1,dt);
+      // ซุ้มตั๋วลึกและมีชั้นวางยื่น: ตั้งป้ายพ้นขอบแท่นออกมา ไม่ใช่ตรงตัวคนขาย
+      board403(s,"rides",{x:s.at.x,z:s.at.z+Math.cos(s.yaw)*(s.yaw?1.42:1.62)},s.yaw);shift403(s.rig,"rides",s.at,s.yaw?2:1,dt);
     }
     for(const shop of zn)if(["grocery","clinic"].includes(shop.def.id))relief403(shop,dt);
     shift403(surfBooth403.rig,"surf",null,8,dt);
-    board403(CAF,"cafe",CAF.at,Math.PI);board403(RMN,"ramen",RMN.door);
+    if(CAF.at)board403(CAF,"cafe",{x:cfX(-2.45),z:cfZ(CAF.D+.80)},.18);   // ข้างทางเข้าลาน หันหาถนน
+    if(RMN.door)board403(RMN,"ramen",{x:RMN.door.x,z:RMN.door.z+.10});
+    if(surfBooth403.rig)board403(surfBooth403,"surf",{x:surfBooth403.x,z:surfBooth403.z-1.85},Math.PI);
     shift403(CAF.sv?.rig,"cafe",CAF.at,1,dt);shift403(CAF.rig,"cafe",CAF.at,2,dt);shift403(RMN.rig,"ramen",RMN.door,3,dt);
     shift403(ccsTRNpc?.rig,"trainer",ccsTRNpc?.pos,4,dt);
     shift403(harbor.uncle,"sea",null,5,dt);

@@ -22,7 +22,8 @@
     if (arCupEnv.t) return arCupEnv.t; const s = new pc(); s.background = new ae(0x6e5f4c);
     const pl = (w, h, x, y, zz, k, col = 0xffffff) => { const m = new R(new Te(w, h), new be({ color: new ae(col).multiplyScalar(k), side: Ke })); m.position.set(x, y, zz); m.lookAt(0, 0, 0); s.add(m); };
     pl(2.2, 6, -5, 1.6, 3.2, 7, 0xfff3df); pl(.7, 6, -2.4, 1.2, 6, 3.2); pl(1.5, 5, 5.2, 1, 2.4, 5, 0xffe7c4); pl(.35, 5, 3.0, .8, 5.4, 6); pl(7, 3, 0, 6.5, 1, 4.6); pl(9, 3.4, 0, 1.6, -6, 1.5, 0xfff0dc); pl(3, 8, -6, 1, -2.4, 1.6, 0xffe6c2); pl(3, 8, 6, 1, -2.4, 1.3, 0xffe6c2); pl(1.1, 5, .4, 1.2, 6.8, .16, 0x5a4632); pl(1.0, 5, 3.9, 1, 4.6, .14, 0x4a382a); pl(1.0, 5, -3.9, 1, 5.0, .14, 0x4a382a); pl(9, 9, 0, -5, 0, .30, 0x7a5540); pl(5, 1.1, .4, -1.3, 6.4, .55, 0xffc98a);
-    const pm = new Ql(dn); arCupEnv.t = pm.fromScene(s, .012, .1, 60).texture; pm.dispose(); s.traverse((o) => { o.geometry?.dispose(); o.material?.dispose?.(); }); return arCupEnv.t;
+    const pm = new Ql(dn); arCupEnv.t = pm.fromScene(s, .012, .1, 60).texture; arCupEnv.pm = pm;   /* v406: เก็บ shader ชุดนี้ไว้ — ทิ้งแล้วตอนเตรียมสนามแข่งเบื้องหลังต้องคอมไพล์ใหม่กลางเกม = กระตุก */
+    s.traverse((o) => { o.geometry?.dispose(); o.material?.dispose?.(); }); return arCupEnv.t;
   }
   function arCup(ev, c, place) {
     const D = AR_CUP[c], big = c / 3, env = arCupEnv(), g = new J(), dry = { CCS_NOWET: "" }, metal = (col, rough = .13) => new X({ color: col, metalness: 1, roughness: rough, envMap: env, envMapIntensity: 1.05, defines: { ...dry, STANDARD: "" } });

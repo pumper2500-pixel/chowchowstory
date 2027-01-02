@@ -184,7 +184,7 @@
       const curl = sm(.62, .76, u) * (1 - sm(.80, .88, u)), hit = sm(.77, .84, u) * (1 - sm(.88, .945, u));
       if (Math.random() > (curl * .30 + hit) * Math.min(1.5, power) * .85) continue;
       const fold = sm(.58, .79, u) * (1 - sm(.84, .955, u));
-      const crest = Rt + .85 - 9 * clubTide.value + 15 * (1 - u), z = crest - Math.min(power, 1.55) * (.30 + .85 * fold) + (Math.random() - .5) * .5;
+      const crest = Rt + .85 + ccsEbb.ls.value - 9 * ccsEbb.tb.value + 15 * (1 - u), z = crest - Math.min(power, 1.55) * (.30 + .85 * fold) + (Math.random() - .5) * .5;
       const y = ccsSeaH(x, crest), r = Math.random(), P = Math.min(1.7, power);
       if (r < .52) {          // หยดน้ำกระเซ็นจากปลายคลื่น พุ่งไปข้างหน้าแล้วตกลงน้ำ/ทราย
         const size = .006 + Math.random() ** 3 * .022, wk = .04 + .10 * Math.random();

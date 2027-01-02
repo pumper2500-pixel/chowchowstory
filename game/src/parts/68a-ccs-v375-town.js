@@ -8,6 +8,8 @@
   // ที่ดินผังใหม่ทั้งหมด: ไม่ปลูกต้นไม้สุ่ม ไม่วางหิน/พุ่มไม้สุ่มทับ
   function twLand(x, z) {
     if (z > -10 || z < -96 || x < -110 || x > 88) return !1; if (z > -60 && x > -99 && x < 39 && Math.abs(twD(x, z)) < 5.2) return !0;
+    if (x > 35.6 && x < 60.4 && z > -29.6 && z < -11.2) return !0;   // v407: ลานจอดที่ขยายแล้ว
+    if (x > 37.4 && x < 48 && z > -49.6 && z < -34.4) return !0;   // v406: ลานเต้นแอโรบิค
     return (x > -88.5 && x < -43 && z > -49.5) || (x > -90.5 && x < -42 && z > -70.5 && z < -56) || (x > -39.5 && x < 9 && z > -70.5 && z < -56) || (x > -44 && x < -4.6 && z > -50 && z < -17.6) || (x > -9.4 && x < 6.2 && z > -30) || (x > 4.5 && x < 27.4 && z > -28.6 && z < -18.2) || (x > 6 && x < 56 && z > -95 && z < -56) || (x > 33 && Math.abs(z + 30.5) < 2.2) || (x < -96 && x > -109 && z > -17.5) || (x > 35 && x < 53 && z > -25 && z < -10.8) || (x > 47.6 && x < 74.4 && z > -51 && z < -32) || (x > 58 && x < 82 && z > -30 && z < -10.8);
   }
   // ---------- แถบผิวตามแนวถนน: prof = [[ระยะจากแกน, สูง, v], ...] ----------
@@ -58,7 +60,7 @@
     // v381: เอารอยปะถนนออก (ดูเหมือนแผ่นเทาลอยเป็นบั๊ก และทับตัวหนังสือบนถนน)
     // คำบนถนน "ช้า ๆ มีน้อง" ก่อนถึงเขตบ้าน
     { const T = ccsArcTex(512, 1024, (c, w, h) => { c.clearRect(0, 0, w, h); skTxt(c, "ช้า ๆ", w / 2, h * .22, 250, "#f3f2ec", { w: 700, max: w * .94 }); skTxt(c, "มีน้อง", w / 2, h * .52, 210, "#f3f2ec", { w: 700, max: w * .94 }); skPaw(c, w / 2, h * .82, w * .30, "#f3f2ec"); }), m = new X({ map: T, transparent: !0, roughness: .8, depthWrite: !1, polygonOffset: !0, polygonOffsetFactor: -3, polygonOffsetUnits: -6 }); for (const [x, z1, ry] of [[xr + ln, -18.5, 0], [xl + ln, -18.5, 0], [-28, TWN.zt - ln, Math.PI / 2], [-29, TWN.zt + ln, -Math.PI / 2]]) { const q = new R(new Te(1.9, 3.8), m); q.rotation.set(-Math.PI / 2, 0, ry); q.position.set(x, .038, z1); q.renderOrder = 2; q.receiveShadow = !0; g.add(q); } }
-    twPaths(); ccsSafe(pkBuild); ccsSafe(vlgBuild); ccsSafe(apBuild); ccsSafe(gymBuild); ccsSafe(cafBuild); ccsSafe(cafPlans); twLamps(); twSigns(); for (const x of [xl, xr]) for (const s of [-1, 1]) void s; TWN.R = twRoutes(); ccsSafe(rsdBuild); TWN.ready = 1;
+    twPaths(); ccsSafe(pkBuild); ccsSafe(vlgBuild); ccsSafe(apBuild); ccsSafe(gymBuild); ccsSafe(aerBuild); ccsSafe(cafBuild); ccsSafe(cafPlans); twLamps(); twSigns(); for (const x of [xl, xr]) for (const s of [-1, 1]) void s; TWN.R = twRoutes(); ccsSafe(rsdBuild); TWN.ready = 1;
   }
   // ---------- ทางเดินเท้าปูหินเชื่อมถนนใหญ่ หมู่บ้าน สวน ฟาร์ม สนามบอล ----------
   const twPave = () => SK.m.twPv ??= (() => { const [t, n] = skTex(1024, (c, h, S) => { const r = arRnd(88), C = [[214, 200, 176], [203, 187, 160], [222, 210, 190], [193, 178, 154], [209, 192, 168]]; c.fillStyle = "#8c8474"; c.fillRect(0, 0, S, S); h.fillStyle = "#101010"; h.fillRect(0, 0, S, S); const u = S / 8, put = (x, y, w, d) => { const b = C[r() * 5 | 0], k = .92 + r() * .14, g = 4; for (const ox of [0, -S]) for (const oy of [0, -S]) { const X1 = x + ox + g / 2, Y1 = y + oy + g / 2; c.fillStyle = skRgb(...b, k); c.beginPath(); c.roundRect(X1, Y1, w - g, d - g, 9); c.fill(); c.fillStyle = "rgba(255,255,255,.13)"; c.fillRect(X1 + 5, Y1 + 4, w - g - 10, 3); c.fillStyle = "rgba(60,48,34,.13)"; c.fillRect(X1 + 5, Y1 + d - g - 7, w - g - 10, 4); h.fillStyle = "#b8b8b8"; h.beginPath(); h.roundRect(X1 + 2, Y1 + 2, w - g - 4, d - g - 4, 9); h.fill(); } };
@@ -81,6 +83,8 @@
   }
   // ---------- เสาไฟซอย: เสาเหล็กโค้งโคมแก้ว (ชุดเดียวทำซ้ำด้วย instance) ----------
   function twLampSet(L, h = 3.1) {   // L = [x, z, หมุน]
+    // v406: ห้ามมีเสาไฟบนทางรถเข้าออกลานจอด (เดิมระยะห่างเสาตามถนนมาลงกลางปากทางพอดี)
+    L = L.filter(([x, z1]) => !(x > 33 && x < 39 && z1 > -23.9 && z1 < -16.3));
     const g = new J(), k = skKit(g); k.lathe([[.19, 0], [.19, .06], [.13, .12], [.12, .34], [.075, .44], [.055, .6], [.045, h - .35], [.07, h - .30], [.045, h - .24], [.04, h]], "twIron", 0, 0, 0, { n: 14 }); k.tor(.07, .014, "brass", 0, .46, 0, { r: [Math.PI / 2, 0, 0], n: 18 }); k.tube([[0, h - .02, 0], [0, h + .22, .02], [0, h + .34, .22], [0, h + .26, .46], [0, h + .14, .50]], .022, "twIron", { n: 18, k: 6 }); k.tube([[0, h - .42, .03], [0, h - .20, .24], [0, h + .06, .30], [0, h + .20, .22]], .012, "twIron", { n: 14, k: 5 });
     k.lathe([[.03, .16], [.06, .13], [.20, .02], [.205, 0], [.17, .0], [.05, .10]], "twIron", 0, h - .02, .50, { n: 18 }); k.lathe([[0, -.30], [.07, -.285], [.125, -.20], [.15, -.08], [.155, .01]], twBulb(), 0, h - .02, .50, { n: 16 }); k.tor(.156, .012, "brass", 0, h - .03, .50, { r: [Math.PI / 2, 0, 0], n: 18 }); const q = k.done(); g.updateMatrixWorld(!0); q.traverse((o) => { if (!o.isMesh) return; const M = o.geometry.clone().applyMatrix4(o.matrixWorld); const I = rcInst(TWN.g, M, o.material, L.map(([x, z1, ry]) => [new H(x, 0, z1), new At().setFromEuler(new Yn(0, ry, 0)), new H(1, 1, 1)])); I.name = "twLamp"; });
     for (const [x, z1, ry] of L) { const X1 = x + Math.sin(ry) * .5, Z1 = z1 + Math.cos(ry) * .5; pt.push({ x, z: z1, hw: .15, hd: .15 }); pd(X1, Z1, 3.1, .85); const l = new En(0xffdca6, 0, 10, 1.4); l.position.set(X1, h - .5, Z1); K.add(l); H0.push({ l, on: 13 }); TWN.lt.push([x, z1]); }
@@ -88,7 +92,7 @@
   const twBulb = () => SK.m.twBulb ??= new X({ color: 0xfff6e2, emissive: 0xffd9a0, emissiveIntensity: .1, roughness: .35 });
   function twLamps() {
     const L = [], A = TWN.A, o = {}; let i = 0; for (let s = 11; s < A.L - 8; s += 14.2) { twAt(A, s, o); let sd = i++ & 1 ? 1 : -1; let x = o.x + o.tz * sd * 3.72, z1 = o.z - o.tx * sd * 3.72; if (TWN.X.some((c) => Math.hypot(c.x - o.x, c.z - o.z) < 4.6) || (z1 < -56 && Math.abs(x - 31) < 3.4)) { twAt(A, s += 4.4, o); x = o.x + o.tz * sd * 3.72; z1 = o.z - o.tx * sd * 3.72; } L.push([x, z1, Math.atan2(o.x - x, o.z - z1)]); } const P = Math.PI; for (const a of [22, 47, 142, 213, 287]) { const w = a * P / 180, x = kn.x + Math.cos(w) * 11.62, z1 = kn.z + Math.sin(w) * 11.62; L.push([x, z1, Math.atan2(-Math.cos(w), -Math.sin(w))]); }
-    L.push([-4.35, -15.2, P / 2], [.62, -20.6, -P / 2], [-35.6, -36.2, 0], [-36.8, -47.4, 0], [-36.2, -19.5, P], [-40.6, -31.8, .8], [-45.95, -24.5, P / 2], [-45.95, -40, P / 2], [-84, -32.4, 0], [-77.3, -32.4, 0], [-65.4, -32.4, 0], [-55.6, -32.4, 0], [44, -31.85, 0], [58, -31.85, 0], [72, -31.85, 0]); twLampSet(L);
+    L.push([-4.35, -15.2, P / 2], [.62, -20.6, -P / 2], [-35.6, -36.2, 0], [-36.8, -47.4, 0], [-36.2, -19.5, P], [-40.6, -31.8, .8], [-45.95, -24.5, P / 2], [-43.02, -40, -P / 2], [-84, -32.4, 0], [-77.3, -32.4, 0], [-65.4, -32.4, 0], [-55.6, -32.4, 0], [44, -31.85, 0], [58, -31.85, 0], [72, -31.85, 0]); twLampSet(L);
   }
   // ---------- ป้ายชื่อซอย ป้ายจำกัดความเร็ว ----------
   function twSigns() {

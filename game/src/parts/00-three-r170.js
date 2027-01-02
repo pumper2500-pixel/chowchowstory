@@ -18598,7 +18598,15 @@ void main() {
             ((soft.chk = !1), (soft.spent += performance.now() - t0));
             if (ok === 0) return void soft.wait++;
             mp.live |= bit;
-          } else (draw(G, ie, ue, pe, se, Be), (mp.live |= bit));
+          } else {
+            // v406: ชิ้นที่เคยวาดแล้วแต่ต้องเปลี่ยน shader (วัสดุใช้ร่วมกับของอีกแบบ / ไฟเปลี่ยนชุด) ก็ห้ามหยุดรอการ์ดจอ
+            //   เดิมหลุดมาทางนี้แล้วทั้งเกมค้างจน shader เสร็จ วัดบน RX 6800 XT ได้ 4–19 วินาที
+            const ask = soft.on && (ie === null || ie === soft.scene) && !pe.userData.now && !pe.userData.dogMat;
+            if (ask) soft.chk = !0;
+            const ok = draw(G, ie, ue, pe, se, Be);
+            if (ask) { soft.chk = !1; if (ok === 0) return void soft.wait++; }
+            mp.live |= bit;
+          }
         };
         const draw = (G, ie, ue, pe, se, Be) => {
           ie === null && (ie = Pe);

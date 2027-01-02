@@ -98,7 +98,8 @@
       solid(x,z,.32,1.12);
     }
     for(const [at,yaw,hours,open,rig] of [[ni,In,"07:00 – 18:00",breadHours,md],[fn,Math.PI/2,"10:00 – 22:00",grillHours,nA]]){
-      const board=new J();K.add(board);board.position.copy(at).setY(at===ni?1.33:1.16);board.position.x+=Math.sin(yaw)*(at===ni?.74:.96);board.rotation.y=yaw;
+      const board=new J();K.add(board);board.position.copy(at).setY(1.04);board.position.x+=Math.sin(yaw)*(at===ni?1.58:1.52);   // v406: ตั้งนอกร้าน พ้นเคาน์เตอร์และพื้นยก
+     board.rotation.y=yaw;
       stand405(board,1.62,.62,.078);
       board.add(tt(1.62,.62,.078,Ae(dark,.77),0,0,0));
       ccsDesignSign(board,"CLOSED",1.53,.32,0,.109,.045,0x962e24,ivory);

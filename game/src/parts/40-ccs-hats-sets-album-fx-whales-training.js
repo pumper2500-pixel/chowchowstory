@@ -560,108 +560,7 @@
     smallfish: { icon: "🐟", n: "ปลาซาร์ดีนสด", who: "dolphin", col: 12634329 },   // v295
   };
   var CCS_BAIT_PIC = { salmon: "sea_salmonbait", squid: "sea_squid", giant: "sea_giant", smallfish: "sea_sardine" };   // v298: รูปเดียวกับแผงลุงทะเล
-  // Normalised length, nose +Z. Each section is [z,half width,half height,centre height].
-  function ccsWhMake(k,size) {
-    const orca=k==="orca", pilot=k==="pilot", sperm=k==="sperm", dol=k==="dolphin";
-    const skin=orca?[.011,.018,.028]:pilot?[.035,.051,.066]:sperm?[.138,.154,.158]:[.105,.193,.245];
-    const pale=orca?[.99,.976,.88]:pilot?[.38,.42,.42]:sperm?[.34,.31,.27]:[.82,.87,.83];
-    const sections=[[-.47,.002,.004,0],[-.424,.014,.022,0],[-.35,.024,.04,.003],[-.23,.041,.061,.006],
-      [-.12,.064,.082,.006],[0,.082,.099,.004],[.14,.091,.109,0],
-      ...(sperm?[[.29,.09,.103,.008],[.40,.085,.091,.025],[.468,.074,.079,.036],[.491,.058,.069,.04],[.5,.002,.004,.04]]:
-      dol?[[.26,.074,.089,-.004],[.335,.057,.069,-.009],[.377,.045,.05,-.02],[.405,.029,.024,-.044],[.477,.018,.016,-.041],[.50,.001,.002,-.036]]:
-      pilot?[[.27,.094,.118,.009],[.371,.09,.123,.014],[.444,.078,.103,.02],[.482,.051,.073,.026],[.499,.003,.005,.027]]:
-      [[.25,.087,.105,0],[.35,.077,.09,-.005],[.415,.066,.065,-.013],[.472,.047,.043,-.027],[.5,.001,.002,-.024]])];
-    const pts=[],rgb=[],ix=[],tau=2*Math.PI;
-    const blend=(a,b,t)=>a.map((x,j)=>x+(b[j]-x)*Math.max(0,Math.min(1,t)));
-    function tube(n,m,fn,reverse=false){
-      const start=pts.length/3;
-      for(let i=0;i<=n;i++)for(let j=0;j<m;j++){
-        const [x,y,z,color]=fn(i/n,tau*j/m);
-        pts.push(x,y,z);rgb.push(...color);
-        if(i<n){const a=start+i*m+j,b=start+i*m+(j+1)%m;
-          if(reverse)ix.push(a,a+m,b,b,a+m,b+m);else ix.push(a,b,a+m,b,b+m,a+m)}
-      }
-    }
-    tube((sections.length-1)*5,48,(u,a)=>{
-      const f=u*(sections.length-1),i=Math.min(sections.length-2,Math.floor(f)),t=f-i;
-      const [z,w,h,c]=sections[i].map((v,j)=>{
-        const p=sections[Math.max(0,i-1)][j],q=sections[i+1][j],r=sections[Math.min(i+2,sections.length-1)][j];
-        return v+.5*t*(q-p+t*(2*p-5*v+4*q-r+t*(3*(v-q)+r-p)));
-      });
-      const form=x=>Math.sign(x)*Math.pow(Math.abs(x),sperm&&z>.16?.74:1);
-      const x=w*form(Math.cos(a)),v=form(Math.sin(a)),y=c+h*v;
-      let b=orca?(-.64-v+.52*Math.exp(-(((z+.19)/.08)**2))+.36*Math.max(0,z-.3)*6)*16:
-        pilot?(-.88-v)*6*Math.exp(-(((z-.31)/.18)**2)):sperm?(-.83-v)*3:Math.pow(.5-.5*v,3);
-      if(orca)b=0;
-      let col=blend(skin,pale,b);
-      if(orca&&z<-.045&&v>.48)col=blend(col,[.23,.27,.30],.85*Math.exp(-(((z+.112+.055*v)/.055)**2)));
-      if(sperm)col=col.map(s=>s*(1+.068*Math.sin(z*187+4*v)*Math.cos(23*v)));
-      if(dol)col=blend(col,skin,.6*Math.exp(-(((y+.03-.022*Math.sin(12*z))/.018)**2)));
-      return [x,y,z,col];
-    });
-    // Rounded leading edges, swept tips, and paired flukes with a central notch.
-    for(const side of [-1,1]){
-      tube(22,14,(t,a)=>{
-        const chord=(.049+.023*Math.sin(Math.PI*t))*Math.sqrt(1-t);
-        return [side*t*(sperm?.187:.167),.011*Math.sin(a)*(1-t)+.012*t*t,-.444+.018*Math.sin(t*Math.PI)-.055*t*t+chord*Math.cos(a),skin];
-      },side>0);
-      tube(18,12,(t,a)=>{
-        const length=pilot?.196:orca?.137:sperm?.084:.117;
-        const chord=(orca?.057:.037)*Math.sqrt(1-t*t);
-        return [side*(.05+length*t),-.036-.082*t+.012*Math.sin(a)*(1-t),.222-(pilot?.216:.135)*t+chord*Math.cos(a),skin];
-      },side>0);
-    }
-    tube(22,14,(t,a)=>{
-      const ht=sperm?.026:orca?(size>5?.21:.136):pilot?.085:.095;
-      return [.014*Math.cos(a)*(1-t), (sperm?.071:.087)+ht*t,
-        (sperm?-.165:pilot?.106:.025)-.09*t+.031*Math.sin(Math.PI*t)+.078*(1-t)*Math.sin(a),skin];
-    },true);
-    const geo=new qe();geo.setIndex(ix);geo.setAttribute("position",new Fe(pts,3));geo.setAttribute("color",new Fe(rgb,3));geo.computeVertexNormals();
-    const root=new J(),body=new R(geo,new X({vertexColors:true,roughness:.41,side:Ke}));
-    // Continuous pigment boundaries, independent of tessellation and jaw flex.
-    geo.setAttribute("rest402",new Fe(pts,3));
-    body.material.customProgramCacheKey=()=>"cetacean402-"+k;
-    body.material.onBeforeCompile=sh=>{
-      sh.vertexShader="attribute vec3 rest402; varying vec3 cet402;\n"+sh.vertexShader.replace("#include <begin_vertex>","#include <begin_vertex>\ncet402=rest402;");
-      sh.fragmentShader="varying vec3 cet402;\n"+sh.fragmentShader.replace("#include <color_fragment>",`
-        #include <color_fragment>
-        {
-          float cz402=cet402.z, cy402=cet402.y;
-          ${orca?`
-            vec2 patch402=vec2((cz402-.295)/.076,(cy402-.014+.21*(cz402-.30))/.024);
-            float white402=1.-smoothstep(.94,1.02,length(patch402));
-            float chin402=-.068+.053*exp(-pow(abs((cz402+.174)/.082),2.))+.224*max(0.,cz402-.31);
-            white402=max(white402,(1.-smoothstep(chin402-.002,chin402+.002,cy402))*(1.-smoothstep(.085,.096,abs(cet402.x))));
-            diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.96,.985,.98),white402);
-          `:""}
-          float lip402=cy402-${sperm?"(-.066+.028*(cz402-.24))":dol?"(-.045+.018*(cz402-.36))":pilot?"(-.052-.09*(cz402-.36))":"(-.046+.036*(cz402-.39))"};
-          float edge402=(1.-smoothstep(.0007,.0025,abs(lip402)))*smoothstep(${sperm?".24,.28":".345,.375"},cz402);
-          diffuseColor.rgb*=1.-.78*edge402;
-        }
-      `);
-    };
-    body.scale.setScalar(size);root.add(body);body.frustumCulled=false;
-    const eyeMat=new X({color:0x070a11,roughness:.15});
-    for(const side of [-1,1]){
-      const eye=new R(new we(dol?.008:.0065,12,8),eyeMat);
-      eye.position.set(side*(orca?.076:pilot?.088:sperm?.09:.056),sperm?-.05:-.026,sperm?.246:pilot?.343:orca?.359:.337);
-      body.add(eye);
-    }
-    const jaw={value:0},pos=geo.attributes.position,norm=geo.attributes.normal,restN=norm.array.slice();
-    function swim(phase,gain,bank){
-      for(let i=0;i<pts.length;i+=3){
-        const z=pts[i+2],x=pts[i],y=pts[i+1],u=Math.max(0,(.125-z)/.625);
-        const bend=phase-3.4*u,amp=(sperm?.088:dol?.135:.113)*gain;
-        const flap=Math.abs(x)>.095&&z>-.04?(Math.abs(x)-.095)*(.32*Math.sin(phase*.49)+bank*Math.sign(x)):0;
-        const open=z>.32&&y<-.027?jaw.value*(z-.32)*Math.min(1,(-.027-y)*80):0;
-        const slope=amp*u*(3.4*u*Math.cos(bend)-2*Math.sin(bend))/.625;
-        norm.setXYZ(i/3,restN[i],restN[i+1]+slope*restN[i+2],restN[i+2]-slope*restN[i+1]);
-        pos.setXYZ(i/3,x-bank*.063*u*u,y+amp*u*u*Math.sin(bend)+flap-open,z+.018*u*u*Math.sin(bend)**2);
-      }
-      norm.needsUpdate=pos.needsUpdate=true;
-    }
-    ccsAddReady(root);return {root,jaw,swim};
-  }
+  // v406: โมเดลวาฬ/โลมาอยู่ใน 40a-ccs-v406-whales.js
   function ccsWhRand(w) {
     // สุ่มจุดหมาย: บางครั้งเข้าน้ำตื้นใกล้ฝั่ง บางครั้งออกทะเลลึกไกล ๆ
     let i = Rt + 35;
@@ -930,8 +829,8 @@
             ((l = q[0]), (h = q[1]), (f = q[2]));
           } else if (d.k === "eat") {
             // โผล่งับปลา
-            let p = Math.sin(u * Math.PI), rise = o.k === "orca" ? .52 : o.k === "pilot" ? .24 : .14;
-            ((l = (o.k === "orca" ? .64 : .24) * p), (o.y = s.y[0] + p * rise), (o.jawT = u < 0.45 ? 0.55 : 0), d.sp === 0 && u > 0.35 && ((d.sp = 1), ccsSplashW(o.pos.clone(), Ph, 1), ke("splash"), ccsSparkle(o.pos.clone().setY(1.2), 6), rt("❤️ งั่ม!", o.pos.clone().setY(1.6), "big")), (f = 0.6));
+            let p = Math.sin(u * Math.PI), rise = { orca: .52, pilot: .50, sperm: .55, dolphin: .46 }[o.k];
+            ((l = { orca: .64, pilot: .46, sperm: .20, dolphin: .58 }[o.k] * p), (o.y = s.y[0] + p * rise), (o.jawT = ccsWhBite(o.k, u, o)), d.sp === 0 && u > 0.35 && ((d.sp = 1), ccsSplashW(o.pos.clone(), Ph, 1), ke("splash"), ccsSparkle(o.pos.clone().setY(1.2), 6), rt("❤️ งั่ม!", o.pos.clone().setY(1.6), "big")), (f = 0.6));
           }
           o.y = d.y0 + (o.y-d.y0)*ccsWhEase(u/.18);
           u >= 1 && (o.act = null);
@@ -982,7 +881,7 @@
         const dist402 = e ? Math.hypot(e.x-o.pos.x,e.z-o.pos.z) : 0;
         o.skinDt402=(o.skinDt402||0)+dt;
         if(o.skinDt402>=(dist402>105?.11:dist402>50?.045:0)){o.a.swim(o.stroke,drive,o.roll+h);o.skinDt402=0;}
-        o.a.jaw && ((o.jaw = (o.jaw ?? 0) + ((o.jawT ?? 0) - (o.jaw ?? 0)) * Math.min(1, dt * (o.jawT > (o.jaw ?? 0) ? 6 : 14))), (o.a.jaw.value = o.jaw));
+        o.a.jaw && ((o.jaw = (o.jaw ?? 0) + ((o.jawT ?? 0) - (o.jaw ?? 0)) * Math.min(1, dt * (o.jawT > (o.jaw ?? 0) ? 9 : 22))), (o.a.jaw.value = o.jaw));
       }
     }
   }
@@ -996,7 +895,7 @@
     return new H(Math.max(-0.9, Math.min(0.9, i ? i.x : 0)), 0, Rt + 25.9 + n.size * .66);
   }
   function ccsWhHead(o) {
-    return (o.a.root.updateMatrixWorld(!0), o.a.root.localToWorld(new H(0, -0.05 * o.size, 0.44 * o.size)));
+    return (o.a.root.updateMatrixWorld(!0), o.a.root.localToWorld(new H(0, -0.055 * o.size, 0.425 * o.size)));
   }
   function ccsOrcaBeg() {
     let i = ccsWh?.pods.find((e) => e.k === "orca");
@@ -1028,7 +927,7 @@
         c = ccsWhHead(a),
         l = Math.min(1, i.t / 0.75);
       if ((i.g.position.lerpVectors(i.from, c, l), (i.g.position.y += 1.4 * l * (1 - l)), i.g.lookAt(c), l < 1)) return;
-      (K.remove(i.g), (ccsBaitFly = null), (a.chomp = 0.45), ke("pop"), ke("heart"), ccsSparkle(c.clone(), 8), rt("❤️ งั่ม! อร่อย", c.clone().setY(c.y + 0.8), "big"), ccsSplashW(c.clone(), Ph, 0.4));
+      (K.remove(i.g), (ccsBaitFly = null), (a.chomp = 0.55), (a.a.gulp = 1), ke("pop"), ke("heart"), ccsSparkle(c.clone(), 8), rt("❤️ งั่ม! อร่อย", c.clone().setY(c.y + 0.8), "big"), ccsSplashW(c.clone(), Ph, 0.4));
       let h = ccsWh.pods.find((u) => u.k === "orca");
       h.lt = Math.max(h.lt, 18);
       let f = (z.whale ??= {}),
@@ -2068,6 +1967,7 @@
           let f = a0.clone();
           ((f.x = n.pos.x), ri(f, o) && (n.vel.z *= -0.6));
         } else n.pos.copy(a0);
+      ballOut406(n);
       ccsBallPhys(n, i);
       // v93: แรงเสียดทานตามพื้น — หญ้าสนาม/สนามหญ้า หนืดกว่าพื้นปูน, ทรายหนืดสุด
       let FR = n.y > 0.02 ? 0.995 : n.pos.z > Rt - 6 ? 0.955 : Math.abs(n.pos.x) < 60 && Math.abs(n.pos.z) < Mt + 2.6 ? 0.988 : 0.975,
@@ -2089,6 +1989,33 @@
         n.m.rotateOnWorldAxis(h, (l * i) / (n.r ?? 0.45));
       }
     }
+  }
+  // v406: ลูกบอลต้องไม่เข้าไปอยู่ในซุ้ม เคาน์เตอร์ หรือผนัง
+  //   เดิมตอนน้องดันบอล เกมย้ายบอลไปหน้าจมูกน้องทันทีโดยไม่ดูว่าตรงนั้นเป็นของแข็งไหม พอดันชิดซุ้ม บอลเลยถูกยัดเข้าไปในเนื้อซุ้ม แล้วเด้งค้างอยู่ข้างใน
+  //   ตอนนี้ถ้าบอลล้ำเข้าไป จะดันออกทางด้านที่ใกล้ที่สุดซึ่งว่างจริง แล้วสะท้อนความเร็วออกจากผิว
+  const ballP406 = new H();
+  function ballOut406(n) {
+    const r = (n.r ?? .45) * .9, p = n.pos;
+    if (fo && n === fo.ball && EA(n, p.x, p.z)) return;
+    const bad = (x, z1) => ri(ballP406.set(x, 0, z1), r);
+    if (!bad(p.x, p.z)) { (n.ok406 ??= new H()).copy(p); return; }
+    let x = p.x, z1 = p.z, found = null;
+    for (let q = 0; q < 3 && !found; q++) {   // ซุ้มที่ต่อกันหลายก้อน: ออกจากก้อนแรกแล้วอาจติดก้อนถัดไป
+      const C = [];
+      for (const o of pt) {
+        const dx = x - o.x, dz = z1 - o.z, ex = o.hw + r + .012, ez = o.hd + r + .012;
+        if (Math.abs(dx) >= ex || Math.abs(dz) >= ez) continue;
+        C.push([ex - dx, o.x + ex, z1], [ex + dx, o.x - ex, z1], [ez - dz, x, o.z + ez], [ez + dz, x, o.z - ez]);
+      }
+      if (!C.length) break;
+      C.sort((a, b) => a[0] - b[0]);
+      found = C.find((c) => c[0] < 2.6 && !bad(c[1], c[2]));
+      if (!found) { x = C[0][1]; z1 = C[0][2]; }
+    }
+    if (found) { x = found[1]; z1 = found[2]; } else if (n.ok406) { x = n.ok406.x; z1 = n.ok406.z; } else return;
+    const ox = x - p.x, oz = z1 - p.z, l = Math.hypot(ox, oz) || 1, v = (n.vel.x * ox + n.vel.z * oz) / l;
+    if (v < .6) { n.vel.x += ox / l * (.6 - v * 1.5); n.vel.z += oz / l * (.6 - v * 1.5); }
+    p.x = x; p.z = z1; (n.ok406 ??= new H()).copy(p);
   }
   // v93: ฟิสิกส์ลูกบอลเพิ่ม — แรงแมกนัส (บอลโค้งตามสปิน), ชนเสาประตู/คานแล้วเด้งตามมุมจริง
   function ccsBallPhys(n, i) {

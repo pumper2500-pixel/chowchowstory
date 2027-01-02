@@ -658,6 +658,10 @@
       let E = wet ? Math.atan(u) * 1.1 : 0,
         g = wet ? -Math.atan(d) * 1.1 : 0;
       ((a.pvx += ((E - a.px) * 22 - a.pvx * 3.5) * c), (a.pvz += ((g - a.pz) * 22 - a.pvz * 3.5) * c), (a.px += a.pvx * c), (a.pz += a.pvz * c));
+      if (a.z < Rt - 7) for (const o of pt) {   // v406: ของลอยน้ำที่เกยหาดต้องไม่ทะลุซุ้มริมหาด
+        const ex = o.hw + a.r, ez = o.hd + a.r, dx = a.x - o.x, dz = a.z - o.z; if (Math.abs(dx) >= ex || Math.abs(dz) >= ez) continue;
+        if (ex - Math.abs(dx) < ez - Math.abs(dz)) { a.x = o.x + Math.sign(dx || 1) * ex; a.vx = Math.sign(dx || 1) * Math.abs(a.vx) * .4; } else { a.z = o.z + Math.sign(dz || 1) * ez; a.vz = Math.sign(dz || 1) * Math.abs(a.vz) * .4; }
+      }
       (pierClear(a,a.r*1.18),a.g.position.set(a.x, a.y, a.z), a.g.rotation.set(a.px, a.yaw, a.pz, "YXZ"));
     }
     // ---- น้ำกระเซ็นเมื่อน้องเดินลุยน้ำ ----
@@ -699,6 +703,7 @@
         Qi(n.rig, i, 0, null);
         continue;
       }
+      if (n.trt406) { ccsSafe(() => trtPerson(n, i, e)); continue; }   // v406: หยุดเอ็นดูน้อง โยนของกินให้
       if (((n.t += i), n.yieldT && (n.yieldT = Math.max(0, n.yieldT - i)), (n.sitT ?? 0) > 0 && n.seat !== void 0)) {
         let l = ua[n.seat];
         ((n.sitT -= i),

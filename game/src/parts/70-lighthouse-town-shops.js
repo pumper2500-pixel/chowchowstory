@@ -565,7 +565,7 @@
     }
     // v371: รถออกแบบเอง 10 คัน (65a) แทนโมเดลเดิมทั้งหมด
     const r = (d) => CAR_D[d].L;
-    (CAR_D.map((q, u) => u)
+    (carTraffic()
       .forEach((d, u) => {
         let p = carMake(d);
         p.userData.model = "car371_" + d;
@@ -1147,7 +1147,12 @@
     for (const m of i.ins.martHide ?? []) m.visible = !1;   // v355: ของชิดผนังหน้าร้านจะหันหลังให้กระจก ไม่ต้องวาดลงภาพในกระจก
     let t = x0.intensity,
       n = ii.intensity;
-    ((x0.intensity = Math.max(t, 1.25)), (ii.intensity = Math.max(n, 0.5)));
+    // v406: ภาพในกระจกต้องตรงกับเวลาเปิดร้าน — ปิดร้านแล้วไม่มีคนในภาพ และไฟในร้านหรี่
+    //   เดิมถ่ายภาพไว้ตอนยังเปิดอยู่แล้วใช้ภาพเดิมต่อ คนขายกลับบ้านไปแล้วแต่ยังเห็นยืนอยู่หลังเคาน์เตอร์
+    const sh406 = zn.find((q) => q.inside === i.ins), op406 = !sh406 || day403(sh406.def.id), hid406 = [];
+    i.op406 = op406; i.sk406 = sh406?.keeper;
+    if (!op406) for (const r of [sh406.keeper, ...(sh406.roster403 ?? []).map((q) => q.r)]) r?.root.visible && (hid406.push(r.root), (r.root.visible = !1));
+    ((x0.intensity = op406 ? Math.max(t, 1.25) : Math.min(t, .30)), (ii.intensity = op406 ? Math.max(n, 0.5) : Math.min(n, .12)));
     let s = K.fog, au = dn.shadowMap.autoUpdate;
     (((dn.shadowMap.autoUpdate = !1), (K.fog = null)),   // v350: ภาพในกระจกไม่ต้องคำนวณเงาเมืองใหม่
       dn.setRenderTarget(i.rt),
@@ -1164,6 +1169,7 @@
       (ii.intensity = n),
       e && K.remove(i.ins.group));
     for (const m of i.ins.martHide ?? []) m.visible = !0;
+    for (const o of hid406) o.visible = !0;
   }
   // v79: เดินเข้าใกล้ประตูร้าน (<14 ม.) → ทยอยส่งโมเดล/ภาพในร้านขึ้นการ์ดจอทีละ 40 ชิ้นต่อเฟรม
   // เข้าร้านแล้วจะไม่ค้าง (เดิมถูกจังมาร์ทต้องอัปโหลด ~400 เมช + 50 ภาพในเฟรมเดียวตอนเข้าประตู)
@@ -1231,19 +1237,29 @@
   // v341: ภาพหน้าร้าน (x6) วาดลง render target ด้วยกล้อง yr ที่เห็นทุกเลเยอร์ → ใช้ shader คนละชุดกับภาพหลัก
   //   เดิมคอมไพล์ตอนเดินเข้าใกล้ร้านครั้งแรก (~80 ตัวในเฟรมเดียว = ค้างตอนเข้าเขตร้านค้า)
   //   → สั่งคอมไพล์ล่วงหน้าตอนโหลดเสร็จ (ไม่รอผล การ์ดจอคอมไพล์เบื้องหลังระหว่างหน้าเริ่มเกม) ภาพเหมือนเดิมทุกอย่าง
+  // v406: แบ่งคอมไพล์ทีละก้อน รอการ์ดจอทำเสร็จก่อนค่อยส่งก้อนถัดไป
+  //   เดิมส่งทั้งเมืองเข้าคิวพร้อมกันตอนปุ่มออกเดินเพิ่งเปิด พอกดเล่นทันที shader ที่ต้องใช้จริงไปต่อท้ายคิว เกมเลยค้างรอทั้งคิว
   function ccsWarmSnapProgs() {
     if (!Zc.some((s) => !s.done)) return;
     ccsFaceLights();
-    const tg = dn.getRenderTarget(), fog = K.fog;
-    try {
-      dn.setRenderTarget(VE);
-      K.fog = null;
-      dn.compile(K, yr);
-      for (const s of Zc) if (!s.done && s.ins?.group && !s.ins.group.parent) dn.compile(s.ins.group, yr, K);
-    } finally {
-      K.fog = fog;
-      dn.setRenderTarget(tg);
-    }
+    const L = [...K.children], ps = dn.properties; let set = null;
+    for (const s of Zc) if (!s.done && s.ins?.group && !s.ins.group.parent) L.push(...s.ins.group.children);
+    const step = () => {
+      if (set) { for (const m of set) if (ps.get(m).currentProgram?.isReady() ?? !0) set.delete(m); if (set.size) return void setTimeout(step, 60); set = null; }
+      if (!L.length) return;
+      if (Se || document.hidden) return void setTimeout(step, 500);
+      const tg = dn.getRenderTarget(), fog = K.fog, n0 = dn.info.programs.length, t0 = performance.now(), all = new Set();
+      try {
+        dn.setRenderTarget(VE); K.fog = null;
+        while (L.length && dn.info.programs.length - n0 < 3 && performance.now() - t0 < 4) {
+          const B = L.splice(0, 60);
+          for (const m of dn.compile({ traverse: (f) => B.forEach((o) => o.traverse(f)), traverseVisible() {} }, yr, K)) all.add(m);
+        }
+      } catch (e) { console.warn("warm snap", e); } finally { K.fog = fog; dn.setRenderTarget(tg); }
+      if (dn.info.programs.length > n0) set = all;
+      setTimeout(step, 30);
+    };
+    step();
   }
   // v350: โมเดลที่โหลดทีหลัง (วาฬ โลมา) → คอมไพล์ shader เบื้องหลังให้เสร็จก่อนค่อยใส่ในฉาก เดินมาถึงทะเลครั้งแรกจึงไม่ค้าง
   function ccsAddReady(root) {
@@ -1288,6 +1304,11 @@
     if (!Zc.length) return;
     if(Se||!Le[0])return;
     const eye=Le[0].pos;
+    // v406: ร้านเปิด/ปิด หรือผลัดเวร → ถ่ายภาพในกระจกใหม่ (ทีละร้านต่อเฟรม)
+    for(const q of Zc)if(q.done&&q.at0!==undefined){
+      const sh=zn.find(s=>s.inside===q.ins);
+      if(sh&&(q.op406!==day403(sh.def.id)||q.sk406!==sh.keeper)){q.done=!1;q.tr=0}
+    }
     let e = Zc.find(s=>!s.done&&!(s.hold>performance.now())&&s.at.distanceToSquared(eye)<35*35);
     if (e) {
       x6(e);
@@ -2578,7 +2599,7 @@
       ccsSafe(ccsRipFeed, Math.min(0.05, e), t),
       ccsSafe(() => sE?.update(e, Le[0]?.pos ?? new H(), !Se)),
       ccsSafe(() => oi.update(t)),
-      ccsSafe(ftnTick, t, e), ccsSafe(frmTick, t, e), ccsSafe(glfTick, t, e), ccsSafe(alyTick, t, e), ccsSafe(indTick, t, e), ccsSafe(rmvTick, t, e), ccsSafe(cmpTick, t, e), ccsSafe(bchTick, t), ccsSafe(tsnTick, t, e), ccsSafe(hpTick, t, e), ccsSafe(bfkTick, t, e), ccsSafe(carTick, t, e), ccsSafe(gfkTick, t, e), ccsSafe(twnTick, t, e), ccsSafe(pkTick, t, e), ccsSafe(stdTick, t, e), ccsSafe(vlgTick, t, e), ccsSafe(apTick, t, e), ccsSafe(rsdTick, t, e), ccsSafe(gymTick, t, e), ccsSafe(cafTick, t, e), ccsSafe(rdTick), ccsSafe(vdTick), ccsSafe(acaTick, e), ccsSafe(nwTick, e), ccsSafe(hdTick, e), ccsSafe(brbTick, t, e), ccsSafe(refTick, t, e), ccsSafe(phoTick, t, e));
+      ccsSafe(ftnTick, t, e), ccsSafe(frmTick, t, e), ccsSafe(glfTick, t, e), ccsSafe(alyTick, t, e), ccsSafe(indTick, t, e), ccsSafe(rmvTick, t, e), ccsSafe(cmpTick, t, e), ccsSafe(bchTick, t), ccsSafe(tsnTick, t, e), ccsSafe(hpTick, t, e), ccsSafe(bfkTick, t, e), ccsSafe(carTick, t, e), ccsSafe(gfkTick, t, e), ccsSafe(twnTick, t, e), ccsSafe(pkTick, t, e), ccsSafe(stdTick, t, e), ccsSafe(vlgTick, t, e), ccsSafe(apTick, t, e), ccsSafe(rsdTick, t, e), ccsSafe(gymTick, t, e), ccsSafe(aerTick, t, e), ccsSafe(cpkTick, t, e), ccsSafe(gdnTick, t, e), ccsSafe(petTick, t, e), ccsSafe(newsTick, t, e), ccsSafe(nwpTick, t, e), ccsSafe(ebbTick, t, e), ccsSafe(plnTick, t, e), ccsSafe(cafTick, t, e), ccsSafe(rdTick), ccsSafe(vdTick), ccsSafe(acaTick, e), ccsSafe(nwTick, e), ccsSafe(hdTick, e), ccsSafe(brbTick, t, e), ccsSafe(refTick, t, e), ccsSafe(phoTick, t, e));
     for (let s of I4) s.update(t);
     (ccsSafe(ccsV217Tick, Math.min(0.05, e), t), ccsSafe(ccsWorldTick, Math.min(0.05, e), t));   // v217
     if ((AA(t), Lk(t), !Bp && j.started)) {
@@ -2592,6 +2613,7 @@
     }
     (FA?.update(t, e), ed?.update(t, e), Cr && Le[0] && Cr.update(Le[0].pos));
     if(j.started)ccsSafe(town403,e);
+    if(j.started)ccsSafe(trtTick,e,t);
     for (let s of y0) {
       if(s.rig?.trip403)continue;
       if (!s.rig || (s.rig===md&&(BKY.walk||!breadHours())) || (s.rig===nA&&!grillHours()) || (s.rig===harbor.uncle&&!seaShopOpen()) || !s.rig.root.visible) continue;
@@ -2819,7 +2841,7 @@
         (j.prevJy = j.jy),
         j.sleeping && (n.spd = 0),
         Qp(n, e),
-        (n.rig.root.position.y = ccsCoaster?.riding ? ccsCoaster.rider.y : j.gy + j.jy - j.wade),
+        (n.rig.root.position.y = ccsCoaster?.riding ? ccsCoaster.rider.y : j.gy + j.jy - j.wade - (j.ebbD = ebbDrop(n.pos, g, e))),
         ccsCoaster?.riding && ccsCoaster.vehicle.getWorldQuaternion(n.rig.root.quaternion).multiply(ccsCoasterForward),
         j.sleeping && (n.rig.body.scale.y=1),
         JH(e, n),

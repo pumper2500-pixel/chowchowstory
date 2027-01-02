@@ -11,9 +11,15 @@ float refCa(vec2 p){float a=texture2D(uCaT,p*.118+vec2(uFt*.0105,uFt*.0070)).r,b
 vec3 refSea(vec3 c,vec3 w,float up){float d=max(0.,uSf-w.y);float k=refCa(w.xz+vec2(d*.35,d*.2));c*=mix(1.,.86+1.10*k,uCaustK*smoothstep(.05,.5,d)*up*exp(-d*.10));return c*exp(-vec3(.150,.022,.016)*d);}`;
   var Rt = 72,
     Ph = -0.12;
+  // v408: น้ำลงแห้ง — k 0..1 · พื้นทรายหน้าหาดค่อย ๆ กลายเป็นลานทรายลาดน้อยยาวเลยปลายสะพาน แล้วค่อยลาดลงทะเลลึกตามเดิม · ls = ระยะที่แนวคลื่นถอยออกไป
+  const ccsEbb = { k: { value: 0 }, ls: { value: 0 }, tb: { value: 0 } };
   function Lc(i) {
     let e = i - (Rt - 1.35);
-    return e <= 0 ? 0 : -Math.min(3, e * 0.085 + e * e * 0.004);
+    if (e <= 0) return 0;
+    const deep = Math.min(3, e * 0.085 + e * e * 0.004), k = ccsEbb.k.value;
+    if (k <= 0 || e > 46) return -deep;
+    const m = ccsOceanSmooth(28, 46, e), flat = .62 * (1 - Math.exp(-e / 7.3));
+    return -(deep + (flat + (deep - flat) * m - deep) * k);
   }
   var oM = `
 float hsh(vec2 p){ return fract(sin(dot(p, vec2(127.1,311.7)))*43758.5453); }
@@ -105,7 +111,7 @@ vec4 ripS(vec2 xz){
   function ccsWashAudio(){
     const pos=Le[0]?.pos,ctx=zh;
     if(!ctx)return;
-    const distance=pos?Math.abs(pos.z-Rt):Infinity,t=ctx.currentTime;
+    const distance=pos?Math.abs(pos.z-Rt-ccsEbb.ls.value):Infinity,t=ctx.currentTime;
     if(!j.started||Se||document.hidden||distance>=48){
       if(ccsWashSound)for(const track of ccsWashSound.layers){
         track.closed=true;
@@ -129,7 +135,7 @@ vec4 ripS(vec2 xz){
   function clubTideHeight(time){return -.115*Math.cos(4*Math.PI*time)}
   function aM(i, e, t, n, s, o) {
     if (ccsOceanOrder) { const O = ccsOceanOrder, ix = e.z > Rt + 7 ? O.sea : O.shore; O.surface.index !== ix && O.surface.setIndex(ix); }
-    clubTide.value=clubTideHeight(j.time);
+    ebbSea(gameT());
     Ph=-.12+clubTide.value;
     // v183: เฟสคลื่นซัดหาดสะสมทีละเฟรม (คาบ 10 วิ ตอนทะเลสงบ → 7.5 วิ ตอนคลื่นลมแรง แบบหาดจริง)
     let dt = Math.max(0, Math.min(0.1, i - ccsSeaT));
@@ -184,7 +190,7 @@ vec4 ripS(vec2 xz){
       uWindSea: { value: 1 },
       uBandGain:{value:ccsBandGain}, uContact:{value:ccsWaterContact},
       uSeaDir: ccsSeaHeading, uTravel:ccsWindTravel,
-      uTide:clubTide, uSwellSizes: { value: ccsSwellBank.values },
+      uTide:clubTide, uTb:ccsEbb.tb, uEbb:ccsEbb.k, uLs:ccsEbb.ls, uSwellSizes: { value: ccsSwellBank.values },
       uShoreK: { value: ccsOceanWaves[0][0]/(2*Math.PI) },
       uSwPh: { value: 0 }, uCaT: REF.u.uCaT, uFt: REF.u.uFt,
       uRipT: { value: ccsRipGet().tex },
@@ -431,15 +437,15 @@ vec4 ripS(vec2 xz){
   uniform vec3 uSeaDir, uTravel;
   uniform float uBandGain[${ccsOceanWaves.length}];
   uniform vec3 uContact;
-  uniform float uTide, uSwellSizes[64];
+  uniform float uTide, uTb, uEbb, uLs, uSwellSizes[64];
   uniform float uShoreK, uSwPh, uFt; uniform sampler2D uCaT;
   // Parametric cross-section. The crest overtakes its foot, tips down and spreads.
   vec4 shoreRoll(vec2 p){
-    float d=p.y-${Rt.toFixed(1)};
+    float d=p.y-uLs-${Rt.toFixed(1)};
     if(d>14. || d< -1.5)return vec4(0.);
     float x=p.x, ph=uSwPh-x*uShoreK+.042*sin(x*.143)+.012*sin(x*.39+.8);
     float u=fract(ph), size=uSwellSizes[int(mod(floor(ph)+1.,64.))];
-    float q=d-.85+9.*uTide-15.*(1.-u);
+    float q=d-.85+9.*uTb-15.*(1.-u);
     float fold=smoothstep(.58,.79,u)*(1.-smoothstep(.84,.955,u));
     float crash=smoothstep(.782,.893,u);
     float env=smoothstep(.18,.56,u)*(1.-smoothstep(.865,1.,u));
@@ -454,7 +460,7 @@ vec4 ripS(vec2 xz){
     return vec4(h,push,froth,body*power);
   }
   float oceanScale(vec2 p) {
-    float d = p.y - ${Rt.toFixed(1)};
+    float d = p.y - uLs - ${Rt.toFixed(1)};
     float shoal = smoothstep(-0.6, 4.7, d) * (0.52 + 0.48*smoothstep(6.0, 23.0, d));
     float breakZone = smoothstep(0.0, 3.0, d) * (1.0 - smoothstep(6.0, 18.0, d));
     float groups = 0.90 + 0.10*sin(p.x*0.039 - p.y*0.062 - uT*0.51);
@@ -465,8 +471,8 @@ vec4 ripS(vec2 xz){
   vec3 oceanWave(vec2 p) {
     vec3 wave = vec3(0.0);
     float size = 1.0;
-      float sharp=mix(.14,.29,smoothstep(.4,1.75,uWindSea))*smoothstep(0.,9.,p.y-${Rt.toFixed(1)});
-      sharp=mix(.19,sharp,smoothstep(3.,12.,p.y-${Rt.toFixed(1)}));
+      float sharp=mix(.14,.29,smoothstep(.4,1.75,uWindSea))*smoothstep(0.,9.,p.y-uLs-${Rt.toFixed(1)});
+      sharp=mix(.19,sharp,smoothstep(3.,12.,p.y-uLs-${Rt.toFixed(1)}));
     vec2 sizeGradient = vec2(0.0);
     ${ccsOceanWaves.map(([x, z, omega, amplitude, offset], index) => `{
       vec2 k = vec2(${x.toFixed(9)}, ${z.toFixed(9)});
@@ -479,11 +485,11 @@ vec4 ripS(vec2 xz){
       float s = sin(phase), c = cos(phase), a = ${amplitude.toFixed(3)};
       float response=uBandGain[${index}];
       ${index===0?`// Asymmetric leading face, with the same phase in the buoyancy sampler.
-      float steep=.14*smoothstep(4.,19.,p.y-${Rt.toFixed(1)})*smoothstep(.6,1.6,uSea);
+      float steep=.14*smoothstep(4.,19.,p.y-uLs-${Rt.toFixed(1)})*smoothstep(.6,1.6,uSea);
       wave+=a*response*steep*vec3(2.*s*c,k*(2.*(c*c-s*s)));`:""}
       wave += a * response * vec3(s + sharp*(s*s - 0.5), k * c*(1.0 + 2.*sharp*s));
     }`).join("\n")}
-    float offshore=smoothstep(6.,26.,p.y-${Rt.toFixed(1)});
+    float offshore=smoothstep(6.,26.,p.y-uLs-${Rt.toFixed(1)});
     float weight=1.-.62*offshore;
     sizeGradient*=weight;
     size=mix(1.,size,weight);
@@ -491,7 +497,10 @@ vec4 ripS(vec2 xz){
   }
   float oceanBed(float z) {
     float d = max(0.0, z - ${(Rt - 1.35).toFixed(2)});
-    return -min(3.0, 0.085*d + 0.004*d*d);
+    float deep = min(3.0, 0.085*d + 0.004*d*d);
+    if (uEbb <= 0.0 || d > 46.0) return -deep;
+    float fl = .62*(1.0-exp(-d/7.3));
+    return -mix(deep, mix(fl, deep, smoothstep(28.0,46.0,d)), uEbb);
   }
   float oceanBank(float z) {
     return oceanBed(z) + 0.035*(1.0 - smoothstep(${(Rt - 3).toFixed(1)}, ${(Rt - 0.9).toFixed(1)}, z));
@@ -506,7 +515,7 @@ vec4 ripS(vec2 xz){
   function ccsSeaH(x, z) {
     const uniforms = rM[0];
     if (!uniforms) return Ph;
-    const time = uniforms.uT.value, d = z - Rt;
+    const time = uniforms.uT.value, d = z - Rt - ccsEbb.ls.value;
     const smooth = ccsOceanSmooth;
     const shoal = smooth(-0.6, 4.7, d) * (0.52 + 0.48 * smooth(6, 23, d));
     const breakZone = smooth(0, 3, d) * (1 - smooth(6, 18, d));
@@ -531,7 +540,7 @@ vec4 ripS(vec2 xz){
     let lift=0;
     if(d>=-1.5 && d<=14){
       const {u,k}=ccsReach(x,ccsSwPh),next=sizes[((k+1)%64+64)%64];
-      const q=d-.85+9*clubTide.value-15*(1-u);
+      const q=d-.85+9*ccsEbb.tb.value-15*(1-u);
       const fold=smooth(.58,.79,u)*(1-smooth(.84,.955,u)),crash=smooth(.782,.893,u);
       const power=ccsRollPower(x,u,k,next,uniforms.uSea.value);
       const width=1.65-.93*fold,front=q/(width+(2.4-width)*smooth(-.15,1.45,q));
@@ -548,7 +557,7 @@ vec4 ripS(vec2 xz){
   // Match the player to the triangles drawn offshore, including their diagonal.
   var ccsSurfaceGrid;
   function ccsFloatHeight(x,z) {
-    if(!ccsSurfaceGrid || z<Rt+1)return ccsSeaH(x,z);
+    if(!ccsSurfaceGrid || z<Rt+1+ccsEbb.ls.value)return ccsSeaH(x,z);
     const {positions,cols,rows}=ccsSurfaceGrid;
     let left=0,right=cols,back=0,front=rows;
     while(right-left>1){
@@ -570,8 +579,8 @@ vec4 ripS(vec2 xz){
     const cross=ccsSeaH(x1,z0), side=ccsSeaH(x0,z1);
     const y=u+v<=1 ? (1-u-v)*ccsSeaH(x0,z0)+u*cross+v*side
                     : (u+v-1)*ccsSeaH(x1,z1)+(1-v)*cross+(1-u)*side;
-    if(z>=Rt+4)return y;
-    return y*ccsOceanSmooth(1,4,z-Rt)+ccsSeaH(x,z)*(1-ccsOceanSmooth(1,4,z-Rt));
+    const zS=z-ccsEbb.ls.value-Rt;if(zS>=4)return y;
+    return y*ccsOceanSmooth(1,4,zS)+ccsSeaH(x,z)*(1-ccsOceanSmooth(1,4,zS));
   }
   function ccsFoam351() {
     const on = { value: 0 }, im = new Image(), t = new ut(im); t.wrapS = t.wrapT = 1000; t.anisotropy = 16;
@@ -604,7 +613,7 @@ vec4 ripS(vec2 xz){
           // v267: คลื่น FFT ซ้อนบนคลื่นใหญ่ (หดลงในน้ำตื้นริมหาด/ข้างเกาะ)
           if (uFFTon > .5) {
             vec4 cst = coastAt(world.xz);
-            float damp = smoothstep(.8,12.0,world.z-${Rt.toFixed(1)}) * mix(.3,1.0,smoothstep(0.0,40.0,cst.g));
+            float damp = smoothstep(.8,12.0,world.z-uLs-${Rt.toFixed(1)}) * mix(.3,1.0,smoothstep(0.0,40.0,cst.g));
             float dist = length(uCam.xz-world.xz);
             float lod = clamp(log2(max(dist,1.0)/18.0),0.0,5.0);
             vec3 f = textureLod(uFd0,world.xz/uFL.x,lod*.5).xyz
@@ -669,8 +678,8 @@ vec4 ripS(vec2 xz){
         }
         void main() {
           vec2 p = world.xz;
-          float d = p.y - ${Rt.toFixed(1)};
-          float line = ${(Rt + 0.85).toFixed(2)} - 9.*uTide;
+          float d = p.y - uLs - ${Rt.toFixed(1)};
+          float line = ${(Rt + 0.85).toFixed(2)} - 9.*uTb + uLs;
           float swashWeight = 1.0 - smoothstep(0.4,4.7,d);
           vec4 sheet = vec4(0.0); swThick=.6;
           if (swashWeight > 0.0) {
@@ -866,11 +875,11 @@ vec4 ripS(vec2 xz){
             float ph=uSwPh-p.x*uShoreK+.042*sin(p.x*.143)+.012*sin(p.x*.39+.8),u=fract(ph);
             float k0=uSwellSizes[int(mod(floor(ph)+1.,64.))],k1=uSwellSizes[int(mod(floor(ph)+2.,64.))],kp=uSwellSizes[int(mod(floor(ph),64.))];
             float wob=(texture2D(uFo,vec2(p.x/31.,.37)).b-.4)*2.4+(texture2D(uFo,vec2(p.x/9.3,.71)).b-.4)*.8;
-            float q=d-.85+9.*uTide-15.*(1.-u)+wob, q2=q-15.;            // ลูกใกล้หาด และลูกถัดไปที่กำลังเข้ามา
+            float q=d-.85+9.*uTb-15.*(1.-u)+wob, q2=q-15.;            // ลูกใกล้หาด และลูกถัดไปที่กำลังเข้ามา
             float n0=smoothstep(.30,.62,u)*clamp(.35+.62*k0,.35,1.1), n1=smoothstep(.55,.76,u)*(1.-smoothstep(.80,1.,u))*clamp(.10+.62*k1,.1,.85);   // v352: จางหายก่อนเปลี่ยนลูก (เดิมดับทันที = กระพริบ)
             float b0=n0*(1.-smoothstep(.93,1.,u))*smoothstep(-.75,-.10,q)*exp(-max(q,0.)*mix(1.5,.75,u)), t0=n0*smoothstep(0.,.9,q)*exp(-max(q,0.)*.24);
             float b1=n1*smoothstep(-.8,-.10,q2)*exp(-max(q2,0.)*1.5), t1=n1*smoothstep(0.,.9,q2)*exp(-max(q2,0.)*.30);
-            float qe=d-.85+9.*uTide+wob, old=clamp(.35+.62*kp,.35,1.1)*pow(1.-u,1.4)*smoothstep(0.,.9,qe)*exp(-max(qe,0.)*.24);   // ฟองค้างของลูกก่อน
+            float qe=d-.85+9.*uTb+wob, old=clamp(.35+.62*kp,.35,1.1)*pow(1.-u,1.4)*smoothstep(0.,.9,qe)*exp(-max(qe,0.)*.24);   // ฟองค้างของลูกก่อน
             float pier=mix(.35,1.,smoothstep(1.5,6.,abs(p.x)));
             // v351: หัวคลื่นเป็นแพฟองหนา ไหลเป็นริ้วลงหน้าคลื่น ด้านหลังแตกเป็นร่างแหแล้วค่อยละลาย
             float px=max(length(dFdx(p)),length(dFdy(p)));
@@ -1007,9 +1016,11 @@ vec4 ripS(vec2 xz){
     // v271: ปื้นหญ้าทะเล/หินและแสงระยิบ (caustics) วาดบนพื้นทรายจริงใต้น้ำ — อยู่บนพื้น ไม่ลอยเป็นคราบบนผิวน้ำ
     bedMat.onBeforeCompile = (shader) => {
       Object.assign(shader.uniforms, { uT: uniforms.uT, uCoast: { value: ccsCoast.tex }, uCoastBox: { value: ccsCoast.box }, ...REF.u, uCaustK: ccsBedCaustK, uReef: { value: REF_SPOT.slice(0, 7).map((q) => new H(q[0], Rt + q[1], q[2])) } }); refTex();
-      shader.vertexShader = "varying vec3 bedP;\n" + shader.vertexShader.replace("#include <begin_vertex>", "#include <begin_vertex>\nbedP=(modelMatrix*vec4(position,1.)).xyz;");
+      shader.uniforms.uEbb = ccsEbb.k; shader.vertexShader = "varying vec3 bedP;uniform float uEbb;\n" + shader.vertexShader.replace("#include <beginnormal_vertex>", "#include <beginnormal_vertex>\nobjectNormal=normalize(mix(objectNormal,vec3(0.,1.,.03),uEbb*(1.-smoothstep(26.,44.,position.z-" + (Rt - 1.35).toFixed(2) + "))));").replace("#include <begin_vertex>", `#include <begin_vertex>
+{float d=position.z-${(Rt - 1.35).toFixed(2)};if(uEbb>0.&&d>0.&&d<46.){float dp=min(3.,.085*d+.004*d*d),fl=.62*(1.-exp(-d/7.3));transformed.y+=(dp-mix(fl,dp,smoothstep(28.,46.,d)))*uEbb;}}
+bedP=(modelMatrix*vec4(transformed,1.)).xyz;`);
       shader.fragmentShader = `varying vec3 bedP;
-        uniform float uT; uniform sampler2D uCoast; uniform vec4 uCoastBox; uniform vec3 uReef[7];${REF_GL}
+        uniform float uT,uEbb; uniform sampler2D uCoast; uniform vec4 uCoastBox; uniform vec3 uReef[7];${REF_GL}
         float bh(vec2 p){ return fract(sin(dot(p, vec2(127.1,311.7)))*43758.5453); }
         float bn(vec2 p){ vec2 i=floor(p), f=fract(p); vec2 u=f*f*(3.0-2.0*f);
           return mix(mix(bh(i),bh(i+vec2(1,0)),u.x), mix(bh(i+vec2(0,1)),bh(i+vec2(1,1)),u.x), u.y); }
@@ -1021,12 +1032,14 @@ vec4 ripS(vec2 xz){
           // v376: ริ้วทรายโค้งตามคลื่น เศษปะการังรอบแนวหิน และเส้นแสงใต้น้ำชุดเดียวกับปะการัง
           vec4 rt1=texture2D(uCaT,bp*.071),rt2=texture2D(uCaT,bp*.43);
           float rk=0.; for(int k=0;k<7;k++){vec3 q=uReef[k];rk=max(rk,1.-smoothstep(.35,1.05,length((bp-q.xy)*vec2(1.,1.22))/q.z));}
-          rk=smoothstep(.34,.78,rk*.72+.30*bn(bp*.55+9.)+.18*bn(bp*1.7)+.06*rt1.a)*smoothstep(8.,13.,bd);
+          rk=smoothstep(.34,.78,rk*.72+.30*bn(bp*.55+9.)+.18*bn(bp*1.7)+.06*rt1.a)*smoothstep(8.,13.,bd)*(1.-uEbb*(1.-smoothstep(24.,34.,bd)));
           float rw=bp.y*3.1+bp.x*.42+2.6*bn(bp*.34)+1.1*bn(bp*.9); float rip9=.5+.5*sin(rw*2.4); float fd9=1.-smoothstep(.12,.55,fwidth(rw*2.4)*.5);
           vec3 rub=mix(vec3(.50,.43,.36),vec3(.92,.88,.80),smoothstep(.50,.92,texture2D(uCaT,bp*1.31).a)); rub=mix(rub,vec3(.60,.40,.42),smoothstep(.70,.95,texture2D(uCaT,bp*.91+.4).a)*.35); rub*=.70+.42*rt2.a;
           diffuseColor.rgb=mix(diffuseColor.rgb*(1.-.13*under*(1.-rip9*rip9)*fd9),rub*.92,rk*.66*under);
           diffuseColor.rgb*=mix(1.,.90+.20*bn(bp*.13),under);
-          diffuseColor.rgb=refSea(diffuseColor.rgb,bedP,1.);`);
+          vec3 ebG=vec3(0.);
+          {float wet=uEbb*smoothstep(-.4,3.,bd)*(1.-smoothstep(27.,40.,bd)),pd=smoothstep(.60,.70,bn(bp*vec2(.16,.30)+3.7)*.7+bn(bp*.62)*.3)*wet; diffuseColor.rgb*=1.-.30*wet*(.75+.25*bn(bp*.8)); diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.30,.40,.55),pd*.25); ebG=wet*mix(vec3(.050,.056,.074)*(.62+.38*rip9)*(.80+.40*bn(bp*.9)),vec3(.030,.044,.070),pd);}
+          diffuseColor.rgb=refSea(diffuseColor.rgb,bedP,1.);`).replace("#include <emissivemap_fragment>", "#include <emissivemap_fragment>\ntotalEmissiveRadiance+=ebG;");   // v408: แสงจันทร์สะท้อนทรายเปียกคืนน้ำลง
       ccsSandOnCompile(shader);   // v325: เม็ดทราย ริ้วคลื่นทราย ทรายเปียกใกล้น้ำ
     };
     const seabed = new R(floor,bedMat);

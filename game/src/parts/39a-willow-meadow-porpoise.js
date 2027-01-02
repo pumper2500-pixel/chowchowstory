@@ -135,7 +135,7 @@
       const speed = animal.speed * (1 - Math.min(0.58, Math.abs(delta) * 0.28));
       animal.yaw += Math.max(-dt * 0.85, Math.min(dt * 0.85, delta));
       pos.x = Math.max(range[0] - 1, Math.min(range[1] + 1, pos.x + Math.sin(animal.yaw) * speed * dt));
-      pos.z = Math.max(Rt + 9, Math.min(Rt + 39, pos.z + Math.cos(animal.yaw) * speed * dt));
+      pos.z = Math.max(Rt + 9 + ccsEbb.ls.value, Math.min(Rt + 39 + ccsEbb.ls.value, pos.z + Math.cos(animal.yaw) * speed * dt));
       animal.phase = (animal.phase + dt) % animal.period;
       const breathe = Math.max(0, 1 - Math.abs(animal.phase - animal.period / 2) / 1.65);
       const arch = breathe * breathe * (3 - 2 * breathe);

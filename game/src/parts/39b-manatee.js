@@ -242,7 +242,7 @@
     if (Math.hypot(m.goal.x - p.x, m.goal.z - p.z) < 1.2) m.goal.x = Math.max(MANATEE_ZONE.x0, m.goal.x - 3);
   }
   function manateeTick(dt) {
-    const player = Le[0]?.pos, near = player && !Se && player.z > Rt - 32;
+    const player = Le[0]?.pos, near = player && !Se && player.z > Rt - 32 && ccsEbb.k.value < .2;
     if (near) manateeLoad();
     const m = manatee; if (!m) return;
     m.mom.root.visible = !!near; if (m.calf) m.calf.root.visible = !!near;

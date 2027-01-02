@@ -354,7 +354,7 @@
       }
     }
     harbor.closed=[...harbor.stalls,od].map((s,i)=>{
-      const board=new J();market.add(board);board.position.set(s.x-base.x,i<2?1.55:1.21,i<2?1.04:i===3?1.62:1.14);
+      const board=new J();market.add(board);board.position.set(s.x-base.x,1.04,[1.72,1.50,1.85,1.66,1.50][i]);   // v406: พ้นหน้าซุ้มจริงทุกซุ้ม (วัดจากเคาน์เตอร์ อ่างปลา และพื้นยกที่ยื่นสุด) เดิมขาป้ายฝังในเคาน์เตอร์กับอ่างปลา
       box(board,1.44,.55,.055,wood,0,0,0);
       ccsDesignSign(board,"CLOSED",1.37,.304,0,.087,.032,0x992e25,0xfff3d2);
       ccsDesignSign(board,i===4?"09:00 – 18:00":"18:00 – 24:00",1.37,.17,0,-.15,.032,0x57291a,0xffefb9);

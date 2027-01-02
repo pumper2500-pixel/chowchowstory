@@ -90,6 +90,7 @@
     "ไก่ย่างต้นตำรับ": "chk_whole", "น่องไก่ย่าง": "chk_drum", "สะโพกไก่ย่าง": "chk_thigh", "ปีกกลางย่าง": "chk_wing",
     "ตับไก่ย่าง": "chk_liver", "ข้าวอบไก่ย่าง": "chk_rice", "อกไก่ย่าง": "chk_breast",
     "ขนมปังแถว": "bak_loaf", "เพรทเซลเนยสด": "bak_pretzel", "ฮอกไกโดชีสซอฟต์เค้ก": "bak_softcake", "ชีสเค้กสูตรน้องหมา": "bak_softcake", "วาฟเฟิล": "bak_waffle", "พายไก่": "bak_pie",
+    "ชีสโทสต์": "bak_cheesetoast", "พิซซ่าฮาวายเอี้ยน": "bak_pizza", "ช็อกปังลาวา": "bak_lavabun", "ชิกเก้นโรล": "bak_chickenroll", "ขนมปังมันฝรั่ง": "bak_potatobread",
     "หญ้าทะเลสด": "sea_seagrass", "แซลมอนทั้งตัว (เหยื่อออร์กา)": "sea_salmonbait", "ปลาหมึกสด (เหยื่อวาฬนำร่อง)": "sea_squid",
     "หมึกยักษ์ (เหยื่อวาฬสเปิร์ม)": "sea_giant", "ปลาซาร์ดีนสด (เหยื่อโลมา)": "sea_sardine", "เรือซาชิมิ (ลวกสุกให้น้อง)": "sea_sashimi", "ปลาทูนึ่ง (แกะก้าง)": "sea_mackerel",
     "แซลมอนย่าง": "sea_grillsalmon", "ปลานิลนึ่ง": "sea_tilapia", "กุ้งลวก": "sea_shrimp", "ซุปปลา": "sea_soup",

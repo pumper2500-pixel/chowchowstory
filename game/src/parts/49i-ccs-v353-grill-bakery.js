@@ -178,7 +178,7 @@
   });
   // เมนูร้านครัวเตาถ่านใช้คีย์ market:0:n → ชี้มาโมเดลใหม่ชุดเดียวกับที่น้องคาบ
   // ของโชว์บนแผงร้าน: ชิ้นเดียวกับที่ขาย (ตัดจาน/เขียงออก ผิวเบาลง) → หน้าร้านกับของที่ซื้อเหมือนกัน
-  const ccsShowC = new Map(), CCS_SHOW = { loaf: ["st:ขนมปังแถว", [1]], pretzel: ["st:เพรทเซลเนยสด", [1, 2]], cake: ["st:ฮอกไกโดชีสซอฟต์เค้ก", [1]], waffle: ["st:วาฟเฟิล", [1]], pie: ["st:พายไก่", null], raw: ["dk:beefpk", [0, 1, 2, 3, 4]], grilled: ["dk:ribeye", null] };
+  const ccsShowC = new Map(), CCS_SHOW = { loaf: ["st:ขนมปังแถว", [1]], pretzel: ["st:เพรทเซลเนยสด", [1, 2]], cake: ["st:ฮอกไกโดชีสซอฟต์เค้ก", [1]], waffle: ["st:วาฟเฟิล", [1]], pie: ["st:พายไก่", null], toast: ["st:ชีสโทสต์", [1]], pizza: ["st:พิซซ่าฮาวายเอี้ยน", [1]], lava: ["st:ช็อกปังลาวา", [1]], roll: ["st:ชิกเก้นโรล", [1]], potato: ["st:ขนมปังมันฝรั่ง", [1]], raw: ["dk:beefpk", [0, 1, 2, 3, 4]], grilled: ["dk:ribeye", null] };
   function ccsShow353(n, width) {
     let o = ccsShowC.get(n);
     if (!o) { const [k, pick] = CCS_SHOW[n], a = FRZ.key, b = FRZ.no; FRZ.q = .5; try { FRZ.key = ccsFreshKey(k); FRZ.no = 0; let g; if (n === "grilled") { g = new J(); FD.steakAdd(g, 1.02, .76, .30, 1, 0, 0, 0, [0, 0, 0]); } else { g = CCS_FRESH351[k](); if (pick) { const q = new J(); pick.map((i) => g.children[i]).forEach((c) => c && q.add(c)); g = q; } } if (n === "waffle") g.children[0].rotation.y = .4; o = FD.pack(g); } finally { FRZ.q = 1; FRZ.key = a; FRZ.no = b; } ccsShowC.set(n, o); }
